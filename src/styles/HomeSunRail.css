@@ -1,0 +1,230 @@
+/* ═══════════════════════════════════════════════════════
+   B «Günəş yolu relsi» — components/home/HomeSunRail.jsx
+   Yalnız transform/opacity dəyişir; sonsuz animasiya yoxdur; rəng tokenlərdən (işıqlı/qaranlıq).
+   ═══════════════════════════════════════════════════════ */
+
+/* Rels linkinin fokusladığı bölmə (tabindex="-1") — çərçivəsiz */
+.hp-root [id^="hs-"]:focus, .hp-root [id^="hs-"] > [tabindex="-1"]:focus { outline: none; }
+
+/* Ortaq günəş / ay */
+.hs-sun {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fff7d6, #ffd36a 60%, #f4a83a);
+  box-shadow: 0 0 14px 3px rgba(255, 200, 90, 0.45);
+  transition: background 400ms ease, box-shadow 400ms ease;
+}
+.hs-sun.is-moon {
+  background: radial-gradient(circle at 66% 34%, transparent 38%, #f3ecd2 40%);
+  box-shadow: 0 0 10px 1px rgba(240, 230, 200, 0.35);
+}
+
+/* ── ≥1024px: yan rels (yan paneldən sonra, məzmunun başlanğıc boşluğunda) ── */
+.hs-rail {
+  --rail-h: 300px;
+  position: fixed;
+  z-index: 40;
+  top: calc(50% + var(--header-h, 64px) / 2);
+  inset-inline-start: calc(var(--sidenav-w, 256px) + 4px);
+  width: 28px;
+  height: var(--rail-h);
+  margin-top: calc(var(--rail-h) / -2);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-6px);
+  transition: opacity 300ms ease, transform 300ms var(--ease-out, ease), visibility 0s linear 300ms;
+}
+[dir="rtl"] .hs-rail { transform: translateX(6px); }
+.hs-rail.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 300ms ease, transform 300ms var(--ease-out, ease), visibility 0s;
+}
+.hs-rail__line {
+  position: absolute;
+  inset-inline-start: 13px;
+  top: 20px;
+  bottom: 20px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.hs-rail__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--brand)));
+  transform-origin: top;
+  transform: scaleY(var(--p, 0));
+}
+/* Günəşin yolu: daşıyıcı birinci və sonuncu nöqtənin mərkəzləri arasındadır — translateY faizi = onun hündürlüyü */
+.hs-rail__sunway {
+  position: absolute;
+  inset-inline: 0;
+  top: 20px;
+  bottom: 20px;
+  pointer-events: none;
+  z-index: 2;
+  transform: translateY(calc(var(--p, 0) * 100%));
+  transition: transform 160ms linear;
+}
+.hs-rail .hs-sun {
+  top: -8px;
+  inset-inline-start: 6px;
+  transform: translateX(var(--sx, 0px));
+}
+[dir="rtl"] .hs-rail .hs-sun { transform: translateX(calc(var(--sx, 0px) * -1)); }
+.hs-rail ol {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.hs-rail a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 28px;
+  height: 40px;
+  border-radius: 14px;
+  color: var(--text-tertiary);
+  text-decoration: none;
+}
+.hs-rail a::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 7px;
+  top: 13px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--surface-0);
+  border: 2px solid var(--line-strong);
+  transition: border-color 300ms ease, background-color 300ms ease, box-shadow 300ms ease;
+}
+.hs-rail li.is-done a::before { border-color: var(--accent); background: var(--accent-soft); }
+.hs-rail li.is-on a { color: var(--text-strong); }
+.hs-rail li.is-on a::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.hs-rail a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Adlar: yalnız üstünə gələndə / klaviatura fokusunda — oxuyarkən məzmunun üstünə düşmür */
+.hs-rail__lbl {
+  position: absolute;
+  inset-inline-start: 32px;
+  top: 50%;
+  margin-top: -13px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-2);
+  font-family: var(--font-label, inherit);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 200ms ease, transform 200ms var(--ease-out, ease);
+  pointer-events: none;
+}
+[dir="rtl"] .hs-rail__lbl { transform: translateX(4px); }
+.hs-rail:hover .hs-rail__lbl,
+.hs-rail:focus-within .hs-rail__lbl { opacity: 1; transform: none; }
+.hs-rail li.is-on .hs-rail__lbl { color: var(--accent-text); }
+
+/* ── <1024px: başlığın altında üfüq zolağı (bəzək) ── */
+.hs-strip {
+  position: fixed;
+  z-index: 999;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: max(var(--page-gutter, 16px), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--page-gutter, 16px), env(safe-area-inset-right, 0px));
+  background: var(--surface-0);
+  box-shadow: 0 1px 0 var(--line);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(var(--header-offset, 56px) - 8px));
+  transition: opacity 250ms ease, transform var(--dur-3, 360ms) var(--ease-out, ease), visibility 0s linear 250ms;
+}
+.hs-strip.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(var(--header-offset, 56px));
+  transition: opacity 250ms ease, transform var(--dur-3, 360ms) var(--ease-out, ease), visibility 0s;
+}
+.hs-strip__lbl {
+  min-width: 58px;
+  font-family: var(--font-label, inherit);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-text);
+  white-space: nowrap;
+}
+.hs-strip__track {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  margin-inline: 6px;
+  border-radius: 2px;
+  background: var(--line);
+}
+/* RTL: zolaq güzgülənir — günəş sağdan (səhifənin başlanğıcından) çıxır */
+[dir="rtl"] .hs-strip__track { transform: scaleX(-1); }
+.hs-strip__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+}
+.hs-strip__dots {
+  position: absolute;
+  inset: -3px -4px;
+  display: flex;
+  justify-content: space-between;
+}
+.hs-strip__dots i {
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--surface-0);
+  border: 1.5px solid var(--line-strong);
+  transition: background-color 300ms ease, border-color 300ms ease;
+}
+.hs-strip__dots i.is-done { border-color: var(--accent); background: var(--accent); }
+.hs-strip__sunway {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--p, 0) * 100%));
+  transition: transform 160ms linear;
+}
+.hs-strip .hs-sun { top: -5px; left: -6px; width: 12px; height: 12px; }
+
+@media (max-width: 1023.98px) { .hs-rail { display: none; } }
+@media (min-width: 1024px) { .hs-strip { display: none; } }
+@media print { .hs-rail, .hs-strip { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-rail, .hs-rail.is-on, .hs-strip, .hs-strip.is-on,
+  .hs-rail__sunway, .hs-strip__sunway, .hs-sun, .hs-rail a::before, .hs-rail__lbl, .hs-strip__dots i {
+    transition: none;
+  }
+}

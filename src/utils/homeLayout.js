@@ -20,6 +20,8 @@ export const LAYOUT_EVENT = 'mcc-homelayout'
 // Hero-dan aşağıdakı bölmələr (admin məzmunu və CTA həmişə sonda — sabit)
 // 'now' — "İndi sizin üçün" (components/home/NowForYou): günün vaxtına uyğun təkliflər
 export const HOME_SECTIONS = ['stories', 'now', 'today', 'myday', 'wird', 'quick', 'daystory', 'start', 'feats', 'tawheed', 'names']
+// B «Günəş yolu relsi»: ana səhifənin dayanacaqları (hero — Sübh; bölmələr görünən sıraya görə qalanlara bölünür)
+export const SUN_STOPS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
 // "Bu gün" panelinin kartları
 export const TODAY_CELLS = ['hadith', 'ayah', 'cont', 'date']
 

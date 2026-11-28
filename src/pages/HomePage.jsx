@@ -27,7 +27,8 @@ import { preloadDailyPools } from '../utils/dailyPoolsStore'
 import CityPicker from '../components/CityPicker'
 import HeroGreeting from '../components/home/HeroGreeting'
 import { lazyWhenIdle } from '../utils/idle'
-import { readLayout, visibleIds, LAYOUT_EVENT, LAYOUT_KEY } from '../utils/homeLayout'
+import { slotAnchors } from '../utils/sunRail'
+import { readLayout, visibleIds, LAYOUT_EVENT, LAYOUT_KEY, HOME_SECTIONS, SUN_STOPS } from '../utils/homeLayout'
 // Sadə rejim başlanğıc ekran kimi seçilibsə — ilk açılışda /simple (heç nə render etmir)
 import SimpleStart from '../components/simple/SimpleStart'
 // Bələdçi turu (batch D) — kiçik düymə; tur özü App-dəki TourHost-dadır
@@ -98,6 +99,9 @@ const JumuahCard = lazy(() => import('../components/home/JumuahCard').catch(() =
 // H1: şəxsi ana səhifə — redaktor yalnız düyməyə basanda yüklənir; vird kartı (H2) — bölməyə yaxınlaşanda
 const HomeLayoutEditor = lazy(() => import('../components/my/HomeLayoutEditor'))
 const HomeWird = lazy(() => import('../components/my/HomeWird').catch(() => ({ default: () => null })))
+// B «Günəş yolu relsi» (2026-11-29): Sübhdən İşaya dayanacaqlar — geniş ekranda yan rels («Bu səhifədə»
+// linkləri), telefonda başlığın altında üfüq zolağı. Boş vaxtda yüklənir; prerender-də yoxdur (bəzək + naviqasiya)
+const HomeSunRail = lazy(lazyWhenIdle(() => import('../components/home/HomeSunRail').catch(() => ({ default: () => null }))))
 const isFridayLocal = () => { try { return new Date().getDay() === 5 || new URLSearchParams(window.location.search).has('jumuah') } catch { return false } }
 // .hp-now-in hündürlüyü CSS-də sabitdir — yer tutucu ilə kart eyni yeri tutur (CLS yoxdur)
 function NowFallback() {
@@ -464,6 +468,10 @@ export default function HomePage({ setPage }) {
   // H1: şəxsi sıra — ilk render-də sinxron oxunur (createRoot, hidrasiya yoxdur → yanıb-sönmə yoxdur)
   const [layout, setLayout] = useState(() => readLayout())
   const [editOpen, setEditOpen] = useState(false)
+  // B «Günəş yolu»: faza bölmənin adına yox, GÖRÜNƏN slotun sırasına bağlıdır (şəxsi sıra ilə də
+  // səma həmişə irəliləyir): hero — Sübh, n-ci slot — SUN_STOPS[1 + ⌊n·5/N⌋]; hər fazanın ilk slotu
+  // id="hs-<faza>" alır (relsin linkləri — components/home/HomeSunRail.jsx)
+  const slots = slotAnchors(visibleIds(layout.s).filter((id) => HOME_SECTIONS.includes(id)), SUN_STOPS)
   useEffect(() => {
     const on = () => setLayout(readLayout())
     const st = (e) => { if (e.key === LAYOUT_KEY || e.key === null) on() }
@@ -597,7 +605,7 @@ export default function HomePage({ setPage }) {
             ulduzlar, ulduz tozu və telefon əyilməsi götürülüb (LCP + sakitlik).
             Prerender-də eyni quruluşlu statik ilk ekran var (scripts/seo-body.mjs → homeBody) —
             sinif adları və ardıcıllıq onunla EYNİ qalmalıdır (CLS yoxdur). */}
-        <section ref={heroRef} className="hp-hero" data-wow-pause="">
+        <section ref={heroRef} id="hs-fajr" className="hp-hero" data-wow-pause="">
           <div className="hp-hero-bg" aria-hidden="true">
             <div className="ui-pattern ui-pattern--fade hp-hero-pattern" />
             <RamadanLanterns />
@@ -668,8 +676,9 @@ export default function HomePage({ setPage }) {
         </Suspense>
       )}
       <div data-testid="home-sections">
-        {visibleIds(layout.s).map((id) => SECTIONS[id] ? <Fragment key={id}><div className="hp-slot" data-home-section={id}>{SECTIONS[id]}</div></Fragment> : null)}
+        {slots.map(({ id, anchor }) => <Fragment key={id}><div className="hp-slot" data-home-section={id} id={anchor}>{SECTIONS[id]}</div></Fragment>)}
       </div>
+      <Suspense fallback={null}><HomeSunRail lang={lang} /></Suspense>
 
       {/* Quran zolağı (Hicr 9 + 114/6236/30 + "Quran oxu") yuxarıdakı bento
           şəbəkəsinin iri Quran kafelinə köçürülüb — məzmun eynidir. */}

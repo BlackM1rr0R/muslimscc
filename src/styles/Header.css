@@ -46,10 +46,8 @@ html:root {
   left: 0;
   right: 0;
   z-index: 1000;
+  /* V3 «Üfüq» (2026-11-29): bərk fon, backdrop-filter YOX (telefonda ən ucuz, sabit) */
   background: var(--hdr-bg);
-  background: color-mix(in srgb, var(--hdr-bg) 82%, transparent);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
-  backdrop-filter: saturate(160%) blur(14px);
   /* Yan panel açıq olanda səhifənin scrollbar-ı gizlənir; SideNav onun
      enini bu dəyişənə yazır ki, başlıq yerindən tullanmasın */
   padding-right: var(--qm-scroll-lock-gap, 0px);
@@ -57,10 +55,8 @@ html:root {
 }
 
 .header.scrolled {
-  background: var(--hdr-bg);
-  background: color-mix(in srgb, var(--hdr-bg) 94%, transparent);
-  /* Nazik xətt kölgə ilə çəkilir (border yox) — başlıq düz 64px qalsın */
-  box-shadow: 0 1px 0 var(--border), var(--shadow-sm);
+  /* Alt xətti üfüq çəkir (.hdr-hz) — burada yalnız yumşaq kölgə */
+  box-shadow: 0 6px 18px -14px rgba(0, 0, 0, 0.35);
 }
 
 /* Sürüşəndə "kiçilmə": hündürlük sabit qalır (yan panel, body boşluğu
@@ -78,36 +74,72 @@ html:root {
   .logo:hover .logo-icon { transform: rotate(-8deg) scale(1.04); }
 }
 
-/* Oxu irəliləyişi: başlığın alt kənarında 2px zümrüd xətt səhifə sürüşdükcə
-   dolur. Sırf CSS (scroll-driven animation, compositor-da) — JS yoxdur;
-   dəstəkləməyən brauzerdə görünmür. Yalnız sürüşəndə (.scrolled) görünür. */
-.header::after {
-  content: '';
+/* ══════════════════════════════════════════════════════════
+   V3 «ÜFÜQ» (2026-11-29, sahibin seçimi) — başlığın alt kənarı üfüqdür:
+   • xətt rəngini canlı səmadan alır (livingSky → --sky-c → --sky-c2, 55 % alfa; bəzəkdir)
+   • üstündə oxu irəliləyişi qızılı dolur (CSS scroll() zaman xətti, compositor — JS yoxdur;
+     dəstəkləməyən brauzerdə görünmür)
+   • kiçik işıq nöqtəsi günəşin REAL yeridir (--sky-x, dəqiqədə bir dəfə; RTL-də sağdan çıxır),
+     gecə/İşa — ay. Yalnız transform; sonsuz animasiya yoxdur.
+   • aktiv bölmənin qızılı göstəricisi (.nav-ind) də bu xəttin üstündə sürüşür
+   ══════════════════════════════════════════════════════════ */
+.hdr-hz {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
+  inset: auto 0 0 0;
+  z-index: 1;
   height: 2px;
-  background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 60%, var(--accent)));
+  pointer-events: none;
+  background: var(--border);
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--sky-c, var(--brand)) 55%, transparent),
+    color-mix(in srgb, var(--sky-c2, var(--brand)) 55%, transparent));
+}
+/* RTL: üfüq güzgülənir — günəş sağdan (şərq = səhifənin başlanğıcı) çıxır, irəliləyiş sağdan dolur */
+[dir="rtl"] .hdr-hz, html[dir="rtl"] .hdr-hz { transform: scaleX(-1); }
+.hdr-hz__prog {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
   transform-origin: left center;
   transform: scaleX(0);
   opacity: 0;
-  pointer-events: none;
   transition: opacity var(--dur-2, 240ms) ease;
 }
-[dir="rtl"] .header::after,
-html[dir="rtl"] .header::after { transform-origin: right center; }
 @supports (animation-timeline: scroll()) {
-  .header::after {
+  .hdr-hz__prog {
     animation: hdr-progress linear both;
     animation-timeline: scroll(root block);
   }
-  .header.scrolled::after { opacity: 0.85; }
+  .header.scrolled .hdr-hz__prog { opacity: 0.9; }
 }
 @keyframes hdr-progress {
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
 }
+/* Günəş: tam enli daşıyıcı --sky-x qədər sürüşür (translateX faizi = daşıyıcının eni) */
+.hdr-hz__sun {
+  position: absolute;
+  inset: 0;
+  transform: translateX(var(--sky-x, 85%));
+  transition: transform 1.2s var(--ease-out, ease), opacity 250ms ease;
+}
+.hdr-hz__sun i {
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sky-c, #f2b34a);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky-c, #f2b34a) 25%, transparent), 0 0 12px var(--sky-c, #f2b34a);
+}
+html[data-sky="night"] .hdr-hz__sun i,
+html[data-sky="isha"] .hdr-hz__sun i {
+  background: radial-gradient(circle at 66% 34%, transparent 38%, #f3ecd2 40%);
+  box-shadow: 0 0 8px 1px rgba(240, 230, 200, 0.35);
+}
+/* Ana səhifədə telefonda «Günəş yolu» zolağı görünəndə onun öz günəşi var — başlıqdakı solur */
+html.qm-hs-strip .hdr-hz__sun { opacity: 0; }
 
 /* Tema ikonu dəyişəndə fırlanaraq gəlir */
 .hdr-ic-swap { display: grid; place-items: center; animation: hdr-ic-in 420ms var(--ease-spring, ease) both; }
@@ -377,7 +409,7 @@ html[dir="rtl"] .header::after { transform-origin: right center; }
 .nav-ind {
   position: absolute;
   left: 0;
-  bottom: -2px;
+  bottom: 0;
   height: 2px;
   width: 0;
   border-radius: 2px;
@@ -560,11 +592,8 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
    Kənar sütunlar 1fr-dir — linklər əsas sütunun (yan paneldən sonrakı
    hissənin) düz ortasında dayanır. */
 @media (min-width: 1024px) {
-  .header {
-    box-shadow: 0 1px 0 var(--border);
-  }
   .header.scrolled {
-    box-shadow: 0 1px 0 var(--border), var(--shadow-sm);
+    box-shadow: 0 6px 18px -14px rgba(0, 0, 0, 0.35);
   }
   .header-inner {
     /* Son sütun idarələrdən dar ola bilməz (max-content): yer çatmayanda menyu bir az sola
@@ -586,6 +615,8 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
   .nav-desktop {
     grid-column: 3;
     padding-inline: 16px;
+    /* V3: naviqasiya başlığın tam hündürlüyündədir — .nav-ind (bottom: 0) düz üfüqün üstündə durur */
+    align-self: stretch;
   }
   .header-right {
     grid-column: 4;
@@ -644,7 +675,7 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
 /* ══════════════════════════════════════════════════════════
    TELEFON / PLANŞET (<1024px): tətbiq başlığı
    • 56px (html:root --header-h — body-nin üst boşluğu da bunu oxuyur)
-   • Şüşə: yarımşəffaf fon + bulanıqlıq, altda nazik xətt (hairline)
+   • V3 «Üfüq»: bərk fon (bulanıqlıq yoxdur), altda üfüq xətti (.hdr-hz); sürüşəndə 56 → 48px
    • Aşağı sürüşəndə yuxarı çəkilir (.is-hidden — Header.jsx,
      hooks/useScrollDirection), yuxarı sürüşəndə yay kimi qayıdır.
      Yalnız transform — layout dəyişmir, səhifə tullanmır.
@@ -655,10 +686,6 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
   }
   .header {
     background: var(--hdr-bg);
-    background: color-mix(in srgb, var(--hdr-bg) 78%, transparent);
-    -webkit-backdrop-filter: var(--glass-blur, saturate(170%) blur(18px));
-    backdrop-filter: var(--glass-blur, saturate(170%) blur(18px));
-    box-shadow: 0 1px 0 var(--hairline, var(--border));
     transform: translate3d(0, 0, 0);
     transition:
       transform var(--dur-3, 360ms) var(--ease-out, ease),
@@ -667,10 +694,13 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
     will-change: transform;
   }
   .header.scrolled {
-    background: var(--hdr-bg);
-    background: color-mix(in srgb, var(--hdr-bg) 86%, transparent);
-    box-shadow: 0 1px 0 var(--hairline, var(--border)), 0 6px 20px -12px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 6px 18px -14px rgba(0, 0, 0, 0.35);
   }
+  /* V3: sürüşəndə 56 → 48px (--header-h dəyişmir — body boşluğu sabitdir, səhifə tullanmır) */
+  .header-inner { transition: height 300ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)); }
+  .header.scrolled .header-inner { height: 48px; }
+  .header.scrolled .logo-icon { transform: scale(0.88); }
+  html.qm-hdr-compact:not(.qm-hdr-hidden) { --header-offset: 48px; }
   /* Gizlənmə: bir az daha sürətli, ease-in (göz onu izləmir) */
   .header.is-hidden {
     transform: translate3d(0, calc(-100% - 2px), 0);
@@ -724,10 +754,8 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
   .lang-dropdown,
   .lang-option,
   .hdr-ic-swap,
-  .header::after {
-    animation: none;
-  }
-  .header::after { display: none; }
+  .hdr-hz__prog { animation: none; display: none; }
+  .hdr-hz__sun { transition: none; }
   .logo-text-wrap { transition: none; }
   .header-inner, .nav-ind.is-moving { transition: none; }
   .header.scrolled .logo-icon,

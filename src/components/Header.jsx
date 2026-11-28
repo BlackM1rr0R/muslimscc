@@ -35,7 +35,7 @@ import { lazyWhenIdle, whenIdle } from '../utils/idle'
 //     (utils/useBackToClose); səhifə dəyişəndə və ekran ≥1024px-ə
 //     genişləndikdə menyu bağlanır; bağlananda fokus ☰-yə qayıdır.
 //   • Aşağı naviqasiya zolağı YOXDUR (BottomNav silinib).
-//   • 56px, şüşə kimi yarımşəffaf fon + bulanıqlıq + nazik xətt.
+//   • 56px (sürüşəndə 48px), V3 «Üfüq»: bərk fon (bulanıqlıq yoxdur), alt kənarda canlı səma rəngli üfüq.
 //   • Aşağı sürüşəndə yuxarı çəkilib gizlənir, yuxarı sürüşəndə geri gəlir
 //     (hooks/useScrollDirection — rAF + passive dinləyici, 8px həddi).
 //     Səhifənin lap yuxarısında, axtarış/menyu açıq olanda, dil menyusu
@@ -491,6 +491,13 @@ function Header({ currentPage, setPage }) {
         onFocus={() => setFocusInside(document.documentElement.classList.contains("qm-input-keyboard"))}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocusInside(false); }}
       >
+        {/* V3 «Üfüq» (2026-11-29): alt kənarda canlı səma rəngli üfüq xətti (livingSky → --sky-c/--sky-c2),
+            üstündə oxu irəliləyişi (CSS scroll() zaman xətti) və günəşin/ayın real yeri (--sky-x).
+            Sırf bəzək — aria-hidden; yalnız transform/opacity (Header.css → .hdr-hz) */}
+        <span className="hdr-hz" aria-hidden="true">
+          <span className="hdr-hz__prog" />
+          <span className="hdr-hz__sun"><i /></span>
+        </span>
         <div className="header-inner">
 
           {/* ── SOL: loqo (ərəbcədə sağda) ── */}
