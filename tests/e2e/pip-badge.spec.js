@@ -31,7 +31,7 @@ test.describe('/prayer — PiP geri sayım', () => {
     const btn = page.getByTestId('pp-pip-btn')
     await expect(btn).toBeVisible()
     await expect(btn).toHaveAttribute('data-pip-kind', 'document')
-    await expect(btn).toHaveAttribute('aria-label', 'Geri sayımı kiçik pəncərədə aç')
+    await expect(btn).toHaveAttribute('aria-pressed', 'false')
 
     const [popup] = await Promise.all([page.waitForEvent('popup'), btn.click()])
     await expect(popup.locator('.pip-name')).toContainText('Zöhr')
@@ -47,10 +47,10 @@ test.describe('/prayer — PiP geri sayım', () => {
     await page.clock.runFor(2000)
     await expect(popup.locator('.pip-cd')).not.toHaveText(first)
 
-    await expect(btn).toHaveAttribute('aria-label', 'Kiçik pəncərəni bağla')
+    await expect(btn).toHaveAttribute('aria-pressed', 'true')
     await btn.click()
     await expect(page.getByTestId('pp-pip-status')).toHaveText('Kiçik pəncərə bağlandı')
-    await expect(btn).toHaveAttribute('aria-label', 'Geri sayımı kiçik pəncərədə aç')
+    await expect(btn).toHaveAttribute('aria-pressed', 'false')
     expectCleanConsole(consoleProblems)
   })
 

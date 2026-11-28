@@ -96,7 +96,7 @@ export default function PrayerPip({ lang, label, name, time, remaining, at }) {
   return (
     <div className="pp-pip">
       <button type="button" className={`pp-pip-btn${open ? ' is-on' : ''}`} onClick={toggle}
-        onPointerDown={prepare} aria-label={open ? t.close : t.open}
+        onPointerDown={prepare} aria-pressed={open}
         title={open ? t.close : t.open} data-testid="pp-pip-btn" data-pip-kind={kind}>
         <Icon name="pip" size={18} />
         <span className="pp-pip-text">{t.short}</span>

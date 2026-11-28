@@ -69,6 +69,7 @@ export const KS_FACTS = [
 export const HL_TDV = {
   label: 'TDV İslâm Ansiklopedisi, «HİLYE» (Mustafa İsmet Uzun; hat: M. Uğur Derman), c. 18, s. 47–51, 1998; 28.10.2020',
   url: 'https://islamansiklopedisi.org.tr/hilye',
+  lang: 'tr', // türkcə mənbə adı — səhifə dilindən fərqli işarələnir
 }
 // Göbəkdəki mətnin hədisi — mətni göstərilmir, yalnız dərəcə və keçid (hadith-api, olduğu kimi)
 export const HL_HADITH = {

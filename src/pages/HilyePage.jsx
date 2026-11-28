@@ -20,6 +20,14 @@ import { rangeLabel } from '../components/kiswa/khRefs'
 import { useArtPlay } from '../components/kiswa/useArtPlay'
 import { HL_T } from '../components/hilye/hilyeText'
 import { HL_PARTS, HL_CALIPHS, HL_TDV, HL_HADITH } from '../data/kiswaHilye'
+
+// Türkcə mənbə adı (TDV İslâm Ansiklopedisi) mətndə lang="tr" ilə işarələnir — ekran oxuyucu düz tələffüz etsin, dil yoxlaması səhv saymasın
+const TR_NAME = 'TDV İslâm Ansiklopedisi'
+function withTrName(text) {
+  const i = text.indexOf(TR_NAME)
+  if (i < 0) return text
+  return <>{text.slice(0, i)}<span lang="tr">{TR_NAME}</span>{text.slice(i + TR_NAME.length)}</>
+}
 import { navGroupLabel, navGroupOf } from '../data/navigation'
 import { pickUi } from '../utils/uiText'
 import '../styles/HilyePage.css'
@@ -162,7 +170,7 @@ export default function HilyePage({ setPage }) {
           </div>
           <aside className="ui-card ui-card--sunken hl-about" aria-labelledby="hl-about-h">
             <h2 id="hl-about-h" className="hl-about__h"><Icon name="info" size={18} /> {t.noteTitle}</h2>
-            <p>{t.note}</p>
+            <p>{withTrName(t.note)}</p>
           </aside>
         </div>
       </section>

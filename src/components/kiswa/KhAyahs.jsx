@@ -77,7 +77,7 @@ export function KhSources({ items, title, className = '' }) {
       {items.map((s, i) => (
         <span key={s.label}>
           {i > 0 && ' · '}
-          {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer"><bdi>{s.label}</bdi></a> : <bdi>{s.label}</bdi>}
+          {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer"><bdi lang={s.lang}>{s.label}</bdi></a> : <bdi lang={s.lang}>{s.label}</bdi>}
         </span>
       ))}
     </p>
