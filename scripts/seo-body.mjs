@@ -65,6 +65,14 @@ import { ayahCountText } from '../src/utils/quranText.js'
 import { RABBANA_ITEMS } from '../src/data/rabbanaSpans.gen.js'
 import { RB_T, RB_WHO } from '../src/components/rabbana/rabbanaText.js'
 import { refLabel as rabbanaRef } from '../src/components/rabbana/rabbanaJar.js'
+import { KS_T } from '../src/components/kiswa/kiswaText.js'
+import { HL_T } from '../src/components/hilye/hilyeText.js'
+import { KS_PARTS, KS_FACTS, KS_MUSEUM, KS_SRC, HL_PARTS, HL_CALIPHS, HL_TDV, HL_HADITH, expandRange } from '../src/data/kiswaHilye.js'
+import { KH_AR } from '../src/data/kiswaHilyeAyahs.gen.js'
+import { rangeLabel as khRange, arNum as khArNum } from '../src/components/kiswa/khRefs.js'
+import { SQ_T } from '../src/components/sinequadrant/sineQuadrantText.js'
+import { DA_T } from '../src/components/domeacoustics/domeAcousticsText.js'
+import { SPACES as DA_SPACES, SPACE_IDS as DA_SPACE_IDS } from '../src/components/domeacoustics/impulse.js'
 
 // detail.js lüğəti glossarySource.js-dən oxuyur (prerender: meta + statik blok)
 setGlossarySource(GLOSSARY_BY_ID)
@@ -788,6 +796,98 @@ function rabbanaBody(lang) {
   )
 }
 
+// ═══ Sinus rübü (/sine-quadrant, 2026-11-28) — müvəqqitin aləti, əsrin addımları, tarix ═══
+// Səhifədəki eyni yazılar (sineQuadrantText.js); şəhərə görə rəqəmlər yalnız klientdə (mount-dan sonra).
+function sineQuadrantBody(lang) {
+  const t = SQ_T[lang] || SQ_T.en
+  const steps = [[t.s1t, ''], [t.s2t, ''], [t.s3t, t.s3k1], [t.s4t, t.s4]]
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('history', lang), href: pathFor('history', lang) }, { name: shortName('sinequadrant', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<ol>${steps.map(([h, x]) => `<li><strong>${esc(h)}</strong>${x ? ` — ${esc(x)}` : ''}</li>`).join('')}</ol>` +
+    `<p><strong>${esc(t.ruleLabel)}:</strong></p><ul><li>${esc(t.rule1)}</li><li>${esc(t.rule2)}</li></ul>` +
+    `<p dir="ltr"><code>${esc(t.formula)}</code></p>` +
+    `<section><h2>${esc(t.histTitle)}</h2>${t.hist.map(p => `<p>${esc(p)}</p>`).join('')}</section>` +
+    `<p><small>${esc(t.note)}</small></p>` +
+    `<p><a href="${pathFor('prayer', lang)}">${esc(shortName('prayer', lang))}</a> · <a href="${pathFor('history', lang)}">${esc(shortName('history', lang))}</a> · <a href="${pathFor('domeacoustics', lang)}">${esc(shortName('domeacoustics', lang))}</a></p>`,
+  )
+}
+
+// ═══ Günbəzin akustikası (/dome-acoustics, 2026-11-28) — üç məkan, əks-səda izahı ═══
+function domeAcousticsBody(lang) {
+  const t = DA_T[lang] || DA_T.en
+  const num = (x) => String(x).replace('.', lang === 'en' || lang === 'ar' ? '.' : ',')
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('history', lang), href: pathFor('history', lang) }, { name: shortName('domeacoustics', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<ul>${DA_SPACE_IDS.map(id => `<li><strong>${esc(t.spaces[id].name)}</strong> (${esc(t.rt(num(DA_SPACES[id].rt60)))}) — ${esc(t.spaces[id].desc)}</li>`).join('')}</ul>` +
+    `<p>${esc(t.adhanNote)}</p>` +
+    `<section><h2>${esc(t.explainTitle)}</h2>${t.explain.map(p => `<p>${esc(p)}</p>`).join('')}<h3>${esc(t.madeTitle)}</h3><p>${esc(t.made)}</p></section>` +
+    `<p><small>${esc(t.source)}</small></p>` +
+    `<p><a href="${pathFor('history', lang)}">${esc(shortName('history', lang))}</a> · <a href="${pathFor('sinequadrant', lang)}">${esc(shortName('sinequadrant', lang))}</a> · <a href="${pathFor('prayer', lang)}">${esc(shortName('prayer', lang))}</a></p>`,
+  )
+}
+
+// ═══ Kisva yaxından (/kiswa) və Hilyə-i Şərif (/hilye), 2026-11-28 — səhifədəki eyni mətn ═══
+// Ayələr: saytın Osmani mətni (kiswaHilyeAyahs.gen.js) + səhifədəki tərcümə nəşri; ərəbcədə tərcümə yoxdur.
+// Kisvada ayələr yalnız künc panellərində və TARİXİ muzey nümunələrində; mənbələr linkli.
+function khSrc(items, title) {
+  return `<p><small>${esc(title)}: ${items.map(x => (x.url ? `<a href="${esc(x.url)}" rel="noopener">${esc(x.label)}</a>` : esc(x.label))).join(' · ')}</small></p>`
+}
+function khAyahs(range, lang, t) {
+  const refs = expandRange(range)
+  const ed = lang !== 'ar' && EDITION[lang] ? edition(EDITION[lang]) : null
+  const [s, a] = refs[0].split(':').map(Number)
+  const ar = refs.map(r => `${esc(KH_AR[r])} ﴿${khArNum(r.split(':')[1])}﴾`).join(' ')
+  const tr = ed ? refs.map(r => { const [ss, aa] = r.split(':').map(Number); return `${aa}. ${esc(trAyah(ed.ayahs[ss - 1][aa - 1], lang))}` }).join(' ') : ''
+  const by = ed ? (ed.edition?.name || ed.edition?.englishName || '') : ''
+  return `<blockquote><p lang="ar" dir="rtl">${ar}</p>${tr ? `<p>${tr}</p><p><small>${esc(t.trOf(by))}</small></p>` : ''}` +
+    `<p><a href="${pathFor('quran', lang, s)}?a=${a}">${esc(khRange(range, lang))}</a></p></blockquote>`
+}
+function kiswaBody(lang) {
+  const t = KS_T[lang] || KS_T.en
+  const src = (ids) => ids.map(id => KS_SRC[id]).filter(Boolean)
+  const part = (p) => {
+    const pt = t.parts[p.id]
+    return `<li id="part-${p.id}"><h3>${esc(pt.name)}</h3><p>${esc(pt.text)}</p>${pt.note ? `<p>${esc(pt.note)}</p>` : ''}` +
+      (p.refs || []).map(r => khAyahs(r, lang, t)).join('') + khSrc(src(p.src), t.sources) + '</li>'
+  }
+  const museum = (m) => {
+    const mt = t.museum[m.id]
+    return `<li id="m-${m.id}"><h3>${esc(mt.title)}</h3><p><strong>${esc(t.notCurrent)}</strong> · ${esc(mt.when)}</p><p>${esc(mt.text)}</p>` +
+      m.refs.map(r => khAyahs(r, lang, t)).join('') + khSrc([{ label: m.src, url: m.url }], t.sources) + '</li>'
+  }
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('holyplaces', lang), href: pathFor('holyplaces', lang) }, { name: shortName('kiswa', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<section><h2>${esc(t.partsTitle)}</h2><p><small>${esc(t.schematic)}</small></p><ol>${KS_PARTS.map(part).join('')}</ol></section>` +
+    `<section><h2>${esc(t.factsTitle)}</h2><ul>${KS_FACTS.map(f => `<li>${esc(t.facts[f.id])} ${khSrc(src(f.src), t.sources)}</li>`).join('')}</ul></section>` +
+    `<section><h2>${esc(t.museumTitle)}</h2><p>${esc(t.museumLead)}</p><ul>${KS_MUSEUM.map(museum).join('')}</ul></section>` +
+    `<p>${esc(t.note)}</p>` +
+    `<p><a href="${pathFor('holyplaces', lang)}">${esc(shortName('holyplaces', lang))}</a> · <a href="${pathFor('hajjguide', lang)}">${esc(shortName('hajjguide', lang))}</a> · <a href="${pathFor('hilye', lang)}">${esc(shortName('hilye', lang))}</a></p>`,
+  )
+}
+function hilyeBody(lang) {
+  const t = HL_T[lang] || HL_T.en
+  const part = (p, i) => {
+    const pt = t.parts[p.id]
+    let h = `<li id="part-${p.id}"><h3>${i + 1}. ${esc(pt.name)}</h3><p>${esc(pt.text)}</p>`
+    if (p.id === 'halife') h += `<p>${HL_CALIPHS.map(c => `<span lang="ar" dir="rtl">${esc(c.ar)}</span> — ${esc(t.caliphs[c.id])}`).join(', ')} ${esc(t.caliphs.ra)}</p>`
+    if (p.id === 'gobek') h += `<p>${esc(t.gobekNote)}</p><p><strong>${esc(t.grade)}</strong></p><p>${esc(t.gobekWhy)}</p><p><a href="${HL_HADITH.url}" rel="noopener">${esc(t.openHadith)}</a></p>`
+    if (p.refs) h += p.refs.map(r => khAyahs(r, lang, t)).join('')
+    if (p.also) h += `<p>${esc(t.alsoListed)}: ${p.also.map(r => esc(khRange(r, lang))).join(', ')}</p>`
+    return h + '</li>'
+  }
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('seerah', lang), href: pathFor('seerah', lang) }, { name: shortName('hilye', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<section><h2>${esc(t.partsNav)}</h2><ol>${HL_PARTS.map(part).join('')}</ol>${khSrc([HL_TDV], t.source)}</section>` +
+    `<section><h2>${esc(t.originTitle)}</h2><p>${esc(t.origin)}</p></section>` +
+    `<p>${esc(t.note)}</p>` +
+    `<p><a href="${pathFor('seerah', lang)}">${esc(shortName('seerah', lang))}</a> · <a href="${pathFor('sahaba', lang)}">${esc(shortName('sahaba', lang))}</a> · <a href="${pathFor('kiswa', lang)}">${esc(shortName('kiswa', lang))}</a></p>`,
+  )
+}
+
 // ═══ Hədis siyahısı (/hadith) — hər /hadith/<id> səhifəsinə link (2026-11-24) ═══
 // Əvvəl hədis səhifələrinə yalnız əvvəlki/növbəti zənciri və sitemap aparırdı (krawl dərinliyi ~1100).
 function hadithListBody(lang) {
@@ -946,6 +1046,10 @@ export function staticBodyFor(key, lang, param = null) {
   if (key === 'quranhistory') return param == null ? quranHistoryBody(lang) : ''
   if (key === 'quranprophets') return param == null ? quranProphetsBody(lang) : ''
   if (key === 'rabbana') return param == null ? rabbanaBody(lang) : ''
+  if (key === 'kiswa') return param == null ? kiswaBody(lang) : ''
+  if (key === 'hilye') return param == null ? hilyeBody(lang) : ''
+  if (key === 'sinequadrant') return param == null ? sineQuadrantBody(lang) : ''
+  if (key === 'domeacoustics') return param == null ? domeAcousticsBody(lang) : ''
   if (key === 'hadith') return param ? hadithBody(lang, param) : hadithListBody(lang)
   // Hisnul-Müslim: zikr səhifəsi və siyahının statik bloku yalnız ərəbcə (routes.js → DETAILS.hisn.langs)
   if (key === 'hisn') return lang !== 'ar' ? '' : param ? hisnDuaBody(param) : hisnListBody()

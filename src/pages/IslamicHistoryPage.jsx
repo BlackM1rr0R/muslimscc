@@ -175,6 +175,10 @@ const RELATED = [
     text: { az: 'Məkkə, Mədinə və Qüds — fotolar və tarix', en: 'Makkah, Madinah and Jerusalem — photos and history', ru: 'Мекка, Медина и Иерусалим — фото и история', ar: 'مكة والمدينة والقدس — صور وتاريخ', tr: 'Mekke, Medine ve Kudüs — fotoğraflar ve tarih' } },
   { page: 'hijri', title: { az: 'Hicri təqvim', en: 'Hijri calendar', ru: 'Календарь хиджры', ar: 'التقويم الهجري', tr: 'Hicri takvim' },
     text: { az: 'Miladi və hicri tarixi bir-birinə çevirin', en: 'Convert between Gregorian and Hijri dates', ru: 'Перевод дат между григорианским календарём и хиджрой', ar: 'التحويل بين التاريخين الميلادي والهجري', tr: 'Miladi ve hicri tarihleri birbirine çevirin' } },
+  { page: 'sinequadrant', title: { az: 'Müvəqqitin aləti: Sinus rübü', en: 'The muwaqqit’s instrument: the sine quadrant', ru: 'Инструмент муваккита: синус-квадрант', ar: 'آلة الموقّت: الربع المجيّب', tr: 'Muvakkitin aleti: Rubu tahtası' },
+    text: { az: 'İp və muncuqla bugünkü əsr vaxtını hesablayın', en: 'Work out today’s Asr with a thread and a bead', ru: 'Рассчитайте сегодняшний аср нитью и бусиной', ar: 'احسب عصر اليوم بالخيط والخرزة', tr: 'İp ve boncukla bugünkü ikindi vaktini hesaplayın' } },
+  { page: 'domeacoustics', title: { az: 'Günbəzin akustikası', en: 'Acoustics of the dome', ru: 'Акустика купола', ar: 'صوتيات القبة', tr: 'Kubbenin akustiği' },
+    text: { az: 'Azan açıq həyətdə, kiçik məsciddə və böyük günbəz altında', en: 'The adhan in a courtyard, a small mosque and under a great dome', ru: 'Азан во дворе, в малой мечети и под большим куполом', ar: 'الأذان في الصحن والمسجد الصغير وتحت القبة الكبيرة', tr: 'Ezan avluda, küçük mescitte ve büyük kubbenin altında' } },
 ]
 
 const t = (o, lang) => (o && (pickUi(o, lang, 'en'))) || ''

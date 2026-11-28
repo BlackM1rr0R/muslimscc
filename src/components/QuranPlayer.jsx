@@ -14,16 +14,30 @@
 // • Yuxu taymeri (setSleep): 15/30/60 dəq və ya "surənin sonu" — pleyerin özündədir (Zen
 //   bağlananda da işləyir). Vaxt çatanda səs AYƏNİN SONUNDA dayanır (ortada kəsilmir);
 //   ayənin son saniyələrində səs yumşaq azalır. Çox uzun ayədə 2 dəq sonra yumşaq dayanır.
+// • Səhifələr arası dinləmə (QuranAudioEngine + useQuranAudio, aşağıda): Quran oxuyucusunun
+//   mühərriki App səviyyəsində bir dəfə yaşayır (utils/quranAudioStore → QuranAudioHost);
+//   başqa səhifəyə keçəndə qiraət davam edir, aşağıda mini-pleyer görünür.
+// • Bir anda tək qiraət: istənilən mühərrik oxumağa başlayanda digərləri fasiləyə keçir (CLAIM_EVENT).
+// • «Tilavətin nəfəsi» (utils/quranBreath): yalnız CORS-lu quran.com faylı analizatora qoşulur.
 // ═══════════════════════════════════════════════════════
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useSyncExternalStore, memo } from 'react'
 import Icon from './Icon'
 import { haptic } from '../hooks/useHaptic'
 import {
-  RECITERS, SPEEDS, REPEATS, ayahSources, reciterName, readAudioPrefs, writeAudioPrefs,
+  RECITERS, SPEEDS, REPEATS, DEFAULT_RECITER, ayahSources, reciterName, readAudioPrefs, writeAudioPrefs,
 } from '../utils/quranAudio'
 import '../styles/QuranPlayer.css'
 import { pickUi } from '../utils/uiText'
 import SleepTimer, { SleepBadge } from './quran/SleepTimer'
+import { useReduced } from '../motion/reduced'
+import { useLang } from '../contexts/LangContext'
+import { AYAH_COUNTS, SURAH_START } from '../utils/quranMap'
+import { surahLabel } from './hifz/surahLabel'
+import { subscribe as storeSub, getPlayer, getNull, publishPlayer, registerEngine } from '../utils/quranAudioStore'
+import {
+  isCorsAudioUrl, preferCors, breathSupported, motionReduced, primeBreath, breathRunning, routeElement,
+  getAnalyser, onBreathState, readBreathOn, writeBreathOn,
+} from '../utils/quranBreath'
 
 export const PLAYER_LABELS = {
   az: {
@@ -35,6 +49,7 @@ export const PLAYER_LABELS = {
     errLoad: 'Səs faylı yüklənmədi. Bir az sonra yenidən cəhd edin.',
     errOffline: 'İnternet bağlantısı yoxdur — səs yüklənə bilmir.',
     retry: 'Yenidən cəhd et', album: 'Qurani-Kərim', close: 'Bağla', times: 'dəfə',
+    breath: 'Tilavətin nəfəsi', breathHint: 'Oxunan ayənin üzərində qarinin səsinə uyğun yumşaq işıq. Səs yazılmır.',
   },
   en: {
     region: 'Audio player', listen: 'Listen to the surah', pause: 'Pause', resume: 'Resume',
@@ -45,6 +60,7 @@ export const PLAYER_LABELS = {
     errLoad: 'The audio could not be loaded. Please try again a little later.',
     errOffline: 'No internet connection — the audio cannot be loaded.',
     retry: 'Try again', album: 'The Holy Quran', close: 'Close', times: 'times',
+    breath: 'Breath of the recitation', breathHint: 'A soft light on the verse that follows the reciter’s voice. Nothing is recorded.',
   },
   ru: {
     region: 'Аудиоплеер', listen: 'Слушать суру', pause: 'Пауза', resume: 'Продолжить',
@@ -55,6 +71,7 @@ export const PLAYER_LABELS = {
     errLoad: 'Не удалось загрузить аудио. Попробуйте ещё раз чуть позже.',
     errOffline: 'Нет подключения к интернету — аудио не загружается.',
     retry: 'Повторить', album: 'Священный Коран', close: 'Закрыть', times: 'раз',
+    breath: 'Дыхание чтения', breathHint: 'Мягкий свет над аятом в такт голосу чтеца. Звук не записывается.',
   },
   ar: {
     region: 'مشغل الصوت', listen: 'استمع إلى السورة', pause: 'إيقاف مؤقت', resume: 'استئناف',
@@ -65,6 +82,7 @@ export const PLAYER_LABELS = {
     errLoad: 'تعذّر تحميل الصوت. حاول مرة أخرى بعد قليل.',
     errOffline: 'لا يوجد اتصال بالإنترنت — تعذّر تحميل الصوت.',
     retry: 'أعد المحاولة', album: 'القرآن الكريم', close: 'إغلاق', times: 'مرات',
+    breath: 'أنفاس التلاوة', breathHint: 'ضوء هادئ على الآية يتبع صوت القارئ. لا يُسجَّل أي صوت.',
   },
   tr: {
     region: 'Ses oynatıcı', listen: 'Sureyi dinle', pause: 'Duraklat', resume: 'Devam et',
@@ -75,6 +93,7 @@ export const PLAYER_LABELS = {
     errLoad: 'Ses dosyası yüklenemedi. Biraz sonra tekrar deneyin.',
     errOffline: 'İnternet bağlantısı yok — ses yüklenemiyor.',
     retry: 'Tekrar dene', album: 'Kur’an-ı Kerim', close: 'Kapat', times: 'kez',
+    breath: 'Tilavetin nefesi', breathHint: 'Okunan ayetin üzerinde kârinin sesine eşlik eden yumuşak ışık. Ses kaydedilmez.',
   },
 }
 
@@ -87,6 +106,8 @@ const SLEEP_FADE_S = 8
 const isTyping = el => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 // Boşluq düymədə/linkdə öz işini görsün (düyməni basır)
 const isControl = el => !!el && !!el.closest?.('button, a[href], summary, [role="button"], [role="slider"], [role="checkbox"]')
+// Bir anda tək qiraət: oxumağa başlayan mühərrik bu hadisəni göndərir, qalanları fasiləyə keçir
+const CLAIM_EVENT = 'qm-quran-audio-claim'
 
 /**
  * Səs mühərriki.
@@ -94,8 +115,10 @@ const isControl = el => !!el && !!el.closest?.('button, a[href], summary, [role=
  * verses      — [{ n, g }] (surə yüklənməyibsə null)
  * onFollow(n) — cari ayəni ekrana gətir; onSurahEnd() — növbəti surəni aç
  * mediaTitle(n) — kilid ekranı üçün başlıq ("Fatihə, 3-cü ayə")
+ * controls    — klaviatura qısayolları və "istifadəçi sürüşdürdü" izləməsi (susmaya görə: verses varsa)
+ * breath      — «Tilavətin nəfəsi» üçün CORS-lu faylı analizatora qoşmağa icazə (yalnız QuranAudioEngine)
  */
-export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd, mediaTitle }) {
+export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd, mediaTitle, controls, breath = false }) {
   const [prefs, setPrefs] = useState(readAudioPrefs)
   const [current, setCurrent] = useState(null)
   const [status, setStatus] = useState('idle')        // idle | loading | playing | paused | error
@@ -104,6 +127,8 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
   const [detached, setDetached] = useState(false)      // istifadəçi özü sürüşdürüb
   const [repeatNo, setRepeatNo] = useState(1)          // cari ayənin neçənci oxunuşu
   const [sleep, setSleepState] = useState(null)        // null | { mode: 'min', min, from, at } | { mode: 'surah', from }
+  const [breathPref, setBreathPref] = useState(() => (breath ? readBreathOn() : false))
+  const [, setRouted] = useState(0)                    // element analizatora qoşuldu → yenidən render (breathing)
 
   const r = useRef({}).current
   r.prefs = prefs
@@ -114,6 +139,8 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
   r.onFollow = onFollow
   r.onSurahEnd = onSurahEnd
   r.mediaTitle = mediaTitle
+  r.breathOpt = breath
+  r.breathPref = breathPref
   if (r.els === undefined) { r.els = []; r.cur = 0; r.src = 0; r.rep = 1; r.current = null; r.status = 'idle'; r.detached = false; r.sleep = null }
 
   const api = useMemo(() => {
@@ -123,9 +150,13 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
     const otherEl = () => r.els[1 - r.cur]
     const verseOf = n => r.verses?.find(v => v.n === n)
     const keyOf = (n, i) => `${r.prefs.reciter}|${r.surah}|${n}|${i}`
+    // «Tilavətin nəfəsi» istənilirmi (seçim açıq, brauzer uyğundur, hərəkət azaldılmayıb)
+    const wantBreath = () => r.breathOpt && r.breathPref && breathSupported() && !motionReduced()
     const sourcesOf = n => {
       const v = verseOf(n)
-      return v ? ayahSources(r.prefs.reciter, { g: v.g, s: r.surah, a: n }) : []
+      if (!v) return []
+      const list = ayahSources(r.prefs.reciter, { g: v.g, s: r.surah, a: n })
+      return wantBreath() ? preferCors(list, r.prefs.reciter) : list
     }
     const clearStall = () => { clearTimeout(r.stall); r.stall = null }
     const armStall = () => {
@@ -133,18 +164,46 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
       r.stall = setTimeout(() => { if (r.status === 'loading') onError(curEl()) }, STALL_MS)
     }
 
+    // Faylı elementə yüklə. Qaytarır: istifadə olunacaq element (analizatora qoşulmuş element
+    // CORS-suz fayl oxuya bilməz — səssiz qalardı; onda təzə element yaradılır) və ya null
     function load(el, n, i) {
       const url = sourcesOf(n)[i]
-      if (!url) return false
+      if (!url) return null
+      const cors = wantBreath() && isCorsAudioUrl(url)
+      if (el._routed && !(cors && breathRunning())) el = freshEl(el)
+      // crossOrigin src-dən ƏVVƏL: yalnız CORS başlığı göndərən ünvanda (yoxsa fayl yüklənməzdi)
+      if (cors) el.crossOrigin = 'anonymous'
+      else if (el.hasAttribute?.('crossorigin')) el.removeAttribute('crossorigin')
+      el._cors = cors
       el._qkey = keyOf(n, i)
       el._failed = null
+      el._resumeAt = 0
       el.preload = 'auto'
       el.src = url
       el.defaultPlaybackRate = r.prefs.rate
       el.playbackRate = r.prefs.rate
-      return true
+      return el
+    }
+    // Qoşulmuş elementi kontekst dayananda (səssiz qalmasın) eyni fayl + eyni yerlə təzəsi ilə əvəz et
+    function rescue(old) {
+      const key = old._qkey
+      const src = old.currentSrc || old.src
+      const t = old.currentTime || 0
+      const el = freshEl(old)
+      if (key && src) {
+        el._qkey = key
+        el._failed = null
+        el._cors = false
+        el._resumeAt = t > 0.25 ? t : 0
+        el.preload = 'auto'
+        el.src = src
+        el.defaultPlaybackRate = r.prefs.rate
+      }
+      return el
     }
     function playEl(el) {
+      if (el._routed && !breathRunning()) el = rescue(el)
+      else if (el._cors && !el._routed && wantBreath()) routeElement(el)
       el.playbackRate = r.prefs.rate
       let p
       try { p = el.play() } catch (e) { p = Promise.reject(e) }
@@ -157,29 +216,49 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
         })
       }
     }
+    function makeEl() {
+      const el = new Audio()
+      el.preload = 'auto'
+      el.addEventListener('ended', () => { if (el === curEl()) onEnded() })
+      el.addEventListener('error', () => { if (el === curEl() && el._qkey) onError(el) })
+      el.addEventListener('playing', () => {
+        if (el !== curEl()) return
+        clearStall(); setErrorKind(null); setSt('playing')
+      })
+      el.addEventListener('waiting', () => {
+        if (el !== curEl() || el.paused) return
+        setSt('loading'); armStall()
+      })
+      // Kənardan fasilə (qulaqlıq, sistem) — vəziyyət yenilənsin
+      el.addEventListener('pause', () => {
+        if (el !== curEl() || el.ended || r.switching) return
+        if (r.status === 'playing' || r.status === 'loading') { clearStall(); setSt('paused') }
+      })
+      // rescue(): təzə element köhnənin qaldığı yerdən davam edir
+      el.addEventListener('loadedmetadata', () => {
+        if (!el._resumeAt) return
+        try { el.currentTime = el._resumeAt } catch { /* */ }
+        el._resumeAt = 0
+      })
+      return el
+    }
     function ensureEls() {
       if (r.els.length) return
-      for (let i = 0; i < 2; i++) {
-        const el = new Audio()
-        el.preload = 'auto'
-        el.addEventListener('ended', () => { if (el === curEl()) onEnded() })
-        el.addEventListener('error', () => { if (el === curEl() && el._qkey) onError(el) })
-        el.addEventListener('playing', () => {
-          if (el !== curEl()) return
-          clearStall(); setErrorKind(null); setSt('playing')
-        })
-        el.addEventListener('waiting', () => {
-          if (el !== curEl() || el.paused) return
-          setSt('loading'); armStall()
-        })
-        // Kənardan fasilə (qulaqlıq, sistem) — vəziyyət yenilənsin
-        el.addEventListener('pause', () => {
-          if (el !== curEl() || el.ended || r.switching) return
-          if (r.status === 'playing' || r.status === 'loading') { clearStall(); setSt('paused') }
-        })
-        r.els.push(el)
-      }
+      for (let i = 0; i < 2; i++) r.els.push(makeEl())
     }
+    function freshEl(old) {
+      const i = r.els.indexOf(old)
+      r.switching = true
+      try { old.pause() } catch { /* */ }
+      old._qkey = null
+      old.removeAttribute('src')
+      try { old.load() } catch { /* köhnə brauzer */ }
+      r.switching = false
+      const el = makeEl()
+      if (i >= 0) r.els[i] = el
+      return el
+    }
+    const claim = () => { try { window.dispatchEvent(new CustomEvent(CLAIM_EVENT, { detail: r })) } catch { /* */ } }
 
     // Növbəti ayə: A–B aralığı varsa — sonda başlanğıca qayıdır
     function nextOf(n) {
@@ -213,7 +292,9 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
       const want = keyOf(n, 0)
       let el = curEl()
       const o = otherEl()
-      if (o._qkey === want && o.readyState >= 2 && document.visibilityState === 'visible') {
+      if (wantBreath()) primeBreath()
+      claim()
+      if (o._qkey === want && o.readyState >= 2 && document.visibilityState === 'visible' && (!o._routed || breathRunning())) {
         // Hazır element — boşluqsuz keçid
         r.switching = true
         el.pause()
@@ -223,7 +304,7 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
         try { el.currentTime = 0 } catch { /* hələ metadata yoxdur */ }
       } else if (el._qkey !== want) {
         r.switching = true
-        load(el, n, 0)
+        el = load(el, n, 0) || el
         r.switching = false
       } else {
         try { el.currentTime = 0 } catch { /* */ }
@@ -301,10 +382,10 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
         // Ehtiyat mənbə
         r.src += 1
         r.switching = true
-        load(el, n, r.src)
+        const nel = load(el, n, r.src) || el
         r.switching = false
         setSt('loading'); armStall()
-        playEl(el)
+        playEl(nel)
         return
       }
       r.switching = true
@@ -347,6 +428,8 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
       const el = curEl()
       // Qari dəyişib və ya xəta olub — ayə yenidən yüklənir
       if (r.status === 'error' || !el || el._qkey !== keyOf(n, r.src)) { start(n); return }
+      if (wantBreath()) primeBreath()
+      claim()
       setSt('loading'); armStall()
       playEl(el)
     }
@@ -398,10 +481,53 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
       if (r.autoContinue && r.verses?.length) { r.autoContinue = false; start(1) }
     }
     const destroy = () => { stop(); r.els = [] }
+    // Kontekst dayandı (sistem, qulaqlıq) — qoşulmuş element səssiz qalmasın: təzə elementlə davam
+    const rescueRouted = () => {
+      const el = curEl()
+      if (!el?._routed || breathRunning()) return
+      if (r.status !== 'playing' && r.status !== 'loading') return
+      const f = rescue(el)
+      setSt('loading'); armStall()
+      playEl(f)
+    }
+    // Başqa mühərrik oxumağa başladı və ya səhifədə başqa səs/video oynadı — fasilə
+    const yieldTo = () => { if (r.status === 'playing' || r.status === 'loading') pause() }
+    const isOwnEl = el => r.els.includes(el)
+    // Kontekst ilk toxunuşdan bir az sonra işə düşür — oxunan CORS-lu ayə elə o an qoşulur
+    const routeCurrent = () => {
+      const el = curEl()
+      if (!el || !el._cors || el._routed || !wantBreath() || r.status !== 'playing') return
+      if (routeElement(el)) setRouted(x => x + 1)
+    }
+    const setBreath = on => { writeBreathOn(on); r.breathPref = on; setBreathPref(on) }
     // v5.8: Zen vizualizatoru üçün — oxunan yer (saniyə); səs elementinə toxunulmur
     const time = () => curEl()?.currentTime || 0
-    return { start, toggle, pause, resume, next, prev, stop, retry, backToCurrent, detach, setReciter, setRate, setRepeat, setAutoNext, setRange, surahChanged, versesReady, destroy, time, setSleep, sleepTick }
+    // Cari ayənin oxunan hissəsi 0…1 (mini-pleyerin halqası)
+    const frac = () => {
+      const el = curEl()
+      const d = el?.duration
+      return d > 0 && Number.isFinite(d) ? Math.min(1, (el.currentTime || 0) / d) : 0
+    }
+    return { start, toggle, pause, resume, next, prev, stop, retry, backToCurrent, detach, setReciter, setRate, setRepeat, setAutoNext, setRange, surahChanged, versesReady, destroy, time, frac, setSleep, sleepTick, rescueRouted, routeCurrent, yieldTo, isOwnEl, setBreath }
   }, [r])
+
+  // Tək qiraət: başqa mühərrik başladı (CLAIM_EVENT) və ya səhifədə DOM-dakı başqa səs oynadı
+  useEffect(() => {
+    const onClaim = e => { if (e.detail !== r) api.yieldTo() }
+    const onPlay = e => {
+      const t = e.target
+      if (!t || t.muted || api.isOwnEl(t) || !(t instanceof HTMLMediaElement)) return
+      api.yieldTo()
+    }
+    window.addEventListener(CLAIM_EVENT, onClaim)
+    document.addEventListener('play', onPlay, true)
+    return () => { window.removeEventListener(CLAIM_EVENT, onClaim); document.removeEventListener('play', onPlay, true) }
+  }, [api, r])
+  // «Tilavətin nəfəsi»: kontekst dayananda qoşulmuş elementi xilas et
+  useEffect(() => {
+    if (!breath) return undefined
+    return onBreathState(st => { if (st === 'running') api.routeCurrent(); else api.rescueRouted() })
+  }, [breath, api])
 
   // Surə dəyişdi / oxuyucu bağlandı → səs dayanır
   const firstRef = useRef(true)
@@ -421,7 +547,8 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
   }, [sleepOn, api])
 
   // İstifadəçi özü sürüşdürür (təkər, toxunuş, klaviatura) → məcburi izləmə dayanır
-  const active = current != null && (status === 'playing' || status === 'loading')
+  const ctl = controls ?? !!verses
+  const active = ctl && current != null && (status === 'playing' || status === 'loading')
   useEffect(() => {
     if (!active) return undefined
     const onInput = () => api.detach()
@@ -437,7 +564,7 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
   }, [active, api])
 
   // Klaviatura: boşluq — oynat/dayandır; ←/→ — ayə (RTL-də güzgülənir)
-  const enabled = !!verses
+  const enabled = ctl
   useEffect(() => {
     if (!enabled) return undefined
     const onKey = e => {
@@ -467,9 +594,12 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
     const ms = typeof navigator !== 'undefined' ? navigator.mediaSession : null
     if (!ms) return
     if (current == null) {
-      try { ms.metadata = null; ms.playbackState = 'none' } catch { /* */ }
+      // Yalnız öz sessiyasını təmizləyir — boş mühərrik (başqa səhifənin) qlobal qiraətin başlığını silməsin
+      if (r.msOwner) { r.msOwner = false; try { ms.metadata = null; ms.playbackState = 'none' } catch { /* */ } }
       return
     }
+    if (status !== 'playing' && status !== 'loading' && !r.msOwner) return
+    r.msOwner = true
     try {
       if (typeof window.MediaMetadata === 'function') {
         ms.metadata = new window.MediaMetadata({
@@ -482,9 +612,12 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
       ms.playbackState = status === 'playing' || status === 'loading' ? 'playing' : 'paused'
     } catch { /* köhnə brauzer */ }
   }, [current, status, reciterLabel, album, lang, surahNumber, r])
+  // Düymələr yalnız sessiya olanda; oxumağa başlayanda yenidən qoşulur (başqa mühərrik onları götürmüş ola bilər)
+  const live = current != null
+  const sounding = status === 'playing'
   useEffect(() => {
     const ms = typeof navigator !== 'undefined' ? navigator.mediaSession : null
-    if (!ms) return undefined
+    if (!ms || !live) return undefined
     const handlers = {
       play: () => api.resume(),
       pause: () => api.pause(),
@@ -494,9 +627,88 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
     }
     for (const [k, fn] of Object.entries(handlers)) { try { ms.setActionHandler(k, fn) } catch { /* dəstəklənmir */ } }
     return () => { for (const k of Object.keys(handlers)) { try { ms.setActionHandler(k, null) } catch { /* */ } } }
-  }, [api])
+  }, [api, live, sounding])
 
-  return { ...api, prefs, current, status, errorKind, range, detached, repeatNo, reciterLabel, sleep }
+  const breathAvail = breath && breathSupported()
+  const breathing = breathAvail && breathPref && status === 'playing' && !!r.els[r.cur]?._routed
+  return {
+    ...api, prefs, current, status, errorKind, range, detached, repeatNo, reciterLabel, sleep,
+    surah: surahNumber, breathAvail, breathPref, breathing, analyser: getAnalyser,
+  }
+}
+
+// ── Səhifələr arası dinləmə: tətbiq səviyyəsindəki mühərrik ──
+// Surənin ayələri ({ n, g }) mühərrikin özündə hesablanır (utils/quranMap) — oxuyucu bağlı
+// olmasa da (başqa səhifə) növbəti ayə və "növbəti surəyə keç" işləyir.
+const versesOf = s => (s >= 1 && s <= 114
+  ? Array.from({ length: AYAH_COUNTS[s - 1] }, (_, i) => ({ n: i + 1, g: SURAH_START[s - 1] + i + 1 }))
+  : null)
+
+/**
+ * App-dəki QuranAudioHost bir dəfə mount edir (QuranPage qeyd edir — kod QuranPage chunk-ındadır).
+ * binding — oxuyucunun bağları (utils/quranAudioStore → bindReader); onReader — ünvan /quran-dır.
+ * Qaydalar: oxuyucuda BAŞQA surə açılanda səs dayanır (əvvəlki kimi); siyahıya / başqa səhifəyə
+ * keçəndə davam edir. Səhifə keçidinin çıxış animasiyasında köhnə QuranPage yeni ünvanı görüb
+ * surəni "bağlayır" — onReader=false olduğu üçün bu nəzərə alınmır.
+ */
+export const QuranAudioEngine = memo(function QuranAudioEngine({ binding, onReader }) {
+  const { lang } = useLang()
+  const bound = onReader && binding ? binding : null
+  const [surah, setSurah] = useState(null)
+  // Son işlənən bağ: { id, surah } — yalnız oxuyucunun surəsi DƏYİŞƏNDƏ reaksiya (render zamanı törənən vəziyyət)
+  const [seen, setSeen] = useState(null)
+  if (bound && (seen?.id !== bound.id || seen.surah !== bound.surah)) {
+    setSeen({ id: bound.id, surah: bound.surah })
+    if (bound.surah != null && bound.surah !== surah) setSurah(bound.surah)
+  }
+  const sameSurah = !!bound && bound.surah === surah
+  const ref = useRef({})
+  ref.current.bound = sameSurah ? bound : null
+  ref.current.surah = surah
+  ref.current.lang = lang
+
+  const computed = useMemo(() => versesOf(surah), [surah])
+  const verses = sameSurah && bound.verses ? bound.verses : computed
+  const onFollow = useCallback((n, o) => { ref.current.bound?.onFollow?.(n, o) }, [])
+  const onSurahEnd = useCallback(() => {
+    const b = ref.current.bound
+    setSurah(s => (s && s < 114 ? s + 1 : s))
+    b?.onSurahEnd?.()
+  }, [])
+  const mediaTitle = useCallback((n) => {
+    const { bound: b, surah: s, lang: l } = ref.current
+    if (b?.mediaTitle) return b.mediaTitle(n)
+    return `${surahLabel(s, l)} ${s}:${n}`
+  }, [])
+
+  const player = useQuranPlayer({
+    surahNumber: surah, verses, lang, onFollow, onSurahEnd, mediaTitle,
+    controls: sameSurah && !!bound.verses, breath: true,
+  })
+  const total = verses?.length || 0
+  const surahName = surah ? surahLabel(surah, lang) || String(surah) : ''
+  const snap = { ...player, total, surahName }
+  useLayoutEffect(() => { publishPlayer(snap) })
+  useLayoutEffect(() => () => publishPlayer(null), [])
+  return null
+})
+
+// Mühərrik hələ mount olmayıb (ilk kadr, prerender ilə eyni) — boş, sakit pleyer
+const noop = () => {}
+const STUB = Object.freeze({
+  ...Object.fromEntries(['start', 'toggle', 'pause', 'resume', 'next', 'prev', 'stop', 'retry', 'backToCurrent', 'detach',
+    'setReciter', 'setRate', 'setRepeat', 'setAutoNext', 'setRange', 'surahChanged', 'versesReady', 'destroy', 'setSleep',
+    'sleepTick', 'rescueRouted', 'routeCurrent', 'yieldTo', 'setBreath'].map(k => [k, noop])),
+  time: () => 0, frac: () => 0, isOwnEl: () => false, analyser: () => null,
+  prefs: Object.freeze({ reciter: DEFAULT_RECITER, rate: 1, repeat: 1, autoNext: false }),
+  current: null, status: 'idle', errorKind: null, range: null, detached: false, repeatNo: 1, reciterLabel: '',
+  sleep: null, surah: null, breathAvail: false, breathPref: false, breathing: false, total: 0, surahName: '',
+})
+
+/** Quran oxuyucusu: tətbiq səviyyəsindəki mühərriki qeyd edir və onun vəziyyətini qaytarır */
+export function useQuranAudio() {
+  useLayoutEffect(() => { registerEngine(QuranAudioEngine) }, [])
+  return useSyncExternalStore(storeSub, getPlayer, getNull) || STUB
 }
 
 // ── İkonlar (yalnız stroke/fill currentColor) ──
@@ -540,6 +752,7 @@ const fmtRate = (rate, lang) => `${String(rate).replace('.', /^(az|ru|tr)$/.test
 export default function QuranPlayer({ player, lang, total, verseLabel }) {
   const L = pickUi(PLAYER_LABELS, lang)
   const { current, status, errorKind, prefs, range, detached, repeatNo, reciterLabel, sleep } = player
+  const reducedDecor = useReduced('decor')
   const [open, setOpen] = useState(false)
   const panelRef = useRef(null)
   const toggleBtnRef = useRef(null)
@@ -726,6 +939,18 @@ export default function QuranPlayer({ player, lang, total, verseLabel }) {
             <span className="qpl__switch-track" aria-hidden="true"><span className="qpl__switch-thumb" /></span>
             <span>{L.autoNext}</span>
           </label>
+          {/* «Tilavətin nəfəsi» — yalnız uyğun brauzerdə və hərəkət azaldılmayıbsa */}
+          {player.breathAvail && !reducedDecor && (
+            <label className="qpl__switch qpl__switch--breath">
+              <input type="checkbox" checked={!!player.breathPref} aria-describedby="qpl-breath-hint"
+                onChange={e => { haptic(); player.setBreath(e.target.checked) }} data-testid="qpl-breath" />
+              <span className="qpl__switch-track" aria-hidden="true"><span className="qpl__switch-thumb" /></span>
+              <span className="qpl__switch-text">
+                <span>{L.breath}</span>
+                <span className="qpl__switch-hint" id="qpl-breath-hint">{L.breathHint}</span>
+              </span>
+            </label>
+          )}
         </div>
       )}
     </section>

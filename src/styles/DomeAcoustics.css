@@ -1,0 +1,56 @@
+/* ══════════════════════════════════════════════════════
+   Günbəzin akustikası (/dome-acoustics) — components/domeacoustics/*
+   Yalnız semantik tokenlər — açıq və tünd mövzu avtomatik. Məntiqi xassələr (RTL).
+   Şüa/halqa kadrları JS ilə (yalnız səslənərkən, hərəkət azaldılıbsa yoxdur) — CSS sonsuz animasiyası yoxdur.
+   360px-də tək sütun, toxunma hədəfləri ≥ 44px.
+   ══════════════════════════════════════════════════════ */
+.da-hero .breadcrumb, .da-hero .bc-list { justify-content: flex-start; }
+.da-hero .ui-container { text-align: start; }
+
+.da { padding: clamp(14px, 3vw, 28px); display: grid; gap: 16px; min-width: 0; }
+.da__spaces { display: flex; flex-wrap: wrap; width: 100%; }
+.da__spaces > button { flex: 1 1 160px; min-height: 52px; display: grid; gap: 2px; justify-items: center; text-align: center; white-space: normal; line-height: 1.3; padding-block: 6px; }
+.da__spaces small { font-size: .75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.da__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: start; }
+@media (max-width: 880px) { .da__grid { grid-template-columns: minmax(0, 1fr); } }
+.da__fig { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.da__svg { width: 100%; height: auto; display: block; border-radius: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 10%, var(--surface-1)) 0%, var(--surface-1) 100%); }
+.da__mass { fill: color-mix(in srgb, var(--accent) 22%, var(--surface-2, var(--surface-1))); stroke: var(--text-muted); stroke-width: 1.2; }
+.da__room { fill: var(--surface-0); stroke: var(--text-strong); stroke-width: 1.6; stroke-linejoin: round; }
+.da__deco { fill: color-mix(in srgb, var(--accent) 35%, transparent); stroke: var(--text-muted); stroke-width: 1; }
+.da__room--open { fill: none; }
+.da__ground { stroke: var(--text-muted); stroke-width: 1.2; }
+.da__ring { fill: none; stroke: var(--brand); stroke-width: 2; }
+.da__ray-base { fill: none; stroke: var(--accent-text, var(--accent)); stroke-width: .6; opacity: .16; }
+.da__ray { fill: none; stroke: var(--accent-text, var(--accent)); stroke-width: 2.6; stroke-linecap: round; }
+.da__src circle { fill: var(--brand); stroke: var(--surface-0); stroke-width: 1.5; }
+.da__src-waves { fill: none; stroke: var(--brand); stroke-width: 1.6; stroke-linecap: round; }
+
+.da__legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: var(--text-muted); }
+.da__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.da__lg { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.da__lg--src { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); }
+.da__lg--ray { background: var(--accent-text, var(--accent)); }
+.da__lg--ring { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--brand); background: none; }
+
+.da__panel { display: grid; gap: 12px; min-width: 0; }
+.da__name { margin: 0; font-size: var(--step-1, 1.25rem); color: var(--text-strong); }
+.da__desc { margin: 0; line-height: 1.65; }
+.da__rt { margin: 0; font-weight: 700; color: var(--text-strong); }
+.da__play { min-height: 48px; justify-self: start; gap: 8px; }
+.da__mix { display: grid; gap: 6px; }
+.da__mix label { font-size: .85rem; font-weight: 600; color: var(--text-strong); }
+.da__mix-row { display: flex; align-items: center; gap: 10px; font-size: .8rem; color: var(--text-muted); }
+.da__mix-row input { flex: 1 1 auto; min-width: 0; min-height: 44px; accent-color: var(--brand); }
+.da__status { margin: 0; min-height: 1.5em; font-size: .9rem; color: var(--text-muted); }
+.da__note { margin: 0; font-size: .85rem; color: var(--text-muted); line-height: 1.55; }
+.da__note--adhan { display: flex; gap: 6px; align-items: flex-start; }
+.da__note--adhan svg { flex-shrink: 0; margin-top: 2px; }
+
+.da-explain { display: grid; gap: 10px; padding: clamp(16px, 3vw, 26px); }
+.da-explain__h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--step-1, 1.2rem); }
+.da-explain__h3 { margin: 6px 0 0; font-size: 1rem; }
+.da-explain p { margin: 0; line-height: 1.7; max-width: 75ch; }
+.da-explain__src { font-size: .82rem; color: var(--text-muted); }

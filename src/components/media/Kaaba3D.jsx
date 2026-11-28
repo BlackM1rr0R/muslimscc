@@ -57,7 +57,8 @@ function kiswaTexture(w = 512, h = 512) {
   g.strokeStyle = 'rgba(255,255,255,0.035)'; g.lineWidth = 2
   for (let i = -h; i < w; i += 18) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + h, h); g.stroke() }
   // qızılı kəmər: hündürlüyün ~ üçdə ikisində
-  const y = h * 0.2, bh = h * 0.1
+  // y yuxarıdan ölçülür: 0.33 → yerdən ~üçdə iki hündürlük (əvvəl 0.2 = ~80% idi). Sxematikdir.
+  const y = h * 0.33, bh = h * 0.1
   const gold = g.createLinearGradient(0, y, 0, y + bh)
   gold.addColorStop(0, '#8a6a22'); gold.addColorStop(0.5, '#e8c76a'); gold.addColorStop(1, '#8a6a22')
   g.fillStyle = gold; g.fillRect(0, y, w, bh)

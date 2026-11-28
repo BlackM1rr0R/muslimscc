@@ -1,0 +1,96 @@
+/* ══════════════════════════════════════════════════════
+   /kiswa — Kisva yaxından
+   Şəkil: qara ipək (hər iki mövzuda qara — əşyanın öz rəngi), qızılı sap. Qalanı semantik tokenlər.
+   Hərəkət (bir dəfə): ipəyin açılması (transform), kəmərin «tikilməsi» (stroke-dashoffset, sonlu),
+   hissələrin görünməsi (opacity/transform). Azaldılmış hərəkətdə — statik, tam görünüş.
+   ══════════════════════════════════════════════════════ */
+.ks-hero .breadcrumb, .ks-hero .bc-list { justify-content: flex-start; }
+.ks-hero .ui-container { text-align: start; }
+
+.ks-explore { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) {
+  .ks-explore { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .ks-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+}
+
+.ks-stage { margin: 0; padding: var(--space-3, 12px); overflow: hidden; }
+.ks-stage__art { border-radius: var(--radius-md); background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 14%, var(--surface-2)), var(--surface-2)); padding: 6px; }
+.ks-svg { display: block; width: 100%; height: auto; }
+.ks-stage__cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-block-start: var(--space-2, 8px); color: var(--text-muted); }
+.ks-stage__cap small { flex: 1 1 220px; line-height: 1.5; }
+
+/* — SVG — */
+.ks-weave-a { stroke: rgba(255, 255, 255, .05); stroke-width: .6; }
+.ks-weave-b { stroke: rgba(255, 255, 255, .025); stroke-width: .5; }
+.ks-seam { stroke: rgba(255, 255, 255, .06); stroke-width: .8; }
+.ks-roll { fill: #1d1d21; stroke: #3a3a40; stroke-width: 1; opacity: 0; }
+.ks-belt-bg { fill: #121214; }
+.ks-gold { fill: none; stroke: #d9b257; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ks-thin { stroke-width: 1; }
+.ks-script { stroke-width: 1.3; opacity: .92; }
+.ks-frame { stroke-width: 1.4; }
+.ks-curtain { fill: #101012; stroke: #d9b257; stroke-width: 1.8; }
+.ks-hit { fill: transparent; }
+.ks-part { cursor: pointer; }
+.ks-part .ks-gold, .ks-part .ks-curtain { transition: stroke .2s ease; }
+.ks-part:hover .ks-gold { stroke: #f3d98a; }
+.ks-part.is-on .ks-gold, .ks-part.is-on .ks-curtain { stroke: #ffe7a3; }
+.ks-part.is-on { filter: drop-shadow(0 0 3px rgba(255, 214, 120, .75)); }
+.ks-mark circle { fill: var(--surface-1); stroke: #d9b257; stroke-width: 1.5; }
+.ks-mark text { fill: var(--text-strong); font: 700 11px var(--font-label, sans-serif); }
+
+/* — Düymələr və panel — */
+.ks-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.ks-side .ui-title { margin: 0; }
+.ks-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ks-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid var(--line-strong, var(--border)); border-radius: var(--radius-pill); background: var(--surface-1);
+  color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; max-width: 100%; }
+.ks-chip:hover { background: var(--surface-2); }
+.ks-chip:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.ks-chip[aria-pressed="true"] { border-color: var(--accent-text); background: var(--accent-soft); }
+.ks-chip__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--surface-inverse, #111); color: #f3d98a; font-size: .8rem; }
+.ks-panel { padding: var(--space-4, 16px); min-width: 0; }
+.ks-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.ks-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.ks-panel p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.ks-panel__note { color: var(--text-secondary, var(--text-body)); padding-inline-start: 12px; border-inline-start: 3px solid var(--accent-line, var(--accent)); }
+.ks-mlink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; }
+
+/* — Faktlar — */
+.ks-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.ks-fact { padding: var(--space-4, 16px); }
+.ks-fact p { margin: 0; line-height: var(--lh-body, 1.6); }
+
+/* — Muzey nümunələri — */
+.ks-museum__lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); }
+.ks-museum { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.ks-mcard { padding: var(--space-4, 16px); min-width: 0; scroll-margin-top: calc(var(--header-h, 64px) + 16px); }
+.ks-badge { display: inline-flex; align-items: center; gap: 6px; white-space: normal; text-align: start; }
+.ks-mcard__h { margin: 10px 0 2px; font-size: var(--step-0); color: var(--text-strong); }
+.ks-mcard__h:focus { outline: none; }
+.ks-mcard__h:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.ks-mcard__when { margin: 0 0 6px; color: var(--accent-text); font-weight: 600; font-size: var(--step--1); }
+.ks-mcard p { overflow-wrap: anywhere; }
+.ks-mcard__ayahs summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--brand-strong, var(--brand)); font-weight: 600; }
+.ks-mcard__ayahs summary:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+.ks-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.ks-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.ks-about p { margin: 0; line-height: var(--lh-body, 1.6); }
+
+/* — Hərəkət: yalnız icazə varsa — */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ks-cloth { transform-box: view-box; transform-origin: 200px 16px; animation: ks-unroll 1.2s cubic-bezier(.22, .8, .3, 1) both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ks-roll { transform-box: view-box; animation: ks-roll 1.2s cubic-bezier(.22, .8, .3, 1) both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ks-stitch { stroke-dasharray: 1; animation: ks-stitch 1.3s ease-in-out calc(1.15s + var(--d, 0) * .2s) both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ks-in { animation: ks-in .6s ease-out calc(1.15s + var(--d, 0) * .2s) both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ks-marks { animation: ks-in .5s ease-out 4s both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ks-stage.is-wait * { animation-play-state: paused; }
+}
+@keyframes ks-unroll { from { transform: scaleY(.04); } to { transform: none; } }
+@keyframes ks-roll { 0% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(290px); } }
+@keyframes ks-stitch { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ks-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 420px) {
+  .ks-chip { flex: 1 1 100%; }
+}

@@ -1,0 +1,24 @@
+/* ══════════════════════════════════════════════════════
+   /kiswa və /hilye — ortaq: ayə bloku, mənbə sətri, «yenidən» düyməsi.
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL).
+   ══════════════════════════════════════════════════════ */
+.kh-ayah { margin: var(--space-3, 12px) 0 0; padding: var(--space-3, 12px); border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--line); }
+.kh-ayah__ar { margin: 0; font-size: 1.35rem; line-height: 2.1; color: var(--text-strong); overflow-wrap: anywhere; }
+.kh-ayah__n { color: var(--accent-text); font-size: .9em; white-space: nowrap; }
+.kh-ayah__tr { margin-block-start: var(--space-2, 8px); }
+.kh-ayah__tr p { margin: 0 0 6px; color: var(--text-body); line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.kh-ayah__tr b { color: var(--accent-text); font-weight: 600; }
+.kh-ayah__tr small, .kh-ayah__wait { display: block; color: var(--text-muted); font-size: var(--step--1); }
+.kh-ayah__wait { margin: var(--space-2, 8px) 0 0; }
+.kh-ayah figcaption { margin-block-start: var(--space-2, 8px); }
+.kh-ayah__ref { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; text-decoration: none; }
+.kh-ayah__ref:hover { text-decoration: underline; }
+.kh-ayah__ref:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+.kh-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.kh-src a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; display: inline-block; padding-block: 12px; margin-block: -12px; overflow-wrap: anywhere; }
+.kh-src a:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+.kh-replay { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .kh-replay { display: none; } }
+html.a11y-reduce-motion .kh-replay, html.a11y-motion-user .kh-replay { display: none; }

@@ -52,6 +52,10 @@ const P = {
   muhasabah: <><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V5A1.5 1.5 0 0 1 6 3.5z" /><path d="m8 9 1.5 1.5L12 8M8 14.5l1.5 1.5L12 13.5M14 9.5h2M14 15h2" /></>,
   halalcheck: <><path d="M4.5 8.5h15l-1.4 10a2 2 0 0 1-2 1.7H7.9a2 2 0 0 1-2-1.7z" /><path d="M8.5 8.5 10 4M15.5 8.5 14 4" /><path d="m9 14 2 2 4-4" /></>,
   history: <><path d="M5.5 21.5h13M5.5 2.5h13" /><path d="M7 2.5v3.6a2 2 0 0 0 .6 1.4L12 12l4.4-4.5a2 2 0 0 0 .6-1.4V2.5" /><path d="M17 21.5v-3.6a2 2 0 0 0-.6-1.4L12 12l-4.4 4.5a2 2 0 0 0-.6 1.4v3.6" /></>,
+  // Sinus rübü: dörddəbir dairə, şəbəkə xətləri və mərkəzdən ip
+  sinequadrant: <><path d="M4 20V4a16 16 0 0 1 16 16z" /><path d="M9 20v-9.2M14 20v-5.4M4 15h9.2M4 10h5.6" /><path d="m4 20 11-8" /></>,
+  // Günbəzin akustikası: günbəz və səs dalğaları
+  domeacoustics: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6h14v6" /><path d="M5 14.5a7 7 0 0 1 14 0" /><path d="M12 7.5V5" /><path d="M9.5 17.5a3.5 3.5 0 0 1 5 0" /></>,
   // Siyər: qatlanmış xəritə üzərində iki nöqtə arasında yol
   seerah: <><path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z" /><path d="M9 4v13.5M15 6.5V20" /><circle cx="6.2" cy="14.6" r="1.1" /><path d="M7.2 13.6c1.8-1.6 3.4-2 5.2-1.6s3.2-.6 4-2.4" strokeDasharray="1.6 1.6" /></>,
   glossary: <><path d="m4.5 8 5.5 5.5" /><path d="m3.5 14 6-6 2-3" /><path d="M2.5 5h11M7.5 2.5h1" /><path d="m21.5 21.5-4.5-10-4.5 10M14 18h6" /></>,
@@ -77,6 +81,10 @@ const P = {
   zakat: <><circle cx="9" cy="9" r="6" /><path d="M18.1 10.4a6 6 0 1 1-7.7 7.7" /><path d="M7.5 7h1.5v4" /><path d="m16.7 13.9.7.7-2.8 2.8" /></>,
   // C dəstəsi: məna ilə axtarış (kitab + böyüdücü), yeni müsəlmanın yolu (dolanan yol), sədəqeyi-cariyə (ağac)
   quranmeaning: <><path d="M11 6.6C9.5 5.3 7 4.6 3.5 4.6v12.5c3.5 0 6 .7 7.5 2" /><path d="M11 6.6c1.2-1 3-1.6 5.5-1.9V8" /><circle cx="16.5" cy="14" r="3.5" /><path d="m19 16.5 2.5 2.5" /></>,
+  // Kisva: örtülü kub, üçdə iki hündürlükdə kəmər, qapı pərdəsi
+  kiswa: <><path d="M4 7.5 12 4l8 3.5v10L12 21l-8-3.5z" /><path d="M12 11v10M4 7.5l8 3.5 8-3.5" /><path d="M4 11.2l8 3.5 8-3.5" /><path d="M14.6 15.4v4.4l2.8-1.2v-4.4z" /></>,
+  // Hilyə: lövhə — yuxarıda başmaqam, ortada göbək və hilal, altda ətək
+  hilye: <><rect x="5" y="2.5" width="14" height="19" rx="1.5" /><path d="M7.5 6h9" /><circle cx="12" cy="12" r="2.6" /><path d="M8.4 10.6a4 4 0 1 0 7.2 0" /><path d="M8 17.5h8M9.5 19.5h5" /></>,
   // Nazil olma sırası: iki kart yerini dəyişir (mushaf ⇄ nazil olma)
   // Quran necə toplandı: bükülmüş tumar (suhuf) üzərində yazı sətirləri
   // Rabbanā duaları: şüşə küp (tıxac + içində qatlanmış kağız)
@@ -173,6 +181,7 @@ const P = {
   waves: <><path d="M2.5 9c1.6 0 1.6-1.5 3.2-1.5S7.3 9 8.9 9s1.6-1.5 3.1-1.5S13.6 9 15.2 9s1.6-1.5 3.1-1.5S19.9 9 21.5 9" /><path d="M2.5 14c1.6 0 1.6-1.5 3.2-1.5S7.3 14 8.9 14s1.6-1.5 3.1-1.5 1.6 1.5 3.2 1.5 1.6-1.5 3.1-1.5S19.9 14 21.5 14" /><path d="M2.5 19c1.6 0 1.6-1.5 3.2-1.5S7.3 19 8.9 19s1.6-1.5 3.1-1.5 1.6 1.5 3.2 1.5 1.6-1.5 3.1-1.5S19.9 19 21.5 19" /></>,
   pause: <><circle cx="12" cy="12" r="8.5" /><path d="M10 9v6M14 9v6" /></>,
   play: <><circle cx="12" cy="12" r="8.5" /><path d="m10.2 8.8 4.8 3.2-4.8 3.2z" /></>,
+  stop: <><circle cx="12" cy="12" r="8.5" /><rect x="9" y="9" width="6" height="6" rx="1" /></>,
   cursor: <path d="m5 3.5 13.5 6.2-5.8 1.6-1.9 6.2z" />,
   touch: <><path d="M9.5 11.5V5a1.5 1.5 0 0 1 3 0v5.5" /><path d="M12.5 10V8.5a1.5 1.5 0 0 1 3 0V11M15.5 10.5a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-6.5 6.5h-.6a6 6 0 0 1-4.4-1.9L4 16.3a1.6 1.6 0 0 1 2.3-2.2l3.2 2.4" /></>,
   target: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="0.8" fill="currentColor" /></>,
@@ -216,6 +225,8 @@ const P = {
   // R2: çap (printer) — ailə halqasının çap görünüşü
   print: <><path d="M7 8.5V3.5h10v5" /><rect x="3.5" y="8.5" width="17" height="8" rx="2" /><path d="M7 14h10v6.5H7z" /><path d="M17 11.5h.01" /></>,
   external: <><path d="M14 4.5h5.5V10M19.5 4.5 11 13" /><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" /></>,
+  // Şəkil içində şəkil — böyük çərçivə, sağ aşağıda kiçik pəncərə (PiP geri sayım)
+  pip: <><rect x="3" y="4.5" width="18" height="15" rx="2.5" /><rect x="12" y="11.5" width="6.5" height="5" rx="1.2" /></>,
   clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
   enter: <><path d="M19.5 5v6a3 3 0 0 1-3 3H5" /><path d="m9 10-4 4 4 4" /></>,
   arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,

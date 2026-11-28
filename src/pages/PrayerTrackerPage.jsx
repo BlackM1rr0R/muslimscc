@@ -7,6 +7,7 @@ import Icon from '../components/Icon'
 import Breadcrumb from '../components/Breadcrumb'
 import usePrayerTracker from '../hooks/usePrayerTracker'
 import RelatedLinks from '../components/prayer/RelatedLinks'
+import AppBadgeToggle from '../components/prayer/AppBadgeToggle'
 import BackupCard from '../components/BackupCard'
 import PrayerGarden from '../components/prayer/PrayerGarden'
 import NurCarpet from '../components/prayer/NurCarpet'
@@ -242,6 +243,8 @@ export default function PrayerTrackerPage({ setPage }) {
                   </span>
                   <span className="pt-switch-track" aria-hidden="true"><span className="pt-switch-knob" /></span>
                 </button>
+                {/* Quraşdırılmış tətbiqin ikonunda qeyd olunmamış namaz sayı (istəyə bağlı; dəstək yoxdursa gizli) */}
+                <AppBadgeToggle lang={lk} />
                 <div className="pt-notif-hint">
                   <Icon name="bell" size={18} />
                   <span>{t.notifHint}</span>

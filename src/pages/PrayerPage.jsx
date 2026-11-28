@@ -29,6 +29,7 @@ import PrayerDayline, { hmToMin } from '../components/PrayerDayline'
 import PrayerSky from '../components/prayer/PrayerSky'
 import SunDial from '../components/prayer/SunDial'
 import RollingDigits from '../components/prayer/RollingDigits'
+import PrayerPip from '../components/prayer/PrayerPip'
 import Sparkle from '../components/prayer/Sparkle'
 import '../styles/ToolsMotion.css'
 import { ProgressRing, StatTile } from '../components/viz'
@@ -733,6 +734,9 @@ export default function PrayerPage({ setPage }) {
                     </div>
                     <div className="next-countdown ui-num" role="timer" aria-label={`${t.remaining}: ${countdown}`}><RollingDigits value={countdown} /></div>
                     <div className="next-remaining-label">{t.remaining}</div>
+                    {/* Geri sayım kiçik, həmişə üstdə qalan pəncərədə (dəstək yoxdursa görünmür) */}
+                    <PrayerPip lang={lang} label={t.next} time={next.time} remaining={t.remaining} at={pt.next?.at}
+                      name={`${nextLabel}${pt.next?.tomorrow ? ` · ${TXT.tomorrow[lk]}` : ''}`} />
                     {frac != null && (
                       <span className="pp-bar" aria-hidden="true">
                         <span style={{ transform: `scaleX(${frac.toFixed(4)})` }} />

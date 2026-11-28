@@ -11,7 +11,8 @@ import Icon from '../components/Icon'
 import { isPlainClick } from '../components/PageLink'
 import { parsePath, pathFor, EXTRA_LANGS, EXTRA_CODES, isExtraLang, dirOf } from '../seo/routes'
 import { BASMALA_DISPLAY, displayAyah, hasSeparateBasmala, ayahCountText, stripTranslationNotes } from '../utils/quranText'
-import QuranPlayer, { useQuranPlayer } from '../components/QuranPlayer'
+import QuranPlayer, { useQuranAudio } from '../components/QuranPlayer'
+import { bindReader, unbindReader } from '../utils/quranAudioStore'
 import AyahTafsir from '../components/TafsirPanel'
 import { readTafsirChoices, tafsirFor, saveTafsirChoice } from '../utils/tafsir'
 import { ChartFigure, BarChart, Donut, ProgressRing, StatTile, Timeline } from '../components/viz'
@@ -575,6 +576,8 @@ const KaraokeAyah = lazy(() => import('../components/quran/KaraokeAyah'))
 // v5.7: Zen — surə tam ekranda, ayə-ayə (səhifənin pleyeri ilə)
 const QuranZen = lazy(() => import('../components/quran/QuranZen'))
 const SajdahMoment = lazy(() => import('../components/quran/SajdahMoment'))
+// «Tilavətin nəfəsi» — qarinin canlı səs gücü ilə oxunan ayənin işığı (yalnız CORS-lu səsdə, oxuyarkən)
+const QuranBreath = lazy(() => import('../components/quran/QuranBreath'))
 // Kartdakı səcdə nişanı (SajdahMoment-də də eyni sözlər)
 const SAJDAH_BADGE = { az: 'Səcdə', en: 'Sajdah', ru: 'Саджда', ar: 'سجدة', tr: 'Secde' }
 // v5.8: 3D Quran qalaktikası (three.js — yalnız bölməyə yaxınlaşanda)
@@ -1335,7 +1338,15 @@ export default function QuranPage() {
     const s = surahsRef.current.find(x => x.number === selectedRef.current)
     return placeLabel(surahTitle(s, langRef.current) || String(selectedRef.current), n, langRef.current)
   }, [])
-  const player = useQuranPlayer({ surahNumber: selected, verses, lang, onFollow: followAyah, onSurahEnd, mediaTitle })
+  // Səs mühərriki tətbiq səviyyəsindədir (QuranAudioHost): başqa səhifəyə keçəndə qiraət davam edir,
+  // aşağıda mini-pleyer görünür. Oxuyucu öz bağlarını verir — açıq surə, ayələr, sürüşdürmə, növbəti surə
+  const player = useQuranAudio()
+  const bindIdRef = useRef(null)
+  if (!bindIdRef.current) bindIdRef.current = {}
+  useLayoutEffect(() => {
+    bindReader({ id: bindIdRef.current, surah: selected, verses, onFollow: followAyah, onSurahEnd, mediaTitle })
+  }, [selected, verses, followAyah, onSurahEnd, mediaTitle])
+  useLayoutEffect(() => { const id = bindIdRef.current; return () => unbindReader(id) }, [])
   const playerBusy = player.status === 'playing' || player.status === 'loading'
   // vB: ömürlük mozaika — ekranda ≥ 1.5 s qalan və ya səslənən ayələr qeyd olunur (utils/quranLife)
   useLifeRecorder(listRef, ready ? surah.number : 0, { active: ready && !!viewVerses, count: viewVerses?.length || 0, playing: player.status === 'playing' ? player.current : 0 })
@@ -1816,6 +1827,11 @@ export default function QuranPage() {
             {surah.verses?.some(v => v.sj) && (
               <Suspense fallback={null}>
                 <SajdahMoment listRef={listRef} activeAyah={playerBusy ? player.current : null} surah={surah.number} lang={lang} />
+              </Suspense>
+            )}
+            {player.breathing && player.surah === surah.number && (
+              <Suspense fallback={null}>
+                <QuranBreath analyser={player.analyser} ayah={player.current} listRef={listRef} />
               </Suspense>
             )}
             {nightSky && (

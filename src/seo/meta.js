@@ -387,6 +387,34 @@ export const META = {
           d: 'تصفّح التاريخ الإسلامي على خط زمني: حياة الأنبياء الخمسة والعشرين، والهجرة، وغزوتا بدر وأحد، وفتح مكة وغيرها من الأحداث.' },
   },
 
+  // Sinus rübü (/sine-quadrant): müvəqqitin aləti — bugünkü əsr alətin həndəsəsi ilə, saytın cədvəli ilə müqayisə
+  sinequadrant: {
+    az: { t: 'Sinus rübü — müvəqqitin aləti ilə bugünkü əsr vaxtı',
+          d: 'Məscidin vaxt ustası müvəqqitin aləti — sinus rübü (ər-rub əl-mucəyyəb). İpi və muncuğu sürüşdürün: günortanın hündürlüyü, kölgə nisbəti və əsrin hündürlüyü ilə şəhərinizin bugünkü əsr vaxtını tapın və saytın cədvəli ilə müqayisə edin.' },
+    en: { t: 'The Sine Quadrant — Today’s Asr with the Muwaqqit’s Instrument',
+          d: 'The instrument of the mosque timekeeper (muwaqqit): the sine quadrant (al-rubʿ al-mujayyab). Drag the thread and the bead — noon altitude, shadow ratio and Asr altitude give today’s Asr for your city, compared with the site’s timetable.' },
+    ru: { t: 'Синус-квадрант — сегодняшний аср инструментом муваккита',
+          d: 'Инструмент хранителя времени мечети (муваккита) — синус-квадрант (ар-руб аль-муджаййаб). Двигайте нить и бусину: полуденная высота, отношение тени и высота асра дают сегодняшний аср для вашего города, рядом — время из расписания сайта.' },
+    tr: { t: 'Rubu Tahtası — Muvakkitin Aletiyle Bugünkü İkindi Vakti',
+          d: 'Caminin vakit ustası muvakkitin aleti: rubu tahtası (er-rub‘u’l-müceyyeb). İpi ve boncuğu kaydırın — öğle yüksekliği, gölge oranı ve ikindinin yüksekliğiyle şehrinizin bugünkü ikindi vaktini bulun, sitenin takvimiyle karşılaştırın.' },
+    ar: { t: 'الربع المجيّب — عصر اليوم بآلة الموقّت',
+          d: 'آلة موقّت المسجد: الربع المجيّب. حرّك الخيط والخرزة — ارتفاع الزوال ونسبة الظل وارتفاع العصر تعطيك وقت عصر اليوم لمدينتك، مع المقارنة بجدول الموقع.' },
+  },
+
+  // Günbəzin akustikası (/dome-acoustics): saytın azanı üç məkanda, WebAudio ilə sintetik əks-səda
+  domeacoustics: {
+    az: { t: 'Günbəzin akustikası — azan açıq həyətdə, kiçik məsciddə və böyük günbəz altında',
+          d: 'Saytın azan yazısını üç məkanda dinləyin: açıq həyət, kiçik məhəllə məscidi və böyük mərkəzi günbəz. Kəsik şəklində səs şüaları divarlardan əks olunur; əks-sədanın nə olduğu və günbəzin formasının əks-sədaya necə təsir etdiyi izah olunur.' },
+    en: { t: 'Acoustics of the Dome — the Adhan in a Courtyard, a Small Mosque and Under a Great Dome',
+          d: 'Hear the site’s adhan recording in three spaces: an open courtyard, a small neighbourhood mosque and a great central dome. Sound rays bounce off the walls of each cross-section, with a short explanation of reverberation and how a dome’s shape affects reverberation.' },
+    ru: { t: 'Акустика купола — азан во дворе, в малой мечети и под большим куполом',
+          d: 'Послушайте запись азана с сайта в трёх пространствах: открытый двор, небольшая квартальная мечеть и большой центральный купол. Звуковые лучи отражаются от стен в разрезе каждого здания; коротко о реверберации и о том, как форма купола влияет на реверберацию.' },
+    tr: { t: 'Kubbenin Akustiği — Ezan Avluda, Küçük Mescitte ve Büyük Kubbenin Altında',
+          d: 'Sitenin ezan kaydını üç mekânda dinleyin: açık avlu, küçük mahalle mescidi ve büyük merkezî kubbe. Kesit görünüşünde ses ışınları duvarlardan yansır; yankının ne olduğu ve kubbenin biçiminin yankıyı nasıl etkilediği kısaca anlatılır.' },
+    ar: { t: 'صوتيات القبة — الأذان في الصحن والمسجد الصغير وتحت القبة الكبيرة',
+          d: 'استمع إلى تسجيل الأذان في الموقع في ثلاثة أماكن: صحن مكشوف ومسجد حيّ صغير وقبة مركزية كبيرة. أشعة الصوت تنعكس عن الجدران في المقطع العرضي لكل مكان، مع شرح موجز للارتداد الصوتي وكيف يؤثر شكل القبة في الارتداد الصوتي.' },
+  },
+
   // Siyər — Peyğəmbərin ﷺ həyatı (/seerah): xəritə + zaman xətti, hər hadisə mənbəyi ilə
   seerah: {
     az: { t: 'Siyər — Peyğəmbərin ﷺ həyatı xəritədə və zaman xəttində',
@@ -399,6 +427,22 @@ export const META = {
           d: 'Peygamber’in ﷺ hayatı: doğum, ilk vahiy, hicret, Bedir, Uhud, Hendek, Hudeybiye, Mekke’nin fethi ve Veda Haccı — Hicaz haritasında, Kur’an ve sahih hadis kaynaklarıyla.' },
     ar: { t: 'السيرة النبوية — حياة النبي ﷺ على الخريطة والخط الزمني',
           d: 'حياة النبي ﷺ: المولد وبدء الوحي والهجرة وبدر وأحد والخندق والحديبية وفتح مكة وحجة الوداع — على خريطة الحجاز، مع مصادرها من القرآن والحديث الصحيح.' },
+  },
+
+  // Hilyə-i Şərif (/hilye): Osmanlı hilyə lövhəsinin hissələri (TDV «Hilye»), bəsmələ və Ənbiya 21:107
+  hilye: {
+    az: { t: 'Hilyə-i Şərif — Osmanlı hilyə lövhəsi hissə-hissə',
+          // lang-ok: mənbənin (TDV İslâm Ansiklopedisi) adı
+          d: 'Peyğəmbəri ﷺ sözlərlə vəsf edən Osmanlı xəttatlıq lövhəsi: başmaqam, göbək, hilal, dörd xəlifə, ayə (Ənbiya 21:107), ətək, qoltuqlar və pərvaz — TDV İslâm Ansiklopedisinə əsaslanan izahlarla.' },
+    en: { t: 'Hilye-i Sherif — an Ottoman Hilye Panel, Part by Part',
+          // lang-ok[İslâm]: mənbənin adı
+          d: 'The Ottoman calligraphic panel that describes the Prophet ﷺ in words: bashmakam, göbek, hilal, the four caliphs, the ayah (al-Anbiya 21:107), etek, koltuk and pervaz — explained from the TDV İslâm Ansiklopedisi.' },
+    ru: { t: 'Хилье-и шериф — османская панель хилье по частям',
+          d: 'Османская каллиграфическая панель, описывающая Пророка ﷺ словами: башмакам, гёбек, хиляль, четыре халифа, аят (аль-Анбия 21:107), этек, колтук и перваз — с пояснениями по энциклопедии Диянет.' },
+    tr: { t: 'Hilye-i Şerîf — Osmanlı Hilye Levhası Bölüm Bölüm',
+          d: 'Peygamber’i ﷺ sözle tarif eden Osmanlı hat levhası: başmakam, göbek, hilâl, dört halife, âyet (Enbiyâ 21:107), etek, koltuklar ve pervaz — TDV İslâm Ansiklopedisi’ne dayanan açıklamalarla.' },
+    ar: { t: 'الحلية الشريفة — لوحة الحلية العثمانية جزءًا جزءًا',
+          d: 'اللوحة الخطية العثمانية التي تصف النبي ﷺ بالكلمات: رأس اللوحة، والدائرة الوسطى، والهلال، والخلفاء الأربعة، والآية (الأنبياء 21:107)، والذيل، والجانبان، والإطار — مع شروح من موسوعة الوقف التركي.' },
   },
 
   sahaba: {
@@ -709,6 +753,20 @@ export const META = {
           d: 'İslam’ın kutsal mekânlarını tanı: Mescid-i Haram, Mescid-i Nebevî, Mescid-i Aksâ, Arafat, Hira mağarası — haritalarıyla toplam 10 kutsal yer.' },
     ar: { t: 'الأماكن المقدسة — الكعبة والمسجد النبوي وغيرها',
           d: 'تعرّف على أقدس الأماكن في الإسلام: المسجد الحرام والمسجد النبوي والمسجد الأقصى وعرفات وغار حراء، في ١٠ أماكن مقدسة مع الخرائط.' },
+  },
+
+  // Kisva yaxından (/kiswa): adlı hissələr (hizam, sitarə, künc panelləri, qənadil, ithaf), mənbəli faktlar, muzey nümunələri
+  kiswa: {
+    az: { t: 'Kəbənin örtüyü: Kisva yaxından — hizam, sitarə və künc panelləri',
+          d: 'Kəbənin qara ipək örtüyü — kisva — toxunmaqla açılan sxemdə: qızılı kəmər (hizam), qapı pərdəsi (sitarə), İxlas surəsi olan künc panelləri, qənadil və ithaf parçası. Mənbəli faktlar və muzeylərdəki tarixi kisva parçalarının ayələri.' },
+    en: { t: 'The Kaaba’s Covering: the Kiswa Up Close — Hizam, Sitara and Corner Panels',
+          d: 'The black silk covering of the Kaaba — the kiswa — in an interactive diagram: the gold belt (hizam), the door curtain (sitara), the corner panels with Surah al-Ikhlas, the qanadil and the dedication piece. Sourced facts and the ayahs on historic kiswa pieces in museums.' },
+    ru: { t: 'Покрывало Каабы: кисва вблизи — хизам, ситара и угловые панели',
+          d: 'Чёрное шёлковое покрывало Каабы — кисва — на интерактивной схеме: золотой пояс (хизам), занавес двери (ситара), угловые панели с сурой аль-Ихлас, канадиль и дарственная часть. Факты с источниками и аяты на исторических частях кисвы в музеях.' },
+    tr: { t: 'Kâbe’nin Örtüsü: Yakından Kisve — Hizâm, Sitâre ve Köşe Panoları',
+          d: 'Kâbe’nin siyah ipek örtüsü kisve etkileşimli bir şemada: altın kuşak (hizâm), kapı perdesi (sitâre), İhlâs sûresi yazılı köşe panoları, kanâdil ve ithaf parçası. Kaynaklı bilgiler ve müzelerdeki tarihî kisve parçalarının âyetleri.' },
+    ar: { t: 'كسوة الكعبة عن قرب — الحزام والستارة والقطع الركنية',
+          d: 'كسوة الكعبة من الحرير الأسود في مخطط تفاعلي: الحزام الذهبي، وستارة الباب، والقطع الركنية بسورة الإخلاص، والقناديل، وقطعة الإهداء. حقائق موثّقة بمصادرها، وآيات قطع الكسوة التاريخية في المتاحف.' },
   },
 
   dailytracker: {

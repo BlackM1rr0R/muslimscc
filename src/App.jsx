@@ -24,6 +24,7 @@ import './styles/AccessibilityWidget.css'
 // D dəstəsi: "Kəşf et" turu + menyuda "Yeni" nişanlarının "açıldı" qeydi. Host kiçikdir (adi import —
 // tur düyməsinin hadisəsi itməsin); turun özü və ilk gəliş təklifi öz içində tənbəl yüklənir.
 import TourHost from './components/tour/TourHost'
+import QuranAudioHost from './components/quran/QuranAudioHost'
 import { lazyWhenIdle, whenIdle } from './utils/idle'
 import { usePageviews } from './api/analytics'
 import { withChunkRetry } from './utils/chunkRetry'
@@ -126,6 +127,8 @@ const QuoteGeneratorPage = lazy(() => import('./pages/QuoteGeneratorPage'))
 const DuaJournalPage = lazy(() => import('./pages/DuaJournalPage'))
 const MosqueFinderPage = lazy(() => import('./pages/MosqueFinderPage'))
 const IslamicHistoryPage = lazy(() => import('./pages/IslamicHistoryPage'))
+const SineQuadrantPage = lazy(() => import('./pages/SineQuadrantPage'))
+const DomeAcousticsPage = lazy(() => import('./pages/DomeAcousticsPage'))
 const SeerahPage = lazy(() => import('./pages/SeerahPage'))
 const SahabePage = lazy(() => import('./pages/SahabePage'))
 const ScholarsPage = lazy(() => import('./pages/ScholarsPage'))
@@ -138,6 +141,9 @@ const QuranRootsPage = lazy(() => import('./pages/QuranRootsPage'))
 const RevelationOrderPage = lazy(() => import('./pages/RevelationOrderPage'))
 const QuranHistoryPage = lazy(() => import('./pages/QuranHistoryPage'))
 const QuranProphetsPage = lazy(() => import('./pages/QuranProphetsPage'))
+// Kisva yaxından + Hilyə-i Şərif (vizual səhifələr, mənbəli)
+const KiswaPage = lazy(() => import('./pages/KiswaPage'))
+const HilyePage = lazy(() => import('./pages/HilyePage'))
 // C dəstəsi: Quranda məna ilə axtarış, yeni müsəlmanın yolu, sədəqeyi-cariyə gündəliyi
 const QuranMeaningPage = lazy(() => import('./pages/QuranMeaningPage'))
 const NewMuslimPathPage = lazy(() => import('./pages/NewMuslimPathPage'))
@@ -226,6 +232,8 @@ const SelectShare = lazy(lazyWhenIdle(() => import('./components/SelectShare')))
 const EidMode = lazy(lazyWhenIdle(() => import('./components/EidMode')))
 // P3: "Kimsə sizin üçün dua etdi" — yalnız gizli dua dostuna qoşulan cihazda serverə soruşur
 const DuaFriendNotice = lazy(lazyWhenIdle(() => import('./components/p3/DuaFriendNotice')))
+// Tətbiq ikonunda qeyd olunmamış namaz nişanı (Badging API) — yalnız izləyicidə açılıbsa işləyir
+const AppBadgeSync = lazy(lazyWhenIdle(() => import('./components/AppBadgeSync')))
 // "Səhv bildir" — bütün sayt üçün tək dialoq (düymələr yalnız hadisə göndərir)
 const ReportErrorHost = lazy(lazyWhenIdle(() => import('./components/ReportErrorButton').then(m => ({ default: m.ReportErrorHost }))))
 
@@ -515,6 +523,8 @@ function AppInner() {
       case 'duajournal':    return <DuaJournalPage    setPage={navigate} />
       case 'mosques':       return <MosqueFinderPage  setPage={navigate} />
       case 'history':       return <IslamicHistoryPage setPage={navigate} />
+      case 'sinequadrant':  return <SineQuadrantPage setPage={navigate} />
+      case 'domeacoustics': return <DomeAcousticsPage setPage={navigate} />
       case 'seerah':        return <SeerahPage         setPage={navigate} />
       case 'sahaba':        return <SahabePage         setPage={navigate} />
       case 'scholars':      return <ScholarsPage       setPage={navigate} />
@@ -527,6 +537,8 @@ function AppInner() {
       case 'revelationorder': return <RevelationOrderPage setPage={navigate} />
       case 'quranhistory':  return <QuranHistoryPage setPage={navigate} />
       case 'quranprophets': return <QuranProphetsPage setPage={navigate} />
+      case 'kiswa':      return <KiswaPage setPage={navigate} />
+      case 'hilye':      return <HilyePage setPage={navigate} />
       case 'quranmeaning': return <QuranMeaningPage setPage={navigate} />
       case 'newmuslim':  return <NewMuslimPathPage setPage={navigate} />
       case 'newborn':    return <NewbornGuidePage setPage={navigate} />
@@ -689,6 +701,7 @@ function AppInner() {
         <SelectShare />
         <EidMode />
         <DuaFriendNotice />
+        <AppBadgeSync />
       </Suspense>
       {/* Suspense-dən KƏNARDA: yuxarıdakı qardaşlar lazyWhenIdle-dır (load + ~1.2 s + idle) — eyni
           sərhəddə olsa host o vaxta qədər mount olmur, "Turu başlat" kliki (qm-tour-open) itir və
@@ -703,6 +716,9 @@ export default function App() {
     <LangProvider>
       <MotionProvider>
         <AppInner />
+        {/* Quran səsi səhifələrdən KƏNARDA, sabit yerdə — /quran-dan çıxanda qiraət davam edir,
+            aşağıda mini-pleyer görünür (components/quran/QuranAudioHost; mühərrik QuranPage chunk-ındadır) */}
+        <QuranAudioHost />
       </MotionProvider>
     </LangProvider>
   )

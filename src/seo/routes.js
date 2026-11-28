@@ -190,13 +190,21 @@ export const PAGES = [
   { key: 'qurangame',    path: 'qurangame',    priority: 0.75, changefreq: 'monthly' },
   { key: 'glossary',     path: 'glossary',     priority: 0.75, changefreq: 'monthly' },
   { key: 'history',      path: 'history',      priority: 0.85, changefreq: 'monthly' },
+  // Müvəqqitin aləti: sinus rübü — bugünkü əsr alətin həndəsəsi ilə (components/sinequadrant; statik blok seo-body.mjs-də)
+  { key: 'sinequadrant', path: 'sine-quadrant', priority: 0.70, changefreq: 'monthly' },
+  // Günbəzin akustikası — saytın azanı üç məkanda, sintetik əks-səda (components/domeacoustics; statik blok seo-body.mjs-də)
+  { key: 'domeacoustics', path: 'dome-acoustics', priority: 0.70, changefreq: 'monthly' },
   // Siyər — Peyğəmbərin ﷺ həyatı: Hicaz xəritəsi + zaman xətti (src/data/seerah.js, statik blok seo-body.mjs-də)
   { key: 'seerah',       path: 'seerah',       priority: 0.8,  changefreq: 'monthly' },
+  // Hilyə-i Şərif — Osmanlı hilyə lövhəsi hissə-hissə (TDV «Hilye»; data/kiswaHilye.js; statik blok seo-body.mjs-də)
+  { key: 'hilye',        path: 'hilye',        priority: 0.70, changefreq: 'monthly' },
   { key: 'sahaba',       path: 'sahaba',       priority: 0.85, changefreq: 'monthly' },
   { key: 'scholars',     path: 'scholars',     priority: 0.85, changefreq: 'monthly' },
   { key: 'group',        path: 'group',        priority: 0.60, changefreq: 'monthly' },
   { key: 'learn',        path: 'learn',        priority: 0.85, changefreq: 'weekly'  },
   { key: 'holyplaces',   path: 'holyplaces',   priority: 0.75, changefreq: 'monthly' },
+  // Kisva yaxından — Kəbənin örtüyünün adlı hissələri, mənbəli faktlar, tarixi muzey nümunələri (data/kiswaHilye.js; statik blok seo-body.mjs-də)
+  { key: 'kiswa',        path: 'kiswa',        priority: 0.70, changefreq: 'monthly' },
   { key: 'mosques',      path: 'mosques',      priority: 0.80, changefreq: 'weekly'  },
   { key: 'tracker',      path: 'prayer-tracker', priority: 0.80, changefreq: 'daily' },
   { key: 'qada',         path: 'qada',         priority: 0.75, changefreq: 'weekly' },

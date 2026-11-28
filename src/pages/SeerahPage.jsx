@@ -35,6 +35,8 @@ const RELATED = [
     text: { az: 'Məkkə, Mədinə və Qüds — fotolar və tarix', en: 'Makkah, Madinah and Jerusalem — photos and history', ru: 'Мекка, Медина и Иерусалим — фото и история', ar: 'مكة والمدينة والقدس — صور وتاريخ', tr: 'Mekke, Medine ve Kudüs — fotoğraflar ve tarih' } },
   { page: 'sahaba', title: { az: 'Səhabələr', en: 'Companions', ru: 'Сахабы', ar: 'الصحابة', tr: 'Sahabeler' },
     text: { az: 'Bu hadisələrin iştirakçıları — həyatı və fəziləti', en: 'The people of these events — their lives and virtues', ru: 'Участники этих событий — их жизнь и достоинства', ar: 'رجال هذه الأحداث — سيرهم وفضائلهم', tr: 'Bu olayların şahsiyetleri — hayatları ve faziletleri' } },
+  { page: 'hilye', title: { az: 'Hilyə-i Şərif', en: 'Hilye-i Sherif', ru: 'Хилье-и шериф', ar: 'الحلية الشريفة', tr: 'Hilye-i Şerîf' },
+    text: { az: 'Peyğəmbəri ﷺ sözlərlə vəsf edən Osmanlı lövhəsi', en: 'The Ottoman panel that describes the Prophet ﷺ in words', ru: 'Османская панель, описывающая Пророка ﷺ словами', ar: 'اللوحة العثمانية التي تصف النبي ﷺ بالكلمات', tr: 'Peygamber’i ﷺ sözle tarif eden Osmanlı levhası' } },
   { page: 'hijri', title: { az: 'Hicri təqvim', en: 'Hijri calendar', ru: 'Календарь хиджры', ar: 'التقويم الهجري', tr: 'Hicri takvim' },
     text: { az: 'Hicri il hicrətdən başlayır — tarixləri çevirin', en: 'The Hijri year begins with the Hijrah — convert dates', ru: 'Год хиджры отсчитывается от переселения — переводите даты', ar: 'يبدأ التاريخ الهجري بالهجرة — حوّل التواريخ', tr: 'Hicri takvim hicretle başlar — tarihleri çevirin' } },
 ]

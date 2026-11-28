@@ -1,0 +1,26 @@
+/* PrayerPip — /prayer "növbəti namaz" kartında kiçik pəncərə düyməsi
+   (kart tünd fondadır: --text-on-inverse rəngləri; işıqlı/qaranlıq mövzuda eyni kart) */
+.pp-pip { display: flex; justify-content: flex-start; margin-top: 8px; }
+.pp-pip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--sand-200) 35%, transparent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-on-inverse);
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.pp-pip-btn svg { color: var(--sand-300); flex-shrink: 0; }
+.pp-pip-btn:hover { background: color-mix(in srgb, var(--sand-200) 12%, transparent); }
+.pp-pip-btn:focus-visible { outline: 2px solid var(--sand-200); outline-offset: 2px; }
+.pp-pip-btn.is-on { background: color-mix(in srgb, var(--sand-200) 18%, transparent); border-color: var(--sand-300); }
+@media (prefers-reduced-motion: reduce) {
+  .pp-pip-btn { transition: none; }
+}
