@@ -754,7 +754,11 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
   .lang-dropdown,
   .lang-option,
   .hdr-ic-swap,
-  .hdr-hz__prog { animation: none; display: none; }
+  .hdr-hz__prog {
+    animation: none;
+  }
+  /* Yalnız irəliləyiş xətti gizlənir — yuxarıdakı siyahıya (dil menyusu) display qoşulmamalıdır */
+  .hdr-hz__prog { display: none; }
   .hdr-hz__sun { transition: none; }
   .logo-text-wrap { transition: none; }
   .header-inner, .nav-ind.is-moving { transition: none; }
