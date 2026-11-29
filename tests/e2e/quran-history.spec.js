@@ -80,6 +80,9 @@ test('sayt seçimi "hərəkəti azalt" (html.a11y-motion-user) da statik düzül
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await open(page)
   await expect(page.getByTestId('qh-stage')).toBeVisible()
+  // Dok (FloatingDock → AccessibilityWidget) tənbəl mount olur və applyA11yPrefs html siniflərini
+  // yaddaşdan yenidən yazır — sinfi dok qurulandan SONRA əlavə et (yavaş CI-də yarış idi)
+  await page.locator('.qm-dock-toggle').waitFor({ state: 'attached' })
   await page.evaluate(() => document.documentElement.classList.add('a11y-motion-user'))
   await expect(page.getByTestId('qh-stage')).toBeHidden()
   await expect(page.locator('#step-hira .qh-scene__fig')).toBeVisible()
