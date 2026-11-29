@@ -7,7 +7,9 @@
 // çaşqınlığını aradan qaldırır.
 //
 // Hər təsvirin altında qısa izah (5 dil) və yalnız dəqiq bilinən dəlil:
-//   təkbir     — ovuclar çiyin/qulaq ucu bərabərində: Buxari 735, Müslim 391
+//   təkbir     — əllər çiyin bərabərində (Buxari 735) və ya qulaqların yuxarı hissəsinə
+//                qədər (Müslim 391); şəkildə iki səviyyə xətti adı ilə;
+//                «əllər uzadılmış» — Əbu Davud 753 (Albani: Sahih, hadith-api)
 //   qiyam      — sağ əl sol əlin (biləyin, qolun) üstündə, sinədə:
 //                Buxari 740, İbn Xuzeymə 479
 //   rüku       — ovuclar dizləri tutur: Buxari 828
@@ -31,6 +33,10 @@ const WORDS = {
   qibla: { az: 'Qiblə', en: 'Qibla', ru: 'Кибла', ar: 'القبلة', tr: 'Kıble' },
   // lang-ok: "Alın · burun" az və tr dillərində eyni yazılır
   brow: { az: 'Alın · burun', en: 'Forehead · nose', ru: 'Лоб · нос', ar: 'الجبهة · الأنف', tr: 'Alın · burun' },
+  // Təkbirdə əllərin iki səviyyəsi (Buxari 735 / Müslim 391)
+  shoulder: { az: 'Çiyin bərabəri', en: 'Shoulder level', ru: 'Уровень плеч', ar: 'حذو المنكبين', tr: 'Omuz hizası' },
+  ears: { az: 'Qulaqların yuxarı hissəsi', en: 'Top of the ears', ru: 'Верхняя часть ушей', ar: 'فروع الأذنين', tr: 'Kulakların üst kısmı' },
+  or: { az: 'və ya', en: 'or', ru: 'или', ar: 'أو', tr: 'veya' },
 }
 
 const VIEW = {
@@ -41,11 +47,11 @@ const VIEW = {
 export const HAND_TEXT = {
   title: { az: 'Əllər', en: 'Hands', ru: 'Руки', ar: 'اليدان', tr: 'Eller' },
   takbir: {
-    az: 'Əllər çiyin və ya qulaq ucları bərabərinə qaldırılır, ovuclar qibləyə, barmaqlar yuxarı.',
-    en: 'Hands raised to the shoulders or the earlobes, palms toward the Qibla, fingers pointing up.',
-    ru: 'Руки подняты до плеч или мочек ушей, ладони к кибле, пальцы вверх.',
-    ar: 'تُرفع اليدان حذو المنكبين أو فروع الأذنين، والكفّان إلى القبلة، والأصابع إلى أعلى.',
-    tr: 'Eller omuz veya kulak memesi hizasına kaldırılır, avuçlar kıbleye, parmaklar yukarı.',
+    az: 'Əllər çiyin bərabərinə və ya qulaqların yuxarı hissəsinə qədər qaldırılır, barmaqlar uzadılmış.',
+    en: 'The hands are raised level with the shoulders or up to the top of the ears, with the fingers extended.',
+    ru: 'Руки поднимают до уровня плеч или до верхней части ушей, пальцы вытянуты.',
+    ar: 'تُرفع اليدان حذو المنكبين أو حتى تحاذيا فروع الأذنين، ممدودتين.',
+    tr: 'Eller omuz hizasına veya kulakların üst kısmına kadar kaldırılır, parmaklar uzatılmış.',
   },
   itidal: {
     az: 'Rükudan qalxarkən əllər yenə çiyin bərabərinə qaldırılır.',
@@ -103,7 +109,7 @@ const SCENE_OF = {
   jalsa: 'jalsa', tashahhud: 'tashahhud', tawarruk: 'tashahhud', salamR: 'salam', salamL: 'salam',
 }
 const REFS = {
-  takbir: [{ c: 'bukhari', n: '735' }, { c: 'muslim', n: '391' }],
+  takbir: [{ c: 'bukhari', n: '735' }, { c: 'muslim', n: '391' }, { c: 'abudawud', n: '753' }],
   itidal: [{ c: 'bukhari', n: '735' }],
   qiyam: [{ c: 'bukhari', n: '740' }, { c: 'ibnkhuzayma', n: '479' }],
   ruku: [{ c: 'bukhari', n: '828' }],
@@ -161,6 +167,21 @@ const Leg = ({ x }) => (
 function scene(id, w, lang) {
   switch (id) {
     case 'takbir':
+      // İki səviyyə adı ilə: çiyin bərabəri (Buxari 735) və ya qulaqların yuxarı hissəsi (Müslim 391)
+      return (
+        <g>
+          <path d="M 16 46 L 304 46" className="hd-guide hd-level" strokeWidth="1.6" strokeDasharray="5 5" />
+          <path d="M 16 132 L 304 132" className="hd-guide hd-level" strokeWidth="1.6" strokeDasharray="5 5" />
+          <Hand x={70} y={158} s={1.04} side="R" view="palm" shape="flat" arm={120} />
+          <Hand x={250} y={158} s={1.04} side="L" view="palm" shape="flat" arm={120} />
+          <Tag x={160} y={46} text={w.ears} lang={lang} fs={w.ears.length > 13 ? 11 : 12} />
+          <Tag x={160} y={89} text={w.or} lang={lang} fs={11} />
+          <Tag x={160} y={132} text={w.shoulder} lang={lang} accent fs={w.shoulder.length > 13 ? 11 : 12} />
+          <Arrow d="M 160 206 L 160 156" head="M 152 165 L 160 155 L 168 165" />
+          <Tag x={70} y={222} text={w.R} lang={lang} />
+          <Tag x={250} y={222} text={w.L} lang={lang} />
+        </g>
+      )
     case 'itidal':
       return (
         <g>

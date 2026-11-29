@@ -6,9 +6,12 @@
 //   • "Kağızla namaz" (?mode=paper) toxunuşla irəliləyir, Esc/Geri bağlayır
 //   • ərəbcə (RTL): ox düymələri güzgülənir, transliterasiya göstərilmir
 //   • dəstəmaz: 8 addım → dəstəmazdan sonrakı dua
+//   • təkbirdə əllərin səviyyələri adı ilə; təşəhhüddə sağ əlin iki forması,
+//     baxış və «imamınızdan soruşun»; işarəli transliterasiya + hərf açarı
 // ═══════════════════════════════════════════════════════
 import { test, expect, expectCleanConsole, settle } from './fixtures.js'
 import { buildSequence, ACTIONS } from '../../src/data/prayerGuide.js'
+import { PRAYER_TRANSLIT } from '../../src/data/prayerTranslit.gen.js'
 
 // Fatihə / İxlas mənası (alquran.cloud, tək nəşr) — sabit cavab
 test.beforeEach(async ({ page }) => {
@@ -104,7 +107,8 @@ test('Kağızla namaz: toxunuşla irəliləyir, Esc ilə bağlanır', async ({ p
   const body = dlg.locator('.pm-body')
   await body.click()
   await expect(dlg.locator('.pm-count')).toContainText('Addım 2/35')
-  await expect(dlg.locator('.pm-tl').first()).toHaveText('Allahu əkbər')
+  // işarəli transliterasiya (prayerTranslit.gen.js — ərəb mətnindən qurulur)
+  await expect(dlg.locator('.pm-tl').first()).toHaveText(PRAYER_TRANSLIT['az-Latn'].takbir)
   await dlg.locator('.pm-foot').click()
   await expect(dlg.locator('.pm-count')).toContainText('Addım 3/35')
   await expect(dlg.locator('.pm-next')).toContainText(ACTIONS.fatiha.name.az)
@@ -198,3 +202,83 @@ for (const theme of ['light', 'dark']) {
     expect(await serious()).toEqual([])
   })
 }
+
+test('təkbir: əllərin iki səviyyəsi adı ilə; işarəli transliterasiya və hərf açarı', async ({ page, consoleProblems }) => {
+  await openPrayer(page, '/prayerguide', 'fajr')
+  const card = page.locator('.pg-step-card')
+  await page.getByRole('button', { name: 'Növbəti' }).click()
+  await expect(card).toHaveAttribute('data-step', 'takbir')
+  const hands = card.locator('[data-hands="takbir"]')
+  await expect(hands.locator('svg.hd-svg')).toContainText('Çiyin bərabəri')
+  await expect(hands.locator('svg.hd-svg')).toContainText('Qulaqların yuxarı hissəsi')
+  await expect(hands.locator('.hd-cap-ref')).toContainText(['Buxari 735', 'Müslim 391', 'Əbu Davud 753 (Albani: səhih)'])
+  await expect(card.locator('[data-zikr="takbir"] .pg-zikr-tl')).toHaveText(PRAYER_TRANSLIT['az-Latn'].takbir)
+
+  // hərf açarı: bağlıdır, açılır, çətin hərflər və səs düymələri
+  const btn = card.getByRole('button', { name: /Hərf açarı/ })
+  await expect(btn).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('#pg-tlkey')).toBeHidden()
+  await btn.click()
+  await expect(btn).toHaveAttribute('aria-expanded', 'true')
+  const panel = page.locator('#pg-tlkey')
+  await expect(panel).toBeVisible()
+  await expect(panel).toContainText('yalnız köməkçidir')
+  await expect(panel.locator('.pg-tlkey-item')).toHaveCount(17)
+  await expect(panel.getByRole('button', { name: 'ح hərfini dinlə' })).toBeVisible()
+  // növbəti addımda açıq qalır, yenidən basanda bağlanır
+  await page.getByRole('button', { name: 'Növbəti' }).click()
+  await expect(page.locator('#pg-tlkey')).toBeVisible()
+  await page.getByRole('button', { name: /Hərf açarı/ }).click()
+  await expect(page.locator('#pg-tlkey')).toBeHidden()
+  expectCleanConsole(consoleProblems)
+})
+
+test('təşəhhüd: sağ əlin iki forması, baxış, ixtilaf qeydi', async ({ page, consoleProblems }) => {
+  await openPrayer(page, '/prayerguide', 'fajr')
+  const idx = buildSequence(2).findIndex(s => s.id === 'final2')
+  await page.locator('.pg-stepper-btn').nth(idx).click()
+  const card = page.locator('.pg-step-card')
+  await expect(card).toHaveAttribute('data-step', 'final2')
+  const th = card.getByTestId('tashahhud-hands')
+  await expect(th).toBeVisible()
+  await expect(th.locator('[data-form]')).toHaveCount(2)
+  await expect(th.locator('[data-form="fist"]')).toContainText('Müslim 580')
+  await expect(th.locator('[data-form="ring"]')).toContainText('Əbu Davud 726 (Albani: səhih)')
+  await expect(th.locator('[data-fact="gaze"]')).toContainText('Nəsai 1275 (Albani: həsən səhih)')
+  await expect(th.getByRole('note')).toContainText('İmamınızdan soruşun')
+  // təşəhhüd olmayan addımda göstərilmir
+  await page.getByRole('button', { name: 'Növbəti' }).click()
+  await expect(card).toHaveAttribute('data-step', 'salawat')
+  await expect(card.getByTestId('tashahhud-hands')).toHaveCount(0)
+  expectCleanConsole(consoleProblems)
+})
+
+test('ingiliscə: işarəli transliterasiya, təkbirdə səviyyə adı', async ({ page }) => {
+  await openPrayer(page, '/en/prayerguide', 'fajr')
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('.pg-step-card [data-zikr="takbir"] .pg-zikr-tl')).toHaveText('Allāhu akbar')
+  await expect(page.locator('[data-hands="takbir"] svg.hd-svg')).toContainText('Shoulder level')
+})
+
+test('video təlimi: basana qədər YouTube-a sorğu yoxdur; dilə görə video (az / en / ar)', async ({ page, consoleProblems }) => {
+  const yt = []
+  await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, route => { yt.push(route.request().url()); route.fulfill({ status: 200, contentType: 'text/html', body: '<html></html>' }) })
+  await page.goto('/prayerguide')
+  await settle(page)
+  const box = page.getByTestId('prayer-video')
+  await box.scrollIntoViewIfNeeded()
+  await expect(box.getByTestId('pg-video-play')).toBeVisible()
+  await expect(box).toContainText('Ramin Mütəllim')
+  expect(yt).toEqual([])
+  await box.getByTestId('pg-video-play').click()
+  await expect(box.getByTestId('pg-video-frame')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/HGW6YoiNwlg?autoplay=1&playsinline=1&rel=0')
+  await page.goto('/en/prayerguide')
+  await settle(page)
+  await page.getByTestId('pg-video-play').click()
+  await expect(page.getByTestId('pg-video-frame')).toHaveAttribute('src', /\/embed\/2ZEmsdEOpbk\?/)
+  await page.goto('/ar/prayerguide')
+  await settle(page)
+  await page.getByTestId('pg-video-play').click()
+  await expect(page.getByTestId('pg-video-frame')).toHaveAttribute('src', /\/embed\/tjp7wiUaPZk\?/)
+  expectCleanConsole(consoleProblems)
+})

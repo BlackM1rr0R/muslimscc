@@ -140,6 +140,7 @@ const CharbaghPage = lazy(() => import('./pages/CharbaghPage'))
 const CaravanseraiPage = lazy(() => import('./pages/CaravanseraiPage'))
 const HammamPage = lazy(() => import('./pages/HammamPage'))
 const MihrabPage = lazy(() => import('./pages/MihrabPage'))
+const TawheedPage = lazy(() => import('./pages/TawheedPage'))
 const MinbarPage = lazy(() => import('./pages/MinbarPage'))
 const BimaristanPage = lazy(() => import('./pages/BimaristanPage'))
 const BaytAlHikmaPage = lazy(() => import('./pages/BaytAlHikmaPage'))
@@ -550,6 +551,7 @@ function AppInner() {
       case 'caravanserai': return <CaravanseraiPage setPage={navigate} />
       case 'hammam': return <HammamPage setPage={navigate} />
       case 'mihrab': return <MihrabPage setPage={navigate} />
+      case 'tawheed': return <TawheedPage setPage={navigate} />
       case 'minbar': return <MinbarPage setPage={navigate} />
       case 'bimaristan': return <BimaristanPage setPage={navigate} />
       case 'baytalhikma': return <BaytAlHikmaPage setPage={navigate} />

@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {
   ACTIONS, ZIKR, PRAYERS, WUDU, WUDU_AFTER, PG_TEXT, COLLECTIONS, BOOKS,
+  TASHAHHUD_HAND, TASHAHHUD_STEPS, SUNAN_GRADE_TEXT,
   buildSequence, refText, refUrl,
 } from '../../src/data/prayerGuide.js'
 import { AUDIO_CREDITS } from '../../src/data/prayerGuideCredits.js'
@@ -160,5 +161,48 @@ describe('prayerGuide — səs', () => {
     expect(ZIKR.fatiha.quran.ayahs).toHaveLength(7)
     expect(ZIKR.ikhlas.quran).toMatchObject({ s: 112, first: 6222 })
     expect(ZIKR.ikhlas.quran.ayahs).toHaveLength(4)
+  })
+})
+
+// Sünən istinadlarının Albani hökmləri — fawazahmed0/hadith-api ərəb nəşrindən
+// (saytın hədis kitabxanası ilə eyni mənbə), mətn tutuşdurularaq yoxlanılıb.
+// Yeni Sünən istinadı əlavə edəndə buraya da yoxlanmış hökmü yazın.
+const VERIFIED_SUNAN = {
+  'abudawud:101': 'Sahih', 'abudawud:142': 'Sahih', 'abudawud:726': 'Sahih', 'abudawud:753': 'Sahih',
+  'abudawud:775': 'Sahih', 'abudawud:874': 'Sahih', 'abudawud:990': 'Hasan Sahih', 'abudawud:996': 'Sahih',
+  'nasai:102': 'Hasan Sahih', 'nasai:1275': 'Hasan Sahih',
+}
+const SUNAN_C = new Set(['abudawud', 'tirmidhi', 'nasai'])
+
+describe('prayerGuide — Sünən hökmləri və təşəhhüd əlləri', () => {
+  const allRefs = () => [
+    ...Object.values(ACTIONS).flatMap(a => a.refs),
+    ...WUDU.flatMap(w => w.refs),
+    ...TASHAHHUD_HAND.forms.flatMap(f => f.refs), ...TASHAHHUD_HAND.left.refs, ...TASHAHHUD_HAND.gaze.refs,
+  ]
+
+  it('hər Sünən istinadının hökmü yoxlanmış siyahıdadır və mətndə düzgün göstərilir', () => {
+    for (const r of allRefs().filter(x => SUNAN_C.has(x.c))) {
+      const key = `${r.c}:${r.n}`
+      expect(VERIFIED_SUNAN[key], `${key} yoxlanmayıb`).toBeTruthy()
+      expect(r.g || 'Sahih', key).toBe(VERIFIED_SUNAN[key])
+      expect(SUNAN_GRADE_TEXT[r.g || 'Sahih'], key).toBeTruthy()
+    }
+    expect(refText({ c: 'nasai', n: '1275', g: 'Hasan Sahih' }, 'az')).toBe('Nəsai 1275 (Albani: həsən səhih)')
+    expect(refText({ c: 'abudawud', n: '990', g: 'Hasan Sahih' }, 'en')).toBe('Abu Dawud 990 (al-Albani: hasan sahih)')
+    expect(refText({ c: 'abudawud', n: '726' }, 'en')).toBe('Abu Dawud 726 (al-Albani: sahih)')
+    for (const g of Object.values(SUNAN_GRADE_TEXT)) for (const l of LANGS) expect(filled(g[l])).toBe(true)
+  })
+
+  it('təşəhhüd əlləri: iki forma, sol əl, baxış, ixtilaf qeydi — 5 dildə, dəlilli', () => {
+    expect(TASHAHHUD_HAND.forms.map(f => f.id)).toEqual(['fist', 'ring'])
+    for (const f of TASHAHHUD_HAND.forms) { expectLangs(f.name, f.id); expectLangs(f.text, f.id); expect(f.refs.length).toBeGreaterThan(0) }
+    expect(TASHAHHUD_HAND.forms[0].refs).toEqual([{ c: 'muslim', n: '580' }])
+    expect(TASHAHHUD_HAND.forms[1].refs.map(r => `${r.c}:${r.n}`)).toEqual(['muslim:579', 'abudawud:726'])
+    expect(TASHAHHUD_HAND.gaze.refs.map(r => `${r.c}:${r.n}:${r.g}`)).toEqual(['nasai:1275:Hasan Sahih', 'abudawud:990:Hasan Sahih'])
+    for (const k of ['title', 'sub', 'note']) expectLangs(TASHAHHUD_HAND[k], k)
+    expectLangs(TASHAHHUD_HAND.left.text, 'left'); expectLangs(TASHAHHUD_HAND.gaze.text, 'gaze')
+    expect(TASHAHHUD_HAND.note.az).toMatch(/imamınızdan soruşun/)
+    expect([...TASHAHHUD_STEPS].every(id => ACTIONS[id] && ACTIONS[id].pose !== 'stand')).toBe(true)
   })
 })

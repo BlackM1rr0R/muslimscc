@@ -97,6 +97,8 @@ export const NAV_GROUPS = [
     items: [
       { key: 'learn', icon: '📘',
         label: { az: 'Dərslər', en: 'Lessons', ru: 'Уроки', ar: 'الدروس', tr: 'Dersler' } },
+      { key: 'tawheed', icon: '📘',
+        label: { az: 'Tövhid', en: 'Tawheed', ru: 'Таухид', ar: 'التوحيد', tr: 'Tevhid' } },
       { key: 'newmuslim', icon: '🌱',
         label: { az: 'Yeni müsəlmanın yolu', en: 'New Muslim path', ru: 'Путь нового мусульманина', ar: 'طريق المسلم الجديد', tr: 'Yeni Müslüman yolu' } },
       // P2: həyat bələdçiləri

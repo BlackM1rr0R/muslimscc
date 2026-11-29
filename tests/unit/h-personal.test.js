@@ -51,7 +51,7 @@ describe('homeLayout', () => {
   it('saxla / oxu: susmaya görə ilə eynidirsə açar silinir', () => {
     HL.saveLayout(HL.moveItem(HL.defaultLayout(), 's', 'names', -1), storage)
     expect(mem.has(HL.LAYOUT_KEY)).toBe(true)
-    expect(HL.readLayout(storage).s.o.at(-1)).toBe('tawheed')
+    expect(HL.readLayout(storage).s.o.at(-1)).toBe('feats')
     HL.saveLayout(HL.defaultLayout(), storage)
     expect(mem.has(HL.LAYOUT_KEY)).toBe(false)
     mem.set(HL.LAYOUT_KEY, '{bad json')

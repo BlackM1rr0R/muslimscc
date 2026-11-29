@@ -89,6 +89,9 @@ import { MH_T } from '../src/components/mihrab/mihrabText.js'
 import { MB_T } from '../src/components/minbar/minbarText.js'
 import { BM_T } from '../src/components/bimaristan/bimaristanText.js'
 import { BH_T } from '../src/components/baytalhikma/bhText.js'
+import { TW_T } from '../src/components/tawheed/tawheedText.js'
+import { TW_KINDS, TW_ALL_THREE, TW_MEANING, TW_NAFY, TW_CONDS, TW_HADITH, TW_LESSONS, TW_SRC, KALIMA_FULL } from '../src/components/tawheed/tawheedData.js'
+import { TW_AR } from '../src/data/tawheedAyahs.gen.js'
 import { SPACES as DA_SPACES, SPACE_IDS as DA_SPACE_IDS } from '../src/components/domeacoustics/impulse.js'
 
 // detail.js lüğəti glossarySource.js-dən oxuyur (prerender: meta + statik blok)
@@ -1041,6 +1044,46 @@ function baytAlHikmaBody(lang) {
   )
 }
 
+// ═══ Tövhid (/tawheed), 2026-11-29 — səhifədəki eyni mətn; ayələr saytın Osmani mətni (tawheedAyahs.gen.js)
+// + səhifədəki tərcümə nəşri (ərəbcədə tərcümə yoxdur); hədis — yalnız istinad (kitabxanaya keçid) ═══
+function twAyahs(range, lang, t) {
+  const refs = expandRange(range)
+  const ed = lang !== 'ar' && EDITION[lang] ? edition(EDITION[lang]) : null
+  const [s, a] = refs[0].split(':').map(Number)
+  const ar = refs.map(r => `${esc(TW_AR[r])} ﴿${khArNum(r.split(':')[1])}﴾`).join(' ')
+  const tr = ed ? refs.map(r => { const [ss, aa] = r.split(':').map(Number); return `${aa}. ${esc(trAyah(ed.ayahs[ss - 1][aa - 1], lang))}` }).join(' ') : ''
+  const by = ed ? (ed.edition?.name || ed.edition?.englishName || '') : ''
+  return `<blockquote><p lang="ar" dir="rtl">${ar}</p>${tr ? `<p>${tr}</p><p><small>${esc(t.trOf(by))}</small></p>` : ''}` +
+    `<p><a href="${pathFor('quran', lang, s)}?a=${a}">${esc(khRange(range, lang))}</a></p></blockquote>`
+}
+function tawheedBody(lang) {
+  const t = TW_T[lang] || TW_T.en
+  const lib = pathFor('hadithbooks', lang)
+  const hLinks = (ids) => ids.map(id => { const h = TW_HADITH[id]; return `<a href="${lib}#${h.book}/${h.sec}/${h.n}">${esc(localizeSource(h.label, lang))}</a>` }).join(', ')
+  const kinds = TW_KINDS.map(k => { const x = t.kinds[k.id]; return `<section><h3><span lang="ar" dir="rtl">${esc(k.ar)}</span> — ${esc(x.name)}</h3>` +
+    `<p><strong>${esc(t.lbl.def)}:</strong> ${esc(x.def)}</p><ul>${x.inc.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` +
+    `<p><strong>${esc(t.lbl.opp)}:</strong> ${esc(x.opp)}</p><p><strong>${esc(t.lbl.note)}:</strong> ${esc(x.note)}</p>` +
+    k.refs.map(r => twAyahs(r, lang, t)).join('') + `</section>` }).join('')
+  const conds = TW_CONDS.map(c => { const x = t.conds[c.id]; return `<li><strong><span lang="ar" dir="rtl">${esc(c.ar)}</span> — ${esc(x.name)}</strong>` +
+    `${c.extra ? ` (${esc(t.clbl.extra)})` : ''}: ${esc(x.text)}${x.opp ? ` ${esc(t.clbl.opp)}: ${esc(x.opp)}.` : ''}` +
+    `${c.hadith.length ? ` ${esc(t.clbl.hadith)}: ${hLinks(c.hadith)}.` : ''}${twAyahs(c.ref, lang, t)}</li>` }).join('')
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('tawheed', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.kindsTitle, pp(t.kindsLead) + kinds + `<h3>${esc(t.allThreeTitle)}</h3>` + pp(t.allThree) + twAyahs(TW_ALL_THREE, lang, t)) +
+    sec(t.meaningTitle, pp(t.meaningLead) + `<p><strong>${esc(t.rightH)}:</strong> <span lang="ar" dir="rtl">لَا مَعْبُودَ بِحَقٍّ إِلَّا ٱللَّهُ</span>${lang !== 'ar' ? ` — ${esc(t.right)}` : ''}</p>` +
+      `<p><strong>${esc(t.wrongH)}</strong> ${esc(t.wrong)}</p>` + pp(t.meaningEv) + TW_MEANING.refs.map(r => twAyahs(r, lang, t)).join('')) +
+    sec(t.nafyTitle, `<p lang="ar" dir="rtl">${esc(KALIMA_FULL)}</p>` + pp(t.nafyLead) +
+      `<ul>${['all', 'nafy', 'ithbat'].map(k => `<li><strong>${esc(t.parts[k].h)}:</strong> ${esc(t.parts[k].text)}</li>`).join('')}</ul>` +
+      `<h3>${esc(t.nafyEvTitle)}</h3>` + TW_NAFY.refs.map(r => pp(t.nafyEv[r]) + twAyahs(r, lang, t)).join('')) +
+    sec(t.condsTitle, pp(t.condsLead) + pp(t.countNote) + `<ol>${conds}</ol>` + pp(t.ibnBazNote) + pp(t.hadithNote)) +
+    sec(t.linksTitle, `<ul>${TW_LESSONS.map(sl => `<li><a href="${pathFor('learn', lang, sl)}">${esc(t.lessons[sl].title)}</a> — ${esc(t.lessons[sl].text)}</li>`).join('')}</ul>`) +
+    sec(t.allSourcesTitle, `<ul>${Object.values(TW_SRC).map(x => `<li><a href="${esc(x.url)}" rel="noopener"><bdi lang="${x.lang}">${esc(x.label)}</bdi></a></li>`).join('')}</ul>`) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['names', 'quranprophets', 'newmuslim', 'glossary']),
+  )
+}
+
 // ═══ Kisva yaxından (/kiswa) və Hilyə-i Şərif (/hilye), 2026-11-28 — səhifədəki eyni mətn ═══
 // Ayələr: saytın Osmani mətni (kiswaHilyeAyahs.gen.js) + səhifədəki tərcümə nəşri; ərəbcədə tərcümə yoxdur.
 // Kisvada ayələr yalnız künc panellərində və TARİXİ muzey nümunələrində; mənbələr linkli.
@@ -1277,6 +1320,7 @@ export function staticBodyFor(key, lang, param = null) {
   if (key === 'minbar') return param == null ? minbarBody(lang) : ''
   if (key === 'bimaristan') return param == null ? bimaristanBody(lang) : ''
   if (key === 'baytalhikma') return param == null ? baytAlHikmaBody(lang) : ''
+  if (key === 'tawheed') return param == null ? tawheedBody(lang) : ''
   if (key === 'hadith') return param ? hadithBody(lang, param) : hadithListBody(lang)
   // Hisnul-Müslim: zikr səhifəsi və siyahının statik bloku yalnız ərəbcə (routes.js → DETAILS.hisn.langs)
   if (key === 'hisn') return lang !== 'ar' ? '' : param ? hisnDuaBody(param) : hisnListBody()

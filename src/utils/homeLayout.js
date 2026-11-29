@@ -18,8 +18,10 @@ export const LAYOUT_KEY = 'home_layout_v1'
 export const LAYOUT_EVENT = 'mcc-homelayout'
 
 // Hero-dan aşağıdakı bölmələr (admin məzmunu və CTA həmişə sonda — sabit)
+// 'tawheed' ən yuxarıda (2026-11-29, sahibin qərarı): sayta yeni girən ilk Tövhidi görsün;
+// öz sırasını saxlamış istifadəçilərdə sıra dəyişmir (applyOrder)
 // 'now' — "İndi sizin üçün" (components/home/NowForYou): günün vaxtına uyğun təkliflər
-export const HOME_SECTIONS = ['stories', 'now', 'today', 'myday', 'wird', 'quick', 'daystory', 'start', 'feats', 'tawheed', 'names']
+export const HOME_SECTIONS = ['tawheed', 'stories', 'now', 'today', 'myday', 'wird', 'quick', 'daystory', 'start', 'feats', 'names']
 // B «Günəş yolu relsi»: ana səhifənin dayanacaqları (hero — Sübh; bölmələr görünən sıraya görə qalanlara bölünür)
 export const SUN_STOPS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
 // "Bu gün" panelinin kartları

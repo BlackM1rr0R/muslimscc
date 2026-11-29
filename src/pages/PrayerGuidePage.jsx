@@ -8,6 +8,10 @@
 //   planı (HandDetail: əllər necə tutulur/harada durur + qısa izah və dəlil).
 //   Addımlar yuxarıda üfüqi stepper-dədir (rükətlərə bölünmüş çiplər).
 //   nə edilir, nə deyilir (ərəbcə + transliterasiya + məna + səs), mənbələr.
+//   Transliterasiya (az/en/tr) işarəlidir — ərəb mətnindən qayda əsaslı
+//   çevirici ilə qurulur (scripts/build-prayer-translit.mjs); «?» hərf açarı
+//   çətin hərfləri səsi ilə göstərir (TranslitKey). Təşəhhüd addımlarında
+//   sağ əlin iki forması, baxış və ixtilaf qeydi (TashahhudHands).
 // • Kağızla namaz: ?mode=paper — tam ekran köməkçi (components/prayer/PaperMode).
 // • Dəstəmaz: 8 addım, eyni üslubda təsvir (WuduPose) və dəlillər.
 // Məzmun və mənhəc qaydaları: src/data/prayerGuide.js.
@@ -24,9 +28,13 @@ import PrayerPose from '../components/prayer/PrayerPose'
 import WuduPose from '../components/prayer/WuduPose'
 import PrayerAudio from '../components/prayer/PrayerAudio'
 import PaperMode from '../components/prayer/PaperMode'
+import PrayerVideo from '../components/prayer/PrayerVideo'
 import HandDetail, { hasHandDetail } from '../components/prayer/HandDetail'
+import TashahhudHands from '../components/prayer/TashahhudHands'
+import { TranslitKeyButton, TranslitKeyPanel } from '../components/prayer/TranslitKey'
+import { zikrTl } from '../components/prayer/zikrTl'
 import {
-  ACTIONS, BOOKS, PG_TEXT, PRAYERS, WUDU, WUDU_AFTER, WUDU_NOTE, ZIKR,
+  ACTIONS, BOOKS, PG_TEXT, PRAYERS, TASHAHHUD_STEPS, WUDU, WUDU_AFTER, WUDU_NOTE, ZIKR,
   buildSequence, refText, refUrl,
 } from '../data/prayerGuide'
 import { AUDIO_CREDITS, CREDIT_ORDER } from '../data/prayerGuideCredits'
@@ -98,7 +106,7 @@ function scrollToStep() {
 function ZikrBlock({ id, lang, t, compact = false, fullMeaning }) {
   const z = ZIKR[id]
   if (!z) return null
-  const tl = lang === 'ar' ? '' : (pickUi(z.tl, lang, 'en'))
+  const tl = zikrTl(id, lang)
   return (
     <div className={`pg-zikr ${compact ? 'pg-zikr--compact' : ''}`} data-zikr={id}>
       <p className="pg-zikr-ar ui-arabic" lang="ar" dir="rtl">{z.ar}</p>
@@ -121,6 +129,20 @@ function ZikrBlock({ id, lang, t, compact = false, fullMeaning }) {
         </div>
       )}
     </div>
+  )
+}
+
+// «Nə deyilir» başlığı + hərf açarı (ərəbcə interfeysdə transliterasiya yoxdur)
+function SayHead({ t, lang, open, onToggle }) {
+  if (lang === 'ar') return <span className="pg-label">{t.whatSay}</span>
+  return (
+    <>
+      <div className="pg-say-head">
+        <span className="pg-label">{t.whatSay}</span>
+        <TranslitKeyButton open={open} onToggle={onToggle} lang={lang} />
+      </div>
+      <TranslitKeyPanel open={open} lang={lang} />
+    </>
   )
 }
 
@@ -325,6 +347,8 @@ export default function PrayerGuidePage({ setPage }) {
   const [step, setStep] = useState(0)
   const [wuduStep, setWuduStep] = useState(0)
   const [dir, setDir] = useState('')
+  const [tlKeyOpen, setTlKeyOpen] = useState(false)
+  const toggleTlKey = () => setTlKeyOpen(o => !o)
   const pushedPaper = useRef(false)
 
 
@@ -492,7 +516,7 @@ export default function PrayerGuidePage({ setPage }) {
 
                   {(action.lead || action.say.length > 0) && (
                     <div className="pg-block">
-                      <span className="pg-label">{t.whatSay}</span>
+                      <SayHead t={t} lang={lang} open={tlKeyOpen} onToggle={toggleTlKey} />
                       {action.lead && (
                         <div className="pg-lead-row">
                           <span className="pg-lead-label">{t.transition}</span>
@@ -505,6 +529,8 @@ export default function PrayerGuidePage({ setPage }) {
                       ))}
                     </div>
                   )}
+
+                  {TASHAHHUD_STEPS.has(cur.id) && <TashahhudHands lang={lang} />}
 
                   <Note note={action.note} ask={action.askImam} lang={lang} t={t} />
                   <Refs refs={action.refs} lang={lang} t={t} />
@@ -567,7 +593,7 @@ export default function PrayerGuidePage({ setPage }) {
                       </div>
                       {wudu.say.length > 0 && (
                         <div className="pg-block">
-                          <span className="pg-label">{t.whatSay}</span>
+                          <SayHead t={t} lang={lang} open={tlKeyOpen} onToggle={toggleTlKey} />
                           {wudu.say.map(id => <ZikrBlock key={id} id={id} lang={lang} t={t} />)}
                         </div>
                       )}
@@ -606,6 +632,8 @@ export default function PrayerGuidePage({ setPage }) {
         </div>
       </section>
 
+      {/* Video təlimi — sahibin seçdiyi videolar, basanda yüklənir */}
+      <PrayerVideo lang={lang} />
       <RakatOverview lang={lang} />
       <Pillars lang={lang} />
       {/* v6.6: rəkət sayğacı — kamera ilə səcdəni tanıyır (toxunuşsuz) və ya toxunuşla */}

@@ -861,6 +861,9 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
 .hp-name-en { color: var(--text-tertiary); font-size: 13px; line-height: 1.4; }
 .hp-names-grid--ar .hp-name-ar { font-size: 32px; }
 .hp-names-more { display: flex; justify-content: center; margin-top: 28px; }
+/* Tövhid → /tawheed (tam səhifə) */
+.hp-tw-more { position: relative; display: flex; justify-content: center; margin-top: 24px; }
+.hp-tw-more .ui-btn { min-height: 44px; white-space: normal; text-align: center; }
 
 @media (max-width: 1279.98px) and (min-width: 1024px), (max-width: 900px) {
   .hp-names-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1054,6 +1057,7 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
   .hp-tw .hp-tw-panel { grid-area: panel; margin: 0; max-width: none; align-self: stretch; }
   .hp-tw .hp-tw-facts { grid-area: facts; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; align-self: stretch; }
   .hp-tw .hp-tw-info { grid-area: info; margin-top: 8px; }
+  .hp-tw .hp-tw-more { grid-column: 1 / -1; margin-top: 8px; }
   .hp-tw .hp-tw-fact { justify-content: center; }
 }
 

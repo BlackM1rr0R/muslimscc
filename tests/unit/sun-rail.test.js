@@ -46,7 +46,7 @@ describe('slotAnchors', () => {
     const r = slotAnchors(HOME_SECTIONS, SUN_STOPS)
     const anchors = r.filter(x => x.anchor).map(x => x.anchor)
     expect(anchors).toEqual(['hs-sunrise', 'hs-dhuhr', 'hs-asr', 'hs-maghrib', 'hs-isha'])
-    expect(r[0]).toEqual({ id: 'stories', anchor: 'hs-sunrise' })
+    expect(r[0]).toEqual({ id: 'tawheed', anchor: 'hs-sunrise' })
     expect(r.at(-1).anchor).toBeUndefined()
   })
   it('şəxsi sıra — fazalar yenə artan qaydada (adla yox, yerlə bağlıdır)', () => {

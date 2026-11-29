@@ -11,6 +11,7 @@
 // olduğu kimi pages/HomePage.jsx-dən köçürülüb.
 // ═══════════════════════════════════════════════════════
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Icon from '../Icon'
 import { StatTile } from '../viz'
 import NumberTicker from '../../motion/NumberTicker'
@@ -82,6 +83,9 @@ const FEATURES = [
     title: { az: 'Zikr sayğacı', en: 'Dhikr Counter', ru: 'Счётчик зикра', ar: 'عداد الذكر', tr: 'Zikir Sayacı' },
     desc: { az: 'Sübhanallah, Əlhəmdulillah, Allahu Əkbər', en: 'SubhanAllah, Alhamdulillah, Allahu Akbar', ru: 'СубханАллах, Альхамдулиллях, Аллаху Акбар', ar: 'سبحان الله، الحمد لله، الله أكبر', tr: 'Sübhanallah, Elhamdülillah, Allahu Ekber' } },
 ]
+
+// «Ətraflı» keçidi — /tawheed (tam səhifə)
+const TW_MORE = { az: 'Ətraflı: tövhidin növləri, kəlmənin mənası və şərtləri', en: 'Learn more: the categories, the meaning and the conditions', ru: 'Подробнее: виды таухида, смысл слов и условия', ar: 'المزيد: أقسام التوحيد ومعنى الكلمة وشروطها', tr: 'Daha fazlası: tevhidin kısımları, kelimenin anlamı ve şartları' }
 
 const TAWHEED_PILLARS = [
   {
@@ -263,6 +267,8 @@ export function TawheedSection({ lang, cv }) {
   const isAr = lk === 'ar'
   const [activeTW, setActiveTW] = useState(0)
   const twPillar = TAWHEED_PILLARS[activeTW]
+  const navigate = useNavigate()
+  const moreHref = pathFor('tawheed', lang)
   return (
     <section className="hp-tw ui-cv" style={cv}>
       {/* v2: tünd zümrüd "inverse" bölmə + incə xatəm naxışı (ui.css) */}
@@ -372,6 +378,15 @@ export function TawheedSection({ lang, cv }) {
                 lk==='tr'?'Tevhid kalbe huzur, hayata anlam, günahlara kefaret ve cennete giriş anahtarı verir. Allah buyurur: "İman edip imanlarını zulümle (şirk) karıştırmayanlar — güvende olanlar onlardır ve onlar doğru yoldadırlar." (En\'am 82)':
                 'Tawheed grants peace of heart, meaning in life, expiation of sins, and the key to Paradise. Allah says: "Those who believe and do not mix their faith with wrongdoing — for them is security, and they are rightly guided." (Al-An\'am 82)'}</p>
           </div>
+        </div>
+
+        {/* Tam səhifə: /tawheed — üç növ ətraflı, kəlmənin mənası, nəfy və isbat, şərtlər */}
+        <div className="hp-tw-more" data-reveal>
+          <a className="ui-btn ui-btn--inverse" href={moreHref} data-testid="hp-tw-more"
+            onClick={(e) => { if (plainClick(e)) { e.preventDefault(); navigate(moreHref) } }}>
+            {L(TW_MORE)}
+            <Icon name="arrow" size={18} className="ui-btn__icon ui-btn__icon--end ui-flip-rtl" />
+          </a>
         </div>
 
       </div>

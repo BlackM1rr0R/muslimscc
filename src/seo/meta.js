@@ -549,6 +549,20 @@ export const META = {
           d: 'أشعل الموقد في مقطع الحمّام: تسخّن النار الماء، ويجري الهواء الساخن تحت الأرضية، فتدفأ القاعتان الحارّة والدافئة ويبقى المسلخ باردًا. حمّامات جمبرلي طاش وخاصّكي خُرّم وكنجعلي خان في كرمان — كل معلومة بمصدرها.' },
   },
 
+  // Tövhid (/tawheed)
+  tawheed: {
+    az: { t: 'Tövhid — üç növü, «Lə iləhə illəllah»ın mənası, nəfy və isbat, şərtləri',
+          d: 'Tövhidin üç növü — rübubiyyət, uluhiyyət, əsma və sifat — dəlil ayələrlə. «Lə iləhə illəllah» kəlməsinin mənası: Allahdan başqa haqq məbud yoxdur; nəfy və isbat; kəlmənin yeddi (səkkiz) şərti — İbn Baz və alimlərin izahı ilə.' },
+    en: { t: 'Tawheed — Its Three Categories, the Meaning of La ilaha illallah and Its Conditions',
+          d: 'The three categories of tawheed — Lordship, worship, names and attributes — with evidence from the Quran. The meaning of La ilaha illallah: none has the right to be worshipped except Allah; negation and affirmation; the seven (eight) conditions of the testimony, as explained by scholars.' },
+    ru: { t: 'Таухид — три вида, смысл слов «Ля иляха илляллах», отрицание и утверждение, условия',
+          d: 'Три вида таухида — господство, поклонение, имена и атрибуты — с аятами-доводами. Смысл слов «Ля иляха илляллах»: нет никого, достойного поклонения по праву, кроме Аллаха; отрицание и утверждение; семь (восемь) условий свидетельства — по разъяснениям учёных.' },
+    tr: { t: 'Tevhid — Üç Kısmı, «Lâ ilâhe illallah»ın Anlamı, Nefy ve İsbat, Şartları',
+          d: 'Tevhidin üç kısmı — rubûbiyyet, ulûhiyyet, isim ve sıfatlar — delil ayetlerle. «Lâ ilâhe illallah»ın anlamı: Allah’tan başka hak mabut yoktur; nefy ve isbat; kelimenin yedi (sekiz) şartı — âlimlerin açıklamalarıyla.' },
+    ar: { t: 'التوحيد — أقسامه الثلاثة ومعنى لا إله إلا الله والنفي والإثبات وشروطها',
+          d: 'أقسام التوحيد الثلاثة: الربوبية والألوهية والأسماء والصفات بأدلتها من القرآن. ومعنى لا إله إلا الله: لا معبود بحق إلا الله، والنفي والإثبات، وشروط الكلمة السبعة (الثمانية) بشرح أهل العلم.' },
+  },
+
   // Mehrab və qiblə (/mihrab)
   mihrab: {
     az: { t: 'Mehrab və qiblə — mehrabı qurun, qiblə necə tapılırdı',

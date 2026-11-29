@@ -34,6 +34,10 @@ const SHAPES = {
   hold: { a: { index: -2, middle: 0, ring: 2, little: 5 }, curl: 28, thumb: [-22, -20, 14.5, 34, -34, 18] },
   // təşəhhüd — barmaqlar yığılıb, şəhadət barmağı işarə edir
   point: { a: { index: -2, middle: 1, ring: 3, little: 7 }, fold: ['middle', 'ring', 'little'], thumb: [-21, -24, 14, 28, -6, 0] },
+  // təşəhhüd, 1-ci forma — bütün barmaqlar yumulub, baş barmaq onların üstündə
+  fist: { a: { index: -2, middle: 1, ring: 3, little: 7 }, fold: ['middle', 'ring', 'little'], thumb: [-22, -20, 14, 26, 52, 18], thumbOver: true },
+  // təşəhhüd, 2-ci forma — baş barmaq orta barmağın üstündə (halqa); üzük və çeçələ yumulub
+  ring: { a: { index: -2, middle: 1, ring: 3, little: 7 }, fold: ['middle', 'ring', 'little'], thumb: [-22, -20, 14, 36, 22, 0], loop: [-8, -60, 9] },
 }
 
 const rad = (d) => (d * Math.PI) / 180
@@ -58,7 +62,7 @@ function nail(f) {
 }
 
 /**
- * <Hand x y rot s side="R|L" view="back|palm" shape="flat|spread|hold|point" arm={0} />
+ * <Hand x y rot s side="R|L" view="back|palm" shape="flat|spread|hold|point|fist|ring" arm={0} />
  * arm — qolluğun uzunluğu (biləkdən aşağı, yerli +y); 0 — yoxdur.
  */
 export function Hand({ x = 0, y = 0, rot = 0, s = 1, side = 'R', view = 'back', shape = 'flat', arm = 0, far = false, className = '' }) {
@@ -97,6 +101,9 @@ export function Hand({ x = 0, y = 0, rot = 0, s = 1, side = 'R', view = 'back', 
       {/* barmaq köklərindəki kontur ovucun altında qalsın */}
       <path d={PALM} className="hd-skin" />
       {sh.fold && <path d="M -11 -58 C -2 -62 12 -60 24 -52" className="hd-crease" strokeWidth="1.4" />}
+      {/* halqa: baş barmaqla orta barmağın görüşdüyü yer */}
+      {(sh.thumbOver || sh.loop) && !palmFront && thumbEls}
+      {sh.loop && !palmFront && <circle cx={sh.loop[0]} cy={sh.loop[1]} r={sh.loop[2]} className="hd-loop" fill="none" strokeWidth="2.2" />}
       {palmFront && (
         <>
           <path d="M -22 -36 C -10 -42 8 -44 24 -40" className="hd-crease" strokeWidth="1.3" />

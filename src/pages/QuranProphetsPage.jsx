@@ -48,6 +48,8 @@ const reducedMotion = () => {
 const shortName = (s) => { const i = String(s).indexOf(' ('); return i > 0 ? s.slice(0, i) : s }
 
 const RELATED = [
+  { page: 'tawheed', title: { az: 'Tövhid', en: 'Tawheed', ru: 'Таухид', ar: 'التوحيد', tr: 'Tevhid' },
+    text: { az: 'Bütün peyğəmbərlərin dəvəti: «Lə iləhə illəllah»', en: 'The call of every prophet: La ilaha illallah', ru: 'Призыв всех пророков: «Ля иляха илляллах»', ar: 'دعوة الأنبياء جميعًا: لا إله إلا الله', tr: 'Bütün peygamberlerin daveti: «Lâ ilâhe illallah»' } },
   { page: 'history', icon: 'history', title: { az: 'Peyğəmbərlər şəcərəsi', en: 'Family tree of the prophets', ru: 'Родословное древо пророков', ar: 'شجرة الأنبياء', tr: 'Peygamberler soy ağacı' },
     text: { az: 'İslam tarixi — peyğəmbərlər və Quranda adı keçən yerlər', en: 'Islamic history — the prophets and the places named in the Quran', ru: 'История ислама — пророки и места, названные в Коране', ar: 'التاريخ الإسلامي — الأنبياء والأماكن المذكورة في القرآن', tr: 'İslam tarihi — peygamberler ve Kur’an’da adı geçen yerler' } },
   { page: 'quranroots', title: { az: 'Kök axtarışı', en: 'Root search', ru: 'Поиск по корню', ar: 'البحث بالجذر', tr: 'Kök araması' },

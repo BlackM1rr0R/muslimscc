@@ -206,6 +206,8 @@ const V3 = {
 }
 
 const NAMES_RELATED = [
+  { to: 'tawheed', title: { az: 'Tövhid', en: 'Tawheed', ru: 'Таухид', ar: 'التوحيد', tr: 'Tevhid' },
+    sub: { az: 'Üç növ, o cümlədən əsma və sifat; kəlmənin mənası və şərtləri', en: 'Three categories, including the names and attributes; the meaning and conditions', ru: 'Три вида, в том числе имена и атрибуты; смысл и условия', ar: 'الأقسام الثلاثة ومنها الأسماء والصفات؛ معنى الكلمة وشروطها', tr: 'Üç kısım, isim ve sıfatlar dahil; kelimenin anlamı ve şartları' } },
   { learn: 'kitab-at-tawhid', title: { az: 'Kitabut-Tövhid', en: 'Kitab at-Tawhid', ru: 'Китаб ат-Таухид', ar: 'كتاب التوحيد', tr: 'Kitâbü’t-Tevhîd' },
     sub: { az: 'Tövhidin növləri, o cümlədən adlar və sifətlər', en: 'The categories of tawhid, including the names and attributes', ru: 'Виды таухида, в том числе имена и атрибуты', ar: 'أنواع التوحيد ومنها الأسماء والصفات', tr: 'Tevhidin kısımları, isim ve sıfatlar dahil' } },
   { to: 'dhikr', title: { az: 'Zikr və təsbeh', en: 'Dhikr and tasbih', ru: 'Зикр и тасбих', ar: 'الذكر والتسبيح', tr: 'Zikir ve tesbih' },

@@ -230,6 +230,8 @@ export const PAGES = [
   { key: 'scholars',     path: 'scholars',     priority: 0.85, changefreq: 'monthly' },
   { key: 'group',        path: 'group',        priority: 0.60, changefreq: 'monthly' },
   { key: 'learn',        path: 'learn',        priority: 0.85, changefreq: 'weekly'  },
+  // Tövhid — üç növ, «Lə iləhə illəllah»ın mənası, nəfy və isbat, şərtlər (components/tawheed)
+  { key: 'tawheed', path: 'tawheed', priority: 0.80, changefreq: 'monthly' },
   { key: 'holyplaces',   path: 'holyplaces',   priority: 0.75, changefreq: 'monthly' },
   // Kisva yaxından — Kəbənin örtüyünün adlı hissələri, mənbəli faktlar, tarixi muzey nümunələri (data/kiswaHilye.js; statik blok seo-body.mjs-də)
   { key: 'kiswa',        path: 'kiswa',        priority: 0.70, changefreq: 'monthly' },

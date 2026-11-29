@@ -18,6 +18,7 @@ import PrayerPose from './PrayerPose'
 import HandDetail, { hasHandDetail } from './HandDetail'
 import { ACTIONS, PRAYERS, ZIKR, buildSequence } from '../../data/prayerGuide'
 import { pickUi } from '../../utils/uiText'
+import { zikrTl } from './zikrTl'
 
 const SECONDS = [5, 8, 12, 20]
 const PREF_KEY = 'qm_paper_prefs'
@@ -39,7 +40,7 @@ function stepLines(step, lang) {
   const a = ACTIONS[step.id]
   return a.say.map(id => {
     const z = ZIKR[id]
-    return { id, ar: z.ar, tl: lang === 'ar' ? '' : (pickUi(z.tl, lang, 'en')), mean: pickUi(z.mean, lang, 'en'), repeat: z.repeat || 1 }
+    return { id, ar: z.ar, tl: zikrTl(id, lang), mean: pickUi(z.mean, lang, 'en'), repeat: z.repeat || 1 }
   })
 }
 
@@ -237,7 +238,7 @@ export default function PaperMode({ lang, t, onClose }) {
               </div>
               <h2 className="pm-action">{pickUi(a.name, lang, 'en')}</h2>
               {a.lead && (
-                <p className="pm-lead">{lang === 'ar' ? ZIKR[a.lead].ar : `${ZIKR[a.lead].tl[lang] || ZIKR[a.lead].tl.en} · `}{lang !== 'ar' && <span lang="ar" dir="rtl">{ZIKR[a.lead].ar}</span>}</p>
+                <p className="pm-lead">{lang === 'ar' ? ZIKR[a.lead].ar : `${zikrTl(a.lead, lang)} · `}{lang !== 'ar' && <span lang="ar" dir="rtl">{ZIKR[a.lead].ar}</span>}</p>
               )}
               {lines.length === 0 && <p className={`pm-say pm-say--do ${sizeClass((a.do[lang] || '').length)}`}>{pickUi(a.do, lang, 'en')}</p>}
               {lines.map(l => (

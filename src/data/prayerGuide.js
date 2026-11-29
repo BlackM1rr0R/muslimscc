@@ -30,8 +30,14 @@ export const COLLECTIONS = {
   quran:       { az: 'Quran', en: 'Quran', ru: 'Коран', ar: 'القرآن', tr: "Kur'an" },
 }
 
-// Sünən hədisləri üçün Albaninin hökmü göstərilir
+// Sünən hədisləri üçün Albaninin hökmü göstərilir. Hökm fawazahmed0/hadith-api
+// ərəb nəşrindən (saytın hədis kitabxanası ilə eyni mənbə) OLDUĞU KİMİ götürülür,
+// rəvayətin mətni tutuşdurulduqdan sonra; istinadda `g` yoxdursa — "Sahih".
 export const GRADE_SAHIH = { az: 'Albani: səhih', en: 'al-Albani: sahih', ru: 'аль-Альбани: достоверный', ar: 'صححه الألباني', tr: 'Elbani: sahih' }
+export const SUNAN_GRADE_TEXT = {
+  'Sahih': GRADE_SAHIH,
+  'Hasan Sahih': { az: 'Albani: həsən səhih', en: 'al-Albani: hasan sahih', ru: 'аль-Альбани: хасан сахих', ar: 'قال الألباني: حسن صحيح', tr: 'Elbani: hasen sahih' },
+}
 
 export const BOOKS = {
   albani:   { az: 'Albani, «Sifətu salatin-Nəbiyy»', en: 'al-Albani, "Sifat Salat an-Nabi"', ru: 'аль-Альбани, «Сифату салят ан-Наби»', ar: 'الألباني، «صفة صلاة النبي ﷺ»', tr: 'Elbani, "Sıfatu Salati\'n-Nebi"' },
@@ -47,7 +53,8 @@ export function refText(ref, lang = 'az') {
   if (ref.book) return (BOOKS[ref.book] || {})[lang] || ''
   const c = COLLECTIONS[ref.c] || {}
   const name = c[lang] || c.en || ref.c
-  const grade = SUNAN.has(ref.c) ? ` (${GRADE_SAHIH[lang] || GRADE_SAHIH.en})` : ''
+  const gt = SUNAN_GRADE_TEXT[ref.g || 'Sahih'] || GRADE_SAHIH
+  const grade = SUNAN.has(ref.c) ? ` (${gt[lang] || gt.en})` : ''
   return `${name} ${ref.n}${grade}`
 }
 
@@ -241,7 +248,8 @@ export const ZIKR = {
 // ── Namaz addımları (hərəkətlər) ──
 // pose — PrayerPose; lead — keçid zikri (hərəkətə başlayarkən); say — əsas zikrlər;
 // refs — dəlillər; note — qeyd (askImam: ixtilaf var, imamdan soruşmaq tövsiyəsi)
-const R = (c, n) => ({ c, n: String(n) })
+// g — Sünən hədisinin hadith-api-dəki Albani hökmü (verbatim), "Sahih" deyilsə
+const R = (c, n, g) => (g ? { c, n: String(n), g } : { c, n: String(n) })
 const B = (book) => ({ book })
 
 export const ACTIONS = {
@@ -261,11 +269,11 @@ export const ACTIONS = {
     pose: 'takbir', say: ['takbir'],
     name: { az: 'Açılış təkbiri', en: 'Opening takbir', ru: 'Открывающий такбир', ar: 'تكبيرة الإحرام', tr: 'İftitah tekbiri' },
     do: {
-      az: 'Əllərinizi çiyinləriniz və ya qulaq ucları səviyyəsinə qaldırın və «Allahu əkbər» deyin. Namaz bununla başlayır.',
-      en: 'Raise your hands to the level of your shoulders or earlobes and say "Allahu akbar". The prayer begins with this.',
-      ru: 'Поднимите руки до уровня плеч или мочек ушей и скажите «Аллаху акбар». С этого начинается намаз.',
+      az: 'Əllərinizi çiyin bərabərinə və ya qulaqların yuxarı hissəsinə qədər qaldırın və «Allahu əkbər» deyin. Namaz bununla başlayır.',
+      en: 'Raise your hands to the level of your shoulders or the tops of your ears and say "Allahu akbar". The prayer begins with this.',
+      ru: 'Поднимите руки до уровня плеч или верхней части ушей и скажите «Аллаху акбар». С этого начинается намаз.',
       ar: 'ارفع يديك حَذوَ منكبيك أو إلى فروع أذنيك وقل: الله أكبر، وبها تبدأ الصلاة.',
-      tr: 'Ellerinizi omuz veya kulak memesi hizasına kaldırın ve "Allahu ekber" deyin. Namaz bununla başlar.',
+      tr: 'Ellerinizi omuz hizasına veya kulakların üst kısmı hizasına kaldırın ve "Allahu ekber" deyin. Namaz bununla başlar.',
     },
     refs: [R('bukhari', 735), R('muslim', 391), B('albani')],
   },
@@ -518,6 +526,85 @@ export const ACTIONS = {
   },
 }
 
+// ── Təşəhhüddə əllər: sağ əlin iki forması, sol əl, baxış (TashahhudHands) ──
+// Yalnız səhih rəvayətlərin qısa, neytral təsviri — hədis mətni köçürülmür.
+//   1-ci forma — bütün barmaqlar yumulur, şəhadət barmağı ilə işarə: Müslim 580
+//   2-ci forma — baş barmaq orta barmağın üstündə (halqa), şəhadət barmağı ilə
+//                işarə: Müslim 579; halqa — Əbu Davud 726 (Albani: Sahih)
+//   sol əl — sol bud/diz üstündə açıq: Müslim 579, 580
+//   baxış — işarə edən barmaqdan o yana keçmir: Nəsai 1275, Əbu Davud 990
+//           (hər ikisi Albani: Hasan Sahih — hadith-api, mətn tutuşdurulub)
+// Barmağın tərpədilməsi/sabit saxlanması və nə vaxt qaldırılması ixtilaflıdır —
+// hökm verilmir, "imamınızdan soruşun".
+export const TASHAHHUD_HAND = {
+  title: { az: 'Təşəhhüddə əllər', en: 'The hands in tashahhud', ru: 'Руки в ташаххуде', ar: 'اليدان في التشهد', tr: 'Teşehhüdde eller' },
+  sub: {
+    az: 'Səhih rəvayətlərdə sağ əl üçün iki forma nəql olunub.',
+    en: 'Authentic narrations report two forms of the right hand.',
+    ru: 'В достоверных преданиях передаются две формы правой руки.',
+    ar: 'وردت في الروايات الصحيحة لليد اليمنى صفتان.',
+    tr: 'Sahih rivayetlerde sağ el için iki şekil nakledilmiştir.',
+  },
+  forms: [
+    {
+      id: 'fist',
+      name: { az: '1-ci forma', en: 'Form 1', ru: 'Форма 1', ar: 'الصفة الأولى', tr: '1. şekil' },
+      text: {
+        az: 'Sağ əlin barmaqları yumulur, şəhadət barmağı ilə işarə edilir.',
+        en: 'The fingers of the right hand are folded and the index finger points.',
+        ru: 'Пальцы правой руки сжаты, указательным пальцем указывают.',
+        ar: 'تُقبض أصابع اليد اليمنى ويُشار بالسبابة.',
+        tr: 'Sağ elin parmakları kapatılır, şehadet parmağıyla işaret edilir.',
+      },
+      refs: [R('muslim', 580)],
+    },
+    {
+      id: 'ring',
+      name: { az: '2-ci forma', en: 'Form 2', ru: 'Форма 2', ar: 'الصفة الثانية', tr: '2. şekil' },
+      text: {
+        az: 'Baş barmaq orta barmağın üstünə qoyulub halqa düzəldilir, qalan iki barmaq yumulur, şəhadət barmağı ilə işarə edilir.',
+        en: 'The thumb rests on the middle finger, forming a ring, the other two fingers are folded, and the index finger points.',
+        ru: 'Большой палец кладут на средний, образуя кольцо, остальные два пальца сжаты, указательным пальцем указывают.',
+        ar: 'يُوضع الإبهام على الإصبع الوسطى محلِّقًا، وتُقبض الإصبعان الأخريان، ويُشار بالسبابة.',
+        tr: 'Baş parmak orta parmağın üstüne konup halka yapılır, diğer iki parmak kapatılır, şehadet parmağıyla işaret edilir.',
+      },
+      refs: [R('muslim', 579), R('abudawud', 726)],
+    },
+  ],
+  left: {
+    text: {
+      az: 'Sol ovuc sol budun (dizin) üstündə açıq qalır.',
+      en: 'The left palm rests open on the left thigh (knee).',
+      ru: 'Левая ладонь лежит раскрытой на левом бедре (колене).',
+      ar: 'الكفّ اليسرى مبسوطة على الفخذ (الركبة) اليسرى.',
+      tr: 'Sol avuç sol uyluğun (dizin) üstünde açık durur.',
+    },
+    refs: [R('muslim', 579), R('muslim', 580)],
+  },
+  gaze: {
+    text: {
+      az: 'Baxış işarə edən barmaqdan o yana keçmir.',
+      en: 'The gaze does not go beyond the pointing finger.',
+      ru: 'Взгляд не уходит дальше указывающего пальца.',
+      ar: 'لا يجاوز البصرُ الإشارةَ.',
+      tr: 'Bakış, işaret eden parmağın ötesine geçmez.',
+    },
+    refs: [R('nasai', 1275, 'Hasan Sahih'), R('abudawud', 990, 'Hasan Sahih')],
+  },
+  note: {
+    az: 'Barmağın tərpədilməsi və ya tərpədilmədən saxlanması, həmçinin onun nə vaxt qaldırılıb nə vaxta qədər saxlanması barədə alimlər arasında fikir ayrılığı var — imamınızdan soruşun.',
+    en: 'Scholars differ on whether the finger is moved or kept still, and on when it is raised and how long it is kept raised — ask your imam.',
+    ru: 'Учёные расходятся во мнениях, двигают ли пальцем или держат его неподвижно, а также когда его поднимают и до какого момента держат, — спросите своего имама.',
+    ar: 'اختلف العلماء في تحريك الإصبع أو تركها ساكنة، وفي وقت رفعها ومدّته، فاسأل إمامك.',
+    tr: 'Parmağın hareket ettirilip ettirilmeyeceği, ne zaman kaldırılıp ne zamana kadar tutulacağı konusunda alimler arasında görüş ayrılığı vardır — imamınıza danışın.',
+  },
+  labels: {
+    gaze: { az: 'Baxış', en: 'Gaze', ru: 'Взгляд', ar: 'النظر', tr: 'Bakış' },
+    ring: { az: 'Halqa', en: 'Ring', ru: 'Кольцо', ar: 'حلقة', tr: 'Halka' },
+  },
+}
+export const TASHAHHUD_STEPS = new Set(['tashahhud1', 'final2', 'final34'])
+
 // ── Namaz növləri ──
 export const PRAYERS = [
   { key: 'fajr', rakats: 2, icon: 'sunrise', name: { az: 'Sübh', en: 'Fajr', ru: 'Фаджр', ar: 'الفجر', tr: 'Sabah' } },
@@ -641,7 +728,7 @@ export const WUDU = [
       ar: 'امسح باطن أذنيك بالسبابتين وظاهرهما بالإبهامين.',
       tr: 'Şehadet parmaklarıyla kulakların içini, baş parmaklarla arkasını meshedin.',
     },
-    refs: [R('nasai', 102)],
+    refs: [R('nasai', 102, 'Hasan Sahih')],
   },
   {
     id: 'feet', pose: 'feet', say: [], times: 3,

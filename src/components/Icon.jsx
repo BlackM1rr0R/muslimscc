@@ -67,6 +67,8 @@ const P = {
   caravanserai: <><path d="M3.5 20.5h17" /><path d="M5 20.5V8.5h14v12" /><path d="M5 8.5V6h2v2.5M17 8.5V6h2v2.5" /><path d="M9.5 20.5v-4.5a2.5 2.5 0 0 1 5 0v4.5" /><path d="M8 11.5h1.5M14.5 11.5H16" /></>,
   hammam: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6a7 7 0 0 1 14 0v6" /><circle cx="9.5" cy="11" r=".6" /><circle cx="12" cy="9.8" r=".6" /><circle cx="14.5" cy="11" r=".6" /><path d="M9 4.5c-.8-.9.8-1.6 0-2.5M12 4.5c-.8-.9.8-1.6 0-2.5M15 4.5c-.8-.9.8-1.6 0-2.5" /></>,
   mihrab: <><path d="M4 20.5h16" /><path d="M5.5 20.5V4.5h13v16" /><path d="M8.5 20.5V12a3.5 3.5 0 0 1 7 0v8.5" /><path d="M12 8.5V7" /></>,
+  // Tövhid (/tawheed): dairə içində tək dik xətt — «bir» (canlı təsviri yoxdur)
+  tawheed: <><circle cx="12" cy="12" r="8.5" /><path d="M12 6.5v11" /><path d="M9.5 17.5h5" /></>,
   minbar: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-3h3v-3h3v-3h3v-3h3v12" /><path d="M14 8.5v-3h3v3" /><path d="M15.5 5.5V3" /></>,
   kaabadoor: <><rect x="4" y="3.5" width="16" height="17" rx="1" /><path d="M8 20.5v-11a4 4 0 0 1 8 0v11" /><path d="M12 9.5v11" /><circle cx="10.6" cy="14.5" r=".6" /><circle cx="13.4" cy="14.5" r=".6" /></>,
   domeacoustics: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6h14v6" /><path d="M5 14.5a7 7 0 0 1 14 0" /><path d="M12 7.5V5" /><path d="M9.5 17.5a3.5 3.5 0 0 1 5 0" /></>,
