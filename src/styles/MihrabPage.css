@@ -1,0 +1,191 @@
+/* ══════════════════════════════════════════════════════
+   /mihrab — Mehrab və qiblə (components/mihrab/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Kompas coğrafidir — güzgülənmir (dir=ltr).
+   Hərəkət: yeni görünən lay bir dəfə «enir» (transform + opacity, SONLU). Sonsuz animasiya yoxdur.
+   Azaldılmış hərəkətdə: laylar ani görünür. 360px-də tək sütun.
+   ══════════════════════════════════════════════════════ */
+.mh-page {
+  --mh-stone: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  --mh-marble: color-mix(in srgb, var(--surface-1) 86%, var(--text-muted));
+  --mh-gold: #b8862b;
+  --mh-tile: #1f6f8b;
+  --mh-tile2: #49a7b8;
+  --mh-red: #a5483a;
+  --mh-trad: #c27a12;
+}
+[data-theme="dark"] .mh-page { --mh-gold: #e0b45c; --mh-tile: #5fb4cf; --mh-tile2: #2c7387; --mh-red: #d9806f; --mh-trad: #f0a94a; }
+
+.mh-hero .breadcrumb, .mh-hero .bc-list { justify-content: flex-start; }
+.mh-hero .ui-container { text-align: start; }
+.mh-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+.mh-sub { margin: var(--space-5, 24px) 0 var(--space-2, 8px); font-size: var(--step-1); color: var(--text-strong); }
+
+/* — Qurucu — */
+.mh-build { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) {
+  .mh-build { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .mh-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+  .mh-ayahs { grid-column: 1 / -1; }
+}
+.mh-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
+.mh-style-seg { flex-wrap: wrap; }
+.mh-style-seg > button { min-height: 44px; white-space: normal; line-height: 1.25; }
+.mh-stage__art { border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); max-width: 420px; width: 100%; justify-self: center; }
+.mh-svg { display: block; width: 100%; height: auto; }
+.mh-stage__plan { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.mh-plan { display: block; width: 160px; height: auto; flex: none; }
+.mh-stage__planlbl { margin: 0; color: var(--text-strong); font-weight: 600; font-size: var(--step--1); }
+.mh-status { margin: 0; min-height: 3em; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; }
+.mh-stage__cap { display: grid; gap: 4px; color: var(--text-muted); line-height: 1.5; }
+
+/* SVG: laylar */
+.mh-layer { transform-box: view-box; transition: opacity .35s ease; }
+.mh-layer.is-hidden { opacity: 0; }
+.mh-layer.is-shown { opacity: 1; }
+.mh-wall { fill: var(--mh-stone); }
+.mh-course { stroke: color-mix(in srgb, var(--text-muted) 35%, transparent); stroke-width: 1; }
+.mh-floor { fill: color-mix(in srgb, var(--text-muted) 22%, var(--surface-1)); }
+.mh-floorline { stroke: var(--text-muted); stroke-width: 1.4; }
+.mh-axis { stroke: var(--brand); stroke-width: 2; stroke-linecap: round; }
+.mh-frame { fill: var(--mh-marble); stroke: var(--text-muted); stroke-width: 1.4; }
+.mh-frame--panels { fill: color-mix(in srgb, var(--mh-red) 18%, var(--mh-marble)); }
+.mh-frame--tile { fill: color-mix(in srgb, var(--mh-tile) 30%, var(--surface-1)); }
+.mh-frame__inner { fill: none; stroke: var(--text-muted); stroke-width: 1; }
+.mh-frame__tile { opacity: .55; }
+.mh-tile-bg { fill: color-mix(in srgb, var(--mh-tile) 22%, var(--surface-1)); }
+.mh-tile-fg { fill: var(--mh-tile2); opacity: .75; }
+.mh-roundel circle { fill: var(--surface-1); stroke: var(--mh-gold); stroke-width: 1.4; }
+.mh-roundel path { fill: none; stroke: var(--mh-gold); stroke-width: 1; }
+.mh-archband { fill: color-mix(in srgb, var(--mh-gold) 38%, var(--mh-marble)); stroke: var(--text-muted); stroke-width: 1.2; }
+.mh-vous { fill: var(--mh-marble); stroke: var(--text-muted); stroke-width: .8; }
+.mh-vous.is-alt { fill: var(--mh-red); }
+.mh-niche { fill: color-mix(in srgb, var(--text-muted) 18%, var(--surface-1)); stroke: var(--text-muted); stroke-width: 1.2; }
+.mh-shade-dark { stop-color: color-mix(in srgb, var(--text-muted) 48%, var(--surface-1)); }
+.mh-shade-light { stop-color: var(--surface-1); }
+.mh-facet--side { fill: color-mix(in srgb, var(--text-muted) 34%, var(--surface-1)); }
+.mh-facet__line { stroke: var(--text-muted); stroke-width: 1; }
+.mh-niche__flat { fill: color-mix(in srgb, var(--text-muted) 8%, var(--surface-1)); stroke: var(--text-muted); stroke-width: .8; }
+.mh-niche__tile { opacity: .6; }
+.mh-panel { fill: color-mix(in srgb, var(--mh-red) 45%, var(--surface-1)); }
+.mh-panel.is-alt { fill: color-mix(in srgb, var(--text-strong) 35%, var(--surface-1)); }
+.mh-flute { stroke: var(--text-muted); stroke-width: 1.3; fill: none; }
+.mh-hood-plain { fill: color-mix(in srgb, var(--mh-gold) 22%, var(--surface-1)); }
+.mh-cell { fill: color-mix(in srgb, var(--text-muted) 14%, var(--surface-1)); stroke: var(--text-muted); stroke-width: .9; }
+.mh-cell--t1 { fill: color-mix(in srgb, var(--text-muted) 22%, var(--surface-1)); }
+.mh-cell--t2 { fill: color-mix(in srgb, var(--text-muted) 30%, var(--surface-1)); }
+.mh-cell--t3 { fill: color-mix(in srgb, var(--mh-gold) 30%, var(--surface-1)); }
+.mh-hood-tile { fill: color-mix(in srgb, var(--mh-tile) 45%, var(--surface-1)); }
+.mh-hood-tile__line { fill: none; stroke: var(--surface-1); stroke-width: 2; }
+.mh-col__shaft { fill: var(--mh-marble); stroke: var(--text-muted); stroke-width: 1; }
+.mh-col__cap, .mh-col__base { fill: color-mix(in srgb, var(--mh-gold) 40%, var(--mh-marble)); stroke: var(--text-muted); stroke-width: 1; }
+.mh-col__twist { stroke: var(--text-muted); stroke-width: 1; }
+.mh-band { fill: color-mix(in srgb, var(--mh-tile) 40%, var(--surface-1)); stroke: var(--text-muted); stroke-width: .8; }
+.mh-svg--early .mh-band, .mh-svg--ottoman .mh-band { fill: color-mix(in srgb, var(--mh-gold) 30%, var(--surface-1)); }
+.mh-svg--mamluk .mh-band { fill: color-mix(in srgb, var(--mh-red) 26%, var(--surface-1)); }
+.mh-script { fill: none; stroke: var(--text-strong); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.mh-crest { fill: color-mix(in srgb, var(--mh-gold) 35%, var(--mh-marble)); stroke: var(--text-muted); stroke-width: 1.2; stroke-linejoin: round; }
+.mh-plan__wall { fill: var(--mh-stone); stroke: var(--text-muted); stroke-width: 1; }
+.mh-plan__niche { fill: var(--surface-1); stroke: var(--text-strong); stroke-width: 1.4; }
+.mh-plan__axis { stroke: var(--brand); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.mh-plan__arrow { fill: var(--brand); }
+.mh-plan__floor { stroke: var(--text-muted); stroke-width: 1; }
+
+/* — Addım düymələri və panel — */
+.mh-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.mh-side .ui-title { margin: 0; }
+.mh-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+.mh-step { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px; border: 1px solid var(--line-strong, var(--line));
+  border-radius: var(--radius-md); background: var(--surface-1); color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; }
+.mh-step:hover { background: var(--surface-2); }
+.mh-step:focus-visible, .mh-chip:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.mh-step[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.mh-step__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--brand); color: var(--text-strong); font-size: .8rem; background: var(--surface-1); }
+.is-done .mh-step__n, .is-on .mh-step__n, .mh-card__h .mh-step__n { background: var(--brand); color: var(--surface-1); }
+.mh-panel, .mh-stylecard { padding: var(--space-4, 16px); min-width: 0; }
+.mh-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.mh-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.mh-panel p, .mh-stylecard p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.mh-panel__note { color: var(--text-secondary, var(--text-body)); padding-inline-start: 12px; border-inline-start: 3px solid var(--brand); }
+.mh-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-block-start: var(--space-3, 12px); }
+.mh-nav .ui-btn { min-height: 44px; gap: 6px; }
+.mh-ayahs { min-width: 0; }
+.mh-ayahs .mh-sub { margin-block-start: 0; }
+
+/* — Mənbə sətri — */
+.mh-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.mh-src a, .mh-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.mh-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.mh-src a:focus-visible, .mh-srclist a:focus-visible, .mh-link:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Qiblə üsulları — */
+.mh-cards { list-style: none; margin: 0 0 var(--space-3, 12px); padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.mh-card { padding: var(--space-4, 16px); min-width: 0; }
+.mh-card__h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--step-0); color: var(--text-strong); }
+.mh-card p { margin: 0; line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.mh-q { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) { .mh-q { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+.mh-q__fig { margin: 0; padding: var(--space-3, 12px); display: grid; gap: 8px; min-width: 0; justify-items: center; }
+.mh-compass { display: block; width: 100%; max-width: 340px; height: auto; }
+.mh-compass__face { fill: var(--surface-1); stroke: var(--line-strong, var(--line)); stroke-width: 1.5; }
+.mh-compass__tick { stroke: var(--text-muted); stroke-width: 1; }
+.mh-compass__card { fill: var(--text-strong); font: 700 11px var(--font-label, sans-serif); }
+.mh-compass__hub { fill: var(--text-strong); }
+.mh-ray path:first-child { fill: none; stroke-linecap: round; }
+.mh-ray--modern path:first-child { stroke: var(--brand); stroke-width: 4; }
+.mh-ray--modern .mh-ray__head { fill: var(--brand); }
+.mh-ray--trad path:first-child { stroke: var(--mh-trad); stroke-width: 3; stroke-dasharray: 7 4; }
+.mh-ray--trad .mh-ray__head { fill: var(--mh-trad); }
+.mh-ray--rec path:first-child { stroke: var(--mh-trad); stroke-width: 2; }
+.mh-ray__lbl { fill: var(--text-strong); font: 700 9.5px var(--font-label, sans-serif); }
+.mh-sector { stroke-width: 1; }
+.mh-sector--rec { fill: color-mix(in srgb, var(--mh-trad) 28%, transparent); stroke: var(--mh-trad); }
+.mh-sector--modern { fill: color-mix(in srgb, var(--brand) 22%, transparent); stroke: var(--brand); }
+.mh-q__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; color: var(--text-muted); font-size: var(--step--1); }
+.mh-lg { display: inline-flex; align-items: center; gap: 6px; }
+.mh-lg__sw { display: inline-block; width: 24px; height: 0; border-top: 3px solid var(--brand); }
+.mh-lg__sw--trad { border-top: 3px dashed var(--mh-trad); }
+.mh-lg__sw--rec { border-top: 2px solid var(--mh-trad); }
+.mh-q__side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.mh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mh-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill); background: var(--surface-1);
+  color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; max-width: 100%; }
+.mh-chip:hover { background: var(--surface-2); }
+.mh-chip[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.mh-q__card { padding: var(--space-4, 16px); min-width: 0; }
+.mh-q__card p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.mh-q__city { margin: 0 0 8px; color: var(--text-muted); }
+.mh-q__sub { margin: 12px 0 6px; font-size: var(--step-0); color: var(--text-strong); }
+.mh-q__modern { font-weight: 600; color: var(--text-strong); }
+.mh-dl { display: grid; gap: 6px; margin: 0; }
+.mh-dl > div { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.mh-dl dt { color: var(--text-muted); font-size: var(--step--1); min-width: 10em; }
+.mh-dl dd { margin: 0; color: var(--text-strong); font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.mh-dirs { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 4px; line-height: 1.5; }
+.mh-dirs b { color: var(--text-strong); }
+.mh-note { margin: 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; max-width: 75ch; }
+.mh-note--box { display: flex; gap: 8px; align-items: flex-start; margin-block-start: var(--space-4, 16px); padding: var(--space-3, 12px); border-radius: var(--radius-md); background: var(--surface-2); color: var(--text-body); }
+.mh-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+.mh-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; }
+
+/* — Faktlar və mənbələr — */
+.mh-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.mh-fact { padding: var(--space-4, 16px); }
+.mh-fact p { margin: 0; line-height: var(--lh-body, 1.6); }
+.mh-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.mh-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.mh-about p { margin: 0; line-height: var(--lh-body, 1.6); }
+.mh-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.mh-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* — Hərəkət: yalnız icazə varsa (sonlu) — */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .mh-layer.is-shown { animation: mh-drop .5s cubic-bezier(.2, .7, .3, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) { .mh-layer { transition: none; } }
+html.a11y-reduce-motion .mh-layer, html.a11y-motion-user .mh-layer { transition: none; }
+@keyframes mh-drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 420px) {
+  .mh-chip { flex: 1 1 100%; }
+  .mh-dl dt { min-width: 0; flex-basis: 100%; }
+}

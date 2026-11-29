@@ -204,6 +204,24 @@ export const PAGES = [
   { key: 'manuscript',   path: 'manuscript',   priority: 0.70, changefreq: 'monthly' },
   // Kəbənin qapısı və açarı — qızıl qapı, tarixi, Bəni Şeybə (components/kaabadoor)
   { key: 'kaabadoor',    path: 'kaaba-door',   priority: 0.70, changefreq: 'monthly' },
+  // Zəmzəm quyusu — kəsik (SGS layları), nasos → Kudai → iki məscid, tarix (components/zamzam)
+  { key: 'zamzam', path: 'zamzam', priority: 0.70, changefreq: 'monthly' },
+  // Məmlük məscid lampası — qəndil: emalatxana, «yandır», Nur ayəsi (generator), muzey lampaları (components/mosquelamp)
+  { key: 'mosquelamp', path: 'mosque-lamp', priority: 0.70, changefreq: 'monthly' },
+  // Çahar bağ — İslam bağçası: plan, su axını, kəhriz, tarix (components/charbagh)
+  { key: 'charbagh', path: 'charbagh', priority: 0.70, changefreq: 'monthly' },
+  // Karvansara — Konya–Aksaray Selcuqlu yolu, plan, vəqf (components/caravanserai)
+  { key: 'caravanserai', path: 'caravanserai', priority: 0.70, changefreq: 'monthly' },
+  // Hamam — kəsik: külhan, döşəmə altı, otaqların isinməsi; tanınmış hamamlar (components/hammam)
+  { key: 'hammam', path: 'hammam', priority: 0.70, changefreq: 'monthly' },
+  // Mehrab və qiblə — mehrabı qurun, qiblə tarixdə necə tapılırdı (components/mihrab)
+  { key: 'mihrab', path: 'mihrab', priority: 0.70, changefreq: 'monthly' },
+  // Minbər — pillə-pillə, kündəkari, tanınmış minbərlər (components/minbar)
+  { key: 'minbar', path: 'minbar', priority: 0.70, changefreq: 'monthly' },
+  // Bimaristan — İslam xəstəxanaları: Nur əd-Din (Dəməşq) və Qalavun (Qahirə) planları, vəqf axını (components/bimaristan)
+  { key: 'bimaristan', path: 'bimaristan', priority: 0.70, changefreq: 'monthly' },
+  // Beytül-Hikmə və tərcümə hərəkatı — kitabların yolu xəritəsi, mübahisəli tarix (components/baytalhikma)
+  { key: 'baytalhikma', path: 'bayt-al-hikma', priority: 0.70, changefreq: 'monthly' },
   // Siyər — Peyğəmbərin ﷺ həyatı: Hicaz xəritəsi + zaman xətti (src/data/seerah.js, statik blok seo-body.mjs-də)
   { key: 'seerah',       path: 'seerah',       priority: 0.8,  changefreq: 'monthly' },
   // Hilyə-i Şərif — Osmanlı hilyə lövhəsi hissə-hissə (TDV «Hilye»; data/kiswaHilye.js; statik blok seo-body.mjs-də)

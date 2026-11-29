@@ -1,0 +1,155 @@
+/* ══════════════════════════════════════════════════════
+   /bimaristan — Bimaristan: İslam xəstəxanaları (components/bimaristan/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Su rəngi — --bm-water (tünd mövzuda açıq ton).
+   Hərəkət: hovuzlarda dalğa halqaları və kanal ştrixləri — SONSUZ, yalnız transform/opacity (check-motion);
+   vəqf sikkəsi — transform, sonlu. Azaldılmış hərəkətdə statik son vəziyyət (su görünür, halqa/ştrix gizli).
+   360px-də tək sütun.
+   ══════════════════════════════════════════════════════ */
+.bm-page {
+  --bm-water: #2f7fc1;
+  --bm-stone: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  --bm-court: color-mix(in srgb, var(--accent) 6%, var(--surface-1));
+}
+[data-theme="dark"] .bm-page { --bm-water: #6cb8ee; }
+
+.bm-hero .breadcrumb, .bm-hero .bc-list { justify-content: flex-start; }
+.bm-hero .ui-container { text-align: start; }
+.bm-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+
+/* — Plan — */
+.bm-explore { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) {
+  .bm-explore { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .bm-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+}
+.bm-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
+.bm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.bm-hosp-seg > button { min-height: 44px; white-space: normal; line-height: 1.25; }
+.bm-waterbtn { min-height: 44px; gap: 8px; }
+.bm-stage__art { border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); }
+.bm-svg { display: block; width: 100%; height: auto; }
+.bm-status { margin: 0; min-height: 1.5em; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; }
+.bm-stage__cap { display: grid; gap: 4px; color: var(--text-muted); line-height: 1.5; }
+
+/* SVG */
+.bm-ground { fill: color-mix(in srgb, var(--text-muted) 8%, var(--surface-1)); }
+.bm-wall { fill: var(--bm-stone); stroke: var(--text-strong); stroke-width: 3; stroke-linejoin: round; }
+.bm-r { stroke: var(--text-muted); stroke-width: 1.2; stroke-linejoin: round; }
+.bm-r--court { fill: var(--bm-court); }
+.bm-r--pool { fill: color-mix(in srgb, var(--bm-water) 18%, var(--surface-1)); }
+.bm-r--iwan { fill: color-mix(in srgb, var(--accent) 22%, var(--surface-1)); }
+.bm-r--room { fill: var(--surface-1); }
+.bm-r--hall { fill: color-mix(in srgb, var(--accent) 12%, var(--surface-1)); }
+.bm-r--portal { fill: color-mix(in srgb, var(--accent) 45%, var(--surface-1)); }
+.bm-r--passage { fill: color-mix(in srgb, var(--text-muted) 16%, var(--surface-1)); stroke-dasharray: 3 2; }
+.bm-r--ruin { fill: color-mix(in srgb, var(--text-muted) 10%, var(--surface-1)); stroke-dasharray: 5 3; }
+.bm-hatch { stroke: color-mix(in srgb, var(--text-muted) 45%, transparent); stroke-width: 1; }
+.bm-ruinfill { pointer-events: none; }
+.bm-vault { fill: none; stroke: color-mix(in srgb, var(--text-muted) 40%, transparent); stroke-width: .8; stroke-dasharray: 2 3; }
+.bm-cells { fill: none; stroke: var(--text-muted); stroke-width: 1; }
+.bm-open { stroke: var(--bm-court); stroke-width: 2.6; }
+.bm-dome { fill: none; stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.bm-arch { fill: none; stroke: var(--text-strong); stroke-width: 1.6; stroke-linecap: round; }
+.bm-col { fill: var(--text-strong); }
+.bm-door { stroke: var(--surface-1); stroke-width: 4; }
+.bm-door--in { stroke: var(--text-muted); stroke-width: 1.4; stroke-dasharray: 2 3; }
+.bm-deco, .bm-waterg, .bm-mark, .bm-compass { pointer-events: none; }
+.bm-pool { stroke: var(--text-muted); stroke-width: 1; }
+.bm-pool--ruin { fill: none; stroke-dasharray: 3 3; }
+.bm-chan { fill: none; stroke: color-mix(in srgb, var(--text-muted) 50%, var(--surface-2)); stroke-width: 6; stroke-linecap: round; }
+/* Su — bağlı: hovuz açıq rəngdə, halqa və ştrix gizli; açıq: su rəngi (hərəkət azaldılıbsa — elə bu, statik) */
+.bm-water { fill: color-mix(in srgb, var(--bm-water) 22%, var(--surface-1)); transition: fill .4s ease; }
+.is-water .bm-water { fill: var(--bm-water); }
+.is-water .bm-chan { stroke: var(--bm-water); }
+.bm-ripple { fill: none; stroke: color-mix(in srgb, #fff 70%, var(--bm-water)); stroke-width: 1.3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.bm-run { opacity: 0; }
+.bm-dash { fill: none; stroke: color-mix(in srgb, #fff 75%, var(--bm-water)); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 5 7; }
+.bm-hl { fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0; }
+.bm-zone { cursor: pointer; }
+.bm-zone.is-on .bm-hl { opacity: 1; }
+.bm-zone.is-on .bm-r { stroke: var(--brand); }
+@media (hover: hover) { .bm-zone:hover .bm-hl { opacity: .5; } .bm-zone.is-on:hover .bm-hl { opacity: 1; } }
+.bm-mark circle { fill: var(--surface-1); stroke: var(--brand); stroke-width: 1.5; }
+.bm-mark text { fill: var(--text-strong); font: 700 10px var(--font-label, sans-serif); }
+.bm-mark.is-on circle { fill: var(--brand); }
+.bm-mark.is-on text { fill: var(--surface-1); }
+.bm-compass__ring { fill: var(--surface-1); stroke: var(--text-muted); stroke-width: 1; }
+.bm-compass__arrow { fill: var(--text-strong); }
+.bm-compass__n { fill: var(--text-strong); font: 700 9px var(--font-label, sans-serif); }
+
+/* — Kart, hissə düymələri, panel — */
+.bm-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.bm-side .ui-title { margin: 0; }
+.bm-hcard { padding: var(--space-3, 12px) var(--space-4, 16px); min-width: 0; }
+.bm-hcard__h { margin: 0 0 4px; font-size: var(--step-0); color: var(--text-strong); }
+.bm-hcard p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.bm-hcard__y span:first-child { color: var(--text-muted); }
+.bm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bm-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill); background: var(--surface-1);
+  color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; max-width: 100%; }
+.bm-chip:hover { background: var(--surface-2); }
+.bm-chip:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.bm-chip[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.bm-chip__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--surface-1); font-size: .8rem; }
+.bm-panel { padding: var(--space-4, 16px); min-width: 0; }
+.bm-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.bm-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.bm-panel p, .bm-wf__panel p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.bm-panel__note { color: var(--text-secondary, var(--text-body)); padding-inline-start: 12px; border-inline-start: 3px solid var(--brand); }
+
+/* — Mənbə sətri — */
+.bm-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.bm-src a, .bm-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.bm-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.bm-src a:focus-visible, .bm-srclist a:focus-visible, .bm-link:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Vəqf axını — */
+.bm-wf { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) { .bm-wf { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+.bm-wf__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.bm-wf__item { position: relative; }
+.bm-wf__item + .bm-wf__item::before { content: ''; position: absolute; inset-inline-start: 21px; top: -14px; height: 14px; width: 2px; background: var(--line-strong, var(--line)); }
+.bm-wf__item.is-done + .bm-wf__item::before, .bm-wf__item.is-on::before { background: var(--brand); }
+.bm-wf__btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-md);
+  background: var(--surface-1); color: var(--text-strong); font: 600 .9rem/1.3 var(--font-label); text-align: start; cursor: pointer; }
+.bm-wf__btn:hover { background: var(--surface-2); }
+.bm-wf__btn:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.bm-wf__btn[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.bm-wf__n { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--brand); color: var(--text-strong); font-size: .8rem; background: var(--surface-1); }
+.is-done .bm-wf__n, .is-on .bm-wf__n { background: var(--brand); color: var(--surface-1); }
+.bm-wf__coin { position: absolute; z-index: 1; inset-inline-start: 15px; top: -22px; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f6dd8f, #c9952f); box-shadow: 0 0 0 1px #8a6417; opacity: 0; pointer-events: none; }
+.bm-wf__panel { padding: var(--space-4, 16px); min-width: 0; }
+.bm-wf__nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-block-start: var(--space-3, 12px); }
+.bm-wf__nav .ui-btn { min-height: 44px; gap: 6px; }
+
+/* — Faktlar, mənbələr — */
+.bm-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.bm-fact { padding: var(--space-4, 16px); }
+.bm-fact p { margin: 0; line-height: var(--lh-body, 1.6); }
+.bm-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.bm-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.bm-about p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
+.bm-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; }
+.bm-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.bm-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* — Hərəkət: yalnız icazə varsa — */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-water .bm-ripple { animation: bm-ripple 2.4s ease-out calc(var(--k, 0) * .8s) infinite; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-water .bm-run { animation: bm-fade .4s ease-out both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-water .bm-run--down { animation: bm-fade .4s ease-out both, bm-run-down .7s linear infinite; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-water .bm-run--up { animation: bm-fade .4s ease-out both, bm-run-up .7s linear infinite; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .bm-wf__coin { animation: bm-coin .9s cubic-bezier(.3, .7, .4, 1) both; }
+}
+@keyframes bm-ripple { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes bm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bm-run-down { from { transform: translateY(0); } to { transform: translateY(12px); } }
+@keyframes bm-run-up { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+@keyframes bm-coin { 0% { opacity: 0; transform: translateY(-34px); } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+
+@media (max-width: 420px) {
+  .bm-chip { flex: 1 1 100%; }
+  .bm-hosp-seg { flex: 1 1 100%; }
+  .bm-hosp-seg > button { flex: 1 1 0; }
+}

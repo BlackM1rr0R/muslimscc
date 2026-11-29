@@ -77,6 +77,18 @@ import { MQ_T, MQ_SOURCES } from '../src/components/muqarnas/muqarnasText.js'
 import { SB_T } from '../src/components/sebil/sebilText.js'
 import { MS_T } from '../src/components/manuscript/manuscriptText.js'
 import { KD_T } from '../src/components/kaabadoor/kaabaDoorText.js'
+import { ZZ_T } from '../src/components/zamzam/zamzamText.js'
+import { ML_T } from '../src/components/mosquelamp/mosqueLampText.js'
+import { ML_AR } from '../src/data/mosquelampAyahs.gen.js'
+import { CB_T } from '../src/components/charbagh/charbaghText.js'
+import { CB_SRC, CB_PRESETS, CB_PARADISE } from '../src/components/charbagh/charbaghData.js'
+import { CV_T } from '../src/components/caravanserai/caravanText.js'
+import { HM_T } from '../src/components/hammam/hammamText.js'
+import { HM_PARTS } from '../src/components/hammam/hammamData.js'
+import { MH_T } from '../src/components/mihrab/mihrabText.js'
+import { MB_T } from '../src/components/minbar/minbarText.js'
+import { BM_T } from '../src/components/bimaristan/bimaristanText.js'
+import { BH_T } from '../src/components/baytalhikma/bhText.js'
 import { SPACES as DA_SPACES, SPACE_IDS as DA_SPACE_IDS } from '../src/components/domeacoustics/impulse.js'
 
 // detail.js lüğəti glossarySource.js-dən oxuyur (prerender: meta + statik blok)
@@ -900,6 +912,135 @@ function kaabaDoorBody(lang) {
   )
 }
 
+// ═══ 2026-11-29b: Zəmzəm, qəndil, çahar bağ, karvansara, hamam, mehrab, minbər — səhifədəki eyni mətn ═══
+const vals = (o) => `<ul>${Object.values(o || {}).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+const sec = (title, inner) => (title ? `<section><h2>${esc(title)}</h2>${inner}</section>` : '')
+const pp = (x) => (x ? `<p>${esc(x)}</p>` : '')
+
+function zamzamBody(lang) {
+  const t = ZZ_T[lang] || ZZ_T.en
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('holyplaces', lang), href: pathFor('holyplaces', lang) }, { name: shortName('zamzam', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.partsTitle, `<ol>${nameText(t.parts)}</ol>`) +
+    sec(t.supplyTitle, pp(t.supplyLead) + `<ol>${nameText(t.supply)}</ol>`) +
+    sec(t.histTitle, pp(t.histLead) + `<ol>${nameText(t.history || t.hist)}</ol>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['holyplaces', 'kaabadoor', 'hajjguide']),
+  )
+}
+
+function mosqueLampBody(lang) {
+  const t = ML_T[lang] || ML_T.en
+  return shell(lang,
+    histCrumbs(lang, 'mosquelamp') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.stepsTitle, `<ol>${nameText(t.steps)}</ol>`) +
+    sec(t.verseTitle, pp(t.verseLead) + `<blockquote><p lang="ar" dir="rtl">${esc(ML_AR['24:35'])} ﴿${khArNum(35)}﴾</p><p><a href="${pathFor('quran', lang, 24)}?a=35">${esc(khRange('24:35', lang))}</a></p></blockquote>` + pp(t.verseBeginning) + pp(t.verseOther)) +
+    sec(t.lampsTitle, pp(t.lampsLead) + `<ol>${nameText(t.lamps)}</ol>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['history', 'muqarnas', 'manuscript']),
+  )
+}
+
+function charbaghBody(lang) {
+  const t = CB_T[lang] || CB_T.en
+  const presets = CB_PRESETS.map(p => { const x = t.presets[p.id]; return `<li><strong>${esc(x.name)}</strong> (${esc(x.place)}) — ${esc(x.text)} ${esc(x.note || '')}${khSrc(p.src.map(id => CB_SRC[id]).filter(Boolean), t.sources)}</li>` }).join('')
+  return shell(lang,
+    histCrumbs(lang, 'charbagh') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.presetsTitle, `<ul>${presets}</ul>`) +
+    sec(t.qanatTitle, pp(t.qanatLead) + `<ol>${nameText(t.qanat)}</ol>`) +
+    sec(t.histTitle, pp(t.histLead) + `<ol>${nameText(t.hist)}</ol>`) +
+    sec(t.paradiseTitle, pp(t.paradiseText) + khSrc(CB_PARADISE.src.map(id => CB_SRC[id]).filter(Boolean), t.sources)) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['history', 'sebil', 'muqarnas']),
+  )
+}
+
+function caravanseraiBody(lang) {
+  const t = CV_T[lang] || CV_T.en
+  return shell(lang,
+    histCrumbs(lang, 'caravanserai') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.routeTitle, pp(t.routeLead) + `<ol>${nameText(t.stops)}</ol><p><small>${esc(t.straight || '')} ${esc(t.model || '')}</small></p>`) +
+    sec(t.planTitle, `<h3>${esc(t.variants.seljuk)}</h3><ol>${nameText(t.plan.seljuk)}</ol><h3>${esc(t.variants.safavid)}</h3><ol>${nameText(t.plan.safavid)}</ol>`) +
+    sec(t.waqfTitle, pp(t.waqfLead) + vals(t.waqf)) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['history', 'sebil', 'hammam']),
+  )
+}
+
+function hammamBody(lang) {
+  const t = HM_T[lang] || HM_T.en
+  const parts = HM_PARTS.map(p => `<li><strong>${esc(t.parts[p.id].name)}</strong> (<span lang="tr">${esc(p.term)}</span>) — ${esc(t.parts[p.id].text)}</li>`).join('')
+  return shell(lang,
+    histCrumbs(lang, 'hammam') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.partsTitle, `<ol>${parts}</ol><p><small>${esc(t.schematic || '')}</small></p>`) +
+    sec(t.examplesTitle, `<ul>${nameText(t.examples)}</ul>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['caravanserai', 'sebil', 'domeacoustics']),
+  )
+}
+
+function mihrabBody(lang) {
+  const t = MH_T[lang] || MH_T.en
+  return shell(lang,
+    histCrumbs(lang, 'mihrab') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.buildTitle, `<ol>${nameText(t.steps)}</ol><ul>${nameText(t.styles)}</ul>`) +
+    sec(t.methodsTitle, pp(t.methodsLead) + `<ul>${nameText(t.methods)}</ul><p><small>${esc(t.approxNote || '')}</small></p>`) +
+    sec(t.casesTitle, pp(t.casesLead) + `<ul>${nameText(t.cases)}</ul>` + pp(t.casesNote)) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['qibla', 'sinequadrant', 'minbar', 'muqarnas']),
+  )
+}
+
+function minbarBody(lang) {
+  const t = MB_T[lang] || MB_T.en
+  return shell(lang,
+    histCrumbs(lang, 'minbar') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.climbTitle, `<ul>${nameText(t.forms)}</ul>`) +
+    sec(t.kTitle, pp(t.kText) + pp(t.kMet) + (t.kTypesTitle ? `<h3>${esc(t.kTypesTitle)}</h3><ol>${nameText(t.kTypes)}</ol>` : '') + pp(t.kTypesNote)) +
+    sec(t.histTitle, `<ol>${nameText(t.hist)}</ol>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['mihrab', 'muqarnas', 'domeacoustics']),
+  )
+}
+
+function bimaristanBody(lang) {
+  const t = BM_T[lang] || BM_T.en
+  return shell(lang,
+    histCrumbs(lang, 'bimaristan') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    ['nuri', 'mansuri'].map(k => `<section><h2>${esc(t.hosp[k].name)}</h2><p>${esc(t.hosp[k].text)}</p><ol>${nameText(t.zones[k])}</ol></section>`).join('') +
+    sec(t.waqfTitle, pp(t.waqfLead) + `<ol>${nameText(t.waqf)}</ol>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` + relLinks(lang, ['history', 'baytalhikma', 'sebil']),
+  )
+}
+
+function baytAlHikmaBody(lang) {
+  const t = BH_T[lang] || BH_T.en
+  return shell(lang,
+    histCrumbs(lang, 'baytalhikma') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.mapTitle, `<ol>${nameText(t.paths)}</ol>`) +
+    sec(t.debateTitle, pp(t.debateLead) + `<ul>${nameText(t.debate)}</ul>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` + relLinks(lang, ['history', 'bimaristan', 'manuscript']),
+  )
+}
+
 // ═══ Kisva yaxından (/kiswa) və Hilyə-i Şərif (/hilye), 2026-11-28 — səhifədəki eyni mətn ═══
 // Ayələr: saytın Osmani mətni (kiswaHilyeAyahs.gen.js) + səhifədəki tərcümə nəşri; ərəbcədə tərcümə yoxdur.
 // Kisvada ayələr yalnız künc panellərində və TARİXİ muzey nümunələrində; mənbələr linkli.
@@ -1127,6 +1268,15 @@ export function staticBodyFor(key, lang, param = null) {
   if (key === 'sebil') return param == null ? sebilBody(lang) : ''
   if (key === 'manuscript') return param == null ? manuscriptBody(lang) : ''
   if (key === 'kaabadoor') return param == null ? kaabaDoorBody(lang) : ''
+  if (key === 'zamzam') return param == null ? zamzamBody(lang) : ''
+  if (key === 'mosquelamp') return param == null ? mosqueLampBody(lang) : ''
+  if (key === 'charbagh') return param == null ? charbaghBody(lang) : ''
+  if (key === 'caravanserai') return param == null ? caravanseraiBody(lang) : ''
+  if (key === 'hammam') return param == null ? hammamBody(lang) : ''
+  if (key === 'mihrab') return param == null ? mihrabBody(lang) : ''
+  if (key === 'minbar') return param == null ? minbarBody(lang) : ''
+  if (key === 'bimaristan') return param == null ? bimaristanBody(lang) : ''
+  if (key === 'baytalhikma') return param == null ? baytAlHikmaBody(lang) : ''
   if (key === 'hadith') return param ? hadithBody(lang, param) : hadithListBody(lang)
   // Hisnul-Müslim: zikr səhifəsi və siyahının statik bloku yalnız ərəbcə (routes.js → DETAILS.hisn.langs)
   if (key === 'hisn') return lang !== 'ar' ? '' : param ? hisnDuaBody(param) : hisnListBody()

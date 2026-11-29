@@ -475,6 +475,138 @@ export const META = {
           d: 'باب الكعبة الذهبي (1399هـ) في مخطط تفاعلي: درفتاه وقفله وقرصا الفاتحة والآيات المنقوشة عليه، والأبواب المعروفة من تُبَّع إلى الملك خالد، والمفتاح الذي يحفظه بنو شيبة — كل معلومة بمصدرها.' },
   },
 
+  // Zəmzəm quyusu (/zamzam): kəsik, laylar, nasos → Kudai → iki məscid
+  zamzam: {
+    az: { t: 'Zəmzəm quyusu: kəsik, laylar və suyun yolu',
+          d: 'Zəmzəm quyusu kəsikdə: 13,5 m allüvium, 0,5 m aşınmış qaya, 17 m diorit. Nasosu işə salın — su Kudai stansiyasından Məscidül-Hərama və Peyğəmbər məscidinə gedir. Tarix və faktlar — mənbələrlə.' },
+    en: { t: 'The Zamzam Well: Cross-Section, Layers and the Water’s Journey',
+          d: 'The Zamzam well in cross-section: 13.5 m of alluvium, 0.5 m of weathered rock, 17 m of diorite. Switch the pump on and follow the water via Kudai to al-Masjid al-Haram and the Prophet’s Mosque. History and facts with sources.' },
+    ru: { t: 'Колодец Замзам: разрез, слои и путь воды',
+          d: 'Колодец Замзам в разрезе: 13,5 м аллювия, 0,5 м выветрелой породы, 17 м диорита. Включите насос — вода идёт через Кудай в Заповедную мечеть и Мечеть Пророка. История и факты с источниками.' },
+    tr: { t: 'Zemzem Kuyusu: Kesit, Katmanlar ve Suyun Yolu',
+          d: 'Kesitte Zemzem kuyusu: 13,5 m alüvyon, 0,5 m ayrışmış kaya, 17 m diyorit. Pompayı çalıştırın, suyu Kudey üzerinden Mescid-i Haram’a ve Mescid-i Nebevî’ye takip edin. Tarih ve bilgiler — kaynaklarıyla.' },
+    ar: { t: 'بئر زمزم: المقطع والطبقات ورحلة الماء',
+          d: 'بئر زمزم في مقطع: 13.5 م من الرواسب، و0.5 م من الصخر المتجوّي، و17 م من الديوريت. شغّل المضخة وتابع الماء عبر كُدَي إلى المسجد الحرام والمسجد النبوي. التاريخ والحقائق بمصادرها.' },
+  },
+
+  // Məmlük məscid lampası (/mosque-lamp): emalatxana, yandır, Nur ayəsi, muzey lampaları
+  mosquelamp: {
+    // lang-ok[Met]: muzeyin adı
+    az: { t: 'Məmlük məscid lampası — qəndil: şüşə, qızıl, mina və işıq',
+          d: 'Minalı şüşə lampanı addım-addım düzəldin: şüşəni üfürün, qızıl çəkin, mina rənglərini vurun, sobada bişirin və yandırın. Nur ayəsi lampada, Met və V&A muzeylərindəki Məmlük lampaları — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Mamluk Mosque Lamp: Glass, Gold, Enamel and Light',
+          d: 'Make an enamelled glass lamp step by step — blow the glass, apply the gold, paint the enamels, fire it — then light it. The Light Verse on the lamp and Mamluk lamps at the Met and the V&A, every fact with its source.' },
+    ru: { t: 'Мамлюкская мечетная лампа: стекло, золото, эмаль и свет',
+          d: 'Соберите эмалированную стеклянную лампу по шагам — выдуйте стекло, нанесите золото, распишите эмалью, обожгите — и зажгите её. Аят «Свет» на лампе и мамлюкские лампы Метрополитен-музея и Музея Виктории и Альберта — каждое утверждение с источником.' },
+    tr: { t: 'Memlûk Cami Kandili: Cam, Altın, Mine ve Işık',
+          d: 'Mineli cam kandili adım adım yapın: camı üfleyin, altını sürün, mine renklerini çekin, fırında pişirin ve yakın. Kandilde Nûr âyeti ve Met ile V&A’daki Memlûk kandilleri — her bilgi kaynağıyla.' },
+    ar: { t: 'قنديل المسجد المملوكي: الزجاج والذهب والمينا والضوء',
+          d: 'اصنع قنديلًا زجاجيًا مموّهًا بالمينا خطوة خطوة: انفخ الزجاج، وذهّبه، ولوّنه بالمينا، واشوِه، ثم أشعله. آية النور على القنديل، وقناديل مملوكية في متحف المتروبوليتان ومتحف فيكتوريا وألبرت — كل معلومة بمصدرها.' },
+  },
+
+  // Çahar bağ (/charbagh): plan, su axını, kəhriz, tarix
+  charbagh: {
+    // lang-ok[kəhriz]: azərbaycanca termin
+    az: { t: 'Çahar bağ — İslam bağçası: dörd hissəli bağın planı, su və kəhriz',
+          d: 'Bağın planında suyu açın: mənbədən arxlarla hovuza və dörd tərəfə. Ağac əkin, Əlhəmra, Tac Mahal və Fin bağı üslubunda planlara keçin; kəhriz və tarix — mənbələrlə.' },
+    en: { t: 'Chahar Bagh — the Islamic Four-Part Garden: Plan, Water and Qanat',
+          d: 'Turn on the water in a garden plan: from the source along the channels to the pool and all four sides. Plant trees, try the Alhambra, Taj Mahal and Fin Garden — qanat and history, with sources.' },
+    ru: { t: 'Чахар-баг — исламский сад из четырёх частей: план, вода и кяриз',
+          d: 'Откройте воду в плане сада: от источника по каналам к бассейну и на четыре стороны. Сажайте деревья, планы в духе Альгамбры, Тадж-Махала и сада Фин; кяриз и история — с источниками.' },
+    tr: { t: 'Çarbağ — Dört Bölümlü İslam Bahçesi: Plan, Su ve Kanat',
+          d: 'Bahçe planında suyu açın: kaynaktan kanallarla havuza ve dört yana. Ağaç dikin; Elhamra, Tac Mahal ve Fin Bahçesi tarzında planlar; kanat ve tarih — kaynaklarıyla.' },
+    ar: { t: 'الجهار باغ — الحديقة الإسلامية الرباعية: المخطط والماء والقناة الجوفية',
+          d: 'افتح الماء في مخطط الحديقة: من المنبع عبر القنوات إلى الحوض والجهات الأربع. اغرس الأشجار وجرّب طراز الحمراء وتاج محل وحديقة فين؛ القناة الجوفية والتاريخ بالمصادر.' },
+  },
+
+  // Karvansara (/caravanserai): Konya–Aksaray yolu, plan, vəqf
+  caravanserai: {
+    az: { t: 'Karvansara — Konya–Aksaray Selcuqlu yolu, plan və pulsuz qonaqlıq',
+          d: 'Selcuqluların Konya–Aksaray yolu ilə dayanacaq-dayanacaq gedin: Zazadin Han, Obruk Han, Sultan Han. Karvansaranın planı — baş qapı, həyət, köşk məscid, tövlələr, örtülü zal; vəqfin pulsuz qonaqlığı — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Caravanserai — the Seljuk Road from Konya to Aksaray, the Plan and Free Lodging',
+          d: 'Travel the Seljuk road from Konya to Aksaray stop by stop: Zazadin Han, Obruk Han, Sultan Han. Explore a caravanserai plan — portal, courtyard, kiosk mosque, stables, covered hall — and the free hospitality of the waqf, every fact with its source.' },
+    ru: { t: 'Караван-сарай — сельджукская дорога Конья — Аксарай, план и бесплатный приют',
+          d: 'Пройдите сельджукскую дорогу из Коньи в Аксарай от стоянки к стоянке: Зазадин-хан, Обрук-хан, Султан-хан. План караван-сарая — портал, двор, мечеть-павильон, конюшни, крытый зал — и бесплатный приют вакфа; каждое утверждение с источником.' },
+    tr: { t: 'Kervansaray — Konya–Aksaray Selçuklu Yolu, Plan ve Ücretsiz Konukluk',
+          d: 'Selçukluların Konya–Aksaray yolunu durak durak geçin: Zazadin Hanı, Obruk Hanı, Sultan Han. Kervansarayın planı — taçkapı, avlu, köşk mescit, ahırlar, kapalı hol — ve vakfın ücretsiz konukluğu; her bilgi kaynağıyla.' },
+    ar: { t: 'الخان (الكاروانسراي) — الطريق السلجوقي من قونية إلى آق سراي، المخطط والضيافة المجانية',
+          d: 'سِر على الطريق السلجوقي من قونية إلى آق سراي محطةً بعد محطة: خان زازادين، خان أوبروك، سلطان خان. مخطط الخان — البوابة والصحن والمسجد الكشك والإسطبلات والقاعة المسقوفة — وضيافة الوقف المجانية، وكل معلومة بمصدرها.' },
+  },
+
+  // Hamam (/hammam): kəsik (külhan, döşəmə altı), tanınmış hamamlar
+  hammam: {
+    // lang-ok[Çemberlitaş,Haseki,Hürrem]: hamamların xüsusi adı
+    az: { t: 'Hamam — külhan, döşəmə altında isti hava və otaqların isinməsi',
+          // lang-ok[Çemberlitaş,Haseki,Hürrem]: hamamların xüsusi adı
+          d: 'Hamamın kəsiyində külhanı yandırın: od suyu qızdırır, isti hava döşəmənin altından keçir, isti və ılıq otaq isinir, soyunma zalı sərin qalır. Çemberlitaş, Haseki Hürrem və Kirmandakı Gəncəli xan hamamı — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Hammam — the Furnace, Hot Air under the Floor and the Rooms Warming Up',
+          d: 'Light the furnace in a hammam cross-section: the fire heats the water, hot air runs under the floor, the hot and warm rooms heat up while the changing hall stays cool. The Cemberlitas, Haseki Hurrem and Ganjali Khan baths — every fact with its source.' },
+    ru: { t: 'Хаммам — топка, горячий воздух под полом и прогрев залов',
+          d: 'Разожгите топку в разрезе хаммама: огонь греет воду, горячий воздух идёт под полом, горячий и тёплый залы прогреваются, а раздевальня остаётся прохладной. Бани Чемберлиташ, Хасеки Хюррем и Гянджали-хана в Кермане — каждое утверждение с источником.' },
+    tr: { t: 'Hamam — Külhan, Zeminin Altında Sıcak Hava ve Isınan Mekânlar',
+          d: 'Hamam kesitinde külhanı yakın: ateş suyu ısıtır, sıcak hava zeminin altından geçer, sıcaklık ve ılıklık ısınır, soyunmalık serin kalır. Çemberlitaş, Haseki Hürrem ve Kirman’daki Gencali Han hamamı — her bilgi kaynağıyla.' },
+    ar: { t: 'الحمّام — الموقد والهواء الساخن تحت الأرضية ودفء القاعات',
+          d: 'أشعل الموقد في مقطع الحمّام: تسخّن النار الماء، ويجري الهواء الساخن تحت الأرضية، فتدفأ القاعتان الحارّة والدافئة ويبقى المسلخ باردًا. حمّامات جمبرلي طاش وخاصّكي خُرّم وكنجعلي خان في كرمان — كل معلومة بمصدرها.' },
+  },
+
+  // Mehrab və qiblə (/mihrab)
+  mihrab: {
+    az: { t: 'Mehrab və qiblə — mehrabı qurun, qiblə necə tapılırdı',
+          d: 'Mehrabı addım-addım qurun: niş, sütunlar, tağ, müqərnəs, yazı zolağı — dörd üslub. Qiblə Günəş və ulduzlarla, müqəddəs coğrafiya və astronomların cədvəlləri ilə necə tapılırdı; fərqli istiqamətli tarixi məscidlər — mənbələrlə.' },
+    en: { t: 'The Mihrab and the Qibla — Build a Mihrab, How the Qibla Was Found',
+          d: 'Build a mihrab step by step — niche, columns, arch, muqarnas, inscription band — in four styles. How the qibla was found by the sun and stars, sacred geography and the astronomers’ tables, and historic mosques with different orientations — with sources.' },
+    ru: { t: 'Михраб и кибла — постройте михраб, как находили киблу',
+          d: 'Постройте михраб шаг за шагом: ниша, колонны, арка, мукарнасы, надписная лента — в четырёх стилях. Как находили киблу по солнцу и звёздам, по священной географии и таблицам астрономов; исторические мечети с разной ориентацией — с источниками.' },
+    tr: { t: 'Mihrap ve Kıble — Mihrabı Kurun, Kıble Nasıl Bulunurdu',
+          d: 'Mihrabı adım adım kurun: niş, sütunçeler, kemer, mukarnas, yazı kuşağı — dört üslupta. Kıblenin güneş ve yıldızlarla, kutsal coğrafya ve astronomların cetvelleriyle nasıl bulunduğu; farklı yönlere bakan tarihî camiler — kaynaklarıyla.' },
+    ar: { t: 'المحراب والقبلة — ابنِ محرابًا، وكيف كانت القبلة تُعرف',
+          d: 'ابنِ محرابًا خطوةً خطوة: التجويف والأعمدة والعقد والمقرنصات وشريط الكتابة، بأربعة طرز. وكيف عُرفت القبلة بالشمس والنجوم وبالجغرافيا المقدسة وجداول الفلكيين، ومساجد تاريخية باتجاهات مختلفة — مع المصادر.' },
+  },
+
+  // Minbər (/minbar)
+  minbar: {
+    az: { t: 'Minbər — pillə-pillə yuxarı: qapı, məhəccər, köşk və kündəkari',
+          d: 'Üç minbərə pillə-pillə çıxın: Peyğəmbərin ﷺ minbəri, Kutubiyyə minbəri və Osmanlı mərmər minbəri. Mismarsız və yapışqansız kündəkari üsulu, tanınmış minbərlərin tarixi — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Minbar — Climb Step by Step: Door, Balustrade, Canopy and Kündekari',
+          d: 'Climb three minbars step by step: the Prophet’s ﷺ minbar, the Kutubiyya minbar and an Ottoman marble minbar. Kündekari joinery without nails or glue and the history of famous minbars — every fact with its source.' },
+    ru: { t: 'Минбар — ступень за ступенью: дверь, перила, павильон и кюндекари',
+          d: 'Поднимитесь на три минбара: минбар Пророка ﷺ, минбар Кутубии и османский мраморный минбар. Соединение кюндекари без гвоздей и клея и история знаменитых минбаров — каждое утверждение с источником.' },
+    tr: { t: 'Minber — Basamak Basamak: Kapı, Korkuluk, Köşk ve Kündekârî',
+          d: 'Üç minbere basamak basamak çıkın: Hz. Peygamber’in ﷺ minberi, Kütübiyye minberi ve bir Osmanlı mermer minberi. Çivisiz ve tutkalsız kündekârî tekniği ve meşhur minberlerin tarihi — her bilgi kaynağıyla.' },
+    ar: { t: 'المنبر — درجةً درجة: الباب والدرابزين والجوسق والكندكاري',
+          d: 'اصعد ثلاثة منابر درجةً درجة: منبر النبي ﷺ، ومنبر الكتبية، ومنبرًا عثمانيًا من الرخام. وتقنية الكندكاري بلا مسامير ولا غراء، وتاريخ منابر مشهورة — كل معلومة بمصدرها.' },
+  },
+
+  // Bimaristan (/bimaristan): Nur əd-Din və Qalavun xəstəxanalarının planı, vəqf
+  bimaristan: {
+    az: { t: 'Bimaristan — İslam xəstəxanaları: Dəməşq və Qahirə planları, vəqf',
+          // lang-ok[interaktiv]: Azərbaycan sözüdür
+          d: 'Dəməşqdəki Nur əd-Din (1154) və Qahirədəki Qalavun (1284–1285) xəstəxanalarının interaktiv planı: həyət və hovuz, eyvanlar, palatalar. Vəqfin gəliri həkimə, dərmana və xəstənin yeməyinə necə çatırdı — addım-addım, hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Bimaristan — Islamic Hospitals: Plans of Damascus and Cairo, the Waqf',
+          d: 'Interactive plans of the Nur al-Din hospital in Damascus (1154) and the Qalawun hospital in Cairo (1284–1285): courtyard and pool, iwans, wards. How a waqf’s income reached the physician, the medicine and the patient’s food — step by step, every fact with its source.' },
+    ru: { t: 'Бимаристан — больницы исламского мира: планы Дамаска и Каира, вакф',
+          d: 'Интерактивные планы больницы Нур ад-Дина в Дамаске (1154) и больницы Калавуна в Каире (1284–1285): двор и бассейн, айваны, палаты. Как доход вакфа доходил до врача, лекарств и еды больного — по шагам, каждое утверждение с источником.' },
+    tr: { t: 'Bîmâristan — İslâm Hastaneleri: Şam ve Kahire Planları, Vakıf',
+          d: 'Şam’daki Nûreddin (1154) ve Kahire’deki Kalavun (1284–1285) bîmâristanlarının etkileşimli planı: avlu ve havuz, eyvanlar, koğuşlar. Vakıf geliri hekime, ilaca ve hastanın yemeğine nasıl ulaşırdı — adım adım, her bilgi kaynağıyla.' },
+    ar: { t: 'البيمارستان — مستشفيات العالم الإسلامي: مخططا دمشق والقاهرة والوقف',
+          d: 'مخططان تفاعليان للبيمارستان النوري في دمشق (1154) وبيمارستان قلاوون في القاهرة (1284–1285): الصحن والبركة والأواوين وأماكن المرضى. كيف كان ريع الوقف يصل إلى الطبيب والدواء وطعام المريض — خطوةً خطوة، وكل معلومة بمصدرها.' },
+  },
+
+  // Beytül-Hikmə (/bayt-al-hikma): tərcümə hərəkatı, kitabların yolu
+  baytalhikma: {
+    az: { t: 'Beytül-Hikmə və tərcümə hərəkatı: kitabların yolu xəritədə',
+          // lang-ok[Ptolemey,Qalen,Toledoda,Palermoda]: xüsusi adlar
+          d: 'Evklid, Ptolemey, Qalen, «Kəlilə və Dimnə» və hind astronomiyası ərəbcəyə necə keçdi, sonra Toledoda və Palermoda latıncaya — sxematik xəritədə kitabların yolu. Beytül-Hikmə nə idi: iki elmi baxış mənbələri ilə.' },
+    en: { t: 'The House of Wisdom and the Translation Movement: the Paths of Books',
+          d: 'How Euclid, Ptolemy, Galen, Kalila and Dimna and Indian astronomy came into Arabic, and later into Latin in Toledo and Palermo — book paths on a schematic map. What was the House of Wisdom: two scholarly views with their sources.' },
+    ru: { t: 'Дом мудрости и движение переводов: пути книг на карте',
+          d: 'Как Евклид, Птолемей, Гален, «Калила и Димна» и индийская астрономия пришли в арабский, а затем в латынь в Толедо и Палермо, — пути книг на схематической карте. Чем был Дом мудрости: два научных взгляда с источниками.' },
+    tr: { t: 'Beytülhikme ve Tercüme Hareketi: Kitapların Yolu Haritada',
+          d: 'Öklid, Batlamyus, Câlînûs, Kelîle ve Dimne ve Hint astronomisi Arapça’ya, ardından Toledo ve Palermo’da Latince’ye nasıl geçti — şematik haritada kitapların yolu. Beytülhikme neydi: kaynaklarıyla iki ilmî görüş.' },
+    ar: { t: 'بيت الحكمة وحركة الترجمة: طرق الكتب على الخريطة',
+          d: 'كيف انتقل إقليدس وبطليموس وجالينوس و«كليلة ودمنة» والفلك الهندي إلى العربية، ثم إلى اللاتينية في طليطلة وباليرمو — طرق الكتب على خريطة تخطيطية. ما بيت الحكمة: رأيان علميان بمصادرهما.' },
+  },
+
   // Günbəzin akustikası (/dome-acoustics): saytın azanı üç məkanda, WebAudio ilə sintetik əks-səda
   domeacoustics: {
     az: { t: 'Günbəzin akustikası — azan açıq həyətdə, kiçik məsciddə və böyük günbəz altında',

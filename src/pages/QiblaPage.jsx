@@ -127,6 +127,8 @@ const RELATED = [
   { key: 'mosques', title: { az: 'Yaxınlıqdakı məscidlər', en: 'Nearby mosques', ru: 'Мечети рядом', ar: 'المساجد القريبة', tr: 'Yakındaki camiler' }, text: { az: 'Xəritədə axtarış', en: 'Search on the map', ru: 'Поиск на карте', ar: 'البحث في الخريطة', tr: 'Haritada arama' } },
   { key: 'holyplaces', title: { az: 'Müqəddəs yerlər', en: 'Holy places', ru: 'Святые места', ar: 'الأماكن المقدسة', tr: 'Kutsal yerler' }, text: { az: 'Məkkə və Mədinə', en: 'Makkah and Madinah', ru: 'Мекка и Медина', ar: 'مكة والمدينة', tr: 'Mekke ve Medine' } },
   { lesson: 'travel-prayer', title: { az: 'Səfər namazı', en: 'Prayer while travelling', ru: 'Намаз в пути', ar: 'صلاة المسافر', tr: 'Yolculuk namazı' }, text: { az: 'Dərs', en: 'Lesson', ru: 'Урок', ar: 'درس', tr: 'Ders' } },
+  { key: 'mihrab', title: { az: 'Mehrab və qiblə', en: 'The mihrab and the qibla', ru: 'Михраб и кибла', ar: 'المحراب والقبلة', tr: 'Mihrap ve kıble' },
+    text: { az: 'Qiblə tarixdə necə tapılırdı', en: 'How the qibla was found in history', ru: 'Как киблу находили в истории', ar: 'كيف كانت القبلة تُعرف عبر التاريخ', tr: 'Kıble tarihte nasıl bulunurdu' } },
 ]
 
 function toRad(deg) { return deg * (Math.PI / 180) }

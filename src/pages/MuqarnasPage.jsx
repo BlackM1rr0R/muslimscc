@@ -27,6 +27,10 @@ const RELATED = [
     text: { az: 'Azan həyətdə, kiçik məsciddə və böyük günbəz altında', en: 'The adhan in a courtyard, a small mosque and under a great dome', ru: 'Азан во дворе, в малой мечети и под большим куполом', ar: 'الأذان في الصحن والمسجد الصغير وتحت القبة الكبيرة', tr: 'Ezan avluda, küçük mescitte ve büyük kubbenin altında' } },
   { page: 'sinequadrant', title: { az: 'Sinus rübü', en: 'The sine quadrant', ru: 'Синус-квадрант', ar: 'الربع المجيّب', tr: 'Rubu tahtası' },
     text: { az: 'Müvəqqitin aləti ilə bugünkü əsr vaxtı', en: 'Today’s Asr with the muwaqqit’s instrument', ru: 'Сегодняшний аср инструментом муваккита', ar: 'عصر اليوم بآلة الموقّت', tr: 'Muvakkitin aletiyle bugünkü ikindi vakti' } },
+  { page: 'mihrab', title: { az: 'Mehrab və qiblə', en: 'The mihrab and the qibla', ru: 'Михраб и кибла', ar: 'المحراب والقبلة', tr: 'Mihrap ve kıble' },
+    text: { az: 'Qiblə tarixdə necə tapılırdı', en: 'How the qibla was found in history', ru: 'Как киблу находили в истории', ar: 'كيف كانت القبلة تُعرف عبر التاريخ', tr: 'Kıble tarihte nasıl bulunurdu' } },
+  { page: 'mosquelamp', title: { az: 'Məmlük məscid lampası', en: 'The Mamluk mosque lamp', ru: 'Мамлюкская мечетная лампа', ar: 'قنديل المسجد المملوكي', tr: 'Memlûk cami kandili' },
+    text: { az: 'Minalı şüşə lampanı düzəldin və yandırın', en: 'Make an enamelled glass lamp and light it', ru: 'Соберите эмалированную лампу и зажгите её', ar: 'اصنع قنديلًا مموّهًا بالمينا وأشعله', tr: 'Mineli cam kandili yapın ve yakın' } },
 ]
 
 // Mətndəki [n] istinadı — mənbə siyahısındakı sətrə keçid (fokus da ora)

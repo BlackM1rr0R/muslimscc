@@ -43,6 +43,8 @@ const RELATED = [
     text: { az: 'Peyğəmbərin ﷺ həyatı, Məkkənin fəthi də daxil', en: 'The life of the Prophet ﷺ, including the conquest of Makkah', ru: 'Жизнь Пророка ﷺ, включая взятие Мекки', ar: 'حياة النبي ﷺ ومنها فتح مكة', tr: 'Peygamber’in ﷺ hayatı, Mekke’nin fethi dahil' } },
   { page: 'hajjguide', title: { az: 'Həcc və ümrə bələdçisi', en: 'Hajj & Umrah guide', ru: 'Хадж и умра', ar: 'دليل الحج والعمرة', tr: 'Hac ve umre rehberi' },
     text: { az: 'Təvaf və digər əməllər addım-addım', en: 'Tawaf and the other rites step by step', ru: 'Таваф и другие обряды шаг за шагом', ar: 'الطواف وسائر المناسك خطوة بخطوة', tr: 'Tavaf ve diğer menasik adım adım' } },
+  { page: 'zamzam', title: { az: 'Zəmzəm quyusu', en: 'The Zamzam well', ru: 'Колодец Замзам', ar: 'بئر زمزم', tr: 'Zemzem kuyusu' },
+    text: { az: 'Quyu kəsikdə və suyun yolu', en: 'The well in cross-section and the water’s journey', ru: 'Колодец в разрезе и путь воды', ar: 'البئر في مقطع ورحلة الماء', tr: 'Kesitte kuyu ve suyun yolu' } },
 ]
 
 export default function KaabaDoorPage({ setPage }) {

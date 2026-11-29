@@ -48,6 +48,8 @@ const RELATED = [
     text: { az: 'Qamış qələmlə yazın: uc bucağı və romb nöqtə', en: 'Write with a reed pen: nib angle and the rhombic dot', ru: 'Пишите тростниковым пером: угол кончика и ромбовидная точка', ar: 'اكتب بقلم القصب: زاوية السنّ والنقطة المعيّنة', tr: 'Kamış kalemle yazın: uç açısı ve nokta' } },
   { page: 'hilye', title: { az: 'Hilyə-i Şərif', en: 'Hilye-i Sherif', ru: 'Хилье-и шериф', ar: 'الحلية الشريفة', tr: 'Hilye-i Şerîf' },
     text: { az: 'Osmanlı xəttatlıq lövhəsi hissə-hissə', en: 'An Ottoman calligraphic panel, part by part', ru: 'Османская каллиграфическая панель по частям', ar: 'لوحة خطية عثمانية جزءًا جزءًا', tr: 'Osmanlı hat levhası, bölüm bölüm' } },
+  { page: 'baytalhikma', title: { az: 'Beytül-Hikmə və tərcümə hərəkatı', en: 'The House of Wisdom and the translation movement', ru: 'Дом мудрости и движение переводов', ar: 'بيت الحكمة وحركة الترجمة', tr: 'Beytülhikme ve tercüme hareketi' },
+    text: { az: 'Kitabların yolu: yunancadan ərəbcəyə, ərəbcədən latıncaya', en: 'Book paths: Greek into Arabic, Arabic into Latin', ru: 'Пути книг: с греческого на арабский, с арабского на латынь', ar: 'طرق الكتب: من اليونانية إلى العربية ومن العربية إلى اللاتينية', tr: 'Kitapların yolu: Grekçe’den Arapça’ya, Arapça’dan Latince’ye' } },
 ]
 
 const ALL_SRC = Object.values(MS_SRC)

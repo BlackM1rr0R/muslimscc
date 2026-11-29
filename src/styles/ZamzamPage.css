@@ -1,0 +1,189 @@
+/* ══════════════════════════════════════════════════════
+   /zamzam — Zəmzəm quyusu (components/zamzam/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Su rəngi — --zz-water (tünd mövzuda açıq ton).
+   Hərəkət: borularda suyun «çəkilməsi» (stroke-dashoffset, SONLU), səviyyənin enməsi (transform, keçid),
+   axın ştrixləri və daxilolma oxları — SONSUZ, yalnız transform (check-motion).
+   Azaldılmış hərəkətdə: statik son vəziyyət (su görünür, ştrixlər gizli). 360px-də tək sütun.
+   SVG-lər direction: ltr — şəkil ərəbcədə güzgülənmir, text-anchor eyni qalır.
+   ══════════════════════════════════════════════════════ */
+.zz-page {
+  --zz-water: #2f7fc1;
+  --zz-sand: color-mix(in srgb, #c9a46a 34%, var(--surface-1));
+  --zz-weathered: color-mix(in srgb, #b0683a 55%, var(--surface-1));
+  --zz-rock: color-mix(in srgb, var(--text-muted) 30%, var(--surface-2));
+}
+[data-theme="dark"] .zz-page {
+  --zz-water: #6cb8ee;
+  --zz-sand: color-mix(in srgb, #c9a46a 26%, var(--surface-1));
+  --zz-weathered: color-mix(in srgb, #d08a5a 45%, var(--surface-1));
+}
+
+.zz-hero .breadcrumb, .zz-hero .bc-list { justify-content: flex-start; }
+.zz-hero .ui-container { text-align: start; }
+.zz-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+
+/* — Kəsik — */
+.zz-explore { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) {
+  .zz-explore { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .zz-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+}
+.zz-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
+.zz-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.zz-pumpbtn { min-height: 44px; gap: 8px; }
+.zz-stage__art { border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); }
+.zz-svg, .zz-sf__svg { display: block; width: 100%; height: auto; direction: ltr; }
+.zz-status { margin: 0; min-height: 1.5em; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; }
+.zz-stage__cap { display: grid; gap: 4px; color: var(--text-muted); line-height: 1.5; }
+
+/* SVG: laylar */
+.zz-sky { fill: color-mix(in srgb, var(--brand) 8%, var(--surface-1)); }
+.zz-hill { fill: var(--zz-rock); stroke: var(--text-muted); stroke-width: 1; stroke-linejoin: round; }
+.zz-rain path { fill: none; stroke: var(--zz-water); stroke-width: 1.4; stroke-linecap: round; opacity: .7; }
+.zz-alluvium { fill: var(--zz-sand); }
+.zz-grain { fill: color-mix(in srgb, var(--text-muted) 55%, transparent); }
+.zz-weathered { fill: var(--zz-weathered); }
+.zz-bedrock { fill: var(--zz-rock); }
+.zz-crack { fill: none; stroke: color-mix(in srgb, var(--text-strong) 55%, transparent); stroke-width: 1.2; stroke-linejoin: round; stroke-dasharray: 3 2; }
+.zz-shaft { fill: var(--surface-1); }
+.zz-wall { fill: none; stroke: var(--text-muted); stroke-width: 1.2; }
+.zz-brick { fill: color-mix(in srgb, var(--accent) 22%, var(--surface-2)); stroke: var(--text-muted); stroke-width: .5; }
+.zz-collar { fill: color-mix(in srgb, var(--text-muted) 55%, var(--surface-2)); }
+.zz-room { fill: var(--surface-1); stroke: var(--text-muted); stroke-width: 1; }
+.zz-slab { stroke: var(--text-strong); stroke-width: 3; }
+.zz-glass { fill: none; stroke: color-mix(in srgb, var(--zz-water) 60%, var(--surface-1)); stroke-width: 2.4; stroke-linecap: round; }
+.zz-water { fill: var(--zz-water); }
+.zz-surface { stroke: color-mix(in srgb, #fff 60%, var(--zz-water)); stroke-width: 1.5; }
+.zz-threshold { stroke: #c0392b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+[data-theme="dark"] .zz-threshold { stroke: #ff8a7a; }
+.zz-spring { fill: color-mix(in srgb, #fff 45%, var(--zz-water)); stroke: var(--text-strong); stroke-width: .8; }
+.zz-arrow { fill: none; stroke: var(--zz-water); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.zz-arrow--soft { stroke-width: 1.3; stroke-dasharray: 3 3; }
+.zz-arrow--in { stroke-width: 2.4; }
+.zz-pipe { fill: none; stroke: color-mix(in srgb, var(--text-muted) 50%, var(--surface-2)); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.zz-pipe--thin { stroke-width: 6; }
+.zz-pump { fill: color-mix(in srgb, var(--brand) 22%, var(--surface-1)); stroke: var(--text-strong); stroke-width: 1.2; }
+.zz-pump__fan { fill: none; stroke: var(--text-strong); stroke-width: 1.4; }
+.zz-pump__x { transform-box: fill-box; transform-origin: 50% 50%; }
+.zz-ruler path { fill: none; stroke: var(--text-strong); stroke-width: 1.2; }
+.zz-label { fill: var(--text-strong); font: 600 10px var(--font-label, sans-serif); }
+.zz-label--sm { font-size: 9px; }
+.zz-hit { fill: transparent; }
+.zz-hit--line { fill: none; stroke: transparent; stroke-width: 20; }
+.zz-hl { fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0; }
+.zz-part { cursor: pointer; }
+.zz-part.is-on .zz-hl { opacity: 1; }
+@media (hover: hover) { .zz-part:hover .zz-hl { opacity: .5; } .zz-part.is-on:hover .zz-hl { opacity: 1; } }
+.zz-mark circle { fill: var(--surface-1); stroke: var(--brand); stroke-width: 1.5; }
+.zz-mark text { fill: var(--text-strong); font: 700 11px var(--font-label, sans-serif); }
+
+/* Su: nasos dayanıb — borular boş, səviyyə yerində; işləyir — son vəziyyət (hərəkət azaldılıbsa — elə bu, statik) */
+.zz-wline { fill: none; stroke: var(--zz-water); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.zz-dash { fill: none; stroke: color-mix(in srgb, #fff 75%, var(--zz-water)); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 5 11; }
+.zz-run { opacity: 0; }
+.zz-level { transform: none; }
+.is-pump .zz-wline { stroke-dashoffset: 0; }
+.is-pump .zz-level { transform: translateY(var(--zz-dd, 18px)); }
+
+/* — Hissə düymələri və panel — */
+.zz-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.zz-side .ui-title { margin: 0; }
+.zz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.zz-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill); background: var(--surface-1);
+  color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; max-width: 100%; }
+.zz-chip:hover { background: var(--surface-2); }
+.zz-chip:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.zz-chip[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.zz-chip__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--surface-1); font-size: .8rem; }
+.zz-panel { padding: var(--space-4, 16px); min-width: 0; }
+.zz-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.zz-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.zz-panel p, .zz-tl__card p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.zz-panel__note { color: var(--text-secondary, var(--text-body)); padding-inline-start: 12px; border-inline-start: 3px solid var(--brand); }
+.zz-badge { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 4px; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-secondary, var(--text-body)); font-size: var(--step--1); font-weight: 600; }
+
+/* — Mənbə sətri (SbSources ilə eyni) — */
+.zz-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.zz-src a, .zz-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.zz-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.zz-src a:focus-visible, .zz-srclist a:focus-visible, .zz-more:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Paylama sxemi — */
+.zz-sf { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) { .zz-sf { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+.zz-sf__fig { margin: 0; padding: var(--space-3, 12px); display: grid; gap: 8px; min-width: 0; }
+.zz-sf__svg { border-radius: var(--radius-md); }
+.zz-sf__bg { fill: color-mix(in srgb, var(--zz-sand) 50%, var(--surface-1)); }
+.zz-bld { fill: var(--surface-1); stroke: var(--text-strong); stroke-width: 1.3; stroke-linejoin: round; }
+.zz-filter { fill: var(--zz-sand); stroke: var(--text-muted); stroke-width: 1; }
+.zz-uv { fill: color-mix(in srgb, #8e5bd6 40%, var(--surface-1)); stroke: var(--text-muted); stroke-width: 1; }
+.zz-wheel { fill: var(--text-strong); }
+.zz-road { stroke: var(--text-muted); stroke-width: 2; stroke-dasharray: 4 3; }
+.zz-node { cursor: pointer; }
+.zz-node .zz-bld { transition: stroke .2s ease; }
+.zz-node.is-reached .zz-mark circle { fill: var(--brand); }
+.zz-node.is-reached .zz-mark text { fill: var(--surface-1); }
+.zz-node.is-on .zz-bld { stroke: var(--brand); stroke-width: 2.4; }
+.zz-node.is-on .zz-mark circle { stroke-width: 3; stroke: var(--text-strong); }
+.zz-sf__side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.zz-sf__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.zz-sf__list li { max-width: 100%; }
+.zz-sf__btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill);
+  background: var(--surface-1); color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; max-width: 100%; }
+.zz-sf__btn:hover { background: var(--surface-2); }
+.zz-sf__btn:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.zz-sf__btn[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.zz-sf__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--brand); color: var(--text-strong); font-size: .8rem; background: var(--surface-1); }
+.is-done .zz-sf__n, .is-on .zz-sf__n { background: var(--brand); color: var(--surface-1); }
+.zz-sf__nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-block-start: var(--space-3, 12px); }
+.zz-sf__nav .ui-btn { min-height: 44px; gap: 6px; }
+
+/* — Tarix (zaman xətti) — */
+.zz-tl { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: var(--space-3, 12px); }
+.zz-tl::before { content: ""; position: absolute; inset-block: 8px; inset-inline-start: 9px; width: 2px; background: var(--line-strong, var(--border)); }
+.zz-tl__item { position: relative; padding-inline-start: 30px; min-width: 0; }
+.zz-tl__dot { position: absolute; inset-inline-start: 3px; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface-1); border: 2px solid var(--zz-water); }
+.zz-tl__card { padding: var(--space-4, 16px); min-width: 0; }
+.zz-tl__card p { margin: 0 0 6px; }
+.zz-tl__when { margin: 0 0 2px; color: var(--accent-text); font-weight: 600; font-size: var(--step--1); }
+.zz-tl__h { margin: 0 0 6px; font-size: var(--step-0); color: var(--text-strong); }
+.zz-hadith { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; }
+.zz-more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; }
+
+/* — Faktlar, mənbələr — */
+.zz-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.zz-fact { padding: var(--space-4, 16px); }
+.zz-fact p { margin: 0; line-height: var(--lh-body, 1.6); }
+.zz-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.zz-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.zz-about p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
+.zz-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.zz-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* — Hərəkət: yalnız icazə varsa — */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .zz-level { transition: transform 1.4s ease-in-out .3s; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-pump .zz-wline { animation: zz-draw .9s ease-in-out calc(var(--d, 0) * 1s) both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-pump .zz-run--up { animation: zz-fade .4s ease-out calc(var(--d, 1) * 1s) both, zz-run-up .8s linear calc(var(--d, 1) * 1s) infinite; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-pump .zz-run--down { animation: zz-fade .4s ease-out calc(var(--d, 1) * 1s) both, zz-run-down .8s linear calc(var(--d, 1) * 1s) infinite; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-pump .zz-run--x { animation: zz-fade .4s ease-out calc(var(--d, 1) * 1s) both, zz-run-x 1s linear calc(var(--d, 1) * 1s) infinite; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-pump .zz-run--nx { animation: zz-fade .4s ease-out calc(var(--d, 1) * 1s) both, zz-run-nx 1s linear calc(var(--d, 1) * 1s) infinite; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-pump .zz-in--r { animation: zz-nudge-r 1.2s ease-in-out infinite; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-pump .zz-in--l { animation: zz-nudge-l 1.2s ease-in-out infinite; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-pump .zz-pump__x { animation: zz-spin 1.2s linear infinite; }
+}
+@keyframes zz-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes zz-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zz-run-x { from { transform: translateX(0); } to { transform: translateX(16px); } }
+@keyframes zz-run-nx { from { transform: translateX(0); } to { transform: translateX(-16px); } }
+@keyframes zz-run-up { from { transform: translateY(0); } to { transform: translateY(-16px); } }
+@keyframes zz-run-down { from { transform: translateY(0); } to { transform: translateY(16px); } }
+@keyframes zz-nudge-r { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@keyframes zz-nudge-l { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-4px); } }
+@keyframes zz-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 420px) {
+  .zz-chip { flex: 1 1 100%; }
+  .zz-sf__list li { flex: 1 1 100%; }
+  .zz-sf__list .zz-sf__btn { width: 100%; }
+}

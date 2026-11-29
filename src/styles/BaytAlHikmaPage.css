@@ -1,0 +1,129 @@
+/* ══════════════════════════════════════════════════════
+   /bayt-al-hikma — Beytül-Hikmə və tərcümə hərəkatı (components/baytalhikma/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Dil rəngləri — --bh-<dil> (tünd mövzuda açıq ton).
+   Hərəkət: seçilmiş yolun bir dəfə «çəkilməsi» (stroke-dashoffset, SONLU), yerli tərcümə halqası (transform, SONLU);
+   kitab nişanı JS ilə (transform). Sonsuz animasiya YOXDUR. Azaldılmış hərəkətdə — statik son vəziyyət. 360px-də tək sütun.
+   ══════════════════════════════════════════════════════ */
+.bh-page {
+  --bh-grc: #2f6fb3; --bh-syc: #1f8a7d; --bh-pal: #a86a12; --bh-sa: #b9473f; --bh-ar: #2e7d4f; --bh-la: #7552a6;
+  --bh-sea: color-mix(in srgb, #2f7fc1 18%, var(--surface-1));
+  --bh-landc: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+}
+[data-theme="dark"] .bh-page {
+  --bh-grc: #79aee8; --bh-syc: #5cc8b8; --bh-pal: #e0a750; --bh-sa: #ef8a80; --bh-ar: #6ccf94; --bh-la: #b59be0;
+  --bh-sea: color-mix(in srgb, #4a90d0 24%, var(--surface-1));
+  --bh-landc: color-mix(in srgb, #c8b48a 20%, var(--surface-2));
+}
+
+.bh-hero .breadcrumb, .bh-hero .bc-list { justify-content: flex-start; }
+.bh-hero .ui-container { text-align: start; }
+.bh-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+
+/* — Xəritə — */
+.bh-explore { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 1000px) {
+  .bh-explore { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .bh-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+}
+.bh-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
+.bh-stage__art { border-radius: var(--radius-md); overflow: hidden; }
+.bh-svg { display: block; width: 100%; height: auto; }
+.bh-stage__cap { display: grid; gap: 4px; color: var(--text-muted); line-height: 1.5; }
+
+.bh-land { fill: var(--bh-landc); }
+.bh-sea { fill: var(--bh-sea); stroke: color-mix(in srgb, var(--text-muted) 45%, transparent); stroke-width: 1; stroke-linejoin: round; }
+.bh-island { fill: var(--bh-landc); stroke: color-mix(in srgb, var(--text-muted) 45%, transparent); stroke-width: 1; stroke-linejoin: round; }
+.bh-river { fill: none; stroke: color-mix(in srgb, #2f7fc1 45%, var(--bh-landc)); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Dil rəngləri: xətt, nümunə, halqa */
+.bh-c-grc { --c: var(--bh-grc); } .bh-c-syc { --c: var(--bh-syc); } .bh-c-pal { --c: var(--bh-pal); }
+.bh-c-sa { --c: var(--bh-sa); } .bh-c-arb { --c: var(--bh-ar); } .bh-c-la { --c: var(--bh-la); }
+
+.bh-route { cursor: pointer; }
+.bh-route__hit { fill: none; stroke: transparent; stroke-width: 18; pointer-events: stroke; }
+.bh-route__line { fill: none; stroke: var(--c); stroke-width: 1.6; stroke-dasharray: 4 5; opacity: .55; stroke-linecap: round; }
+@media (hover: hover) { .bh-route:hover .bh-route__line { opacity: 1; stroke-width: 2.4; } }
+.bh-sel { pointer-events: none; }
+.bh-seg { fill: none; stroke: var(--c); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.bh-local { fill: none; stroke: var(--c); stroke-width: 3; transform-box: fill-box; transform-origin: center; }
+
+.bh-node { pointer-events: none; }
+.bh-node circle { fill: var(--surface-1); stroke: var(--text-strong); stroke-width: 1.6; }
+.bh-node--hub circle { fill: var(--bh-ar); stroke: var(--surface-1); stroke-width: 2; }
+.bh-node--region circle { fill: none; stroke-dasharray: 3 3; stroke: var(--text-muted); }
+.bh-node.is-on circle { stroke: var(--brand); stroke-width: 2.4; }
+.bh-node text { fill: var(--text-strong); font: 600 15px var(--font-label, sans-serif); paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
+.bh-node--region text { font-style: italic; font-weight: 500; fill: var(--text-secondary, var(--text-body)); }
+.bh-bookg { pointer-events: none; }
+.bh-book path { fill: var(--surface-1); stroke: var(--text-strong); stroke-width: 1.4; stroke-linejoin: round; }
+
+.bh-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: var(--step--1); color: var(--text-secondary, var(--text-body)); }
+.bh-legend__t { font-weight: 600; color: var(--text-strong); }
+.bh-legend__i { display: inline-flex; align-items: center; gap: 6px; }
+.bh-sw { display: inline-block; flex: none; width: 18px; height: 4px; border-radius: 2px; background: var(--c); }
+
+/* — Kitab düymələri və panel — */
+.bh-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.bh-era { display: grid; gap: 8px; }
+.bh-era__h { margin: 0; font-size: var(--step-0); color: var(--text-strong); }
+.bh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.bh-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill); background: var(--surface-1);
+  color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; max-width: 100%; }
+.bh-chip:hover { background: var(--surface-2); }
+.bh-chip:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.bh-chip[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.bh-panel { padding: var(--space-4, 16px); min-width: 0; }
+.bh-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.bh-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.bh-panel p, .bh-view p, .bh-fact p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.bh-panel__note { color: var(--text-secondary, var(--text-body)); padding-inline-start: 12px; border-inline-start: 3px solid var(--brand); }
+.bh-dl { display: grid; gap: 4px; margin: 0 0 8px; }
+.bh-dl > div { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.bh-dl dt { color: var(--text-muted); font-size: var(--step--1); min-width: 6em; }
+.bh-dl dd { margin: 0; color: var(--text-strong); font-weight: 600; overflow-wrap: anywhere; min-width: 0; flex: 1 1 12em; }
+.bh-dl small { font-weight: 400; color: var(--text-secondary, var(--text-body)); }
+.bh-hop { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-inline-end: 4px; }
+.bh-hop__arr { color: var(--text-muted); }
+
+/* — Mübahisə — */
+.bh-debate { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.bh-view { padding: var(--space-4, 16px); border-block-start: 4px solid var(--line-strong, var(--line)); min-width: 0; }
+.bh-view--tradition { border-block-start-color: var(--bh-pal); }
+.bh-view--critique { border-block-start-color: var(--bh-grc); }
+.bh-view--common { border-block-start-color: var(--bh-ar); }
+.bh-view__h { margin: 0 0 6px; font-size: var(--step-0); color: var(--text-strong); }
+.bh-view p { margin: 0 0 8px; }
+
+/* — Mənbə sətri — */
+.bh-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.bh-src a, .bh-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.bh-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.bh-src a:focus-visible, .bh-srclist a:focus-visible, .bh-link:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Faktlar, mənbələr — */
+.bh-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.bh-fact { padding: var(--space-4, 16px); }
+.bh-fact p { margin: 0; }
+.bh-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.bh-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.bh-about p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
+.bh-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; }
+.bh-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.bh-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* — Hərəkət: yalnız icazə varsa (hamısı sonlu) — */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-anim .bh-seg { animation: bh-draw 1s ease-in-out calc(var(--i, 0) * 1s) both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-anim .bh-local { animation: bh-pulse 1.2s ease-out 2 both; }
+}
+@keyframes bh-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes bh-pulse { 0% { transform: scale(.4); opacity: .2; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+
+@media (max-width: 420px) {
+  .bh-chip { flex: 1 1 100%; }
+}
+/* Telefonda xəritə kiçilir — adlar oxunaqlı qalsın (SVG vahidində böyüdülür) */
+@media (max-width: 600px) {
+  .bh-node text { font-size: 22px; stroke-width: 5px; }
+  .bh-node--region text { font-size: 20px; }
+}

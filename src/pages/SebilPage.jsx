@@ -38,6 +38,14 @@ const RELATED = [
     text: { az: 'Kisva yaxından, hissə-hissə', en: 'The kiswa up close, part by part', ru: 'Кисва вблизи, по частям', ar: 'الكسوة عن قرب جزءًا جزءًا', tr: 'Yakından kisve, bölüm bölüm' } },
   { page: 'history', title: { az: 'İslam tarixi', en: 'Islamic history', ru: 'История ислама', ar: 'التاريخ الإسلامي', tr: 'İslam tarihi' },
     text: { az: 'Elm və ixtiralar, işləyən usturlab', en: 'Science and inventions, a working astrolabe', ru: 'Наука и изобретения, работающая астролябия', ar: 'العلوم والاختراعات وأسطرلاب يعمل', tr: 'Bilim ve icatlar, çalışan usturlap' } },
+  { page: 'caravanserai', title: { az: 'Karvansara', en: 'The caravanserai', ru: 'Караван-сарай', ar: 'الخان', tr: 'Kervansaray' },
+    text: { az: 'Vəqf binası: yolçular üç gün pulsuz qonaq', en: 'A waqf building: travellers were guests for three days, free', ru: 'Вакуфное здание: путники три дня гостили бесплатно', ar: 'بناء وقفي: المسافرون ضيوف ثلاثة أيام بلا أجر', tr: 'Vakıf yapısı: yolcular üç gün ücretsiz misafir' } },
+  { page: 'hammam', title: { az: 'Hamam', en: 'The hammam', ru: 'Хаммам', ar: 'الحمّام', tr: 'Hamam' },
+    text: { az: 'Külhanı yandırın: isti hava döşəmənin altından axır', en: 'Light the furnace: hot air flows under the floor', ru: 'Разожгите топку: горячий воздух идёт под полом', ar: 'أشعل الموقد: يجري الهواء الساخن تحت الأرضية', tr: 'Külhanı yakın: sıcak hava zeminin altından akar' } },
+  { page: 'charbagh', title: { az: 'Çahar bağ', en: 'Chahar bagh — the four-part garden', ru: 'Чахар-баг — сад из четырёх частей', ar: 'الجهار باغ — الحديقة الرباعية', tr: 'Çarbağ — dört bölümlü bahçe' },
+    text: { az: 'Suyu açın: Əlhəmra, Tac Mahal və Fin bağı üslubunda', en: 'Turn on the water: plans in the style of the Alhambra, the Taj Mahal and Fin', ru: 'Откройте воду: планы в духе Альгамбры, Тадж-Махала и Фина', ar: 'افتح الماء: مخططات على طراز الحمراء وتاج محل وفين', tr: 'Suyu açın: Elhamra, Tac Mahal ve Fin tarzında planlar' } },
+  { page: 'bimaristan', title: { az: 'Bimaristan', en: 'The bimaristan', ru: 'Бимаристан', ar: 'البيمارستان', tr: 'Bîmâristan' },
+    text: { az: 'Vəqfin saxladığı xəstəxanalar', en: 'Hospitals kept by a waqf', ru: 'Больницы, которые содержал вакф', ar: 'مستشفيات يقوم عليها الوقف', tr: 'Vakfın yaşattığı hastaneler' } },
 ]
 
 export default function SebilPage({ setPage }) {

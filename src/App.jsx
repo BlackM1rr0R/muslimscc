@@ -134,6 +134,15 @@ const MuqarnasPage = lazy(() => import('./pages/MuqarnasPage'))
 const SebilPage = lazy(() => import('./pages/SebilPage'))
 const ManuscriptPage = lazy(() => import('./pages/ManuscriptPage'))
 const KaabaDoorPage = lazy(() => import('./pages/KaabaDoorPage'))
+const ZamzamPage = lazy(() => import('./pages/ZamzamPage'))
+const MosqueLampPage = lazy(() => import('./pages/MosqueLampPage'))
+const CharbaghPage = lazy(() => import('./pages/CharbaghPage'))
+const CaravanseraiPage = lazy(() => import('./pages/CaravanseraiPage'))
+const HammamPage = lazy(() => import('./pages/HammamPage'))
+const MihrabPage = lazy(() => import('./pages/MihrabPage'))
+const MinbarPage = lazy(() => import('./pages/MinbarPage'))
+const BimaristanPage = lazy(() => import('./pages/BimaristanPage'))
+const BaytAlHikmaPage = lazy(() => import('./pages/BaytAlHikmaPage'))
 const SeerahPage = lazy(() => import('./pages/SeerahPage'))
 const SahabePage = lazy(() => import('./pages/SahabePage'))
 const ScholarsPage = lazy(() => import('./pages/ScholarsPage'))
@@ -535,6 +544,15 @@ function AppInner() {
       case 'sebil':         return <SebilPage setPage={navigate} />
       case 'manuscript':    return <ManuscriptPage setPage={navigate} />
       case 'kaabadoor':     return <KaabaDoorPage setPage={navigate} />
+      case 'zamzam': return <ZamzamPage setPage={navigate} />
+      case 'mosquelamp': return <MosqueLampPage setPage={navigate} />
+      case 'charbagh': return <CharbaghPage setPage={navigate} />
+      case 'caravanserai': return <CaravanseraiPage setPage={navigate} />
+      case 'hammam': return <HammamPage setPage={navigate} />
+      case 'mihrab': return <MihrabPage setPage={navigate} />
+      case 'minbar': return <MinbarPage setPage={navigate} />
+      case 'bimaristan': return <BimaristanPage setPage={navigate} />
+      case 'baytalhikma': return <BaytAlHikmaPage setPage={navigate} />
       case 'seerah':        return <SeerahPage         setPage={navigate} />
       case 'sahaba':        return <SahabePage         setPage={navigate} />
       case 'scholars':      return <ScholarsPage       setPage={navigate} />

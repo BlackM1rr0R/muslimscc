@@ -1,0 +1,205 @@
+/* ══════════════════════════════════════════════════════
+   /mosque-lamp — Məmlük məscid lampası (components/mosquelamp/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Mina rəngləri — --ml-blue/red/white, qızıl — --ml-gold.
+   Qatlar addımla açılır (has-gold, has-enamel, is-fired, is-kiln, is-lit) — yalnız opacity/transform,
+   qızıl xətlərin «çəkilməsi» — stroke-dashoffset (SONLU). Sonsuz: alovun titrəməsi və işığın nəfəsi —
+   yalnız transform/opacity (check-motion). Azaldılmış hərəkətdə: keçid yoxdur, statik son vəziyyət.
+   ══════════════════════════════════════════════════════ */
+.ml-page {
+  --ml-wall: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+  --ml-arch: color-mix(in srgb, var(--text-muted) 35%, transparent);
+  --ml-floor: color-mix(in srgb, var(--text-muted) 18%, var(--surface-2));
+  --ml-glass-edge: color-mix(in srgb, #8a7a52 38%, transparent);
+  --ml-glass-mid: color-mix(in srgb, #d9cfae 22%, transparent);
+  --ml-glass-hi: rgba(255, 255, 255, .55);
+  --ml-glass-line: color-mix(in srgb, var(--text-muted) 70%, transparent);
+  --ml-blue: #1f4fa3;
+  --ml-red: #b3261e;
+  --ml-white: #f4f1e8;
+  --ml-gold: #c9952f;
+  --ml-metal: color-mix(in srgb, var(--text-muted) 80%, #6b5a2e);
+  --ml-night: #0b0a10;
+}
+[data-theme="dark"] .ml-page {
+  --ml-glass-hi: rgba(255, 255, 255, .28);
+  --ml-glass-edge: color-mix(in srgb, #cdbb85 30%, transparent);
+  --ml-blue: #3f74d1;
+  --ml-red: #d2463c;
+  --ml-gold: #e0b14e;
+}
+
+.ml-hero .breadcrumb, .ml-hero .bc-list { justify-content: flex-start; }
+.ml-hero .ui-container { text-align: start; }
+.ml-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+.ml-muted { color: var(--text-muted); font-size: var(--step--1); }
+.ml-sub { margin: 0 0 var(--space-2, 8px); font-size: var(--step-0); color: var(--text-strong); }
+.ml-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.ml-link:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Emalatxana — */
+.ml-explore { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) {
+  .ml-explore { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .ml-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+}
+.ml-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
+.ml-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ml-lightbtn { min-height: 44px; gap: 8px; }
+.ml-stage__art { border-radius: var(--radius-md); overflow: hidden; background: var(--ml-wall); }
+.ml-svg { display: block; width: 100%; height: auto; max-height: 68vh; margin-inline: auto; }
+.ml-status { margin: 0; min-height: 3em; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; line-height: 1.5; }
+.ml-stage__cap { display: grid; gap: 4px; color: var(--text-muted); line-height: 1.5; }
+.ml-blazon { display: grid; gap: 6px; min-width: 0; }
+.ml-blazon__label { margin: 0; font-weight: 600; color: var(--text-strong); font-size: var(--step--1); }
+.ml-blazon-seg { flex-wrap: wrap; max-width: 100%; }
+.ml-blazon-seg > button { min-height: 44px; white-space: normal; line-height: 1.25; }
+.ml-blazon__about p { margin: 0; line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.ml-blazon__about { min-height: 5.5em; }
+
+/* SVG: səhnə */
+.ml-wall { fill: var(--ml-wall); }
+.ml-arch { fill: none; stroke: var(--ml-arch); stroke-width: 1.4; }
+.ml-floor { fill: var(--ml-floor); }
+.ml-floorline { stroke: var(--ml-arch); stroke-width: 1.2; }
+.ml-night { fill: var(--ml-night); opacity: 0; pointer-events: none; }
+.ml-spots { opacity: 0; }
+.ml-st--warm { stop-color: #ffcf73; stop-opacity: .62; }
+.ml-st--blue { stop-color: #5f93ff; stop-opacity: .55; }
+.ml-st--red { stop-color: #ff5a45; stop-opacity: .5; }
+.ml-st--gold { stop-color: #ffd36a; stop-opacity: .55; }
+.ml-st--end { stop-opacity: 0; }
+.ml-kiln { opacity: 0; }
+.ml-chains path { fill: none; stroke: var(--ml-metal); stroke-width: 1.6; stroke-dasharray: 3 2; stroke-linecap: round; }
+.ml-hook { fill: none; stroke: var(--ml-metal); stroke-width: 2.2; }
+.ml-hook-line { stroke: var(--ml-metal); stroke-width: 2.2; }
+
+/* SVG: lampa */
+.ml-gs-edge { stop-color: var(--ml-glass-edge); }
+.ml-gs-mid { stop-color: var(--ml-glass-mid); }
+.ml-gs-hi { stop-color: var(--ml-glass-hi); }
+.ml-glass { stroke: var(--ml-glass-line); stroke-width: 1.4; stroke-linejoin: round; }
+.ml-rim { fill: color-mix(in srgb, var(--ml-glass-edge) 60%, transparent); stroke: var(--ml-glass-line); stroke-width: 1.4; }
+.ml-shine { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 3; stroke-linecap: round; opacity: .55; }
+.ml-loop { fill: none; stroke: var(--ml-glass-line); stroke-width: 2.2; }
+.ml-inner { opacity: 0; }
+.ml-oil { fill: #d9a43a; opacity: 0; }
+.ml-wick { opacity: 0; }
+.ml-wick__holder { fill: color-mix(in srgb, var(--ml-glass-line) 50%, #fff); stroke: var(--ml-glass-line); stroke-width: .8; }
+.ml-flame { transform-box: fill-box; transform-origin: 50% 100%; }
+.ml-flame__core { fill: #fff4c2; stroke: #ffb238; stroke-width: 1; }
+
+/* Qızıl və mina */
+.ml-gold, .ml-enamel { opacity: 0; }
+.ml-g-script { fill: none; stroke: var(--ml-gold); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.ml-g-strap { fill: none; stroke: var(--ml-gold); stroke-width: 8; stroke-linecap: round; }
+.ml-g-line { fill: none; stroke: var(--ml-gold); stroke-width: 1.6; }
+.ml-g-rim { fill: none; stroke: var(--ml-gold); stroke-width: 2.4; }
+.ml-g-script, .ml-g-strap, .ml-g-line, .ml-g-rim { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ml-e-blue { fill: var(--ml-blue); }
+.ml-e-red { fill: var(--ml-red); }
+.ml-e-white { fill: var(--ml-white); }
+.ml-e-script { fill: none; stroke: var(--ml-blue); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.ml-e-script--low { stroke: var(--ml-red); stroke-width: 1.8; }
+.ml-e-strap { fill: none; stroke: color-mix(in srgb, var(--ml-glass-mid) 40%, #efe6cc); stroke-width: 4.6; stroke-linecap: round; }
+.ml-b-red { fill: var(--ml-red); }
+.ml-b-white { fill: var(--ml-white); }
+.ml-b-gold { fill: var(--ml-gold); }
+.ml-b-goldline { fill: none; stroke: var(--ml-gold); stroke-width: .11; stroke-linecap: round; }
+
+/* — Vəziyyətlər (son vəziyyət; keçid yalnız hərəkətə icazə varsa) — */
+.has-gold .ml-gold { opacity: 1; }
+.has-gold .ml-g-script, .has-gold .ml-g-strap, .has-gold .ml-g-line, .has-gold .ml-g-rim { stroke-dashoffset: 0; }
+.has-enamel .ml-enamel { opacity: .5; }
+.is-fired .ml-enamel { opacity: 1; }
+.is-kiln .ml-kiln { opacity: 1; }
+.is-lit .ml-night { opacity: .62; }
+.is-lit .ml-spots { opacity: 1; }
+.is-lit .ml-inner { opacity: 1; }
+.is-lit .ml-oil { opacity: .55; }
+.is-lit .ml-wick { opacity: 1; }
+.is-lit .ml-shine { opacity: .25; }
+
+/* — Addımlar və panel — */
+.ml-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.ml-side .ui-title { margin: 0; }
+.ml-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ml-steps__item { position: relative; }
+.ml-steps__item + .ml-steps__item::before { content: ''; position: absolute; inset-inline-start: 21px; top: -10px; height: 10px; width: 2px; background: var(--line-strong, var(--line)); }
+.ml-steps__item.is-done + .ml-steps__item::before, .ml-steps__item.is-on::before { background: var(--brand); }
+.ml-step { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-md);
+  background: var(--surface-1); color: var(--text-strong); font: 600 .9rem/1.3 var(--font-label); text-align: start; cursor: pointer; }
+.ml-step:hover { background: var(--surface-2); }
+.ml-step:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.ml-step[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.ml-step__n { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--brand); color: var(--text-strong); font-size: .8rem; background: var(--surface-1); }
+.is-done .ml-step__n, .is-on .ml-step__n { background: var(--brand); color: var(--surface-1); }
+.ml-panel { padding: var(--space-4, 16px); min-width: 0; }
+.ml-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.ml-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.ml-panel p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.ml-panel__note { color: var(--text-secondary, var(--text-body)); padding-inline-start: 12px; border-inline-start: 3px solid var(--brand); }
+.ml-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-block-start: var(--space-3, 12px); }
+.ml-nav .ui-btn { min-height: 44px; gap: 6px; }
+.ml-nav .ui-btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+
+/* — Nur ayəsi — */
+.ml-verse { display: grid; gap: var(--space-3, 12px); }
+.ml-verse > .ui-title, .ml-verse > .ml-lead { margin-block-end: 0; }
+.ml-verse__lamps { padding: var(--space-4, 16px); min-width: 0; }
+.ml-verse__lamps ul { list-style: none; margin: 0 0 8px; padding: 0; }
+.ml-verse__lamps p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+
+/* — Muzey lampaları (xronologiya) — */
+.ml-tl { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: var(--space-3, 12px); }
+.ml-tl::before { content: ""; position: absolute; inset-block: 8px; inset-inline-start: 9px; width: 2px; background: var(--line-strong, var(--border)); }
+.ml-tl__item { position: relative; padding-inline-start: 30px; min-width: 0; scroll-margin-top: calc(var(--header-h, 64px) + 16px); }
+.ml-tl__item:focus { outline: none; }
+.ml-tl__item:focus-visible .ml-tl__card, .ml-tl__item:focus .ml-tl__card { box-shadow: 0 0 0 3px var(--focus, var(--brand)); }
+.ml-tl__dot { position: absolute; inset-inline-start: 3px; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface-1); border: 2px solid var(--accent-text); }
+.ml-tl__card { padding: var(--space-4, 16px); min-width: 0; }
+.ml-tl__card p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.ml-tl__when { margin: 0 0 2px; color: var(--accent-text); font-weight: 600; font-size: var(--step--1); }
+.ml-tl__h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); color: var(--text-strong); }
+.ml-badge { display: inline-flex; align-items: center; gap: 6px; white-space: normal; text-align: start; }
+.ml-details summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--brand-strong, var(--brand)); font-weight: 600; }
+.ml-details summary:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Faktlar, mənbələr — */
+.ml-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.ml-fact { padding: var(--space-4, 16px); }
+.ml-fact p { margin: 0; line-height: var(--lh-body, 1.6); }
+.ml-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.ml-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.ml-about p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
+.ml-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.ml-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.ml-srclist a:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Hərəkət: yalnız icazə varsa — */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ml-gold,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ml-enamel,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ml-kiln,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ml-night,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ml-spots,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ml-inner,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ml-oil,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ml-wick { transition: opacity .7s ease; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .ml-spots { transition-duration: 1.4s; transition-delay: .3s; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .has-gold .ml-g-script,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .has-gold .ml-g-strap,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .has-gold .ml-g-line,
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .has-gold .ml-g-rim { animation: ml-draw 1.2s ease-in-out both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-kiln .ml-kiln { animation: ml-kiln 2.4s ease-in-out both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-lit .ml-flame { animation: ml-flicker 1.6s ease-in-out infinite alternate; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-lit .ml-spot--warm { animation: ml-breathe 3.2s ease-in-out 1.6s infinite alternate; }
+}
+@keyframes ml-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ml-kiln { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: .55; } }
+@keyframes ml-flicker { 0% { transform: scale(1, 1); } 30% { transform: scale(.94, 1.06); } 60% { transform: scale(1.04, .95); } 100% { transform: scale(.97, 1.03); } }
+@keyframes ml-breathe { from { opacity: 1; } to { opacity: .82; } }
+
+@media (max-width: 420px) {
+  .ml-tl__item { padding-inline-start: 26px; }
+  .ml-blazon-seg > button { flex: 1 1 45%; }
+}

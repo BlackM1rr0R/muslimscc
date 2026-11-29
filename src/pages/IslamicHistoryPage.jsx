@@ -185,6 +185,16 @@ const RELATED = [
     text: { az: 'Planı çəkin, pilləli tağ aşağıdan qalxsın', en: 'Draw the plan and watch the stepped vault rise', ru: 'Начертите план — ступенчатый свод поднимется', ar: 'ارسم المسقط وشاهد القبو المتدرّج يرتفع', tr: 'Planı çizin, kademeli tonoz yükselsin' } },
   { page: 'sebil', title: { az: 'Səbil — Osmanlı su çeşməsi', en: 'The sebil — an Ottoman water fountain', ru: 'Себиль — османский фонтан', ar: 'السبيل العثماني', tr: 'Sebil — Osmanlı su yapısı' },
     text: { az: 'Kəsikdə su axını, vəqf və İstanbul səbilləri', en: 'Water in a cross-section, the waqf and Istanbul sebils', ru: 'Вода в разрезе, вакф и себили Стамбула', ar: 'الماء في المقطع والوقف وأسبلة إسطنبول', tr: 'Kesitte su, vakıf ve İstanbul sebilleri' } },
+  { page: 'caravanserai', title: { az: 'Karvansara', en: 'The caravanserai', ru: 'Караван-сарай', ar: 'الخان', tr: 'Kervansaray' },
+    text: { az: 'Vəqf binası: yolçular üç gün pulsuz qonaq', en: 'A waqf building: travellers were guests for three days, free', ru: 'Вакуфное здание: путники три дня гостили бесплатно', ar: 'بناء وقفي: المسافرون ضيوف ثلاثة أيام بلا أجر', tr: 'Vakıf yapısı: yolcular üç gün ücretsiz misafir' } },
+  { page: 'charbagh', title: { az: 'Çahar bağ', en: 'Chahar bagh — the four-part garden', ru: 'Чахар-баг — сад из четырёх частей', ar: 'الجهار باغ — الحديقة الرباعية', tr: 'Çarbağ — dört bölümlü bahçe' },
+    text: { az: 'Suyu açın: Əlhəmra, Tac Mahal və Fin bağı üslubunda', en: 'Turn on the water: plans in the style of the Alhambra, the Taj Mahal and Fin', ru: 'Откройте воду: планы в духе Альгамбры, Тадж-Махала и Фина', ar: 'افتح الماء: مخططات على طراز الحمراء وتاج محل وفين', tr: 'Suyu açın: Elhamra, Tac Mahal ve Fin tarzında planlar' } },
+  { page: 'mihrab', title: { az: 'Mehrab və qiblə', en: 'The mihrab and the qibla', ru: 'Михраб и кибла', ar: 'المحراب والقبلة', tr: 'Mihrap ve kıble' },
+    text: { az: 'Qiblə tarixdə necə tapılırdı', en: 'How the qibla was found in history', ru: 'Как киблу находили в истории', ar: 'كيف كانت القبلة تُعرف عبر التاريخ', tr: 'Kıble tarihte nasıl bulunurdu' } },
+  { page: 'bimaristan', title: { az: 'Bimaristan', en: 'The bimaristan', ru: 'Бимаристан', ar: 'البيمارستان', tr: 'Bîmâristan' },
+    text: { az: 'Vəqfin saxladığı xəstəxanalar', en: 'Hospitals kept by a waqf', ru: 'Больницы, которые содержал вакф', ar: 'مستشفيات يقوم عليها الوقف', tr: 'Vakfın yaşattığı hastaneler' } },
+  { page: 'baytalhikma', title: { az: 'Beytül-Hikmə və tərcümə hərəkatı', en: 'The House of Wisdom and the translation movement', ru: 'Дом мудрости и движение переводов', ar: 'بيت الحكمة وحركة الترجمة', tr: 'Beytülhikme ve tercüme hareketi' },
+    text: { az: 'Kitabların yolu: yunancadan ərəbcəyə, ərəbcədən latıncaya', en: 'Book paths: Greek into Arabic, Arabic into Latin', ru: 'Пути книг: с греческого на арабский, с арабского на латынь', ar: 'طرق الكتب: من اليونانية إلى العربية ومن العربية إلى اللاتينية', tr: 'Kitapların yolu: Grekçe’den Arapça’ya, Arapça’dan Latince’ye' } },
 ]
 
 const t = (o, lang) => (o && (pickUi(o, lang, 'en'))) || ''

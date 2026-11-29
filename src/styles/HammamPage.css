@@ -1,0 +1,152 @@
+/* ══════════════════════════════════════════════════════
+   /hammam — Hamam (components/hammam/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). İstilik rəngləri: --hm-hot, --hm-warm, --hm-cool.
+   Hərəkət: isti hava xəttinin «çəkilməsi» (stroke-dashoffset, SONLU), otaq rənginin keçidi (fill transition, SONLU),
+   alovun titrəməsi, axın ştrixləri və tüstü — SONSUZ, yalnız transform/opacity (check-motion).
+   Azaldılmış hərəkətdə: statik son vəziyyət (keçid yoxdur, ştrixlər və tüstü gizli). 360px-də tək sütun.
+   ══════════════════════════════════════════════════════ */
+.hm-page {
+  --hm-hot: #d9542b;
+  --hm-warm: #e39a2d;
+  --hm-cool: #3f86c6;
+  --hm-stone: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+  --hm-earth: color-mix(in srgb, var(--text-muted) 16%, var(--surface-1));
+}
+[data-theme="dark"] .hm-page { --hm-hot: #f07a52; --hm-warm: #f4b75a; --hm-cool: #74b6ee; }
+
+.hm-hero .breadcrumb, .hm-hero .bc-list { justify-content: flex-start; }
+.hm-hero .ui-container { text-align: start; }
+.hm-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+
+/* — Kəsik — */
+.hm-explore { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) {
+  .hm-explore { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .hm-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+}
+.hm-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
+.hm-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.hm-litbtn { min-height: 44px; gap: 8px; }
+.hm-stage__art { border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); }
+.hm-svg { display: block; width: 100%; height: auto; }
+.hm-status { margin: 0; min-height: 1.5em; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; line-height: 1.5; }
+.hm-stage__cap { display: grid; gap: 4px; color: var(--text-muted); line-height: 1.5; }
+
+/* SVG */
+.hm-sky { fill: color-mix(in srgb, var(--brand) 7%, var(--surface-1)); }
+.hm-earth { fill: var(--hm-earth); }
+.hm-wall { fill: none; stroke: var(--text-muted); stroke-width: 5; stroke-linejoin: round; }
+.hm-room { fill: var(--surface-1); }
+.hm-room--hot { fill: color-mix(in srgb, var(--hm-hot) 38%, var(--surface-1)); }
+.hm-room--warm { fill: color-mix(in srgb, var(--hm-warm) 30%, var(--surface-1)); }
+.hm-room--cool { fill: color-mix(in srgb, var(--hm-cool) 16%, var(--surface-1)); }
+.hm-rays path { fill: color-mix(in srgb, #fff3c4 55%, transparent); opacity: .55; }
+[data-theme="dark"] .hm-rays path { opacity: .18; }
+.hm-lantern { fill: var(--hm-stone); stroke: var(--text-muted); stroke-width: 1.2; }
+.hm-window { fill: color-mix(in srgb, #fff3c4 60%, var(--surface-1)); stroke: var(--text-muted); stroke-width: 1; }
+.hm-bench { fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-linejoin: round; }
+.hm-basin, .hm-stone { fill: var(--surface-0, var(--surface-1)); stroke: var(--text-strong); stroke-width: 1.2; stroke-linejoin: round; }
+.hm-jet { fill: none; stroke: var(--hm-cool); stroke-width: 1.6; stroke-linecap: round; }
+.hm-door { fill: color-mix(in srgb, var(--text-muted) 40%, var(--surface-2)); stroke: var(--text-muted); stroke-width: 1; }
+.hm-door--low { fill: var(--text-muted); }
+.hm-eye { fill: #fff3c4; stroke: var(--text-strong); stroke-width: .8; }
+.hm-hypo { fill: color-mix(in srgb, var(--text-strong) 22%, var(--hm-earth)); }
+.hm-pier { fill: color-mix(in srgb, var(--hm-hot) 45%, var(--text-muted)); }
+.hm-floor { stroke: var(--text-strong); stroke-width: 2; }
+.hm-tank { fill: var(--hm-stone); stroke: var(--text-strong); stroke-width: 1.3; }
+.hm-tankwater { fill: var(--hm-cool); }
+.is-lit .hm-tankwater { fill: color-mix(in srgb, var(--hm-hot) 55%, var(--hm-cool)); }
+.hm-pipe { fill: none; stroke: color-mix(in srgb, var(--text-muted) 60%, var(--surface-2)); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.hm-furnace { fill: color-mix(in srgb, var(--text-strong) 30%, var(--hm-stone)); stroke: var(--text-strong); stroke-width: 1.3; }
+.hm-grate { stroke: var(--text-strong); stroke-width: 2.4; stroke-dasharray: 3 3; }
+.hm-flue { fill: color-mix(in srgb, var(--text-strong) 25%, var(--hm-stone)); stroke: var(--text-muted); stroke-width: 1; }
+.hm-fire { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.is-lit .hm-fire { opacity: 1; }
+.hm-flame { fill: var(--hm-hot); }
+.hm-flame--in { fill: #ffd37a; }
+.hm-gline { fill: none; stroke: var(--hm-hot); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .85; }
+.is-lit .hm-gline { stroke-dashoffset: 0; }
+.hm-dash { fill: none; stroke: #ffd37a; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 10; }
+.hm-run { opacity: 0; }
+.hm-smoke { opacity: 0; }
+.hm-smoke circle { fill: color-mix(in srgb, var(--text-muted) 45%, transparent); }
+.hm-hit { fill: transparent; }
+.hm-hl { fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0; pointer-events: none; }
+.hm-part { cursor: pointer; }
+.hm-part.is-on .hm-hl { opacity: 1; }
+@media (hover: hover) { .hm-part:hover .hm-hl { opacity: .5; } .hm-part.is-on:hover .hm-hl { opacity: 1; } }
+.hm-label { pointer-events: none; }
+.hm-label text { paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; stroke-linejoin: round; }
+.hm-label__name { fill: var(--text-strong); font: 700 11px var(--font-label, sans-serif); }
+.hm-label__state { fill: var(--text-muted); font: 700 10px var(--font-label, sans-serif); }
+.hm-label--hot .hm-label__state { fill: color-mix(in srgb, var(--hm-hot) 75%, var(--text-strong)); }
+.hm-label--warm .hm-label__state { fill: color-mix(in srgb, var(--hm-warm) 55%, var(--text-strong)); }
+.hm-label--cool .hm-label__state { fill: color-mix(in srgb, var(--hm-cool) 70%, var(--text-strong)); }
+.hm-mark { pointer-events: none; }
+.hm-mark circle { fill: var(--surface-1); stroke: var(--brand); stroke-width: 1.5; }
+.hm-mark text { fill: var(--text-strong); font: 700 11px var(--font-label, sans-serif); }
+
+/* — Hissə düymələri və panel — */
+.hm-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.hm-side .ui-title { margin: 0; }
+.hm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hm-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill); background: var(--surface-1);
+  color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; max-width: 100%; }
+.hm-chip:hover { background: var(--surface-2); }
+.hm-chip:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.hm-chip[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.hm-chip__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--surface-1); font-size: .8rem; }
+.hm-panel { padding: var(--space-4, 16px); min-width: 0; }
+.hm-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.hm-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.hm-panel p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.hm-term { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.hm-term bdi { color: var(--text-strong); font-weight: 700; font-style: italic; }
+.hm-panel__note { color: var(--text-secondary, var(--text-body)); padding-inline-start: 12px; border-inline-start: 3px solid var(--brand); }
+
+/* — Nümunələr — */
+.hm-ex { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) { .hm-ex { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
+.hm-ex__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+.hm-ex__list li { max-width: 100%; }
+.hm-dl { display: grid; gap: 4px; margin: 0 0 8px; }
+.hm-dl > div { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.hm-dl dt { color: var(--text-muted); font-size: var(--step--1); min-width: 5.5em; }
+.hm-dl dd { margin: 0; color: var(--text-strong); font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+
+/* — Mənbə sətri — */
+.hm-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.hm-src a, .hm-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.hm-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.hm-src a:focus-visible, .hm-srclist a:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Faktlar, mənbələr — */
+.hm-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.hm-fact { padding: var(--space-4, 16px); }
+.hm-fact p { margin: 0; line-height: var(--lh-body, 1.6); }
+.hm-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.hm-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.hm-about p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
+.hm-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.hm-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* — Hərəkət: yalnız icazə varsa — */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .hm-room { transition: fill 1s ease calc(var(--d, 0) * 1s); }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .hm-tankwater { transition: fill 1s ease calc(var(--d, 0) * 1s); }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-lit .hm-gline { animation: hm-draw 1s ease-in-out calc(var(--d, 0) * 1s) both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-lit .hm-fire { animation: hm-fade .4s ease-out both, hm-flicker .5s ease-in-out .4s infinite alternate; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-lit .hm-run--x { animation: hm-fade .4s ease-out calc(var(--d, 1) * 1s) both, hm-run-x 1.1s linear calc(var(--d, 1) * 1s) infinite reverse; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .is-lit .hm-smoke { animation: hm-smoke 2.4s ease-out calc(var(--d, 3) * 1s) infinite; }
+}
+@keyframes hm-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hm-flicker { from { transform: scale(1, 1); } to { transform: scale(.92, 1.08); } }
+@keyframes hm-run-x { from { transform: translateX(0); } to { transform: translateX(16px); } }
+@keyframes hm-smoke { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: .9; } 100% { opacity: 0; transform: translateY(-26px); } }
+
+@media (max-width: 420px) {
+  .hm-chip { flex: 1 1 100%; }
+  .hm-ex__list li { flex: 1 1 100%; }
+  .hm-ex__list .hm-chip { width: 100%; }
+}
