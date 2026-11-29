@@ -12,6 +12,8 @@ import { pickUi } from '../utils/uiText'
 
 // "Məlumatlarım" (ehtiyat nüsxə / bərpa) — dialoq yalnız açılanda yüklənir
 const BackupDialog = lazy(() => import('./BackupDialog'))
+// «Gecə səması» zolağı (ay fazası + növbəti namaz) — ayrı chunk, yalnız footer-ə yaxınlaşanda
+const FooterSky = lazy(() => import('./FooterSky').catch(() => ({ default: () => null })))
 
 // Footer linkləri həqiqi <a href> linkləridir (başlıq, yan panel və aşağı
 // zolaq kimi): Ctrl/⌘/orta klik yeni tabda açır, robotlar da görür;
@@ -74,6 +76,7 @@ function Footer({ setPage }) {
       {/* Footer A (2026-11-24): sakit "kitabxana" — səhifə rəngində; yuxarıda ortadan kənarlara
           açılan qızılı xətt (görünəndə bir dəfə — data-reveal="line", Footer.css), zəif xatəm
           naxışı yuxarıdan solur. Tünd CTA zolağı YOXDUR — saytda tək CTA ana səhifədədir (CTA B). */}
+      <DeferRender height="72px" rootMargin="600px 0px" idle={false}><Suspense fallback={<div className="ft-sky-ph" aria-hidden="true" />}><FooterSky onOpenPrayer={() => goTo('prayer')} /></Suspense></DeferRender>
       <span className="ft-line" data-reveal="line" aria-hidden="true" />
       {/* Xatəm naxışı — çox sakit, yalnız bəzək (ui.css → .ui-pattern) */}
       <div className="ui-pattern ft-pattern" aria-hidden="true" />

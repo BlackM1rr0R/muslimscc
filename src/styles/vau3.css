@@ -329,6 +329,27 @@ html[data-sky][dir="rtl"]:not([data-season="ramadan"]) .ui-page-hero {
     radial-gradient(ellipse 45% 90% at var(--sky-x, 85%) 100%, color-mix(in srgb, var(--sky-c2) var(--sky-b), transparent) 0%, transparent 70%),
     var(--surface-0);
 }
+/* §14b «Üfüq» davamı (2026-11-29) — başlığın V3 üfüqü kimi: səhifə hero-sunun alt qızılı xətti canlı
+   səmanın rəngini alır, üstündə yarım günəş (gecə/İşa — ay) günəşin real yerində (--sky-x; RTL — --sky-xr)
+   üfüqdən boylanır. Statik fon — animasiya yoxdur (açılışda mövcud qm-line-grow xətti açır). */
+html[data-sky]:not([data-season]) .ui-page-hero::after {
+  bottom: 0;
+  height: 10px;
+  opacity: 1;
+  background:
+    radial-gradient(circle at var(--sky-x, 85%) 100%, color-mix(in srgb, var(--sky-c) 95%, #fff) 0 4px, color-mix(in srgb, var(--sky-c) 35%, transparent) 5px, transparent 10px),
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--sky-c) 60%, transparent) 20%, color-mix(in srgb, var(--sky-c2) 60%, transparent) 80%, transparent) left bottom / 100% 1px no-repeat;
+}
+html[data-sky][dir="rtl"]:not([data-season]) .ui-page-hero::after {
+  background:
+    radial-gradient(circle at var(--sky-xr, 15%) 100%, color-mix(in srgb, var(--sky-c) 95%, #fff) 0 4px, color-mix(in srgb, var(--sky-c) 35%, transparent) 5px, transparent 10px),
+    linear-gradient(270deg, transparent, color-mix(in srgb, var(--sky-c) 60%, transparent) 20%, color-mix(in srgb, var(--sky-c2) 60%, transparent) 80%, transparent) left bottom / 100% 1px no-repeat;
+}
+html[data-sky]:is([data-sky="night"], [data-sky="isha"]):not([data-season]) .ui-page-hero::after {
+  background:
+    radial-gradient(circle at var(--sky-x, 70%) 100%, #f3ecd2 0 4px, rgba(243, 236, 210, 0.3) 5px, transparent 10px),
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--sky-c) 60%, transparent) 20%, color-mix(in srgb, var(--sky-c2) 60%, transparent) 80%, transparent) left bottom / 100% 1px no-repeat;
+}
 /* Ana səhifə hero-su (telefonda ~840px hündür — işıq yuxarı yarıda qalır): eyni işıq bütöv hero-ya (zəif cihazda dekor qatları
    gizlidir — bu fon isə statikdir, orada da görünür) */
 html[data-sky]:not([data-season="ramadan"]) .hp-hero {
@@ -363,6 +384,29 @@ html.qm-theme-vt::view-transition-new(root) {
 html.qm-theme-fade::view-transition-old(root) { animation: wow-vt-out 900ms ease both; }
 html.qm-theme-fade::view-transition-new(root) { animation: wow-vt-in 900ms ease both; }
 html.qm-theme-soft, html.qm-theme-soft body { transition: background-color 600ms ease, color 600ms ease; }
+/* §15c «Fanar» — toxunuşlu ekranda (LangContext → toggleDark): tema ani dəyişir, düymədən
+   fanar işığı halqası yayılıb sönür. Kiçik element, yalnız transform/opacity — tam ekran şəkli yoxdur. */
+.qm-fanar {
+  position: fixed;
+  z-index: 2147483000;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 214, 120, 0.55) 0%, rgba(255, 196, 90, 0.18) 45%, transparent 70%);
+  box-shadow: 0 0 0 2px rgba(231, 199, 125, 0.45);
+  animation: qm-fanar 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.qm-fanar.is-night {
+  background: radial-gradient(circle, rgba(243, 236, 210, 0.4) 0%, rgba(120, 140, 220, 0.16) 45%, transparent 70%);
+  box-shadow: 0 0 0 2px rgba(243, 236, 210, 0.35);
+}
+@keyframes qm-fanar {
+  from { transform: scale(0.4); opacity: 1; }
+  to   { transform: scale(9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .qm-fanar { display: none; } }
 
 /* ══════════════════════════════════════════════════════════
    §16  TƏTBİQ AÇILIŞI (v5.6) — ana ekrandan açılanda (display-mode:

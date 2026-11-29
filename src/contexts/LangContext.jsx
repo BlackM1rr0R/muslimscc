@@ -121,7 +121,27 @@ export function LangProvider({ children }) {
     try {
       reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('a11y-motion-user')
     } catch { /* */ }
-    if (!reduce && typeof document.startViewTransition === 'function' && document.visibilityState === 'visible') {
+    // «Fanar» (2026-11-29): toxunuşlu ekranda View Transition YOX — köhnə kadr 0,6–1,1 s donurdu
+    // (CPU ×4, mobile-perf). Tema dərhal dəyişir, düymədən yüngül işıq halqası yayılır (yalnız
+    // transform/opacity, kiçik fixed element — vau3.css §15c).
+    let coarse = false
+    try { coarse = window.matchMedia('(pointer: coarse)').matches } catch { /* */ }
+    if (!reduce && coarse) {
+      const r = e?.currentTarget?.getBoundingClientRect?.()
+      const x = r ? r.left + r.width / 2 : window.innerWidth - 40
+      const y = r ? r.top + r.height / 2 : 32
+      apply()
+      try {
+        const g = document.createElement('span')
+        g.className = `qm-fanar${next ? ' is-night' : ''}`
+        g.setAttribute('aria-hidden', 'true')
+        g.style.left = `${Math.round(x)}px`
+        g.style.top = `${Math.round(y)}px`
+        g.addEventListener('animationend', () => g.remove(), { once: true })
+        document.body.appendChild(g)
+        setTimeout(() => g.remove(), 1200)
+      } catch { /* bəzəkdir */ }
+    } else if (!reduce && typeof document.startViewTransition === 'function' && document.visibilityState === 'visible') {
       let x = e?.clientX, y = e?.clientY
       // Klaviatura ilə basılıb (koordinat yoxdur) — düymənin mərkəzindən
       if (!x && !y && e?.currentTarget?.getBoundingClientRect) {

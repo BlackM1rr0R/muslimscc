@@ -190,6 +190,21 @@
 
 /* ── Surənin rozeti: kartın kənarında, yarısı kəsilmiş iri naxış ── */
 .surah-card { overflow: hidden; isolation: isolate; }
+/* Toxunuş dalğası (QuranPage.jsx → ripple) — açılış gözlənərkən dərhal cavab */
+.sc-ripple {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent) 0%, color-mix(in srgb, var(--accent) 26%, transparent) 36%, color-mix(in srgb, var(--accent) 44%, transparent) 46%, transparent 50%);
+  transform: scale(0);
+  opacity: 1;
+  animation: sc-ripple 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes sc-ripple {
+  to { transform: scale(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sc-ripple { display: none; } }
 .surah-art {
   position: absolute;
   inset-inline-end: -34px;

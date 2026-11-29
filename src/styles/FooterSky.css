@@ -1,0 +1,84 @@
+/* Footer «Gecə səması» — components/FooterSky.jsx. Hər iki temada gecə rəngi (bəzək zolağı),
+   mətn açıq — kontrast AA. Yalnız opacity ilə sakit ulduz parıltısı. */
+.ft-sky {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #e9e4d4;
+  background:
+    radial-gradient(ellipse 70% 140% at 85% 120%, rgba(90, 110, 200, 0.35), transparent 70%),
+    linear-gradient(180deg, #0b1428 0%, #101d3a 100%);
+  border-block: 1px solid rgba(231, 199, 125, 0.25);
+}
+.ft-sky__stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 18% 70%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 31% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 44% 64%, #fff, transparent),
+    radial-gradient(1px 1px at 57% 28%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 69% 76%, #fff, transparent),
+    radial-gradient(1px 1px at 78% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 92% 52%, #fff, transparent);
+  opacity: 0.75;
+}
+.ft-sky__stars--b {
+  background-image:
+    radial-gradient(1px 1px at 13% 50%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 26% 84%, #ffe7b0, transparent),
+    radial-gradient(1px 1px at 39% 40%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 62% 12%, #ffe7b0, transparent),
+    radial-gradient(1px 1px at 84% 80%, #fff, transparent),
+    radial-gradient(1px 1px at 96% 26%, #fff, transparent);
+  opacity: 0.5;
+  animation: ft-sky-twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes ft-sky-twinkle { from { opacity: 0.25; } to { opacity: 0.85; } }
+
+.ft-sky__in {
+  box-sizing: border-box;
+  max-width: var(--container, 1280px);
+  margin-inline: auto;
+  padding-block: 14px;
+  padding-left: max(var(--page-gutter, 16px), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--page-gutter, 16px), env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ft-sky__moon { display: flex; align-items: center; gap: 12px; margin: 0; min-width: 0; }
+.ft-sky__moon .mph--sm { flex: none; display: inline-flex; }
+.ft-sky__k { color: #b9c2dc; }
+.ft-sky b { color: #fff7e0; font-weight: 650; }
+.ft-sky__pct, .ft-sky__at { color: #b9c2dc; }
+.ft-sky__next {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-height: 44px;
+  align-content: center;
+  padding: 0 14px;
+  border: 1px solid rgba(231, 199, 125, 0.45);
+  border-radius: var(--radius-pill, 999px);
+  color: #e9e4d4;
+  text-decoration: none;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+.ft-sky__next .ui-num { color: #f3d28a; font-weight: 650; }
+@media (hover: hover) { .ft-sky__next:hover { background: rgba(231, 199, 125, 0.12); border-color: rgba(231, 199, 125, 0.7); } }
+.ft-sky__next:focus-visible { outline: 2px solid #f3d28a; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-sky__stars--b { animation: none; }
+  .ft-sky__next { transition: none; }
+}
+@media print { .ft-sky { display: none; } }

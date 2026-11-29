@@ -13,6 +13,8 @@
   z-index: 40;
   margin-top: 24px;
 }
+/* Boş pleyer ilk ekranda — axında, ayələrin üstünə düşmür (QuranPlayer.jsx → resting) */
+.qpl.is-rest { position: relative; bottom: auto; }
 
 /* ── Zolaq ── */
 .qpl__bar {

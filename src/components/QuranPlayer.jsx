@@ -758,6 +758,18 @@ export default function QuranPlayer({ player, lang, total, verseLabel }) {
   const toggleBtnRef = useRef(null)
   const idle = current == null
   const busy = status === 'playing' || status === 'loading'
+  // 2026-11-29: boş (heç nə oxunmayıb) pleyer ilk ekranda ayələrin üstünə düşmür — öz yerində (axında)
+  // durur; istifadəçi bir az sürüşəndə və ya tilavət başlayanda yapışqan olur. Sticky yer tutmur —
+  // sinif dəyişəndə səhifə tullanmır. (Ayə 1-in düymələri zolağın arxasında qalırdı — WCAG 2.5.8 / 2.4.11)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    if (!idle || scrolled || typeof window === 'undefined') return undefined
+    const on = () => { if (window.scrollY > 160) setScrolled(true) }
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [idle, scrolled])
+  const resting = idle && !scrolled
   const mainLabel = idle ? L.listen : busy ? L.pause : L.resume
 
   // Panel: kənara klik / Esc bağlayır
@@ -805,7 +817,7 @@ export default function QuranPlayer({ player, lang, total, verseLabel }) {
   const statusText = status === 'loading' ? L.loading : reciterLabel
 
   return (
-    <section className={`qpl ui-enter-rise${idle ? ' is-idle' : ''}${busy ? ' is-busy' : ''}`} aria-label={L.region}>
+    <section className={`qpl ui-enter-rise${idle ? ' is-idle' : ''}${resting ? ' is-rest' : ''}${busy ? ' is-busy' : ''}`} aria-label={L.region}>
       {/* Cari ayəyə qayıt — istifadəçi özü sürüşdürəndə */}
       {detached && !idle && (
         <button type="button" className="qpl__back ui-enter-pop" onClick={() => { haptic(); player.backToCurrent() }}>

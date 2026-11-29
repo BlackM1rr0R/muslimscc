@@ -1470,6 +1470,24 @@ export default function QuranPage() {
     window.scrollTo(0, 0)
   }
   // Surə linki (<a href>): adi klik SPA ilə açır, Ctrl/orta klik — yeni tabda
+  // Toxunuş cavabı (2026-11-29): surənin açılması telefonda ~1 s çəkir — basılan anda kartda qızılı
+  // dalğa (pointerdown → kadr boyanır, click-dən ƏVVƏL). React state yox, kiçik DOM elementi;
+  // yalnız transform/opacity (QuranPage.css → .sc-ripple); hərəkət azaldılıbsa CSS gizlədir
+  const ripple = (e) => {
+    const card = e.currentTarget
+    if (!card || e.button > 0) return
+    const r = card.getBoundingClientRect()
+    const d = Math.ceil(Math.hypot(r.width, r.height) * 2)
+    const el = document.createElement('span')
+    el.className = 'sc-ripple'
+    el.setAttribute('aria-hidden', 'true')
+    el.style.width = el.style.height = `${d}px`
+    el.style.left = `${Math.round(e.clientX - r.left - d / 2)}px`
+    el.style.top = `${Math.round(e.clientY - r.top - d / 2)}px`
+    el.addEventListener('animationend', () => el.remove(), { once: true })
+    card.appendChild(el)
+    setTimeout(() => el.remove(), 1000)
+  }
   const linkTo = (num) => (e) => {
     if (!isPlainClick(e)) return
     e.preventDefault()
@@ -2155,7 +2173,7 @@ export default function QuranPage() {
                   const here = bookmark?.surah === s.number
                   return (
                     <a key={s.number} data-n={s.number} className={`surah-card${here ? ' is-here' : ''}${isMadani ? ' is-madani' : ''}`} href={pathFor('quran', tlang, s.number)}
-                      onClick={linkTo(s.number)}>
+                      onClick={linkTo(s.number)} onPointerDown={ripple}>
                       {/* Surənin rozeti — məlumatdan doğur (ayə sayı, orta söz sayı, cüzlər, nazil olma
                           sırası, səcdə; components/quran/viz/surahViz.js). Yüklənənə qədər köhnə rozet */}
                       <span className="sc-glyph" data-vt-glyph="">
