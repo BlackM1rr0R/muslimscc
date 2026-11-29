@@ -832,3 +832,52 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .hdr-account-menu { animation: none; }
 }
+
+/* ══════════════════════════════════════════════════════════
+   V1 «Ada» — yalnız ≥1440px (2026-11-29, sahibin seçimi: V3 + geniş ekranda ada).
+   Sürüşəndə başlığın fonu solur, idarələr əsas sütunun üstündə üzən hapa yığılır
+   (::before qatı — yalnız opacity/transform; layout dəyişmir, --header-h sabitdir).
+   Üfüq xətti (.hdr-hz) və aktiv bölmə göstəricisi hapın içinə keçir. Loqo yan panelin
+   üstündə qalır. Telefon və planşet — V3 olduğu kimi.
+   ══════════════════════════════════════════════════════════ */
+@media (min-width: 1440px) {
+  .header { transition: background-color 300ms ease, box-shadow 300ms ease; }
+  .header-inner { position: relative; isolation: isolate; }
+  .header-inner::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: 6px;
+    inset-inline: calc(var(--sidenav-w) + 12px) 12px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--hdr-bg);
+    background: color-mix(in srgb, var(--hdr-bg) 92%, transparent);
+    -webkit-backdrop-filter: saturate(160%) blur(12px);
+    backdrop-filter: saturate(160%) blur(12px);
+    border: 1px solid var(--accent-line, var(--line));
+    box-shadow: var(--shadow-3, 0 10px 30px -12px rgba(0, 0, 0, 0.3));
+    opacity: 0;
+    transform: scale(0.98);
+    transition: opacity 300ms ease, transform 350ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    pointer-events: none;
+  }
+  .header.scrolled {
+    background: transparent;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  .header.scrolled .header-inner > * { pointer-events: auto; }
+  .header.scrolled .header-inner::before { opacity: 1; transform: none; }
+  /* Üfüq hapın içində, alt kənarda */
+  .header .hdr-hz { transition: opacity 300ms ease; }
+  .header.scrolled .hdr-hz {
+    inset-inline: calc(var(--sidenav-w) + 40px) 40px;
+    bottom: 7px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .header.scrolled .nav-ind { bottom: 7px; }
+}
+@media (min-width: 1440px) and (prefers-reduced-motion: reduce) {
+  .header, .header-inner::before, .header .hdr-hz { transition: none; }
+}
