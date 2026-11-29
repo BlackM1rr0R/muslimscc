@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useDeferredValue, memo, startTransition, lazy, Suspense } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AmbientSound from '../components/AmbientSound'
 import HeroOrnament from '../components/HeroOrnament'
@@ -39,6 +40,8 @@ import useLifeRecorder from '../components/quran/useLifeRecorder'
 import OfflinePack from '../components/OfflinePack'
 import OfflineAudio from '../components/quran/OfflineAudio'
 import DeferRender from '../components/DeferRender'
+import { whenIdle } from '../utils/idle'
+import { initialAyahCount, nextAyahCount, needsFullRender } from '../components/quran/ayahWindow'
 import { quranEncOptions, quranEncUrl, readTranslationChoices, translationFor, saveTranslationChoice, fetchQuranEncSura, fetchQuranEncMeta, quranEncEntry } from '../utils/quranEnc'
 import { diffWords } from '../utils/wordDiff'
 // Paralel tərcümə: seçim yaddaşı (kiçik); seçici, yükləyici və stillər — tənbəl komponentdə
@@ -582,10 +585,23 @@ const QuranBreath = lazy(() => import('../components/quran/QuranBreath'))
 const SAJDAH_BADGE = { az: 'Səcdə', en: 'Sajdah', ru: 'Саджда', ar: 'سجدة', tr: 'Secde' }
 // v5.8: 3D Quran qalaktikası (three.js — yalnız bölməyə yaxınlaşanda)
 const QuranGalaxy = lazy(() => import('../components/quran/QuranGalaxy'))
-const SurahRhythm = lazy(() => import('../components/quran/SurahRhythm'))
+const loadRhythm = () => import('../components/quran/SurahRhythm')
+const SurahRhythm = lazy(loadRhythm)
 const SurahGlyph = lazy(() => import('../components/quran/viz/SurahGlyph'))
 const SurahSpark = lazy(() => import('../components/quran/viz/SurahGlyph').then(m => ({ default: m.SurahSpark })))
-const SurahInfographic = lazy(() => import('../components/quran/viz/SurahInfographic'))
+const loadInfographic = () => import('../components/quran/viz/SurahInfographic')
+const SurahInfographic = lazy(loadInfographic)
+// PERFORMANS (2026-11-29): oxuyucunun ilk ekranındakı tənbəl hissələr. Surənin məlumatı keçid
+// (startTransition) ilə render olunur — chunk hələ yüklənməyibsə React bütün oxuyucunun commit-ini
+// onun gəlişinə qədər saxlayırdı (toxunuşdan sonra +0.3–0.6 s boşluq). Siyahıda boş vaxtda və
+// karta basılan anda (pointerdown) əvvəlcədən yüklənir.
+let readerWarm = false
+const warmReader = () => {
+  if (readerWarm) return
+  readerWarm = true
+  loadRhythm().catch(() => { readerWarm = false })
+  loadInfographic().catch(() => { readerWarm = false })
+}
 const SurahNightSky = lazy(() => import('../components/quran/viz/SurahNightSky'))
 // Surə atmosferi — yalnız səhnəsi olan surədə və seçim açıq olanda yüklənir
 const SurahAtmosphere = lazy(() => import('../components/quran/SurahAtmosphere'))
@@ -1069,6 +1085,32 @@ export default function QuranPage() {
   // ── Oxuyucunun idarəsi: ayəyə keçid, oxuma yeri, səs ──
   const ready = !!(selected && surah && surah.number === selected)
   const verses = ready ? surah.verses : null
+  // Hissə-hissə render (components/quran/ayahWindow.js): açar — surə + dil; ilk say gözlənilən ayəni
+  // də əhatə edir; qalan kartlar hər kadrdan sonra dəstə-dəstə (startTransition — toxunuş gözləmir)
+  const readKey = ready ? surah._key : ''
+  const ayahTotal = viewVerses?.length || 0
+  const [grow, setGrow] = useState({ key: '', n: 0 })
+  const firstN = initialAyahCount(pendingAyah)
+  // Oxuyucu bağlandı / surə yenidən yüklənir — eyni surə təkrar açılanda da hissə-hissə başlasın
+  if (readKey ? grow.key !== readKey : grow.key) setGrow({ key: readKey, n: readKey ? firstN : 0 })
+  const shownN = grow.key === readKey ? grow.n : firstN
+  const growRef = useRef(null)
+  growRef.current = { key: readKey, n: shownN, total: ayahTotal }
+  useEffect(() => {
+    if (!readKey || grow.key !== readKey || grow.n >= ayahTotal) return undefined
+    // Növbəti dəstə: əvvəl cari kadr boyansın (rAF → makrotapşırıq), sonra kəsilə bilən render
+    let t = 0
+    const raf = requestAnimationFrame(() => {
+      t = setTimeout(() => startTransition(() => setGrow(g => (g.key === readKey ? { key: g.key, n: nextAyahCount(g.n, ayahTotal) } : g))), 0)
+    })
+    return () => { cancelAnimationFrame(raf); clearTimeout(t) }
+  }, [readKey, grow, ayahTotal])
+  // n-ci ayənin kartı hələ qurulmayıbsa — bütün surəni dərhal qur (sinxron), sonra DOM-da olsun
+  const ensureAyah = useCallback((n) => {
+    const g = growRef.current
+    if (!g?.key || !needsFullRender(Number(n), g.n, g.total)) return
+    flushSync(() => setGrow({ key: g.key, n: g.total }))
+  }, [])
   const versesRef = useRef(verses)
   versesRef.current = verses
   const readerRef = useRef(null)
@@ -1093,6 +1135,7 @@ export default function QuranPage() {
   const jumpingRef = useRef(false)        // proqram sürüşdürür — yer yazılmır
   const armedRef = useRef(false)          // yer yalnız istifadəçi özü sürüşdürəndən sonra yazılır
   const ignoreScrollUntilRef = useRef(0)
+  const placeIoRef = useRef(null)
   const userInputAtRef = useRef(0)
   const pendingSaveRef = useRef(null)
   const saveTimerRef = useRef(null)
@@ -1120,6 +1163,7 @@ export default function QuranPage() {
   // scroll-margin-top yapışqan panelin altında saxlayır (CSS), kart qısa vurğulanır
   const flashTimerRef = useRef(null)
   const goToAyah = useCallback((n, { smooth = true } = {}) => {
+    if (!document.getElementById(`ayah-${n}`)) ensureAyah(n)
     const el = document.getElementById(`ayah-${n}`)
     if (!el) return false
     const instant = !smooth || prefersReducedMotion()
@@ -1178,7 +1222,7 @@ export default function QuranPage() {
       return { n, k }
     })
     return true
-  }, [saveBookmark, setQuery])
+  }, [saveBookmark, setQuery, ensureAyah])
 
   // Ayə nömrəsinə klik: ünvan ?a=N olur (link paylaşmaq üçün), yer yazılır
   const onAyahNumber = useCallback((n) => {
@@ -1271,6 +1315,7 @@ export default function QuranPage() {
       paintProgress(cur)
       if (!leaving && armedRef.current && !jumpingRef.current) queueSave(cur)
     }, { rootMargin: `-${top}px 0px -${bottom}px 0px` })
+    placeIoRef.current = io
     listRef.current.querySelectorAll('[data-ayah]').forEach(el => io.observe(el))
     // "Geri" (popstate): oxuyucu bir an ekranda qalır, səhifə yuxarı sürüşür → 1-ci ayə "cari" görünüb
     // yerin üstünə yazılırdı. Keçid başlayan kimi yer yazmanı söndür, növbədəki yazını ləğv et.
@@ -1305,6 +1350,7 @@ export default function QuranPage() {
     document.addEventListener('visibilitychange', onHide)
     return () => {
       io.disconnect()
+      if (placeIoRef.current === io) placeIoRef.current = null
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('popstate', onPop, true)
       window.removeEventListener('wheel', onInput)
@@ -1315,11 +1361,17 @@ export default function QuranPage() {
       flushSave()
     }
   }, [ready, surah, queueSave, flushSave, paintProgress])
+  // Sonradan əlavə olunan kartlar da izlənsin (artıq izlənəni observe() təkrar qeyd etmir)
+  useEffect(() => {
+    const io = placeIoRef.current
+    if (io && listRef.current) listRef.current.querySelectorAll('[data-ayah]').forEach(el => io.observe(el))
+  }, [shownN])
 
   // ── Səs: useQuranPlayer (qari, ardıcıl dinləmə, təkrar, sürət, Media Session) ──
   // Cari ayə ekrandan kənardadırsa ona sürüşdür (dinləyən də "oxuyur" — yer yazılır).
   // Bu proqram sürüşməsidir: istifadəçinin sürüşməsi kimi sayılmır
   const followAyah = useCallback((n, { force = false } = {}) => {
+    if (!document.getElementById(`ayah-${n}`)) ensureAyah(n)
     const el = document.getElementById(`ayah-${n}`)
     if (!el) return
     const r = el.getBoundingClientRect()
@@ -1331,7 +1383,7 @@ export default function QuranPage() {
     }
     currentAyahRef.current = n
     queueSave(n)
-  }, [queueSave])
+  }, [queueSave, ensureAyah])
   const surahEndRef = useRef(null)
   const onSurahEnd = useCallback(() => surahEndRef.current?.(), [])
   const mediaTitle = useCallback((n) => {
@@ -1349,7 +1401,7 @@ export default function QuranPage() {
   useLayoutEffect(() => { const id = bindIdRef.current; return () => unbindReader(id) }, [])
   const playerBusy = player.status === 'playing' || player.status === 'loading'
   // vB: ömürlük mozaika — ekranda ≥ 1.5 s qalan və ya səslənən ayələr qeyd olunur (utils/quranLife)
-  useLifeRecorder(listRef, ready ? surah.number : 0, { active: ready && !!viewVerses, count: viewVerses?.length || 0, playing: player.status === 'playing' ? player.current : 0 })
+  useLifeRecorder(listRef, ready ? surah.number : 0, { active: ready && !!viewVerses, count: Math.min(shownN, viewVerses?.length || 0), playing: player.status === 'playing' ? player.current : 0 })
   // player obyekti hər render yenidir; toggle isə sabitdir — yalnız ondan asılıdır
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const toggleAyah = useCallback((n) => { haptic(); player.toggle(n) }, [player.toggle])
@@ -1474,6 +1526,7 @@ export default function QuranPage() {
   // dalğa (pointerdown → kadr boyanır, click-dən ƏVVƏL). React state yox, kiçik DOM elementi;
   // yalnız transform/opacity (QuranPage.css → .sc-ripple); hərəkət azaldılıbsa CSS gizlədir
   const ripple = (e) => {
+    warmReader()
     const card = e.currentTarget
     if (!card || e.button > 0) return
     const r = card.getBoundingClientRect()
@@ -1580,6 +1633,13 @@ export default function QuranPage() {
   const gridRef = useRef(null)
   const gridSig = selected || searchMode !== 'surah' || view !== 'surahs' ? '' : filtered.map(s => s.number).join(',')
   useSurahGridFx(gridRef, gridSig)
+  // Siyahı ekrandadır — oxuyucunun chunk-larını boş vaxtda hazırla (warmReader)
+  useEffect(() => {
+    if (selected) return undefined
+    let alive = true
+    whenIdle({ delay: 2500, timeout: 3000 }).then(() => { if (alive) warmReader() })
+    return () => { alive = false }
+  }, [selected])
   // "Gecə səması" (SurahNightSky) — surə dəyişəndə bağlanır
   const [nightSky, setNightSky] = useState(false)
   const nightBtnRef = useRef(null)
@@ -1827,7 +1887,7 @@ export default function QuranPage() {
             {memorize && <p className="qp-memo-hint" role="status"><Icon name="eye" size={16} />{xl.memorizeHint}</p>}
             {parCols && <Suspense fallback={null}><ParallelHead cols={parCols} lang={lang} /></Suspense>}
             <div className={`ayahs-list${memorize ? ' is-memorize' : ''}`} ref={listRef} style={{ '--qp-scale': fontSize }}>
-              {viewVerses?.map(v => (
+              {viewVerses?.slice(0, shownN).map(v => (
                 <AyahCard key={v.n} verse={v} surahNum={surah.number} lang={lang} trLang={qeShown && !forcedQe ? lang : (qe.error && forcedQe ? 'en' : tlang)} tafsirLabel={tafsirLabel} playLabels={playLabels}
                   showTrans={!hasTafsir && showTrans} showTafsir={hasTafsir && showTafsir}
                   active={player.current === v.n} playing={playerBusy && player.current === v.n}

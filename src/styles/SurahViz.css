@@ -131,6 +131,12 @@
   html:not(.a11y-reduce-motion) .sgi.is-in .sgi-tick.is-cur { animation: sgi-pulse 2.4s ease-in-out infinite alternate; }
 }
 @keyframes sgi-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+/* PERFORMANS (2026-11-29): SVG <rect>-in opacity animasiyası kompozitorda işləmir — oxuyucu açıq
+   qaldıqca hər kadr əsas axında rənglənir (+ 280 kartlıq qat ağacı yenidən qurulur, CPU ×4-də
+   ~100 ms/kadr). Toxunma ekranında cari nazil olma çubuğu sabit parlaq qalır. */
+@media (hover: none), (pointer: coarse) {
+  html:not(.a11y-reduce-motion) .sgi.is-in .sgi-tick.is-cur { animation: none; }
+}
 
 /* ── 3. Gecə səması (həmişə gecədir — mövzudan asılı deyil) ── */
 html.qns-open { overflow: hidden; }

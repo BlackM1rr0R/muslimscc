@@ -59,7 +59,18 @@ const GlobalSearch = lazy(loadSearch);
 // "Bu səhifə necə işləyir?" köməkçisi — yalnız açılanda yüklənir
 // Chunk yüklənməsə (oflayn) — heç nə göstərmə, səhifə sınmasın
 const NONE = { default: () => null };
-const PageHelp = lazy(() => import("./PageHelp").catch(() => NONE));
+const loadHelp = () => import("./PageHelp");
+const PageHelp = lazy(() => loadHelp().catch(() => NONE));
+// PERFORMANS (2026-11-29): dialoqların chunk-u klikdə yüklənirdi — telefonda (hover yoxdur,
+// pointerenter toxunuşla eyni anda gəlir) açılışa CPU ×4-də +100–250 ms gözləmə əlavə edirdi.
+// İndi səhifə sakitləşəndən sonra boş vaxtda əvvəlcədən yüklənir (≈17 KB gzip, bir dəfə; keşdən).
+let dialogsWarmed = false;
+const warmDialogs = () => {
+  if (dialogsWarmed) return;
+  dialogsWarmed = true;
+  loadSearch().catch(() => {});
+  loadHelp().catch(() => {});
+};
 // Növbəti namaz halqası — ilk boyamadan sonra, boş vaxtda (namaz hesabı əsas paketdə olmasın)
 // Növbəti namaz halqası — React.lazy/Suspense YOX: tənbəl komponent keçid (startTransition)
 // gedərkən həll olunanda sonsuz siyahının "yuxarı qalx" sürüşməsini pozurdu (hadith e2e,
@@ -260,6 +271,13 @@ function Header({ currentPage, setPage }) {
   const HijriBadge = useIdleComponent(loadHijriBadge, sacred);
   const MiniQibla = useIdleComponent(loadQibla, env.narrow);
   const closeHelp = useCallback(() => setHelpOpen(false), []);
+  useEffect(() => {
+    let alive = true;
+    // Qənaət rejimində (saveData) əvvəlcədən yükləmə yoxdur — klikdə yüklənir
+    if (typeof navigator !== "undefined" && navigator.connection?.saveData) return undefined;
+    whenIdle({ delay: 4000, timeout: 4000 }).then(() => { if (alive) warmDialogs(); });
+    return () => { alive = false; };
+  }, []);
   // "?" (Shift+/) — köməkçini aç (yazı sahəsində deyilsə)
   useEffect(() => {
     const onKey = (e) => {
@@ -547,6 +565,7 @@ function Header({ currentPage, setPage }) {
                 type="button"
                 className="hdr-btn hdr-help"
                 onClick={() => setHelpOpen(true)}
+                onPointerDown={warmDialogs}
                 aria-label={l.help}
                 title={l.help + " (?)"}
                 aria-haspopup="dialog"

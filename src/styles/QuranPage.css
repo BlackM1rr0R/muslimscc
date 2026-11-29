@@ -1686,9 +1686,12 @@
 }
 
 /* Ayələr ekrana girəndə yumşaq qalxır — sürüşməyə bağlı (scroll-driven, JS yoxdur,
-   kompozitorda). İlk ekranın kartları öz data-reveal girişindədir. */
+   kompozitorda). İlk ekranın kartları öz data-reveal girişindədir.
+   PERFORMANS (2026-11-29): yalnız siçanlı ekranda. Hər kartın sürüşmə animasiyası ayrıca kompozitor
+   qatı deməkdir — Bəqərədə 286 qat; telefonda (CPU ×4) oxuyucu açıq qaldıqca HƏR kadrın qat ağacı
+   (Layerize) 25–50 ms çəkirdi, səs/sürüşmə/açılış kadrları buna görə ləngiyirdi. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     html.wow-ready:not(.a11y-reduce-motion) .ayahs-list > .ayah-card:not([data-reveal]) {
       animation: qv-ayah-in linear both;
       animation-timeline: view();

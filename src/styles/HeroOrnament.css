@@ -14,6 +14,17 @@
   html:not(.a11y-reduce-motion) .hero-orn path:nth-child(5) { animation-delay: 1.6s; animation-duration: 5.5s; }
 }
 @keyframes hero-orn-draw { to { stroke-dashoffset: 0; } }
+/* PERFORMANS (2026-11-29): telefonda / toxunma ekranında xətlərin "özünü çəkməsi" (stroke-dashoffset)
+   kompozitorda işləmir — 5.5 s boyu hər kadr SVG əsas axında yenidən rənglənirdi (CPU ×4: hero
+   səhifəsinin ilk saniyələrində əsas axın ~100% məşğul). Orada naxış hazır çəkilmiş gəlir və bütöv
+   SVG yalnız opacity + scale/rotate ilə bir dəfə açılır (kompozitorda). Kompüterdə görünüş dəyişmir.
+   Ana səhifənin naxışı (.hp-orn) bura daxil deyil. */
+@media (hover: none) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion) .hero-orn:not(.hp-orn) path { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
+  html:not(.a11y-reduce-motion) .hero-orn:not(.hp-orn) { animation: hero-orn-in 1.4s cubic-bezier(.22, 1, .36, 1) .15s both; }
+}
+/* transform (bütöv xassə) — ayrıca scale/rotate xassələri SVG kökündə əsas axın kadrlarını saxlayırdı (ölçü: 72 → 22 kadr) */
+@keyframes hero-orn-in { from { opacity: 0; transform: scale(.9) rotate(-10deg); } }
 
 /* Başlığın üstündən bir dəfə işıq keçir (konsept A): animasiya müddətində mətnin dolğusu qradiyentdən gəlir,
    sonda adi rənginə qayıdır (text-fill-color — son kadr). Testlərdə hərəkət azaldılıb — təsir etmir.
