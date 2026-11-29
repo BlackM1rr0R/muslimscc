@@ -36,7 +36,7 @@ const T = {
     mihrab: ['Mehrab', 'Qiblə divarındakı taxça. Qiblə istiqamətini göstərir; imam namazı onun önündə qıldırır. Çox vaxt kaşı və yazı ilə bəzədilir.'],
     minbar: ['Minbər', 'Mehrabın sağındakı pilləli kürsü. Cümə və bayram xütbəsi buradan oxunur ki, xətib camaata görünsün və səsi çatsın.'],
     dome: ['Günbəz', 'Namaz salonunun üstünü örtür, içəridə geniş, sütunsuz məkan yaradır və səsi salona yayır.'],
-    muqarnas: ['Muqərnəs', 'Bal pətəyinə bənzəyən pilləli bəzək. Dördkünc divardan dairəvi günbəzə keçidi gözəl və möhkəm edir.'],
+    muqarnas: ['Müqərnəs', 'Bal pətəyinə bənzəyən pilləli bəzək. Dördkünc divardan dairəvi günbəzə keçidi gözəl və möhkəm edir.'],
     minaret: ['Minarə', 'Uca qüllə. Azan oxunan yer və uzaqdan görünən nişan — məscidin yerini göstərir.'],
   },
   en: {

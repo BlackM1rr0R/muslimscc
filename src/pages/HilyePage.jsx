@@ -43,6 +43,9 @@ const RELATED = [
     text: { az: 'Adınızı ərəb xətti ilə yazın', en: 'Write your name in Arabic calligraphy', ru: 'Напишите своё имя арабской каллиграфией', ar: 'اكتب اسمك بالخط العربي', tr: 'Adınızı Arap hattıyla yazın' } },
   { page: 'kiswa', title: { az: 'Kisva yaxından', en: 'The kiswa up close', ru: 'Кисва вблизи', ar: 'الكسوة عن قرب', tr: 'Yakından kisve' },
     text: { az: 'Kəbənin örtüyündəki adlı hissələr', en: 'The named parts of the Kaaba’s covering', ru: 'Части покрывала Каабы', ar: 'أجزاء كسوة الكعبة', tr: 'Kâbe örtüsünün bölümleri' } },
+  { page: 'manuscript', title: { az: 'Əlyazma Quran necə hazırlanırdı', en: 'How a manuscript Quran was made', ru: 'Как создавался рукописный Коран', ar: 'كيف كان يُصنع المصحف المخطوط', tr: 'Yazma Mushaf nasıl hazırlanırdı' },
+    // lang-ok[perqament,Perqament]: Azərbaycan sözüdür (perqament — dəridən yazı vərəqi)
+    text: { az: 'Perqament, mürəkkəb, qələm, təzhib, cild', en: 'Parchment, ink, reed pen, illumination, binding', ru: 'Пергамент, чернила, калам, тезхип, переплёт', ar: 'الرَّقّ والحبر والقلم والتذهيب والتجليد', tr: 'Parşömen, mürekkep, kalem, tezhip, cilt' } },
 ]
 
 export default function HilyePage({ setPage }) {

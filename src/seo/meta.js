@@ -401,6 +401,80 @@ export const META = {
           d: 'آلة موقّت المسجد: الربع المجيّب. حرّك الخيط والخرزة — ارتفاع الزوال ونسبة الظل وارتفاع العصر تعطيك وقت عصر اليوم لمدينتك، مع المقارنة بجدول الموقع.' },
   },
 
+  // Azanın səsi şəhərdə (/adhan-reach): minarə, binalar, külək və küy — sadələşdirilmiş model, saytın azanı
+  adhanreach: {
+    az: { t: 'Azanın səsi şəhərdə — səsgücləndiricidən əvvəl azan nə qədər uzağa çatırdı',
+          d: 'Şərəfənin hündürlüyünü, binaları, küləyi və fon küyünü dəyişin: azanın təxminən hansı məsafədən eşidildiyini görün və saytın azanını həmin məsafədən dinləyin. Minarə, dikkə və səsgücləndiricinin gəlişi haqqında mənbəli qeydlər.' },
+    en: { t: 'The Adhan Across the City — How Far the Call Carried Before Loudspeakers',
+          d: 'Change the balcony height, buildings, wind and background noise to see roughly how far the adhan carries, and hear the site’s adhan from that distance. Sourced notes on minarets, the dikka and the arrival of loudspeakers.' },
+    ru: { t: 'Азан над городом — как далеко был слышен призыв до громкоговорителей',
+          d: 'Меняйте высоту балкона минарета, застройку, ветер и фоновый шум — узнайте, примерно на каком расстоянии слышен азан, и послушайте азан с сайта с этого расстояния. Заметки с источниками о минаретах, дикке и появлении громкоговорителей.' },
+    tr: { t: 'Ezanın Sesi Şehirde — Hoparlörden Önce Ezan Ne Kadar Uzağa Ulaşırdı',
+          d: 'Şerefenin yüksekliğini, binaları, rüzgârı ve arka plan gürültüsünü değiştirin: ezanın yaklaşık ne kadar uzaktan duyulduğunu görün ve sitenin ezanını o mesafeden dinleyin. Minare, müezzin mahfili ve hoparlörün gelişi üzerine kaynaklı notlar.' },
+    ar: { t: 'صوت الأذان في المدينة — إلى أيّ مدى كان يصل قبل مكبّرات الصوت',
+          d: 'غيّر ارتفاع شرفة المئذنة والمباني والريح والضجيج المحيط لترى إلى أيّ مسافة يُسمع الأذان تقريبًا، واستمع إلى أذان الموقع من تلك المسافة. ملاحظات موثّقة عن المآذن والدكّة ووصول مكبّرات الصوت.' },
+  },
+
+  // Müqərnəs qurucusu (/muqarnas): plan çək, pillə-pillə qalxan tağa aşağıdan bax; mənbəli tarix
+  muqarnas: {
+    az: { t: 'Müqərnəs qurucusu — planı çəkin, pilləli tağa aşağıdan baxın',
+          d: 'Müqərnəsin planını kvadrat, romb, səkkizbucaq və yarım kvadratlarla çəkin: plan pillə-pillə qalxıb işıq-kölgəli tağa çevrilir. Əlhəmra və İsfahan üslubunda nümunələr, mənbəli tarix və plan üsulu.' },
+    en: { t: 'Muqarnas Builder — Draw the Plan, See the Vault from Below',
+          d: 'Draw a muqarnas plan with squares, rhombi, octagons and half squares and watch it rise tier by tier into a vault with light and shadow. Examples in the style of the Alhambra and Isfahan, with a sourced history and the plan method.' },
+    ru: { t: 'Конструктор мукарнасов — начертите план и посмотрите на свод снизу',
+          d: 'Начертите план мукарнасов из квадратов, ромбов, восьмиугольников и полуквадратов — он поднимется ярус за ярусом в свод со светом и тенью. Образцы в стиле Альгамбры и Исфахана, история с источниками и метод плана.' },
+    tr: { t: 'Mukarnas Atölyesi — Planı Çizin, Tonoza Aşağıdan Bakın',
+          d: 'Kare, eşkenar dörtgen, sekizgen ve yarım karelerle bir mukarnas planı çizin; plan kademe kademe yükselip ışıklı gölgeli bir tonoza dönüşsün. Elhamra ve İsfahan üslubunda örnekler, kaynaklı tarih ve plan yöntemi.' },
+    ar: { t: 'صانع المقرنصات — ارسم المسقط وشاهد القبو من الأسفل',
+          d: 'ارسم مسقط مقرنصات بالمربعات والمعيّنات والمثمّنات وأنصاف المربعات، وشاهده يرتفع طبقةً بعد طبقة إلى قبو بالضوء والظل. نماذج على طراز الحمراء وأصفهان، مع تاريخ موثّق بالمصادر وطريقة المسقط.' },
+  },
+
+  // Səbil (/sebil): kəsik (su axını), vəqf, İstanbul səbilləri
+  sebil: {
+    az: { t: 'Səbil — Osmanlı su çeşməsi: kəsik, vəqf və İstanbul səbilləri',
+          // lang-ok[maksemdən]: maksem — su paylayan bina (termin)
+          d: 'Səbilin kəsiyində suyu açın: maksemdən su yolu ilə sarnıca, oradan səbilçinin barmaqlıqlı pəncərəsinə. Vəqfin səbili necə saxladığı addım-addım və İstanbulun tanınmış səbilləri — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Sebil — an Ottoman Water Fountain: Cross-Section, Waqf and Istanbul Sebils',
+          d: 'Turn on the water in a sebil cross-section: from the distribution house along the channel to the cistern and the attendant’s grilled window. How a waqf kept the sebil running, step by step, and well-known sebils of Istanbul — every fact with its source.' },
+    ru: { t: 'Себиль — османский фонтан: разрез, вакф и себили Стамбула',
+          d: 'Откройте воду в разрезе себиля: от распределительной башни по водоводу в цистерну и к зарешеченному окну. Как вакф содержал себиль — по шагам, и известные себили Стамбула — каждое утверждение с источником.' },
+    tr: { t: 'Sebil — Osmanlı Su Yapısı: Kesit, Vakıf ve İstanbul Sebilleri',
+          d: 'Sebil kesitinde suyu açın: maksemden su yoluyla sarnıca, oradan sebilcinin şebekeli penceresine. Vakfın sebili nasıl yaşattığı adım adım ve İstanbul’un tanınmış sebilleri — her bilgi kaynağıyla.' },
+    ar: { t: 'السبيل — سقاية الماء العثمانية: مقطع، والوقف، وأسبلة إسطنبول',
+          d: 'افتح الماء في مقطع السبيل: من بيت التقسيم عبر القناة إلى الصهريج ثم إلى النافذة ذات الشبّاك. كيف كان الوقف يقوم على السبيل خطوة خطوة، وأسبلة مشهورة في إسطنبول — كل معلومة بمصدرها.' },
+  },
+
+  // Əlyazma Quran necə hazırlanırdı (/manuscript): perqament, mürəkkəb, qələm, təzhib, cild
+  manuscript: {
+    // lang-ok[perqament,Perqament]: Azərbaycan sözüdür (perqament — dəridən yazı vərəqi)
+    az: { t: 'Əlyazma Quran necə hazırlanırdı — perqament, mürəkkəb, qələm, təzhib, cild',
+          // lang-ok[perqament,Perqament]: Azərbaycan sözüdür (perqament — dəridən yazı vərəqi)
+          d: 'Mushafın əl ilə hazırlanması yeddi addımda: perqament və kağız, his və mazı mürəkkəbi (özünüz qarışdırın), qamış qələmin yonulması, mıstar, yazı, qızıl və lacivərdlə təzhib, miqləbli dəri cild. Mənbəli izahlar və muzeylərdəki tarixli əlyazmalar.' },
+    en: { t: 'How a Manuscript Quran Was Made — Parchment, Ink, Reed Pen, Illumination, Binding',
+          d: 'How a mushaf was made by hand in seven steps: parchment and paper, soot and iron-gall ink (mix them yourself), cutting the reed pen, ruling, writing, illumination with gold and lapis, and the leather binding with its flap. Sourced explanations and dated manuscripts in museums.' },
+    ru: { t: 'Как создавался рукописный Коран — пергамент, чернила, калам, тезхип, переплёт',
+          d: 'Как вручную делали мусхаф, в семи шагах: пергамент и бумага, сажевые и железо-галловые чернила (смешайте сами), очинка тростникового пера, разлиновка, письмо, тезхип золотом и лазурью, кожаный переплёт с клапаном. Пояснения с источниками и датированные рукописи из музеев.' },
+    tr: { t: 'Yazma Mushaf Nasıl Hazırlanırdı — Parşömen, Mürekkep, Kalem, Tezhip, Cilt',
+          d: 'Mushafın elle hazırlanışı yedi adımda: parşömen ve kâğıt, is ve mazı mürekkebi (kendiniz karıştırın), kamış kalemin açılması, mıstar, yazı, altın ve lâcivertle tezhip, miklebli deri cilt. Kaynaklı açıklamalar ve müzelerdeki tarihli yazmalar.' },
+    ar: { t: 'كيف كان يُصنع المصحف المخطوط — الرَّقّ والحبر والقلم والتذهيب والتجليد',
+          d: 'صناعة المصحف باليد في سبع مراحل: الرَّقّ والورق، ومداد السناج والحبر العفصي (امزجه بنفسك)، وبري قلم القصب، والتسطير، والكتابة، والتذهيب بالذهب واللازورد، والتجليد بالجلد ذي اللسان، مع شروح موثّقة ومخطوطات مؤرّخة في المتاحف.' },
+  },
+
+  // Kəbənin qapısı və açarı (/kaaba-door): qızıl qapı (h. 1399), məlum qapılar, Bəni Şeybə
+  kaabadoor: {
+    az: { t: 'Kəbənin qapısı və açarı — qızıl qapı, tarixi və Bəni Şeybə',
+          // lang-ok[interaktiv]: Azərbaycan sözüdür
+          d: 'Kəbənin qızıl qapısı (h. 1399) interaktiv sxemdə: tayları, qıfılı, Fatihə diskləri və üzərindəki ayələr; Tübbədən Kral Xalidə qədər məlum qapılar və Bəni Şeybənin saxladığı açar — hər fakt mənbəsi ilə.' },
+    en: { t: 'The Kaaba Door and Its Key — the Gold Door, Its History and Banu Shaybah',
+          d: 'An interactive diagram of the Kaaba’s gold door (1399 AH): its leaves, lock, al-Fatiha discs and the ayahs on it, the known doors from Tubba‘ to King Khalid, and the key kept by Banu Shaybah — every fact with its source.' },
+    ru: { t: 'Дверь Каабы и её ключ — золотая дверь, её история и Бану Шайба',
+          d: 'Золотая дверь Каабы (1399 г. х.) на интерактивной схеме: створки, замок, диски с сурой аль-Фатиха и аяты на двери; известные двери от Туббы‘ до короля Халида и ключ, который хранят Бану Шайба, — каждый факт с источником.' },
+    tr: { t: 'Kâbe’nin Kapısı ve Anahtarı — Altın Kapı, Tarihi ve Benî Şeybe',
+          d: 'Kâbe’nin altın kapısı (h. 1399) etkileşimli bir şemada: kanatları, kilidi, Fâtiha diskleri ve üzerindeki âyetler; Tübba‘dan Kral Hâlid’e bilinen kapılar ve Benî Şeybe’nin sakladığı anahtar — her bilgi kaynağıyla.' },
+    ar: { t: 'باب الكعبة ومفتاحها — الباب الذهبي وتاريخه وبنو شيبة',
+          d: 'باب الكعبة الذهبي (1399هـ) في مخطط تفاعلي: درفتاه وقفله وقرصا الفاتحة والآيات المنقوشة عليه، والأبواب المعروفة من تُبَّع إلى الملك خالد، والمفتاح الذي يحفظه بنو شيبة — كل معلومة بمصدرها.' },
+  },
+
   // Günbəzin akustikası (/dome-acoustics): saytın azanı üç məkanda, WebAudio ilə sintetik əks-səda
   domeacoustics: {
     az: { t: 'Günbəzin akustikası — azan açıq həyətdə, kiçik məsciddə və böyük günbəz altında',

@@ -1,0 +1,100 @@
+/* ══════════════════════════════════════════════════════
+   Müqərnəs qurucusu (/muqarnas) — components/muqarnas/*
+   Plan: pillə rəngləri açıq/tünd mövzuda ayrıca (mətn kontrastı ≥ 4.5:1).
+   Görünüş (canvas): sabit «material» rəngləri, tünd fon — sənət əsəri kimi hər iki mövzuda eyni.
+   Məntiqi xassələr (RTL). Sonsuz animasiya yoxdur. 360px-də tək sütun, toxunma hədəfləri ≥ 36px.
+   ══════════════════════════════════════════════════════ */
+.mq-hero .breadcrumb, .mq-hero .bc-list { justify-content: flex-start; }
+.mq-hero .ui-container { text-align: start; }
+
+.mq {
+  --mq-ink: #3a2a14;
+  --mq-t1: #f4ecd8; --mq-t2: #e6d3ad; --mq-t3: #d2b27c; --mq-t4: #94653a; --mq-t5: #5f3f22;
+  --mq-f1: #3a2a14; --mq-f2: #3a2a14; --mq-f3: #2e200e; --mq-f4: #fff8ea; --mq-f5: #fff8ea;
+  padding: clamp(14px, 3vw, 28px); display: grid; gap: 18px; min-width: 0;
+}
+[data-theme="dark"] .mq {
+  --mq-ink: #120c05;
+  --mq-t1: #3a3226; --mq-t2: #54452f; --mq-t3: #6f5838; --mq-t4: #a4824f; --mq-t5: #d9b679;
+  --mq-f1: #f3e9d6; --mq-f2: #f3e9d6; --mq-f3: #fbf3e4; --mq-f4: #1d1409; --mq-f5: #1d1409;
+}
+.mq-tier-1 { --mq-c: var(--mq-t1); --mq-fg: var(--mq-f1); }
+.mq-tier-2 { --mq-c: var(--mq-t2); --mq-fg: var(--mq-f2); }
+.mq-tier-3 { --mq-c: var(--mq-t3); --mq-fg: var(--mq-f3); }
+.mq-tier-4 { --mq-c: var(--mq-t4); --mq-fg: var(--mq-f4); }
+.mq-tier-5 { --mq-c: var(--mq-t5); --mq-fg: var(--mq-f5); }
+
+.mq__top { display: grid; gap: 8px; }
+.mq__presets { display: grid; gap: 6px; }
+.mq__lbl { font-size: .8rem; font-weight: 600; color: var(--text-muted); }
+.mq__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mq-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px;
+  border-radius: 999px; border: 1px solid var(--line-strong, var(--border)); background: var(--surface-1);
+  color: var(--text-strong); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; text-align: start;
+}
+.mq-chip:hover { border-color: var(--brand); }
+.mq-chip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft-2, var(--brand-soft)); box-shadow: inset 0 0 0 1px var(--brand); }
+.mq-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.mq-chip .mq-glyph { width: 22px; height: 22px; flex: none; }
+.mq-chip--shape .mq-glyph { --mq-c: var(--mq-t2); }
+.mq-swatch { display: inline-block; width: 18px; height: 18px; border-radius: 5px; background: var(--mq-c); border: 1px solid var(--mq-ink); flex: none; }
+.mq__pdesc { margin: 0; line-height: 1.6; color: var(--text-body, inherit); }
+.mq__pdesc.is-stale { color: var(--text-muted); }
+.mq__note { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; line-height: 1.55; color: var(--text-muted); }
+.mq__note svg { flex: none; margin-top: 2px; }
+
+.mq__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: start; }
+@media (max-width: 880px) { .mq__grid { grid-template-columns: minmax(0, 1fr); } }
+.mq__box { display: grid; gap: 12px; min-width: 0; }
+.mq__h { margin: 0; font-size: var(--step-1, 1.2rem); color: var(--text-strong); }
+.mq__help { margin: 0; line-height: 1.6; }
+.mq__help--sm { font-size: .82rem; color: var(--text-muted); }
+.mq__tools { display: grid; gap: 10px; }
+.mq__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.mq__row--end { justify-content: space-between; }
+.mq__seg > button { min-height: 44px; }
+.mq__seg--wrap { flex-wrap: wrap; max-width: 100%; }
+.mq__row .ui-btn { min-height: 44px; }
+
+/* Plan */
+.mq-plan { display: grid; width: 100%; max-width: 460px; justify-self: center; border: 2px solid var(--mq-ink); border-radius: 6px; overflow: hidden; background: var(--mq-ink); touch-action: manipulation; }
+.mq-plan__row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.mq-plan__gc { min-width: 0; }
+.mq-plan__cell {
+  position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; margin: 0; border: 0;
+  background: var(--mq-c); color: var(--mq-fg); cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.mq-plan__cell .mq-glyph { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mq-plan__cell:hover { filter: brightness(1.06); }
+.mq-plan__cell:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; z-index: 1; }
+.mq-plan__t { position: absolute; inset-inline-end: 3px; bottom: 1px; font-size: .62rem; font-weight: 700; line-height: 1; pointer-events: none; }
+.mq-glyph__main { fill: var(--mq-c); stroke: var(--mq-ink); stroke-width: .035; stroke-linejoin: round; }
+.mq-glyph__minor { fill: color-mix(in srgb, var(--mq-c) 70%, var(--mq-ink)); stroke: var(--mq-ink); stroke-width: .035; stroke-linejoin: round; }
+.mq-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: .9rem; }
+.mq-check input { width: 20px; height: 20px; accent-color: var(--brand); margin: 0; }
+
+/* Görünüş */
+.mq__vh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.mq__stats { margin: 0; font-size: .85rem; color: var(--text-muted); }
+.mq-view { width: 100%; max-width: 560px; justify-self: center; border-radius: 18px; overflow: hidden; background: #17120d; box-shadow: var(--shadow-2, 0 4px 16px rgba(0, 0, 0, .18)); }
+.mq-view__cv { display: block; width: 100%; aspect-ratio: 1; touch-action: pan-y; cursor: grab; }
+.mq-view__cv:active { cursor: grabbing; }
+.mq__status { margin: 0; min-height: 1.5em; font-size: .9rem; color: var(--text-muted); }
+.mq__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; }
+.mq-field { display: grid; gap: 4px; min-width: 0; }
+.mq-field > span { display: flex; justify-content: space-between; gap: 8px; font-size: .82rem; font-weight: 600; color: var(--text-muted); }
+.mq-field b { color: var(--text-strong); }
+.mq-field input[type="range"] { width: 100%; min-width: 0; min-height: 32px; accent-color: var(--brand); margin: 0; }
+
+/* Tarix və mənbələr */
+.mq-hist { display: grid; gap: 10px; padding: clamp(16px, 3vw, 26px); }
+.mq-hist__h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--step-1, 1.2rem); }
+.mq-hist__sh { margin: 8px 0 0; font-size: 1rem; }
+.mq-hist p { margin: 0; line-height: 1.7; max-width: 75ch; }
+.mq-ref { margin-inline-start: 2px; font-size: .72em; }
+.mq-ref a { display: inline-block; min-width: 24px; min-height: 24px; text-align: center; line-height: 24px; }
+.mq-src { margin: 0; padding-inline-start: 1.4em; display: grid; gap: 6px; font-size: .86rem; line-height: 1.55; }
+.mq-src li { overflow-wrap: anywhere; }
+.mq-src li:focus { outline: none; }
+.mq-src li:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }

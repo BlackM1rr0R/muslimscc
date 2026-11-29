@@ -55,6 +55,11 @@ const P = {
   // Sinus rübü: dörddəbir dairə, şəbəkə xətləri və mərkəzdən ip
   sinequadrant: <><path d="M4 20V4a16 16 0 0 1 16 16z" /><path d="M9 20v-9.2M14 20v-5.4M4 15h9.2M4 10h5.6" /><path d="m4 20 11-8" /></>,
   // Günbəzin akustikası: günbəz və səs dalğaları
+  adhanreach: <><path d="M6 20.5V10l1.5-2 1.5 2v10.5" /><path d="M5 10h4" /><path d="M7.5 8V5.5" /><path d="M3.5 20.5h17" /><path d="M12 9.5a4 4 0 0 1 0 5" /><path d="M14.5 7.5a7 7 0 0 1 0 9" /><path d="M17 5.5a10 10 0 0 1 0 13" /></>,
+  muqarnas: <><path d="M3.5 20.5h17" /><path d="M4.5 20.5V9.5a7.5 7.5 0 0 1 15 0v11" /><path d="M7.5 20.5v-6a4.5 4.5 0 0 1 9 0v6" /><path d="M4.5 12.5h3M16.5 12.5h3M10 9.5a2 2 0 0 1 4 0" /></>,
+  sebil: <><path d="M4 20.5h16" /><path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5" /><path d="M9 20.5v-5.5h6v5.5" /><path d="M12 6.5V3.5" /><path d="M12 11.2s-1.6 1.7-1.6 2.7a1.6 1.6 0 0 0 3.2 0c0-1-1.6-2.7-1.6-2.7z" /></>,
+  manuscript: <><path d="M5 4.5h10.5a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z" /><path d="M8.5 8.5h6M8.5 11.5h6M8.5 14.5h4" /><path d="M17.5 9 21 5.5" /><path d="m19.5 4 1.5 1.5" /></>,
+  kaabadoor: <><rect x="4" y="3.5" width="16" height="17" rx="1" /><path d="M8 20.5v-11a4 4 0 0 1 8 0v11" /><path d="M12 9.5v11" /><circle cx="10.6" cy="14.5" r=".6" /><circle cx="13.4" cy="14.5" r=".6" /></>,
   domeacoustics: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6h14v6" /><path d="M5 14.5a7 7 0 0 1 14 0" /><path d="M12 7.5V5" /><path d="M9.5 17.5a3.5 3.5 0 0 1 5 0" /></>,
   // Siyər: qatlanmış xəritə üzərində iki nöqtə arasında yol
   seerah: <><path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z" /><path d="M9 4v13.5M15 6.5V20" /><circle cx="6.2" cy="14.6" r="1.1" /><path d="M7.2 13.6c1.8-1.6 3.4-2 5.2-1.6s3.2-.6 4-2.4" strokeDasharray="1.6 1.6" /></>,

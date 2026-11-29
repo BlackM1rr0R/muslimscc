@@ -20,6 +20,8 @@ const RELATED = [
     text: { az: 'Elm və ixtiralar, işləyən usturlab', en: 'Science and inventions, a working astrolabe', ru: 'Наука и изобретения, работающая астролябия', ar: 'العلوم والاختراعات وأسطرلاب يعمل', tr: 'Bilim ve icatlar, çalışan usturlap' } },
   { page: 'sinequadrant', title: { az: 'Sinus rübü', en: 'The sine quadrant', ru: 'Синус-квадрант', ar: 'الربع المجيّب', tr: 'Rubu tahtası' },
     text: { az: 'Müvəqqitin aləti ilə bugünkü əsr vaxtı', en: 'Today’s Asr with the muwaqqit’s instrument', ru: 'Сегодняшний аср инструментом муваккита', ar: 'عصر اليوم بآلة الموقّت', tr: 'Muvakkitin aletiyle bugünkü ikindi' } },
+  { page: 'adhanreach', title: { az: 'Azanın səsi şəhərdə', en: 'The adhan across the city', ru: 'Азан над городом', ar: 'صوت الأذان في المدينة', tr: 'Ezanın sesi şehirde' },
+    text: { az: 'Səsgücləndiricidən əvvəl azan nə qədər uzağa çatırdı', en: 'How far the adhan carried before loudspeakers', ru: 'Как далеко был слышен азан до громкоговорителей', ar: 'إلى أيّ مدى كان يصل الأذان قبل مكبّرات الصوت', tr: 'Hoparlörden önce ezan ne kadar uzağa ulaşırdı' } },
   { page: 'mosques', title: { az: 'Yaxınlıqdakı məscidlər', en: 'Mosques near me', ru: 'Мечети рядом', ar: 'المساجد القريبة', tr: 'Yakındaki camiler' },
     text: { az: 'Xəritədə ən yaxın məscidlər', en: 'The nearest mosques on a map', ru: 'Ближайшие мечети на карте', ar: 'أقرب المساجد على الخريطة', tr: 'Haritada en yakın camiler' } },
   { page: 'prayer', title: { az: 'Namaz vaxtları', en: 'Prayer times', ru: 'Время намаза', ar: 'مواقيت الصلاة', tr: 'Namaz vakitleri' },

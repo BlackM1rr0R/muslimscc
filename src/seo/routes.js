@@ -194,6 +194,16 @@ export const PAGES = [
   { key: 'sinequadrant', path: 'sine-quadrant', priority: 0.70, changefreq: 'monthly' },
   // Günbəzin akustikası — saytın azanı üç məkanda, sintetik əks-səda (components/domeacoustics; statik blok seo-body.mjs-də)
   { key: 'domeacoustics', path: 'dome-acoustics', priority: 0.70, changefreq: 'monthly' },
+  // Azanın səsi şəhərdə — səsgücləndiricidən əvvəl azanın şəhərə yayılması (components/adhanreach)
+  { key: 'adhanreach',   path: 'adhan-reach',  priority: 0.70, changefreq: 'monthly' },
+  // Müqərnəs qurucusu — plan → aşağıdan görünən pilləli tağ (components/muqarnas)
+  { key: 'muqarnas',     path: 'muqarnas',     priority: 0.70, changefreq: 'monthly' },
+  // Səbil — Osmanlı su çeşməsi: kəsik, vəqf axını, sxematik İstanbul xəritəsi (components/sebil)
+  { key: 'sebil',        path: 'sebil',        priority: 0.70, changefreq: 'monthly' },
+  // Əlyazma Quran necə hazırlanırdı — perqament, mürəkkəb, qələm, təzhib, cild (components/manuscript)
+  { key: 'manuscript',   path: 'manuscript',   priority: 0.70, changefreq: 'monthly' },
+  // Kəbənin qapısı və açarı — qızıl qapı, tarixi, Bəni Şeybə (components/kaabadoor)
+  { key: 'kaabadoor',    path: 'kaaba-door',   priority: 0.70, changefreq: 'monthly' },
   // Siyər — Peyğəmbərin ﷺ həyatı: Hicaz xəritəsi + zaman xətti (src/data/seerah.js, statik blok seo-body.mjs-də)
   { key: 'seerah',       path: 'seerah',       priority: 0.8,  changefreq: 'monthly' },
   // Hilyə-i Şərif — Osmanlı hilyə lövhəsi hissə-hissə (TDV «Hilye»; data/kiswaHilye.js; statik blok seo-body.mjs-də)

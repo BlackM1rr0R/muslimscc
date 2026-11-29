@@ -179,6 +179,12 @@ const RELATED = [
     text: { az: 'İp və muncuqla bugünkü əsr vaxtını hesablayın', en: 'Work out today’s Asr with a thread and a bead', ru: 'Рассчитайте сегодняшний аср нитью и бусиной', ar: 'احسب عصر اليوم بالخيط والخرزة', tr: 'İp ve boncukla bugünkü ikindi vaktini hesaplayın' } },
   { page: 'domeacoustics', title: { az: 'Günbəzin akustikası', en: 'Acoustics of the dome', ru: 'Акустика купола', ar: 'صوتيات القبة', tr: 'Kubbenin akustiği' },
     text: { az: 'Azan açıq həyətdə, kiçik məsciddə və böyük günbəz altında', en: 'The adhan in a courtyard, a small mosque and under a great dome', ru: 'Азан во дворе, в малой мечети и под большим куполом', ar: 'الأذان في الصحن والمسجد الصغير وتحت القبة الكبيرة', tr: 'Ezan avluda, küçük mescitte ve büyük kubbenin altında' } },
+  { page: 'adhanreach', title: { az: 'Azanın səsi şəhərdə', en: 'The adhan across the city', ru: 'Азан над городом', ar: 'صوت الأذان في المدينة', tr: 'Ezanın sesi şehirde' },
+    text: { az: 'Səsgücləndiricidən əvvəl azan nə qədər uzağa çatırdı', en: 'How far the adhan carried before loudspeakers', ru: 'Как далеко был слышен азан до громкоговорителей', ar: 'إلى أيّ مدى كان يصل الأذان قبل مكبّرات الصوت', tr: 'Hoparlörden önce ezan ne kadar uzağa ulaşırdı' } },
+  { page: 'muqarnas', title: { az: 'Müqərnəs qurucusu', en: 'Muqarnas builder', ru: 'Конструктор мукарнасов', ar: 'صانع المقرنصات', tr: 'Mukarnas atölyesi' },
+    text: { az: 'Planı çəkin, pilləli tağ aşağıdan qalxsın', en: 'Draw the plan and watch the stepped vault rise', ru: 'Начертите план — ступенчатый свод поднимется', ar: 'ارسم المسقط وشاهد القبو المتدرّج يرتفع', tr: 'Planı çizin, kademeli tonoz yükselsin' } },
+  { page: 'sebil', title: { az: 'Səbil — Osmanlı su çeşməsi', en: 'The sebil — an Ottoman water fountain', ru: 'Себиль — османский фонтан', ar: 'السبيل العثماني', tr: 'Sebil — Osmanlı su yapısı' },
+    text: { az: 'Kəsikdə su axını, vəqf və İstanbul səbilləri', en: 'Water in a cross-section, the waqf and Istanbul sebils', ru: 'Вода в разрезе, вакф и себили Стамбула', ar: 'الماء في المقطع والوقف وأسبلة إسطنبول', tr: 'Kesitte su, vakıf ve İstanbul sebilleri' } },
 ]
 
 const t = (o, lang) => (o && (pickUi(o, lang, 'en'))) || ''

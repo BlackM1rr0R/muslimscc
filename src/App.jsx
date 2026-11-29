@@ -129,6 +129,11 @@ const MosqueFinderPage = lazy(() => import('./pages/MosqueFinderPage'))
 const IslamicHistoryPage = lazy(() => import('./pages/IslamicHistoryPage'))
 const SineQuadrantPage = lazy(() => import('./pages/SineQuadrantPage'))
 const DomeAcousticsPage = lazy(() => import('./pages/DomeAcousticsPage'))
+const AdhanReachPage = lazy(() => import('./pages/AdhanReachPage'))
+const MuqarnasPage = lazy(() => import('./pages/MuqarnasPage'))
+const SebilPage = lazy(() => import('./pages/SebilPage'))
+const ManuscriptPage = lazy(() => import('./pages/ManuscriptPage'))
+const KaabaDoorPage = lazy(() => import('./pages/KaabaDoorPage'))
 const SeerahPage = lazy(() => import('./pages/SeerahPage'))
 const SahabePage = lazy(() => import('./pages/SahabePage'))
 const ScholarsPage = lazy(() => import('./pages/ScholarsPage'))
@@ -525,6 +530,11 @@ function AppInner() {
       case 'history':       return <IslamicHistoryPage setPage={navigate} />
       case 'sinequadrant':  return <SineQuadrantPage setPage={navigate} />
       case 'domeacoustics': return <DomeAcousticsPage setPage={navigate} />
+      case 'adhanreach':    return <AdhanReachPage setPage={navigate} />
+      case 'muqarnas':      return <MuqarnasPage setPage={navigate} />
+      case 'sebil':         return <SebilPage setPage={navigate} />
+      case 'manuscript':    return <ManuscriptPage setPage={navigate} />
+      case 'kaabadoor':     return <KaabaDoorPage setPage={navigate} />
       case 'seerah':        return <SeerahPage         setPage={navigate} />
       case 'sahaba':        return <SahabePage         setPage={navigate} />
       case 'scholars':      return <ScholarsPage       setPage={navigate} />

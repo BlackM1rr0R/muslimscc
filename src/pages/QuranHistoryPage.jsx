@@ -38,6 +38,9 @@ const RELATED = [
     text: { az: 'Ərəb mətni, tərcümə, təfsir və qiraət', en: 'Arabic text, translation, tafsir and recitation', ru: 'Арабский текст, перевод, тафсир и чтение', ar: 'النص والتفسير والتلاوة', tr: 'Arapça metin, meal, tefsir ve kıraat' } },
   { page: 'mushaf', title: { az: 'Mushaf görünüşü', en: 'Mushaf view', ru: 'Вид мусхафа', ar: 'عرض المصحف', tr: 'Mushaf görünümü' },
     text: { az: '604 səhifə, təcvid rəngləri', en: '604 pages, tajweed colours', ru: '604 страницы, цвета таджвида', ar: '٦٠٤ صفحات بألوان التجويد', tr: '604 sayfa, tecvit renkleri' } },
+  { page: 'manuscript', title: { az: 'Əlyazma Quran necə hazırlanırdı', en: 'How a manuscript Quran was made', ru: 'Как создавался рукописный Коран', ar: 'كيف كان يُصنع المصحف المخطوط', tr: 'Yazma Mushaf nasıl hazırlanırdı' },
+    // lang-ok[perqament,Perqament]: Azərbaycan sözüdür (perqament — dəridən yazı vərəqi)
+    text: { az: 'Perqament, mürəkkəb, qələm, təzhib, cild', en: 'Parchment, ink, reed pen, illumination, binding', ru: 'Пергамент, чернила, калам, тезхип, переплёт', ar: 'الرَّقّ والحبر والقلم والتذهيب والتجليد', tr: 'Parşömen, mürekkep, kalem, tezhip, cilt' } },
   { page: 'seerah', title: { az: 'Siyər — Peyğəmbərin ﷺ həyatı', en: 'Seerah — the life of the Prophet ﷺ', ru: 'Сира — жизнь Пророка ﷺ', ar: 'السيرة النبوية', tr: 'Siyer — Peygamber’in ﷺ hayatı' },
     text: { az: 'İlk vəhydən vəfata qədər — xəritədə', en: 'From the first revelation to his passing — on a map', ru: 'От первого откровения до кончины — на карте', ar: 'من بدء الوحي إلى الوفاة على الخريطة', tr: 'İlk vahiyden vefata — haritada' } },
   { page: 'hadithbooks', title: { az: 'Hədis kitabxanası', en: 'Hadith library', ru: 'Библиотека хадисов', ar: 'مكتبة الحديث', tr: 'Hadis kütüphanesi' },

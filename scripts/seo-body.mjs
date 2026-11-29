@@ -72,6 +72,11 @@ import { KH_AR } from '../src/data/kiswaHilyeAyahs.gen.js'
 import { rangeLabel as khRange, arNum as khArNum } from '../src/components/kiswa/khRefs.js'
 import { SQ_T } from '../src/components/sinequadrant/sineQuadrantText.js'
 import { DA_T } from '../src/components/domeacoustics/domeAcousticsText.js'
+import { AR_T, AR_SOURCES, AR_NOTE_SOURCES } from '../src/components/adhanreach/adhanReachText.js'
+import { MQ_T, MQ_SOURCES } from '../src/components/muqarnas/muqarnasText.js'
+import { SB_T } from '../src/components/sebil/sebilText.js'
+import { MS_T } from '../src/components/manuscript/manuscriptText.js'
+import { KD_T } from '../src/components/kaabadoor/kaabaDoorText.js'
 import { SPACES as DA_SPACES, SPACE_IDS as DA_SPACE_IDS } from '../src/components/domeacoustics/impulse.js'
 
 // detail.js lüğəti glossarySource.js-dən oxuyur (prerender: meta + statik blok)
@@ -828,6 +833,73 @@ function domeAcousticsBody(lang) {
   )
 }
 
+// ═══ 2026-11-29: Azanın səsi şəhərdə, Müqərnəs, Səbil, Əlyazma Quran, Kəbənin qapısı — səhifədəki eyni mətn ═══
+const nameText = (obj) => Object.values(obj || {}).map(x => `<li><strong>${esc(x.name || x.title || '')}</strong>${x.when ? ` (${esc(x.when)})` : ''}${x.text ? ` — ${esc(x.text)}` : ''}</li>`).join('')
+const histCrumbs = (lang, key) => crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('history', lang), href: pathFor('history', lang) }, { name: shortName(key, lang) }])
+const relLinks = (lang, keys) => `<p>${keys.map(k => `<a href="${pathFor(k, lang)}">${esc(shortName(k, lang))}</a>`).join(' · ')}</p>`
+
+function adhanReachBody(lang) {
+  const t = AR_T[lang] || AR_T.en
+  return shell(lang,
+    histCrumbs(lang, 'adhanreach') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<section><h2>${esc(t.modelTitle)}</h2>${t.model.map(p => `<p>${esc(p)}</p>`).join('')}<p><small>${esc(t.assumptions)}</small></p></section>` +
+    `<section><h2>${esc(t.histTitle)}</h2>${t.notes.map((n, i) => `<h3>${esc(n.h)}</h3><p>${esc(n.p)}</p>${khSrc((AR_NOTE_SOURCES[i] || []).map(id => AR_SOURCES[id]).filter(Boolean), t.sourcesLabel)}`).join('')}</section>` +
+    relLinks(lang, ['domeacoustics', 'prayer', 'history']),
+  )
+}
+
+function muqarnasBody(lang) {
+  const t = MQ_T[lang] || MQ_T.en
+  return shell(lang,
+    histCrumbs(lang, 'muqarnas') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<p>${esc(t.styleNote)}</p>` +
+    `<section><h2>${esc(t.histTitle)}</h2>${t.hist.map(h => `<p>${esc(h.p)}</p>`).join('')}</section>` +
+    khSrc(MQ_SOURCES, t.sources) +
+    relLinks(lang, ['history', 'domeacoustics', 'mosques']),
+  )
+}
+
+function sebilBody(lang) {
+  const t = SB_T[lang] || SB_T.en
+  return shell(lang,
+    histCrumbs(lang, 'sebil') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<section><h2>${esc(t.partsTitle)}</h2><ol>${nameText(t.parts)}</ol></section>` +
+    `<section><h2>${esc(t.waqfTitle)}</h2><p>${esc(t.waqfLead)}</p><ol>${nameText(t.waqf)}</ol></section>` +
+    `<section><h2>${esc(t.mapTitle)}</h2><ul>${nameText(t.places)}</ul></section>` +
+    `<section><h2>${esc(t.factsTitle)}</h2><ul>${Object.values(t.facts).map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['history', 'domeacoustics', 'kiswa']),
+  )
+}
+
+function manuscriptBody(lang) {
+  const t = MS_T[lang] || MS_T.en
+  return shell(lang,
+    histCrumbs(lang, 'manuscript') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<ol>${nameText(t.steps)}</ol>` +
+    `<section><h2>${esc(t.museumTitle)}</h2><p>${esc(t.museumLead)}</p><ul>${nameText(t.museum)}</ul></section>` +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['quranhistory', 'hilye', 'quran']),
+  )
+}
+
+function kaabaDoorBody(lang) {
+  const t = KD_T[lang] || KD_T.en
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('holyplaces', lang), href: pathFor('holyplaces', lang) }, { name: shortName('kaabadoor', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<section><h2>${esc(t.partsTitle)}</h2><ol>${nameText(t.parts)}</ol><ul>${Object.values(t.facts).map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` +
+    `<section><h2>${esc(t.doorsTitle)}</h2><p>${esc(t.doorsLead)}</p><ol>${nameText(t.doors)}</ol></section>` +
+    `<section><h2>${esc(t.keyTitle)}</h2><p>${esc(t.keyLead)}</p><ol>${nameText(t.keepers)}</ol><ul>${Object.values(t.keyFacts).map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['kiswa', 'holyplaces', 'seerah']),
+  )
+}
+
 // ═══ Kisva yaxından (/kiswa) və Hilyə-i Şərif (/hilye), 2026-11-28 — səhifədəki eyni mətn ═══
 // Ayələr: saytın Osmani mətni (kiswaHilyeAyahs.gen.js) + səhifədəki tərcümə nəşri; ərəbcədə tərcümə yoxdur.
 // Kisvada ayələr yalnız künc panellərində və TARİXİ muzey nümunələrində; mənbələr linkli.
@@ -1050,6 +1122,11 @@ export function staticBodyFor(key, lang, param = null) {
   if (key === 'hilye') return param == null ? hilyeBody(lang) : ''
   if (key === 'sinequadrant') return param == null ? sineQuadrantBody(lang) : ''
   if (key === 'domeacoustics') return param == null ? domeAcousticsBody(lang) : ''
+  if (key === 'adhanreach') return param == null ? adhanReachBody(lang) : ''
+  if (key === 'muqarnas') return param == null ? muqarnasBody(lang) : ''
+  if (key === 'sebil') return param == null ? sebilBody(lang) : ''
+  if (key === 'manuscript') return param == null ? manuscriptBody(lang) : ''
+  if (key === 'kaabadoor') return param == null ? kaabaDoorBody(lang) : ''
   if (key === 'hadith') return param ? hadithBody(lang, param) : hadithListBody(lang)
   // Hisnul-Müslim: zikr səhifəsi və siyahının statik bloku yalnız ərəbcə (routes.js → DETAILS.hisn.langs)
   if (key === 'hisn') return lang !== 'ar' ? '' : param ? hisnDuaBody(param) : hisnListBody()

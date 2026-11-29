@@ -35,6 +35,8 @@ const RELATED = [
     text: { az: 'Kəbənin istiqaməti və məsafəsi', en: 'Direction and distance to the Kaaba', ru: 'Направление и расстояние до Каабы', ar: 'اتجاه الكعبة والمسافة إليها', tr: 'Kâbe’nin yönü ve uzaklığı' } },
   { page: 'hilye', title: { az: 'Hilyə-i Şərif', en: 'Hilye-i Sherif', ru: 'Хилье-и шериф', ar: 'الحلية الشريفة', tr: 'Hilye-i Şerîf' },
     text: { az: 'Osmanlı xəttatlıq lövhəsi hissə-hissə', en: 'An Ottoman calligraphic panel, part by part', ru: 'Османская каллиграфическая панель по частям', ar: 'لوحة خطية عثمانية جزءًا جزءًا', tr: 'Osmanlı hat levhası, bölüm bölüm' } },
+  { page: 'kaabadoor', title: { az: 'Kəbənin qapısı və açarı', en: 'The Kaaba door and key', ru: 'Дверь и ключ Каабы', ar: 'باب الكعبة ومفتاحها', tr: 'Kâbe’nin kapısı ve anahtarı' },
+    text: { az: 'Qızıl qapı, onun tarixi və açarı saxlayan Bəni Şeybə', en: 'The gold door, its history and Banu Shaybah who keep the key', ru: 'Золотая дверь, её история и Бану Шайба — хранители ключа', ar: 'الباب الذهبي وتاريخه وبنو شيبة حفظة المفتاح', tr: 'Altın kapı, tarihi ve anahtarı saklayan Benî Şeybe' } },
 ]
 
 export default function KiswaPage({ setPage }) {
