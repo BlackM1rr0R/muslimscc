@@ -1265,3 +1265,25 @@ html.a11y-reduce-motion .hp-kalima::after { animation: none !important; }
    yüklənməsini ~1.5 s gecikdirirdi (ölçülüb). Onlar React gələndən sonra başlayır (HomePage.jsx →
    staticHero: yalnız transform/opacity animasiyaları irəli çəkilir). Hərflərin qalxması burada qalır. */
 html .qm-home-first .hp-hero-title.hp-shine { animation: none; background: none; }
+
+/* «Səma saatı» (2026-11-29, HeroSkyClock): geniş ekranda günəşin yolu namaz kartının ARXASINA
+   düşməsin — səma hero-nun mətn tərəfində, kart tərəfə solaraq bitir (mask). Telefonda tam en. */
+@media (min-width: 1024px) {
+  .hp-hero-bg .psky.hp-sky {
+    inset-inline-end: 34%;
+    -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent);
+    mask-image: linear-gradient(90deg, #000 78%, transparent);
+  }
+  [dir="rtl"] .hp-hero-bg .psky.hp-sky {
+    -webkit-mask-image: linear-gradient(270deg, #000 78%, transparent);
+    mask-image: linear-gradient(270deg, #000 78%, transparent);
+  }
+}
+@media (max-width: 1023.98px) {
+  /* Telefonda hero hündürdür (kart mətnin altında) — səma yalnız mətn hissəsində, aşağı solur */
+  .hp-hero-bg .psky.hp-sky {
+    bottom: 52%;
+    -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent);
+    mask-image: linear-gradient(180deg, #000 80%, transparent);
+  }
+}

@@ -43,7 +43,7 @@ describe('Hero A — ana səhifənin statik ilk ekranı (seo-body → homeBody)'
     // React tərəfi (HomePage.jsx / HeroOrnament.jsx) eyni sinifləri işlədir
     const src = read('src/pages/HomePage.jsx')
     for (const c of ['hp-hero-bg', 'hp-hero-inner', 'hp-hero-content', 'hp-hero-title hp-shine', 'hp-ht-row', 'hp-ht-ch', 'hp-hero-sub',
-      'hp-hero-btns', 'hp-hero-trust', 'hp-hero-visual', 'hp-orn', 'hp-pr hp-pr--skel', 'hp-pc-note', 'hp-pc-more ui-btn ui-btn--secondary ui-btn--block']) {
+      'hp-hero-btns', 'hp-hero-trust', 'hp-hero-visual', 'HeroSkyClock', 'hp-pr hp-pr--skel', 'hp-pc-note', 'hp-pc-more ui-btn ui-btn--secondary ui-btn--block']) {
       expect(src, c).toContain(c)
     }
     // Nur xatəmi statik blokda yoxdur (React-də çəkilir — main thread rəngləməsi JS yüklənərkən olmasın)

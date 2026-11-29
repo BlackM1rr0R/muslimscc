@@ -65,11 +65,16 @@ test.describe('Hero A — statik ilk ekran', () => {
     })
   })
 
-  test('dekor qatları götürülüb: aurora, axan xətlər, ulduzlar yoxdur; xatəm kartın arxasındadır', async ({ page }) => {
+  test('dekor qatları götürülüb: aurora, axan xətlər, ulduzlar yoxdur; hero-da «Səma saatı» (günəş qövsü)', async ({ page }) => {
     await page.goto('/')
     await settle(page)
     await expect(page.locator('.hp-aur, .hp-paths, .hp-stars, .hp-khatam, .hp-hero-glow')).toHaveCount(0)
-    await expect(page.locator('.hp-hero-visual > .hero-orn.hp-orn')).toHaveCount(1)
+    // 2026-11-29: Nur xatəmi əvəzinə bu günün günəş qövsü — namaz vaxtları nöqtələr, günəş/ay indiki yerində
+    await expect(page.locator('.hp-hero-visual .hp-orn')).toHaveCount(0)
+    const sky = page.locator('.hp-hero-bg .psky.hp-sky')
+    await expect(sky).toHaveCount(1, { timeout: 15_000 })
+    await expect(sky).toHaveAttribute('aria-hidden', 'true')
+    await expect(sky.locator('.psky__mark')).toHaveCount(4)
   })
 })
 

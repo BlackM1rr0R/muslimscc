@@ -14,7 +14,6 @@
 // Brend mətnləri yalnız src/config/brand.js-dən oxunur.
 // ═══════════════════════════════════════════════════════
 import { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense, Fragment } from 'react'
-import HeroOrnament from '../components/HeroOrnament'
 import RamadanLanterns from '../components/home/RamadanLanterns'
 import DeferRender from '../components/DeferRender'
 import { useLang } from '../contexts/LangContext'
@@ -101,6 +100,8 @@ const HomeLayoutEditor = lazy(() => import('../components/my/HomeLayoutEditor'))
 const HomeWird = lazy(() => import('../components/my/HomeWird').catch(() => ({ default: () => null })))
 // B «Günəş yolu relsi» (2026-11-29): Sübhdən İşaya dayanacaqlar — geniş ekranda yan rels («Bu səhifədə»
 // linkləri), telefonda başlığın altında üfüq zolağı. Boş vaxtda yüklənir; prerender-də yoxdur (bəzək + naviqasiya)
+// «Səma saatı» (2026-11-29): hero-nun arxasında bu günün günəş qövsü (PrayerSky) — Nur xatəminin yerinə; boş vaxtda
+const HeroSkyClock = lazy(lazyWhenIdle(() => import('../components/home/HeroSkyClock').catch(() => ({ default: () => null }))))
 const HomeSunRail = lazy(lazyWhenIdle(() => import('../components/home/HomeSunRail').catch(() => ({ default: () => null }))))
 const isFridayLocal = () => { try { return new Date().getDay() === 5 || new URLSearchParams(window.location.search).has('jumuah') } catch { return false } }
 // .hp-now-in hündürlüyü CSS-də sabitdir — yer tutucu ilə kart eyni yeri tutur (CLS yoxdur)
@@ -608,6 +609,7 @@ export default function HomePage({ setPage }) {
         <section ref={heroRef} id="hs-fajr" className="hp-hero" data-wow-pause="">
           <div className="hp-hero-bg" aria-hidden="true">
             <div className="ui-pattern ui-pattern--fade hp-hero-pattern" />
+            <Suspense fallback={null}><HeroSkyClock /></Suspense>
             <RamadanLanterns />
             {/* v5.7: hava effekti — html[data-weather] olanda (WeatherDua) */}
             <div className="hp-wx" />
@@ -643,8 +645,6 @@ export default function HomePage({ setPage }) {
             </div>
 
             <div className="hp-hero-visual">
-              {/* Nur xatəmi — namaz kartının ARXASINDA (HeroOrnament.css → .hp-orn) */}
-              <HeroOrnament className="hp-orn" />
               <PrayerWidget lang={lang} l={l} onMore={()=>goTo('prayer')} />
             </div>
           </div>
