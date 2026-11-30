@@ -8,6 +8,9 @@
 //     direct (scope video.publish, TIKTOK_MODE=direct): POST /v2/post/publish/creator_info/query/ (məxfilik seçimləri,
 //       max müddət) → POST /v2/post/publish/video/init/ (post_info.title = caption, privacy_level). AUDİTDƏN KEÇMƏMİŞ
 //       tətbiq yalnız SELF_ONLY (yalnız mən) dərc edə bilər — TIKTOK_PRIVACY susmaya görə SELF_ONLY.
+//       TƏSDİQ AXINI (TIKTOK_APPROVAL, direct-də susmaya görə açıq; TikTok Content Sharing Guidelines): planlayıcı heç nə
+//       dərc etmir — yuva 'ready' olur; sahib admin ekranında görünməni / qarşılıqlı əlaqəni / açıqlamanı seçib "Dərc et"
+//       basır (POST /api/admin/tiktok/publish), seçim təzə creator_info ilə yoxlanır və dəqiq o dəyərlərlə göndərilir.
 //     Fayl: FILE_UPLOAD (susmaya görə; domen təsdiqi lazım deyil) — upload_url-ə PUT, Content-Range ilə hissə-hissə
 //       (< 5 MB və ya < hissə ölçüsü — bütöv; hər hissə 5–64 MB, sonuncu ≤ 128 MB, ardıcıl; 206 → növbəti, 201 → bitdi).
 //       TIKTOK_SOURCE=url — PULL_FROM_URL: TikTok faylı https://muslims.cc/api/tiktok/media/<tarix>-reel.mp4-dən çəkir
@@ -78,6 +81,12 @@ const MAX_CHUNK = 64 * 1024 * 1024
 const POLL_SEC = [5, 5, 10, 10, 15, 15, 20, 20, 30, 30, 30, 30]   // ~3.7 dəq
 const CHUNK_TRIES = 3
 const CAPTION_MAX = 2200
+// Təsdiq axını (TIKTOK_APPROVAL, direct rejimində susmaya görə açıq): planlayıcı TikTok-a heç nə göndərmir, yalnız sətri
+// 'ready' (təsdiq gözləyir) edir; baş admin "Bu günün TikTok videoları" ekranında ayarları özü seçib "Dərc et" basır.
+// 'failed' (TikTok rədd etdi / doğrulama) — yenidən təsdiqlənə bilər; 'claimed' / 'processing' / 'published' — yox.
+const APPROVABLE = ['ready', 'failed']
+const BOOL_KEYS = ['allowComment', 'allowDuet', 'allowStitch', 'commercial', 'yourBrand', 'brandedContent']
+const CTRL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/
 const KEY_RE = /^[A-Za-z0-9_-]{8,64}$/
 const SECRET_RE = /^[\x21-\x7e]{16,256}$/
 const TOKEN_RE = /^[\x21-\x7e]{10,2048}$/
@@ -127,13 +136,16 @@ function parseConfig(env = {}, publicOrigin = 'https://muslims.cc') {
   const ru = String(env.TIKTOK_REDIRECT_URI || '').trim()
   const redirectUri = /^https:\/\/[a-z0-9.-]+(:\d+)?\/[\x21-\x7e]{0,200}$/i.test(ru) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/[\x21-\x7e]{0,200}$/.test(ru)
     ? ru : `${origin}/api/tiktok/callback`
+  // Təsdiq axını yalnız direct rejimində mənalıdır (inbox-da dərci sahib TikTok tətbiqində özü edir). Susmaya görə AÇIQ;
+  // TIKTOK_APPROVAL=0 — köhnə avtomatik dərc (env ayarları ilə) — TikTok-un Content Sharing Guidelines-ına UYĞUN DEYİL.
+  const approval = mode === 'direct' && String(env.TIKTOK_APPROVAL == null ? '' : env.TIKTOK_APPROVAL).trim() !== '0'
   const configured = Boolean(clientKey || clientSecret)
   let reason = null
   if (env.TIKTOK_ENABLED !== '1') reason = 'disabled'
   else if (!clientKey || !clientSecret) reason = 'missing_credentials'
   else if (!KEY_RE.test(clientKey) || !SECRET_RE.test(clientSecret)) reason = 'bad_format'
   return {
-    enabled: !reason, reason, configured, clientKey, clientSecret, mode, privacy, source, allow, redirectUri,
+    enabled: !reason, reason, configured, clientKey, clientSecret, mode, approval, privacy, source, allow, redirectUri,
     scopes: SCOPES[mode], slots,
     // geriyə uyğunluq: "time" — ayə yuvasının vaxtı (söndürülübsə köhnə TIKTOK_TIME / 18:30)
     time: (slots.find((x) => x.key === 'ayah') || {}).time || time,
@@ -220,6 +232,50 @@ const sameStr = (a, b) => {
   return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y)
 }
 
+// ── Təsdiq axını: istifadəçinin seçimi TƏZƏ creator_info-ya qarşı yoxlanır (Content Sharing Guidelines, docs/TIKTOK.md) ──
+/**
+ * body: { privacy, allowComment, allowDuet, allowStitch, commercial, yourBrand, brandedContent } (hamısı boolean, privacy string)
+ * ci: creatorInfo() nəticəsi. → { choice } | { error }. Susmaya görə heç nə seçilmir: privacy MƏCBURİDİR.
+ */
+function validateChoice(body, ci) {
+  if (!ci || !Array.isArray(ci.privacyOptions)) return { error: 'creator_unavailable' }
+  const b = body && typeof body === 'object' && !Array.isArray(body) ? body : {}
+  for (const k of BOOL_KEYS) if (b[k] != null && typeof b[k] !== 'boolean') return { error: 'bad_param' }
+  const privacy = typeof b.privacy === 'string' ? b.privacy : ''
+  if (!privacy) return { error: 'privacy_required' }
+  if (!PRIVACY.includes(privacy) || !ci.privacyOptions.includes(privacy)) return { error: 'privacy_not_allowed' }
+  const allowComment = b.allowComment === true, allowDuet = b.allowDuet === true, allowStitch = b.allowStitch === true
+  // Hesabın ayarında bağlıdırsa — UI-da boz və işarəsizdir; açıq göndərilibsə rədd (UI yan keçilib)
+  if (allowComment && ci.commentDisabled) return { error: 'comment_disabled' }
+  if (allowDuet && ci.duetDisabled) return { error: 'duet_disabled' }
+  if (allowStitch && ci.stitchDisabled) return { error: 'stitch_disabled' }
+  const commercial = b.commercial === true
+  const yourBrand = b.yourBrand === true, brandedContent = b.brandedContent === true
+  if (!commercial && (yourBrand || brandedContent)) return { error: 'bad_disclosure' }
+  if (commercial && !yourBrand && !brandedContent) return { error: 'disclosure_required' }
+  // Branded content "Yalnız mən" ola bilməz (TikTok qaydası)
+  if (brandedContent && privacy === 'SELF_ONLY') return { error: 'branded_private' }
+  return { choice: { privacy, allowComment, allowDuet, allowStitch, commercial, yourBrand, brandedContent } }
+}
+/** Redaktə olunmuş caption: string, ≤ 2200 UTF-16 vahidi (JS length), idarəedici simvol yox (\n, \t olar). → string | null */
+function validCaption(c) {
+  if (typeof c !== 'string') return null
+  const s = c.replace(/\r\n?/g, '\n')
+  if (s.length > CAPTION_MAX || CTRL_RE.test(s)) return null
+  return s
+}
+/** Seçim → Direct Post post_info (dəqiq istifadəçinin dəyərləri). */
+function postInfoOf(choice, caption, durationMs) {
+  const p = {
+    privacy_level: choice.privacy,
+    disable_comment: !choice.allowComment, disable_duet: !choice.allowDuet, disable_stitch: !choice.allowStitch,
+    video_cover_timestamp_ms: Math.max(0, (Number(durationMs) || 1000) - 1000),
+    brand_content_toggle: choice.brandedContent === true, brand_organic_toggle: choice.yourBrand === true, is_aigc: false,
+  }
+  if (caption) p.title = caption
+  return p
+}
+
 /**
  * opts: { db, env?, publicOrigin?, adminPath?, cardDir?, fetchImpl?, now?, sleep?, log?, pollMs?: number[] }
  */
@@ -274,6 +330,10 @@ function createTikTok(opts = {}) {
   raw.exec('CREATE TABLE IF NOT EXISTS tiktok_state (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID')
   const q = {
     claim: raw.prepare(`INSERT OR IGNORE INTO tiktok_slot_posts (day, slot, kind, mode, status, attempts, created_at, updated_at) VALUES (?, ?, ?, ?, 'claimed', 1, ?, ?)`),
+    // Təsdiq axını: planlayıcı yalnız "təsdiq gözləyir" sətri yaradır (TikTok sorğusu yoxdur)
+    markReady: raw.prepare(`INSERT OR IGNORE INTO tiktok_slot_posts (day, slot, kind, mode, status, attempts, created_at, updated_at) VALUES (?, ?, ?, ?, 'ready', 0, ?, ?)`),
+    approveTake: raw.prepare(`UPDATE tiktok_slot_posts SET status = 'claimed', mode = ?, attempts = attempts + 1, error = NULL, publish_id = NULL, next_at = NULL, updated_at = ?
+      WHERE id = ? AND status IN ('ready', 'failed')`),
     get: raw.prepare('SELECT * FROM tiktok_slot_posts WHERE day = ? AND slot = ?'),
     legacy: raw.prepare('SELECT * FROM tiktok_posts WHERE day = ?'),
     retake: raw.prepare(`UPDATE tiktok_slot_posts SET status = 'claimed', mode = ?, attempts = attempts + 1, updated_at = ?
@@ -296,7 +356,7 @@ function createTikTok(opts = {}) {
     stClaim: raw.prepare('INSERT OR IGNORE INTO tiktok_state (k, v, at) VALUES (?, ?, ?)'),
     stDel: raw.prepare('DELETE FROM tiktok_state WHERE k = ?'),
     stDelOld: raw.prepare('DELETE FROM tiktok_state WHERE k = ? AND at < ?'),
-    stPurge: raw.prepare("DELETE FROM tiktok_state WHERE (k LIKE 'oauth:%' OR k LIKE 'missing:%' OR k LIKE 'pending:%') AND at < ?"),
+    stPurge: raw.prepare("DELETE FROM tiktok_state WHERE (k LIKE 'oauth:%' OR k LIKE 'missing:%' OR k LIKE 'pending:%' OR k LIKE 'choice:%') AND at < ?"),
   }
 
   // ── Token ──
@@ -569,11 +629,19 @@ function createTikTok(opts = {}) {
       commentDisabled: d.comment_disabled === true, duetDisabled: d.duet_disabled === true, stitchDisabled: d.stitch_disabled === true,
       nickname: typeof d.creator_nickname === 'string' ? d.creator_nickname.slice(0, 80) : null,
       username: typeof d.creator_username === 'string' ? d.creator_username.slice(0, 80) : null,
+      // Avatar (TikTok CDN, 2 saat etibarlı) — yalnız https, admin ekranında göstərmək üçün
+      avatarUrl: typeof d.creator_avatar_url === 'string' && d.creator_avatar_url.length <= 2048 && /^https:\/\/[^\s"'<>]+$/.test(d.creator_avatar_url) ? d.creator_avatar_url : null,
     }
   }
+  /** Təzə creator_info (hesab adı da yenilənir). */
+  async function freshCreator() {
+    const ci = await authed((token) => creatorInfo(token))
+    if (ci.nickname || ci.username) q.stSet.run('account', JSON.stringify({ name: ci.nickname, username: ci.username }), now())
+    return ci
+  }
 
-  /** init → (FILE_UPLOAD: PUT hissələr) → publish_id. */
-  async function initUpload(day, info, caption) {
+  /** init → (FILE_UPLOAD: PUT hissələr) → publish_id. choice — təsdiq axınında istifadəçinin seçimi (validateChoice). */
+  async function initUpload(day, info, caption, choice = null) {
     const file = path.join(cardDir, info.file || `${day}-reel.mp4`)
     const plan = cfg.source === 'file' ? chunkPlan(info.size, chunkSize) : null
     if (cfg.source === 'file' && !plan) throw failure('fatal', 'bad_size')
@@ -582,7 +650,16 @@ function createTikTok(opts = {}) {
       : { source: 'PULL_FROM_URL', video_url: `${origin}/api/tiktok/media/${info.file || `${day}-reel.mp4`}` }
     return authed(async (token) => {
       let pathname, body
-      if (cfg.mode === 'direct') {
+      if (cfg.mode === 'direct' && choice) {
+        // Təsdiq axını: dərcdən dərhal əvvəl yenə TƏZƏ creator_info — seçim hələ də keçərlidirmi (hesab ayarı dəyişə bilər)
+        const ci = await creatorInfo(token)
+        if (ci.nickname || ci.username) q.stSet.run('account', JSON.stringify({ name: ci.nickname, username: ci.username }), now())
+        const v = validateChoice(choice, ci)
+        if (v.error) throw failure('config', v.error)
+        if (ci.maxSec && info.durationMs / 1000 > ci.maxSec) throw failure('config', 'duration_too_long')
+        pathname = '/v2/post/publish/video/init/'
+        body = { post_info: postInfoOf(v.choice, caption, info.durationMs), source_info }
+      } else if (cfg.mode === 'direct') {
         const ci = await creatorInfo(token)
         if (ci.nickname || ci.username) q.stSet.run('account', JSON.stringify({ name: ci.nickname, username: ci.username }), now())
         if (!ci.privacyOptions.includes(cfg.privacy)) throw failure('config', 'privacy_unavailable')
@@ -637,11 +714,12 @@ function createTikTok(opts = {}) {
   }
 
   const configLogged = new Set()
-  function recordFailure(row, e, day) {
+  function recordFailure(row, e, day, approved = false) {
     const kind = (e && e.kind) || 'transient'
     const code = (e && (e.code || e.kind)) || 'error'
     const t = now()
-    const retryable = (kind === 'transient' || kind === 'rate') && row.attempts < MAX_ATTEMPTS
+    // Təsdiqlənmiş dərc avtomatik TƏKRARLANMIR — 'failed' olur, sahib ekranda yenidən "Dərc et" basa bilər
+    const retryable = !approved && (kind === 'transient' || kind === 'rate') && row.attempts < MAX_ATTEMPTS
     const next = retryable ? t + BACKOFF_MIN[Math.min(row.attempts - 1, BACKOFF_MIN.length - 1)] * 60e3 : null
     q.setStatus.run(retryable ? 'retry' : 'failed', String(code).slice(0, 120), next, null, t, row.id)
     if (kind === 'config' || kind === 'limit') {
@@ -650,11 +728,11 @@ function createTikTok(opts = {}) {
     return false
   }
 
-  function applyStatus(row, st, day) {
+  function applyStatus(row, st, day, approved = false) {
     const t = now()
     if (st.state === 'done') {
       q.setStatus.run('published', null, null, t, t, row.id)
-      log.log(`TikTok: ${day} dərc olundu (${cfg.mode === 'direct' ? cfg.privacy : 'inbox'})`)
+      log.log(`TikTok: ${day} dərc olundu (${cfg.mode === 'direct' ? (cfg.approval ? 'direct, təsdiqlə' : cfg.privacy) : 'inbox'})`)
       return true
     }
     if (st.state === 'sent') {
@@ -665,27 +743,42 @@ function createTikTok(opts = {}) {
     if (st.state === 'failed') {
       const kind = classify(st.reason, 200)
       if (kind === 'auth') blockAuth('status', st.reason)
-      return recordFailure(row, new TikTokError(kind, st.reason, 200), day)
+      return recordFailure(row, new TikTokError(kind, st.reason, 200), day, approved)
     }
     q.setStatus.run('processing', null, null, t, t, row.id)
     return true
   }
 
-  async function runPost(row, day, slot = 'ayah') {
+  /** approved: { choice, caption } — təsdiq axını (istifadəçinin seçimi və redaktə etdiyi mətn, dəqiq o dəyərlərlə). */
+  async function runPost(row, day, slot = 'ayah', approved = null) {
     try {
       const info = mediaInfo(day, slot)
       if (!info) throw failure('fatal', 'reel_file_missing')
-      const { caption, item } = await captionFor(day, info)
+      let caption, item
+      if (approved) {
+        caption = approved.caption
+        item = row.item || null
+        if (!item) { try { item = (await captionFor(day, info)).item } catch { item = null } }
+      } else ({ caption, item } = await captionFor(day, info))
       q.setItem.run(item, caption, row.id)
-      const { publishId, upload } = await initUpload(day, info, caption)
+      const { publishId, upload } = await initUpload(day, info, caption, approved ? approved.choice : null)
       q.started.run(publishId, item, caption, now(), row.id)
       await upload()
       q.touch.run(now(), row.id)
       const st = await pollStatus(publishId)
-      return applyStatus(row, st, day)
+      return applyStatus(row, st, day, Boolean(approved))
     } catch (e) {
-      return recordFailure(q.get.get(day, slot) || row, e, `${day} ${slot}`)
+      return recordFailure(q.get.get(day, slot) || row, e, `${day} ${slot}`, Boolean(approved))
     }
+  }
+
+  /** Təsdiq axını: yuvanı "təsdiq gözləyir" et (TikTok sorğusu YOX) + caption-u əvvəlcədən hazırla. → true (yeni) | false */
+  async function markReady(day, slot, info) {
+    if (q.markReady.run(day, slot, slotKind(slot, day), cfg.mode, now(), now()).changes !== 1) return false
+    const row = q.get.get(day, slot)
+    try { const { caption, item } = await captionFor(day, info); q.setItem.run(item, caption, row.id) } catch { /* ekran açılanda yenidən cəhd */ }
+    log.log(`TikTok: ${day} ${slot} videosu təsdiq gözləyir (admin paneli → TikTok → "Bu günün TikTok videoları")`)
+    return true
   }
 
   /**
@@ -728,6 +821,20 @@ function createTikTok(opts = {}) {
         const sm = toMin(time)
         if (cur < sm || cur > sm + CATCHUP_MIN) continue
         const done = q.get.get(t.dateKey, slot)
+        if (cfg.approval) {
+          // Təsdiq axını: heç vaxt avtomatik dərc yoxdur. Yarımçıq qalmış təsdiqli dərc (proses öldü) — yenidən "təsdiq gözləyir".
+          if (done) {
+            if (done.status === 'claimed' && done.updated_at < now() - STALE_CLAIM_MS) q.setStatus.run('ready', 'interrupted', null, null, now(), done.id)
+            continue
+          }
+          if (slot === 'ayah' && q.legacy.get(t.dateKey)) continue
+          const info = mediaInfo(t.dateKey, slot)
+          if (info) {
+            if (await markReady(t.dateKey, slot, info)) n++
+            continue
+          }
+          // fayl yoxdur — aşağıda bir dəfə loglanır və atlanır
+        }
         if (done && !['retry', 'claimed'].includes(done.status)) continue
         if (!mediaInfo(t.dateKey, slot)) {
           // Fayl yoxdur (CI işləməyib?) — gündə / yuvada bir dəfə loglanır (iki proses arasında da)
@@ -774,12 +881,112 @@ function createTikTok(opts = {}) {
     if (!cfg.enabled) return { error: 'disabled' }
     if (!connected()) return { error: 'not_connected' }
     if (authBlocked()) return { error: 'auth_error' }
+    if (cfg.approval) return { error: 'approval_required' }       // təsdiq axınında env ayarları ilə dərc YOXDUR
     const day = nowAt(TZ, now()).dateKey
     if (!mediaInfo(day, slot)) return { error: 'reel_missing' }
     if (!q.get.get(day, slot) && pendingFull()) return { error: 'pending_limit' }
     const row = claimRow(day, slot)
     if (!row) return { error: 'already' }
     return { ok: await runPost(row, day, slot) }
+  }
+
+  // ── Təsdiq ekranı ("Bu günün TikTok videoları") ──
+  const todayRow = (day, slot) => q.get.get(day, slot) || (slot === 'ayah' ? q.legacy.get(day) : null)
+  const choiceOf = (day, slot) => { try { const r = q.stGet.get(`choice:${day}:${slot}`); return r ? JSON.parse(r.v) : null } catch { return null } }
+  function precheck() {
+    if (!cfg.enabled) return 'disabled'
+    if (cfg.mode !== 'direct') return 'not_direct'
+    if (!connected()) return 'not_connected'
+    if (authBlocked()) return 'auth_error'
+    return null
+  }
+  /** Ekran açılanda: TƏZƏ creator_info + bu günün videoları (fayl, caption, vəziyyət). */
+  async function approvalData() {
+    const pre = precheck()
+    if (pre) return { error: pre }
+    const day = nowAt(TZ, now()).dateKey
+    let creator = null, creatorError = null
+    try { creator = await freshCreator() } catch (e) { creatorError = String((e && (e.code || e.kind)) || 'error').slice(0, 60) }
+    const items = []
+    for (const { key: slot, time } of cfg.slots) {
+      const mi = mediaInfo(day, slot)
+      if (!mi) continue
+      const row = todayRow(day, slot)
+      const legacy = Boolean(row && !row.slot)
+      const approvable = !legacy && (!row || APPROVABLE.includes(row.status))
+      let caption = row && row.caption ? row.caption : null
+      if (!caption && approvable) { try { caption = (await captionFor(day, mi)).caption } catch { caption = null } }
+      const ch = choiceOf(day, slot)
+      items.push({
+        slot, time, kind: mi.kind, file: mi.file, size: mi.size, durationMs: mi.durationMs, ref: mi.ref || null,
+        status: row ? row.status : null, error: row && row.error ? String(row.error).slice(0, 120) : null, approvable,
+        durationOk: !(creator && creator.maxSec && mi.durationMs / 1000 > creator.maxSec),
+        caption: caption || '', privacy: ch ? ch.privacy : null,
+      })
+    }
+    return {
+      day, mode: cfg.mode, approval: cfg.approval, captionMax: CAPTION_MAX, creatorError, items,
+      creator: creator ? {
+        nickname: creator.nickname, username: creator.username, avatarUrl: creator.avatarUrl, privacyOptions: creator.privacyOptions,
+        commentDisabled: creator.commentDisabled, duetDisabled: creator.duetDisabled, stitchDisabled: creator.stitchDisabled, maxSec: creator.maxSec,
+      } : null,
+    }
+  }
+  /**
+   * İstifadəçinin açıq təsdiqi: { slots: [...], captions: { slot: mətn }, choice: { privacy, allow*, commercial, yourBrand, brandedContent } }.
+   * Hamısı TƏZƏ creator_info-ya qarşı yoxlanır, sonra sətirlər tutulur. → { ok, slots, run() } | { error, slot? }
+   */
+  async function approvePublish({ slots, captions, choice, adminId } = {}) {
+    const pre = precheck()
+    if (pre) return { error: pre }
+    const list = Array.isArray(slots) ? [...new Set(slots)] : []
+    if (!list.length || list.length > SLOT_KEYS.length || !list.every((s) => typeof s === 'string' && SLOT_KEYS.includes(s))) return { error: 'bad_slot' }
+    const caps = captions && typeof captions === 'object' && !Array.isArray(captions) ? captions : {}
+    // Ucuz formal yoxlamalar — TikTok sorğusundan əvvəl
+    const pre2 = validateChoice(choice, { privacyOptions: PRIVACY })
+    if (pre2.error) return { error: pre2.error }
+    for (const slot of list) if (validCaption(caps[slot]) == null) return { error: 'bad_caption', slot }
+    let ci
+    try { ci = await freshCreator() } catch (e) { return { error: 'creator_unavailable', code: String((e && (e.code || e.kind)) || 'error').slice(0, 60) } }
+    const v = validateChoice(choice, ci)
+    if (v.error) return { error: v.error }
+    const day = nowAt(TZ, now()).dateKey
+    const jobs = []
+    for (const slot of list) {
+      const mi = mediaInfo(day, slot)
+      if (!mi) return { error: 'reel_missing', slot }
+      if (ci.maxSec && mi.durationMs / 1000 > ci.maxSec) return { error: 'duration_too_long', slot }
+      const row = todayRow(day, slot)
+      if (row && (!row.slot || !APPROVABLE.includes(row.status))) return { error: 'already', slot }
+      jobs.push({ slot, caption: validCaption(caps[slot]) })
+    }
+    // Hamısı keçərlidir — indi tut (iki proses / iki klik: atom INSERT OR IGNORE / UPDATE ... WHERE status IN (...))
+    const t = now()
+    const taken = []
+    for (const j of jobs) {
+      let row = null
+      if (q.claim.run(day, j.slot, slotKind(j.slot, day), cfg.mode, t, t).changes === 1) row = q.get.get(day, j.slot)
+      else {
+        const r0 = q.get.get(day, j.slot)
+        if (r0 && q.approveTake.run(cfg.mode, t, r0.id).changes === 1) row = q.get.get(day, j.slot)
+      }
+      if (!row) continue
+      q.setItem.run(null, j.caption, row.id)
+      q.stSet.run(`choice:${day}:${j.slot}`, JSON.stringify({ ...v.choice, by: String(adminId || '').slice(0, 40), at: t }), t)
+      taken.push({ row, slot: j.slot, caption: j.caption })
+    }
+    if (!taken.length) return { error: 'already' }
+    log.log(`TikTok: ${day} ${taken.map((x) => x.slot).join(', ')} — admin təsdiqlədi (${v.choice.privacy})`)
+    const run = async () => {
+      let n = 0
+      for (const x of taken) {
+        const row = q.get.get(day, x.slot) || x.row
+        if (authBlocked()) { recordFailure(row, failure('auth', 'auth_error'), `${day} ${x.slot}`, true); continue }
+        if (await runPost(row, day, x.slot, { choice: v.choice, caption: x.caption })) n++
+      }
+      return n
+    }
+    return { ok: true, slots: taken.map((x) => x.slot), run }
   }
 
   /** Saatda bir: gündə bir dəfə token yeniləməsi (refresh zənciri təzə qalsın) + köhnə sətirlər. */
@@ -865,10 +1072,13 @@ function createTikTok(opts = {}) {
     const slots = cfg.slots.map(({ key, time }) => {
       const mi = cfg.enabled ? mediaInfo(day, key) : null
       const r = key === 'ayah' ? row : q.get.get(day, key)
+      const p = postOf(r)
+      const ch = p && cfg.mode === 'direct' ? choiceOf(day, key) : null
+      if (p && ch) p.privacy = ch.privacy
       return {
         key, time, kind: (mi && mi.kind) || slotKind(key, day),
         file: mi ? { size: mi.size, durationMs: mi.durationMs, audio: mi.audio, ref: mi.ref || null, item: mi.item ? `${mi.kind}:${mi.item}` : null } : null,
-        post: postOf(r),
+        post: p,
       }
     })
     const ae = q.stGet.get('auth_error')
@@ -876,7 +1086,9 @@ function createTikTok(opts = {}) {
     try { const a = q.stGet.get('account'); account = a ? JSON.parse(a.v) : null } catch { /* */ }
     const t = now()
     return {
-      enabled: cfg.enabled, reason: cfg.reason, configured: cfg.configured, mode: cfg.mode, privacy: cfg.mode === 'direct' ? cfg.privacy : null,
+      enabled: cfg.enabled, reason: cfg.reason, configured: cfg.configured, mode: cfg.mode, approval: cfg.approval,
+      // Təsdiq axınında görünməni hər dəfə sahib seçir — env-dəki TIKTOK_PRIVACY işlədilmir
+      privacy: cfg.mode === 'direct' && !cfg.approval ? cfg.privacy : null,
       source: cfg.source, time: cfg.time, timezone: TZ, slots, pending: cfg.mode === 'inbox' ? { count: pendingCount(), max: PENDING_MAX } : null, scopes: cfg.scopes, redirectUri: cfg.enabled ? cfg.redirectUri : null,
       mediaPrefix: cfg.enabled && cfg.source === 'url' ? `${origin}/api/tiktok/media/` : null,
       connected: Boolean(rec), account: rec ? account : null,
@@ -964,6 +1176,52 @@ function createTikTok(opts = {}) {
       return res.redirect(302, url)
     })
 
+    // Təsdiq ekranı: TƏZƏ creator_info + bu günün videoları (yalnız baş admin; TikTok sorğusu — saatda ≤ 60)
+    r.get('/admin/tiktok/approval', requireAdmin, adminOnly, superOnly, async (req, res) => {
+      if (!allow(`a:${req.adminUser.id}`, 60)) return err(res, 429, 'rate_limited')
+      try {
+        const d = await approvalData()
+        if (d.error) return err(res, 409, d.error)
+        return res.json(d)
+      } catch (e) {
+        log.error('TikTok approval:', e && (e.code || e.message))
+        return err(res, 500, 'error')
+      }
+    })
+    // Videonun önizləməsi (yalnız admin sessiyası; sərt ad regex-i + mövcud, yararlı fayl — qovluq keçidi yoxdur)
+    r.get('/admin/tiktok/video/:name', requireAdmin, adminOnly, superOnly, (req, res) => {
+      if (!cfg.enabled) return notFound(res)
+      const name = String(req.params.name || '')
+      const m = REEL.VIDEO_MP4_RE.exec(name)
+      if (!m || !(m[2] ? textInfo(m[1], m[2]) : reelInfo(m[1]))) return notFound(res)
+      return res.sendFile(name, {
+        root: cardDir, dotfiles: 'deny', acceptRanges: true, cacheControl: false, etag: true, lastModified: true,
+        headers: { 'Content-Type': 'video/mp4', 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' },
+      }, (e) => { if (e && !res.headersSent) notFound(res) })
+    })
+    // Açıq təsdiq: { confirm: true, slots, captions, choice } → TƏZƏ creator_info ilə yoxlama → Direct Post (arxa planda), 202
+    const bigJson = express.json({ limit: '32kb' })
+    r.post('/admin/tiktok/publish', requireAdmin, adminOnly, superOnly, bigJson, async (req, res) => {
+      const b = bodyOf(req)
+      if (b.confirm !== true) return err(res, 400, 'confirm_required')
+      const pre = precheck()
+      if (pre) return err(res, 409, pre)
+      if (!allow(`p:${req.adminUser.id}`, 6)) return err(res, 429, 'rate_limited')
+      let out
+      try {
+        out = await approvePublish({ slots: b.slots, captions: b.captions, choice: b.choice, adminId: req.adminUser.id })
+      } catch (e) {
+        log.error('TikTok publish:', e && (e.code || e.message))
+        return err(res, 500, 'error')
+      }
+      if (out.error) {
+        const st = ['already', 'reel_missing', 'creator_unavailable'].includes(out.error) ? 409 : 400
+        return res.status(st).json({ error: 'Request failed', code: out.error, ...(out.slot ? { slot: out.slot } : {}) })
+      }
+      out.run().catch((e) => log.error('TikTok publish:', e && (e.code || e.message)))
+      return res.status(202).json({ ok: true, slots: out.slots })
+    })
+
     r.post('/admin/tiktok/post', requireAdmin, adminOnly, superOnly, json, (req, res) => {
       const b = bodyOf(req)
       if (b.confirm !== true) return err(res, 400, 'confirm_required')
@@ -973,6 +1231,7 @@ function createTikTok(opts = {}) {
       if (!cfg.enabled) return err(res, 409, 'disabled')
       if (!connected()) return err(res, 409, 'not_connected')
       if (authBlocked()) return err(res, 409, 'auth_error')
+      if (cfg.approval) return err(res, 409, 'approval_required')
       const day = nowAt(TZ, now()).dateKey
       if (!mediaInfo(day, slot)) return err(res, 409, 'reel_missing')
       if (!q.get.get(day, slot) && pendingFull()) return err(res, 409, 'pending_limit')
@@ -994,10 +1253,10 @@ function createTikTok(opts = {}) {
 
   return {
     enabled: cfg.enabled, config: cfg, router, adminRouter, tick, followTick, refreshTick, purge, postNow, status, reelInfo, mediaInfo, textInfo, captionFor, pendingCount,
-    connectUrl, handleCallback, disconnect, ready, cardDir, _q: q, _refresh: refresh, _tokenRecord: tokenRecord,
+    approvalData, approvePublish, connectUrl, handleCallback, disconnect, ready, cardDir, _q: q, _refresh: refresh, _tokenRecord: tokenRecord,
   }
 }
 
 module.exports = {
-  createTikTok, parseConfig, parseTimes, SLOT_KEYS, DEFAULT_TIMES, PENDING_MAX, chunkPlan, classify, seal, unseal, signState, verifyState, SCOPES, PRIVACY, MODES, COOKIE, DEFAULT_TIME,
+  createTikTok, parseConfig, parseTimes, validateChoice, validCaption, postInfoOf, SLOT_KEYS, DEFAULT_TIMES, PENDING_MAX, chunkPlan, classify, seal, unseal, signState, verifyState, SCOPES, PRIVACY, MODES, COOKIE, DEFAULT_TIME,
 }

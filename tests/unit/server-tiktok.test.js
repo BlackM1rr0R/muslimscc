@@ -56,7 +56,7 @@ function putReel(cardDir, { date = DAY, ref = '33:3', audio = 'alafasy', size = 
  *  initFail — init-in ilk N cavabı: [status, code]
  *  refreshFail — refresh cavabı (status, error) — bir dəfə
  */
-function fakeFetch({ longText = false, statuses = ['PROCESSING_UPLOAD', 'SEND_TO_USER_INBOX'], initFail = [], statusFail = [], privacy = ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'], refreshFail = null, maxSec = 600 } = {}) {
+function fakeFetch({ longText = false, statuses = ['PROCESSING_UPLOAD', 'SEND_TO_USER_INBOX'], initFail = [], statusFail = [], privacy = ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'], refreshFail = null, maxSec = 600, ci = {} } = {}) {
   const calls = []
   let st = 0, nTok = 1, pid = 0
   const ifail = [...initFail], sfail = [...statusFail]
@@ -87,7 +87,7 @@ function fakeFetch({ longText = false, statuses = ['PROCESSING_UPLOAD', 'SEND_TO
     if (u.pathname === '/v2/oauth/revoke/') return json(200, {})
     if (u.pathname === '/v2/user/info/') return json(200, { data: { user: { open_id: 'open-1', display_name: 'muslims.cc' } }, error: { code: 'ok' } })
     if (u.pathname === '/v2/post/publish/creator_info/query/') {
-      return json(200, { data: { creator_nickname: 'muslims.cc', creator_username: 'muslimscc', privacy_level_options: privacy, comment_disabled: false, duet_disabled: false, stitch_disabled: false, max_video_post_duration_sec: maxSec }, error: { code: 'ok' } })
+      return json(200, { data: { creator_nickname: 'muslims.cc', creator_username: 'muslimscc', privacy_level_options: privacy, comment_disabled: false, duet_disabled: false, stitch_disabled: false, max_video_post_duration_sec: maxSec, ...ci }, error: { code: 'ok' } })
     }
     if (u.pathname === '/v2/post/publish/inbox/video/init/' || u.pathname === '/v2/post/publish/video/init/') {
       c.json = JSON.parse(body)
@@ -358,7 +358,7 @@ describe('tiktok — gündəlik yükləmə', () => {
     const { db, cardDir } = setup()
     putReel(cardDir, { size: 9000 })
     const f = fakeFetch({ statuses: ['PROCESSING_UPLOAD', 'PUBLISH_COMPLETE'] })
-    const m = mk(db, cardDir, { fetchImpl: f, env: { TIKTOK_MODE: 'direct' } })
+    const m = mk(db, cardDir, { fetchImpl: f, env: { TIKTOK_MODE: 'direct', TIKTOK_APPROVAL: '0' } })
     await connect(m)
     expect(await m.tick()).toBe(1)
     expect(f.path('/v2/post/publish/creator_info/query/')).toHaveLength(1)
@@ -374,7 +374,7 @@ describe('tiktok — gündəlik yükləmə', () => {
     const { db, cardDir } = setup()
     putReel(cardDir)
     const f = fakeFetch({ privacy: ['FOLLOWER_OF_CREATOR', 'SELF_ONLY'] })
-    const m = mk(db, cardDir, { fetchImpl: f, env: { TIKTOK_MODE: 'direct', TIKTOK_PRIVACY: 'PUBLIC_TO_EVERYONE' } })
+    const m = mk(db, cardDir, { fetchImpl: f, env: { TIKTOK_MODE: 'direct', TIKTOK_APPROVAL: '0', TIKTOK_PRIVACY: 'PUBLIC_TO_EVERYONE' } })
     await connect(m)
     expect(await m.tick()).toBe(0)
     expect(f.path('/v2/post/publish/video/init/')).toHaveLength(0)
@@ -384,7 +384,7 @@ describe('tiktok — gündəlik yükləmə', () => {
     const s2 = setup()
     putReel(s2.cardDir, { durationMs: 200000 })
     const f2 = fakeFetch({ maxSec: 180 })
-    const m2 = mk(s2.db, s2.cardDir, { fetchImpl: f2, env: { TIKTOK_MODE: 'direct' } })
+    const m2 = mk(s2.db, s2.cardDir, { fetchImpl: f2, env: { TIKTOK_MODE: 'direct', TIKTOK_APPROVAL: '0' } })
     await connect(m2)
     await m2.tick()
     expect(m2.status().today.post).toMatchObject({ status: 'failed', error: 'duration_too_long' })
@@ -683,7 +683,7 @@ describe('tiktok — 3 yuva', () => {
     const s2 = setup()
     putText(s2.cardDir, 'hadith')
     const f2 = fakeFetch({ statuses: ['PUBLISH_COMPLETE'] })
-    const m2 = mk(s2.db, s2.cardDir, { fetchImpl: f2, t: T09, env: { TIKTOK_MODE: 'direct' } })
+    const m2 = mk(s2.db, s2.cardDir, { fetchImpl: f2, t: T09, env: { TIKTOK_MODE: 'direct', TIKTOK_APPROVAL: '0' } })
     await connect(m2)
     const raw2 = s2.db.raw || s2.db
     for (let i = 0; i < 6; i++) raw2.prepare(`INSERT INTO tiktok_slot_posts (day, slot, kind, mode, status, publish_id, attempts, created_at, updated_at) VALUES (?, 'hadith', 'hadith', 'inbox', 'sent', 'p', 1, ?, ?)`).run(`2026-11-0${i + 1}`, T09 - 3600e3, T09)
@@ -705,5 +705,223 @@ describe('tiktok — 3 yuva', () => {
     expect(await m.postNow('bogus')).toEqual({ error: 'bad_slot' })
     expect(await m.postNow('ayah')).toEqual({ error: 'already' })
     expect(await m.postNow('hadith')).toEqual({ error: 'reel_missing' })
+  })
+})
+
+// ── Təsdiq axını (TikTok Content Sharing Guidelines, docs/TIKTOK.md → "Direct Post UX"): direct rejimində susmaya görə açıq ──
+const CI = { privacyOptions: ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'], commentDisabled: false, duetDisabled: false, stitchDisabled: false, maxSec: 600 }
+const DIRECT = { TIKTOK_MODE: 'direct' }
+const GOOD = { privacy: 'PUBLIC_TO_EVERYONE', allowComment: true, allowDuet: false, allowStitch: false, commercial: false, yourBrand: false, brandedContent: false }
+
+describe('tiktok — təsdiq axını: doğrulama', () => {
+  it('TIKTOK_APPROVAL: direct-də susmaya görə açıq, =0 sönür; inbox-da həmişə sönülü', () => {
+    expect(tt.parseConfig(ENV).approval).toBe(false)
+    expect(tt.parseConfig({ ...ENV, TIKTOK_APPROVAL: '1' }).approval).toBe(false)
+    expect(tt.parseConfig({ ...ENV, ...DIRECT }).approval).toBe(true)
+    expect(tt.parseConfig({ ...ENV, ...DIRECT, TIKTOK_APPROVAL: '1' }).approval).toBe(true)
+    expect(tt.parseConfig({ ...ENV, ...DIRECT, TIKTOK_APPROVAL: '0' }).approval).toBe(false)
+  })
+
+  it('validateChoice: məxfilik məcburi və creator_info seçimlərindən; bağlı qarşılıqlı əlaqə; kommersiya açıqlaması; branded ≠ SELF_ONLY', () => {
+    const v = (b, ci = CI) => tt.validateChoice(b, ci)
+    expect(v({ ...GOOD, privacy: undefined }).error).toBe('privacy_required')
+    expect(v({ ...GOOD, privacy: '' }).error).toBe('privacy_required')
+    expect(v({ ...GOOD, privacy: 'FOLLOWER_OF_CREATOR' }).error).toBe('privacy_not_allowed')
+    expect(v({ ...GOOD, privacy: 'EVERYONE' }).error).toBe('privacy_not_allowed')
+    expect(v(GOOD, null).error).toBe('creator_unavailable')
+    expect(v({ ...GOOD, allowComment: 'true' }).error).toBe('bad_param')
+    expect(v(GOOD, { ...CI, commentDisabled: true }).error).toBe('comment_disabled')
+    expect(v({ ...GOOD, allowComment: false }, { ...CI, commentDisabled: true }).error).toBeUndefined()
+    expect(v({ ...GOOD, allowDuet: true }, { ...CI, duetDisabled: true }).error).toBe('duet_disabled')
+    expect(v({ ...GOOD, allowStitch: true }, { ...CI, stitchDisabled: true }).error).toBe('stitch_disabled')
+    expect(v({ ...GOOD, commercial: true }).error).toBe('disclosure_required')
+    expect(v({ ...GOOD, commercial: false, yourBrand: true }).error).toBe('bad_disclosure')
+    expect(v({ ...GOOD, privacy: 'SELF_ONLY', commercial: true, brandedContent: true }).error).toBe('branded_private')
+    expect(v({ ...GOOD, privacy: 'SELF_ONLY', commercial: true, yourBrand: true }).choice).toMatchObject({ yourBrand: true, brandedContent: false })
+    // Susmaya görə heç nə işarələnmir — boş açarlar false
+    expect(v({ privacy: 'SELF_ONLY' }).choice).toEqual({ privacy: 'SELF_ONLY', allowComment: false, allowDuet: false, allowStitch: false, commercial: false, yourBrand: false, brandedContent: false })
+    const ok = v({ ...GOOD, commercial: true, yourBrand: true, brandedContent: true })
+    expect(tt.postInfoOf(ok.choice, 'Hello #tag', 21900)).toEqual({
+      title: 'Hello #tag', privacy_level: 'PUBLIC_TO_EVERYONE', disable_comment: false, disable_duet: true, disable_stitch: true,
+      video_cover_timestamp_ms: 20900, brand_content_toggle: true, brand_organic_toggle: true, is_aigc: false,
+    })
+    expect(tt.postInfoOf(v({ privacy: 'SELF_ONLY' }).choice, '', 5000)).not.toHaveProperty('title')
+  })
+
+  it('validCaption: ≤ 2200 UTF-16 vahidi (emoji = 2), CRLF → LF, idarəedici simvol rədd', () => {
+    expect(tt.validCaption('a'.repeat(2200))).toHaveLength(2200)
+    expect(tt.validCaption('a'.repeat(2201))).toBeNull()
+    expect(tt.validCaption('😀'.repeat(1100))).not.toBeNull()
+    expect(tt.validCaption('😀'.repeat(1100) + 'a')).toBeNull()
+    expect(tt.validCaption('a\r\nb\tc')).toBe('a\nb\tc')
+    expect(tt.validCaption('a\u0000b')).toBeNull()
+    expect(tt.validCaption(5)).toBeNull()
+    expect(tt.validCaption('')).toBe('')
+  })
+})
+
+describe('tiktok — təsdiq axını: planlayıcı və dərc', () => {
+  it('planlayıcı TikTok-a heç nə göndərmir — yuva "ready", caption hazırlanır; postNow → approval_required', async () => {
+    const { db, cardDir } = setup()
+    putReel(cardDir)
+    const f = fakeFetch()
+    const m = mk(db, cardDir, { fetchImpl: f, env: DIRECT })
+    await connect(m)
+    const before = f.api().length
+    expect(await m.tick()).toBe(1)
+    expect(await m.tick()).toBe(0)
+    expect(f.api().length).toBe(before)                        // creator_info / init / PUT yoxdur
+    const s = m.status()
+    expect(s).toMatchObject({ mode: 'direct', approval: true, privacy: null })
+    expect(s.today.post).toMatchObject({ status: 'ready' })
+    expect(s.today.post.caption).toContain('Recitation: Mishary Rashid Alafasy')
+    expect(await m.postNow('ayah')).toEqual({ error: 'approval_required' })
+    expect(m._log._l.logs.join('\n')).toContain('təsdiq gözləyir')
+    expect(m._log._l.logs.join('\n')).not.toContain('act.')
+  })
+
+  it('ekran: TƏZƏ creator_info (ad, avatar, seçimlər, bağlı açarlar, max müddət) + bu günün videoları', async () => {
+    const { db, cardDir } = setup()
+    putReel(cardDir)
+    putText(cardDir, 'hadith')
+    const f = fakeFetch({ ci: { creator_avatar_url: 'https://p16.tiktokcdn.com/a.jpeg', duet_disabled: true } })
+    const m = mk(db, cardDir, { fetchImpl: f, env: DIRECT })
+    await connect(m)
+    await m.tick()
+    const d = await m.approvalData()
+    expect(f.path('/v2/post/publish/creator_info/query/')).toHaveLength(1)
+    expect(d.creator).toMatchObject({ nickname: 'muslims.cc', username: 'muslimscc', avatarUrl: 'https://p16.tiktokcdn.com/a.jpeg', duetDisabled: true, commentDisabled: false, maxSec: 600 })
+    expect(d.creator.privacyOptions).toEqual(['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'SELF_ONLY'])
+    expect(d.items.map((x) => [x.slot, x.status, x.approvable, x.file])).toEqual([['hadith', null, true, `${DAY}-reel-hadith.mp4`], ['ayah', 'ready', true, `${DAY}-reel.mp4`]])
+    expect(d.items[0].caption).toMatch(/^Hadith of the day/i)
+    expect(d.items[1].caption).toContain('Recitation')
+    expect(d.captionMax).toBe(2200)
+    expect(f.path('/v2/post/publish/video/init/')).toHaveLength(0)
+    // javascript: avatar — göstərilmir
+    const f2 = fakeFetch({ ci: { creator_avatar_url: 'javascript:alert(1)' } })
+    const s2 = setup()
+    putReel(s2.cardDir)
+    const m2 = mk(s2.db, s2.cardDir, { fetchImpl: f2, env: DIRECT })
+    await connect(m2)
+    expect((await m2.approvalData()).creator.avatarUrl).toBeNull()
+  })
+
+  it('dərc: seçim təzə creator_info ilə yoxlanır, post_info DƏQİQ istifadəçinin dəyərləri, caption redaktə olunmuş; ikinci dəfə — already', async () => {
+    const { db, cardDir } = setup()
+    putReel(cardDir, { size: 9000 })
+    const f = fakeFetch({ statuses: ['PROCESSING_UPLOAD', 'PUBLISH_COMPLETE'] })
+    const m = mk(db, cardDir, { fetchImpl: f, env: DIRECT })
+    await connect(m)
+    await m.tick()
+    // Yanlış seçimlər — TikTok init çağırılmır, sətir dəyişmir
+    expect(await m.approvePublish({ slots: ['ayah'], captions: { ayah: 'x' }, choice: { ...GOOD, privacy: undefined } })).toEqual({ error: 'privacy_required' })
+    expect(await m.approvePublish({ slots: ['ayah'], captions: { ayah: 'x' }, choice: { ...GOOD, privacy: 'SELF_ONLY', commercial: true, brandedContent: true } })).toEqual({ error: 'branded_private' })
+    expect(await m.approvePublish({ slots: ['ayah'], captions: { ayah: 'x'.repeat(2201) }, choice: GOOD })).toEqual({ error: 'bad_caption', slot: 'ayah' })
+    expect(await m.approvePublish({ slots: ['bogus'], captions: {}, choice: GOOD })).toEqual({ error: 'bad_slot' })
+    expect(await m.approvePublish({ slots: ['hadith'], captions: { hadith: 'x' }, choice: GOOD })).toEqual({ error: 'reel_missing', slot: 'hadith' })
+    expect(f.path('/v2/post/publish/video/init/')).toHaveLength(0)
+    expect(m.status().today.post.status).toBe('ready')
+
+    const out = await m.approvePublish({ slots: ['ayah'], captions: { ayah: 'Edited caption #muslimscc' }, choice: { ...GOOD, commercial: true, yourBrand: true }, adminId: 'a1' })
+    expect(out).toMatchObject({ ok: true, slots: ['ayah'] })
+    expect(m.status().today.post.status).toBe('claimed')
+    expect(await out.run()).toBe(1)
+    const init = f.path('/v2/post/publish/video/init/')
+    expect(init).toHaveLength(1)
+    expect(init[0].json.post_info).toEqual({
+      title: 'Edited caption #muslimscc', privacy_level: 'PUBLIC_TO_EVERYONE', disable_comment: false, disable_duet: true, disable_stitch: true,
+      video_cover_timestamp_ms: 20900, brand_content_toggle: false, brand_organic_toggle: true, is_aigc: false,
+    })
+    const s = m.status()
+    expect(s.today.post).toMatchObject({ status: 'published', caption: 'Edited caption #muslimscc' })
+    expect(s.slots[2].post.privacy).toBe('PUBLIC_TO_EVERYONE')
+    expect(await m.approvePublish({ slots: ['ayah'], captions: { ayah: 'again' }, choice: GOOD })).toEqual({ error: 'already', slot: 'ayah' })
+    expect(f.path('/v2/post/publish/video/init/')).toHaveLength(1)
+  })
+
+  it('hesab ayarında şərh bağlıdır, amma açıq göndərilib → comment_disabled; seçimdə olmayan məxfilik; video çox uzundur', async () => {
+    const { db, cardDir } = setup()
+    putReel(cardDir)
+    const f = fakeFetch({ ci: { comment_disabled: true } })
+    const m = mk(db, cardDir, { fetchImpl: f, env: DIRECT })
+    await connect(m)
+    expect(await m.approvePublish({ slots: ['ayah'], captions: { ayah: 'x' }, choice: GOOD })).toEqual({ error: 'comment_disabled' })
+    expect(await m.approvePublish({ slots: ['ayah'], captions: { ayah: 'x' }, choice: { ...GOOD, allowComment: false, privacy: 'FOLLOWER_OF_CREATOR' } })).toEqual({ error: 'privacy_not_allowed' })
+    expect(f.path('/v2/post/publish/video/init/')).toHaveLength(0)
+    const s2 = setup()
+    putReel(s2.cardDir, { durationMs: 200000 })
+    const m2 = mk(s2.db, s2.cardDir, { fetchImpl: fakeFetch({ maxSec: 180 }), env: DIRECT })
+    await connect(m2)
+    expect((await m2.approvalData()).items[0].durationOk).toBe(false)
+    expect(await m2.approvePublish({ slots: ['ayah'], captions: { ayah: 'x' }, choice: GOOD })).toEqual({ error: 'duration_too_long', slot: 'ayah' })
+  })
+
+  it('təsdiqli dərc TikTok-da alınmadı → failed (avtomatik təkrar YOX), yenidən təsdiqlənə bilər; inbox rejimində ekran yoxdur', async () => {
+    const { db, cardDir } = setup()
+    putReel(cardDir)
+    let t = T0
+    const f = fakeFetch({ initFail: [[500, 'internal_error']], statuses: ['PUBLISH_COMPLETE'] })
+    const m = mk(db, cardDir, { fetchImpl: f, env: DIRECT, clock: () => t })
+    await connect(m)
+    const out = await m.approvePublish({ slots: ['ayah'], captions: { ayah: 'c' }, choice: GOOD })
+    expect(await out.run()).toBe(0)
+    expect(m.status().today.post).toMatchObject({ status: 'failed', error: 'internal_error' })
+    t += 3600e3
+    expect(await m.tick()).toBe(0)
+    expect(f.path('/v2/post/publish/video/init/')).toHaveLength(1)   // planlayıcı təkrarlamır
+    const again = await m.approvePublish({ slots: ['ayah'], captions: { ayah: 'c2' }, choice: GOOD })
+    expect(await again.run()).toBe(1)
+    expect(m.status().today.post).toMatchObject({ status: 'published', caption: 'c2' })
+
+    const s2 = setup()
+    const m2 = mk(s2.db, s2.cardDir, { fetchImpl: fakeFetch() })
+    await connect(m2)
+    expect(await m2.approvalData()).toEqual({ error: 'not_direct' })
+    expect(await m2.approvePublish({ slots: ['ayah'], captions: { ayah: 'x' }, choice: GOOD })).toEqual({ error: 'not_direct' })
+  })
+
+  it('HTTP: publish — superadmin + confirm, kodlu 400; video önizləməsi yalnız baş admin, sərt ad; köhnə /post → 409', async () => {
+    const { db, cardDir } = setup()
+    putReel(cardDir)
+    const f = fakeFetch({ statuses: ['PUBLISH_COMPLETE'] })
+    const m = mk(db, cardDir, { fetchImpl: f, env: DIRECT })
+    await connect(m)
+    const mkApp = (role) => {
+      const a = express()
+      const requireAdmin = (req, res, next) => { req.adminUser = { id: 'a1', via: 'session' }; next() }
+      a.use('/api', m.adminRouter({ requireAdmin, adminRoleOf: () => role }))
+      return listen(a)
+    }
+    const post = (srv, p, body) => fetch(srv.url + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    const adm = await mkApp('admin')
+    try {
+      expect((await fetch(`${adm.url}/api/admin/tiktok/approval`)).status).toBe(403)
+      expect((await fetch(`${adm.url}/api/admin/tiktok/video/${DAY}-reel.mp4`)).status).toBe(403)
+      expect((await post(adm, '/api/admin/tiktok/publish', { confirm: true, slots: ['ayah'], captions: { ayah: 'x' }, choice: GOOD })).status).toBe(403)
+    } finally { await adm.close() }
+    const srv = await mkApp('superadmin')
+    try {
+      const a = await fetch(`${srv.url}/api/admin/tiktok/approval`)
+      expect(a.status).toBe(200)
+      expect(a.headers.get('cache-control')).toContain('no-store')
+      const d = await a.json()
+      expect(d.creator.nickname).toBe('muslims.cc')
+      expect(JSON.stringify(d)).not.toContain('act.')
+      const v = await fetch(`${srv.url}/api/admin/tiktok/video/${DAY}-reel.mp4`, { headers: { Range: 'bytes=0-99' } })
+      expect(v.status).toBe(206)
+      expect(v.headers.get('content-type')).toBe('video/mp4')
+      for (const p of ['..%2Ftest.db', `${DAY}-reel.json`, '2026-11-24-reel.mp4', `${DAY}-reel-ayah.mp4`]) expect((await fetch(`${srv.url}/api/admin/tiktok/video/${p}`)).status, p).toBe(404)
+      expect((await post(srv, '/api/admin/tiktok/post', { confirm: true, slot: 'ayah' })).status).toBe(409)
+      expect((await post(srv, '/api/admin/tiktok/publish', { slots: ['ayah'], captions: { ayah: 'x' }, choice: GOOD })).status).toBe(400)
+      const bad = await post(srv, '/api/admin/tiktok/publish', { confirm: true, slots: ['ayah'], captions: { ayah: 'x' }, choice: { ...GOOD, privacy: 'SELF_ONLY', commercial: true, brandedContent: true } })
+      expect(bad.status).toBe(400)
+      expect((await bad.json()).code).toBe('branded_private')
+      const big = 'ə'.repeat(2200)                                    // 2200 UTF-16, ~4.4 KB UTF-8 — 1kb limitinə düşmür
+      const ok = await post(srv, '/api/admin/tiktok/publish', { confirm: true, slots: ['ayah'], captions: { ayah: big }, choice: GOOD })
+      expect(ok.status).toBe(202)
+      expect(await ok.json()).toEqual({ ok: true, slots: ['ayah'] })
+      await expect.poll(() => m.status().today.post.status).toBe('published')
+      expect(f.path('/v2/post/publish/video/init/')[0].json.post_info.title).toBe(big)
+    } finally { await srv.close() }
   })
 })

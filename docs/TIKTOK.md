@@ -42,21 +42,25 @@ Açarlar olsa da hesab admin panelindən **qoşulmayana** qədər heç nə gönd
    daxil olun → *Authorize*. Panelə "TikTok hesabı qoşuldu" ilə qayıdırsınız. Bu, bir dəfəlikdir (aşağıda "Token").
 8. **Sınaq.** Bu günün videosu hazırdırsa, paneldə **İndi göndər** → bir neçə dəqiqəyə TikTok tətbiqində *Gələnlər (Inbox)*
    bildirişi gəlir → aç → paneldəki **mətni kopyalayıb yapışdırın** → *Post*.
-9. **Sonra (istəyə bağlı) — audit.** Videonun avtomatik, hamıya açıq dərci üçün: tətbiqdə *Content Posting API → Direct Post*
-   açın, `video.publish` scope-u əlavə edin, tətbiqi **audit**ə göndərin (TikTok-un yoxlaması). Təsdiqdən sonra api.env-ə
-   `TIKTOK_MODE=direct` + `TIKTOK_PRIVACY=PUBLIC_TO_EVERYONE`, paneldən **Yenidən qoş** (yeni scope üçün). Auditə qədər
-   direct rejim yalnız `SELF_ONLY` (yalnız mən) ilə işləyir — bax "Audit qaydası" və "Risklər".
+9. **Sonra (istəyə bağlı) — audit.** Birbaşa dərc üçün: tətbiqdə *Content Posting API → Direct Post* açın, `video.publish`
+   scope-u əlavə edin, tətbiqi **audit**ə göndərin (TikTok-un yoxlaması; ingiliscə təsvir, scope əsaslandırması və demo video
+   ssenarisi — **docs/TIKTOK-AUDIT.md**). api.env-ə `TIKTOK_MODE=direct` (təsdiq axını `TIKTOK_APPROVAL=1` direct-də susmaya
+   görə açıqdır), paneldən **Yenidən qoş** (yeni scope üçün). Bu andan planlayıcı **heç nə avtomatik dərc etmir** — hər gün
+   videolar «Bu günün TikTok videoları» ekranında təsdiq gözləyir; görünməni, qarşılıqlı əlaqəni, açıqlamanı sahib hər dəfə
+   özü seçir (aşağıda "Direct Post UX"). Auditə qədər TikTok yalnız `SELF_ONLY` (yalnız mən) qəbul edir və hesab private
+   olmalıdır — bax "Audit qaydası" və "Risklər".
 
 ## Rejimlər
 
 | Env | Susmaya görə | Mənası |
 |---|---|---|
 | `TIKTOK_MODE` | `inbox` | `inbox` — video sahibin TikTok *Gələnlər* qutusuna qaralama kimi düşür (`video.upload`), sahib tətbiqdə dərc edir. API caption qəbul ETMİR — mətn admin panelində kopyalanmaq üçün göstərilir. `direct` — birbaşa dərc (`video.publish`), caption = `post_info.title`. |
-| `TIKTOK_PRIVACY` | `SELF_ONLY` | Yalnız `direct`: `SELF_ONLY` / `MUTUAL_FOLLOW_FRIENDS` / `FOLLOWER_OF_CREATOR` / `PUBLIC_TO_EVERYONE`. Hesabın `creator_info`-da qaytardığı seçimlərdə yoxdursa, o gün göndərilmir (`privacy_unavailable`). |
+| `TIKTOK_APPROVAL` | direct-də `1` | Yalnız `direct`: `1` (susmaya görə) — **təsdiq axını**: planlayıcı yuvanı yalnız `ready` (təsdiq gözləyir) edir, TikTok-a sorğu getmir; dərc yalnız admin ekranından, sahibin seçdiyi ayarlarla. `0` — köhnə avtomatik dərc (env ayarları ilə) — TikTok Content Sharing Guidelines-a **uyğun deyil**, audit rədd edə bilər; yalnız sınaq üçün. Inbox rejimində təsiri yoxdur. |
+| `TIKTOK_PRIVACY` | `SELF_ONLY` | Yalnız `direct` + `TIKTOK_APPROVAL=0` (təsdiq axınında işlədilmir — görünməni sahib seçir): `SELF_ONLY` / `MUTUAL_FOLLOW_FRIENDS` / `FOLLOWER_OF_CREATOR` / `PUBLIC_TO_EVERYONE`. Hesabın `creator_info`-da qaytardığı seçimlərdə yoxdursa, o gün göndərilmir (`privacy_unavailable`). |
 | `TIKTOK_TIMES` | `09:00,14:00,18:30` | Asia/Baku, düz 3 vaxt, sıra ilə yuvalar: **hədis** videosu, **dua / Allahın adı** videosu, **Quran passajı** (tilavətlə). Yuvanı söndürmək: `off` (`off,14:00,18:30`). Yararsızdırsa — susmaya görə. Server o vaxt işləmirdisə, 4 saat ərzində tutur. |
 | `TIKTOK_TIME` | `18:30` | Köhnə (tək vaxt): `TIKTOK_TIMES` yoxdursa ayə yuvasının vaxtı. |
 | `TIKTOK_SOURCE` | `file` | `file` — FILE_UPLOAD (serverdən PUT, domen təsdiqi lazım deyil). `url` — PULL_FROM_URL: TikTok `https://muslims.cc/api/tiktok/media/<tarix>-reel.mp4`-dən çəkir; developer portalda **URL prefix** `https://muslims.cc/api/tiktok/media/` təsdiqlənməlidir (*Manage apps → URL properties*), yoxsa `url_ownership_unverified`. |
-| `TIKTOK_ALLOW` | `comment` | Yalnız `direct`: icazə verilən qarşılıqlı əlaqə (`comment,duet,stitch`). Duet / stitch susmaya görə bağlıdır (Quran tilavəti üzərində montaj yox). Hesab ayarında bağlıdırsa, həmişə bağlı qalır. |
+| `TIKTOK_ALLOW` | `comment` | Yalnız `direct` + `TIKTOK_APPROVAL=0` (təsdiq axınında açarlar ekranda işarəsiz başlayır, sahib seçir): icazə verilən qarşılıqlı əlaqə (`comment,duet,stitch`). Duet / stitch susmaya görə bağlıdır (Quran tilavəti üzərində montaj yox). Hesab ayarında bağlıdırsa, həmişə bağlı qalır. |
 | `TIKTOK_REDIRECT_URI` | `https://muslims.cc/api/tiktok/callback` | Yalnız başqa domen / lokal sınaq üçün; portaldakı ilə **eyni** olmalıdır. |
 
 ## TikTok API — dəqiq (developers.tiktok.com, 2026-11-26 vəziyyəti)
@@ -144,6 +148,59 @@ Inbox (Upload) rejimində dərci sahib özü tətbiqdə edir — görünməni d�
 | `GET /api/tiktok/connect` | superadmin | TikTok razılıq səhifəsinə 302 |
 | `POST /api/admin/tiktok/post` `{confirm:true, slot?}` | superadmin | yuvanın (`hadith` / `extra` / `ayah`; yoxdursa `ayah`) bu günkü videosunu indi göndər (gündə / yuvada bir dəfə, eyni sətir), 202; `bad_slot`, `reel_missing`, `pending_limit` |
 | `POST /api/admin/tiktok/disconnect` `{confirm:true}` | superadmin | revoke + token silinir |
+| `GET /api/admin/tiktok/approval` | superadmin | təsdiq ekranı: **təzə** `creator_info` (nickname, username, avatar, `privacy_level_options`, `comment/duet/stitch_disabled`, `max_video_post_duration_sec`) + bu günün faylı olan yuvaları (fayl, müddət, `durationOk`, hazır caption, vəziyyət, `approvable`). Saatda ≤ 60. `creatorError` — TikTok hazırda dərcə icazə vermir. 409: `not_direct` / `not_connected` / `auth_error` |
+| `GET /api/admin/tiktok/video/<ad>.mp4` | superadmin | önizləmə (Range dəstəyi, `no-store`); ad `VIDEO_MP4_RE` + mövcud, yararlı fayl (media marşrutu ilə eyni yoxlama) |
+| `POST /api/admin/tiktok/publish` `{confirm:true, slots:[…], captions:{slot: mətn}, choice:{privacy, allowComment, allowDuet, allowStitch, commercial, yourBrand, brandedContent}}` | superadmin | açıq təsdiq: təzə `creator_info` ilə yoxlama (`validateChoice`) → sətirlər tutulur → arxa planda Direct Post (dəqiq bu dəyərlərlə, init-dən dərhal əvvəl yenə `creator_info`), 202. 400: `privacy_required`, `privacy_not_allowed`, `comment_disabled` / `duet_disabled` / `stitch_disabled`, `disclosure_required`, `bad_disclosure`, `branded_private`, `bad_caption`, `duration_too_long`, `bad_slot`, `bad_param`; 409: `already`, `reel_missing`, `creator_unavailable`. `/post` ilə eyni limit (saatda 6) |
+
+Təsdiq axınında `POST /api/admin/tiktok/post` → 409 `approval_required` (env ayarları ilə dərc yoxdur); paneldə "İndi göndər" görünmür.
+
+## Direct Post UX — TikTok Content Sharing Guidelines yoxlama siyahısı
+
+Mənbələr (2026-11-30 oxunub): [Content Sharing Guidelines](https://developers.tiktok.com/doc/content-sharing-guidelines),
+[Direct Post API](https://developers.tiktok.com/doc/content-posting-api-reference-direct-post),
+[Query Creator Info](https://developers.tiktok.com/doc/content-posting-api-reference-query-creator-info).
+Ekran: admin paneli → TikTok → **«Bu günün TikTok videoları»** (`TikTokManager.jsx → Approval`); server: `tiktok.js →
+approvalData / approvePublish / validateChoice`.
+
+| # | Tələb (TikTok) | Bizdə |
+|---|---|---|
+| 1 | Dərc səhifəsi render olunanda **ən son creator_info** alınmalıdır | ✅ ekran açılanda və "Yenilə" ilə `GET /approval` təzə `creator_info` çağırır; dərc sorğusunda və init-dən dərhal əvvəl yenə |
+| 2 | Yaradıcının **nickname**-i göstərilməlidir (hansı hesaba gedir) | ✅ avatar (`creator_avatar_url`, https) + nickname + @username, "Video bu TikTok hesabına dərc olunacaq" |
+| 3 | creator_info "indi dərc edə bilməz" deyirsə — dərci dayandır, sonra cəhd etməyi təklif et | ✅ `creatorError` (məs. `spam_risk_too_many_posts`, `reached_active_user_cap`) → xəbərdarlıq, ayarlar və düymələr gizlənir |
+| 4 | Video müddəti `max_video_post_duration_sec` ilə yoxlanmalıdır | ✅ `durationOk` → kartda xəbərdarlıq, "Dərc et" bağlı; serverdə `duration_too_long` |
+| 5 | **Başlıq** — istifadəçi daxil edə / dəyişə bilməlidir; əvvəlcədən doldurulmuş mətn redaktə olunmalıdır | ✅ textarea (hazır caption-la doldurulur), ≤ 2200 UTF-16 (`maxLength` + sayğac + serverdə `validCaption`) |
+| 6 | **Görünmə** — `privacy_level_options`-dan açılan siyahı, **susmaya görə dəyər YOXDUR** | ✅ `<select>` "Seçin…" boş, seçilməyincə "Dərc et" bağlı; serverdə `privacy_required` / `privacy_not_allowed` |
+| 7 | **Comment / Duet / Stitch** — heç biri susmaya görə işarəli deyil; hesabda bağlıdırsa — **boz və bağlı** | ✅ üçü də işarəsiz başlayır; `*_disabled` → `disabled` + boz + "TikTok ayarlarınızda bağlıdır"; serverdə açıq göndərilsə rədd |
+| 8 | **Kommersiya açıqlaması** açarı — susmaya görə **bağlı** | ✅ `AdminSwitch` bağlı başlayır |
+| 9 | Açıq olanda iki seçim: **Your brand**, **Branded content** (ikisi də ola bilər) | ✅ iki checkbox + TikTok-un izah mətni |
+| 10 | Etiket: Your brand → "Your photo/video will be labeled as 'Promotional content'"; Branded (və ya ikisi) → "… 'Paid partnership'" | ✅ seçimə görə canlı mətn (en — dəqiq TikTok ifadəsi) |
+| 11 | Açıqdır, heç nə seçilməyib → dərc düyməsi bağlı; ipucu "You need to indicate if your content promotes yourself, a third party, or both" | ✅ düymə bağlı + `title` ipucu + görünən qeyd; serverdə `disclosure_required` |
+| 12 | Branded content **private ola bilməz**: "Yalnız mən" seçilibsə Branded bağlı (izahla); Branded seçilibsə "only me" bağlı, hover: "Branded content visibility cannot be set to private." | ✅ hər iki istiqamət; serverdə `branded_private` |
+| 13 | **Bəyannamə** dərc düyməsindən əvvəl: "By posting, you agree to TikTok's Music Usage Confirmation" (keçidlə) | ✅ hər "Dərc et" və "Hamısını dərc et" düyməsinin üstündə, keçid tiktok.com/legal/…/music-usage-confirmation |
+| 14 | Branded content seçilibsə: "By posting, you agree to TikTok's Branded Content Policy and Music Usage Confirmation" (hər ikisi keçid); yalnız Your brand — adi musiqi bəyannaməsi | ✅ `Declaration` komponenti |
+| 15 | Dərcdən əvvəl məzmunun **önizləməsi** | ✅ `<video controls>` — `GET /api/admin/tiktok/video/<ad>` (admin sessiyası) |
+| 16 | İstifadəçi **açıq razılıq vermədən** heç nə göndərilmir (avtomatik dərc yoxdur) | ✅ planlayıcı yalnız `ready` edir; dərc yalnız "Dərc et" / «Hamısını dərc et» basılanda, `confirm:true` ilə; avtomatik təkrar da yoxdur (xəta → `failed`, yenidən basmaq lazımdır) |
+| 17 | Emalın bir neçə dəqiqə çəkə biləcəyi və profildə gec görünə biləcəyi bildirilməlidir; status izlənməlidir | ✅ göndərişdən sonra mesaj; status API sorğusu (~4 dəq, sonra 30 dəqdən bir 3 gün), ekran 8 s-dən bir öz statusumuzu yeniləyir |
+| 18 | Məzmuna promo watermark / loqo / link əlavə edilməməlidir | ⚠️ reel kadrında "muslims.cc" yazısı varsa — risk (bax "Risklər"; TikTok üçün yazısız variant render agentindədir). Caption-dakı keçid istifadəçi tərəfindən silinə bilər (redaktə) |
+| 19 | Auditsiz: yalnız `SELF_ONLY`, 24 saatda ≤ 5 istifadəçi, hesab private | ℹ️ TikTok tərəfi; ekranda seçimlər `creator_info`-dan gəlir |
+| 20 | Gündə ~15 dərc / hesab limiti (bütün klientlər birlikdə) | ℹ️ bizdə gündə ≤ 3 |
+
+Qeyd: `is_aigc` həmişə `false` (videolar saytın mətni + tilavətlə avtomatik qurulur, süni intellektlə yaradılmır);
+`video_cover_timestamp_ms` — son saniyədən 1 s əvvəl.
+
+## Təsdiq axını — necə işləyir
+
+1. **Planlayıcı** (`tick`, `TIKTOK_APPROVAL=1`): yuvanın vaxtında fayl varsa `tiktok_slot_posts`-a `status='ready'` sətri
+   (`INSERT OR IGNORE`, iki proses — bir dəfə) + caption əvvəlcədən hazırlanır; **TikTok-a sorğu yoxdur**. Bir dəfə log:
+   "təsdiq gözləyir". Yarımçıq qalmış təsdiqli dərc (`claimed` > 15 dəq, proses öldü) yenidən `ready` (`interrupted`).
+2. **Ekran** (`GET /approval`): təzə `creator_info` + bu günün faylı olan yuvaları (vaxtı hələ çatmamış, amma faylı hazır
+   yuva da göstərilir və təsdiqlənə bilər).
+3. **Dərc** (`POST /publish`): formal yoxlama → təzə `creator_info` → `validateChoice` + müddət + caption → hamısı keçərlidirsə
+   sətirlər atom tutulur (`ready` / `failed` / yeni → `claimed`), seçim `tiktok_state`-də `choice:<gün>:<yuva>` (3 gün) —
+   statusda "Seçilmiş görünmə" kimi göstərilir. Arxa planda ardıcıl: init-dən dərhal əvvəl yenə `creator_info` + yoxlama →
+   `video/init` (`post_info` = dəqiq seçim, `title` = redaktə olunmuş mətn) → PUT → status. Nəticə: `published` / `processing`
+   (izlənir) / `failed` (yenidən təsdiqlənə bilər). Yeni sütun / miqrasiya yoxdur.
+4. «Hamısını dərc et» — eyni ayarlar bütün dərc oluna bilən videolara, hər birinin öz mətni ilə; yenə də açıq kliklə.
 
 ## Risklər və məhdudiyyətlər
 
