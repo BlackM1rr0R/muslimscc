@@ -25,6 +25,8 @@ const RELATED = [
     text: { az: 'Qiblə istiqaməti və Günəşlə qiblə', en: 'The qibla direction and the qibla by the Sun', ru: 'Направление киблы и кибла по Солнцу', ar: 'اتجاه القبلة والقبلة بالشمس', tr: 'Kıble yönü ve Güneş’le kıble' } },
   { page: 'domeacoustics', title: { az: 'Günbəzin akustikası', en: 'Acoustics of the dome', ru: 'Акустика купола', ar: 'صوتيات القبة', tr: 'Kubbenin akustiği' },
     text: { az: 'Azan həyətdə, kiçik məsciddə və böyük günbəz altında', en: 'The adhan in a courtyard, a small mosque and under a great dome', ru: 'Азан во дворе, в малой мечети и под большим куполом', ar: 'الأذان في الصحن والمسجد الصغير وتحت القبة الكبيرة', tr: 'Ezan avluda, küçük mescitte ve büyük kubbenin altında' } },
+  { page: 'astrolabe', title: { az: 'Usturlab', en: 'The astrolabe', ru: 'Астролябия', ar: 'الأسطرلاب', tr: 'Usturlap' },
+    text: { az: 'Ulduzun hündürlüyündən vaxtı tapın: lövhə, örümçək, alidada', en: 'Find the time from a star’s altitude: plate, rete, alidade', ru: 'Время по высоте звезды: тимпан, «паук», алидада', ar: 'اعرف الوقت من ارتفاع نجم: الصفيحة والعنكبوت والعضادة', tr: 'Yıldızın yüksekliğinden saati bulun: levha, örümcek, alidat' } },
 ]
 
 export default function SineQuadrantPage({ setPage }) {

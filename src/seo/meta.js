@@ -519,6 +519,38 @@ export const META = {
           d: 'افتح الماء في مخطط الحديقة: من المنبع عبر القنوات إلى الحوض والجهات الأربع. اغرس الأشجار وجرّب طراز الحمراء وتاج محل وحديقة فين؛ القناة الجوفية والتاريخ بالمصادر.' },
   },
 
+  // Usturlab (/astrolabe): lövhə, örümçək, alidada; ulduzla vaxt; zöhr və əsr tarixi
+  astrolabe: {
+    az: { t: 'Usturlab — ulduzla vaxtı tapmaq: lövhə, örümçək, alidada və müvəqqitlər',
+          // lang-ok[stereoqrafik]: azərbaycanca termin
+          d: 'İşləyən usturlab: Bakı, Məkkə, İstanbul və Qahirə lövhələri real stereoqrafik proyeksiya ilə. Ulduzun hündürlüyünü ölçün, onu almukantarata qoyun və vaxtı oxuyun; zöhr və əsrin tarixdə necə tapıldığı, əl-Fəzari, əs-Sufi, muzey usturlabları — mənbələrlə.' },
+    en: { t: 'The Astrolabe — Telling the Time by a Star: Plate, Rete, Alidade and the Timekeepers',
+          d: 'A working astrolabe with plates for Baku, Makkah, Istanbul and Cairo drawn by true stereographic projection. Measure a star’s altitude, set it on the almucantar and read the time; how Dhuhr and Asr were found in history, al-Fazari, al-Sufi and museum astrolabes — with sources.' },
+    ru: { t: 'Астролябия — время по звезде: тимпан, «паук», алидада и муваккиты',
+          d: 'Работающая астролябия с тимпанами для Баку, Мекки, Стамбула и Каира, построенными настоящей стереографической проекцией. Измерьте высоту звезды, поставьте её на альмукантарат и прочтите время; как в истории находили зухр и аср, аль-Фазари, ас-Суфи и музейные астролябии — с источниками.' },
+    tr: { t: 'Usturlap — Yıldızla Saati Bulmak: Levha, Örümcek, Alidat ve Muvakkitler',
+          d: 'Bakü, Mekke, İstanbul ve Kahire levhaları gerçek stereografik izdüşümle çizilmiş çalışan bir usturlap. Bir yıldızın yüksekliğini ölçün, mukantaraya koyun ve saati okuyun; öğle ve ikindinin tarihte nasıl bulunduğu, Fezârî, Sûfî ve müzelerdeki usturlaplar — kaynaklarıyla.' },
+    ar: { t: 'الأسطرلاب — معرفة الوقت بنجم: الصفيحة والعنكبوت والعضادة والموقّتون',
+          d: 'أسطرلاب يعمل بصفائح لباكو ومكة وإسطنبول والقاهرة مرسومة بالإسقاط المجسّم الحقيقي. قِس ارتفاع نجم وضعه على مقنطرته واقرأ الوقت؛ وكيف عُرف الظهر والعصر في التاريخ، والفزاري والصوفي وأسطرلابات المتاحف — بالمصادر.' },
+  },
+
+  // Kvadrat kufi qurucusu (/square-kufic): şəbəkə, sxematik nümunələr, bənnai tarixi
+  squarekufic: {
+    az: { t: 'Kvadrat kufi qurucusu — bənnai kərpic yazısı: Allah, Muhəmməd ﷺ, kəlmeyi-tövhid',
+          // lang-ok[simmetriyası]: azərbaycanca termin
+          d: 'Şəbəkədə kvadrat kufi naxışı qurun: kaşı və kərpic, dörd qat dönmə simmetriyası, «Allah», «Muhəmməd» ﷺ və «Lə iləhə illəllah» sxematik nümunələri, SVG və PNG yükləmə. Bənnai texnikası — İsfahan, Səmərqənd, Buxara və Bərdə nümunələri mənbələrlə.' },
+    en: { t: 'Square Kufic Builder — Banna’i Brick Script: Allah, Muhammad, the Word of Tawheed',
+          d: 'Build a square Kufic design on a grid: tile and brick, four-fold rotational symmetry, schematic patterns for “Allah”, “Muhammad” ﷺ and “La ilaha illallah”, SVG and PNG download. The banna’i technique in Isfahan, Samarkand, Bukhara and Barda — with sources.' },
+    ru: { t: 'Конструктор квадратного куфи — кирпичное письмо банна’и: Аллах, Мухаммад, слово единобожия',
+          // lang-ok[SVG]: fayl formatının adı
+          d: 'Постройте узор квадратного куфи на сетке: плитка и кирпич, поворотная симметрия четвёртого порядка, схематические образцы «Аллах», «Мухаммад» ﷺ и «Ля иляха илляллах», скачивание SVG и PNG. Техника банна’и в Исфахане, Самарканде, Бухаре и Барде — с источниками.' },
+    tr: { t: 'Kare Kûfî Atölyesi — Bennâî Tuğla Yazısı: Allah, Muhammed, Kelime-i Tevhid',
+          d: 'Izgarada kare kûfî desen kurun: çini ve tuğla, dört katlı dönme simetrisi, «Allah», «Muhammed» ﷺ ve «Lâ ilâhe illallah» şematik örnekleri, SVG ve PNG indirme. İsfahan, Semerkant, Buhara ve Berde’de bennâî tekniği — kaynaklarıyla.' },
+    ar: { t: 'صانع الكوفي المربّع — كتابة البنّائي بالآجر: الله، محمد، كلمة التوحيد',
+          // lang-ok[SVG]: fayl formatının adı
+          d: 'ابنِ نقشًا بالكوفي المربّع على شبكة: بلاط وآجر، وتناظر دوراني رباعي، ونماذج تخطيطية لـ«الله» و«محمد» ﷺ و«لا إله إلا الله»، وتنزيل بصيغتي SVG وPNG. أسلوب البنّائي في أصفهان وسمرقند وبخارى وبردعة — بالمصادر.' },
+  },
+
   // Karvansara (/caravanserai): Konya–Aksaray yolu, plan, vəqf
   caravanserai: {
     az: { t: 'Karvansara — Konya–Aksaray Selcuqlu yolu, plan və pulsuz qonaqlıq',
@@ -549,6 +581,34 @@ export const META = {
           d: 'أشعل الموقد في مقطع الحمّام: تسخّن النار الماء، ويجري الهواء الساخن تحت الأرضية، فتدفأ القاعتان الحارّة والدافئة ويبقى المسلخ باردًا. حمّامات جمبرلي طاش وخاصّكي خُرّم وكنجعلي خان في كرمان — كل معلومة بمصدرها.' },
   },
 
+  // Badgir (/badgir): kəsik (külək, gecə/gündüz, kəhriz), növlər, su anbarı, Yəzd və Dubay
+  badgir: {
+    az: { t: 'Badgir — küləyi tutan qüllə: necə işləyir, növləri və Yəzd',
+          d: 'Badgirin kəsiyində küləyin istiqamətini, gecəni və kəhrizi seçin: hava küləyə baxan şaxtadan enir, qarşı şaxtadan çıxır. Bir, dörd və səkkiz tərəfli badgirlər, su anbarı, Dövlətabad bağı, tarixi Yəzd və Dubay — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Badgir — How a Wind Catcher Works, Its Types and Yazd',
+          d: 'Change the wind, switch to night or open the qanat in a wind catcher cross-section: air comes down the windward shaft and leaves by the opposite one. One-, four- and eight-sided towers, the water cistern, Dowlatabad Garden, historic Yazd and Dubai — every fact with its source.' },
+    ru: { t: 'Бадгир — как работает ловец ветра, его виды и Йезд',
+          d: 'Меняйте ветер, выбирайте ночь или кяриз в разрезе бадгира: воздух спускается по наветренной шахте и уходит через противоположную. Одно-, четырёх- и восьмисторонние башни, водохранилище, сад Доулетабад, исторический Йезд и Дубай — каждое утверждение с источником.' },
+    tr: { t: 'Bâdgîr — Rüzgâr Kulesi Nasıl Çalışır, Türleri ve Yezd',
+          d: 'Bâdgîr kesitinde rüzgârı değiştirin, geceyi ya da kanatı seçin: hava rüzgâra bakan bacadan iner, karşıdakinden çıkar. Tek, dört ve sekiz yönlü kuleler, su sarnıcı, Devletâbâd Bahçesi, tarihî Yezd ve Dubai — her bilgi kaynağıyla.' },
+    ar: { t: 'البادكير — كيف يعمل ملقف الهواء وأنواعه ويزد',
+          d: 'غيّر الريح واختر الليل أو القناة في مقطع ملقف الهواء: ينزل الهواء من المجرى المواجه للريح ويخرج من المقابل. أبراج أحادية ورباعية وثمانية الجهات، وخزان الماء، وحديقة دولت آباد، ويزد التاريخية، ودبي — كل معلومة بمصدرها.' },
+  },
+
+  // Hicaz dəmir yolu (/hejaz-railway): xəritə, qatar, karvan və qatar, bu gün qalanlar
+  hejazrailway: {
+    az: { t: 'Hicaz dəmir yolu (1900–1908) — Dəməşqdən Mədinəyə xəritə və tarix',
+          d: 'Hicaz dəmir yolunun xəritəsində tikintini il-il izləyin və qatarı Dəməşqdən Mədinəyə yola salın. Karvanla təxminən 40 gün, qatarla 72 saat; müsəlmanların ianələri, tikilməmiş Məkkə hissəsi və bu gün qalan stansiyalar — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Hejaz Railway (1900–1908) — Map and History from Damascus to Medina',
+          d: 'Follow the building of the Hejaz Railway year by year on the map and send the train from Damascus to Medina. About 40 days by caravan, 72 hours by train; donations from Muslims, the unbuilt section to Makkah and the stations that survive today — every fact with its source.' },
+    ru: { t: 'Хиджазская железная дорога (1900–1908) — карта и история от Дамаска до Медины',
+          d: 'Следите по карте за строительством Хиджазской железной дороги год за годом и отправьте поезд из Дамаска в Медину. Около 40 дней с караваном, 72 часа поездом; пожертвования мусульман, непостроенный участок до Мекки и сохранившиеся станции — каждое утверждение с источником.' },
+    tr: { t: 'Hicaz Demiryolu (1900–1908) — Şam’dan Medine’ye Harita ve Tarih',
+          d: 'Hicaz Demiryolu’nun inşaatını haritada yıl yıl izleyin ve treni Şam’dan Medine’ye yola çıkarın. Kervanla yaklaşık 40 gün, trenle 72 saat; müslümanların bağışları, yapılmayan Mekke kısmı ve bugün ayakta kalan istasyonlar — her bilgi kaynağıyla.' },
+    ar: { t: 'سكة حديد الحجاز (1900–1908) — خريطة وتاريخ من دمشق إلى المدينة',
+          d: 'تابع بناء سكة حديد الحجاز سنة بعد سنة على الخريطة وسيّر القطار من دمشق إلى المدينة المنورة. نحو 40 يومًا بالقافلة و72 ساعة بالقطار؛ تبرعات المسلمين، والجزء غير المبني إلى مكة، والمحطات الباقية اليوم — كل معلومة بمصدرها.' },
+  },
+
   // Tövhid (/tawheed)
   tawheed: {
     az: { t: 'Tövhid — üç növü, «Lə iləhə illəllah»ın mənası, nəfy və isbat, şərtləri',
@@ -561,6 +621,20 @@ export const META = {
           d: 'Tevhidin üç kısmı — rubûbiyyet, ulûhiyyet, isim ve sıfatlar — delil ayetlerle. «Lâ ilâhe illallah»ın anlamı: Allah’tan başka hak mabut yoktur; nefy ve isbat; kelimenin yedi (sekiz) şartı — âlimlerin açıklamalarıyla.' },
     ar: { t: 'التوحيد — أقسامه الثلاثة ومعنى لا إله إلا الله والنفي والإثبات وشروطها',
           d: 'أقسام التوحيد الثلاثة: الربوبية والألوهية والأسماء والصفات بأدلتها من القرآن. ومعنى لا إله إلا الله: لا معبود بحق إلا الله، والنفي والإثبات، وشروط الكلمة السبعة (الثمانية) بشرح أهل العلم.' },
+  },
+
+  // İslam, İman, İhsan (/islam-iman-ihsan)
+  deenlevels: {
+    az: { t: 'İslam, İman, İhsan — dinin üç mərtəbəsi, beş və altı rükn, ihsanın iki dərəcəsi',
+          d: 'Cəbrayıl hədisinə əsaslanan dinin üç mərtəbəsi iç-içə dairələrdə: İslamın beş və imanın altı rüknü dəlil ayələrlə, ihsanın iki dərəcəsi, İslam və imanın ayrı və birlikdə mənası — İbn Rəcəb, İbn Baz və alimlərin izahı ilə.' },
+    en: { t: 'Islam, Iman, Ihsan — the Three Levels of the Religion, Their Pillars and Degrees',
+          d: 'The three levels of the religion from the hadith of Jibril as nested circles: the five pillars of Islam and six pillars of iman with Quranic evidence, the two degrees of ihsan, and how Islam and iman differ when mentioned apart or together — as explained by Ibn Rajab, Ibn Baz and other scholars.' },
+    ru: { t: 'Ислам, иман, ихсан — три ступени религии, их столпы и степени',
+          d: 'Три ступени религии из хадиса Джибриля как вложенные круги: пять столпов ислама и шесть столпов имана с аятами-доводами, две степени ихсана, смысл ислама и имана отдельно и вместе — по разъяснениям Ибн Раджаба, Ибн База и других учёных.' },
+    tr: { t: 'İslam, İman, İhsan — Dinin Üç Mertebesi, Rükünleri ve Dereceleri',
+          d: 'Cebrail hadisine dayanan dinin üç mertebesi iç içe dairelerle: İslam’ın beş ve imanın altı rüknü delil ayetlerle, ihsanın iki derecesi, İslam ve imanın ayrı ve birlikte anlamı — İbn Receb, İbn Bâz ve âlimlerin açıklamalarıyla.' },
+    ar: { t: 'الإسلام والإيمان والإحسان — مراتب الدين الثلاث وأركانها ودرجاتها',
+          d: 'مراتب الدين الثلاث من حديث جبريل دوائرَ متداخلة: أركان الإسلام الخمسة وأركان الإيمان الستة بأدلتها من القرآن، ودرجتا الإحسان، ومعنى الإسلام والإيمان إذا افترقا وإذا اجتمعا — بشرح ابن رجب وابن باز وغيرهما من أهل العلم.' },
   },
 
   // Mehrab və qiblə (/mihrab)
@@ -604,6 +678,35 @@ export const META = {
           d: 'Şam’daki Nûreddin (1154) ve Kahire’deki Kalavun (1284–1285) bîmâristanlarının etkileşimli planı: avlu ve havuz, eyvanlar, koğuşlar. Vakıf geliri hekime, ilaca ve hastanın yemeğine nasıl ulaşırdı — adım adım, her bilgi kaynağıyla.' },
     ar: { t: 'البيمارستان — مستشفيات العالم الإسلامي: مخططا دمشق والقاهرة والوقف',
           d: 'مخططان تفاعليان للبيمارستان النوري في دمشق (1154) وبيمارستان قلاوون في القاهرة (1284–1285): الصحن والبركة والأواوين وأماكن المرضى. كيف كان ريع الوقف يصل إلى الطبيب والدواء وطعام المريض — خطوةً خطوة، وكل معلومة بمصدرها.' },
+  },
+
+  // Qübbətüs-Səxra (/dome-of-the-rock): Creswell-in konstruksiyası, kəsik, qısa tarix
+  domeoftherock: {
+    az: { t: 'Qübbətüs-Səxra — səkkizbucaqlı planı addım-addım qurun: dairə, iki kvadrat, günbəz',
+          // lang-ok[Kresvelin]: Creswell — müəllifin adı
+          d: 'Qüdsdəki Qübbətüs-Səxranın planını Kresvelin təhlilinə görə qurun: dairə və iki çarpaz kvadratdan orta səkkizbucağa və xarici divarlara, arkada, kasnaq və 20,44 m-lik günbəz kəsikdə. Qısa tarix və Məscidül-Əqsa ilə fərq — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Dome of the Rock — Build the Octagonal Plan: Circle, Two Squares, Dome',
+          d: 'Build the plan of the Dome of the Rock in Jerusalem following Creswell’s analysis: from a circle and two crossed squares to the middle octagon and the outer walls, then the arcade, drum and 20.44 m dome in section. A short history and how it differs from the al-Aqsa prayer hall — every fact with its source.' },
+    ru: { t: 'Купол Скалы — постройте восьмиугольный план: окружность, два квадрата, купол',
+          d: 'Постройте план Купола Скалы в Иерусалиме по анализу Кресуэлла: от окружности и двух скрещённых квадратов к среднему восьмиугольнику и наружным стенам, затем аркада, барабан и купол 20,44 м в разрезе. Краткая история и отличие от молитвенного зала аль-Акса — каждое утверждение с источником.' },
+    tr: { t: 'Kubbetüssahre — Sekizgen Planı Adım Adım Kurun: Daire, İki Kare, Kubbe',
+          d: 'Kudüs’teki Kubbetüssahre’nin planını Creswell’in analizine göre kurun: daire ve çapraz iki kareden orta sekizgene ve dış duvarlara, ardından kesitte revak, kasnak ve 20,44 m’lik kubbe. Kısa tarih ve Mescid-i Aksâ’nın namaz binasından farkı — her bilgi kaynağıyla.' },
+    ar: { t: 'قبة الصخرة — ابنِ المسقط المثمن خطوةً خطوة: دائرة ومربعان وقبة',
+          d: 'ابنِ مسقط قبة الصخرة في القدس بحسب تحليل كريزويل: من دائرة ومربعين متقاطعين إلى المثمن الأوسط والجدران الخارجية، ثم البائكة والرقبة والقبة في المقطع. تاريخ موجز والفرق بينها وبين المصلى القبلي في المسجد الأقصى — كل معلومة بمصدرها.' },
+  },
+
+  // Məscidi-Nəbəvinin genişlənməsi (/nabawi-expansions): zaman sürgüsü ilə böyüyən plan
+  nabawiexpansion: {
+    az: { t: 'Məscidi-Nəbəvinin genişlənməsi — h. 1-dən bu günə dövrbədövr plan',
+          d: 'Mədinədəki Peyğəmbər ﷺ məscidinin planı zaman sürgüsü ilə böyüyür: h. 1 və 7, Ömər, Osman, əl-Vəlid, əl-Məhdi, Qayıtbay, Əbdülməcid və Səudiyyə genişlənmələri. Hər dövrün sahəsi m² ilə, Rövzə, minbər və Hücrənin mövqeyi — mənbələri ilə.' },
+    en: { t: 'Expansions of the Prophet’s Mosque — the Plan Era by Era from 1 AH to Today',
+          d: 'Watch the plan of the Prophet’s ﷺ Mosque in Madinah grow on a time slider: 1 and 7 AH, Umar, Uthman, al-Walid, al-Mahdi, Qaitbay, Abdulmejid and the Saudi expansions. Each era’s area in m², with the positions of the Rawdah, the minbar and the Hujrah — with sources.' },
+    ru: { t: 'Расширения Мечети Пророка — план от 1 г. х. до наших дней',
+          d: 'План Мечети Пророка ﷺ в Медине растёт на ползунке времени: 1 и 7 гг. х., Умар, Усман, аль-Валид, аль-Махди, Каитбай, Абдул-Меджид и саудовские расширения. Площадь каждой эпохи в м², положение Рауды, минбара и Худжры — с источниками.' },
+    tr: { t: 'Mescid-i Nebevî’nin Genişlemeleri — H. 1’den Bugüne Dönem Dönem Plan',
+          d: 'Medine’deki Mescid-i Nebevî’nin planı zaman kaydırıcısıyla büyür: H. 1 ve 7, Hz. Ömer, Hz. Osman, Velîd, Mehdî, Kayıtbay, Abdülmecid ve Suudi genişletmeleri. Her dönemin alanı m² olarak, Ravza, minber ve Hücre-i saâdetin yeri — kaynaklarıyla.' },
+    ar: { t: 'توسعات المسجد النبوي — المسقط عصرًا بعد عصر من سنة 1 هـ إلى اليوم',
+          d: 'يكبر مسقط المسجد النبوي في المدينة على شريط الزمن: سنة 1 و7 هـ، وعمر وعثمان والوليد والمهدي وقايتباي وعبد المجيد والتوسعات السعودية. مساحة كل عصر بالمتر المربع، ومواضع الروضة والمنبر والحجرة — مع المصادر.' },
   },
 
   // Beytül-Hikmə (/bayt-al-hikma): tərcümə hərəkatı, kitabların yolu

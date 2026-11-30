@@ -29,6 +29,8 @@ import '../styles/MihrabPage.css'
 const ALL_SRC = Object.values(MH_SRC)
 
 const RELATED = [
+  { page: 'domeoftherock', title: { az: 'Qübbətüs-Səxra', en: 'The Dome of the Rock', ru: 'Купол Скалы', ar: 'قبة الصخرة', tr: 'Kubbetüssahre' },
+    text: { az: 'Mağaradakı mehrab və səkkizbucaqlı plan', en: 'A cave mihrab and the octagonal plan', ru: 'Михраб в пещере и восьмиугольный план', ar: 'محراب المغارة والمسقط المثمن', tr: 'Mağaradaki mihrap ve sekizgen plan' } },
   { page: 'qibla', title: { az: 'Qiblə', en: 'Qibla', ru: 'Кибла', ar: 'القبلة', tr: 'Kıble' },
     text: { az: 'Öz qibləniz: kompas, xəritə, rəsdül-qiblə', en: 'Your own qibla: compass, map, sun over the Kaaba', ru: 'Ваша кибла: компас, карта, солнце над Каабой', ar: 'قبلتك: بوصلة وخريطة ورصد القبلة', tr: 'Kendi kıbleniz: pusula, harita, kıble saati' } },
   { page: 'sinequadrant', title: { az: 'Sinus rübü', en: 'The sine quadrant', ru: 'Синус-квадрант', ar: 'الربع المجيّب', tr: 'Rubu tahtası' },

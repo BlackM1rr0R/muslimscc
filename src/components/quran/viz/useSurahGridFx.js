@@ -12,6 +12,7 @@
 //    düzülüş "döyünməsi" (layout thrash) yoxdur. Hərəkət azaldılıbsa — yoxdur.
 // ═══════════════════════════════════════════════════════
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { whenIdle } from '../../../utils/idle'
 
 const reduced = () => {
   try {
@@ -53,20 +54,24 @@ export default function useSurahGridFx(gridRef, signature) {
   // 2) FLIP
   useLayoutEffect(() => {
     const grid = gridRef.current
-    if (!grid || !signature) { rectsRef.current = null; return }
+    if (!grid || !signature) { rectsRef.current = null; return undefined }
+    const prev = rectsRef.current
+    // İlk yüklənmə (əvvəl kart yox idi) — girişi data-reveal="stagger" edir; sürüşmə yoxdur,
+    // ölçülər yalnız NÖVBƏTİ dəyişiklik üçün lazımdır. PERFORMANS (2026-11-29): əvvəl 114 kartın
+    // yeri commit-in içində (useLayoutEffect) oxunurdu — telefonda (CPU ×4) bütün siyahının
+    // məcburi style+layout-u, ~1 s-lik tapşırıq. İndi boş vaxtda, brauzer özü düzəndən sonra
+    // oxunur (ucuz). O vaxtadək süzgəc dəyişsə — ilk yükləmədəki kimi sürüşmə olmur.
+    if (!prev || !prev.size) {
+      let alive = true
+      whenIdle({ delay: 300 }).then(() => { if (alive && grid.isConnected) rectsRef.current = measureCards(grid) })
+      return () => { alive = false }
+    }
     const cards = [...grid.querySelectorAll('.surah-card[data-n]')]
     // OXU (bir dəfəyə)
-    const g = grid.getBoundingClientRect()
     const vh = window.innerHeight
-    const now = new Map()
-    for (const c of cards) {
-      const r = c.getBoundingClientRect()
-      now.set(c.dataset.n, { x: r.left - g.left, y: r.top - g.top, top: r.top, bottom: r.bottom })
-    }
-    const prev = rectsRef.current
+    const now = measureCards(grid, cards)
     rectsRef.current = now
-    // İlk yüklənmə (əvvəl kart yox idi) — girişi data-reveal="stagger" edir
-    if (!prev || !prev.size || reduced() || typeof Element.prototype.animate !== 'function') return
+    if (reduced() || typeof Element.prototype.animate !== 'function') return undefined
     // YAZI (bir dəfəyə) — yalnız ekranda olanlar
     let fresh = 0
     for (const c of cards) {
@@ -83,5 +88,17 @@ export default function useSurahGridFx(gridRef, signature) {
           { duration: 380, delay: Math.min(fresh++, 12) * 22, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' })
       }
     }
+    return undefined
   }, [gridRef, signature])
+}
+
+/** Kartların şəbəkəyə nisbətən yeri (bir dəfəyə oxunur — tests/unit/surah-grid-fx.test.js) */
+export function measureCards(grid, cards = [...grid.querySelectorAll('.surah-card[data-n]')]) {
+  const g = grid.getBoundingClientRect()
+  const now = new Map()
+  for (const c of cards) {
+    const r = c.getBoundingClientRect()
+    now.set(c.dataset.n, { x: r.left - g.left, y: r.top - g.top, top: r.top, bottom: r.bottom })
+  }
+  return now
 }

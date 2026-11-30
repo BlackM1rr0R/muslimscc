@@ -11,7 +11,7 @@ import { QuranExample } from './parts.jsx'
 // v6.2: məxrəc kəsiyi — ağız/boğaz, 3D qatlar (yalnız dərs açılanda yüklənir)
 const MakhrajSection = lazy(() => import('./MakhrajSection.jsx'))
 
-export default function TajweedLesson({ lang, audio }) {
+export default function TajweedLesson({ lang, audio, makhraj }) {
   const t = ui(lang)
   const [group, setGroup] = useState(TAJWEED[0].id)
   const g = TAJWEED.find(x => x.id === group) || TAJWEED[0]
@@ -20,7 +20,7 @@ export default function TajweedLesson({ lang, audio }) {
     <div className="ac-tajweed-lesson">
       <p className="ui-card ui-card--sunken ac-note ac-text">{t.tajweedLead}</p>
       <Suspense fallback={<div style={{ minHeight: 560 }} />}>
-        <MakhrajSection lang={lang} audio={audio} />
+        <MakhrajSection lang={lang} audio={audio} focus={makhraj} />
       </Suspense>
       <div className="ac-chips ac-chips--scroll" role="group" aria-label={pick(g.title, lang)}>
         {TAJWEED.map(x => (

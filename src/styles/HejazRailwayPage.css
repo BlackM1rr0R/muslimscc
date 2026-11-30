@@ -1,0 +1,161 @@
+/* ══════════════════════════════════════════════════════
+   /hejaz-railway — Hicaz dəmir yolu (components/hejaz/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Xətt rəngi: --hj-rail, dəniz: --hj-sea.
+   Hərəkət: qatar JS ilə (rAF, azaldılmış hərəkətdə yoxdur); xəttin «çəkilməsi» (SONLU, stroke-dashoffset);
+   qatar halqasının nəbzi — SONSUZ, yalnız transform/opacity (check-motion). Zolaqların eni — yalnız --p dəyişəni.
+   360px-də tək sütun, düymələr ≥ 44px.
+   ══════════════════════════════════════════════════════ */
+.hj-page {
+  --hj-rail: #8a4b22;
+  --hj-sea: color-mix(in srgb, #3f86c6 26%, var(--surface-1));
+  --hj-land: color-mix(in srgb, #d9b77a 22%, var(--surface-1));
+  --hj-train: #b3261e;
+  --hj-caravan: #b07a2a;
+}
+[data-theme="dark"] .hj-page {
+  --hj-rail: #e2a06b;
+  --hj-sea: color-mix(in srgb, #74b6ee 22%, var(--surface-1));
+  --hj-land: color-mix(in srgb, #d9b77a 10%, var(--surface-1));
+  --hj-train: #ff8a7a;
+  --hj-caravan: #e0b061;
+}
+
+.hj-hero .breadcrumb, .hj-hero .bc-list { justify-content: flex-start; }
+.hj-hero .ui-container { text-align: start; }
+.hj-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+
+/* — Xəritə — */
+.hj-explore { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) {
+  .hj-explore { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hj-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+}
+.hj-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
+.hj-years { display: grid; gap: 6px; }
+.hj-years__l { font: 600 var(--step--1)/1.3 var(--font-label); color: var(--text-muted); }
+.hj-years__row { display: flex; flex-wrap: wrap; gap: 6px; }
+.hj-year { min-height: 44px; min-width: 56px; padding: 6px 10px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill); background: var(--surface-1);
+  color: var(--text-strong); font: 700 .875rem/1 var(--font-label); cursor: pointer; }
+.hj-year:hover { background: var(--surface-2); }
+.hj-year:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.hj-year[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.hj-yeartext { margin: 0; min-height: 3em; color: var(--text-body); font-size: var(--step--1); line-height: 1.5; }
+.hj-stage__art { border-radius: var(--radius-md); overflow: hidden; background: var(--hj-land); max-width: 460px; width: 100%; justify-self: center; }
+.hj-svg { display: block; width: 100%; height: auto; }
+.hj-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.hj-runbtn { min-height: 44px; gap: 8px; }
+.hj-status { margin: 0; min-height: 1.5em; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; line-height: 1.5; flex: 1 1 14em; }
+.hj-stage__cap { display: grid; gap: 4px; color: var(--text-muted); line-height: 1.5; }
+.hj-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--step--1); color: var(--text-body); }
+.hj-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.hj-key { display: inline-block; width: 26px; height: 0; border-top: 4px solid var(--hj-rail); }
+.hj-key--future { border-top: 3px dashed color-mix(in srgb, var(--hj-rail) 40%, var(--surface-1)); }
+.hj-key--branch { border-top: 3px solid color-mix(in srgb, var(--hj-rail) 70%, var(--text-muted)); }
+.hj-key--planned { border-top: 3px dotted var(--text-muted); }
+
+/* SVG */
+.hj-land { fill: var(--hj-land); }
+.hj-sea { fill: var(--hj-sea); stroke: color-mix(in srgb, var(--hj-sea) 60%, var(--text-muted)); stroke-width: 1; }
+.hj-sea__label { fill: color-mix(in srgb, #2f6aa0 80%, var(--text-strong)); font: italic 600 11px var(--font-label, sans-serif); }
+[data-theme="dark"] .hj-sea__label { fill: #a9d2f5; }
+.hj-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hj-line--built { stroke: var(--hj-rail); stroke-width: 4.5; }
+.hj-line--ties { stroke: var(--surface-1); stroke-width: 1.4; stroke-dasharray: 1.5 5; opacity: .85; }
+.hj-line--future { stroke: color-mix(in srgb, var(--hj-rail) 40%, var(--surface-1)); stroke-width: 3; stroke-dasharray: 5 6; }
+.hj-line--branch { stroke: color-mix(in srgb, var(--hj-rail) 70%, var(--text-muted)); stroke-width: 3; }
+.hj-line--branch.is-future { stroke-dasharray: 5 6; opacity: .5; }
+.hj-line--planned { stroke: var(--text-muted); stroke-width: 2.4; stroke-dasharray: 1.5 5; }
+.hj-place { fill: var(--surface-1); stroke: var(--text-muted); stroke-width: 1.5; }
+.hj-place__label { fill: var(--text-body); font: 600 11px var(--font-label, sans-serif); paint-order: stroke; stroke: var(--hj-land); stroke-width: 3px; stroke-linejoin: round; }
+.hj-st { cursor: pointer; }
+.hj-hit { fill: transparent; }
+.hj-st__dot { fill: var(--surface-1); stroke: color-mix(in srgb, var(--hj-rail) 45%, var(--surface-1)); stroke-width: 2; }
+.hj-st.is-built .hj-st__dot { stroke: var(--hj-rail); }
+.hj-st.is-passed .hj-st__dot { fill: var(--hj-rail); }
+.hj-st__ring { fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 4 3; opacity: 0; pointer-events: none; }
+.hj-st.is-on .hj-st__ring { opacity: 1; }
+@media (hover: hover) { .hj-st:hover .hj-st__ring { opacity: .5; } .hj-st.is-on:hover .hj-st__ring { opacity: 1; } }
+.hj-st__label { fill: var(--text-strong); font: 700 12px var(--font-label, sans-serif); paint-order: stroke; stroke: var(--hj-land); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; }
+.hj-st:not(.is-built) .hj-st__label { fill: var(--text-muted); }
+.hj-st.is-minor .hj-st__label { font-size: 10.5px; font-weight: 600; }
+.hj-train { pointer-events: none; }
+.hj-train__body rect { fill: var(--hj-train); stroke: var(--surface-1); stroke-width: 1; }
+.hj-train__wheel { fill: var(--text-strong); stroke: var(--surface-1); stroke-width: .8; }
+.hj-train__halo { fill: color-mix(in srgb, var(--hj-train) 16%, transparent); stroke: var(--hj-train); stroke-width: 1; opacity: .7; transform-box: fill-box; transform-origin: center; }
+
+/* — Stansiya düymələri və panel — */
+.hj-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.hj-side .ui-title { margin: 0; }
+.hj-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hj-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px 6px 8px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill); background: var(--surface-1);
+  color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; max-width: 100%; }
+.hj-chip:hover { background: var(--surface-2); }
+.hj-chip:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.hj-chip[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.hj-chip.is-future { border-style: dashed; }
+.hj-chip__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--surface-1); font-size: .8rem; }
+.hj-panel { padding: var(--space-4, 16px); min-width: 0; }
+.hj-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.hj-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.hj-panel p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.hj-panel__note { color: var(--text-secondary, var(--text-body)); padding-inline-start: 12px; border-inline-start: 3px solid var(--brand); }
+.hj-dl { display: grid; gap: 4px; margin: 0 0 8px; }
+.hj-dl > div { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.hj-dl dt { color: var(--text-muted); font-size: var(--step--1); min-width: 8em; }
+.hj-dl dd { margin: 0; color: var(--text-strong); font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+
+/* — Karvan və qatar — */
+.hj-cmp { padding: var(--space-4, 16px); display: grid; gap: var(--space-3, 12px); }
+.hj-cmp__rows { display: grid; gap: var(--space-3, 12px); }
+.hj-cmp__row { display: grid; gap: 6px; }
+.hj-cmp__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.hj-cmp__name { font-weight: 700; color: var(--text-strong); }
+.hj-cmp__val { color: var(--text-body); font-variant-numeric: tabular-nums; }
+.hj-cmp__track { position: relative; height: 16px; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+.hj-cmp__share { position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--share, 1) * 100%); }
+.hj-cmp__bar { position: absolute; inset-block: 0; inset-inline-start: 0; width: 100%; border-radius: var(--radius-pill); transform-origin: left center; transform: scaleX(var(--p, 1)); }
+[dir="rtl"] .hj-cmp__bar { transform-origin: right center; }
+.hj-cmp__bar--caravan { background: var(--hj-caravan); }
+.hj-cmp__bar--train { background: var(--hj-train); min-width: 6px; }
+.hj-cmp__controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.hj-cmp__day { color: var(--text-muted); font-size: var(--step--1); }
+.hj-cmp__day b { color: var(--text-strong); display: inline-block; min-width: 2ch; }
+.hj-cmp__note { margin: 0; color: var(--text-secondary, var(--text-body)); line-height: var(--lh-body, 1.6); font-size: var(--step--1); max-width: 80ch; }
+.hj-cmp .hj-status { flex: none; }
+
+/* — Bu gün — */
+.hj-ex { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) { .hj-ex { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
+.hj-ex__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+.hj-ex__list li { max-width: 100%; }
+
+/* — Mənbə sətri — */
+.hj-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.hj-src a, .hj-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.hj-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.hj-src a:focus-visible, .hj-srclist a:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Faktlar, mənbələr — */
+.hj-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.hj-fact { padding: var(--space-4, 16px); }
+.hj-fact p { margin: 0; line-height: var(--lh-body, 1.6); }
+.hj-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.hj-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.hj-about p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
+.hj-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.hj-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* — Hərəkət: yalnız icazə varsa — */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .hj-line--built { stroke-dasharray: 1; stroke-dashoffset: 0; animation: hj-draw .9s ease-out both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) [data-running="yes"] .hj-train__halo { animation: hj-pulse 1.2s ease-in-out infinite alternate; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .hj-st__dot { transition: fill .3s ease; }
+}
+@keyframes hj-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hj-pulse { from { transform: scale(.85); opacity: .5; } to { transform: scale(1.15); opacity: .9; } }
+
+@media (max-width: 420px) {
+  .hj-chip { flex: 1 1 100%; }
+  .hj-ex__list li { flex: 1 1 100%; }
+  .hj-ex__list .hj-chip { width: 100%; }
+}

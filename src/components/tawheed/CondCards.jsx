@@ -2,8 +2,10 @@
 // /tawheed — «Lə iləhə illəllah»ın şərtləri: 8 kart (7 — Hafiz əl-Hakəmi, 8-ci — İbn Baz).
 // Kart: ərəbcə ad, məna, əksi, hədis istinadı (yalnız nömrə, saytın kitabxanasına), mənbələr;
 // dəlil ayə «göstər» düyməsi ilə açılır (aria-expanded). Prerender = ilk render: hamısı bağlı.
+// Dərin keçid: /tawheed#tw-cond-<id> (ana səhifənin «Bu günün şərti» kartı) — yalnız mount-dan sonra
+// həmin kartın ayəsi açılır və kart görünən yerə gətirilir.
 // ═══════════════════════════════════════════════════════
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '../Icon'
 import { isPlainClick } from '../PageLink'
@@ -21,6 +23,16 @@ export default function CondCards({ t, lang, tr, err }) {
   const go = (href) => (e) => { if (isPlainClick(e)) { e.preventDefault(); navigate(href) } }
   const flip = (id) => setOpen(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const num = (i) => (lang === 'ar' ? arNum(i + 1) : String(i + 1))
+  useEffect(() => {
+    const m = /^#tw-cond-([a-z]+)$/.exec(window.location.hash)
+    if (!m || !TW_CONDS.some(c => c.id === m[1])) return undefined
+    setOpen(s => new Set(s).add(m[1]))
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.getElementById(`tw-cond-${m[1]}`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    }))
+    return () => cancelAnimationFrame(id)
+  }, [])
   return (
     <ol className="tw-conds" data-testid="tw-conds">
       {TW_CONDS.map((c, i) => {
@@ -28,7 +40,7 @@ export default function CondCards({ t, lang, tr, err }) {
         const isOpen = open.has(c.id)
         const pid = `tw-cond-ayah-${c.id}`
         return (
-          <li key={c.id} className={`ui-card tw-cond${c.extra ? ' tw-cond--extra' : ''}`} data-testid="tw-cond" data-cond={c.id}>
+          <li key={c.id} id={`tw-cond-${c.id}`} className={`ui-card tw-cond${c.extra ? ' tw-cond--extra' : ''}`} data-testid="tw-cond" data-cond={c.id}>
             <div className="tw-cond__top">
               <span className="tw-cond__n" aria-hidden="true">{num(i)}</span>
               <span className="tw-cond__ar ui-arabic" lang="ar" dir="rtl">{c.ar}</span>

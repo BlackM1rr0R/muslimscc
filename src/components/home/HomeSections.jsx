@@ -23,6 +23,8 @@ import { watch, unwatch } from '../../utils/revealIO'
 
 // Ümmətin Canlı Xətmi: kiçik canlı sayğac (SSE açmır — keşlənmiş /api/khatm/stats)
 const KhatmPulse = lazy(() => import('../khatm/KhatmPulse').catch(() => ({ default: () => null })))
+// Tövhid bölməsi: «Bu günün şərti» — ayrıca chunk (tawheedText + ayələr), tarix mount-dan sonra oxunur
+const TawDailyCard = lazy(() => import('./TawDailyCard').catch(() => ({ default: () => null })))
 
 // Adi sol klik — SPA naviqasiyası; Ctrl/Shift/orta klik brauzerə qalır (yeni tab)
 const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
@@ -379,6 +381,11 @@ export function TawheedSection({ lang, cv }) {
                 'Tawheed grants peace of heart, meaning in life, expiation of sins, and the key to Paradise. Allah says: "Those who believe and do not mix their faith with wrongdoing — for them is security, and they are rightly guided." (Al-An\'am 82)'}</p>
           </div>
         </div>
+
+        {/* «Bu günün şərti» — yer tutucu eyni hündürlükdədir (CLS yoxdur), tarix yalnız mount-dan sonra */}
+        <Suspense fallback={<div className="hp-twd hp-twd--ph" aria-hidden="true" data-testid="hp-twd-ph" />}>
+          <TawDailyCard lang={lang} />
+        </Suspense>
 
         {/* Tam səhifə: /tawheed — üç növ ətraflı, kəlmənin mənası, nəfy və isbat, şərtlər */}
         <div className="hp-tw-more" data-reveal>

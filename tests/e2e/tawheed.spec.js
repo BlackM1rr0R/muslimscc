@@ -125,6 +125,39 @@ test('ana səhifə: Tövhid bölməsindən /tawheed keçidi', async ({ page }) =
   await expect(page.getByRole('main').filter({ has: page.locator('.tw-page') }).getByRole('heading', { level: 1 })).toHaveText(TITLE_EN)
 })
 
+// «Bu günün şərti» — saat sabitlənir (Asia/Baku, 2026-12-02 → dayNumber 20789 % 8 = 5 → ixlas, 39:14)
+test('ana səhifə: «Bu günün şərti» — tarixə görə şərt, ayə və /tawheed#tw-cond-… keçidi', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T09:00:00+04:00'))
+  await page.goto('/en')
+  await settle(page)
+  const card = await reach(page, 'hp-twd')
+  await expect(card).toHaveAttribute('data-cond', 'ikhlas')
+  await expect(card.locator('.hp-twd__ayah')).toHaveAttribute('data-range', '39:14')
+  await expect(card.locator('.hp-twd__a-tr')).not.toBeEmpty()
+  await expect(card).toContainText('6 / 8')
+  expect(await serious(page, ['[data-testid="hp-twd"]']), 'hp-twd (light)').toEqual([])
+  const link = card.getByTestId('hp-twd-link')
+  await expect(link).toHaveAttribute('href', '/en/tawheed#tw-cond-ikhlas')
+  await link.click()
+  await expect(page).toHaveURL(/\/en\/tawheed#tw-cond-ikhlas$/)
+  const cond = page.locator('[data-testid="tw-cond"][data-cond="ikhlas"]')
+  await expect(cond.getByTestId('tw-cond-toggle')).toHaveAttribute('aria-expanded', 'true')
+  await expect(cond.getByTestId('tw-ayah')).toHaveAttribute('data-range', '39:14')
+  await expect(cond).toBeInViewport()
+})
+
+test('ana səhifə: «Bu günün şərti» — tünd rejim və ərəbcə (RTL): kart, axe', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-04T09:00:00+04:00'))
+  await page.addInitScript(() => { localStorage.setItem('muslim_cc_theme', 'dark') })
+  await page.goto('/ar')
+  await settle(page)
+  const card = await reach(page, 'hp-twd')
+  await expect(card).toHaveAttribute('data-cond', 'kufr')
+  await expect(card.locator('.hp-twd__a-tr')).toHaveCount(0)
+  await expect(card.getByTestId('hp-twd-link')).toHaveAttribute('href', '/ar/tawheed#tw-cond-kufr')
+  expect(await serious(page, ['[data-testid="hp-twd"]']), 'hp-twd (dark, ar)').toEqual([])
+})
+
 for (const theme of ['light', 'dark']) {
   test(`a11y (${theme}): ingiliscə və ərəbcə (RTL)`, async ({ page }) => {
     test.slow()

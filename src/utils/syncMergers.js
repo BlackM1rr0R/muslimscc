@@ -35,6 +35,7 @@ import { mergeTrips, TRIPS_KEY } from './travelTrips'
 import { sanitizeVisits as sanitizeSickVisits, SICK_KEY } from './sickVisits'
 import { mergeRoutine, ROUTINE_KEY } from './sleepRoutine'
 import { flatPrep, unflatPrep, isEmptyPrep, PREP_KEY } from './ramadanPrep'
+import { mergeMemo, MEMO_KEY } from './prayerMemo'
 
 export const CONFLICT = Symbol('conflict')
 
@@ -337,6 +338,11 @@ export const MERGERS = {
     if (m === CONFLICT) return CONFLICT
     const out = unflatPrep(m)
     return isEmptyPrep(out) ? undefined : out
+  }, { ok: isObj }),
+  // Namaz dualarını əzbərləmə — dua üzrə 3 tərəfli; eyni dua iki cihazda — sonra cavablanan (utils/prayerMemo)
+  [MEMO_KEY]: json((L, R, B) => {
+    const out = mergeMemo(L, R, B)
+    return Object.keys(out).length ? out : undefined
   }, { ok: isObj }),
   // Günün bitən seansları { gün: say } — gün üzrə sayğac (iki cihazın artımı toplanır), son 14 gün
   [FOCUS_DONE_KEY]: json((L, R, B) => {

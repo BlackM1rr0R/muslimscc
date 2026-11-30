@@ -1,0 +1,49 @@
+/* ═══════════════════════════════════════════════════════
+   Namaz dualarını əzbərləmə (components/prayer/PrayerMemorize)
+   Sol: dualar və irəliləyiş (qutular); sağ: kart — səviyyə, gizli sözlər, qiymət.
+   Gizli söz yerindədir, yalnız örtülüdür — açılanda sətir yerindən tərpənmir.
+   ═══════════════════════════════════════════════════════ */
+.pmz-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+/* Telefonda kart yuxarıda, siyahı altında; geniş ekranda siyahı solda */
+.pmz-card { order: -1; scroll-margin-top: calc(var(--header-h, 64px) + 8px); }
+@media (min-width: 900px) { .pmz-grid { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); } .pmz-card { order: 0; } }
+.pmz-h3 { margin: 0 0 4px; color: var(--text-strong); font-family: var(--font-label); font-size: var(--step-0); font-weight: 600; }
+.pmz-sum { margin: 0 0 8px; color: var(--text-secondary); font-size: var(--step--1); }
+.pmz-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pmz-item { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--radius-md); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-strong); font: inherit; text-align: start; cursor: pointer; transition: box-shadow .18s ease, background-color .18s ease; }
+.pmz-item:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pmz-item.is-on { background: var(--brand-soft); box-shadow: inset 0 0 0 2px var(--brand); }
+@media (hover: hover) { .pmz-item:hover { box-shadow: inset 0 0 0 1px var(--brand-line); } .pmz-item.is-on:hover { box-shadow: inset 0 0 0 2px var(--brand); } }
+.pmz-item-name { font-size: var(--step--1); font-weight: 600; line-height: 1.35; }
+.pmz-item-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; color: var(--text-secondary); font-size: var(--step--2); }
+.pmz-boxes { display: inline-flex; gap: 3px; }
+.pmz-boxes i { width: 10px; height: 6px; border-radius: 2px; background: var(--line); }
+.pmz-boxes i.is-on { background: var(--brand); }
+.pmz-ok { display: inline-flex; color: var(--brand); }
+.pmz-how { display: flex; gap: 6px; margin: 10px 0 0; color: var(--text-tertiary); font-size: var(--step--2); line-height: 1.55; }
+.pmz-how svg { flex-shrink: 0; margin-top: 2px; }
+
+.pmz-card { padding: 16px; }
+@media (min-width: 600px) { .pmz-card { padding: 20px 22px; } }
+.pmz-card-title { margin: 0 0 10px; color: var(--text-strong); font-size: var(--step-1); }
+.pmz-levels { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.pmz-level { min-height: 40px; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-secondary); font: inherit; font-size: var(--step--1); cursor: pointer; }
+.pmz-level[aria-pressed="true"] { background: var(--brand); box-shadow: none; color: var(--on-brand); }
+.pmz-level:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.pmz-ar { margin: 0; color: var(--text-strong); font-size: clamp(22px, 2.2vw, 27px); line-height: var(--lh-arabic); text-align: right; overflow-wrap: anywhere; }
+.pmz-tl { margin: 10px 0 0; color: var(--text-strong); font-size: var(--step-0); line-height: 1.8; overflow-wrap: anywhere; }
+.pmz-sep { color: var(--accent-text); }
+/* Gizli söz: mətn yerindədir (en eyni), üstü örtülür */
+.pmz-gap { display: inline; margin: 0; padding: 0 2px; border: 0; border-radius: 6px; background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--brand-line); color: transparent; font: inherit; line-height: inherit; cursor: pointer; transition: color .2s ease, background-color .2s ease; }
+.pmz-gap:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.pmz-gap.is-shown { background: var(--brand-soft); box-shadow: none; color: var(--brand); }
+@media (hover: hover) { .pmz-gap:not(.is-shown):hover { background: var(--brand-soft); } }
+.pmz-revealall { margin-top: 10px; }
+.pmz-mean { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--brand-line); color: var(--text-secondary); font-size: var(--step--1); line-height: 1.6; }
+.pmz-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.pmz-norec { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--text-tertiary); font-size: var(--step--2); line-height: 1.5; }
+.pmz-norec svg { flex-shrink: 0; margin-top: 2px; }
+.pmz-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.pmz-grade .ui-btn { justify-content: center; min-height: 44px; }
+.pmz-status { min-height: 1.5em; margin: 8px 0 0; color: var(--text-secondary); font-size: var(--step--1); }
+@media (prefers-reduced-motion: reduce) { .pmz-gap, .pmz-item { transition: none; } }

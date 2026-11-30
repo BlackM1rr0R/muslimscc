@@ -72,6 +72,8 @@ export const PROFILE_KEYS = [
   'sleep_routine_v1',
   // Ramazana hazırlıq yolu və son 10 gecənin işarələri (utils/ramadanPrep)
   'ramadan_prep_v1',
+  // Namaz dualarını əzbərləmə — Leitner qutuları (utils/prayerMemo)
+  'prayer_memo_v1',
 ]
 const SCOPED = new Set(PROFILE_KEYS)
 export const isProfileScoped = (k) => SCOPED.has(k)

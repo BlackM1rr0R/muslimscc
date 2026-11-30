@@ -391,7 +391,10 @@ export default function ArabicCoursePage({ setPage }) {
   const lessonRef = useRef(null)
   const segRef = useRef(null)
 
-  const hashId = decodeURIComponent(location.hash.replace(/^#/, ''))
+  const rawHash = decodeURIComponent(location.hash.replace(/^#/, ''))
+  // #makhraj-<hərf> (məs. namaz bələdçisinin hərf açarından) — təcvid dərsi həmin hərfin məxrəci ilə açılır
+  const mkLetter = (/^makhraj-([a-z0-9]+)$/.exec(rawHash) || [])[1] || null
+  const hashId = mkLetter ? 'tajweed' : rawHash
   const active = LESSONS.some(l => l.id === hashId) ? hashId : null
   const activeIdx = LESSONS.findIndex(l => l.id === active)
   const lesson = activeIdx >= 0 ? LESSONS[activeIdx] : null
@@ -533,7 +536,7 @@ export default function ArabicCoursePage({ setPage }) {
                   onNextLesson={() => openLesson(LESSONS[activeIdx + 1].id)} />
               ) : (
                 <Suspense fallback={<div className="ui-skeleton ui-skeleton--card ac-skeleton" aria-hidden="true" />}>
-                  <View lang={lang} audio={audio} />
+                  <View lang={lang} audio={audio} makhraj={mkLetter} />
                   <div className="ac-lesson__end">
                     <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" onClick={startQuiz}>
                       <Icon name="quiz" className="ui-btn__icon" /> {t.startQuiz}

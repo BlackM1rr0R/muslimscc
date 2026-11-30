@@ -13,6 +13,15 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
+/* PERFORMANS (2026-11-29): 50 dilin adı 30-dan çox yazı sistemindədir — ilk düzülüşdə şrift
+   seçimi/shaping telefonda (CPU ×4) ~0.35 s idi və footer boş vaxtda qurulanda (DeferRender
+   delay) uzun səhifədə (/quran) bütün sənədin yenidən düzülüşü ilə birlikdə 0.7 s-lik tapşırıq
+   olurdu. Zolaq ekrana yaxınlaşana qədər render olunmur; overflow: hidden artıq var — paint
+   containment görünüşü dəyişmir. Yalnız sürüşən (bir sətirli, ölçülüb: 38px) rejimdə —
+   hərəkəti azaltda sətirlər bükülür (360px-də ~950px) və təxmini hündürlük sıçrayış verərdi. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.no-cv) .vx-marquee { content-visibility: auto; contain-intrinsic-block-size: auto 38px; }
+}
 .vx-marquee__track {
   display: flex;
   width: max-content;

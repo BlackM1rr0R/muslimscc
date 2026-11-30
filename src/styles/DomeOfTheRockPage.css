@@ -1,0 +1,141 @@
+/* ══════════════════════════════════════════════════════
+   /dome-of-the-rock — Qübbətüs-Səxra (components/domerock/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Sonsuz animasiya yoxdur:
+   laylar yalnız keçidlə (opacity, stroke-dashoffset) görünür; azaldılmış hərəkətdə keçid yoxdur.
+   360px-də tək sütun; şəkillər eni 100%.
+   ══════════════════════════════════════════════════════ */
+.dr-page {
+  --dr-gold: #b8862b;
+  --dr-blue: #2f5f9e;
+  --dr-stone: color-mix(in srgb, var(--surface-1) 70%, #b9a58a);
+  --dr-rock: color-mix(in srgb, #8a7a66 70%, var(--surface-1));
+  --dr-line: color-mix(in srgb, var(--brand) 80%, var(--text-strong));
+  --dr-leaf: #4f8a4b;
+}
+[data-theme="dark"] .dr-page { --dr-gold: #e0b45c; --dr-blue: #7fa6dc; --dr-stone: color-mix(in srgb, var(--surface-2) 70%, #8f7d64); --dr-rock: #7b6c5a; --dr-leaf: #7fbf73; }
+
+.dr-hero .breadcrumb, .dr-hero .bc-list { justify-content: flex-start; }
+.dr-hero .ui-container { text-align: start; }
+.dr-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+.dr-sub { margin: 0 0 var(--space-2, 8px); font-size: var(--step-1); color: var(--text-strong); }
+.dr-note { margin: 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+
+/* — Qurucu — */
+.dr-build { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) {
+  .dr-build { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .dr-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+  .dr-ayahs { grid-column: 1 / -1; }
+}
+.dr-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
+.dr-stage__art, .dr-stage__sec { border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); width: 100%; max-width: 460px; justify-self: center; position: relative; }
+.dr-stage__lbl { position: absolute; inset-block-start: 8px; inset-inline-start: 12px; margin: 0; font: 600 var(--step--1)/1.2 var(--font-label); color: var(--text-muted); }
+.dr-svg { display: block; width: 100%; height: auto; direction: ltr; }
+.dr-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.dr-toggle { min-height: 44px; gap: 6px; }
+.dr-toggle[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.dr-status { margin: 0; min-height: 3em; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; text-align: center; }
+.dr-stage__cap { display: grid; gap: 4px; color: var(--text-muted); line-height: 1.5; }
+
+/* SVG laylar */
+.dr-l { opacity: 0; transition: opacity .45s ease; }
+.dr-l.is-on { opacity: 1; }
+.dr-l.is-on.is-ghost { opacity: .45; }
+.dr-cons.is-hidden { display: none; }
+.dr-l [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s cubic-bezier(.3, .7, .3, 1); }
+.dr-l.is-on [pathLength] { stroke-dashoffset: 0; }
+
+.dr-bg { fill: color-mix(in srgb, var(--accent) 8%, var(--surface-1)); }
+.dr-north path { fill: var(--text-muted); }
+.dr-north text, .dr-t, .dr-readout text { fill: var(--text-strong); font: 600 11px/1 var(--font-label); }
+.dr-readout text { font-size: 12px; }
+.dr-rock { fill: var(--dr-rock); stroke: color-mix(in srgb, var(--dr-rock) 60%, #000); stroke-width: 1.2; }
+.dr-cave { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.dr-c, .dr-sq, .dr-ext, .dr-oct { fill: none; stroke: var(--dr-line); stroke-width: 1.4; }
+.dr-c--main { stroke-width: 1.8; }
+.dr-sq--b { stroke: var(--dr-gold); }
+.dr-ext { stroke-width: 1; stroke: color-mix(in srgb, var(--dr-line) 70%, transparent); }
+.dr-oct { stroke-width: 2.2; }
+.dr-node { fill: var(--dr-gold); }
+.dr-dim { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.dr-wall { fill: var(--dr-stone); stroke: var(--text-muted); stroke-width: 1; }
+.dr-door { fill: var(--brand); stroke: var(--surface-1); stroke-width: 1; }
+.dr-arcline { fill: none; stroke: color-mix(in srgb, var(--text-muted) 60%, transparent); stroke-width: 1; }
+.dr-pier { fill: var(--dr-stone); stroke: var(--text-strong); stroke-width: 1; }
+.dr-col { fill: var(--surface-1); stroke: var(--text-strong); stroke-width: 1; }
+.dr-domefill { fill: color-mix(in srgb, var(--dr-gold) 30%, transparent); stroke: var(--dr-gold); stroke-width: 1.6; }
+.dr-win { stroke: var(--dr-blue); stroke-width: 2.4; stroke-linecap: round; }
+.dr-rib { stroke: color-mix(in srgb, var(--dr-gold) 55%, transparent); stroke-width: .8; }
+.dr-band { fill: none; stroke: var(--dr-blue); stroke-width: 3; }
+.dr-leaf { fill: var(--dr-leaf); }
+.dr-ground { fill: color-mix(in srgb, var(--text-muted) 25%, var(--surface-1)); }
+.dr-roof { fill: color-mix(in srgb, var(--text-muted) 45%, var(--surface-1)); }
+.dr-winline { stroke: var(--dr-blue); stroke-width: 3; }
+.dr-beam { fill: var(--dr-gold); }
+.dr-bandfill { fill: var(--dr-blue); }
+.dr-drum { fill: var(--dr-stone); stroke: var(--text-muted); stroke-width: 1; }
+.dr-drumwin { fill: var(--dr-blue); }
+.dr-domein { fill: none; stroke: color-mix(in srgb, var(--dr-gold) 60%, transparent); stroke-width: 1; stroke-dasharray: 3 3; }
+.dr-finial { stroke: var(--dr-gold); stroke-width: 2.4; }
+.dr-finial__ball { fill: var(--dr-gold); }
+
+/* — Addımlar və panel — */
+.dr-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.dr-side .ui-title { margin: 0; }
+.dr-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+.dr-step { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px; border: 1px solid var(--line-strong, var(--line));
+  border-radius: var(--radius-md); background: var(--surface-1); color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; }
+.dr-step:hover { background: var(--surface-2); }
+.dr-step:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.dr-step[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.dr-step__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--brand); color: var(--text-strong); font-size: .8rem; background: var(--surface-1); }
+.is-done .dr-step__n, .is-on .dr-step__n { background: var(--brand); color: var(--surface-1); }
+.dr-panel, .dr-ratio { padding: var(--space-4, 16px); min-width: 0; }
+.dr-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.dr-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.dr-panel p, .dr-ratio p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.dr-panel__note { color: var(--text-secondary, var(--text-body)); padding-inline-start: 12px; border-inline-start: 3px solid var(--brand); }
+.dr-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-block-start: var(--space-3, 12px); }
+.dr-nav .ui-btn { min-height: 44px; gap: 6px; }
+.dr-table { width: 100%; border-collapse: collapse; margin-block: 8px; font-size: var(--step--1); }
+.dr-table th, .dr-table td { padding: 8px 6px; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
+.dr-table thead th { color: var(--text-muted); font-weight: 600; }
+.dr-table td { white-space: nowrap; }
+.dr-ayahs { min-width: 0; display: grid; gap: var(--space-3, 12px); }
+
+/* — Əqsa izahı və hədis istinadı — */
+.dr-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.dr-aqsa { margin-block-start: 0; border-inline-start: 4px solid var(--brand); }
+.dr-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.dr-about p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
+.dr-hrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.dr-hrow__lbl { color: var(--text-muted); font-size: var(--step--1); }
+.dr-hlink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; }
+.dr-hlink:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Mənbə sətri — */
+.dr-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.dr-src a, .dr-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.dr-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.dr-src a:focus-visible, .dr-srclist a:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Xronologiya — */
+.dr-tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; position: relative; }
+.dr-tl::before { content: ''; position: absolute; inset-block: 6px; inset-inline-start: 9px; width: 2px; background: var(--line-strong, var(--line)); }
+.dr-tl__item { position: relative; padding-inline-start: 32px; }
+.dr-tl__dot { position: absolute; inset-inline-start: 3px; top: 18px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface-1); border: 3px solid var(--brand); }
+.dr-tl__card { padding: var(--space-3, 12px) var(--space-4, 16px); min-width: 0; }
+.dr-tl__when { margin: 0; color: var(--text-muted); font-size: var(--step--1); font-weight: 600; }
+.dr-tl__h { margin: 2px 0 6px; font-size: var(--step-0); color: var(--text-strong); }
+.dr-tl__card p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+
+/* — Faktlar və mənbələr — */
+.dr-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.dr-fact { padding: var(--space-4, 16px); }
+.dr-fact p { margin: 0; line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.dr-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dr-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) { .dr-l, .dr-l [pathLength] { transition: none; } }
+html.a11y-reduce-motion .dr-l, html.a11y-reduce-motion .dr-l [pathLength],
+html.a11y-motion-user .dr-l, html.a11y-motion-user .dr-l [pathLength] { transition: none; }

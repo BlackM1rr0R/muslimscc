@@ -18,7 +18,10 @@ const ASSET_CACHE_MAX = 200
 // istifadəçinin əzan bildirişi ayarları da itirdi.
 // v5.7: 'qm-audio-v1' — istifadəçinin oflayn saxladığı Quran səsi (utils/quranAudio)
 const AUDIO_CACHE = 'qm-audio-v1'
-const KEEP_CACHES = [CACHE_NAME, ASSET_CACHE, AUDIO_CACHE, 'muslims-notif-data', 'muslims-notif-shown']
+// 2026-11-29: istifadəçinin "Oflayn saxla" ilə yüklədiyi səhifə paketi (components/OfflinePack.jsx →
+// PACK_CACHE; /prayerguide: HTML, chunk-lar, zikr və hərf səsləri). /assets/ keşi kimi kəsilmir.
+const PACK_CACHE = 'muslims-cc-pack-v1'
+const KEEP_CACHES = [CACHE_NAME, ASSET_CACHE, AUDIO_CACHE, PACK_CACHE, 'muslims-notif-data', 'muslims-notif-shown']
 
 const PRECACHE_URLS = [
   '/',
@@ -148,9 +151,9 @@ async function staleWhileRevalidate(e) {
 // v5.7: oflayn saxlanmış Quran səsi. Brauzer səsi hissə-hissə (Range) istəyir —
 // keşdəki tam fayldan 206 cavabı burada qurulur (Safari yalnız 206 qəbul edir).
 // Keşdə yoxdursa — adi şəbəkə sorğusu.
-async function offlineAudio(request) {
+async function offlineAudio(request, cacheName = AUDIO_CACHE) {
   try {
-    const hit = await (await caches.open(AUDIO_CACHE)).match(request.url)
+    const hit = await (await caches.open(cacheName)).match(request.url)
     if (hit) {
       const range = request.headers.get('range')
       if (!range) return hit
@@ -175,6 +178,11 @@ async function offlineAudio(request) {
   return fetch(request)
 }
 
+const isPackAudio = (href) => {
+  const u = new URL(href)
+  return u.origin === self.location.origin && (u.pathname.startsWith('/audio/prayer/') || u.pathname.startsWith('/audio/arabic/'))
+}
+
 self.addEventListener('fetch', (e) => {
   const { request } = e
 
@@ -184,6 +192,10 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET') return
   // v5.7: Quran səsi — oflayn saxlanıbsa keşdən (yuxarıda offlineAudio)
   if (request.url.startsWith('https://verses.quran.com/')) { e.respondWith(offlineAudio(request)); return }
+  // 2026-11-29: namaz təlimatının zikr və hərf səsləri (öz /audio/prayer/, /audio/arabic/) —
+  // "Oflayn saxla" paketi yüklənibsə keşdən (Range → 206, offlineAudio), yoxdursa adi şəbəkə sorğusu.
+  // Range yoxlamasından ƏVVƏL: <audio> bu faylları Range ilə istəyir
+  if (isPackAudio(request.url)) { e.respondWith(offlineAudio(request, PACK_CACHE)); return }
   // Range sorğuları (audio/video) — keşlənmir
   if (request.headers.has('range')) return
 

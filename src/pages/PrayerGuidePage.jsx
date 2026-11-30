@@ -13,6 +13,8 @@
 //   çətin hərfləri səsi ilə göstərir (TranslitKey). Təşəhhüd addımlarında
 //   sağ əlin iki forması, baxış və ixtilaf qeydi (TashahhudHands).
 // • Kağızla namaz: ?mode=paper — tam ekran köməkçi (components/prayer/PaperMode).
+// • Fatihə blokunda hər söz düymədir: məna, oxunuş, səs (FatihaWords — tənbəl).
+// • Duaları əzbərləmək: #memorize bölməsi (PrayerMemorize — tənbəl, Leitner qutuları).
 // • Dəstəmaz: 8 addım, eyni üslubda təsvir (WuduPose) və dəlillər.
 // Məzmun və mənhəc qaydaları: src/data/prayerGuide.js.
 // ═══════════════════════════════════════════════════════
@@ -29,6 +31,7 @@ import WuduPose from '../components/prayer/WuduPose'
 import PrayerAudio from '../components/prayer/PrayerAudio'
 import PaperMode from '../components/prayer/PaperMode'
 import PrayerVideo from '../components/prayer/PrayerVideo'
+import OfflinePack from '../components/OfflinePack'
 import HandDetail, { hasHandDetail } from '../components/prayer/HandDetail'
 import TashahhudHands from '../components/prayer/TashahhudHands'
 import { TranslitKeyButton, TranslitKeyPanel } from '../components/prayer/TranslitKey'
@@ -51,6 +54,9 @@ import DeferRender from '../components/DeferRender'
 const SahwGuide = lazy(() => import('../components/prayer/SahwGuide'))
 const MuddWater = lazy(() => import('../components/MuddWater'))
 const RakatCounter = lazy(() => import('../components/prayer/RakatCounter'))
+// Sözbəsöz Fatihə və duaları əzbərləmə — ayrı chunk-lar (yalnız lazım olanda)
+const FatihaWords = lazy(() => import('../components/prayer/FatihaWords'))
+const PrayerMemorize = lazy(() => import('../components/prayer/PrayerMemorize'))
 
 // ── Surənin tam mənası (Fatihə, İxlas) ──
 // Ayələrin mənası yaddaşdan yazılmır: alquran.cloud-dan (QuranPage ilə eyni
@@ -109,7 +115,11 @@ function ZikrBlock({ id, lang, t, compact = false, fullMeaning }) {
   const tl = zikrTl(id, lang)
   return (
     <div className={`pg-zikr ${compact ? 'pg-zikr--compact' : ''}`} data-zikr={id}>
-      <p className="pg-zikr-ar ui-arabic" lang="ar" dir="rtl">{z.ar}</p>
+      {id === 'fatiha' && !compact ? (
+        <Suspense fallback={<p className="pg-zikr-ar ui-arabic" lang="ar" dir="rtl">{z.ar}</p>}>
+          <FatihaWords lang={lang} />
+        </Suspense>
+      ) : <p className="pg-zikr-ar ui-arabic" lang="ar" dir="rtl">{z.ar}</p>}
       {tl && <p className="pg-zikr-tl">{tl}</p>}
       {!compact && (
         fullMeaning ? (
@@ -181,11 +191,11 @@ function Note({ note, ask, lang, t }) {
 
 // ── Dizayn v3: hero və yeni bölmələrin mətnləri (5 dil) ──
 const PG_X = {
-  az: { how: 'Necə işlədilir: aşağıda namazı seçin və «Növbəti» ilə addım-addım irəliləyin; klaviaturada ← → oxları da işləyir.', sPrayers: 'fərz namaz', sRakats: 'rükət gündə', sWudu: 'dəstəmaz addımı' },
-  en: { how: 'How to use: choose a prayer below and move step by step with “Next”; the ← → keys work too.', sPrayers: 'obligatory prayers', sRakats: 'rak‘ahs a day', sWudu: 'wudu steps' },
-  ru: { how: 'Как пользоваться: выберите намаз ниже и идите шаг за шагом кнопкой «Далее»; работают и клавиши ← →.', sPrayers: 'обязательных намазов', sRakats: 'ракаатов в день', sWudu: 'шагов омовения' },
-  ar: { how: 'طريقة الاستعمال: اختر الصلاة أدناه وتقدّم خطوة خطوة بزر «التالي»، وتعمل أسهم لوحة المفاتيح أيضًا.', sPrayers: 'صلوات مفروضة', sRakats: 'ركعة في اليوم', sWudu: 'خطوات الوضوء' },
-  tr: { how: 'Nasıl kullanılır: aşağıdan namazı seçin ve “Sonraki” ile adım adım ilerleyin; klavyede ← → okları da çalışır.', sPrayers: 'farz namaz', sRakats: 'rekat günde', sWudu: 'abdest adımı' },
+  az: { how: 'Necə işlədilir: aşağıda namazı seçin və «Növbəti» ilə addım-addım irəliləyin; klaviaturada ← → oxları da işləyir.', sPrayers: 'fərz namaz', sRakats: 'rükət gündə', sWudu: 'dəstəmaz addımı', memo: 'Duaları əzbərlə' },
+  en: { how: 'How to use: choose a prayer below and move step by step with “Next”; the ← → keys work too.', sPrayers: 'obligatory prayers', sRakats: 'rak‘ahs a day', sWudu: 'wudu steps', memo: 'Memorize the duas' },
+  ru: { how: 'Как пользоваться: выберите намаз ниже и идите шаг за шагом кнопкой «Далее»; работают и клавиши ← →.', sPrayers: 'обязательных намазов', sRakats: 'ракаатов в день', sWudu: 'шагов омовения', memo: 'Выучить мольбы' },
+  ar: { how: 'طريقة الاستعمال: اختر الصلاة أدناه وتقدّم خطوة خطوة بزر «التالي»، وتعمل أسهم لوحة المفاتيح أيضًا.', sPrayers: 'صلوات مفروضة', sRakats: 'ركعة في اليوم', sWudu: 'خطوات الوضوء', memo: 'احفظ الأذكار' },
+  tr: { how: 'Nasıl kullanılır: aşağıdan namazı seçin ve “Sonraki” ile adım adım ilerleyin; klavyede ← → okları da çalışır.', sPrayers: 'farz namaz', sRakats: 'rekat günde', sWudu: 'abdest adımı', memo: 'Duaları ezberle' },
 }
 const pickL = (o, lang) => pickUi(o, lang, 'en')
 
@@ -408,7 +418,14 @@ export default function PrayerGuidePage({ setPage }) {
   // /prayerguide#wudu — dəstəmaz rejimi ilə açılır (məs. "Yatmazdan əvvəl sünnə"dən); mount-dan sonra, prerender dəyişmir
   useEffect(() => {
     if (location.hash === '#wudu') { setMode('wudu'); setPrayerKey(null); setWuduStep(0) }
+    // /prayerguide#memorize — əzbər bölməsinə (tənbəl; yer tutucuya sürüşəndə qurulur)
+    if (location.hash === '#memorize') requestAnimationFrame(() => document.getElementById('memorize')?.scrollIntoView({ block: 'start' }))
   }, [location.hash])
+  const goMemo = (e) => {
+    e.preventDefault()
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById('memorize')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }
 
   const wudu = wuduStep < WUDU.length ? WUDU[wuduStep] : null
   const wuduSeq = WUDU.map(() => ({ rakat: 0 }))
@@ -433,6 +450,9 @@ export default function PrayerGuidePage({ setPage }) {
             <button type="button" className="ui-btn ui-btn--primary pg-paper-open" onClick={openPaper}>
               <Icon name="eye" className="ui-btn__icon" /> {t.paper}
             </button>
+            <a href="#memorize" className="ui-btn ui-btn--secondary pg-memo-open" onClick={goMemo}>
+              <Icon name="hifz" className="ui-btn__icon" /> {x.memo}
+            </a>
           </div>
         </div>
       </header>
@@ -636,6 +656,14 @@ export default function PrayerGuidePage({ setPage }) {
       <PrayerVideo lang={lang} />
       <RakatOverview lang={lang} />
       <Pillars lang={lang} />
+      {/* Namaz dualarını əzbərləmək — Leitner qutuları, irəliləyiş bu cihazda / sinxron */}
+      <div id="memorize" className="pg-memo-anchor">
+        <DeferRender height="760px" idle={false} rootMargin="400px 0px">
+          <Suspense fallback={<div style={{ minHeight: 760 }} />}>
+            <PrayerMemorize lang={lang} />
+          </Suspense>
+        </DeferRender>
+      </div>
       {/* v6.6: rəkət sayğacı — kamera ilə səcdəni tanıyır (toxunuşsuz) və ya toxunuşla */}
       <DeferRender height="420px" idle={false} rootMargin="400px 0px">
         <Suspense fallback={<div style={{ minHeight: 420 }} />}>
@@ -675,6 +703,8 @@ export default function PrayerGuidePage({ setPage }) {
           </ul>
         </div>
       </aside>
+      {/* İnternetsiz: bələdçi, səslər, Fatihə/İxlas mənası — istifadəçi özü yükləyir (utils/offlinePacks) */}
+      <OfflinePack pack="prayer" lang={lang} />
       <RelatedLinks items={RELATED} lang={lang} id="pg-related" />
 
       {paperOpen && <PaperMode lang={lang} t={t} onClose={closePaper} />}

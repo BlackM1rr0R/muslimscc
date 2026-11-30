@@ -1,7 +1,8 @@
 // ═══════════════════════════════════════════════════════
 // MakhrajSection (v6.2) — "Məxrəc kəsiyi" (/arabic#tajweed): ağız və boğazın yandan kəsiyi
 //
-//   <MakhrajSection lang="az" audio={audio} />
+//   <MakhrajSection lang="az" audio={audio} focus="qaf" />
+//   focus — /learn-arabic#makhraj-<hərf id> ilə açılanda seçilən hərf (data/arabicCourse.js LETTERS[].id)
 //
 // • 28 hərf → data/arabicCourse.js LETTERS[].makhraj (kursun öz açarı) → MAKHRAJ mətni (5 dil).
 //   Kəsikdə həmin yer parlayır; dil, dodaqlar və yumşaq damaq hərfin vəziyyətinə keçir
@@ -79,9 +80,23 @@ function poseOf(key) {
 }
 const reduced = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-reduce-motion'))
 
-export default function MakhrajSection({ lang = 'az', audio }) {
+export default function MakhrajSection({ lang = 'az', audio, focus = null }) {
   const t = pickUi(T, lang)
-  const [id, setId] = useState('qaf')
+  const focusOk = !!focus && LETTERS.some(l => l.id === focus)
+  const [id, setId] = useState(focusOk ? focus : 'qaf')
+  const rootRef = useRef(null)
+  // /learn-arabic#makhraj-<hərf>: həmin hərf seçilir və kəsik görünən yerə gəlir
+  // (iki kadr sonra — dərsin öz sürüşməsindən sonra işləsin)
+  useEffect(() => {
+    if (!focusOk) return undefined
+    setId(focus)
+    let r2 = 0
+    const r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => {
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      rootRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    }) })
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2) }
+  }, [focus, focusOk])
   const letter = LETTERS.find(l => l.id === id) || LETTERS[0]
   const key = letter.makhraj
   const m = MK[key] || MK.jawf
@@ -136,7 +151,7 @@ export default function MakhrajSection({ lang = 'az', audio }) {
   const gy = m.at[1] + ((m.area === 'lisan' && m.at[0] > 300) || m.area === 'shafatan' ? jy / 2 : 0)
 
   return (
-    <section className="mkh ui-card" aria-labelledby="mkh-title" data-testid="makhraj">
+    <section ref={rootRef} className="mkh ui-card" aria-labelledby="mkh-title" data-testid="makhraj" data-letter={id}>
       <div className="mkh__head">
         <span className="ui-eyebrow">{t.ey}</span>
         <h3 id="mkh-title" className="ui-title ui-title--sm">{t.title}</h3>

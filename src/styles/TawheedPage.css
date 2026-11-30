@@ -121,6 +121,8 @@
 .tw-callout p { margin: 0; line-height: var(--lh-body, 1.6); }
 .tw-conds { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
 .tw-cond { padding: var(--space-4, 16px); display: grid; gap: 8px; min-width: 0; }
+/* Dərin keçid (#tw-cond-<id>): kart başlığın altında qalmasın */
+.tw-cond[id] { scroll-margin-top: calc(var(--header-h, 64px) + 16px); }
 .tw-cond--extra { border-style: dashed; border-color: var(--tw-gold); }
 .tw-cond__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tw-cond__n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--tw-gold) 18%, var(--surface-1)); color: var(--text-strong); font-weight: 700; border: 1px solid var(--tw-gold); }

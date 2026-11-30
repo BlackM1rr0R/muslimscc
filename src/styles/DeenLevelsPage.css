@@ -1,0 +1,167 @@
+/* ══════════════════════════════════════════════════════
+   /islam-iman-ihsan — İslam, İman, İhsan (components/deen/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Toxunma hədəfi ≥ 44px. 360px-də tək sütun.
+   Hərəkət: yalnız rəng/opacity/transform keçidi (sonlu, qısa); azaldılmış hərəkətdə keçid yoxdur.
+   Üst-üstə panellər (grid-area 1/1) — sekmə/rejim dəyişəndə hündürlük sabit, səhifə tullanmır.
+   ══════════════════════════════════════════════════════ */
+.dl-page {
+  --dl-islam: var(--brand);
+  --dl-iman: #2f6fb0;
+  --dl-ihsan: #b8862b;
+}
+[data-theme="dark"] .dl-page { --dl-iman: #7fb2ea; --dl-ihsan: #e0b45c; }
+
+.dl-hero .breadcrumb, .dl-hero .bc-list { justify-content: flex-start; }
+.dl-hero .ui-container { text-align: start; }
+.dl-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+.dl-lead--ev { margin-block-start: var(--space-4, 16px); }
+.dl-sub { margin: var(--space-5, 24px) 0 var(--space-2, 8px); font-size: var(--step-1); color: var(--text-strong); }
+.dl-page h2[tabindex="-1"]:focus { outline: none; }
+.dl-page h2[tabindex="-1"]:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 4px; border-radius: 4px; }
+.dl-page h2[id] { scroll-margin-top: calc(var(--header-h, 64px) + 16px); }
+.dl-toc { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: var(--space-3, 12px); }
+.dl-page .dl-toc__a, .dl-page .dl-chip { min-height: 44px; text-decoration: none; }
+.dl-more { margin: var(--space-3, 12px) 0 0; }
+.dl-more .ui-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.dl-note { display: flex; gap: 6px; align-items: flex-start; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; max-width: 75ch; }
+.dl-note svg { flex: none; margin-block-start: 2px; }
+.dl-callout { margin-block: var(--space-3, 12px); }
+.dl-callout p { margin: 0; line-height: var(--lh-body, 1.6); }
+.dl-ayahs { display: grid; gap: 0; }
+
+/* — Cəbrayıl hədisi — */
+.dl-jibril { padding: var(--space-4, 16px); }
+.dl-jibril__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-1); color: var(--text-strong); }
+.dl-jibril p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
+
+/* — Hədis istinadı, lüğət — */
+.dl-hadith { margin: 0 0 var(--space-2, 8px); display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-size: var(--step--1); color: var(--text-muted); }
+.dl-hlink { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; text-decoration: none; }
+.dl-hlink:hover { text-decoration: underline; }
+.dl-gloss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: var(--space-3, 12px) 0 0; }
+.dl-gloss__lbl { color: var(--text-muted); font-size: var(--step--1); }
+
+/* — Üç mərtəbə: dairələr + sekmələr — */
+.dl-rings { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) { .dl-rings { grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); } }
+.dl-rings__viz { display: grid; gap: 8px; justify-items: center; }
+/* Geniş ekranda dairələr panel uzun olanda da görünür qalır */
+@media (min-width: 900px) { .dl-rings__viz { position: sticky; top: calc(var(--header-h, 64px) + 16px); } }
+.dl-rings__svg { width: 100%; max-width: 340px; height: auto; display: block; }
+.dl-ring { cursor: pointer; }
+.dl-ring text { pointer-events: none; }
+.dl-ring circle { fill: color-mix(in srgb, var(--dl-c) 9%, var(--surface-1)); stroke: var(--dl-c); stroke-width: 1.5; transition: fill .2s ease, stroke-width .2s ease; }
+.dl-ring--islam { --dl-c: var(--dl-islam); }
+.dl-ring--iman { --dl-c: var(--dl-iman); }
+.dl-ring--ihsan { --dl-c: var(--dl-ihsan); }
+.dl-ring:hover circle { fill: color-mix(in srgb, var(--dl-c) 16%, var(--surface-1)); }
+.dl-ring.is-on circle { fill: color-mix(in srgb, var(--dl-c) 24%, var(--surface-1)); stroke-width: 4; }
+.dl-ring__name { font: 700 17px/1 var(--font-display, inherit); fill: var(--text-strong); }
+.dl-ring__ar { font-family: var(--font-arabic, inherit); font-size: 15px; fill: var(--text-muted); }
+.dl-rings__cap { margin: 0; max-width: 46ch; display: flex; gap: 6px; align-items: flex-start; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.dl-rings__cap svg { flex: none; margin-block-start: 2px; }
+.dl-rings__side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+
+.dl-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dl-tab {
+  display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; text-align: start; min-width: 0;
+  border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-1); color: var(--text-body);
+  font: inherit; cursor: pointer; transition: border-color .15s ease, background-color .15s ease;
+}
+.dl-tab--islam { --dl-c: var(--dl-islam); }
+.dl-tab--iman { --dl-c: var(--dl-iman); }
+.dl-tab--ihsan { --dl-c: var(--dl-ihsan); }
+.dl-tab:hover { border-color: var(--dl-c); }
+.dl-tab.is-on { border-color: var(--dl-c); background: color-mix(in srgb, var(--dl-c) 11%, var(--surface-1)); color: var(--text-strong); }
+.dl-tab:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.dl-tab__n { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); color: var(--text-strong); font-weight: 700; font-size: var(--step--1); border: 2px solid var(--dl-c); }
+.dl-tab__txt { display: grid; gap: 2px; min-width: 0; }
+.dl-tab__nm { font-weight: 700; color: var(--text-strong); overflow-wrap: anywhere; }
+.dl-tab__ct { font-size: var(--step--1); color: var(--text-muted); }
+@media (max-width: 420px) { .dl-tab { flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding-inline: 6px; } .dl-tab__txt { justify-items: center; } }
+
+.dl-panels { display: grid; }
+.dl-panel { grid-area: 1 / 1; padding: var(--space-4, 16px); min-width: 0; border-inline-start: 4px solid var(--dl-c, var(--brand)); }
+.dl-panel[data-level="islam"] { --dl-c: var(--dl-islam); }
+.dl-panel[data-level="iman"] { --dl-c: var(--dl-iman); }
+.dl-panel[data-level="ihsan"] { --dl-c: var(--dl-ihsan); }
+.dl-panel[data-on="false"] { visibility: hidden; }
+.dl-panel[data-on="true"] { animation: dlIn var(--dur-2, .22s) ease both; }
+.dl-panel:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.dl-panel__head { margin-block-end: var(--space-2, 8px); }
+.dl-panel__h { margin: 0; font-size: var(--step-2, var(--step-1)); color: var(--text-strong); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.dl-panel__ar { font-size: 26px; line-height: 1.5; font-weight: 400; color: var(--text-muted); }
+.dl-panel__short { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--accent-text, var(--text-muted)); font-weight: 600; }
+.dl-panel__text { margin: 0 0 var(--space-2, 8px); line-height: var(--lh-body, 1.6); color: var(--text-body); }
+.dl-block__h { display: flex; align-items: center; gap: 6px; margin: var(--space-3, 12px) 0 6px; font-size: var(--step-0, 1rem); color: var(--text-strong); }
+@keyframes dlIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* — Rükn kartları — */
+.dl-pillars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); align-items: start; }
+.dl-pillars--islam { --dl-c: var(--dl-islam); }
+.dl-pillars--iman { --dl-c: var(--dl-iman); }
+.dl-pillar { padding: var(--space-4, 16px); display: grid; gap: 8px; min-width: 0; border-block-start: 3px solid var(--dl-c); }
+.dl-pillar__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dl-pillar__n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--dl-c) 14%, var(--surface-1)); color: var(--text-strong); font-weight: 700; border: 1px solid var(--dl-c); }
+.dl-pillar__ar { font-size: 24px; line-height: 1.6; color: var(--text-strong); }
+.dl-pillar__h { margin: 0; font-size: var(--step-1); color: var(--text-strong); }
+.dl-pillar__text { margin: 0; line-height: var(--lh-body, 1.6); color: var(--text-body); }
+.dl-pillar__links { margin: 0; }
+.dl-pillar__toggle { justify-self: start; min-height: 44px; }
+.dl-pillar .kh-ayah, .dl-step .kh-ayah { margin-block-start: 0; }
+
+/* — İhsanın iki dərəcəsi: pillə — */
+.dl-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); }
+.dl-step { --dl-c: var(--dl-ihsan); padding: var(--space-4, 16px); display: grid; gap: 8px; min-width: 0; border-inline-start: 4px solid var(--dl-c); }
+.dl-step--up { background: color-mix(in srgb, var(--dl-c) 9%, var(--surface-1)); }
+@media (min-width: 720px) { .dl-step--up { margin-inline-end: 12%; } .dl-step--base { margin-inline-start: 12%; } }
+.dl-step__lvl { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: var(--step--1); font-weight: 700; color: var(--accent-text, var(--text-muted)); }
+.dl-step__h { margin: 0; font-size: var(--step-1); color: var(--text-strong); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.dl-step__ar { font-size: 22px; font-weight: 400; color: var(--text-muted); }
+.dl-step__tl { color: var(--text-muted); font-weight: 400; font-size: var(--step--1); }
+.dl-step__text { margin: 0; line-height: var(--lh-body, 1.6); color: var(--text-body); }
+
+/* — İslam və iman: ayrı / birlikdə — */
+.dl-rel { display: grid; gap: var(--space-3, 12px); }
+.dl-rel__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3, 12px) var(--space-5, 24px); }
+.dl-rel__svg { width: 100%; max-width: 240px; height: auto; display: block; }
+.dl-rel__outer { fill: color-mix(in srgb, var(--dl-islam) 12%, var(--surface-1)); stroke: var(--dl-islam); stroke-width: 2; }
+.dl-rel__inner {
+  fill: color-mix(in srgb, var(--dl-iman) 14%, transparent); stroke: var(--dl-iman); stroke-width: 2; stroke-dasharray: 5 4;
+  transform-box: view-box; transform-origin: 120px 190px; transition: transform .35s var(--ease-out, ease);
+}
+.dl-rel[data-mode="together"] .dl-rel__inner { transform: scale(.58); stroke-dasharray: none; }
+.dl-rel__lbl text { font: 700 16px/1 var(--font-display, inherit); fill: var(--text-strong); }
+.dl-rel__lbl .dl-rel__sub { font-weight: 400; font-size: 13px; fill: var(--text-muted); }
+.dl-rel__lbl { transition: opacity .25s ease; }
+.dl-rel[data-mode="together"] .dl-rel__lbl--both,
+.dl-rel[data-mode="apart"] .dl-rel__lbl--pair { opacity: 0; }
+.dl-rel__seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.dl-page .dl-rel__btn { min-height: 44px; }
+.dl-rel__panels { display: grid; }
+.dl-rel__panel { grid-area: 1 / 1; padding: var(--space-4, 16px); min-width: 0; }
+.dl-rel__panel[data-on="false"] { visibility: hidden; }
+.dl-rel__h { margin: 0 0 6px; font-size: var(--step-1); color: var(--text-strong); }
+.dl-rel__panel > p { margin: 0 0 var(--space-2, 8px); line-height: var(--lh-body, 1.6); }
+
+.dl-scholars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.dl-scholar { padding: var(--space-4, 16px); }
+.dl-scholar__who { margin: 0 0 6px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text-strong); }
+.dl-scholar__text { margin: 0; line-height: var(--lh-body, 1.6); color: var(--text-body); }
+
+/* — Dərslər, terminlər, mənbələr — */
+.dl-lessons { --ui-tiles-min: 220px; }
+.dl-glosslist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.dl-chip__ar { color: var(--text-muted); font-family: var(--font-arabic, inherit); font-size: 15px; }
+.dl-srclist { list-style: none; margin: 0 0 var(--space-4, 16px); padding: 0; display: grid; gap: 4px; }
+.dl-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); overflow-wrap: anywhere; }
+.dl-about { padding: var(--space-4, 16px); }
+.dl-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-1); color: var(--text-strong); }
+.dl-about p { margin: 0; line-height: var(--lh-body, 1.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-ring circle, .dl-tab, .dl-rel__inner, .dl-rel__lbl { transition: none; }
+  .dl-panel[data-on="true"] { animation: none; }
+}
+html.a11y-reduce-motion .dl-ring circle, html.a11y-reduce-motion .dl-tab, html.a11y-reduce-motion .dl-rel__inner, html.a11y-reduce-motion .dl-rel__lbl { transition: none; }
+html.a11y-reduce-motion .dl-panel[data-on="true"] { animation: none; }

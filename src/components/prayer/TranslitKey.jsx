@@ -6,12 +6,18 @@
 //   tələffüz izahı və səs düyməsi (public/audio/arabic/<id>.wav — ərəb kursu
 //   ilə eyni fayllar, lisenziyası arabicCourseCredits.js-də). Həmzənin (ء)
 //   ayrıca səs faylı yoxdur — düymə göstərilmir.
+// • «Məxrəc» keçidi — ərəb kursunda həmin hərfin ağız/boğaz kəsiyi
+//   (/learn-arabic#makhraj-<hərf id>, MakhrajSection). Həmzə kursda ayrıca
+//   hərf deyil — keçid yoxdur.
 // • İşarələr çeviricinin öz cədvəlindəndir (PRAYER_TRANSLIT_MARKS) — mətnlə
 //   həmişə üst-üstə düşür. ru-da işarəli yazılış yoxdur: yalnız qeyd görünür.
 // • Panel bağlıdır (prerender ilə ilk render eynidir); dialoq deyil, açılıb-
 //   bağlanan bölmədir — fokus düymədə qalır.
 // ═══════════════════════════════════════════════════════
+import { useNavigate } from 'react-router-dom'
 import Icon from '../Icon'
+import { isPlainClick } from '../PageLink'
+import { pathFor } from '../../seo/routes'
 import { letterAudioUrl, useCourseAudio } from '../arabic/useCourseAudio'
 import { translitMarks } from './zikrTl'
 import { pickUi } from '../../utils/uiText'
@@ -21,27 +27,27 @@ export const TL_KEY_ID = 'pg-tlkey'
 const TXT = {
   az: {
     key: 'Hərf açarı', title: 'Çətin hərflər və işarələri',
-    play: (l) => `${l} hərfini dinlə`, long: 'uzun sait', double: 'qoşa hərf — şəddə (iki dəfə tələffüz)',
+    play: (l) => `${l} hərfini dinlə`, mkh: 'Məxrəc', mkhLabel: (l) => `Məxrəc: ${l} hərfi — ağız və boğaz kəsiyi`, long: 'uzun sait', double: 'qoşa hərf — şəddə (iki dəfə tələffüz)',
     note: 'Transliterasiya yalnız köməkçidir: ərəb səslərinin bəzisini latın hərfi tam vermir. Düzgün tələffüzü «Dinlə» düyməsi ilə qulaqdan və mümkünsə bir müəllimdən öyrənin.',
   },
   en: {
     key: 'Letter key', title: 'Hard letters and their marks',
-    play: (l) => `Listen to the letter ${l}`, long: 'long vowel', double: 'doubled letter — shadda (pronounced twice)',
+    play: (l) => `Listen to the letter ${l}`, mkh: 'Makhraj', mkhLabel: (l) => `Makhraj: the letter ${l} — mouth and throat diagram`, long: 'long vowel', double: 'doubled letter — shadda (pronounced twice)',
     note: 'Transliteration is only an aid: some Arabic sounds cannot be fully shown in Latin letters. Learn the correct pronunciation by listening (the "Listen" button) and, if you can, from a teacher.',
   },
   ru: {
     key: 'Ключ к буквам', title: 'Трудные буквы и их знаки',
-    play: (l) => `Послушать букву ${l}`, long: 'долгий гласный', double: 'удвоенная буква — шадда (произносится дважды)',
+    play: (l) => `Послушать букву ${l}`, mkh: 'Махрадж', mkhLabel: (l) => `Махрадж: буква ${l} — разрез рта и гортани`, long: 'долгий гласный', double: 'удвоенная буква — шадда (произносится дважды)',
     note: 'Транслитерация — лишь подспорье: некоторые арабские звуки нельзя точно передать буквами. Правильному произношению учитесь на слух (кнопка «Слушать») и, по возможности, у учителя.',
   },
   ar: {
     key: 'مفتاح الحروف', title: 'الحروف الصعبة وعلاماتها',
-    play: (l) => `استمع إلى حرف ${l}`, long: 'حرف مدّ', double: 'حرف مشدّد',
+    play: (l) => `استمع إلى حرف ${l}`, mkh: 'المخرج', mkhLabel: (l) => `المخرج: حرف ${l} — مقطع الفم والحلق`, long: 'حرف مدّ', double: 'حرف مشدّد',
     note: 'الكتابة بالحروف اللاتينية مُعينة فقط، وبعض الأصوات العربية لا تُنقل بها تمامًا؛ تعلّم النطق الصحيح بالاستماع ومن معلّم إن أمكن.',
   },
   tr: {
     key: 'Harf anahtarı', title: 'Zor harfler ve işaretleri',
-    play: (l) => `${l} harfini dinle`, long: 'uzun ünlü', double: 'çift harf — şedde (iki kez okunur)',
+    play: (l) => `${l} harfini dinle`, mkh: 'Mahreç', mkhLabel: (l) => `Mahreç: ${l} harfi — ağız ve boğaz kesiti`, long: 'uzun ünlü', double: 'çift harf — şedde (iki kez okunur)',
     note: 'Transliterasyon yalnızca bir yardımcıdır: bazı Arap sesleri Latin harfleriyle tam gösterilemez. Doğru telaffuzu "Dinle" düğmesiyle dinleyerek ve mümkünse bir hocadan öğrenin.',
   },
 }
@@ -97,6 +103,8 @@ export function TranslitKeyPanel({ open, lang }) {
   const t = pickUi(TXT, lang, 'en')
   const marks = translitMarks(lang)
   const { playing, play } = useCourseAudio()
+  const navigate = useNavigate()
+  const arabicPath = pathFor('arabic', lang)
   return (
     <div id={TL_KEY_ID} className="pg-tlkey" hidden={!open}>
       {open && (
@@ -115,7 +123,18 @@ export function TranslitKeyPanel({ open, lang }) {
                         <div key={x.ch} className="pg-tlkey-item">
                           <span className="pg-tlkey-ar ui-arabic" lang="ar" dir="rtl">{x.ch}</span>
                           <span className="pg-tlkey-mark">{marks[x.ch]}</span>
-                          <span className="pg-tlkey-hint">{pickUi(x.hint, lang, 'en')}</span>
+                          <span className="pg-tlkey-hint">
+                            {pickUi(x.hint, lang, 'en')}
+                            {x.audio && (() => {
+                              const href = `${arabicPath}#makhraj-${x.audio}`
+                              return (
+                                <a className="pg-tlkey-mkh" href={href} aria-label={t.mkhLabel(x.ch)} data-letter={x.audio}
+                                  onClick={(e) => { if (!isPlainClick(e)) return; e.preventDefault(); navigate(href) }}>
+                                  {t.mkh}<Icon name="arrow" size={12} className="ui-flip-rtl" />
+                                </a>
+                              )
+                            })()}
+                          </span>
                           {x.audio ? (
                             <button type="button" className="pg-tlkey-play" aria-pressed={on} aria-label={t.play(x.ch)}
                               onClick={() => play(k, letterAudioUrl(x.audio))}>

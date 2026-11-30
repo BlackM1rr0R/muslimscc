@@ -214,6 +214,14 @@ export const PAGES = [
   { key: 'caravanserai', path: 'caravanserai', priority: 0.70, changefreq: 'monthly' },
   // Hamam — kəsik: külhan, döşəmə altı, otaqların isinməsi; tanınmış hamamlar (components/hammam)
   { key: 'hammam', path: 'hammam', priority: 0.70, changefreq: 'monthly' },
+  // Badgir — küləyi tutan qüllə: kəsik (külək, gecə/gündüz, kəhriz), növlər, su anbarı, Yəzd (components/badgir)
+  { key: 'badgir', path: 'badgir', priority: 0.70, changefreq: 'monthly' },
+  // Hicaz dəmir yolu — Dəməşq → Mədinə xəritəsi, qatar, karvan və qatar müqayisəsi (components/hejaz)
+  { key: 'hejazrailway', path: 'hejaz-railway', priority: 0.70, changefreq: 'monthly' },
+  // Usturlab — lövhə (4 enlik), örümçək, alidada; ulduzla vaxt, zöhr/əsr tarixi (components/astrolabe)
+  { key: 'astrolabe', path: 'astrolabe', priority: 0.70, changefreq: 'monthly' },
+  // Kvadrat kufi (bənnai) qurucusu — şəbəkə, nümunələr, 4 qat simmetriya, SVG/PNG (components/squarekufic)
+  { key: 'squarekufic', path: 'square-kufic', priority: 0.70, changefreq: 'monthly' },
   // Mehrab və qiblə — mehrabı qurun, qiblə tarixdə necə tapılırdı (components/mihrab)
   { key: 'mihrab', path: 'mihrab', priority: 0.70, changefreq: 'monthly' },
   // Minbər — pillə-pillə, kündəkari, tanınmış minbərlər (components/minbar)
@@ -222,6 +230,10 @@ export const PAGES = [
   { key: 'bimaristan', path: 'bimaristan', priority: 0.70, changefreq: 'monthly' },
   // Beytül-Hikmə və tərcümə hərəkatı — kitabların yolu xəritəsi, mübahisəli tarix (components/baytalhikma)
   { key: 'baytalhikma', path: 'bayt-al-hikma', priority: 0.70, changefreq: 'monthly' },
+  // Qübbətüs-Səxra — Creswell-in konstruksiyası ilə səkkizbucaqlı plan, kəsik, qısa tarix (components/domerock)
+  { key: 'domeoftherock', path: 'dome-of-the-rock', priority: 0.70, changefreq: 'monthly' },
+  // Məscidi-Nəbəvinin genişlənməsi — zaman sürgüsü ilə böyüyən sxematik plan, sahələr mənbə ilə (components/nabawiexp)
+  { key: 'nabawiexpansion', path: 'nabawi-expansions', priority: 0.70, changefreq: 'monthly' },
   // Siyər — Peyğəmbərin ﷺ həyatı: Hicaz xəritəsi + zaman xətti (src/data/seerah.js, statik blok seo-body.mjs-də)
   { key: 'seerah',       path: 'seerah',       priority: 0.8,  changefreq: 'monthly' },
   // Hilyə-i Şərif — Osmanlı hilyə lövhəsi hissə-hissə (TDV «Hilye»; data/kiswaHilye.js; statik blok seo-body.mjs-də)
@@ -232,6 +244,8 @@ export const PAGES = [
   { key: 'learn',        path: 'learn',        priority: 0.85, changefreq: 'weekly'  },
   // Tövhid — üç növ, «Lə iləhə illəllah»ın mənası, nəfy və isbat, şərtlər (components/tawheed)
   { key: 'tawheed', path: 'tawheed', priority: 0.80, changefreq: 'monthly' },
+  // İslam, İman, İhsan — dinin üç mərtəbəsi, rüknlər, ihsanın dərəcələri, İslam və iman (components/deen)
+  { key: 'deenlevels', path: 'islam-iman-ihsan', priority: 0.80, changefreq: 'monthly' },
   { key: 'holyplaces',   path: 'holyplaces',   priority: 0.75, changefreq: 'monthly' },
   // Kisva yaxından — Kəbənin örtüyünün adlı hissələri, mənbəli faktlar, tarixi muzey nümunələri (data/kiswaHilye.js; statik blok seo-body.mjs-də)
   { key: 'kiswa',        path: 'kiswa',        priority: 0.70, changefreq: 'monthly' },

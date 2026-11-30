@@ -924,3 +924,32 @@ html[lang="ar"] .pm-say.is-m .pm-ar, html[lang="ar"] .pm-say.is-s .pm-ar { font-
 .pg-video__cap { display: grid; gap: 4px; color: var(--text-secondary); font-size: var(--step--1); }
 .pg-video__note { color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .pg-video__play { transition: none; } }
+
+/* ── Hərf açarı → məxrəc keçidi (ərəb kursunun ağız/boğaz kəsiyi) ── */
+.pg-tlkey-mkh { display: inline-flex; align-items: center; gap: 3px; min-height: 28px; margin-inline-start: 6px; padding: 0 6px; border-radius: var(--radius-md); color: var(--brand); font-size: var(--step--2); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.pg-tlkey-mkh:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+@media (hover: hover) { .pg-tlkey-mkh:hover { background: var(--brand-soft); } }
+
+/* ── Sözbəsöz Fatihə (components/prayer/FatihaWords) ── */
+.pg-fw-text { margin: 0; }
+.pg-fw-w { display: inline; margin: 0; padding: 0 3px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; line-height: inherit; cursor: pointer; transition: background-color .18s ease, color .18s ease; }
+.pg-fw-w:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.pg-fw-w.is-on { background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 -2px 0 var(--brand); }
+@media (hover: hover) { .pg-fw-w:hover { background: var(--surface-2); } }
+.pg-fw-sep { color: var(--accent-text); }
+.pg-fw-hint { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: var(--text-tertiary); font-size: var(--step--2); }
+.pg-fw-panel { margin-top: 10px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--brand-line); animation: pg-fw-in .2s ease both; }
+@keyframes pg-fw-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.pg-fw-head { display: flex; align-items: center; gap: 10px; }
+.pg-fw-ar { color: var(--text-strong); font-size: 30px; line-height: 1.4; }
+.pg-fw-pos { flex: 1; color: var(--text-tertiary); font-size: var(--step--2); }
+.pg-fw-close { display: inline-grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--text-secondary); cursor: pointer; }
+.pg-fw-close:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.pg-fw-tl { margin: 4px 0 0; color: var(--brand); font-weight: 600; }
+.pg-fw-tr { margin: 2px 0 0; color: var(--text-strong); font-size: var(--step-0); }
+.pg-fw-note, .pg-fw-muted { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; color: var(--text-secondary); font-size: var(--step--2); }
+.pg-fw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.pg-fw-status { color: var(--text-secondary); font-size: var(--step--2); }
+.pg-fw-src { margin: 8px 0 0; color: var(--text-tertiary); font-size: var(--step--2); }
+@media (prefers-reduced-motion: reduce) { .pg-fw-panel { animation: none; } .pg-fw-w { transition: none; } }
+.pg-memo-anchor { scroll-margin-top: calc(var(--header-h, 64px) + 8px); }

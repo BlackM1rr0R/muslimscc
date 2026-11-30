@@ -51,7 +51,7 @@ const CtaSection = lazy(() => HS().then((m) => ({ default: m.CtaSection })))
 const CV = {
   start: { '--cv-h': '420px' },
   feats: { '--cv-h': '560px' },
-  tw:    { '--cv-h': '1500px' },
+  tw:    { '--cv-h': '1800px' },   // + «Bu günün şərti» kartı (ölçülüb: 1440px — ~1720, 360px — ~2200–2400)
   names: { '--cv-h': '680px' },
   cta:   { '--cv-h': '420px' },
 }
@@ -573,7 +573,11 @@ export default function HomePage({ setPage }) {
       </DeferRender>
     ),
     tawheed: (
-      <DeferRender height={CV.tw['--cv-h']} idle={false} rootMargin={NEAR}>
+      // PERFORMANS (2026-11-29): Tövhid ilk bölmədir — telefonda hero-nun düz altında (ilk ekrandan
+      // ~400px aşağı). NEAR (900px) ilə yükləmə anında qurulurdu və ilk ekranın açılışı ilə yarışırdı
+      // (CPU ×4: 0.3–0.7 s-lik tapşırıq). İndi açılışdan sonra boş vaxtda və ya ekrana 300px qalmış
+      // (hansı tez olsa); masaüstündə ilk ekrandadırsa — dərhal. Yer tutucu eyni hündürlükdədir.
+      <DeferRender height={CV.tw['--cv-h']} delay={1500} rootMargin="300px 0px">
         <Suspense fallback={<Ph h={CV.tw} />}><TawheedSection lang={lang} cv={CV.tw} /></Suspense>
       </DeferRender>
     ),

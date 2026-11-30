@@ -139,11 +139,18 @@ const MosqueLampPage = lazy(() => import('./pages/MosqueLampPage'))
 const CharbaghPage = lazy(() => import('./pages/CharbaghPage'))
 const CaravanseraiPage = lazy(() => import('./pages/CaravanseraiPage'))
 const HammamPage = lazy(() => import('./pages/HammamPage'))
+const BadgirPage = lazy(() => import('./pages/BadgirPage'))
+const HejazRailwayPage = lazy(() => import('./pages/HejazRailwayPage'))
 const MihrabPage = lazy(() => import('./pages/MihrabPage'))
+const AstrolabePage = lazy(() => import('./pages/AstrolabePage'))
+const SquareKuficPage = lazy(() => import('./pages/SquareKuficPage'))
 const TawheedPage = lazy(() => import('./pages/TawheedPage'))
+const DeenLevelsPage = lazy(() => import('./pages/DeenLevelsPage'))
 const MinbarPage = lazy(() => import('./pages/MinbarPage'))
 const BimaristanPage = lazy(() => import('./pages/BimaristanPage'))
 const BaytAlHikmaPage = lazy(() => import('./pages/BaytAlHikmaPage'))
+const DomeOfTheRockPage = lazy(() => import('./pages/DomeOfTheRockPage'))
+const NabawiExpansionPage = lazy(() => import('./pages/NabawiExpansionPage'))
 const SeerahPage = lazy(() => import('./pages/SeerahPage'))
 const SahabePage = lazy(() => import('./pages/SahabePage'))
 const ScholarsPage = lazy(() => import('./pages/ScholarsPage'))
@@ -550,11 +557,18 @@ function AppInner() {
       case 'charbagh': return <CharbaghPage setPage={navigate} />
       case 'caravanserai': return <CaravanseraiPage setPage={navigate} />
       case 'hammam': return <HammamPage setPage={navigate} />
+      case 'badgir': return <BadgirPage setPage={navigate} />
+      case 'hejazrailway': return <HejazRailwayPage setPage={navigate} />
       case 'mihrab': return <MihrabPage setPage={navigate} />
+      case 'astrolabe': return <AstrolabePage setPage={navigate} />
+      case 'squarekufic': return <SquareKuficPage setPage={navigate} />
       case 'tawheed': return <TawheedPage setPage={navigate} />
+      case 'deenlevels': return <DeenLevelsPage setPage={navigate} />
       case 'minbar': return <MinbarPage setPage={navigate} />
       case 'bimaristan': return <BimaristanPage setPage={navigate} />
       case 'baytalhikma': return <BaytAlHikmaPage setPage={navigate} />
+      case 'domeoftherock': return <DomeOfTheRockPage setPage={navigate} />
+      case 'nabawiexpansion': return <NabawiExpansionPage setPage={navigate} />
       case 'seerah':        return <SeerahPage         setPage={navigate} />
       case 'sahaba':        return <SahabePage         setPage={navigate} />
       case 'scholars':      return <ScholarsPage       setPage={navigate} />

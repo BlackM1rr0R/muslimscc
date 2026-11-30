@@ -54,6 +54,10 @@ const P = {
   history: <><path d="M5.5 21.5h13M5.5 2.5h13" /><path d="M7 2.5v3.6a2 2 0 0 0 .6 1.4L12 12l4.4-4.5a2 2 0 0 0 .6-1.4V2.5" /><path d="M17 21.5v-3.6a2 2 0 0 0-.6-1.4L12 12l-4.4 4.5a2 2 0 0 0-.6 1.4v3.6" /></>,
   // Sinus rübü: dörddəbir dairə, şəbəkə xətləri və mərkəzdən ip
   sinequadrant: <><path d="M4 20V4a16 16 0 0 1 16 16z" /><path d="M9 20v-9.2M14 20v-5.4M4 15h9.2M4 10h5.6" /><path d="m4 20 11-8" /></>,
+  // Usturlab: asma halqası, disk, üfüq qövsü və fırlanan xətkeş
+  astrolabe: <><circle cx="12" cy="13.5" r="7.5" /><path d="M12 6V3.5" /><circle cx="12" cy="2.6" r=".9" /><path d="M5.2 15.5a7.2 7.2 0 0 0 13.6 0" /><path d="m8.5 18 7-9" /><circle cx="12" cy="13.5" r="1" /></>,
+  // Kvadrat kufi: kvadrat çərçivə içində bucaqlı həndəsi yazı xətləri
+  squarekufic: <><rect x="3.5" y="3.5" width="17" height="17" rx="1" /><path d="M7 7v10h10V7h-6v6h2V9" /></>,
   // Günbəzin akustikası: günbəz və səs dalğaları
   adhanreach: <><path d="M6 20.5V10l1.5-2 1.5 2v10.5" /><path d="M5 10h4" /><path d="M7.5 8V5.5" /><path d="M3.5 20.5h17" /><path d="M12 9.5a4 4 0 0 1 0 5" /><path d="M14.5 7.5a7 7 0 0 1 0 9" /><path d="M17 5.5a10 10 0 0 1 0 13" /></>,
   muqarnas: <><path d="M3.5 20.5h17" /><path d="M4.5 20.5V9.5a7.5 7.5 0 0 1 15 0v11" /><path d="M7.5 20.5v-6a4.5 4.5 0 0 1 9 0v6" /><path d="M4.5 12.5h3M16.5 12.5h3M10 9.5a2 2 0 0 1 4 0" /></>,
@@ -65,11 +69,19 @@ const P = {
   mosquelamp: <><path d="M12 2.5v2.5M9 8.5 12 5l3 3.5" /><path d="M8 8.5h8l-1.6 3.2c2.6.9 4.1 2.8 4.1 4.8 0 2.4-2.6 3.8-6.5 3.8s-6.5-1.4-6.5-3.8c0-2 1.5-3.9 4.1-4.8z" /><path d="m10 20.3-.6 1.2h5.2l-.6-1.2" /><path d="M12 14.2s-1 1-1 1.7a1 1 0 0 0 2 0c0-.7-1-1.7-1-1.7z" /></>,
   charbagh: <><rect x="3.5" y="3.5" width="17" height="17" rx="1.5" /><path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6" /><circle cx="12" cy="12" r="2.5" /></>,
   caravanserai: <><path d="M3.5 20.5h17" /><path d="M5 20.5V8.5h14v12" /><path d="M5 8.5V6h2v2.5M17 8.5V6h2v2.5" /><path d="M9.5 20.5v-4.5a2.5 2.5 0 0 1 5 0v4.5" /><path d="M8 11.5h1.5M14.5 11.5H16" /></>,
+  // Badgir (/badgir): ev, üstündə açıqlıqlı qüllə, soldan külək xətləri
+  badgir: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-7h6.5" /><path d="M11.5 20.5V5.5h6v15" /><path d="M10.5 5.5h8" /><path d="M13.5 8v3M15.5 8v3" /><path d="M2.5 8.5h6M4 11h4" /></>,
+  // Hicaz dəmir yolu (/hejaz-railway): parovoz və rels
+  hejazrailway: <><path d="M2.5 21h19" /><path d="M4 17.5V11h9v6.5" /><path d="M13 17.5V7.5h5.5v10" /><path d="M3 17.5h17" /><path d="M6.5 11V8M5.5 8h2" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="16" cy="19" r="1.5" /></>,
   hammam: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6a7 7 0 0 1 14 0v6" /><circle cx="9.5" cy="11" r=".6" /><circle cx="12" cy="9.8" r=".6" /><circle cx="14.5" cy="11" r=".6" /><path d="M9 4.5c-.8-.9.8-1.6 0-2.5M12 4.5c-.8-.9.8-1.6 0-2.5M15 4.5c-.8-.9.8-1.6 0-2.5" /></>,
   mihrab: <><path d="M4 20.5h16" /><path d="M5.5 20.5V4.5h13v16" /><path d="M8.5 20.5V12a3.5 3.5 0 0 1 7 0v8.5" /><path d="M12 8.5V7" /></>,
   // Tövhid (/tawheed): dairə içində tək dik xətt — «bir» (canlı təsviri yoxdur)
   tawheed: <><circle cx="12" cy="12" r="8.5" /><path d="M12 6.5v11" /><path d="M9.5 17.5h5" /></>,
+  // İslam, İman, İhsan (/islam-iman-ihsan): altda toxunan üç iç-içə dairə — dinin üç mərtəbəsi
+  deenlevels: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="15" r="6" /><circle cx="12" cy="18" r="3" /></>,
   minbar: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-3h3v-3h3v-3h3v-3h3v12" /><path d="M14 8.5v-3h3v3" /><path d="M15.5 5.5V3" /></>,
+  domeoftherock: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6l2-1.5h10l2 1.5v6" /><path d="M8.5 13v-2h7v2" /><path d="M8.5 11a3.5 3.5 0 0 1 7 0" /><path d="M12 7.5v-2" /><path d="M10.5 20.5v-3h3v3" /></>,
+  nabawiexpansion: <><path d="M3.5 3.5h17v17h-17z" /><path d="M8 20.5V9h12.5" /><path d="M12.5 20.5V14h8" /><circle cx="16.5" cy="17.25" r="1" /></>,
   kaabadoor: <><rect x="4" y="3.5" width="16" height="17" rx="1" /><path d="M8 20.5v-11a4 4 0 0 1 8 0v11" /><path d="M12 9.5v11" /><circle cx="10.6" cy="14.5" r=".6" /><circle cx="13.4" cy="14.5" r=".6" /></>,
   domeacoustics: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6h14v6" /><path d="M5 14.5a7 7 0 0 1 14 0" /><path d="M12 7.5V5" /><path d="M9.5 17.5a3.5 3.5 0 0 1 5 0" /></>,
   // Siyər: qatlanmış xəritə üzərində iki nöqtə arasında yol

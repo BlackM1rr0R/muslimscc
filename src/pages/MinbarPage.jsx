@@ -30,6 +30,8 @@ import '../styles/MinbarPage.css'
 const ALL_SRC = Object.values(MB_SRC)
 
 const RELATED = [
+  { page: 'nabawiexpansion', title: { az: 'Məscidi-Nəbəvinin genişlənməsi', en: 'Expansions of the Prophet’s Mosque', ru: 'Расширения Мечети Пророка', ar: 'توسعات المسجد النبوي', tr: 'Mescid-i Nebevî’nin genişlemeleri' },
+    text: { az: 'Minbər və Rövzə dövrbədövr böyüyən planda', en: 'The minbar and the Rawdah on a plan growing era by era', ru: 'Минбар и Рауда на плане, растущем от эпохи к эпохе', ar: 'المنبر والروضة على مسقط يكبر عصرًا بعد عصر', tr: 'Minber ve Ravza dönem dönem büyüyen planda' } },
   { page: 'mihrab', icon: 'qibla', title: { az: 'Mehrab və qiblə', en: 'The mihrab and the qibla', ru: 'Михраб и кибла', ar: 'المحراب والقبلة', tr: 'Mihrap ve kıble' },
     text: { az: 'Mehrabı qurun, qiblənin tarixi', en: 'Build a mihrab; how the qibla was found', ru: 'Постройте михраб; как находили киблу', ar: 'ابنِ محرابًا، وكيف عُرفت القبلة', tr: 'Mihrabı kurun; kıble nasıl bulunurdu' } },
   { page: 'hadithbooks', title: { az: 'Hədis kitabxanası', en: 'Hadith library', ru: 'Библиотека хадисов', ar: 'مكتبة الحديث', tr: 'Hadis kütüphanesi' },

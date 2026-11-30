@@ -27,6 +27,8 @@ import '../styles/CharbaghPage.css'
 const ALL_SRC = Object.values(CB_SRC)
 
 const RELATED = [
+  { page: 'badgir', title: { az: 'Badgir', en: 'The badgir', ru: 'Бадгир', ar: 'البادكير', tr: 'Bâdgîr' },
+    text: { az: 'Küləyi tutan qüllə və kəhrizdən sərin hava', en: 'The wind-catching tower and cool air from the qanat', ru: 'Башня-ловец ветра и прохлада из кяриза', ar: 'برج يصطاد الريح وهواء بارد من القناة', tr: 'Rüzgârı yakalayan kule ve kanattan serin hava' } },
   { page: 'sebil', title: { az: 'Səbil', en: 'The sebil', ru: 'Себиль', ar: 'السبيل', tr: 'Sebil' },
     text: { az: 'Osmanlı su çeşməsi: suyun yolu və vəqf', en: 'An Ottoman water fountain: the water’s path and the waqf', ru: 'Османский фонтан: путь воды и вакф', ar: 'سقاية الماء العثمانية: طريق الماء والوقف', tr: 'Osmanlı su yapısı: suyun yolu ve vakıf' } },
   { page: 'muqarnas', title: { az: 'Müqərnəs qurucusu', en: 'Muqarnas builder', ru: 'Конструктор мукарнасов', ar: 'صانع المقرنصات', tr: 'Mukarnas atölyesi' },

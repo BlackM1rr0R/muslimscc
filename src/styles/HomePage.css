@@ -862,6 +862,31 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
 .hp-names-grid--ar .hp-name-ar { font-size: 32px; }
 .hp-names-more { display: flex; justify-content: center; margin-top: 28px; }
 /* Tövhid → /tawheed (tam səhifə) */
+/* «Bu günün şərti» (components/home/TawDailyCard.jsx) — yer tutucu ilə kart eyni min-height-dədir (CLS yoxdur) */
+.hp-twd {
+  position: relative; display: grid; gap: 10px; max-width: 860px; margin: 24px auto 0; min-height: 360px;
+  padding: clamp(16px, 3vw, 24px); border-radius: var(--radius-xl, 20px);
+  background: var(--surface-1); border: 1px solid var(--line); border-inline-start: 4px solid var(--accent, var(--brand));
+  box-shadow: var(--shadow-1);
+}
+.hp-twd--ph { background: color-mix(in srgb, var(--surface-1) 55%, transparent); box-shadow: none; }
+.hp-twd__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.hp-twd__top p { margin: 0; }
+.hp-twd__ey { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent-text, var(--brand-strong, var(--brand))); text-transform: uppercase; letter-spacing: .04em; font-size: var(--step--1); }
+.hp-twd__of { color: var(--text-muted); font-size: var(--step--1); }
+.hp-twd__n { color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.hp-twd__h { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--text-strong); }
+.hp-twd__ar { font-family: var(--font-arabic); font-size: clamp(26px, 3.4vw, 32px); line-height: 1.6; font-weight: 400; }
+.hp-twd__nm { font-size: var(--step-1); }
+.hp-twd__nm small { color: var(--text-muted); font-weight: 400; font-size: var(--step--1); }
+.hp-twd__text { margin: 0; line-height: var(--lh-body, 1.6); color: var(--text-body); }
+.hp-twd__ayah { margin: 0; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface-2); }
+.hp-twd__a-ar { margin: 0; font-family: var(--font-arabic); font-size: clamp(19px, 2.4vw, 22px); line-height: 1.9; color: var(--text-strong); }
+.hp-twd__a-tr { margin: 6px 0 0; line-height: 1.55; color: var(--text-body); font-size: var(--step--1); }
+.hp-twd__a-ref { margin-top: 6px; color: var(--text-muted); font-size: var(--step--1); }
+.hp-twd__more { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; }
+@media (max-width: 700px) { .hp-twd { min-height: 480px; } }
+@media (min-width: 1100px) { .hp-tw .hp-twd { grid-column: 1 / -1; max-width: none; width: 100%; margin: 8px 0 0; } }
 .hp-tw-more { position: relative; display: flex; justify-content: center; margin-top: 24px; }
 .hp-tw-more .ui-btn { min-height: 44px; white-space: normal; text-align: center; }
 

@@ -36,6 +36,9 @@ const TOC = ['kinds', 'meaning', 'nafy', 'conds', 'links', 'sources']
 const MEANING_AR = 'لَا مَعْبُودَ بِحَقٍّ إِلَّا ٱللَّهُ'
 
 const RELATED = [
+  // lang-ok: terminlər azərbaycanca və türkcə eyni yazılır (İslam, İman, İhsan)
+  { page: 'deenlevels', title: { az: 'İslam, İman, İhsan', en: 'Islam, Iman, Ihsan', ru: 'Ислам, иман, ихсан', ar: 'الإسلام والإيمان والإحسان', tr: 'İslam, İman, İhsan' },
+    text: { az: 'Dinin üç mərtəbəsi və rüknləri', en: 'The three levels of the religion and their pillars', ru: 'Три ступени религии и их столпы', ar: 'مراتب الدين الثلاث وأركانها', tr: 'Dinin üç mertebesi ve rükünleri' } },
   { page: 'names', title: { az: 'Allahın 99 adı', en: 'The 99 Names of Allah', ru: '99 имён Аллаха', ar: 'أسماء الله الحسنى', tr: 'Allah’ın 99 ismi' },
     text: { az: 'Hər adın mənası və dəlili', en: 'The meaning and evidence of each name', ru: 'Смысл и довод каждого имени', ar: 'معنى كل اسم ودليله', tr: 'Her ismin anlamı ve delili' } },
   { page: 'quranprophets', title: { az: 'Quranda peyğəmbərlər', en: 'Prophets in the Quran', ru: 'Пророки в Коране', ar: 'الأنبياء في القرآن', tr: 'Kur’an’da peygamberler' },

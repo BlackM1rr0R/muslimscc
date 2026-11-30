@@ -1,0 +1,107 @@
+/* ══════════════════════════════════════════════════════
+   /nabawi-expansions — Məscidi-Nəbəvinin genişlənməsi (components/nabawiexp/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Sonsuz animasiya yoxdur:
+   kamera yalnız transform keçidi ilə hərəkət edir; azaldılmış hərəkətdə keçid yoxdur.
+   360px-də tək sütun.
+   ══════════════════════════════════════════════════════ */
+.nx-page {
+  --nx-cur: color-mix(in srgb, var(--brand) 28%, var(--surface-1));
+  --nx-cur-line: var(--brand);
+  --nx-old: color-mix(in srgb, var(--text-muted) 70%, transparent);
+  --nx-gold: #b8862b;
+  --nx-rawdah: #3f8f5a;
+  --nx-hatch: color-mix(in srgb, var(--nx-gold) 60%, transparent);
+}
+[data-theme="dark"] .nx-page { --nx-gold: #e0b45c; --nx-rawdah: #7fcf93; --nx-cur: color-mix(in srgb, var(--brand) 32%, var(--surface-2)); }
+
+.nx-hero .breadcrumb, .nx-hero .bc-list { justify-content: flex-start; }
+.nx-hero .ui-container { text-align: start; }
+
+/* — Plan — */
+.nx-build { display: grid; gap: var(--space-4, 16px); align-items: start; }
+@media (min-width: 900px) {
+  .nx-build { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .nx-stage { position: sticky; top: calc(var(--header-h, 64px) + 12px); }
+}
+.nx-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
+.nx-stage__art { border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); width: 100%; max-width: 460px; justify-self: center; }
+.nx-svg { display: block; width: 100%; height: auto; direction: ltr; }
+.nx-bg { fill: color-mix(in srgb, var(--accent) 8%, var(--surface-1)); }
+.nx-zoom { transform-origin: 0 0; transition: transform .8s cubic-bezier(.3, .7, .3, 1); }
+.nx-cur { fill: var(--nx-cur); stroke: var(--nx-cur-line); stroke-width: 2; stroke-linejoin: round; }
+.nx-old { fill: none; stroke: var(--nx-old); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.nx-extra { stroke: var(--nx-gold); stroke-width: 1.2; stroke-dasharray: 5 3; }
+.nx-hatch { stroke: var(--nx-hatch); stroke-width: 2; }
+.nx-rawdah { fill: color-mix(in srgb, var(--nx-rawdah) 30%, transparent); stroke: var(--nx-rawdah); stroke-width: 1.2; }
+.nx-mark circle { fill: var(--surface-1); stroke: var(--text-strong); stroke-width: 1.6; }
+.nx-mark text { fill: var(--text-strong); font-weight: 700; font-family: var(--font-label); }
+.nx-mark--hujrah circle { stroke: var(--nx-gold); }
+.nx-mark--hujrah.is-in circle { fill: color-mix(in srgb, var(--nx-gold) 22%, var(--surface-1)); }
+.nx-mark--rawdah circle { stroke: var(--nx-rawdah); }
+.nx-north path { fill: var(--text-muted); }
+.nx-north text, .nx-scale text { fill: var(--text-strong); font: 600 11px/1 var(--font-label); }
+.nx-scale line { stroke: var(--text-strong); stroke-width: 1.6; }
+
+.nx-slider { display: grid; gap: 2px; }
+.nx-slider__lbl { font: 600 var(--step--1)/1.2 var(--font-label); color: var(--text-strong); }
+.nx-slider input[type="range"] { width: 100%; min-width: 0; min-height: 44px; margin: 0; accent-color: var(--brand); }
+.nx-slider__ends { display: flex; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: var(--step--1); }
+.nx-ctrl { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.nx-ctrl .ui-btn { min-height: 44px; gap: 6px; flex: 1 1 110px; }
+.nx-ctrl .ui-btn[aria-pressed="true"] { border-color: var(--brand); }
+.nx-status { margin: 0; min-height: 3em; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; text-align: center; }
+.nx-stage__cap { display: grid; gap: 6px; color: var(--text-muted); line-height: 1.5; }
+.nx-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--step--1); color: var(--text-secondary, var(--text-body)); }
+.nx-legend li { display: flex; align-items: flex-start; gap: 8px; }
+.nx-key { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-block-start: 1px; border-radius: 4px; }
+.nx-key--cur { background: var(--nx-cur); border: 2px solid var(--nx-cur-line); }
+.nx-key--old { border: 1.5px dashed var(--nx-old); }
+.nx-key--n { border-radius: 50%; border: 1.5px solid var(--text-strong); font: 700 .7rem/1 var(--font-label); color: var(--text-strong); background: var(--surface-1); }
+
+/* — Dövrlər və panel — */
+.nx-side { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.nx-side .ui-title { margin: 0; }
+.nx-eras { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.nx-era { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 12px 6px 8px; border: 1px solid var(--line-strong, var(--line));
+  border-radius: var(--radius-md); background: var(--surface-1); color: var(--text-strong); font: 600 .875rem/1.25 var(--font-label); text-align: start; cursor: pointer; }
+.nx-era:hover { background: var(--surface-2); }
+.nx-era:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.nx-era[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
+.nx-era__n { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--brand); font-size: .8rem; background: var(--surface-1); }
+.is-done .nx-era__n, .is-on .nx-era__n { background: var(--brand); color: var(--surface-1); }
+.nx-era__txt { display: grid; gap: 2px; min-width: 0; }
+.nx-era__txt small { color: var(--text-muted); font-weight: 500; }
+.nx-panel { padding: var(--space-4, 16px); min-width: 0; }
+.nx-panel__step { margin: 0; color: var(--text-muted); font-size: var(--step--1); }
+.nx-panel__h { margin: 4px 0 8px; font-size: var(--step-1); color: var(--text-strong); }
+.nx-panel p { line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.nx-area { margin: 0 0 6px; }
+.nx-area__n { font: 700 var(--step-0)/1.3 var(--font-label); color: var(--text-strong); }
+.nx-area__alt { color: var(--text-secondary, var(--text-body)); font-size: var(--step--1); }
+.nx-times { margin: 0 0 8px; color: var(--brand-strong, var(--brand)); font-weight: 600; font-size: var(--step--1); }
+
+/* — Rövzə, hədis istinadı — */
+.nx-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.nx-rawdah-card { margin-block-start: 0; border-inline-start: 4px solid var(--nx-rawdah); }
+.nx-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.nx-about p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
+.nx-hrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.nx-hrow__lbl { color: var(--text-muted); font-size: var(--step--1); }
+.nx-hlink { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); font-weight: 600; }
+.nx-hlink:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Mənbə sətri — */
+.nx-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.nx-src a, .nx-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.nx-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.nx-src a:focus-visible, .nx-srclist a:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+
+/* — Faktlar və mənbələr — */
+.nx-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.nx-fact { padding: var(--space-4, 16px); }
+.nx-fact p { margin: 0; line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.nx-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.nx-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) { .nx-zoom { transition: none; } }
+html.a11y-reduce-motion .nx-zoom, html.a11y-motion-user .nx-zoom { transition: none; }

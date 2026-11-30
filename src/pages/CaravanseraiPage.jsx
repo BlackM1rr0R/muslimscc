@@ -26,6 +26,8 @@ const ALL_SRC = Object.values(CV_SRC)
 const WAQF_ICONS = { lodging: 'moon', bath: 'drop', mosque: 'prayer', pharmacy: 'flask', shoes: 'gift', fodder: 'leaf', farrier: 'shield', cart: 'refresh' }
 
 const RELATED = [
+  { page: 'hejazrailway', title: { az: 'Hicaz dəmir yolu', en: 'The Hejaz Railway', ru: 'Хиджазская железная дорога', ar: 'سكة حديد الحجاز', tr: 'Hicaz Demiryolu' },
+    text: { az: 'Karvanın 40 günlük yolu qatarla üç günə', en: 'A 40-day caravan route done by train in three days', ru: 'Сорокадневный караванный путь — за три дня поездом', ar: 'طريق القافلة ذو الأربعين يومًا بالقطار في ثلاثة أيام', tr: 'Kervanın 40 günlük yolu trenle üç günde' } },
   { page: 'history', title: { az: 'İslam tarixi', en: 'Islamic history', ru: 'История ислама', ar: 'التاريخ الإسلامي', tr: 'İslam tarihi' },
     text: { az: 'İbn Bəttutənin səyahəti qlobusda', en: 'Ibn Battuta’s journey on a globe', ru: 'Путешествие Ибн Баттуты на глобусе', ar: 'رحلة ابن بطوطة على الكرة الأرضية', tr: 'İbn Battûta’nın yolculuğu küre üzerinde' } },
   { page: 'hammam', title: { az: 'Hamam', en: 'The hammam', ru: 'Хаммам', ar: 'الحمّام', tr: 'Hamam' },

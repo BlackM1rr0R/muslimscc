@@ -190,6 +190,20 @@
 
 /* ── Surənin rozeti: kartın kənarında, yarısı kəsilmiş iri naxış ── */
 .surah-card { overflow: hidden; isolation: isolate; }
+/* PERFORMANS (2026-11-29): 114 kartın (~2000 DOM düyünü + rozet SVG-ləri) ekrandan kənarda
+   qalanlarının style/layout/paint işi brauzer ora çatanadək atlanır. Əvvəl telefonda (CPU ×4)
+   hər tam-səhifə yenidən düzülüşü (kartların gəlişi, rozetlərin dəyişməsi, html[data-sky],
+   footer-in dil zolağı) 0.4–1 s-lik tapşırıq idi. Kartın özündə overflow: hidden artıq var —
+   paint containment görünüşü dəyişmir. Təxmini hündürlük ölçülüb (az/ru/ar × 360–1440 px);
+   "auto" bir dəfə render olunmuş real hündürlüyü yadda saxlayır. Avtomatlaşdırılmış brauzerdə
+   (html.no-cv, wow.js) söndürülür — tam səhifə ekran şəkilləri boş kart göstərməsin. */
+.surah-card { content-visibility: auto; contain-intrinsic-block-size: auto 197px; }
+html[lang="ar"] .surah-card { contain-intrinsic-block-size: auto 116px; }
+@media (max-width: 767.98px) {
+  .surah-card { contain-intrinsic-block-size: auto 75px; }
+  html[lang="ar"] .surah-card { contain-intrinsic-block-size: auto 84px; }
+}
+html.no-cv .surah-card { content-visibility: visible; }
 /* Toxunuş dalğası (QuranPage.jsx → ripple) — açılış gözlənərkən dərhal cavab */
 .sc-ripple {
   position: absolute;
