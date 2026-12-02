@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } fro
 import { createPortal } from 'react-dom'
 import HeroOrnament from '../components/HeroOrnament'
 import { useLang } from '../contexts/LangContext'
-import { BOOK_CATEGORIES, DEFAULT_BOOKS, subscribeToBooks } from '../data/books'
+import { BOOK_CATEGORIES, DEFAULT_BOOKS, pinBooks, subscribeToBooks } from '../data/books'
 import useInfiniteList, { useSessionState } from '../hooks/useInfiniteList'
 import ListMore from '../components/ListMore'
 import BackToTop from '../components/BackToTop'
@@ -164,7 +164,7 @@ export default function BooksPage() {
 
   useEffect(() => {
     const unsubscribe = subscribeToBooks((items) => {
-      setBooks(items.length > 0 ? items : DEFAULT_BOOKS)
+      setBooks(pinBooks(items.length > 0 ? items : DEFAULT_BOOKS))
       setLoading(false)
     })
     return () => unsubscribe?.()

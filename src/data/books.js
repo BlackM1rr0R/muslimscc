@@ -194,6 +194,30 @@ function withCovers(items) {
   })
 }
 
+// ═══ SABİT KİTABLAR (sahibin seçimi, 2026-12-02) ═══
+// Siyahıda həmişə BİRİNCİ görünür: admin kitabları createdAt üzrə düzülür, ona görə paneldən əlavə
+// olunan kitab növbəti ilə yerindən düşərdi. Yalnız oxucu səhifələri (BooksPage, BookSection) işlədir —
+// admin paneldə görünmür (orada redaktə/silmə mümkün deyil). PDF müəllif hüququna görə mənbə saytdadır.
+export const PINNED_BOOKS = [
+  {
+    id: 'pin-en-muhum-dini-bilgiler',
+    title: { az: 'Ən mühüm dini bilgilər', en: '', ru: '', ar: '', tr: '' },
+    author: { az: 'Dr. Yusif ibn Əbdürrəhman ər-Rəşid', en: '', ru: '', ar: '', tr: '' },
+    description: { az: 'Dinin əsas bilgiləri iyirmi dərsdə. Tərcümə edən: Əbu Zeyd Həbibli.', en: '', ru: '', ar: '', tr: '' },
+    category: 'aqida',
+    coverUrl: '',
+    pdfUrl: 'https://sunna.az/documents/uploads/contents/files/2222.pdf',
+    pages: 91,
+    year: null,
+  },
+]
+
+/** Sabit kitablar + siyahı; eyni PDF admin siyahısında da varsa, təkrar göstərilmir */
+export function pinBooks(items) {
+  const pinned = new Set(PINNED_BOOKS.map(b => b.pdfUrl))
+  return [...withCovers(PINNED_BOOKS), ...items.filter(b => !pinned.has(b.pdfUrl))]
+}
+
 // ═══ ASYNC CRUD ═══
 export async function getBooks() {
   const items = await getAll(COLLECTIONS.BOOKS)

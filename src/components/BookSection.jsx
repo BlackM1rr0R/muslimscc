@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../contexts/LangContext'
-import { BOOK_CATEGORIES, DEFAULT_BOOKS, subscribeToBooks } from '../data/books'
+import { BOOK_CATEGORIES, DEFAULT_BOOKS, pinBooks, subscribeToBooks } from '../data/books'
 import Pagination from './Pagination'
 import Icon from './Icon'
 import '../styles/BookSection.css'
@@ -29,7 +29,7 @@ export default function BookSection({ setPage }) {
 
   useEffect(() => {
     const unsubscribe = subscribeToBooks((items) => {
-      setBooks(items.length > 0 ? items : DEFAULT_BOOKS)
+      setBooks(pinBooks(items.length > 0 ? items : DEFAULT_BOOKS))
       setLoading(false)
     })
     return () => unsubscribe?.()
