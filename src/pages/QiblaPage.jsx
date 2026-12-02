@@ -122,6 +122,7 @@ function BearingTape({ bearing, d }) {
 }
 
 const RELATED = [
+  { key: 'universetokaaba', title: { az: 'Kainatdan Kəbəyə', en: 'From the universe to the Kaaba', ru: 'От Вселенной до Каабы', ar: 'من الكون إلى الكعبة', tr: 'Evrenden Kâbe’ye' }, text: { az: 'Bir sürüşmədə yeddi miqyas', en: 'Seven scales in one scroll', ru: 'Семь масштабов за одну прокрутку', ar: 'سبعة مقاييس في تمريرة واحدة', tr: 'Tek kaydırmada yedi ölçek' } },
   { key: 'prayerguide', title: { az: 'Namaz necə qılınır', en: 'How to pray', ru: 'Как совершать намаз', ar: 'كيف تصلي', tr: 'Namaz nasıl kılınır' }, text: { az: 'Addım-addım bələdçi', en: 'Step-by-step guide', ru: 'Пошаговое руководство', ar: 'دليل خطوة بخطوة', tr: 'Adım adım rehber' } },
   { key: 'prayer', title: { az: 'Namaz vaxtları', en: 'Prayer times', ru: 'Время намаза', ar: 'مواقيت الصلاة', tr: 'Namaz vakitleri' }, text: { az: 'Bu günün vaxtları', en: 'Today’s times', ru: 'Время на сегодня', ar: 'أوقات اليوم', tr: 'Bugünün vakitleri' } },
   { key: 'mosques', title: { az: 'Yaxınlıqdakı məscidlər', en: 'Nearby mosques', ru: 'Мечети рядом', ar: 'المساجد القريبة', tr: 'Yakındaki camiler' }, text: { az: 'Xəritədə axtarış', en: 'Search on the map', ru: 'Поиск на карте', ar: 'البحث في الخريطة', tr: 'Haritada arama' } },

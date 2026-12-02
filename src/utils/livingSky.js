@@ -76,12 +76,49 @@ function nowInZone(tz) {
 }
 
 let timer = 0
+let lastSig = ''
+let liveApply = null      // real səmanı yenidən yazan funksiya (initLivingSky)
+
+// ── Önizləmə (ana səhifə, components/home/SunDrag) ──
+// Yalnız görünüş: heç nə saxlanmır. Mövqe (--sky-x/y) hər kadrda dəyişir — ona görə <html>-ə yox,
+// verilmiş elementlərə yazılır (bütün sənədin üslubu hər kadrda hesablanmasın); <html>-in fazası və
+// rəngləri yalnız faza dəyişəndə. Önizləmə gedərkən dəqiqəlik taymer səmaya toxunmur.
+let previewEls = null
+const POS = ['--sky-x', '--sky-xr', '--sky-y']
+export function previewSky(min, times, els = []) {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  const s = skyAt(min, times)
+  if (!previewEls) root.setAttribute('data-sky-real', root.getAttribute('data-sky') || '')
+  previewEls = els.filter(Boolean)
+  const vals = [`${s.x}%`, `${100 - s.x}%`, `${s.y}%`]
+  for (const el of previewEls) POS.forEach((k, i) => { if (el.style.getPropertyValue(k) !== vals[i]) el.style.setProperty(k, vals[i]) })
+  if (root.getAttribute('data-sky') !== s.phase) {
+    const [c1, c2] = COLORS[s.phase]
+    root.setAttribute('data-sky', s.phase)
+    root.style.setProperty('--sky-c', c1)
+    root.style.setProperty('--sky-c2', c2)
+  }
+}
+export function endSkyPreview() {
+  if (!previewEls || typeof document === 'undefined') return
+  const root = document.documentElement
+  for (const el of previewEls) POS.forEach(k => el.style.removeProperty(k))
+  previewEls = null
+  root.removeAttribute('data-sky-real')
+  lastSig = ''
+  if (liveApply) { liveApply(); return }
+  root.removeAttribute('data-sky')
+  for (const k of ['--sky-c', '--sky-c2']) root.style.removeProperty(k)
+}
+
 export function initLivingSky() {
   if (typeof window === 'undefined' || timer) return
   const root = document.documentElement
   let forced = ''
   try { forced = new URLSearchParams(window.location.search).get('sky') || '' } catch { /* */ }
   const apply = () => {
+    if (previewEls) return
     let s
     try {
       const loc = getPrayerLocation()
@@ -106,7 +143,7 @@ export function initLivingSky() {
     root.style.setProperty('--sky-c', c1)
     root.style.setProperty('--sky-c2', c2)
   }
-  let lastSig = ''
+  liveApply = apply
   apply()
   timer = setInterval(apply, 60 * 1000)
   // Şəhər seçimi toxunuşla olur — səma (bütün sənədin üslubu) toxunuşun ilk kadrından SONRA yenilənsin

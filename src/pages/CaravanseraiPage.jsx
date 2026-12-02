@@ -26,6 +26,8 @@ const ALL_SRC = Object.values(CV_SRC)
 const WAQF_ICONS = { lodging: 'moon', bath: 'drop', mosque: 'prayer', pharmacy: 'flask', shoes: 'gift', fodder: 'leaf', farrier: 'shield', cart: 'refresh' }
 
 const RELATED = [
+  { page: 'mostarbridge', title: { az: 'Mostar körpüsü', en: 'The Mostar bridge', ru: 'Мостарский мост', ar: 'جسر موستار', tr: 'Mostar Köprüsü' },
+    text: { az: 'Tağı daş-daş qurun', en: 'Build the arch stone by stone', ru: 'Постройте арку камень за камнем', ar: 'ابنِ القوس حجرًا حجرًا', tr: 'Kemeri taş taş kurun' } },
   { page: 'hejazrailway', title: { az: 'Hicaz dəmir yolu', en: 'The Hejaz Railway', ru: 'Хиджазская железная дорога', ar: 'سكة حديد الحجاز', tr: 'Hicaz Demiryolu' },
     text: { az: 'Karvanın 40 günlük yolu qatarla üç günə', en: 'A 40-day caravan route done by train in three days', ru: 'Сорокадневный караванный путь — за три дня поездом', ar: 'طريق القافلة ذو الأربعين يومًا بالقطار في ثلاثة أيام', tr: 'Kervanın 40 günlük yolu trenle üç günde' } },
   { page: 'history', title: { az: 'İslam tarixi', en: 'Islamic history', ru: 'История ислама', ar: 'التاريخ الإسلامي', tr: 'İslam tarihi' },
@@ -36,6 +38,8 @@ const RELATED = [
     text: { az: 'Yoldan keçənə pulsuz su və vəqf', en: 'Free water for passers-by, and the waqf', ru: 'Бесплатная вода прохожим и вакф', ar: 'ماء مجاني للمارّة والوقف', tr: 'Yoldan geçene bedava su ve vakıf' } },
   { page: 'muqarnas', title: { az: 'Müqərnəs qurucusu', en: 'Muqarnas builder', ru: 'Конструктор мукарнасов', ar: 'صانع المقرنصات', tr: 'Mukarnas atölyesi' },
     text: { az: 'Baş qapıların pilləli tağları', en: 'The stepped vaults of the great portals', ru: 'Ступенчатые своды порталов', ar: 'العقود المتدرّجة في البوابات', tr: 'Taçkapıların kademeli kavsaraları' } },
+  { page: 'silkroad', title: { az: 'İpək yolu', en: 'The Silk Road', ru: 'Шёлковый путь', ar: 'طريق الحرير', tr: 'İpek Yolu' },
+    text: { az: 'Şəhərlər, məscidlər və karvansaralar xəritədə', en: 'Cities, mosques and caravanserais on a map', ru: 'Города, мечети и караван-сараи на карте', ar: 'المدن والمساجد والخانات على الخريطة', tr: 'Haritada şehirler, camiler ve kervansaraylar' } },
 ]
 
 export default function CaravanseraiPage({ setPage }) {

@@ -1,0 +1,52 @@
+/* ══════════════════════════════════════════════════════
+   /mostar-bridge — tağın qurulması (components/mostar/*). Ortaq görünüş: CraftPage.css
+   Hərəkət: düşən daşlar və körpü üstünün görünməsi — SONLU, yalnız transform/opacity. Azaldılmış hərəkətdə
+   düşən daş göstərilmir, qalan hər şey statikdir.
+   ══════════════════════════════════════════════════════ */
+.mbr-page {
+  --mbr-stone: color-mix(in srgb, #d8cdb4 70%, var(--surface-1));
+  --mbr-edge: color-mix(in srgb, #6f634c 80%, var(--surface-1));
+  --mbr-wood: #a9743d;
+}
+[data-theme="dark"] .mbr-page { --mbr-stone: color-mix(in srgb, #b9ab8b 45%, var(--surface-1)); --mbr-edge: color-mix(in srgb, #e6d9bd 70%, var(--surface-1)); --mbr-wood: #d6a066; }
+.mbr-sky { fill: color-mix(in srgb, #8cc8f0 22%, var(--surface-1)); }
+.mbr-water { fill: color-mix(in srgb, #2f9d8f 45%, var(--surface-1)); }
+.mbr-rock { fill: color-mix(in srgb, #8b8577 45%, var(--surface-1)); stroke: var(--mbr-edge); stroke-width: 1.5; }
+.mbr-wood { fill: none; stroke: var(--mbr-wood); stroke-width: 5; stroke-linecap: round; }
+.mbr-wood--thin { stroke-width: 2.4; }
+.mbr-slot { cursor: pointer; }
+.mbr-slot path { fill: color-mix(in srgb, var(--surface-1) 55%, transparent); stroke: var(--mbr-edge); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.mbr-slot text { fill: var(--text-strong); font: 700 12px var(--font-label, sans-serif); pointer-events: none; }
+.mbr-slot:hover path { fill: color-mix(in srgb, var(--brand) 18%, var(--surface-1)); }
+.mbr-slot.is-on path { fill: var(--mbr-stone); stroke-dasharray: none; }
+.mbr-slot.is-on.is-key path { fill: color-mix(in srgb, var(--brand) 35%, var(--mbr-stone)); }
+.mbr-slot.is-hint path { stroke: var(--brand); stroke-width: 3; stroke-dasharray: none; }
+.mbr-deck { opacity: 0; }
+.is-done .mbr-deck { opacity: 1; }
+.mbr-span { fill: color-mix(in srgb, var(--mbr-stone) 75%, var(--surface-1)); stroke: var(--mbr-edge); stroke-width: 1.5; }
+.mbr-rail { fill: none; stroke: var(--mbr-edge); stroke-width: 5; stroke-linejoin: round; }
+.mbr-tower { fill: var(--mbr-stone); stroke: var(--mbr-edge); stroke-width: 1.5; }
+.mbr-fallen { display: none; }
+.mbr-fallen path { fill: var(--mbr-stone); stroke: var(--mbr-edge); stroke-width: 1.4; transform-box: fill-box; transform-origin: center; }
+.mbr-forces path { fill: none; stroke: #c0392b; stroke-width: 3.4; stroke-linecap: round; }
+[data-theme="dark"] .mbr-forces path { stroke: #ff8a7a; }
+.mbr-forces .is-push { stroke-width: 5; }
+.mbr-forces .is-load { stroke: var(--text-strong); }
+.mbr-fhead { fill: #c0392b; }
+[data-theme="dark"] .mbr-fhead { fill: #ff8a7a; }
+.mbr-stones { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.mbr-stone.is-hint, .crf-opt.is-hint { border-color: var(--brand); border-width: 3px; }
+.mbr-forcetext { margin: 0; line-height: 1.5; max-width: 80ch; }
+.mbr-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); }
+.mbr-hist li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 4px 12px; padding: var(--space-3, 12px) var(--space-4, 16px); }
+.mbr-hist b { font-size: var(--step-1); color: var(--brand-strong, var(--brand)); }
+.mbr-hist p { margin: 0; line-height: var(--lh-body, 1.6); }
+.mbr-hist .crf-src { grid-column: 2; margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .mbr-fallen { display: inline; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .mbr-fallen path { animation: mbr-fall 1.1s cubic-bezier(.5, 0, .9, .6) calc(var(--i, 0) * 60ms) both; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .mbr-deck { transition: opacity 1.2s ease .3s; }
+}
+@keyframes mbr-fall { 0% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(220px) rotate(24deg); opacity: 0; } }
+@media (max-width: 420px) { .mbr-hist li { grid-template-columns: minmax(0, 1fr); } .mbr-hist .crf-src { grid-column: 1; } }

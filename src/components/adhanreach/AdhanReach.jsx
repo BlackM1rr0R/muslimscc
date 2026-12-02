@@ -11,7 +11,7 @@
 // ═══════════════════════════════════════════════════════
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Icon from '../Icon'
-import { AZAN_URL } from '../../utils/azanAudio'
+import { loadAdhan } from '../../utils/adhanBuffer'
 import {
   AUDIBLE_SNR, BUILDING_IDS, CLEAR_SNR, NOISE, NOISE_IDS, WIND_DIRS, WIND_IDS,
   contour, levelAt, lowpassHz, noiseGain, pinkNoise, radiusFor, roundMeters, verdict, voiceGain,
@@ -21,17 +21,6 @@ import { DIST_RINGS, SIDE, TOP, cityBlocks, contourPoints, sideSection, topPx } 
 const RINGS = 3
 const isReduced = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-reduce-motion'))
 
-// Azan bir dəfə yüklənib açılır (AudioBuffer kontekstlər arasında işlənə bilir)
-let adhanPromise = null
-function loadAdhan(ctx) {
-  if (!adhanPromise) {
-    adhanPromise = fetch(AZAN_URL)
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer() })
-      .then((b) => ctx.decodeAudioData(b))
-      .catch((e) => { adhanPromise = null; throw e })
-  }
-  return adhanPromise
-}
 function noiseBuffer(ctx) {
   const n = Math.round(ctx.sampleRate * 4)
   const data = pinkNoise(n, 7)

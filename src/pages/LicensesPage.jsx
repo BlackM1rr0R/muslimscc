@@ -5,6 +5,7 @@ import { ARABIC_AUDIO_SOURCES } from '../data/arabicCourseCredits'
 import { AUDIO_CREDITS, CREDIT_ORDER } from '../data/prayerGuideCredits'
 import { IMAGE_CREDITS } from '../data/imageCredits'
 import { PLACE_PHOTOS } from '../data/placeImages'
+import { MTN_CREDITS } from '../components/makkahthennow/mtnCredits.gen'
 import { pickUi } from '../utils/uiText'
 
 // ═══════════════════════════════════════════════════════
@@ -270,8 +271,14 @@ const MAPS = [
 
 // ── Yer fotoşəkilləri (Wikimedia Commons) — src/data/imageCredits.js ──
 // Səhifələrdə (müqəddəs yerlər, həcc, İslam tarixi) şəklin altında da göstərilir
-const PHOTOS = Object.values(IMAGE_CREDITS).map((c) => ({
-  name: PLACE_PHOTOS[c.key]?.name || c.file,
+// «Məkkə: o zaman və indi» fotoları (/makkah-then-now) — scripts/fetch-makkah-photos.mjs
+const MTN_NAMES = {
+  'makkah-1889': { az: 'Məkkə, 1889', en: 'Makkah, 1889', ru: 'Мекка, 1889', ar: 'مكة، 1889', tr: 'Mekke, 1889' },
+  // lang-ok[Konqres]: Azərbaycan sözü / xüsusi ad
+  'makkah-1889-loc': { az: 'Məkkə, 1889 (Konqres Kitabxanasının nüsxəsi)', en: 'Makkah, 1889 (Library of Congress copy)', ru: 'Мекка, 1889 (экземпляр Библиотеки Конгресса)', ar: 'مكة، 1889 (نسخة مكتبة الكونغرس)', tr: 'Mekke, 1889 (Kongre Kütüphanesi nüshası)' },
+}
+const PHOTOS = [...Object.values(IMAGE_CREDITS), ...Object.values(MTN_CREDITS).flatMap(c => [c, { ...c, key: `${c.key}-loc`, page: c.page2 }])].map((c) => ({
+  name: PLACE_PHOTOS[c.key]?.name || MTN_NAMES[c.key] || c.file,
   url: c.page,
   license: c.license,
   licenseUrl: c.licenseUrl || undefined,

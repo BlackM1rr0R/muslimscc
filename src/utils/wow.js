@@ -599,7 +599,15 @@ let cardMorphing = false
 let cardBypass = false
 const CARD_SEL = '.surah-card, [class*="-card"], [class*="__card"], .ui-card'
 // Başlıq — prioritet sırası ilə (ilk tapılan seçici qalib gəlir, sənəd sırası yox)
-const TITLE_SEL = ['[data-vt-title]', '.surah-name-ar', 'h2', 'h3', 'h4', '[class*="__title"]', '[class*="-title"]', '[class*="-translit"]', '[class*="-name"]']
+const TITLE_SEL = ['[data-vt-title]', '.surah-name-ar', 'h2', 'h3', 'h4', '[class*="__title"]', '[class*="-title"]', '[class*="__ttl"]', '[class*="-translit"]', '[class*="-name"]']
+// Səhifə kartları: ana səhifənin kafelləri və «Əlaqəli bölmələr» (RelatedLinks, RELATED)
+const PAGE_CARD_SEL = '.ui-tile, .ui-list--tiles .ui-list__item, [class*="related"] .ui-list__item'
+const cardOf = (a) => (a.matches(CARD_SEL) || a.matches(PAGE_CARD_SEL) ? a : a.closest(CARD_SEL))
+// Səhifə kartında yalnız başlığın özü ad alır (alt yazı yox)
+const titleOf = (card) => (card.matches(PAGE_CARD_SEL)
+  ? card.querySelector('[data-vt-title], .ui-tile__title') || card.querySelector('.ui-list__item > span')
+  : card.querySelector(TITLE_SEL))
+const saveData = () => { try { return Boolean(navigator.connection?.saveData) } catch { return false } }
 function morphTarget() {
   const dlg = document.querySelector('[role="dialog"][aria-modal="true"]')
   return (dlg && dlg.querySelector('h1, h2')) || document.querySelector('main h1')
@@ -608,13 +616,15 @@ function initCardMorph() {
   if (typeof document.startViewTransition !== 'function') return
   document.addEventListener('click', (e) => {
     if (cardBypass || cardMorphing || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    if (reduced() || document.visibilityState !== 'visible' || mq('(max-width: 767.98px)').matches) return
+    if (reduced() || saveData() || document.visibilityState !== 'visible' || mq('(max-width: 767.98px)').matches) return
     const a = e.target.closest?.('a[href^="/"]')
     if (!a || a.target === '_blank' || a.hasAttribute('download') || a.closest('header, nav, footer, [data-sp-id], [data-no-morph]')) return
     try { if (new URL(a.href).pathname === location.pathname) return } catch { return }
-    const card = a.matches(CARD_SEL) ? a : a.closest(CARD_SEL)
+    const card = cardOf(a)
     if (!card) return
-    const title = card.querySelector(TITLE_SEL)
+    // Planşet / yatıq telefon: View Transition toxunuş cihazlarında ləngdir (LangContext) — adi keçid
+    if (card.matches(PAGE_CARD_SEL) && mq('(hover: none) and (pointer: coarse)').matches) return
+    const title = titleOf(card)
     if (!title || !title.textContent.trim()) return
     const r = title.getBoundingClientRect()
     if (!r.width || r.bottom < 0 || r.top > window.innerHeight) return
@@ -684,8 +694,8 @@ function initPhoneMorph() {
     if (!mq('(max-width: 767.98px)').matches || reduced() || !phoneCapable()) return
     const a = e.target.closest?.('a[href^="/"]')
     if (!a || a.target === '_blank' || a.closest('header, nav, footer, [data-sp-id], [data-no-morph]')) return
-    const card = a.matches(CARD_SEL) ? a : a.closest(CARD_SEL)
-    const title = card?.querySelector(TITLE_SEL)
+    const card = cardOf(a)
+    const title = card && titleOf(card)
     if (!title || !title.textContent.trim()) return
     const r = title.getBoundingClientRect()
     if (!r.width || !r.height || r.bottom < 0 || r.top > window.innerHeight) return

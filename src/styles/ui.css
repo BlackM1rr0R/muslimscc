@@ -1744,6 +1744,7 @@ button.ui-card:active,
 }
 .ui-list__item > svg:first-child { color: var(--brand); flex-shrink: 0; }
 .ui-list__item > span { flex: 1; min-width: 0; }
+.ui-list__item [data-vt-title] { display: block; }
 .ui-list__item small { display: block; color: var(--text-tertiary); font-size: var(--step--1); }
 .ui-list__chev { flex-shrink: 0; color: var(--text-tertiary); }
 @media (hover: hover) { .ui-list__item:hover { color: var(--brand); } }

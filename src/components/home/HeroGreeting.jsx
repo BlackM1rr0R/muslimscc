@@ -39,7 +39,9 @@ export default function HeroGreeting({ fallback, lang = 'az' }) {
     const load = () => {
       let streak = 0
       try { streak = computeStreak(loadSnapshot(), loadHayd()?.periods || [], toKey(), 400) } catch { /* */ }
-      const sky = document.documentElement.dataset.sky || ''
+      // Günəş önizləməsi gedəndə (SunDrag) salam real fazaya baxır
+      const ds = document.documentElement.dataset
+      const sky = ds.skyReal ?? ds.sky ?? ''
       setSt({ part: partOfDay(sky, new Date().getHours()), streak, name: readName() })
     }
     load()

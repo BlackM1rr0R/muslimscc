@@ -165,6 +165,10 @@ function ruPlural(n, one, few, many) {
 
 // "Əlaqəli bölmələr" — məzmunu təkrarlamırıq, keçid veririk
 const RELATED = [
+  { page: 'cordoba', title: { az: 'Kordova: sütunlar meşəsi', en: 'Córdoba: a forest of columns', ru: 'Кордова: лес колонн', ar: 'قرطبة: غابة الأعمدة', tr: 'Kurtuba: sütunlar ormanı' },
+    text: { az: 'İkiqat tağların altında 3D gəzinti', en: 'A 3D walk beneath the two-tiered arches', ru: 'Объёмная прогулка под двухъярусными арками', ar: 'جولة ثلاثية الأبعاد تحت الأقواس المزدوجة', tr: 'İki katlı kemerlerin altında 3D yürüyüş' } },
+  { page: 'roundcity', title: { az: 'Bağdadın dairəvi şəhəri', en: 'The Round City of Baghdad', ru: 'Круглый город Багдада', ar: 'مدينة بغداد المدوّرة', tr: 'Bağdat’ın yuvarlak şehri' },
+    text: { az: '762-ci ilin şəhəri 3D-də addım-addım', en: 'The city of 762, step by step in 3D', ru: 'Город 762 года, шаг за шагом', ar: 'مدينة سنة 762 خطوة خطوة بالأبعاد الثلاثة', tr: '762’nin şehri, 3D’de adım adım' } },
   { page: 'seerah', title: { az: 'Siyər — Peyğəmbərin ﷺ həyatı', en: 'Seerah — the life of the Prophet ﷺ', ru: 'Сира — жизнь Пророка ﷺ', ar: 'السيرة النبوية', tr: 'Siyer — Peygamber’in ﷺ hayatı' },
     text: { az: 'Doğumdan vəfata qədər hadisələr xəritədə və zaman xəttində', en: 'From his birth to his passing — on a map and a timeline', ru: 'От рождения до кончины — на карте и шкале времени', ar: 'من المولد إلى الوفاة — على الخريطة والخط الزمني', tr: 'Doğumdan vefata olaylar haritada ve zaman çizelgesinde' } },
   { page: 'sahaba', title: { az: 'Səhabələr', en: 'Companions', ru: 'Сахабы', ar: 'الصحابة', tr: 'Sahabeler' },
@@ -179,6 +183,8 @@ const RELATED = [
     text: { az: 'İp və muncuqla bugünkü əsr vaxtını hesablayın', en: 'Work out today’s Asr with a thread and a bead', ru: 'Рассчитайте сегодняшний аср нитью и бусиной', ar: 'احسب عصر اليوم بالخيط والخرزة', tr: 'İp ve boncukla bugünkü ikindi vaktini hesaplayın' } },
   { page: 'astrolabe', title: { az: 'Usturlab: ulduzla vaxt', en: 'The astrolabe: time by a star', ru: 'Астролябия: время по звезде', ar: 'الأسطرلاب: الوقت بنجم', tr: 'Usturlap: yıldızla saat' },
     text: { az: 'Dörd şəhərin lövhəsi, ulduzların ərəbcə adları, muzey usturlabları', en: 'Plates for four cities, Arabic star names, museum astrolabes', ru: 'Тимпаны четырёх городов, арабские имена звёзд, музейные астролябии', ar: 'صفائح أربع مدن وأسماء النجوم العربية وأسطرلابات المتاحف', tr: 'Dört şehrin levhası, yıldızların Arapça adları, müzedeki usturlaplar' } },
+  { page: 'waterclock', title: { az: 'Su saatı', en: 'The water clock', ru: 'Водяные часы', ar: 'الساعة المائية', tr: 'Su saati' },
+    text: { az: 'Əl-Cəzərinin qala saatını işlədin', en: 'Run al-Jazari’s castle clock', ru: 'Запустите часы-замок аль-Джазари', ar: 'شغّل ساعة القلعة للجزري', tr: 'Cezerî’nin kale saatini çalıştırın' } },
   { page: 'squarekufic', title: { az: 'Kvadrat kufi qurucusu', en: 'Square Kufic builder', ru: 'Конструктор квадратного куфи', ar: 'صانع الكوفي المربّع', tr: 'Kare kûfî atölyesi' },
     text: { az: 'Bənnai: kərpic divarda şirli kaşı ilə yazı', en: 'Banna’i: writing with glazed tiles in a brick wall', ru: 'Банна’и: письмо глазурованной плиткой в кирпичной стене', ar: 'البنّائي: كتابة بالبلاط المزجّج في جدار الآجر', tr: 'Bennâî: tuğla duvarda sırlı çiniyle yazı' } },
   { page: 'domeacoustics', title: { az: 'Günbəzin akustikası', en: 'Acoustics of the dome', ru: 'Акустика купола', ar: 'صوتيات القبة', tr: 'Kubbenin akustiği' },

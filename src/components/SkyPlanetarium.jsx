@@ -28,7 +28,7 @@ const T = {
   tr: { ey: 'Planetaryum', title: 'Şu anki gökyüzünüz', lead: 'Bulunduğunuz yerin şu anki gökyüzü: yıldızlar, Ay, gezegenler ve Samanyolu. Sürükleyerek çevirin, bir yıldıza dokunun — pek çok yıldızın adı Arapçadan gelir.', gyro: 'Telefonla bak', gyroOff: 'Parmakla yönet', now: 'Şimdi', time: 'Zaman', qibla: 'Kıble', arName: 'Arapça adı', meaning: 'Anlamı', planet: 'Gezegen', star: 'Yıldız', close: 'Kapat', day: 'Şu an gündüz — yıldızlar gökte ama Güneş’in ışığında görünmüyor.', src: 'Yıldızlar: HYG veritabanı (CC BY-SA); gezegenler: JPL; ad anlamları: Kunitzsch ve Smart.', loc: 'Konum', noGyro: 'Bu cihazda yön sensörü yok ya da izin verilmedi.', N: 'K', E: 'D', S: 'G', W: 'B' }, // lang-ok[HYG,BY-SA,JPL,Kunitzsch,Smart,Names,Modern,Star,Dictionary,A,of]: mənbə adları
 }
 const BODY = {
-  sun: { az: 'Günəş', en: 'Sun', ru: 'Солнце', ar: 'الشمس', tr: 'Güneş', c: '#ffd257', r: 9 }, // lang-ok: planet adları
+  sun: { az: 'Günəş', en: 'The Sun', ru: 'Солнце', ar: 'الشمس', tr: 'Güneş', c: '#ffd257', r: 9 }, // lang-ok: planet adları
   moon: { az: 'Ay', en: 'Moon', ru: 'Луна', ar: 'القمر', tr: 'Ay', c: '#f4f1e6', r: 8 }, // lang-ok: planet adları
   mercury: { az: 'Merkuri', en: 'Mercury', ru: 'Меркурий', ar: 'عطارد', tr: 'Merkür', c: '#cfc6b8', r: 3 }, // lang-ok: planet adları
   venus: { az: 'Venera', en: 'Venus', ru: 'Венера', ar: 'الزهرة', tr: 'Venüs', c: '#fff6d6', r: 4.5 }, // lang-ok: planet adları

@@ -1,0 +1,34 @@
+/* /earthen-mosques — torpaq divarın kəsiyi (components/earthenmosques/*). Ortaq hissə: Heritage.css. Animasiya yoxdur. */
+.emq-page {
+  --emq-sky: color-mix(in srgb, #e9c98f 22%, var(--surface-1));
+  --emq-earth: #b98552; --emq-brick: #c99a68; --emq-mortar: #a87446; --emq-plaster: #d9b283; --emq-wood: #6b4526; --emq-water: #2f78b4; --emq-line: #5a3a1e;
+}
+[data-theme="dark"] .emq-page {
+  --emq-sky: color-mix(in srgb, #a9783f 14%, var(--surface-1));
+  --emq-earth: #7d5a37; --emq-brick: #9a7148; --emq-mortar: #74502f; --emq-plaster: #b28a5c; --emq-wood: #d9a877; --emq-water: #7cc0f0; --emq-line: #f0d3ad;
+}
+.emq-sky { fill: var(--emq-sky); }
+.emq-svg.is-night .emq-sky { fill: color-mix(in srgb, #274472 30%, var(--surface-1)); }
+.emq-ground { fill: var(--emq-earth); }
+.emq-base { fill: color-mix(in srgb, var(--emq-earth) 80%, var(--emq-line)); }
+.emq-plaster { fill: var(--emq-plaster); stroke: var(--emq-line); stroke-width: 1.2; }
+.emq-mortar { fill: var(--emq-mortar); }
+.emq-brick { fill: var(--emq-brick); stroke: var(--emq-line); stroke-width: .8; }
+.emq-wood { fill: var(--emq-wood); }
+.emq-roof { fill: var(--emq-earth); }
+.emq-wood-l { stroke: var(--emq-wood); stroke-width: 5; stroke-linecap: round; }
+.emq-gutter { fill: #b5562e; stroke: var(--emq-line); stroke-width: 1; }
+.emq-crack { fill: none; stroke: var(--emq-line); stroke-width: 2.4; }
+.emq-rain { stroke: var(--emq-water); stroke-width: 2.4; stroke-linecap: round; }
+.emq-water { fill: none; stroke: var(--emq-water); stroke-width: 4; stroke-dasharray: 8 6; }
+.emq-pit { fill: var(--emq-mortar); stroke: var(--emq-line); stroke-width: 2; }
+.emq-sun { fill: #f2a900; }
+.emq-moon { fill: #f3e6b3; stroke: var(--emq-line); stroke-width: .6; }
+.emq-heat { fill: none; stroke: #c8431d; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme="dark"] .emq-heat { stroke: #ff9b73; }
+.emq-heat--weak { opacity: .55; }
+.emq-label { fill: var(--text-strong); font: 600 15px var(--font-label, sans-serif); paint-order: stroke; stroke: var(--emq-sky); stroke-width: 4px; stroke-linejoin: round; }
+.emq-svg.is-night .emq-label { stroke: none; }
+@media (max-width: 480px) { .emq-label { font-size: 20px; } }
+.emq-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; }
+.emq-nav .ui-btn { min-height: 44px; }

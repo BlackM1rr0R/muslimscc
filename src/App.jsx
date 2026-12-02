@@ -130,6 +130,10 @@ const IslamicHistoryPage = lazy(() => import('./pages/IslamicHistoryPage'))
 const SineQuadrantPage = lazy(() => import('./pages/SineQuadrantPage'))
 const DomeAcousticsPage = lazy(() => import('./pages/DomeAcousticsPage'))
 const AdhanReachPage = lazy(() => import('./pages/AdhanReachPage'))
+const SpatialAdhanPage = lazy(() => import('./pages/SpatialAdhanPage'))
+const HourglassPage = lazy(() => import('./pages/HourglassPage'))
+const SandWritingPage = lazy(() => import('./pages/SandWritingPage'))
+const SeaDepthPage = lazy(() => import('./pages/SeaDepthPage'))
 const MuqarnasPage = lazy(() => import('./pages/MuqarnasPage'))
 const SebilPage = lazy(() => import('./pages/SebilPage'))
 const ManuscriptPage = lazy(() => import('./pages/ManuscriptPage'))
@@ -140,7 +144,18 @@ const CharbaghPage = lazy(() => import('./pages/CharbaghPage'))
 const CaravanseraiPage = lazy(() => import('./pages/CaravanseraiPage'))
 const HammamPage = lazy(() => import('./pages/HammamPage'))
 const BadgirPage = lazy(() => import('./pages/BadgirPage'))
+const UniverseToKaabaPage = lazy(() => import('./pages/UniverseToKaabaPage'))
+const CordobaPage = lazy(() => import('./pages/CordobaPage'))
+const RoundCityPage = lazy(() => import('./pages/RoundCityPage'))
+const UnderDomePage = lazy(() => import('./pages/UnderDomePage'))
+const WaterClockPage = lazy(() => import('./pages/WaterClockPage'))
+const NashtifanPage = lazy(() => import('./pages/NashtifanPage'))
+const MostarBridgePage = lazy(() => import('./pages/MostarBridgePage'))
 const HejazRailwayPage = lazy(() => import('./pages/HejazRailwayPage'))
+const UlughBegPage = lazy(() => import('./pages/UlughBegPage'))
+const SilkRoadPage = lazy(() => import('./pages/SilkRoadPage'))
+const MakkahThenNowPage = lazy(() => import('./pages/MakkahThenNowPage'))
+const EarthenMosquesPage = lazy(() => import('./pages/EarthenMosquesPage'))
 const MihrabPage = lazy(() => import('./pages/MihrabPage'))
 const AstrolabePage = lazy(() => import('./pages/AstrolabePage'))
 const SquareKuficPage = lazy(() => import('./pages/SquareKuficPage'))
@@ -548,6 +563,10 @@ function AppInner() {
       case 'sinequadrant':  return <SineQuadrantPage setPage={navigate} />
       case 'domeacoustics': return <DomeAcousticsPage setPage={navigate} />
       case 'adhanreach':    return <AdhanReachPage setPage={navigate} />
+      case 'spatialadhan': return <SpatialAdhanPage setPage={navigate} />
+      case 'hourglass': return <HourglassPage setPage={navigate} />
+      case 'sandwriting': return <SandWritingPage setPage={navigate} />
+      case 'seadepth': return <SeaDepthPage setPage={navigate} />
       case 'muqarnas':      return <MuqarnasPage setPage={navigate} />
       case 'sebil':         return <SebilPage setPage={navigate} />
       case 'manuscript':    return <ManuscriptPage setPage={navigate} />
@@ -558,7 +577,18 @@ function AppInner() {
       case 'caravanserai': return <CaravanseraiPage setPage={navigate} />
       case 'hammam': return <HammamPage setPage={navigate} />
       case 'badgir': return <BadgirPage setPage={navigate} />
+      case 'universetokaaba': return <UniverseToKaabaPage setPage={navigate} />
+      case 'cordoba': return <CordobaPage setPage={navigate} />
+      case 'roundcity': return <RoundCityPage setPage={navigate} />
+      case 'underdome': return <UnderDomePage setPage={navigate} />
+      case 'waterclock': return <WaterClockPage setPage={navigate} />
+      case 'nashtifan': return <NashtifanPage setPage={navigate} />
+      case 'mostarbridge': return <MostarBridgePage setPage={navigate} />
       case 'hejazrailway': return <HejazRailwayPage setPage={navigate} />
+      case 'ulughbeg': return <UlughBegPage setPage={navigate} />
+      case 'silkroad': return <SilkRoadPage setPage={navigate} />
+      case 'makkahthennow': return <MakkahThenNowPage setPage={navigate} />
+      case 'earthenmosques': return <EarthenMosquesPage setPage={navigate} />
       case 'mihrab': return <MihrabPage setPage={navigate} />
       case 'astrolabe': return <AstrolabePage setPage={navigate} />
       case 'squarekufic': return <SquareKuficPage setPage={navigate} />

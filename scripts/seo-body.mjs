@@ -73,6 +73,12 @@ import { rangeLabel as khRange, arNum as khArNum } from '../src/components/kiswa
 import { SQ_T } from '../src/components/sinequadrant/sineQuadrantText.js'
 import { DA_T } from '../src/components/domeacoustics/domeAcousticsText.js'
 import { AR_T, AR_SOURCES, AR_NOTE_SOURCES } from '../src/components/adhanreach/adhanReachText.js'
+import { SA_T } from '../src/components/spatialadhan/spatialText.js'
+import { HG_T } from '../src/components/hourglass/hourglassText.js'
+import { SW_T } from '../src/components/sandwriting/sandText.js'
+import { SEA_T } from '../src/components/seadepth/seaDepthText.js'
+import { SEA_REF, SEA_SRC, SEA_ZONES, fmtMeters } from '../src/components/seadepth/seaDepthData.js'
+import { SEA_AR } from '../src/data/seaDepthAyahs.gen.js'
 import { MQ_T, MQ_SOURCES } from '../src/components/muqarnas/muqarnasText.js'
 import { SB_T } from '../src/components/sebil/sebilText.js'
 import { MS_T } from '../src/components/manuscript/manuscriptText.js'
@@ -90,8 +96,22 @@ import { KF_SRC, KF_ABOUT, KF_PLACES, srcList as kfSrcList } from '../src/compon
 import { HM_T } from '../src/components/hammam/hammamText.js'
 import { HM_PARTS } from '../src/components/hammam/hammamData.js'
 import { BG_T } from '../src/components/badgir/badgirText.js'
+import { UV_T } from '../src/components/universe/uvText.js'
+import { CORD_T } from '../src/components/cordoba/cordobaText.js'
+import { RC_T } from '../src/components/roundcity/rcText.js'
+import { UD_T } from '../src/components/underdome/udText.js'
+import { WC_T } from '../src/components/waterclock/waterClockText.js'
+import { WC_SRC } from '../src/components/waterclock/waterClockModel.js'
+import { NS_T } from '../src/components/nashtifan/nashtifanText.js'
+import { NS_SRC } from '../src/components/nashtifan/nashtifanModel.js'
+import { MB_T as MOST_T } from '../src/components/mostar/mostarText.js'
+import { MB_SRC as MOST_SRC, MB_HISTORY as MOST_HISTORY } from '../src/components/mostar/mostarModel.js'
 import { HJ_T } from '../src/components/hejaz/hejazText.js'
 import { HJ_STATIONS } from '../src/components/hejaz/hejazData.js'
+import { UB_T } from '../src/components/ulughbeg/ulughText.js'
+import { SR_T } from '../src/components/silkroad/silkText.js'
+import { MTN_T } from '../src/components/makkahthennow/mtnText.js'
+import { EM_T } from '../src/components/earthenmosques/earthText.js'
 import { MH_T } from '../src/components/mihrab/mihrabText.js'
 import { MB_T } from '../src/components/minbar/minbarText.js'
 import { BM_T } from '../src/components/bimaristan/bimaristanText.js'
@@ -873,7 +893,59 @@ function adhanReachBody(lang) {
     `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
     `<section><h2>${esc(t.modelTitle)}</h2>${t.model.map(p => `<p>${esc(p)}</p>`).join('')}<p><small>${esc(t.assumptions)}</small></p></section>` +
     `<section><h2>${esc(t.histTitle)}</h2>${t.notes.map((n, i) => `<h3>${esc(n.h)}</h3><p>${esc(n.p)}</p>${khSrc((AR_NOTE_SOURCES[i] || []).map(id => AR_SOURCES[id]).filter(Boolean), t.sourcesLabel)}`).join('')}</section>` +
-    relLinks(lang, ['domeacoustics', 'prayer', 'history']),
+    relLinks(lang, ['domeacoustics', 'spatialadhan', 'prayer', 'history']),
+  )
+}
+
+// ═══ 2026-12-02: Azan qulaqlıqda, Qum saatı, Qumda yazı, Dənizin dərinliyi — səhifədəki eyni mətn ═══
+function spatialAdhanBody(lang) {
+  const t = SA_T[lang] || SA_T.en
+  return shell(lang,
+    histCrumbs(lang, 'spatialadhan') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    pp(t.how) + pp(t.adhanNote) +
+    sec(t.modelTitle, t.model.map(pp).join('') + pp(t.source)) +
+    relLinks(lang, ['adhanreach', 'domeacoustics', 'prayer']),
+  )
+}
+
+function hourglassBody(lang) {
+  const t = HG_T[lang] || HG_T.en
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('prayer', lang), href: pathFor('prayer', lang) }, { name: shortName('hourglass', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    pp(t.how) + sec(t.noteTitle, t.note.map(pp).join('')) +
+    relLinks(lang, ['prayer', 'sinequadrant']),
+  )
+}
+
+function sandWritingBody(lang) {
+  const t = SW_T[lang] || SW_T.en
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('sandwriting', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    pp(t.how) + pp(t.respect) + pp(t.privacy) +
+    relLinks(lang, ['namecalligraphy', 'quotes', 'squarekufic']),
+  )
+}
+
+// Ayə və tərcümə JS-siz də görünür (səhifədəki eyni nəşr)
+function seaDepthBody(lang) {
+  const t = SEA_T[lang] || SEA_T.en
+  const m = (n) => fmtMeters(n, lang)
+  const zones = SEA_ZONES.map(z => `<li><strong>${esc(t.zones[z.id].name)}</strong> (${esc(t.range(m(z.from), m(z.to)))}) — ${esc(t.zones[z.id].text)}</li>`).join('')
+  const [s, a] = SEA_REF.split(':').map(Number)
+  const ed = lang !== 'ar' && EDITION[lang] ? edition(EDITION[lang]) : null
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('seadepth', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p><p>${esc(t.illustration)}</p></header>` +
+    sec(t.descentTitle, `<ol>${zones}</ol>` + pp(t.scaleNote)) +
+    sec(t.ayahTitle, `<blockquote><p lang="ar" dir="rtl">${esc(SEA_AR[SEA_REF])} ﴿${khArNum(a)}﴾</p>` +
+      (ed ? `<p>${a}. ${esc(trAyah(ed.ayahs[s - 1][a - 1], lang))}</p><p><small>${esc(t.trOf(ed.edition?.name || ed.edition?.englishName || ''))}</small></p>` : '') +
+      `<p><a href="${pathFor('quran', lang, s)}?a=${a}">${esc(khRange(SEA_REF, lang))}</a></p></blockquote>` + pp(t.ayahLead)) +
+    sec(t.allSourcesTitle, khSrc(Object.values(SEA_SRC), t.sources)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['quran', 'mosquelamp']),
   )
 }
 
@@ -1045,6 +1117,24 @@ function hammamBody(lang) {
   )
 }
 
+// ═══ Dörd 3D səhifə (components/space3d): kainat, Kordova, dairəvi Bağdad, günbəzin altı — səhifədəki eyni mətn ═══
+const SPACE3D = {
+  universetokaaba: { T: UV_T, list: (t) => `<ol>${nameText(t.stages)}</ol>`, rel: ['qibla', 'holyplaces'] },
+  cordoba: { T: CORD_T, list: (t) => `<ol>${nameText(t.phases)}</ol>`, rel: ['history', 'mihrab', 'muqarnas'] },
+  roundcity: { T: RC_T, list: (t) => `<ol>${nameText(t.steps)}</ol><ul>${nameText(t.gates)}</ul>`, rel: ['baytalhikma', 'history', 'caravanserai'] },
+  underdome: { T: UD_T, list: (t) => `<ul>${nameText(t.domes)}</ul>`, rel: ['domeacoustics', 'muqarnas', 'minbar'] },
+}
+function space3dBody(lang, key) {
+  const { T, list, rel } = SPACE3D[key], t = T[lang] || T.en
+  return shell(lang,
+    histCrumbs(lang, key) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.exploreTitle, list(t) + vals(t.facts) + `<p><small>${esc(t.schematic)}</small></p>`) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, rel),
+  )
+}
+
 function badgirBody(lang) {
   const t = BG_T[lang] || BG_T.en
   return shell(lang,
@@ -1057,6 +1147,107 @@ function badgirBody(lang) {
     sec(t.factsTitle, vals(t.facts)) +
     `<p><small>${esc(t.note)}</small></p>` +
     relLinks(lang, ['charbagh', 'hammam', 'caravanserai']),
+  )
+}
+
+// ═══ Su saatı, Nəştifan, Mostar — səhifədəki eyni mətn ═══
+function waterClockBody(lang) {
+  const t = WC_T[lang] || WC_T.en
+  return shell(lang,
+    histCrumbs(lang, 'waterclock') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.labTitle, `<p>${esc(t.valveOn)} ${esc(t.valveOff)}</p><p><small>${esc(t.schematic)} ${esc(t.model)}</small></p>`) +
+    sec(t.partsTitle, `<ol>${nameText(t.parts)}</ol>`) +
+    sec(t.othersTitle, `<ul>${nameText(t.others)}</ul>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    sec(t.allSourcesTitle, khSrc(Object.values(WC_SRC), t.sources)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['history', 'astrolabe', 'nashtifan']),
+  )
+}
+
+function nashtifanBody(lang) {
+  const t = NS_T[lang] || NS_T.en
+  return shell(lang,
+    histCrumbs(lang, 'nashtifan') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.labTitle, vals(t.status) + `<p><small>${esc(t.schematic)}</small></p>`) +
+    sec(t.partsTitle, `<ol>${nameText(t.parts)}</ol>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    sec(t.allSourcesTitle, khSrc(Object.values(NS_SRC), t.sources)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['badgir', 'waterclock', 'charbagh']),
+  )
+}
+
+function mostarBridgeBody(lang) {
+  const t = MOST_T[lang] || MOST_T.en
+  return shell(lang,
+    histCrumbs(lang, 'mostarbridge') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.buildTitle, `<p>${esc(t.buildLead)} ${esc(t.forcesText)}</p><p><small>${esc(t.schematic)}</small></p>`) +
+    sec(t.howTitle, `<ol>${nameText(t.hows)}</ol>`) +
+    sec(t.histTitle, `<ol>${MOST_HISTORY.map(x => `<li><strong>${x.year}</strong> — ${esc(t.history[x.id])}</li>`).join('')}</ol>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    sec(t.allSourcesTitle, khSrc(Object.values(MOST_SRC), t.sources)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['caravanserai', 'muqarnas', 'sebil']),
+  )
+}
+
+function ulughBegBody(lang) {
+  const t = UB_T[lang] || UB_T.en
+  return shell(lang,
+    histCrumbs(lang, 'ulughbeg') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.labTitle, pp(t.twoText) + pp(t.rising) + pp(t.falling) + `<p><small>${esc(t.schematic)}</small></p>`) +
+    sec(t.arcFactsTitle, vals(t.arcFacts)) +
+    sec(t.zijTitle, pp(t.zijLead) + vals(t.zij)) +
+    sec(t.histTitle, `<ul>${nameText(t.hist)}</ul>`) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['astrolabe', 'sinequadrant', 'silkroad']),
+  )
+}
+
+function silkRoadBody(lang) {
+  const t = SR_T[lang] || SR_T.en
+  return shell(lang,
+    histCrumbs(lang, 'silkroad') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.mapTitle, `<ul>${nameText(t.routes)}</ul><p><small>${esc(t.schematic)}</small></p>`) +
+    sec(t.placesTitle, `<ul>${nameText(t.places)}</ul>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['caravanserai', 'baytalhikma', 'ulughbeg', 'history']),
+  )
+}
+
+function makkahThenNowBody(lang) {
+  const t = MTN_T[lang] || MTN_T.en
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('holyplaces', lang), href: pathFor('holyplaces', lang) }, { name: shortName('makkahthennow', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.sliderTitle, pp(t.viewpoint)) +
+    sec(t.marksTitle, `<ul>${nameText(t.marks)}</ul>`) +
+    sec(t.changesTitle, vals(t.changes)) +
+    sec(t.photosTitle, vals(t.photos)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['holyplaces', 'kaabadoor', 'zamzam', 'nabawiexpansion']),
+  )
+}
+
+function earthenMosquesBody(lang) {
+  const t = EM_T[lang] || EM_T.en
+  return shell(lang,
+    histCrumbs(lang, 'earthenmosques') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.labTitle, `<ol>${nameText(t.steps.build)}</ol><p><small>${esc(t.schematic)}</small></p>`) +
+    sec(t.modes.year, `<ol>${nameText(t.steps.year)}</ol>`) +
+    sec(t.modes.heat, `<ul>${nameText(t.steps.heat)}</ul>`) +
+    sec(t.mosquesTitle, `<ul>${nameText(t.mosques)}</ul>`) +
+    sec(t.factsTitle, vals(t.facts)) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['badgir', 'mihrab', 'manuscript', 'history']),
   )
 }
 
@@ -1464,6 +1655,10 @@ export function staticBodyFor(key, lang, param = null) {
   if (key === 'sinequadrant') return param == null ? sineQuadrantBody(lang) : ''
   if (key === 'domeacoustics') return param == null ? domeAcousticsBody(lang) : ''
   if (key === 'adhanreach') return param == null ? adhanReachBody(lang) : ''
+  if (key === 'spatialadhan') return param == null ? spatialAdhanBody(lang) : ''
+  if (key === 'hourglass') return param == null ? hourglassBody(lang) : ''
+  if (key === 'sandwriting') return param == null ? sandWritingBody(lang) : ''
+  if (key === 'seadepth') return param == null ? seaDepthBody(lang) : ''
   if (key === 'muqarnas') return param == null ? muqarnasBody(lang) : ''
   if (key === 'sebil') return param == null ? sebilBody(lang) : ''
   if (key === 'manuscript') return param == null ? manuscriptBody(lang) : ''
@@ -1476,7 +1671,15 @@ export function staticBodyFor(key, lang, param = null) {
   if (key === 'squarekufic') return param == null ? squareKuficBody(lang) : ''
   if (key === 'hammam') return param == null ? hammamBody(lang) : ''
   if (key === 'badgir') return param == null ? badgirBody(lang) : ''
+  if (SPACE3D[key]) return param == null ? space3dBody(lang, key) : ''
+  if (key === 'waterclock') return param == null ? waterClockBody(lang) : ''
+  if (key === 'nashtifan') return param == null ? nashtifanBody(lang) : ''
+  if (key === 'mostarbridge') return param == null ? mostarBridgeBody(lang) : ''
   if (key === 'hejazrailway') return param == null ? hejazRailwayBody(lang) : ''
+  if (key === 'ulughbeg') return param == null ? ulughBegBody(lang) : ''
+  if (key === 'silkroad') return param == null ? silkRoadBody(lang) : ''
+  if (key === 'makkahthennow') return param == null ? makkahThenNowBody(lang) : ''
+  if (key === 'earthenmosques') return param == null ? earthenMosquesBody(lang) : ''
   if (key === 'mihrab') return param == null ? mihrabBody(lang) : ''
   if (key === 'minbar') return param == null ? minbarBody(lang) : ''
   if (key === 'bimaristan') return param == null ? bimaristanBody(lang) : ''

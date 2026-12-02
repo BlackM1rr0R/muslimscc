@@ -84,7 +84,8 @@ function floorTexture() {
   return t
 }
 
-function buildScene(scene) {
+// /universe-to-kaaba da (universe/universeScene.js) eyni modeli işlədir
+export function buildScene(scene) {
   const goldMat = new THREE.MeshStandardMaterial({ color: '#d9b45c', metalness: 0.85, roughness: 0.3, emissive: '#3a2a08', emissiveIntensity: 0.25 })
   // Mətaf (mərmər)
   const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 96), new THREE.MeshStandardMaterial({ map: floorTexture(), roughness: 0.55 }))

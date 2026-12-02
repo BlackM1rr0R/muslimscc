@@ -13,6 +13,7 @@ import { navLabel } from '../../data/navigation'
 import { pathFor } from '../../seo/routes'
 import { readMyDay } from '../../utils/myDay'
 import { PRAYER_SYNC_EVENT } from '../../utils/prayerTracker'
+import { hijriMonthSpan, readReview } from '../../utils/yearReview'
 import { PRAYER_NAMES } from '../../hooks/usePrayerTimes'
 import { pickUi } from '../../utils/uiText'
 import { Sparkline } from '../viz'
@@ -27,11 +28,11 @@ import '../../styles/BadgeShelf.css'
 const MyWeek = lazy(() => import('./MyWeek').catch(() => ({ default: () => null })))
 
 const L = {
-  az: { ey: 'Bu cihazda', title: 'Mənim günüm', today: 'Bu gün', week: 'Son 7 gün', streak: 'ardıcıl gün', year: 'Mənim ilim', yearDec: 'İlin icmalı hazırdır', adhkar: 'Səhər və axşam azkarı', morning: 'Səhər', evening: 'Axşam', badges: '{n} nişan' },
-  en: { ey: 'On this device', title: 'My day', today: 'Today', week: 'Last 7 days', streak: 'day streak', year: 'My year', yearDec: 'Your year in review is ready', adhkar: 'Morning and evening adhkar', morning: 'Morning', evening: 'Evening', badges: '{n} badges' },
-  ru: { ey: 'На этом устройстве', title: 'Мой день', today: 'Сегодня', week: 'Последние 7 дней', streak: 'дней подряд', year: 'Мой год', yearDec: 'Итоги года готовы', adhkar: 'Утренние и вечерние азкары', morning: 'Утро', evening: 'Вечер', badges: 'Значков: {n}' },
-  ar: { ey: 'على هذا الجهاز', title: 'يومي', today: 'اليوم', week: 'آخر 7 أيام', streak: 'أيام متتالية', year: 'عامي', yearDec: 'حصاد العام جاهز', adhkar: 'أذكار الصباح والمساء', morning: 'الصباح', evening: 'المساء', badges: '{n} أوسمة' },
-  tr: { ey: 'Bu cihazda', title: 'Benim günüm', today: 'Bu gün', week: 'Son 7 gün', streak: 'gün seri', year: 'Benim yılım', yearDec: 'Yılın özeti hazır', adhkar: 'Sabah ve akşam ezkârı', morning: 'Sabah', evening: 'Akşam', badges: '{n} rozet' },
+  az: { ey: 'Bu cihazda', title: 'Mənim günüm', today: 'Bu gün', week: 'Son 7 gün', streak: 'ardıcıl gün', year: 'Mənim ilim', month: 'Mənim ayım', yearDec: 'İlin icmalı hazırdır', adhkar: 'Səhər və axşam azkarı', morning: 'Səhər', evening: 'Axşam', badges: '{n} nişan' },
+  en: { ey: 'On this device', title: 'My day', today: 'Today', week: 'Last 7 days', streak: 'day streak', year: 'My year', month: 'My month', yearDec: 'Your year in review is ready', adhkar: 'Morning and evening adhkar', morning: 'Morning', evening: 'Evening', badges: '{n} badges' },
+  ru: { ey: 'На этом устройстве', title: 'Мой день', today: 'Сегодня', week: 'Последние 7 дней', streak: 'дней подряд', year: 'Мой год', month: 'Мой месяц', yearDec: 'Итоги года готовы', adhkar: 'Утренние и вечерние азкары', morning: 'Утро', evening: 'Вечер', badges: 'Значков: {n}' },
+  ar: { ey: 'على هذا الجهاز', title: 'يومي', today: 'اليوم', week: 'آخر 7 أيام', streak: 'أيام متتالية', year: 'عامي', month: 'شهري', yearDec: 'حصاد العام جاهز', adhkar: 'أذكار الصباح والمساء', morning: 'الصباح', evening: 'المساء', badges: '{n} أوسمة' },
+  tr: { ey: 'Bu cihazda', title: 'Benim günüm', today: 'Bu gün', week: 'Son 7 gün', streak: 'gün seri', year: 'Benim yılım', month: 'Benim ayım', yearDec: 'Yılın özeti hazır', adhkar: 'Sabah ve akşam ezkârı', morning: 'Sabah', evening: 'Akşam', badges: '{n} rozet' },
 }
 
 const ICON = { fajr: 'sunrise', dhuhr: 'sun', asr: 'sunLow', maghrib: 'sunset', isha: 'moon' }
@@ -68,9 +69,14 @@ export default function MyDay({ onNavigate }) {
   const { lang } = useLang()
   const l = pickUi(L, lang)
   const [d, setD] = useState(null)
+  const [month, setMonth] = useState(false)   // hicri ayın son günləridir və bu ay qeyd var
 
   useEffect(() => {
-    const load = () => setD(readMyDay())
+    const load = () => {
+      setD(readMyDay())
+      const s = hijriMonthSpan()
+      setMonth(Boolean(s?.last && readReview(s.from, s.to).activeDays))
+    }
     load()
     const onVis = () => { if (document.visibilityState === 'visible') load() }
     window.addEventListener('storage', load)
@@ -91,6 +97,7 @@ export default function MyDay({ onNavigate }) {
   })
   const navigate = useNavigate()
   const yearHref = `${pathFor('analytics', lang)}#year-review`
+  const monthHref = `${pathFor('analytics', lang)}#my-month`
   const badgeHref = `${pathFor('analytics', lang)}#an-ach`
   const adhkarHref = `${pathFor('hisn', lang)}#adhkar`
   const go = (href) => (e) => { if (isPlainClick(e)) { e.preventDefault(); navigate(href) } }
@@ -107,9 +114,10 @@ export default function MyDay({ onNavigate }) {
           </div>
           {/* v5.3: illik icmala keçid (analytics → YearReview); dekabrda önə çıxır */}
           <div className="vx-md-links">
-          <a className={`vx-md-year${dec ? ' is-dec' : ''}`} href={yearHref}
-            onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); navigate(yearHref) } }} data-testid="md-year">
-            <Icon name="sparkle" size={16} /> {dec ? l.yearDec : l.year} <Icon name="arrow" size={14} className="ui-flip-rtl" />
+          {/* Hicri ayın son günlərində eyni yerdə «Mənim ayım» (YearReview → #my-month) */}
+          <a className={`vx-md-year${dec && !month ? ' is-dec' : ''}`} href={month ? monthHref : yearHref}
+            onClick={go(month ? monthHref : yearHref)} data-testid={month ? 'md-month' : 'md-year'}>
+            <Icon name="sparkle" size={16} /> {month ? l.month : dec ? l.yearDec : l.year} <Icon name="arrow" size={14} className="ui-flip-rtl" />
           </a>
           {d?.badges > 0 && (
             <a className="vx-md-year vx-md-badges" href={badgeHref} onClick={go(badgeHref)} data-testid="md-badges">

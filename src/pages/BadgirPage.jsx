@@ -27,6 +27,8 @@ import '../styles/BadgirPage.css'
 const ALL_SRC = Object.values(BG_SRC)
 
 const RELATED = [
+  { page: 'nashtifan', title: { az: 'Nəştifan yel dəyirmanları', en: 'The windmills of Nashtifan', ru: 'Ветряные мельницы Наштифана', ar: 'طواحين نشتيفان الهوائية', tr: 'Neştîfân yel değirmenleri' },
+    text: { az: 'Külək dəyirman daşını necə döndərirdi', en: 'How the wind turned a millstone', ru: 'Как ветер вращал жёрнов', ar: 'كيف كانت الريح تدير حجر الرحى', tr: 'Rüzgâr değirmen taşını nasıl döndürürdü' } },
   { page: 'charbagh', title: { az: 'Çahar bağ', en: 'Chahar bagh', ru: 'Чахар-баг', ar: 'الجهار باغ', tr: 'Çarbağ' },
     text: { az: 'Bağın planı, su axını və kəhriz', en: 'The garden plan, the water flow and the qanat', ru: 'План сада, ток воды и кяриз', ar: 'مخطط الحديقة وجريان الماء والقناة', tr: 'Bahçenin planı, su akışı ve kanat' } },
   { page: 'hammam', title: { az: 'Hamam', en: 'The hammam', ru: 'Хаммам', ar: 'الحمّام', tr: 'Hamam' },
@@ -34,6 +36,9 @@ const RELATED = [
     text: { az: 'Od, su və döşəmə altında isti hava', en: 'Fire, water and hot air under the floor', ru: 'Огонь, вода и горячий воздух под полом', ar: 'النار والماء والهواء الساخن تحت الأرضية', tr: 'Ateş, su ve zeminin altında sıcak hava' } },
   { page: 'caravanserai', title: { az: 'Karvansara', en: 'The caravanserai', ru: 'Караван-сарай', ar: 'الخان', tr: 'Kervansaray' },
     text: { az: 'Karvan yolunda dayanacaq-dayanacaq', en: 'Stop by stop along a caravan road', ru: 'От стоянки к стоянке по караванному пути', ar: 'محطةً بعد محطة على طريق القوافل', tr: 'Kervan yolunda durak durak' } },
+  { page: 'earthenmosques', title: { az: 'Torpaqdan məscidlər', en: 'Mosques of earth', ru: 'Мечети из земли', ar: 'مساجد من الطين', tr: 'Topraktan camiler' },
+    // lang-ok[Cenne]: şəhərin adı
+    text: { az: 'Timbuktu və Cenne: divar qat-qat', en: 'Timbuktu and Djenné: a wall layer by layer', ru: 'Тимбукту и Дженне: стена слой за слоем', ar: 'تمبكتو وجنّي: جدار طبقة بعد طبقة', tr: 'Timbuktu ve Cenne: kat kat duvar' } },
 ]
 
 export default function BadgirPage({ setPage }) {

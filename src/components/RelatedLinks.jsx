@@ -24,7 +24,7 @@ export default function RelatedLinks({ items = [], className = '' }) {
             <a className="ui-list__item" href={href}
               onClick={(e) => { if (!isPlainClick(e)) return; e.preventDefault(); navigate(href); window.scrollTo(0, 0) }}>
               <Icon name={it.icon || (it.learn ? 'learn' : it.to)} size={20} />
-              <span>{pick(it.title, lang)}{it.sub && <small>{pick(it.sub, lang)}</small>}</span>
+              <span><span data-vt-title="">{pick(it.title, lang)}</span>{it.sub && <small>{pick(it.sub, lang)}</small>}</span>
               <Icon name="chevron" size={18} className="ui-list__chev ui-flip-rtl" />
             </a>
           </li>

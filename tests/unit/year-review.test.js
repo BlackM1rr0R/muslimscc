@@ -1,6 +1,6 @@
 // İllik icmal (utils/yearReview)
 import { it, expect } from 'vitest'
-import { yearReview } from '../../src/utils/yearReview.js'
+import { yearReview, hijriMonthSpan } from '../../src/utils/yearReview.js'
 
 const P = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']
 function snapWith(days) {
@@ -28,4 +28,11 @@ it('namaz, tam günlər, seriya (üzrlü gün qırmır), Quran və sədəqə yal
 it('boş məlumat — sıfırlar', () => {
   const r = yearReview({ snap: { stats: {}, tracker: {}, status: {} }, from: '2026-03-01', to: '2026-03-03' })
   expect(r).toMatchObject({ days: 3, prayers: 0, fullDays: 0, bestStreak: 0, activeDays: 0 })
+})
+
+it('hicri ay: 1-dən bu günə; son günlər işarəsi (29/30 günlük aylar)', () => {
+  const s = hijriMonthSpan(new Date(2026, 5, 16, 12))            // 1 Məhərrəm 1448
+  expect(s).toMatchObject({ year: 1448, month: 1, day: 1, from: '2026-06-16', to: '2026-06-16', last: false })
+  expect(hijriMonthSpan(new Date(2026, 5, 15, 12)).last).toBe(true)   // ayın son günü
+  expect(hijriMonthSpan(new Date(2026, 5, 12, 12)).last).toBe(false)  // son gündən üç gün əvvəl
 })

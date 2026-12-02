@@ -20,6 +20,8 @@ import '../styles/AdhanReach.css'
 const RELATED = [
   { page: 'domeacoustics', title: { az: 'Günbəzin akustikası', en: 'Acoustics of the dome', ru: 'Акустика купола', ar: 'صوتيات القبة', tr: 'Kubbenin akustiği' },
     text: { az: 'Eyni azan məscidin içində: həyət, kiçik məscid, böyük günbəz', en: 'The same adhan inside: a courtyard, a small mosque, a great dome', ru: 'Тот же азан внутри: двор, малая мечеть, большой купол', ar: 'الأذان نفسه في الداخل: صحن ومسجد صغير وقبة كبيرة', tr: 'Aynı ezan içeride: avlu, küçük mescit, büyük kubbe' } },
+  { page: 'spatialadhan', title: { az: 'Azan qulaqlıqda: 3D səs', en: 'The adhan in headphones: 3D sound', ru: 'Азан в наушниках: объёмный звук', ar: 'الأذان في السمّاعات: صوت ثلاثي الأبعاد', tr: 'Ezan kulaklıkta: 3D ses' },
+    text: { az: 'Məscid planında gəzin — azan minarənin olduğu tərəfdən gəlir', en: 'Walk a mosque plan — the adhan comes from the minaret’s side', ru: 'Пройдите по плану мечети — азан звучит со стороны минарета', ar: 'تنقّل على مخطّط مسجد فيأتي الأذان من جهة المئذنة', tr: 'Cami planında gezin, ezan minarenin tarafından gelir' } },
   { page: 'prayer', title: { az: 'Namaz vaxtları', en: 'Prayer times', ru: 'Время намаза', ar: 'مواقيت الصلاة', tr: 'Namaz vakitleri' },
     text: { az: 'Azan vaxtları və azan səsi', en: 'Adhan times and the adhan sound', ru: 'Время азана и звук азана', ar: 'أوقات الأذان وصوته', tr: 'Ezan vakitleri ve ezan sesi' } },
   { page: 'history', title: { az: 'İslam tarixi', en: 'Islamic history', ru: 'История ислама', ar: 'التاريخ الإسلامي', tr: 'İslam tarihi' },

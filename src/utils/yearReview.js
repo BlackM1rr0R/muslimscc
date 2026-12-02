@@ -3,7 +3,8 @@
 // Yalnız bu cihazdakı məlumatdan (localStorage); heç nə göndərilmir.
 // Saf funksiya: yearReview({ snap, periods, quranDates, charity, from, to })
 // ═══════════════════════════════════════════════════════
-import { dayState, addDays } from './prayerTracker'
+import { dayState, addDays, loadSnapshot, loadHayd, toKey } from './prayerTracker'
+import { gregorianToHijri, hijriToGregorian, hijriMonthLength, fromLocalDate, gKey } from './hijri'
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
@@ -31,4 +32,28 @@ export function yearReview({ snap, periods: rawPeriods, quranDates = [], charity
   const ch = charity.filter(e => e && inRange(e.date))
   ch.forEach(e => active.add(e.date))
   return { days, prayers, fullDays, excusedDays, bestStreak: best, quranDays: qd.length, charity: ch.length, activeDays: active.size }
+}
+
+function readJSON(key, fb) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fb } catch { return fb }
+}
+/** Dövrün xülasəsi — bu cihazın qeydlərindən (yalnız brauzerdə) */
+export function readReview(from, to) {
+  const qs = readJSON('quran_stats', {})
+  const ch = readJSON('charity_log', [])
+  return yearReview({
+    snap: loadSnapshot(), periods: loadHayd().periods,
+    quranDates: Array.isArray(qs?.dates) ? qs.dates : [],
+    charity: Array.isArray(ch) ? ch : [],
+    from, to,
+  })
+}
+
+const LAST_DAYS = 3
+/** Cari hicri ay: 1-dən bu günə. last — ayın son günləridir («Mənim ayım» ana səhifədə önə çıxır) */
+export function hijriMonthSpan(now = new Date()) {
+  const h = gregorianToHijri(fromLocalDate(now))
+  const start = h && hijriToGregorian({ year: h.year, month: h.month, day: 1 })
+  if (!start) return null
+  return { year: h.year, month: h.month, day: h.day, from: gKey(start), to: toKey(now), last: h.day > hijriMonthLength(h.year, h.month) - LAST_DAYS }
 }

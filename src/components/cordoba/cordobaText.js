@@ -1,0 +1,136 @@
+// /cordoba-mosque — mətnlər (5 əsas dil). Hər mərhələ və fakt cordobaData.js-dəki mənbələrlə. Sonrakı dövr neytral yazılıb.
+export const CORD_T = {
+  az: {
+    title: 'Kordova: sütunlar meşəsi',
+    lead: 'Kordova Böyük Məscidinin ikiqat qırmızı-ağ tağları altında gəzin və zalın dörd mərhələdə necə böyüdüyünü görün.',
+    how: 'Səhifəni sürüşdürün — irəliləyirsiniz; şəkli sağa-sola çəkin — ətrafa baxırsınız.',
+    exploreTitle: 'Sütunların arasında',
+    stageLabel: 'Sütunlu zal. Yuxarı və aşağı oxlar — gəzinti, sol və sağ oxlar — baxış.',
+    artLabel: 'Sütunlar üzərində ikiqat tağlar: altda nal tağı, üstdə yarımdairə; qırmızı və ağ daşlar növbələşir',
+    planLabel: (n) => `Zalın planı, mərhələ: ${n}`,
+    phaseLabel: 'Mərhələ', walk: 'Gəzinti', walked: (n) => `Yolun ${n} faizi`, left: 'Sola bax', right: 'Sağa bax', ahead: 'Qibləyə',
+    modelCols: (n) => `Modeldə sütun sayı: ${n}.`,
+    // lang-ok[kafedral]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
+    schematic: 'Sxematik model: aralıqlar və hündürlüklər təxminidir, yalnız düz sütun sıraları göstərilir; həyət, günbəzlər, mozaikalar, yazılar və sonrakı kafedral yoxdur. Mehrab sadə tağla işarələnib.',
+    phases: {
+      // lang-ok[Vikipediya]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
+      rahman1: { name: 'I Əbdürrəhman', text: 'İlk zal: 11 nef; tavanı hər birində 12 tağ gözü olan on sütun sırası daşıyır (TDV). Tikintinin başlanğıcını TDV 786, Vikipediya 785–786 yazır.' },
+      rahman2: { name: 'II Əbdürrəhman', text: 'Neflərə səkkiz tağ gözü əlavə olunur, qiblə divarı 25 m irəli çəkilir (TDV). Mənbələr 833–848-ci illəri göstərir.' },
+      hakam: { name: 'II Hakəm', text: 'Daha on iki tağ gözü; qiblə divarı bugünkü yerinə çatır (TDV). Modeldə bu hissənin günbəzləri və bəzəyi göstərilmir.' },
+      // lang-ok[Vikipediya]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
+      mansur: { name: 'Vəzir Mənsur', text: 'II Hişamın vəziri Mənsur (İbn Əbi Amir) şərq tərəfə boydan-boya səkkiz nef əlavə edir (TDV: 987); neflərin sayı 19 olur (Vikipediya).' },
+    },
+    facts: {
+      // lang-ok[Vikipediyaya]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
+      tiers: 'Alt tağlar nal formasında, üst tağlar yarımdairədir (TDV). Vikipediyaya görə, tağ daşlarında qırmızı kərpic və ağ daş növbələşir.',
+      // lang-ok[materialı]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
+      spolia: 'Mənbələrə görə, tikintidə daha qədim Roma və vestqot binalarının materialı da işlənib. Vikipediyaya görə, ilk məscidin bütün sütunları və başlıqları belə idi; ikinci qat tağ bəlkə də qısa sütunlarla tavanı qaldırmaq üçün idi.',
+      // lang-ok[Vikipediya]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
+      count: 'Sütun sayı mənbələrdə fərqlidir: TDV ikiqat tağların 860 sütuna oturduğunu yazır, Vikipediya bugünkü binada təxminən 850 sütun göstərir. Model daha azını göstərir.',
+      // lang-ok[kafedral]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
+      later: '1236-cı ildə şəhər Kastiliyaya keçəndən sonra bina kilsəyə çevrilib, XVI əsrdə ortasına kafedral əlavə olunub. Vikipediyaya görə, bu gün də şəhərin kafedralıdır; Məscid-Kafedral 1984-cü ildən, tarixi mərkəz isə 1994-cü ildən UNESCO siyahısındadır (Vikipediya).',
+    },
+    note: 'Model dörd mərhələnin planını TDV-dəki saylarla (11 → 19 nef, 12 → 20 → 32 tağ gözü) qurur; hansı sütunun hansı daşdan olduğu göstərilmir, rənglər şərtidir. Nal tağının pərgarla qurulması İslam tarixi səhifəsinin «Tağlar» bölməsindədir.',
+  },
+  en: {
+    title: 'Córdoba: a forest of columns',
+    lead: 'Walk beneath the two-tiered red and white arches of the Great Mosque of Córdoba and see how the hall grew in four phases.',
+    how: 'Scroll the page to walk forward; drag the picture sideways to look around.',
+    exploreTitle: 'Among the columns',
+    stageLabel: 'Columned hall. Up and down arrows walk, left and right arrows look around.',
+    artLabel: 'Two-tiered arches on columns: horseshoe arches below, semicircular arches above, with alternating red and white voussoirs',
+    planLabel: (n) => `Plan of the hall, phase: ${n}`,
+    phaseLabel: 'Phase', walk: 'Walk', walked: (n) => `${n} percent of the way`, left: 'Look left', right: 'Look right', ahead: 'To the qibla',
+    modelCols: (n) => `Columns in the model: ${n}.`,
+    schematic: 'Schematic model: spacings and heights are approximate and only straight rows of columns are shown; the courtyard, domes, mosaics, inscriptions and the later cathedral are left out. The mihrab is marked by a plain arch.',
+    phases: {
+      rahman1: { name: 'Abd al-Rahman I', text: 'The first hall: 11 aisles, its roof carried by ten rows of columns with 12 arches each (TDV). TDV dates the start of building to 786, Wikipedia to 785–786.' },
+      rahman2: { name: 'Abd al-Rahman II', text: 'Eight arches are added to the aisles and the qibla wall moves 25 m forward (TDV). The sources give the years 833–848.' },
+      hakam: { name: 'al-Hakam II', text: 'Twelve more arches; the qibla wall reaches its present place (TDV). The domes and decoration of this part are not shown in the model.' },
+      mansur: { name: 'al-Mansur (vizier)', text: 'Al-Mansur (Ibn Abi Amir), the vizier of Hisham II, adds eight aisles along the whole east side (TDV: 987), making 19 aisles (Wikipedia).' },
+    },
+    facts: {
+      tiers: 'The lower arches are horseshoe-shaped and the upper ones semicircular (TDV). According to Wikipedia, the voussoirs alternate between red brick and white stone.',
+      spolia: 'According to the sources, material from older Roman and Visigothic buildings was reused. Wikipedia says this was true of all the columns and capitals of the first mosque, and that the second tier may have been a way to raise the ceiling on short columns.',
+      count: 'The number of columns differs between sources: TDV writes that the two-tiered arches rest on 860 columns, Wikipedia gives about 850 for the present building. The model shows fewer.',
+      later: 'After the city passed to Castile in 1236 the building was turned into a church, and a cathedral was inserted in its middle in the 16th century. According to Wikipedia it is the city’s cathedral today; the Mosque-Cathedral has been on the UNESCO list since 1984 and the historic centre since 1994 (Wikipedia).',
+    },
+    note: 'The model builds the plan of the four phases from the numbers in TDV (11 → 19 aisles, 12 → 20 → 32 arches); it does not show which column is of which stone, and the colours are symbolic. Drawing the horseshoe arch with a compass is in the “Arches” section of the Islamic history page.',
+  },
+  ru: {
+    title: 'Кордова: лес колонн',
+    lead: 'Пройдите под двухъярусными красно-белыми арками Большой мечети Кордовы и посмотрите, как зал рос в четыре этапа.',
+    how: 'Прокручивайте страницу, чтобы идти вперёд; тяните картинку в стороны, чтобы осмотреться.',
+    exploreTitle: 'Среди колонн',
+    stageLabel: 'Зал с колоннами. Стрелки вверх и вниз — идти, влево и вправо — осматриваться.',
+    artLabel: 'Двухъярусные арки на колоннах: внизу подковообразные, вверху полукруглые, красные и белые камни чередуются',
+    planLabel: (n) => `План зала, этап: ${n}`,
+    phaseLabel: 'Этап', walk: 'Прогулка', walked: (n) => `Пройдено ${n}% пути`, left: 'Посмотреть налево', right: 'Посмотреть направо', ahead: 'К кибле',
+    modelCols: (n) => `Колонн в модели: ${n}.`,
+    schematic: 'Схематичная модель: расстояния и высоты приблизительны, показаны только прямые ряды колонн; двора, куполов, мозаик, надписей и более позднего собора нет. Михраб обозначен простой аркой.',
+    phases: {
+      rahman1: { name: 'Абд ар-Рахман I', text: 'Первый зал: 11 нефов, кровлю несут десять рядов колонн по 12 арок (ТДВ). Начало строительства ТДВ относит к 786 году, Википедия — к 785–786.' },
+      rahman2: { name: 'Абд ар-Рахман II', text: 'К нефам добавлено восемь арок, стена киблы отодвинута на 25 м (ТДВ). Источники называют 833–848 годы.' },
+      hakam: { name: 'аль-Хакам II', text: 'Ещё двенадцать арок; стена киблы встаёт на нынешнее место (ТДВ). Купола и убранство этой части в модели не показаны.' },
+      mansur: { name: 'визирь аль-Мансур', text: 'Аль-Мансур (Ибн Аби Амир), визирь Хишама II, пристраивает с востока восемь нефов во всю длину (ТДВ: 987); нефов становится 19 (Википедия).' },
+    },
+    facts: {
+      tiers: 'Нижние арки подковообразные, верхние полукруглые (ТДВ). По Википедии, в арках чередуются красный кирпич и белый камень.',
+      spolia: 'По источникам, при строительстве использовали материал более древних римских и вестготских зданий. По Википедии, таковы были все колонны и капители первой мечети, а второй ярус, возможно, позволял поднять потолок на коротких колоннах.',
+      count: 'Число колонн в источниках разное: ТДВ пишет, что двухъярусные арки стоят на 860 колоннах, Википедия называет около 850 в нынешнем здании. В модели их меньше.',
+      later: 'После перехода города к Кастилии в 1236 году здание стало церковью, в XVI веке в его середину встроили собор. По Википедии, сегодня это кафедральный собор города; мечеть-собор в списке ЮНЕСКО с 1984 года, исторический центр — с 1994-го (Википедия).',
+    },
+    note: 'Модель строит план четырёх этапов по числам ТДВ (11 → 19 нефов, 12 → 20 → 32 арки); из какого камня какая колонна, не показано, цвета условны. Построение подковообразной арки циркулем — в разделе «Арки» на странице истории ислама.',
+  },
+  ar: {
+    title: 'قرطبة: غابة الأعمدة',
+    lead: 'تجوّل تحت الأقواس المزدوجة الحمراء والبيضاء في جامع قرطبة الكبير، وشاهد كيف اتسعت القاعة في أربع مراحل.',
+    how: 'مرّر الصفحة لتتقدم، واسحب الصورة يمينًا ويسارًا لتنظر حولك.',
+    exploreTitle: 'بين الأعمدة',
+    stageLabel: 'قاعة الأعمدة. السهمان الأعلى والأسفل للمشي، والأيمن والأيسر للنظر.',
+    artLabel: 'أقواس مزدوجة على أعمدة: في الأسفل أقواس حدوة الفرس وفي الأعلى أقواس نصف دائرية، تتناوب فيها الأحجار الحمراء والبيضاء',
+    planLabel: (n) => `مخطط القاعة، المرحلة: ${n}`,
+    phaseLabel: 'المرحلة', walk: 'المشي', walked: (n) => `نسبة ما قُطع من الطريق: ${n} في المئة`, left: 'انظر يسارًا', right: 'انظر يمينًا', ahead: 'نحو القبلة',
+    modelCols: (n) => `عدد الأعمدة في النموذج: ${n}.`,
+    schematic: 'نموذج تخطيطي: المسافات والارتفاعات تقريبية، ولا تظهر إلا صفوف الأعمدة المستقيمة؛ فلا صحن ولا قباب ولا فسيفساء ولا كتابات ولا الكاتدرائية المتأخرة. والمحراب مشار إليه بقوس بسيط.',
+    phases: {
+      rahman1: { name: 'عبد الرحمن الأول', text: 'القاعة الأولى: 11 بلاطًا، يحمل سقفها عشرة صفوف من الأعمدة في كل منها 12 قوسًا (موسوعة الإسلام التركية). وتؤرخ الموسوعة بدء البناء بسنة 786، وويكيبيديا بسنتي 785–786.' },
+      rahman2: { name: 'عبد الرحمن الثاني', text: 'أضيفت إلى البلاطات ثمانية أقواس وتقدم جدار القبلة 25 مترًا (موسوعة الإسلام التركية). وتذكر المصادر السنوات 833–848.' },
+      hakam: { name: 'الحكم الثاني', text: 'اثنا عشر قوسًا أخرى، وبلغ جدار القبلة موضعه الحالي (موسوعة الإسلام التركية). ولا تظهر في النموذج قباب هذا الجزء وزخرفته.' },
+      mansur: { name: 'الوزير المنصور', text: 'أضاف المنصور (ابن أبي عامر) وزير هشام الثاني ثمانية بلاطات على طول الجهة الشرقية (موسوعة الإسلام التركية: 987)، فصارت البلاطات 19 (ويكيبيديا).' },
+    },
+    facts: {
+      tiers: 'الأقواس السفلى على هيئة حدوة الفرس والعليا نصف دائرية (موسوعة الإسلام التركية). وبحسب ويكيبيديا يتناوب في الأقواس الآجر الأحمر والحجر الأبيض.',
+      spolia: 'تذكر المصادر أن مواد من مبانٍ رومانية وقوطية أقدم أعيد استعمالها. وبحسب ويكيبيديا كانت كذلك جميع أعمدة المسجد الأول وتيجانه، وربما كان الصف الثاني من الأقواس وسيلة لرفع السقف فوق أعمدة قصيرة.',
+      count: 'يختلف عدد الأعمدة في المصادر: تذكر موسوعة الإسلام التركية أن الأقواس المزدوجة تقوم على 860 عمودًا، وتذكر ويكيبيديا نحو 850 في المبنى الحالي. ويعرض النموذج عددًا أقل.',
+      later: 'بعد انتقال المدينة إلى قشتالة سنة 1236 حُوّل المبنى إلى كنيسة، وأُدخلت في وسطه كاتدرائية في القرن السادس عشر. وبحسب ويكيبيديا هو اليوم كاتدرائية المدينة، والمسجد الكاتدرائية في قائمة اليونسكو منذ 1984 والمركز التاريخي منذ 1994 (ويكيبيديا).',
+    },
+    note: 'يبني النموذج مخطط المراحل الأربع بأعداد موسوعة الإسلام التركية (البلاطات من 11 إلى 19، والأقواس من 12 إلى 20 ثم 32)، ولا يبيّن نوع حجر كل عمود، والألوان رمزية. أما رسم قوس حدوة الفرس بالفرجار ففي قسم «الأقواس» من صفحة التاريخ الإسلامي.',
+  },
+  tr: {
+    title: 'Kurtuba: sütunlar ormanı',
+    lead: 'Kurtuba Ulucamii’nin iki katlı kırmızı-beyaz kemerleri altında yürüyün ve salonun dört aşamada nasıl büyüdüğünü görün.',
+    how: 'İlerlemek için sayfayı kaydırın; etrafa bakmak için resmi yanlara sürükleyin.',
+    exploreTitle: 'Sütunların arasında',
+    stageLabel: 'Sütunlu salon. Yukarı ve aşağı oklar yürütür, sol ve sağ oklar etrafa baktırır.',
+    artLabel: 'Sütunlar üzerinde iki katlı kemerler: altta at nalı, üstte yarım daire; kırmızı ve beyaz taşlar dönüşümlü',
+    planLabel: (n) => `Salonun planı, aşama: ${n}`,
+    phaseLabel: 'Aşama', walk: 'Yürüyüş', walked: (n) => `Yolun yüzde ${n} kadarı`, left: 'Sola bak', right: 'Sağa bak', ahead: 'Kıbleye',
+    modelCols: (n) => `Modeldeki sütun sayısı: ${n}.`,
+    schematic: 'Şematik model: aralıklar ve yükseklikler yaklaşıktır, yalnız düz sütun sıraları gösterilir; avlu, kubbeler, mozaikler, yazılar ve sonraki katedral yoktur. Mihrap sade bir kemerle işaretlenmiştir.',
+    phases: {
+      rahman1: { name: 'I. Abdurrahman', text: 'İlk salon: 11 nef; çatıyı her birinde 12 kemer gözü olan on sıra sütun taşır (TDV). Yapımın başlangıcını TDV 786, Vikipedi 785–786 olarak verir.' },
+      rahman2: { name: 'II. Abdurrahman', text: 'Neflere sekiz kemer gözü eklenir, kıble duvarı 25 m ileri alınır (TDV). Kaynaklar 833–848 yıllarını verir.' },
+      hakam: { name: 'II. Hakem', text: 'On iki kemer gözü daha; kıble duvarı bugünkü yerine gelir (TDV). Bu bölümün kubbeleri ve süslemesi modelde gösterilmez.' },
+      mansur: { name: 'Vezir Mansûr', text: 'II. Hişâm’ın veziri Mansûr (İbn Ebû Âmir), doğuya boydan boya sekiz nef ekler (TDV: 987); nef sayısı 19 olur (Vikipedi).' },
+    },
+    facts: {
+      tiers: 'Alt kemerler at nalı, üst kemerler yarım daire biçimindedir (TDV). Vikipedi’ye göre kemerlerde kırmızı tuğla ve beyaz taş dönüşümlüdür.',
+      spolia: 'Kaynaklara göre yapımda daha eski Roma ve Vizigot yapılarının malzemesi de kullanılmıştır. Vikipedi’ye göre ilk caminin bütün sütun ve başlıkları böyleydi; ikinci kemer katı belki de kısa sütunlarla tavanı yükseltme yoluydu.',
+      count: 'Sütun sayısı kaynaklarda farklıdır: TDV iki katlı kemerlerin 860 sütuna oturduğunu yazar, Vikipedi bugünkü yapıda yaklaşık 850 sütun verir. Modelde daha azı vardır.',
+      // lang-ok[XVI]: türkcə rum rəqəmi
+      later: 'Şehir 1236’da Kastilya’ya geçtikten sonra yapı kiliseye çevrilmiş, XVI. yüzyılda ortasına bir katedral eklenmiştir. Vikipedi’ye göre bugün şehrin katedralidir; Cami-Katedral 1984’ten, tarihî merkez 1994’ten beri UNESCO listesindedir (Vikipedi).',
+    },
+    note: 'Model dört aşamanın planını TDV’deki sayılarla (11 → 19 nef, 12 → 20 → 32 kemer gözü) kurar; hangi sütunun hangi taştan olduğu gösterilmez, renkler temsilîdir. At nalı kemerin pergelle çizimi İslam tarihi sayfasının «Kemerler» bölümündedir.',
+  },
+}

@@ -196,6 +196,14 @@ export const PAGES = [
   { key: 'domeacoustics', path: 'dome-acoustics', priority: 0.70, changefreq: 'monthly' },
   // Azanın səsi şəhərdə — səsgücləndiricidən əvvəl azanın şəhərə yayılması (components/adhanreach)
   { key: 'adhanreach',   path: 'adhan-reach',  priority: 0.70, changefreq: 'monthly' },
+  // Azan qulaqlıqda — sxematik məscid planında gəzən dinləyici, WebAudio HRTF (components/spatialadhan)
+  { key: 'spatialadhan', path: 'spatial-adhan', priority: 0.70, changefreq: 'monthly' },
+  // Qum saatı — növbəti namaza qədər qum axır, usePrayerTimes (components/hourglass)
+  { key: 'hourglass', path: 'hourglass', priority: 0.70, changefreq: 'monthly' },
+  // Qumda yazı — barmaqla yazı, külək silir; heç nə saxlanmır (components/sandwriting)
+  { key: 'sandwriting', path: 'sand-writing', priority: 0.60, changefreq: 'monthly' },
+  // Dənizin dərinliyi — NOAA işıq zonaları, dibdə Nur 24:40 (generator); ayənin izahı deyil (components/seadepth)
+  { key: 'seadepth', path: 'sea-depth', priority: 0.70, changefreq: 'monthly' },
   // Müqərnəs qurucusu — plan → aşağıdan görünən pilləli tağ (components/muqarnas)
   { key: 'muqarnas',     path: 'muqarnas',     priority: 0.70, changefreq: 'monthly' },
   // Səbil — Osmanlı su çeşməsi: kəsik, vəqf axını, sxematik İstanbul xəritəsi (components/sebil)
@@ -216,8 +224,22 @@ export const PAGES = [
   { key: 'hammam', path: 'hammam', priority: 0.70, changefreq: 'monthly' },
   // Badgir — küləyi tutan qüllə: kəsik (külək, gecə/gündüz, kəhriz), növlər, su anbarı, Yəzd (components/badgir)
   { key: 'badgir', path: 'badgir', priority: 0.70, changefreq: 'monthly' },
+  // Su saatı — əl-Cəzərinin qala saatı: çən, üzgəc, klapan, on iki qapı (components/waterclock)
+  { key: 'waterclock', path: 'water-clock', priority: 0.70, changefreq: 'monthly' },
+  // Nəştifan yel dəyirmanları — külək, plan və iki mərtəbəli kəsik (components/nashtifan)
+  { key: 'nashtifan', path: 'nashtifan', priority: 0.70, changefreq: 'monthly' },
+  // Mostar körpüsü — tağı qəlib üstündə daş-daş qurmaq, tağın statikası (components/mostar)
+  { key: 'mostarbridge', path: 'mostar-bridge', priority: 0.70, changefreq: 'monthly' },
   // Hicaz dəmir yolu — Dəməşq → Mədinə xəritəsi, qatar, karvan və qatar müqayisəsi (components/hejaz)
   { key: 'hejazrailway', path: 'hejaz-railway', priority: 0.70, changefreq: 'monthly' },
+  // Uluğbəy rəsədxanası — meridian qövsü: tarix ↔ günorta hündürlüyü (components/ulughbeg)
+  { key: 'ulughbeg', path: 'ulugh-beg-observatory', priority: 0.70, changefreq: 'monthly' },
+  // İpək yolu — şəhər/məscid/karvansara xəritəsi, yollar (components/silkroad)
+  { key: 'silkroad', path: 'silk-road', priority: 0.70, changefreq: 'monthly' },
+  // Məkkə: o zaman və indi — 1889-cu il fotosu ilə müqayisə sürgüsü (components/makkahthennow)
+  { key: 'makkahthennow', path: 'makkah-then-now', priority: 0.70, changefreq: 'monthly' },
+  // Timbuktu və Cenne — torpaqdan məscidlər: divar qatları, il dövrü (components/earthenmosques)
+  { key: 'earthenmosques', path: 'earthen-mosques', priority: 0.70, changefreq: 'monthly' },
   // Usturlab — lövhə (4 enlik), örümçək, alidada; ulduzla vaxt, zöhr/əsr tarixi (components/astrolabe)
   { key: 'astrolabe', path: 'astrolabe', priority: 0.70, changefreq: 'monthly' },
   // Kvadrat kufi (bənnai) qurucusu — şəbəkə, nümunələr, 4 qat simmetriya, SVG/PNG (components/squarekufic)
@@ -230,6 +252,11 @@ export const PAGES = [
   { key: 'bimaristan', path: 'bimaristan', priority: 0.70, changefreq: 'monthly' },
   // Beytül-Hikmə və tərcümə hərəkatı — kitabların yolu xəritəsi, mübahisəli tarix (components/baytalhikma)
   { key: 'baytalhikma', path: 'bayt-al-hikma', priority: 0.70, changefreq: 'monthly' },
+  // Dörd 3D səhifə (components/space3d): kainatdan Kəbəyə yaxınlaşma, Kordova sütunları, dairəvi Bağdad, günbəzin altı
+  { key: 'universetokaaba', path: 'universe-to-kaaba', priority: 0.70, changefreq: 'monthly' },
+  { key: 'cordoba', path: 'cordoba-mosque', priority: 0.70, changefreq: 'monthly' },
+  { key: 'roundcity', path: 'round-city-baghdad', priority: 0.70, changefreq: 'monthly' },
+  { key: 'underdome', path: 'under-the-dome', priority: 0.70, changefreq: 'monthly' },
   // Qübbətüs-Səxra — Creswell-in konstruksiyası ilə səkkizbucaqlı plan, kəsik, qısa tarix (components/domerock)
   { key: 'domeoftherock', path: 'dome-of-the-rock', priority: 0.70, changefreq: 'monthly' },
   // Məscidi-Nəbəvinin genişlənməsi — zaman sürgüsü ilə böyüyən sxematik plan, sahələr mənbə ilə (components/nabawiexp)

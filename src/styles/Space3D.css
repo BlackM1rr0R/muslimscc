@@ -1,0 +1,157 @@
+/* ══════════════════════════════════════════════════════
+   Dörd 3D səhifə: /universe-to-kaaba, /cordoba-mosque, /round-city-baghdad, /under-the-dome
+   (components/space3d, universe, cordoba, roundcity, underdome)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Səhnənin ölçüsü CSS-dədir — 3D yüklənəndə tullanma yoxdur.
+   Sürüşmə səhnələri (.s3-scroll): hündür qab + sticky panel YALNIZ hərəkətə icazə varsa və ekran hündürdürsə;
+   əks halda adi axın (sürgü ilə). Sonsuz animasiya yoxdur.
+   ══════════════════════════════════════════════════════ */
+.s3-hero .breadcrumb, .s3-hero .bc-list { justify-content: flex-start; }
+.s3-hero .ui-container { text-align: start; }
+.s3-lead { color: var(--text-secondary, var(--text-body)); margin-block: 0 var(--space-3, 12px); max-width: 75ch; line-height: var(--lh-body, 1.6); }
+
+.s3-panel { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.s3-panel figcaption { color: var(--text-muted); line-height: 1.45; }
+.s3-stage { position: relative; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-2); height: clamp(190px, calc(100svh - var(--header-h, 64px) - var(--s3-rest, 400px)), 520px); }
+.s3-scroll--cb { --s3-rest: 470px; }
+.s3-stage--rc, .s3-stage--ud { height: clamp(280px, 58svh, 560px); }
+.s3-stage--rc { background: #b9a274; }
+.s3-stage--ud { background: #e4d6b8; }
+.s3-fallback, .s3-canvas { position: absolute; inset: 0; }
+.s3-canvas { pointer-events: none; opacity: 0; }
+.s3-stage[data-mode="gl"] .s3-canvas { opacity: 1; pointer-events: auto; cursor: grab; }
+.s3-stage[data-mode="gl"] .s3-canvas:active { cursor: grabbing; }
+.s3-stage[data-mode="gl"] .s3-fallback { visibility: hidden; }
+.s3-svg { display: block; width: 100%; height: 100%; }
+.s3-focus { border-radius: var(--radius-md); }
+.s3-focus:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .s3-canvas { transition: opacity .5s ease; }
+}
+
+/* — Sürüşmə ilə səhnə — */
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .s3-scroll--uv { height: 620svh; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .s3-scroll--cb { height: 420svh; }
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .s3-scroll > .s3-panel { position: sticky; top: calc(var(--header-h, 64px) + 8px); }
+}
+.s3-scroll { position: relative; }
+.s3-cap { margin: 8px 0 0; color: var(--text-muted); line-height: 1.45; }
+/* Telefonda yapışqan panel ekrana sığsın: pillə mənbələri səhifənin sonundakı siyahıda qalır */
+@media (max-width: 600px) { .s3-scroll .s3-panel__text .s3-src { display: none; } .s3-scroll .s3-panel__text { min-height: 6em; } }
+
+.s3-readout { display: inline-flex; align-items: center; gap: 8px; color: var(--text-strong); font: 700 var(--step-0)/1.3 var(--font-label); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+.s3-range { width: 100%; min-height: 44px; accent-color: var(--brand); margin: 0; }
+.s3-range:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 8px; }
+.s3-label { display: grid; gap: 0; font: 600 var(--step--1)/1.3 var(--font-label); color: var(--text-muted); }
+.s3-steps { list-style: none; margin: 0; padding: 2px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.s3-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.s3-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill); background: var(--surface-1);
+  color: var(--text-strong); font: 600 .875rem/1.2 var(--font-label); cursor: pointer; white-space: nowrap; }
+.s3-chip:hover, .s3-btn:hover { background: var(--surface-2); }
+.s3-chip:focus-visible, .s3-btn:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.s3-chip[aria-pressed="true"], .s3-chip[aria-current="step"], .s3-btn[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 14%, var(--surface-1)); }
+.s3-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.s3-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 6px; border: 1px solid var(--line-strong, var(--line)); border-radius: var(--radius-pill);
+  background: var(--surface-1); color: var(--text-strong); font: 600 .875rem/1.2 var(--font-label); cursor: pointer; }
+.s3-pair { display: inline-flex; gap: 8px; }
+.s3-btn--text { padding-inline: 14px; }
+.s3-nav { min-height: 44px; }
+.s3-status { margin: 0; min-height: 1.5em; color: var(--text-secondary, var(--text-body)); font-size: var(--step--1); }
+.s3-panel__text { min-height: 7.5em; min-width: 0; }
+.s3-panel__text p { margin: 0; line-height: var(--lh-body, 1.55); overflow-wrap: anywhere; max-width: 80ch; }
+.s3-panel__h { margin: 0 0 4px; font-size: var(--step-1); color: var(--text-strong); }
+.s3-dl { display: grid; gap: 4px; margin: 8px 0 0; }
+.s3-dl > div { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.s3-dl dt { color: var(--text-muted); font-size: var(--step--1); min-width: 7em; }
+.s3-dl dd { margin: 0; color: var(--text-strong); font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+
+.s3-panel__text .s3-src { margin: 8px 0 0; }
+.s3-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
+.s3-src a, .s3-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.s3-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+.s3-src a:focus-visible, .s3-srclist a:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+.s3-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.s3-fact { padding: var(--space-4, 16px); }
+.s3-fact p { margin: 0; line-height: var(--lh-body, 1.6); overflow-wrap: anywhere; }
+.s3-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
+.s3-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.s3-about p { margin: 0; line-height: var(--lh-body, 1.6); }
+.s3-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.s3-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* — Kainat SVG — */
+.uv-night { fill: #050914; }
+.uv-star { fill: #dfe6ff; opacity: .8; }
+.uv-cosmos ellipse { fill: #b9c7ff; opacity: .7; }
+.uv-galaxy path { fill: none; stroke: #a9bdff; stroke-width: 18; stroke-linecap: round; opacity: .55; }
+.uv-core { fill: #ffdca0; }
+.uv-sun { fill: #ffd76a; }
+.uv-orbit { fill: none; stroke: #56648f; stroke-width: 1.2; }
+.uv-orbit.is-earth { stroke: #7cc0f5; stroke-width: 2; }
+.uv-planet { fill: #d9b48a; }
+.uv-earth { fill: #5aa7e6; }
+.uv-sea { fill: #1d4f7d; }
+.uv-grat { fill: none; stroke: rgba(255, 255, 255, .35); }
+.uv-land, .uv-sand { fill: #cdb07a; }
+.uv-hill { fill: #9a744a; }
+.uv-hill.is-2 { fill: #86633d; }
+.uv-marble { fill: #efeae0; }
+.uv-ringline { fill: none; stroke: rgba(120, 110, 95, .35); }
+.uv-sky { fill: #9fc8ec; }
+.uv-kaaba { fill: #0b0b0c; }
+.uv-kaaba.is-2 { fill: #1c1c1f; }
+.uv-belt { fill: #d9b45c; }
+.uv-pin { fill: none; stroke: #ffd35c; stroke-width: 3; }
+.uv-dot { fill: #141414; }
+
+/* — Kordova — */
+.cb-dark { fill: #2a1c12; }
+.cb-floor { fill: #b9a688; }
+.cb-col { fill: #a7a39c; }
+.cb-cap { fill: #cdb894; }
+.cb-pier { fill: #d8c6a2; }
+.cb-red { fill: #a8412c; }
+.cb-white { fill: #efe3cb; }
+.cb-under { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; }
+.cb-ctrl { display: grid; gap: 6px; min-width: 0; }
+.cb-plan { display: block; width: 100%; height: auto; background: var(--surface-2); border-radius: var(--radius-md); }
+.cb-block rect { fill: none; stroke: var(--line-strong, var(--line)); stroke-width: 1; stroke-dasharray: 3 3; }
+.cb-block.is-on rect { stroke-dasharray: none; stroke: var(--text-muted); fill: color-mix(in srgb, #a8412c 16%, var(--surface-1)); }
+.cb-block--1.is-on rect { fill: color-mix(in srgb, #b98b2f 22%, var(--surface-1)); }
+.cb-block--2.is-on rect { fill: color-mix(in srgb, #24507c 20%, var(--surface-1)); }
+.cb-block--3.is-on rect { fill: color-mix(in srgb, #5d7a3c 22%, var(--surface-1)); }
+.cb-block line { stroke: var(--text-muted); stroke-width: .6; opacity: .6; }
+.cb-qibla { stroke: var(--text-strong); stroke-width: 3; }
+.cb-me { fill: var(--brand); stroke: var(--surface-1); stroke-width: 2; }
+@media (max-width: 480px) { .cb-ctrl .s3-seg { flex-wrap: nowrap; overflow-x: auto; padding: 2px; } }
+
+/* — Dairəvi şəhər — */
+.rc-ground { fill: #b9a274; }
+.rc-plan { fill: #cdb888; stroke: #7d5c33; }
+.rc-trace { fill: none; stroke: #7d5c33; stroke-width: 1; stroke-dasharray: 4 4; }
+.rc-road { stroke: #efe0ba; stroke-width: 8; }
+.rc-moat { fill: none; stroke: #4f8fb8; stroke-width: 10; }
+.rc-wall { fill: none; stroke: #8a5c30; stroke-width: 6; }
+.rc-wall.is-thin { stroke-width: 2.5; }
+.rc-house { fill: #a87a48; }
+.rc-gate { fill: #e0cda8; stroke: #5e3f1e; stroke-width: 2; }
+.rc-palace { fill: #e0cda8; stroke: #5e3f1e; stroke-width: 2; }
+.rc-dome { fill: #b7b9ad; stroke: #5e3f1e; }
+.rc-mosque { fill: #b98554; stroke: #5e3f1e; stroke-width: 2; }
+.rc-label { fill: #2b1c0c; font: 700 13px var(--font-label, sans-serif); paint-order: stroke; stroke: #f3e7cb; stroke-width: 4px; stroke-linejoin: round; }
+.rc-gates { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.rc-gatecard { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-1); font-size: var(--step--1); color: var(--text-body); }
+.rc-gatecard strong { color: var(--text-strong); }
+
+/* — Qübbə — */
+.ud-wall { fill: #e4d6b8; }
+.ud-square { fill: #d8c6a2; stroke: #9a7f57; stroke-width: 2; }
+.ud-half { fill: #efe4cc; stroke: #8e2f25; stroke-width: 3; }
+.ud-pier { fill: #b9a27a; stroke: #6f5734; stroke-width: 1.5; }
+.ud-dome { fill: #f4ead4; stroke: #b98b2f; stroke-width: 4; }
+.ud-rib { stroke: #b98b2f; stroke-width: 1; }
+.ud-win { fill: #fff; stroke: #24507c; stroke-width: 1; }
+.ud-leaf { fill: #8e2f25; }
+.ud-leaf.is-2 { fill: #24507c; }
+.ud-band { fill: none; stroke: #24507c; stroke-width: 6; }
+.ud-apex { fill: #f7efdc; stroke: #b98b2f; stroke-width: 4; }

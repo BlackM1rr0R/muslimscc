@@ -34,6 +34,8 @@ const RELATED = [
     text: { az: 'Qiblə istiqaməti və ulduzlarla qiblə', en: 'The qibla direction and the qibla by the stars', ru: 'Направление киблы и кибла по звёздам', ar: 'اتجاه القبلة والقبلة بالنجوم', tr: 'Kıble yönü ve yıldızlarla kıble' } },
   { page: 'mihrab', title: { az: 'Mehrab və qiblə', en: 'The mihrab and the qibla', ru: 'Михраб и кибла', ar: 'المحراب والقبلة', tr: 'Mihrap ve kıble' },
     text: { az: 'Qiblə tarixdə necə tapılırdı', en: 'How the qibla was found in history', ru: 'Как определяли киблу в истории', ar: 'كيف عُرفت القبلة في التاريخ', tr: 'Kıble tarihte nasıl bulunurdu' } },
+  { page: 'ulughbeg', title: { az: 'Uluğbəy rəsədxanası', en: 'Ulugh Beg’s observatory', ru: 'Обсерватория Улугбека', ar: 'مرصد أولغ بك', tr: 'Uluğ Bey Rasathanesi' },
+    text: { az: 'Günorta işığı ilin gününü göstərir', en: 'The noon light shows the day of the year', ru: 'Полуденный свет показывает день года', ar: 'ضوء الظهيرة يبيّن يوم السنة', tr: 'Öğle ışığı yılın gününü gösterir' } },
 ]
 
 export default function AstrolabePage({ setPage }) {

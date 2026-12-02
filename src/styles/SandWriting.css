@@ -1,0 +1,23 @@
+/* ══════════════════════════════════════════════════════
+   /sand-writing — Qumda yazı (components/sandwriting/*)
+   Qum hər iki mövzuda eynidir; qalanı semantik tokenlərlə. CSS animasiyası yoxdur. Toxunma hədəfləri ≥ 44px.
+   ══════════════════════════════════════════════════════ */
+.sw-hero .breadcrumb, .sw-hero .bc-list { justify-content: flex-start; }
+.sw-hero .ui-container { text-align: start; }
+
+.ui-card.sw { display: grid; gap: 12px; padding: clamp(12px, 3vw, 26px); min-width: 0; }
+.sw__canvas {
+  display: block; width: min(100%, 860px, calc(70vh / .78)); width: min(100%, 860px, calc(70svh / .78)); height: auto; aspect-ratio: 1 / .78;
+  margin-inline: auto; border-radius: 16px; background: #e0c38d; border: 1px solid var(--line);
+  touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none;
+}
+.sw__canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.sw__hint { margin: 0; text-align: center; font-size: .87rem; color: var(--text-secondary); }
+.sw__status { margin: 0; min-height: 1.6em; text-align: center; font-size: .9rem; color: var(--text-strong); }
+.sw__bar { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: center; }
+.sw__seg > button { min-height: 44px; }
+.sw__check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: .92rem; cursor: pointer; }
+.sw__check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--brand); }
+.sw__btn { min-height: 48px; gap: 8px; }
+.sw__note { margin: 0; display: flex; gap: 8px; align-items: flex-start; max-width: 75ch; font-size: .9rem; line-height: 1.65; color: var(--text-secondary); }
+.sw__note svg { flex: none; margin-top: 4px; }

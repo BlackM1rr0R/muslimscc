@@ -1,0 +1,53 @@
+/* /silk-road — sxematik xəritə, süzgəc, yollar (components/silkroad/*). Ortaq hissə: Heritage.css. Animasiya yoxdur. */
+.slk-page {
+  --slk-sea: color-mix(in srgb, #3f86c6 20%, var(--surface-1));
+  --slk-land: color-mix(in srgb, #d9b77a 26%, var(--surface-1));
+  --slk-line: #8a4b22;
+  --slk-city: #1f6f5c; --slk-mosque: #7a3f9d; --slk-caravanserai: #a35400;
+}
+[data-theme="dark"] .slk-page {
+  --slk-sea: color-mix(in srgb, #74b6ee 16%, var(--surface-1));
+  --slk-land: color-mix(in srgb, #d9b77a 12%, var(--surface-1));
+  --slk-line: #e2a06b;
+  --slk-city: #6fd3b8; --slk-mosque: #d3a3f0; --slk-caravanserai: #f0b36a;
+}
+.slk-explore { display: grid; gap: var(--space-4, 16px); }
+.slk-controls { display: grid; gap: var(--space-3, 12px); }
+.slk-h { margin: 0; font-size: var(--step-0); color: var(--text-strong); }
+.slk-count { margin: 0; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; }
+.slk-sea { fill: var(--slk-sea); }
+.slk-land { fill: var(--slk-land); stroke: color-mix(in srgb, var(--slk-line) 40%, transparent); stroke-width: .6; }
+.slk-route { fill: none; stroke: color-mix(in srgb, var(--slk-line) 40%, transparent); stroke-width: 1.6; stroke-dasharray: 4 4; stroke-linecap: round; }
+.slk-route.is-on { stroke: var(--slk-line); stroke-width: 3; stroke-dasharray: none; }
+.slk-route.is-on .slk-route__dash { stroke-dasharray: 3 6; }
+.slk-way { fill: var(--slk-line); opacity: .8; }
+.slk-way--schematic { fill: var(--slk-land); stroke: var(--slk-line); stroke-width: 1; opacity: 1; }
+.slk-schem { color: var(--text-secondary, var(--text-body)); }
+.slk-place { cursor: pointer; }
+.slk-place.is-off { opacity: .16; cursor: default; }
+.slk-hit { fill: transparent; }
+.slk-dot { fill: var(--slk-city); stroke: var(--surface-1); stroke-width: 1.2; }
+.slk-place:has(rect.slk-dot) .slk-dot { fill: var(--slk-caravanserai); }
+.slk-place:has(path.slk-dot) .slk-dot { fill: var(--slk-mosque); }
+.slk-ring { fill: none; stroke: var(--brand); stroke-width: 2; opacity: 0; }
+.slk-place.is-on .slk-ring { opacity: 1; }
+.slk-label { fill: var(--text-strong); font: 600 11px var(--font-label, sans-serif); paint-order: stroke; stroke: var(--slk-land); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.slk-place.is-on .slk-label { font-weight: 800; }
+@media (max-width: 760px) {
+  .slk-label { display: none; font-size: 24px; stroke-width: 6px; }
+  .slk-place.is-on .slk-label { display: block; }
+  .slk-dot { transform: scale(1.5); }
+  .slk-ring { r: 18px; }
+  .slk-hit { r: 20px; }
+}
+.slk-key { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--slk-city); }
+.slk-key--mosque { border-radius: 8px 8px 2px 2px; background: var(--slk-mosque); }
+.slk-key--caravanserai { border-radius: 2px; background: var(--slk-caravanserai); }
+.slk-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.slk-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; }
+.slk-link:focus-visible, .slk-stop:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
+.slk-stops { margin: 0; padding-inline-start: 1.6em; display: grid; gap: 2px; }
+.slk-stops li::marker { color: var(--text-muted); }
+.slk-stop { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: none; padding: 4px 8px; color: var(--brand-strong, var(--brand)); font: 600 .95rem/1.3 var(--font-label); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: start; }
+.slk-stop[aria-pressed="true"] { color: var(--text-strong); text-decoration-thickness: 3px; }
+.slk-stop--way { color: var(--text-secondary, var(--text-body)); text-decoration: none; cursor: default; min-height: 32px; font-weight: 500; }

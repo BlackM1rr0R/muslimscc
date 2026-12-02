@@ -7,9 +7,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useLang } from '../contexts/LangContext'
 import Icon from './Icon'
-import { yearReview } from '../utils/yearReview'
-import { loadSnapshot, loadHayd, toKey } from '../utils/prayerTracker'
-import { gregorianToHijri, hijriToGregorian, fromLocalDate, gKey } from '../utils/hijri'
+import { readReview, hijriMonthSpan } from '../utils/yearReview'
+import { toKey } from '../utils/prayerTracker'
+import { gregorianToHijri, hijriToGregorian, fromLocalDate, gKey, HIJRI_MONTHS } from '../utils/hijri'
 import '../styles/YearReview.css'
 import { pickUi } from '../utils/uiText'
 
@@ -23,6 +23,15 @@ const GREG = {
   tr: { hijri: 'Hicri yıl', greg: (y) => `${y} yılı`, title: (y) => `${y} — benim yılım`, lead: (d) => `1 Ocak'tan bugüne — ${d} gün. Yalnızca bu cihazdaki kayıtlar.` },
 }
 const STORY = { az: 'Story kimi bax', en: 'Watch as a story', ru: 'Смотреть как историю', tr: 'Hikâye olarak izle', ar: 'شاهد كقصة' }
+
+// «Mənim ayım» — cari hicri ay, eyni YearStory (müqayisə və sıralama yoxdur; son səhnə eyni mətndir)
+const MONTH = {
+  az: { btn: 'Mənim ayım', eyebrow: 'Aylıq icmal', title: (m, y) => `${m} ${y} — mənim ayım`, lead: (d) => `Hicri ayın əvvəlindən ${d} gün. Yalnız bu cihazdakı qeydlər.` },
+  en: { btn: 'My month', eyebrow: 'Month in review', title: (m, y) => `My ${m} ${y}`, lead: (d) => `Day ${d} of the hijri month. Records on this device only.` },
+  ru: { btn: 'Мой месяц', eyebrow: 'Итоги месяца', title: (m, y) => `${m} ${y} — мой месяц`, lead: (d) => `${d}-й день месяца хиджры. Только записи на этом устройстве.` },
+  ar: { btn: 'شهري', eyebrow: 'حصاد الشهر', title: (m, y) => `شهري: ${m} ${y}`, lead: (d) => `اليوم ${d} من الشهر الهجري. السجلات على هذا الجهاز فقط.` },
+  tr: { btn: 'Benim ayım', eyebrow: 'Aylık özet', title: (m, y) => `${m} ${y} — benim ayım`, lead: (d) => `Hicri ayın ${d}. günü. Yalnızca bu cihazdaki kayıtlar.` },
+}
 
 const T = {
   az: {
@@ -69,10 +78,6 @@ const T = {
 
 const HIJRI_YEAR_DAYS = 354.37
 
-function readJSON(key, fb) {
-  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fb } catch { return fb }
-}
-
 /** Cari hicri (və ya miladi) ilin hesabı (brauzerdə; prerender zamanı null) */
 function useYearData(mode = 'hijri') {
   return useMemo(() => {
@@ -82,17 +87,20 @@ function useYearData(mode = 'hijri') {
     const start = mode === 'greg' ? { year: now.getFullYear(), month: 1, day: 1 } : hijriToGregorian({ year: h.year, month: 1, day: 1 })
     if (!start) return null
     const from = gKey(start), to = toKey(now)
-    const qs = readJSON('quran_stats', {})
-    const ch = readJSON('charity_log', [])
-    const r = yearReview({
-      snap: loadSnapshot(), periods: loadHayd().periods,
-      quranDates: Array.isArray(qs?.dates) ? qs.dates : [],
-      charity: Array.isArray(ch) ? ch : [],
-      from, to,
-    })
+    const r = readReview(from, to)
     const yearDays = mode === 'greg' ? 365.25 : HIJRI_YEAR_DAYS
     return { ...r, hYear: mode === 'greg' ? now.getFullYear() : h.year, mode, pct: Math.min(100, Math.round((r.days / yearDays) * 100)) }
   }, [mode])
+}
+
+/** Cari hicri ayın hesabı (brauzerdə); qeyd yoxdursa null */
+function useMonthData() {
+  return useMemo(() => {
+    if (typeof window === 'undefined') return null
+    const s = hijriMonthSpan()
+    const r = s && readReview(s.from, s.to)
+    return r?.activeDays ? { ...r, ...s } : null
+  }, [])
 }
 
 const fmt = (n, lang) => {
@@ -116,7 +124,7 @@ export function drawReviewCard(ctx, { W = 1080, H = 1350, title, sub, items, bra
   ctx.fillStyle = '#d4af37'; ctx.font = '600 40px system-ui, sans-serif'
   ctx.fillText(sub, W / 2, 170)
   ctx.fillStyle = '#ffffff'; ctx.font = '700 76px Georgia, serif'
-  ctx.fillText(title, W / 2, 270)
+  ctx.fillText(title, W / 2, 270, W - 120)
   const cols = 2, cw = 420, chh = 230, gap = 40
   const x0 = (W - (cols * cw + gap)) / 2, y0 = 370
   items.forEach((it, i) => {
@@ -141,16 +149,22 @@ export default function YearReview() {
   const t = mode === 'greg' ? { ...base, title: gt.title, lead: gt.lead } : base
   const d = useYearData(mode)
   const [msg, setMsg] = useState('')
-  const [story, setStory] = useState(false)
+  const [story, setStory] = useState('')          // '' | 'year' | 'month'
+  const mo = useMonthData()
   // Ana səhifədən (Mənim günüm → "Mənim ilim") #year-review ilə gəlinəndə bura sürüşür
   useEffect(() => {
-    if (typeof window === 'undefined' || window.location.hash !== '#year-review') return undefined
+    if (typeof window === 'undefined') return undefined
+    // Ana səhifədən (Mənim günüm → "Mənim ayım") #my-month — hekayə dərhal açılır; işarə ünvandan silinir
+    if (window.location.hash === '#my-month') {
+      try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search) } catch { /* */ }
+      if (mo) setStory('month')
+    } else if (window.location.hash !== '#year-review') return undefined
     const t2 = setTimeout(() => document.getElementById('year-review')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
     return () => clearTimeout(t2)
-  }, [])
+  }, [mo])
   if (!d) return null
 
-  const items = [
+  const itemsOf = (d) => [
     { k: 'prayers', icon: 'prayer', v: d.prayers, l: t.prayers },
     { k: 'full', icon: 'check', v: d.fullDays, l: t.fullDays },
     { k: 'streak', icon: 'bolt', v: d.bestStreak, l: t.streak },
@@ -158,19 +172,25 @@ export default function YearReview() {
     { k: 'charity', icon: 'donate', v: d.charity, l: t.charity },
     { k: 'active', icon: 'sparkle', v: d.activeDays, l: t.active },
   ]
-  const yearLabel = lang === 'ar' ? String(d.hYear).replace(/\d/g, (x) => '٠١٢٣٤٥٦٧٨٩'[x]) : String(d.hYear)
+  const items = itemsOf(d)
+  const mt = pickUi(MONTH, lang, 'en')
+  const yearTxt = (y) => (lang === 'ar' ? String(y).replace(/\d/g, (x) => '٠١٢٣٤٥٦٧٨٩'[x]) : String(y))
+  const yearLabel = yearTxt(d.hYear)
+  const monthTitle = mo ? mt.title(pickUi(HIJRI_MONTHS, lang, 'en')[mo.month - 1], yearTxt(mo.year)) : ''
   const empty = d.activeDays === 0
+  const yearCard = { title: t.title(yearLabel), sub: t.eyebrow, items, name: d.hYear }
+  const monthCard = mo && { title: monthTitle, sub: mt.eyebrow, items: itemsOf(mo), name: `${mo.year}-${mo.month}` }
 
-  async function share() {
+  async function share(card) {
     try {
       const c = document.createElement('canvas'); c.width = 1080; c.height = 1350
       drawReviewCard(c.getContext('2d'), {
-        title: t.title(yearLabel), sub: t.eyebrow, brand: t.brand, rtl: lang === 'ar',
-        items: items.map(i => ({ value: fmt(i.v, lang), label: i.l })),
+        title: card.title, sub: card.sub, brand: t.brand, rtl: lang === 'ar',
+        items: card.items.map(i => ({ value: fmt(i.v, lang), label: i.l })),
       })
       const blob = await new Promise(res => c.toBlob(res, 'image/png'))
       if (!blob) return
-      const file = new File([blob], `muslims-cc-${d.hYear}.png`, { type: 'image/png' })
+      const file = new File([blob], `muslims-cc-${card.name}.png`, { type: 'image/png' })
       if (navigator.canShare?.({ files: [file] })) {
         try { await navigator.share({ files: [file] }); return } catch (e) {
           if (e?.name === 'AbortError') return            // istifadəçi ləğv etdi
@@ -214,20 +234,31 @@ export default function YearReview() {
           <div className="yr__foot">
             {d.excusedDays > 0 && <small className="yr__note">{t.excused(fmt(d.excusedDays, lang))}</small>}
             {!empty && (
-              <button type="button" className="ui-btn ui-btn--primary yr__story" onClick={() => setStory(true)} data-testid="yr-story">
+              <button type="button" className="ui-btn ui-btn--primary yr__story" onClick={() => setStory('year')} data-testid="yr-story">
                 <Icon name="play" size={16} /> {pickUi(STORY, lang, 'en')}
               </button>
             )}
+            {mo && (
+              <button type="button" className="ui-btn ui-btn--ghost yr__share" onClick={() => setStory('month')} data-testid="yr-month">
+                <Icon name="moonStar" size={16} /> {mt.btn}
+              </button>
+            )}
             {!empty && (
-              <button type="button" className="ui-btn ui-btn--ghost yr__share" onClick={share} data-testid="yr-share">
+              <button type="button" className="ui-btn ui-btn--ghost yr__share" onClick={() => share(yearCard)} data-testid="yr-share">
                 <Icon name="share" size={16} /> {t.share}
               </button>
             )}
             <span className="yr__msg" role="status">{msg}</span>
           </div>
-          {story && (
+          {story === 'month' && mo && (
             <Suspense fallback={null}>
-              <YearStory lang={lang} title={t.title(yearLabel)} lead={t.lead(fmt(d.days, lang))} onShare={share} onClose={() => setStory(false)}
+              <YearStory lang={lang} title={monthTitle} lead={mt.lead(fmt(mo.day, lang))} onShare={() => share(monthCard)} onClose={() => setStory('')}
+                scenes={monthCard.items.filter(it => it.v > 0).map(it => ({ key: it.k, icon: it.icon, value: fmt(it.v, lang), label: it.l }))} />
+            </Suspense>
+          )}
+          {story === 'year' && (
+            <Suspense fallback={null}>
+              <YearStory lang={lang} title={t.title(yearLabel)} lead={t.lead(fmt(d.days, lang))} onShare={() => share(yearCard)} onClose={() => setStory('')}
                 scenes={items.filter(it => it.k === 'prayers' || it.v > 0).map(it => ({
                   key: it.k, icon: it.icon, value: fmt(it.v, lang), label: it.l,
                   sub: it.k === 'prayers' ? `${fmt(d.fullDays, lang)} ${t.fullDays}` : it.k === 'active' ? t.yearPct(fmt(d.pct, lang)) : '',

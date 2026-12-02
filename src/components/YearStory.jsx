@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════
-// YearStory — "Mənim ilim" story formatında (AnalyticsPage → YearReview → "Story kimi bax")
+// YearStory — "Mənim ilim" / "Mənim ayım" story formatında (AnalyticsPage → YearReview)
 //
 //   <YearStory scenes={[{ key, icon, value, label, sub }]} title="Hicri 1448 ilim" lead="…"
 //     lang="az" onShare={() => …} onClose={() => …} />
@@ -44,6 +44,12 @@ export default function YearStory({ scenes, title, lead, lang = 'az', onShare, o
     const id = setTimeout(() => go(1), DUR)
     return () => clearTimeout(id)
   }, [i, paused, n, go])
+
+  // Bağlananda fokus açan düyməyə qayıdır
+  useEffect(() => {
+    const opener = document.activeElement
+    return () => { if (opener instanceof HTMLElement && opener !== document.body && opener.isConnected) opener.focus({ preventScroll: true }) }
+  }, [])
 
   useEffect(() => {
     closeRef.current?.focus()

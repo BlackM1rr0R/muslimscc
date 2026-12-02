@@ -1,0 +1,50 @@
+/* ══ «Günəşi sürüşdür» (components/home/SunDrag.jsx) ══
+   Qat .hp-sky ilə EYNİ yeri tutur (HomePage.css) və toxunuşu tutmur — yalnız «İndi» düyməsi basılır. */
+.hp-hero.has-sun-drag { touch-action: pan-y pinch-zoom; }
+.hp-hero.is-sun-near, .hp-hero.is-sun-near * { cursor: grab; }
+.hp-hero.is-sun-drag, .hp-hero.is-sun-drag * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
+.hp-sunctl { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+@media (min-width: 1024px) { .hp-sunctl { inset-inline-end: 34%; } }
+@media (max-width: 1023.98px) { .hp-sunctl { bottom: 52%; } }
+
+.hp-sunctl__knob { position: absolute; width: 56px; height: 56px; margin: -28px; }
+.hp-sunctl__knob input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  opacity: 0; pointer-events: none; appearance: none; -webkit-appearance: none;
+}
+.hp-sunctl__ring {
+  position: absolute; inset: 0; border-radius: 50%; opacity: 0;
+  border: 1.5px dashed var(--accent, #c9a227);
+  transition: opacity 200ms ease;
+}
+.hp-sunctl__knob.is-clear .hp-sunctl__ring { opacity: .45; }
+.hp-hero:is(.is-sun-near, .is-sun-drag) .hp-sunctl__ring { opacity: .9; }
+.hp-sunctl__knob input:focus-visible + .hp-sunctl__ring { opacity: 1; border: 2px solid var(--ring, var(--brand)); }
+
+.hp-sunctl__pill {
+  position: absolute; top: 4px; inset-inline: 0; margin-inline: auto;
+  width: fit-content; max-width: calc(100% - 24px);
+  display: flex; align-items: center; gap: 10px;
+  padding-inline: 14px 4px; border-radius: 999px;
+  background: var(--surface-1); color: var(--text-strong);
+  border: 1px solid var(--line); box-shadow: var(--shadow-2);
+  font-size: var(--step--1); line-height: 1.3;
+}
+.hp-sunctl__now {
+  flex: none; min-width: 44px; min-height: 44px; padding: 4px 12px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--brand); font: inherit; font-weight: 700; cursor: pointer; pointer-events: auto;
+}
+.hp-sunctl__now:focus-visible { outline: 2px solid var(--ring, var(--brand)); outline-offset: -2px; }
+
+/* Önizləmədə səma günəşin arxasınca dərhal gəlir (adi halda qatlar 3 s, günəş 60 s-lik keçiddir) */
+.hp-sky.is-preview .psky__sun, .hp-sky.is-preview .psky__moon { transition: none; }
+.hp-sky.is-preview .psky__layer, .hp-sky.is-preview .psky__stars { transition-duration: .35s; }
+html.a11y-reduce-motion .hp-sky :is(.psky__sun, .psky__moon) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hp-sky.is-preview .psky__layer, .hp-sky.is-preview .psky__stars, .hp-sunctl__ring { transition: none; }
+}
+/* Telefonda önbaxış yazısı salamlama sətrinin yerindədir — önbaxış bitənə qədər sətir gizlənir (yeri qalır, sürüşmə yoxdur) */
+@media (max-width: 1023px) {
+  .hp-hero:has(.hp-sunctl__pill) .hg-hi { visibility: hidden; }
+}

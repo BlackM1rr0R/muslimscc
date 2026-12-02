@@ -47,7 +47,7 @@ export function skyState(times, nowMin) {
 }
 
 // Qövs: x 8%→92%, hündürlük sin(πp) — üfüqdə alçaq, ortada yüksək
-const arcPos = (p) => ({ x: 8 + p * 84, y: 86 - Math.sin(Math.PI * Math.max(0, Math.min(1, p))) * 70 })
+export const arcPos = (p) => ({ x: 8 + p * 84, y: 86 - Math.sin(Math.PI * Math.max(0, Math.min(1, p))) * 70 })
 
 // Ulduzlar — sabit yerlərdə (hər render-də eyni)
 // v6.9: günəşin yolu — qövs özünü çəkir, üstündə namaz nöqtələri (günəş/zöhr/əsr/məğrib)

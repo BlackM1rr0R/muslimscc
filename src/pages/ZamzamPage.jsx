@@ -40,6 +40,8 @@ const RELATED = [
     text: { az: 'Osmanlı su çeşməsi kəsikdə', en: 'An Ottoman water fountain in cross-section', ru: 'Османский фонтан в разрезе', ar: 'سقاية عثمانية في مقطع', tr: 'Kesitte bir Osmanlı sebili' } },
   { page: 'hajjguide', title: { az: 'Həcc və ümrə bələdçisi', en: 'Hajj & Umrah guide', ru: 'Хадж и умра', ar: 'دليل الحج والعمرة', tr: 'Hac ve umre rehberi' },
     text: { az: 'Ziyarətin addımları', en: 'The steps of the pilgrimage', ru: 'Этапы паломничества', ar: 'خطوات النسك', tr: 'Ziyaretin adımları' } },
+  { page: 'makkahthennow', title: { az: 'Məkkə: o zaman və indi', en: 'Makkah then and now', ru: 'Мекка тогда и сейчас', ar: 'مكة بين الأمس واليوم', tr: 'Mekke: dün ve bugün' },
+    text: { az: '1889-cu il fotosu ilə müqayisə', en: 'Compared with a photograph of 1889', ru: 'Сравнение с фотографией 1889 года', ar: 'مقارنة مع صورة من سنة 1889', tr: '1889 fotoğrafıyla karşılaştırma' } },
 ]
 
 export default function ZamzamPage({ setPage }) {

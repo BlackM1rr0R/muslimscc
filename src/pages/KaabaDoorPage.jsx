@@ -45,6 +45,8 @@ const RELATED = [
     text: { az: 'Təvaf və digər əməllər addım-addım', en: 'Tawaf and the other rites step by step', ru: 'Таваф и другие обряды шаг за шагом', ar: 'الطواف وسائر المناسك خطوة بخطوة', tr: 'Tavaf ve diğer menasik adım adım' } },
   { page: 'zamzam', title: { az: 'Zəmzəm quyusu', en: 'The Zamzam well', ru: 'Колодец Замзам', ar: 'بئر زمزم', tr: 'Zemzem kuyusu' },
     text: { az: 'Quyu kəsikdə və suyun yolu', en: 'The well in cross-section and the water’s journey', ru: 'Колодец в разрезе и путь воды', ar: 'البئر في مقطع ورحلة الماء', tr: 'Kesitte kuyu ve suyun yolu' } },
+  { page: 'makkahthennow', title: { az: 'Məkkə: o zaman və indi', en: 'Makkah then and now', ru: 'Мекка тогда и сейчас', ar: 'مكة بين الأمس واليوم', tr: 'Mekke: dün ve bugün' },
+    text: { az: '1889-cu il fotosu ilə müqayisə', en: 'Compared with a photograph of 1889', ru: 'Сравнение с фотографией 1889 года', ar: 'مقارنة مع صورة من سنة 1889', tr: '1889 fotoğrafıyla karşılaştırma' } },
 ]
 
 export default function KaabaDoorPage({ setPage }) {

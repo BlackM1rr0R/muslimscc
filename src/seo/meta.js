@@ -415,6 +415,64 @@ export const META = {
           d: 'غيّر ارتفاع شرفة المئذنة والمباني والريح والضجيج المحيط لترى إلى أيّ مسافة يُسمع الأذان تقريبًا، واستمع إلى أذان الموقع من تلك المسافة. ملاحظات موثّقة عن المآذن والدكّة ووصول مكبّرات الصوت.' },
   },
 
+  // Azan qulaqlıqda (/spatial-adhan): sxematik məscid planı, gəzən dinləyici, WebAudio HRTF
+  spatialadhan: {
+    az: { t: 'Azan qulaqlıqda: 3D səs — məscid planında dinləyicini gəzdirin',
+          d: 'Sxematik məscid planında dinləyicini sürükləyin və ya düymələrlə aparın: saytın azanı qulaqlıqda minarənin olduğu tərəfdən gəlir. Sadələşdirilmiş model, səs yalnız düymə ilə başlayır.' },
+    en: { t: 'The Adhan in Headphones: 3D Sound on a Mosque Plan',
+          d: 'Drag the listener around a schematic mosque plan or use the buttons: in headphones the site’s adhan comes from the side where the minaret is. A simplified model; sound starts only with the button.' },
+    ru: { t: 'Азан в наушниках: объёмный звук на плане мечети',
+          d: 'Перетаскивайте слушателя по схематическому плану мечети или двигайте кнопками: в наушниках азан с сайта звучит со стороны минарета. Упрощённая модель, звук включается только кнопкой.' },
+    tr: { t: 'Ezan Kulaklıkta: Cami Planında 3D Ses',
+          d: 'Şematik cami planında dinleyiciyi sürükleyin ya da düğmelerle hareket ettirin: sitenin ezanı kulaklıkta minarenin bulunduğu taraftan gelir. Sadeleştirilmiş model; ses yalnızca düğmeyle başlar.' },
+    ar: { t: 'الأذان في السمّاعات: صوت ثلاثي الأبعاد على مخطّط مسجد',
+          d: 'اسحب المستمع على مخطّط تقريبي لمسجد أو حرّكه بالأزرار، فيأتي أذان الموقع في السمّاعات من جهة المئذنة. نموذج مبسّط، ولا يبدأ الصوت إلا بالزر.' },
+  },
+
+  // Qum saatı (/hourglass): növbəti namaza qədər qum
+  hourglass: {
+    az: { t: 'Qum saatı — növbəti namaza nə qədər qalıb',
+          d: 'Qum əvvəlki namazın vaxtından növbəti namazın vaxtına qədər axır. Şəhərinizi seçin, qalan vaxtı yazı ilə də görün; saatı düymə ilə və ya telefonu çevirməklə çevirin.' },
+    en: { t: 'Hourglass — Time Left Until the Next Prayer',
+          d: 'Sand runs from the previous prayer time to the next one. Choose your city, read the time left as text too, and turn the glass with a button or by flipping your phone.' },
+    ru: { t: 'Песочные часы — сколько осталось до следующего намаза',
+          d: 'Песок течёт от времени предыдущего намаза до следующего. Выберите город, прочитайте оставшееся время текстом и переверните часы кнопкой или поворотом телефона.' },
+    tr: { t: 'Kum Saati — Sonraki Namaza Ne Kadar Kaldı',
+          d: 'Kum, önceki namaz vaktinden sonraki namaz vaktine kadar akar. Şehrinizi seçin, kalan süreyi yazıyla da görün; saati düğmeyle ya da telefonu ters çevirerek çevirin.' },
+    ar: { t: 'الساعة الرملية — كم بقي حتى الصلاة القادمة',
+          d: 'يجري الرمل من وقت الصلاة السابقة إلى وقت الصلاة القادمة. اختر مدينتك واقرأ الوقت المتبقي كتابةً، واقلب الساعة بالزر أو بقلب الهاتف.' },
+  },
+
+  // Qumda yazı (/sand-writing): barmaqla yazı, külək silir
+  sandwriting: {
+    az: { t: 'Qumda yazı — barmaqla yazın, külək silsin',
+          d: 'Qumun üstündə barmaqla, siçanla və ya klaviatura ilə yazın, naxış çəkin; külək izləri silir. Heç nə saxlanmır və göndərilmir, istəsəniz şəkil kimi yükləyin.' },
+    en: { t: 'Writing in Sand — Draw With Your Finger, Let the Wind Erase It',
+          d: 'Write or draw in the sand with your finger, mouse or keyboard, and let the wind erase the marks. Nothing is stored or sent; you can download the picture if you wish.' },
+    ru: { t: 'Письмо на песке — пишите пальцем, ветер сотрёт',
+          d: 'Пишите и рисуйте на песке пальцем, мышью или клавиатурой, а ветер сотрёт следы. Ничего не сохраняется и не отправляется; картинку можно скачать.' },
+    tr: { t: 'Kuma Yazı — Parmağınızla Yazın, Rüzgâr Silsin',
+          d: 'Kuma parmakla, fareyle ya da klavyeyle yazın, desen çizin; rüzgâr izleri siler. Hiçbir şey saklanmaz ve gönderilmez; isterseniz görseli indirin.' },
+    ar: { t: 'الكتابة على الرمل — اكتب بإصبعك ودع الريح تمحو',
+          d: 'اكتب أو ارسم على الرمل بإصبعك أو بالفأرة أو بلوحة المفاتيح، ثم دع الريح تمحو الأثر. لا يُحفظ شيء ولا يُرسل، ويمكنك تنزيل الصورة إن شئت.' },
+  },
+
+  // Dənizin dərinliyi (/sea-depth): NOAA işıq zonaları, dibdə Nur 24:40 — təsvirdir, izah deyil
+  seadepth: {
+    az: { t: 'Dənizin dərinliyi — okeanın işıq zonaları və Nur surəsinin 40-cı ayəsi',
+          d: 'Okeanın işıq zonalarından (NOAA) aşağı enin. Nur surəsinin 40-cı ayəsi tərcümə ilə: məsəldir, izahı üçün təfsirə baxın. Bu səhifə təsvirdir, ayənin izahı deyil.' },
+    en: { t: 'The Depth of the Sea — the Ocean’s Light Zones and an-Nur 24:40',
+          d: 'Scroll down through the ocean’s light zones (NOAA). Verse 40 of Surah an-Nur with a translation: a parable; see a tafsir. This page is an illustration, not an explanation of the verse.' },
+    ru: { t: 'Глубина моря — световые зоны океана и аят 24:40',
+          // lang-ok[NOAA]: qurumun adı
+          d: 'Спуститесь через световые зоны океана (NOAA). 40-й аят суры «ан-Нур» с переводом: это притча, толкование смотрите в тафсире. Страница — иллюстрация, а не толкование аята.' },
+    tr: { t: 'Denizin Derinliği — Okyanusun Işık Bölgeleri ve Nûr Suresi 40. Ayet',
+          d: 'Okyanusun ışık bölgelerinden (NOAA) aşağı inin. Nûr suresinin 40. ayeti mealiyle: bir misaldir, açıklaması için tefsire bakın. Bu sayfa bir tasvirdir, ayetin açıklaması değildir.' },
+    ar: { t: 'عمق البحر — مناطق الضوء في المحيط والآية ٤٠ من سورة النور',
+          // lang-ok[NOAA]: qurumun adı
+          d: 'انزل عبر مناطق الضوء في المحيط (NOAA). والآية ٤٠ من سورة النور مَثَل، فارجع في تفسيرها إلى كتب التفسير. هذه الصفحة رسم توضيحي وليست تفسيرًا للآية.' },
+  },
+
   // Müqərnəs qurucusu (/muqarnas): plan çək, pillə-pillə qalxan tağa aşağıdan bax; mənbəli tarix
   muqarnas: {
     az: { t: 'Müqərnəs qurucusu — planı çəkin, pilləli tağa aşağıdan baxın',
@@ -581,6 +639,60 @@ export const META = {
           d: 'أشعل الموقد في مقطع الحمّام: تسخّن النار الماء، ويجري الهواء الساخن تحت الأرضية، فتدفأ القاعتان الحارّة والدافئة ويبقى المسلخ باردًا. حمّامات جمبرلي طاش وخاصّكي خُرّم وكنجعلي خان في كرمان — كل معلومة بمصدرها.' },
   },
 
+  // Dörd 3D səhifə (components/space3d): /universe-to-kaaba, /cordoba-mosque, /round-city-baghdad, /under-the-dome
+  universetokaaba: {
+    az: { t: 'Kainatdan Kəbəyə — 3D yaxınlaşma, yeddi miqyas',
+          d: 'Səhifəni sürüşdürün: görünən kainat, Süd Yolu, Günəş sistemi, Yer, Ərəbistan, Məkkə və Kəbə. Hər pillədə görünüşün eni və mənbəsi; sxematik 3D model.' },
+    en: { t: 'From the Universe to the Kaaba — a 3D Zoom in Seven Scales',
+          d: 'Scroll from the observable universe to the Milky Way, the Solar System, Earth, Arabia, Makkah and the Kaaba. The width of the view and its source at each step; a schematic 3D model.' },
+    ru: { t: 'От Вселенной до Каабы — объёмное приближение, семь масштабов',
+          d: 'Прокручивайте: наблюдаемая Вселенная, Млечный Путь, Солнечная система, Земля, Аравия, Мекка и Кааба. Ширина вида и источник на каждой ступени; схематичная модель.' },
+    tr: { t: 'Evrenden Kâbe’ye — 3D Yakınlaştırma, Yedi Ölçek',
+          d: 'Kaydırın: gözlemlenebilir evren, Samanyolu, Güneş sistemi, Dünya, Arabistan, Mekke ve Kâbe. Her basamakta görüntünün genişliği ve kaynağı; şematik 3D model.' },
+    ar: { t: 'من الكون إلى الكعبة — تقريب ثلاثي الأبعاد بسبعة مقاييس',
+          d: 'مرّر من الكون المرصود إلى درب التبانة والمجموعة الشمسية والأرض والجزيرة العربية ومكة والكعبة. عرض المشهد ومصدره في كل مرحلة، ونموذج تخطيطي.' },
+  },
+
+  cordoba: {
+    az: { t: 'Kordova Böyük Məscidi — sütunlar meşəsində 3D gəzinti',
+          d: 'Kordova məscidinin ikiqat qırmızı-ağ tağları altında gəzin: I Əbdürrəhmandan vəzir Mənsura qədər dörd mərhələ, zalın planı və sütunların sayı — mənbələri ilə, sxematik model.' },
+    en: { t: 'Great Mosque of Córdoba — a 3D Walk in the Forest of Columns',
+          d: 'Walk beneath the two-tiered red and white arches of Córdoba: four phases from Abd al-Rahman I to the vizier al-Mansur, the plan of the hall and the number of columns, with sources. Schematic model.' },
+    ru: { t: 'Мечеть Кордовы — объёмная прогулка по лесу колонн',
+          d: 'Пройдите под двухъярусными красно-белыми арками Кордовы: четыре этапа от Абд ар-Рахмана I до визиря аль-Мансура, план зала и число колонн — с источниками. Схематичная модель.' },
+    tr: { t: 'Kurtuba Ulucamii — Sütunlar Ormanında 3D Yürüyüş',
+          d: 'Kurtuba’nın iki katlı kırmızı-beyaz kemerleri altında yürüyün: I. Abdurrahman’dan vezir Mansûr’a dört aşama, salonun planı ve sütun sayısı, kaynaklarıyla. Şematik model.' },
+    ar: { t: 'جامع قرطبة — جولة ثلاثية الأبعاد في غابة الأعمدة',
+          d: 'تجوّل تحت أقواس قرطبة المزدوجة الحمراء والبيضاء: أربع مراحل من عبد الرحمن الأول إلى الوزير المنصور، ومخطط القاعة وعدد الأعمدة بمصادرها. نموذج تخطيطي.' },
+  },
+
+  roundcity: {
+    az: { t: 'Bağdadın dairəvi şəhəri (762) — 3D rekonstruksiya',
+          d: 'Mənsurun Mədinətüs-salam şəhərini addım-addım qurun: xəndək, surlar, dörd darvaza, evlər halqası, saray və məscid. Mənbələrin fərqləri açıq yazılıb; sxematik model.' },
+    en: { t: 'The Round City of Baghdad (762) — a 3D Reconstruction',
+          d: 'Build al-Mansur’s City of Peace step by step: moat, walls, four gates, ring of houses, palace and mosque. Where the sources differ is stated; a schematic model.' },
+    ru: { t: 'Круглый город Багдада (762) — объёмная реконструкция',
+          d: 'Постройте «Город мира» аль-Мансура шаг за шагом: ров, стены, четверо ворот, кольцо домов, дворец и мечеть. Расхождения источников указаны; схематичная модель.' },
+    tr: { t: 'Bağdat’ın Yuvarlak Şehri (762) — 3D Rekonstrüksiyon',
+          d: 'Mansûr’un Medînetüsselâm’ını adım adım kurun: hendek, surlar, dört kapı, evler halkası, saray ve cami. Kaynakların farkları belirtilmiştir; şematik model.' },
+    ar: { t: 'مدينة بغداد المدوّرة (762) — إعادة تصوّر ثلاثية الأبعاد',
+          d: 'ابنِ مدينة السلام للمنصور خطوة خطوة: الخندق والأسوار والأبواب الأربعة وحلقة البيوت والقصر والمسجد. واختلاف المصادر مذكور، والنموذج تخطيطي.' },
+  },
+
+  underdome: {
+    az: { t: 'Günbəzin altında — Səlimiyyə və Süleymaniyyə, 3D',
+          // lang-ok[diametr]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
+          d: 'Səlimiyyə (Ədirnə) və Süleymaniyyə (İstanbul) günbəzlərinə aşağıdan 360° baxın: diametr, hündürlük və dayaqlar mənbələri ilə; pəncərələr və naxış sxematikdir.' },
+    en: { t: 'Under the Dome — Selimiye and Süleymaniye in 3D',
+          d: 'Look up into the domes of the Selimiye (Edirne) and the Süleymaniye (Istanbul) and turn 360°: diameter, height and piers with sources; the windows and ornament are schematic.' },
+    ru: { t: 'Под куполом — Селимие и Сулеймание, вид снизу',
+          d: 'Взгляните снизу на купола Селимие (Эдирне) и Сулеймание (Стамбул), обзор 360°: диаметр, высота и опоры с источниками; окна и узор схематичны.' },
+    tr: { t: 'Kubbenin Altında — Selimiye ve Süleymaniye, 3D',
+          d: 'Selimiye (Edirne) ve Süleymaniye (İstanbul) kubbelerine alttan 360° bakın: çap, yükseklik ve ayaklar kaynaklarıyla; pencereler ve bezeme şematiktir.' },
+    ar: { t: 'تحت القبّة — السليمية والسليمانية بالأبعاد الثلاثة',
+          d: 'انظر من الأسفل إلى قبّتي السليمية في أدرنة والسليمانية في إسطنبول وَدُر 360 درجة: القطر والارتفاع والدعامات بمصادرها، والنوافذ والزخرفة تخطيطية.' },
+  },
+
   // Badgir (/badgir): kəsik (külək, gecə/gündüz, kəhriz), növlər, su anbarı, Yəzd və Dubay
   badgir: {
     az: { t: 'Badgir — küləyi tutan qüllə: necə işləyir, növləri və Yəzd',
@@ -593,6 +705,106 @@ export const META = {
           d: 'Bâdgîr kesitinde rüzgârı değiştirin, geceyi ya da kanatı seçin: hava rüzgâra bakan bacadan iner, karşıdakinden çıkar. Tek, dört ve sekiz yönlü kuleler, su sarnıcı, Devletâbâd Bahçesi, tarihî Yezd ve Dubai — her bilgi kaynağıyla.' },
     ar: { t: 'البادكير — كيف يعمل ملقف الهواء وأنواعه ويزد',
           d: 'غيّر الريح واختر الليل أو القناة في مقطع ملقف الهواء: ينزل الهواء من المجرى المواجه للريح ويخرج من المقابل. أبراج أحادية ورباعية وثمانية الجهات، وخزان الماء، وحديقة دولت آباد، ويزد التاريخية، ودبي — كل معلومة بمصدرها.' },
+  },
+
+  // Su saatı (/water-clock): əl-Cəzərinin qala saatı
+  waterclock: {
+    az: { t: 'Su saatı — əl-Cəzərinin qala saatı necə işləyirdi',
+          d: 'Suyu açın: üzgəc enir, disk dönür, araba on iki qapının qarşısından keçir və hər saat kürə sincə düşür. Klapan və tənzimləyici saatların uzunluğunu necə dəyişir, mexanizmin səkkiz hissəsi, Dəməşq və Fas saatları — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Water Clock — How al-Jazari’s Castle Clock Worked',
+          d: 'Open the water: the float sinks, the disc turns, a cart passes twelve doors and every hour a ball strikes a cymbal. See how the valve and the regulator set the hours, the eight parts of the mechanism, and the clocks of Damascus and Fez — every fact with its source.' },
+    ru: { t: 'Водяные часы — как работали часы-замок аль-Джазари',
+          d: 'Откройте воду: поплавок опускается, диск вращается, тележка идёт мимо двенадцати дверец, и каждый час шар бьёт в тарелку. Как клапан и регулятор задают длину часов, восемь частей механизма, часы Дамаска и Феса — каждый факт с источником.' },
+    tr: { t: 'Su Saati — Cezerî’nin Kale Saati Nasıl Çalışırdı',
+          d: 'Suyu açın: şamandıra iner, disk döner, araba on iki kapının önünden geçer ve her saat bir bilye zile çarpar. Valf ve ayarlayıcı saatleri nasıl belirler, mekanizmanın sekiz parçası, Şam ve Fas saatleri — her bilgi kaynağıyla.' },
+    ar: { t: 'الساعة المائية — كيف كانت تعمل ساعة القلعة للجزري',
+          d: 'افتح الماء: تنزل العوّامة ويدور القرص وتمرّ العربة أمام اثني عشر بابًا وتضرب كرة الصنج كل ساعة. كيف يضبط الصمام والمنظّم طول الساعات، وأجزاء الآلية الثمانية، وساعتا دمشق وفاس — كل معلومة بمصدرها.' },
+  },
+
+  // Nəştifan yel dəyirmanları (/nashtifan): külək, plan, iki mərtəbəli kəsik
+  nashtifan: {
+    az: { t: 'Nəştifan yel dəyirmanları — dik oxlu dəyirman necə işləyir',
+          d: 'Küləyin istiqamətini və gücünü dəyişin, girişdəki həsiri bağlayın: üst mərtəbədəki çarx və alt mərtəbədəki daş necə dönür. Hissələr, yaşı barədə mənbələrin dediyi, «120 günlük külək» və Neh ölçüləri — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Windmills of Nashtifan — How a Vertical-Axis Mill Works',
+          d: 'Change the direction and strength of the wind and close the mat: see how the rotor upstairs and the millstone below turn. The parts, what sources say about the age, the “120-day wind” and the measurements at Neh — every fact with its source.' },
+    ru: { t: 'Ветряные мельницы Наштифана — как работает вертикальная ось',
+          d: 'Меняйте направление и силу ветра, закрывайте циновку: как вращаются ротор наверху и жёрнов внизу. Части мельницы, что источники говорят о возрасте, «ветер ста двадцати дней» и размеры в Нехе — каждый факт с источником.' },
+    tr: { t: 'Neştîfân Yel Değirmenleri — Düşey Eksenli Değirmen Nasıl Çalışır',
+          d: 'Rüzgârın yönünü ve gücünü değiştirin, hasırı kapatın: üst kattaki çark ve alt kattaki taş nasıl döner. Parçalar, kaynakların yaş hakkında söyledikleri, «120 gün rüzgârı» ve Neh ölçüleri — her bilgi kaynağıyla.' },
+    ar: { t: 'طواحين نشتيفان الهوائية — كيف تعمل الطاحونة ذات المحور القائم',
+          d: 'غيّر اتجاه الريح وقوتها وأغلق الحصير: كيف تدور العجلة في الأعلى وحجر الرحى في الأسفل. الأجزاء، وما تقوله المصادر عن العمر، ورياح «المئة والعشرين يومًا»، وقياسات نه — كل معلومة بمصدرها.' },
+  },
+
+  // Mostar körpüsü (/mostar-bridge): tağın qurulması, statika, tarix
+  mostarbridge: {
+    az: { t: 'Mostar körpüsü — tağı daş-daş qurun',
+          d: 'Taxta qəlib üstündə daşları düzün, açar daşı qoyun və qəlibi çıxarın: düzgün qurulmuş tağ özü dayanır. Tağ yükü necə daşıyır, Mimar Hayrəddin, üstün rəyə görə 1566, sonra 1993, 2004 və UNESCO 2005 — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Mostar Bridge — Build the Arch Stone by Stone',
+          d: 'Set the stones on a timber centering, put in the keystone and take the centering away: an arch built correctly stands by itself. How an arch carries load, Mimar Hayruddin, 1566 by the prevailing view, then 1993, 2004 and UNESCO 2005 — every fact with its source.' },
+    ru: { t: 'Мостарский мост — постройте арку камень за камнем',
+          d: 'Уложите камни на деревянное кружало, поставьте замковый камень и уберите кружало: верно построенная арка стоит сама. Как арка несёт нагрузку, Мимар Хайруддин, 1566 по преобладающему мнению, затем 1993, 2004 и ЮНЕСКО 2005 — каждый факт с источником.' },
+    tr: { t: 'Mostar Köprüsü — Kemeri Taş Taş Kurun',
+          d: 'Taşları ahşap kalıbın üzerine dizin, kilit taşını koyun ve kalıbı alın: doğru kurulan kemer kendi kendine durur. Kemer yükü nasıl taşır, Mimar Hayreddin, hâkim görüşe göre 1566, sonra 1993, 2004 ve UNESCO 2005 — her bilgi kaynağıyla.' },
+    ar: { t: 'جسر موستار — ابنِ القوس حجرًا حجرًا',
+          d: 'ضع الأحجار على القالب الخشبي ثم حجر المفتاح ثم أزل القالب: القوس المبني على الوجه الصحيح يقف وحده. كيف يحمل القوس الثقل، والمعمار خير الدين، و1566 بحسب الرأي السائد، ثم 1993 و2004 واليونسكو 2005 — كل معلومة بمصدرها.' },
+  },
+
+  // Uluğbəy rəsədxanası (/ulugh-beg-observatory): meridian qövsü, Zic-i Sultani
+  ulughbeg: {
+    az: { t: 'Uluğbəy rəsədxanası — meridian qövsü, Zic-i Sultani, ulduz kataloqu',
+          d: 'Səmərqənddəki nəhəng meridian qövsündə tarixi dəyişin: günorta işığı şkalada Günəşin hündürlüyünü və ilin gününü göstərir. Sekstant, yoxsa kvadrant, Zic-i Sultani, rəsədxananın 1908-də tapılması — hər məlumat mənbəsi ilə.' },
+    en: { t: 'Ulugh Beg’s Observatory — the Meridian Arc, the Zij-i Sultani and Its Stars',
+          d: 'Move the date on the giant meridian arc in Samarkand: the noon light shows the Sun’s altitude and the day of the year. Sextant or quadrant, the Zij-i Sultani star catalogue, the rediscovery in 1908 — every fact with its source.' },
+    ru: { t: 'Обсерватория Улугбека — меридианная дуга, Зидж-и Султани, каталог звёзд',
+          d: 'Меняйте дату на огромной меридианной дуге в Самарканде: полуденный свет показывает высоту Солнца и день года. Секстант или квадрант, каталог звёзд «Зидж-и Султани», открытие остатков в 1908 году — каждое утверждение с источником.' },
+    tr: { t: 'Uluğ Bey Rasathanesi — Meridyen Yayı, Zîc-i Sultânî ve Yıldız Kataloğu',
+          d: 'Semerkant’taki büyük meridyen yayında tarihi değiştirin: öğle ışığı Güneş’in yüksekliğini ve yılın gününü gösterir. Sekstant mı kadran mı, Zîc-i Sultânî, 1908’de yeniden bulunuşu — her bilgi kaynağıyla.' },
+    ar: { t: 'مرصد أولغ بك — قوس الزوال والزيج السلطاني وفهرس النجوم',
+          d: 'غيّر التاريخ على قوس الزوال الضخمة في سمرقند: يبيّن ضوء الظهيرة ارتفاع الشمس ويوم السنة. سدس أم ربع، والزيج السلطاني وفهرس نجومه، واكتشاف المرصد من جديد سنة 1908 — كل معلومة بمصدرها.' },
+  },
+
+  // İpək yolu (/silk-road): xəritə, süzgəc, yollar
+  silkroad: {
+    az: { t: 'İpək yolu xəritəsi — şəhərlər, məscidlər və karvansaralar',
+          d: 'Aralıq dənizindən Çinə qədər İpək yolu bir xəritədə: Sian, Kaşğar, Səmərqənd, Buxara, Mərv, Təbriz, Şəki, Hələb və başqa yerlər. Şəhər, məscid və karvansaranı süzün, yolları dayanacaq-dayanacaq izləyin — hər məlumat mənbəsi ilə.' },
+    en: { t: 'The Silk Road Map — Cities, Mosques and Caravanserais',
+          d: 'The Silk Road from the Mediterranean to China on one map: Xi’an, Kashgar, Samarkand, Bukhara, Merv, Tabriz, Sheki, Aleppo and more. Filter cities, mosques and caravanserais and follow the routes stop by stop — every fact with its source.' },
+    ru: { t: 'Карта Шёлкового пути — города, мечети и караван-сараи',
+          d: 'Шёлковый путь от Средиземного моря до Китая на одной карте: Сиань, Кашгар, Самарканд, Бухара, Мерв, Тебриз, Шеки, Алеппо и другие. Отбирайте города, мечети и караван-сараи и идите по путям от остановки к остановке — всё с источниками.' },
+    tr: { t: 'İpek Yolu Haritası — Şehirler, Camiler ve Kervansaraylar',
+          d: 'Akdeniz’den Çin’e İpek Yolu tek haritada: Kâşgar, Semerkant, Buhara, Merv, Tebriz, Şeki, Halep ve diğerleri. Şehir, cami ve kervansarayları süzün, yolları durak durak izleyin — her bilgi kaynağıyla.' },
+    ar: { t: 'خريطة طريق الحرير — المدن والمساجد والخانات',
+          d: 'طريق الحرير من البحر المتوسط إلى الصين على خريطة واحدة: شيآن وكاشغر وسمرقند وبخارى ومرو وتبريز وشكي وحلب وغيرها. اختر المدن أو المساجد أو الخانات وتابع الطرق محطة محطة — كل معلومة بمصدرها.' },
+  },
+
+  // Məkkə: o zaman və indi (/makkah-then-now): foto müqayisəsi
+  makkahthennow: {
+    az: { t: 'Məkkə: o zaman və indi — 1889 və 2012-ci il fotoları',
+          d: 'Sürgünü çəkin: 1889-cu ildə nəşr olunmuş Məkkə fotosu ilə Məscidül-Haramın 2012-ci il gecə fotosu yan-yana. Tağlı eyvanlar, həyətdəki binalar, genişlənmələrin sahəsi və fotoların lisenziyası — hər məlumat mənbəsi ilə.' },
+    en: { t: 'Makkah Then and Now — Compare Photographs of 1889 and 2012',
+          d: 'Move the slider: a photograph of Makkah published in 1889 beside a night photograph of Masjid al-Haram from 2012. The arcades, the buildings in the courtyard, the area of the expansions and the licences of the photographs — every fact with its source.' },
+    ru: { t: 'Мекка тогда и сейчас — сравнение фотографий 1889 и 2012 годов',
+          d: 'Двигайте ползунок: фотография Мекки, изданная в 1889 году, рядом с ночным снимком мечети аль-Харам 2012 года. Аркады, постройки во дворе, площадь расширений и лицензии снимков — каждое утверждение с источником.' },
+    tr: { t: 'Mekke: Dün ve Bugün — 1889 ve 2012 Fotoğrafları',
+          d: 'Sürgüyü çekin: 1889’da yayımlanan Mekke fotoğrafı ile Mescid-i Haram’ın 2012 gece fotoğrafı yan yana. Revaklar, avludaki yapılar, genişletmelerin alanı ve fotoğrafların lisansları — her bilgi kaynağıyla.' },
+    ar: { t: 'مكة بين الأمس واليوم — صورتان من 1889 و2012',
+          d: 'حرّك المنزلق: صورة لمكة نُشرت سنة 1889 بجانب صورة ليلية للمسجد الحرام من سنة 2012. الأروقة وأبنية الصحن ومساحة التوسعات ورخص الصور — كل معلومة بمصدرها.' },
+  },
+
+  // Timbuktu və Cenne (/earthen-mosques): torpaq divar, il dövrü
+  earthenmosques: {
+    // lang-ok[Cenne]: şəhərin adı
+    az: { t: 'Timbuktu və Cenne — torpaqdan məscidlər necə qurulur',
+          // lang-ok[Cingereybər]: məscidin adı
+          d: 'Torpaq divarı qat-qat qurun: özül, kərpic, palçıq, toron, suvaq və novça. Bir ilin yağışları və illik suvaq, gecə-gündüz istiliyi; Böyük məscid, Cingereybər, Sankore və Sidi Yəhya — hər məlumat mənbəsi ilə.' },
+    en: { t: 'Timbuktu and Djenné — How Mosques of Earth Are Built',
+          d: 'Build an earthen wall layer by layer: platform, brick, mortar, toron, plaster and roof spouts. A year of rain and the yearly replastering, the heat of day and night; the Great Mosque, Djinguereber, Sankoré and Sidi Yahya — every fact with its source.' },
+    ru: { t: 'Тимбукту и Дженне — как строят мечети из земли',
+          d: 'Постройте земляную стену слой за слоем: платформа, кирпич, раствор, торон, штукатурка и водостоки. Год дождей и ежегодная штукатурка, тепло дня и ночи; Большая мечеть, Джингеребер, Санкоре и Сиди Яхья — всё с источниками.' },
+    tr: { t: 'Timbuktu ve Cenne — Topraktan Camiler Nasıl Yapılır',
+          d: 'Toprak duvarı kat kat kurun: platform, kerpiç, harç, toron, sıva ve oluk. Bir yılın yağmurları ve yıllık sıva, gece gündüz ısısı; Ulucami, Cingereybîr, Sankore ve Sîdî Yahyâ — her bilgi kaynağıyla.' },
+    ar: { t: 'تمبكتو وجنّي — كيف تُبنى مساجد الطين',
+          d: 'ابنِ جدارًا طينيًا طبقة بعد طبقة: المصطبة واللبن والملاط والتورون واللياسة والمزاريب. أمطار سنة والتلييس السنوي، وحرارة النهار والليل؛ الجامع الكبير وجينغربير وسنكوري وسيدي يحيى — كل معلومة بمصدرها.' },
   },
 
   // Hicaz dəmir yolu (/hejaz-railway): xəritə, qatar, karvan və qatar, bu gün qalanlar

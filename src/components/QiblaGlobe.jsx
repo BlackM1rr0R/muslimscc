@@ -31,7 +31,7 @@ const sepFor = (lang) => (lang === 'tr' ? '.' : lang === 'en' ? ',' : lang === '
 export const fmtKm = (n, lang) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, sepFor(lang))
 
 let landCache = null
-function loadLand() {
+export function loadLand() {
   if (!landCache) landCache = fetch(landUrl).then(r => r.json()).then(topo => feature(topo, topo.objects.land))
   return landCache
 }

@@ -1,0 +1,31 @@
+/* /ulugh-beg-observatory — meridian qövsü (components/ulughbeg/*). Ortaq hissə: Heritage.css. Animasiya yoxdur. */
+.ulg-page {
+  --ulg-sky: color-mix(in srgb, #8fc1e8 22%, var(--surface-1));
+  --ulg-earth: color-mix(in srgb, #a9784a 34%, var(--surface-1));
+  --ulg-stone: #7a5a34;
+  --ulg-sun: #c98a00;
+}
+[data-theme="dark"] .ulg-page {
+  --ulg-sky: color-mix(in srgb, #4f7fb0 18%, var(--surface-1));
+  --ulg-earth: color-mix(in srgb, #a9784a 20%, var(--surface-1));
+  --ulg-stone: #e0bd8c;
+  --ulg-sun: #ffd166;
+}
+.ulg-svg { max-width: 560px; margin-inline: auto; }
+.ulg-sky { fill: var(--ulg-sky); }
+.ulg-earth { fill: var(--ulg-earth); }
+.ulg-trench { fill: var(--ulg-sky); }
+.ulg-ground { stroke: var(--ulg-stone); stroke-width: 2; }
+.ulg-wall { fill: none; stroke: var(--ulg-stone); stroke-width: 5; opacity: .75; }
+.ulg-wall--thin { stroke-width: 2; stroke-dasharray: 6 5; opacity: .55; }
+.ulg-arc { fill: none; stroke: var(--ulg-stone); stroke-width: 7; }
+.ulg-arc--ghost { stroke-width: 2; stroke-dasharray: 3 6; opacity: .7; }
+.ulg-tick { stroke: var(--text-strong); stroke-width: 1.4; }
+.ulg-num { fill: var(--text-strong); font: 700 12px var(--font-label, sans-serif); }
+.ulg-label { fill: var(--text-strong); font: 600 14px var(--font-label, sans-serif); paint-order: stroke; stroke: var(--ulg-sky); stroke-width: 4px; stroke-linejoin: round; }
+.ulg-limit { stroke: var(--text-muted); stroke-width: 1.4; stroke-dasharray: 5 6; }
+.ulg-ray { stroke: var(--ulg-sun); stroke-width: 4; }
+.ulg-hole { fill: var(--surface-1); stroke: var(--ulg-stone); stroke-width: 2; }
+.ulg-spot { fill: color-mix(in srgb, var(--ulg-sun) 35%, transparent); stroke: var(--ulg-sun); stroke-width: 2; }
+.ulg-spot__core { fill: var(--ulg-sun); }
+@media (max-width: 480px) { .ulg-num { font-size: 16px; } .ulg-label { font-size: 18px; } }

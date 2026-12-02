@@ -11,7 +11,7 @@
 // ═══════════════════════════════════════════════════════
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Icon from '../Icon'
-import { AZAN_URL } from '../../utils/azanAudio'
+import { loadAdhan } from '../../utils/adhanBuffer'
 import { SPACES, SPACE_IDS, makeImpulse, mixGains, levelOf } from './impulse'
 import { SHAPES, VIEW, raysFor } from './domeGeometry'
 
@@ -21,17 +21,6 @@ const SPEED = 240   // SVG vahidi / saniyə (şəkil üçün, real səs sürəti
 
 const isReduced = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-reduce-motion'))
 
-// Azan bir dəfə yüklənib açılır (AudioBuffer kontekstlər arasında işlənə bilir)
-let adhanPromise = null
-function loadAdhan(ctx) {
-  if (!adhanPromise) {
-    adhanPromise = fetch(AZAN_URL)
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer() })
-      .then((b) => ctx.decodeAudioData(b))
-      .catch((e) => { adhanPromise = null; throw e })
-  }
-  return adhanPromise
-}
 // IR keşi: məkan + tezlik
 const irCache = new Map()
 function irBuffer(ctx, id) {

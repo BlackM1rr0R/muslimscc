@@ -31,6 +31,8 @@ const RELATED = [
     text: { az: 'Plandan pilləli tağa', en: 'From a plan to a tiered vault', ru: 'От плана к ярусному своду', ar: 'من المسقط إلى القبو المتدرّج', tr: 'Plandan kademeli kemere' } },
   { page: 'manuscript', title: { az: 'Əlyazma Quran necə hazırlanırdı', en: 'How a manuscript Quran was made', ru: 'Как создавался рукописный Коран', ar: 'كيف كان يُصنع المصحف المخطوط', tr: 'Yazma Mushaf nasıl hazırlanırdı' },
     text: { az: 'Mürəkkəb, qələm, təzhib və cild', en: 'Ink, pen, illumination and binding', ru: 'Чернила, калам, иллюминирование и переплёт', ar: 'الحبر والقلم والتذهيب والتجليد', tr: 'Mürekkep, kalem, tezhip ve cilt' } },
+  { page: 'seadepth', title: { az: 'Dənizin dərinliyi', en: 'The depth of the sea', ru: 'Глубина моря', ar: 'عمق البحر', tr: 'Denizin derinliği' },
+    text: { az: 'Okeanın işıq zonaları və Nur surəsinin 40-cı ayəsi', en: 'The ocean’s light zones and an-Nur 24:40', ru: 'Световые зоны океана и аят 24:40', ar: 'مناطق الضوء في المحيط والنور 24:40', tr: 'Okyanusun ışık bölgeleri ve Nûr 24:40' } },
   { page: 'domeacoustics', title: { az: 'Günbəzin akustikası', en: 'Acoustics of the dome', ru: 'Акустика купола', ar: 'صوتيات القبة', tr: 'Kubbenin akustiği' },
     text: { az: 'Eyni azan üç məkanda', en: 'The same adhan in three spaces', ru: 'Один азан в трёх пространствах', ar: 'الأذان نفسه في ثلاثة أماكن', tr: 'Aynı ezan üç mekânda' } },
   { page: 'history', title: { az: 'İslam tarixi', en: 'Islamic history', ru: 'История ислама', ar: 'التاريخ الإسلامي', tr: 'İslam tarihi' },

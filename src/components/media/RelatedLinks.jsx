@@ -24,7 +24,7 @@ export default function RelatedLinks({ items = [], className = '' }) {
             <a className="ui-list__item" href={href}
               onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); navigate(href) } }}>
               <Icon name={it.icon || it.page} size={20} />
-              <span>{t(it.title)}<small>{t(it.text)}</small></span>
+              <span><span data-vt-title="">{t(it.title)}</span><small>{t(it.text)}</small></span>
               <Icon name="chevron" size={18} className="ui-list__chev ui-flip-rtl" />
             </a>
           </li>

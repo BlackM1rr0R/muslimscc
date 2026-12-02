@@ -27,6 +27,8 @@ const RELATED = [
     text: { az: 'Adınızı nəsx, rüq‘ə və kufi ilə yazın', en: 'Write your name in Naskh, Ruqʿah and Kufi', ru: 'Напишите имя насхом, рук‘а и куфи', ar: 'اكتب اسمك بالنسخ والرقعة والكوفي', tr: 'Adınızı nesih, rika ve kûfî ile yazın' } },
   { page: 'quotes', title: { az: 'İslam həndəsi naxışı', en: 'Islamic geometric pattern', ru: 'Исламский геометрический орнамент', ar: 'زخرفة هندسية إسلامية', tr: 'İslami geometrik desen' },
     text: { az: 'Səkkiz və onikiguşəli ulduzlar pərgarla', en: 'Eight- and twelve-pointed stars with a compass', ru: 'Восьми- и двенадцатиконечные звёзды циркулем', ar: 'نجوم ثمانية واثنا عشرية بالفرجار', tr: 'Sekiz ve on iki köşeli yıldızlar pergelle' } },
+  { page: 'sandwriting', title: { az: 'Qumda yazı', en: 'Writing in sand', ru: 'Письмо на песке', ar: 'الكتابة على الرمل', tr: 'Kuma yazı' },
+    text: { az: 'Barmaqla yazın, külək silsin', en: 'Write with a finger, let the wind erase it', ru: 'Пишите пальцем, ветер сотрёт', ar: 'اكتب بإصبعك ودع الريح تمحو', tr: 'Parmakla yazın, rüzgâr silsin' } },
   { page: 'muqarnas', title: { az: 'Müqərnəs qurucusu', en: 'Muqarnas builder', ru: 'Конструктор мукарнасов', ar: 'صانع المقرنصات', tr: 'Mukarnas atölyesi' },
     text: { az: 'Baş qapıların pilləli tağları', en: 'The stepped vaults of the great portals', ru: 'Ступенчатые своды порталов', ar: 'العقود المتدرّجة في البوابات', tr: 'Taçkapıların kademeli kavsaraları' } },
   { page: 'mihrab', title: { az: 'Mehrab və qiblə', en: 'The mihrab and the qibla', ru: 'Михраб и кибла', ar: 'المحراب والقبلة', tr: 'Mihrap ve kıble' },

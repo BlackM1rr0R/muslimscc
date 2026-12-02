@@ -613,7 +613,7 @@ export default function HomePage({ setPage }) {
         <section ref={heroRef} id="hs-fajr" className="hp-hero" data-wow-pause="">
           <div className="hp-hero-bg" aria-hidden="true">
             <div className="ui-pattern ui-pattern--fade hp-hero-pattern" />
-            <Suspense fallback={null}><HeroSkyClock /></Suspense>
+            <Suspense fallback={null}><HeroSkyClock heroRef={heroRef} /></Suspense>
             <RamadanLanterns />
             {/* v5.7: hava effekti — html[data-weather] olanda (WeatherDua) */}
             <div className="hp-wx" />

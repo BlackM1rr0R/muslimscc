@@ -27,6 +27,8 @@ const RELATED = [
     text: { az: 'Azan həyətdə, kiçik məsciddə və böyük günbəz altında', en: 'The adhan in a courtyard, a small mosque and under a great dome', ru: 'Азан во дворе, в малой мечети и под большим куполом', ar: 'الأذان في الصحن والمسجد الصغير وتحت القبة الكبيرة', tr: 'Ezan avluda, küçük mescitte ve büyük kubbenin altında' } },
   { page: 'astrolabe', title: { az: 'Usturlab', en: 'The astrolabe', ru: 'Астролябия', ar: 'الأسطرلاب', tr: 'Usturlap' },
     text: { az: 'Ulduzun hündürlüyündən vaxtı tapın: lövhə, örümçək, alidada', en: 'Find the time from a star’s altitude: plate, rete, alidade', ru: 'Время по высоте звезды: тимпан, «паук», алидада', ar: 'اعرف الوقت من ارتفاع نجم: الصفيحة والعنكبوت والعضادة', tr: 'Yıldızın yüksekliğinden saati bulun: levha, örümcek, alidat' } },
+  { page: 'ulughbeg', title: { az: 'Uluğbəy rəsədxanası', en: 'Ulugh Beg’s observatory', ru: 'Обсерватория Улугбека', ar: 'مرصد أولغ بك', tr: 'Uluğ Bey Rasathanesi' },
+    text: { az: 'Günorta işığı ilin gününü göstərir', en: 'The noon light shows the day of the year', ru: 'Полуденный свет показывает день года', ar: 'ضوء الظهيرة يبيّن يوم السنة', tr: 'Öğle ışığı yılın gününü gösterir' } },
 ]
 
 export default function SineQuadrantPage({ setPage }) {

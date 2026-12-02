@@ -56,6 +56,14 @@ const P = {
   sinequadrant: <><path d="M4 20V4a16 16 0 0 1 16 16z" /><path d="M9 20v-9.2M14 20v-5.4M4 15h9.2M4 10h5.6" /><path d="m4 20 11-8" /></>,
   // Usturlab: asma halqası, disk, üfüq qövsü və fırlanan xətkeş
   astrolabe: <><circle cx="12" cy="13.5" r="7.5" /><path d="M12 6V3.5" /><circle cx="12" cy="2.6" r=".9" /><path d="M5.2 15.5a7.2 7.2 0 0 0 13.6 0" /><path d="m8.5 18 7-9" /><circle cx="12" cy="13.5" r="1" /></>,
+  // Azan qulaqlıqda: qulaqlıq və içində kiçik günbəz
+  spatialadhan: <><path d="M4 17v-4a8 8 0 0 1 16 0v4" /><path d="M4 15.5h3v5H5.5A1.5 1.5 0 0 1 4 19zM20 15.5h-3v5h1.5A1.5 1.5 0 0 0 20 19z" /><path d="M9.5 15.5v-1.3a2.5 2.5 0 0 1 5 0v1.3M12 11.7v-1.5" /></>,
+  // Qum saatı: çərçivə, iki qab, aşağıda qum
+  hourglass: <><path d="M6 3h12M6 21h12" /><path d="M7.5 3v3.5c0 2.5 3.5 3.8 3.5 5.5s-3.5 3-3.5 5.5V21M16.5 3v3.5c0 2.5-3.5 3.8-3.5 5.5s3.5 3 3.5 5.5V21" /><path d="M9.5 18.5 12 16l2.5 2.5M9.8 6.5h4.4" /></>,
+  // Qumda yazı: əyri iz, çubuq və qum ləpələri
+  sandwriting: <><path d="M4 12.5c2-3 4-3 5 0s3 3 4.5 0" /><path d="m13.5 12.5 6-8" /><path d="M3.5 17.5c2-1 4-1 6 0s4 1 6 0 3.5-1 5 0M3.5 21c2-1 4-1 6 0s4 1 6 0 3.5-1 5 0" /></>,
+  // Dənizin dərinliyi: su səthi və aşağı enən, sönən xətlər
+  seadepth: <><path d="M3.5 5c2-1.4 4-1.4 6 0s4 1.4 6 0 3.5-1.4 5 0" /><path d="M12 9v9M9 15l3 3 3-3" /><path d="M6 9.5v4M18 9.5v4" /><path d="M5 21h14" /></>,
   // Kvadrat kufi: kvadrat çərçivə içində bucaqlı həndəsi yazı xətləri
   squarekufic: <><rect x="3.5" y="3.5" width="17" height="17" rx="1" /><path d="M7 7v10h10V7h-6v6h2V9" /></>,
   // Günbəzin akustikası: günbəz və səs dalğaları
@@ -69,10 +77,24 @@ const P = {
   mosquelamp: <><path d="M12 2.5v2.5M9 8.5 12 5l3 3.5" /><path d="M8 8.5h8l-1.6 3.2c2.6.9 4.1 2.8 4.1 4.8 0 2.4-2.6 3.8-6.5 3.8s-6.5-1.4-6.5-3.8c0-2 1.5-3.9 4.1-4.8z" /><path d="m10 20.3-.6 1.2h5.2l-.6-1.2" /><path d="M12 14.2s-1 1-1 1.7a1 1 0 0 0 2 0c0-.7-1-1.7-1-1.7z" /></>,
   charbagh: <><rect x="3.5" y="3.5" width="17" height="17" rx="1.5" /><path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6" /><circle cx="12" cy="12" r="2.5" /></>,
   caravanserai: <><path d="M3.5 20.5h17" /><path d="M5 20.5V8.5h14v12" /><path d="M5 8.5V6h2v2.5M17 8.5V6h2v2.5" /><path d="M9.5 20.5v-4.5a2.5 2.5 0 0 1 5 0v4.5" /><path d="M8 11.5h1.5M14.5 11.5H16" /></>,
+  // Kainatdan Kəbəyə: kiçilən halqalar və ortada kub; Kordova: ikiqat tağlar; dairəvi şəhər: halqalar və dörd yol; günbəzin altı: dilimlər
+  universetokaaba: <><circle cx="12" cy="12" r="9" /><path d="M6.5 6.5c3-2.6 8-2.6 11 0M6.5 17.5c3 2.6 8 2.6 11 0" /><path d="M9 10.5 12 9l3 1.5v4L12 16l-3-1.5z" /></>,
+  cordoba: <><path d="M3 20.5h18" /><path d="M5 20.5v-6M12 20.5v-6M19 20.5v-6" /><path d="M5 14.5c-1-3.2.6-5.5 3.5-5.5s4.5 2.3 3.5 5.500c-1-3.2.6-5.5 3.5-5.500s4.5 2.3 3.5 5.5" /><path d="M5 9a3.5 3.5 0 0 1 7 0 3.5 3.5 0 0 1 7 0" /></>,
+  roundcity: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5.5" /><circle cx="12" cy="12" r="1.5" /><path d="m5.6 5.6 2.5 2.500M18.4 5.600l-2.5 2.500M5.6 18.400l2.5-2.500M18.4 18.400l-2.5-2.5" /></>,
+  underdome: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.5" /><path d="M12 3v6.500M12 14.500V21M3 12h6.500M14.5 12H21M5.6 5.600l4.6 4.600M13.8 13.800l4.6 4.600M18.4 5.600l-4.6 4.600M10.2 13.800l-4.6 4.6" /></>,
   // Badgir (/badgir): ev, üstündə açıqlıqlı qüllə, soldan külək xətləri
   badgir: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-7h6.5" /><path d="M11.5 20.5V5.5h6v15" /><path d="M10.5 5.5h8" /><path d="M13.5 8v3M15.5 8v3" /><path d="M2.5 8.5h6M4 11h4" /></>,
+  // Su saatı (/water-clock): çən, üzgəc və damla; Nəştifan (/nashtifan): dik oxlu çarx və daş; Mostar (/mostar-bridge): tağ və açar daş
+  waterclock: <><path d="M4.5 4v13h8V4" /><path d="M4.5 9h8" /><circle cx="8.5" cy="9" r="2" /><path d="M8.5 7V3h8.5" /><circle cx="18" cy="5" r="2.5" /><path d="M8.5 19.5v1.5M15 20.5h6M16 20.5v-3h4v3" /></>,
+  nashtifan: <><path d="M3 21h18" /><path d="M5 21V4.5M19 21V4.5M4 4.5h16M5 13h14" /><path d="M12 3v14" /><path d="M8 6.5v4.5M16 6.5v4.5M8 8.7h8" /><path d="M9 17h6v1.8H9z" /></>,
+  mostarbridge: <><path d="M2.5 20.5v-7L12 6l9.5 7.5v7" /><path d="M5.5 20.5a6.5 8 0 0 1 13 0" /><path d="m11 9.8.4 2.8h1.2l.4-2.8" /><path d="M2.5 20.5h3M18.5 20.5h3" /></>,
   // Hicaz dəmir yolu (/hejaz-railway): parovoz və rels
   hejazrailway: <><path d="M2.5 21h19" /><path d="M4 17.5V11h9v6.5" /><path d="M13 17.5V7.5h5.5v10" /><path d="M3 17.5h17" /><path d="M6.5 11V8M5.5 8h2" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="16" cy="19" r="1.5" /></>,
+  // Uluğbəy: yerdən qalxan qövs və şüa; İpək yolu: əyri yol və dayanacaqlar; Məkkə o zaman/indi: bölünmüş kadr və Kəbə; torpaq məscid: qüllələr və toronlar
+  ulughbeg: <><path d="M3 20.5h18" /><path d="M4.5 4.5v9a12 12 0 0 0 12 7" /><path d="m4.5 4.5 9 14.3" /><circle cx="4.5" cy="4.5" r="1.3" /><path d="M17 4.5v2M17 10.5v2M13 8.5h2M19 8.5h2" /><circle cx="17" cy="8.5" r="1.5" /></>,
+  silkroad: <><path d="M4 18c3.5 0 2.5-6 6-6s2.5 4 5.5 4 2-9 4.5-9" /><circle cx="4" cy="18" r="1.5" /><circle cx="10" cy="12" r="1.5" /><circle cx="20" cy="7" r="1.5" /><path d="M3.5 8.5a2.5 2.5 0 0 1 5 0" /></>,
+  makkahthennow: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M12 4v16" /><path d="M8 12.5h8V17H8z" /><path d="m6 8 1.5-1.5M18 8l-1.5-1.5" /></>,
+  earthenmosques: <><path d="M3 20.5h18" /><path d="M5 20.5V11l1.5-3L8 11v9.5M10.5 20.5V8L12 4.5 13.5 8v12.5M16 20.5V11l1.5-3 1.5 3v9.5" /><path d="M8 13h2.5M13.5 13H16M4 14.5h1M19 14.5h1M4 17h1M19 17h1" /></>,
   hammam: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6a7 7 0 0 1 14 0v6" /><circle cx="9.5" cy="11" r=".6" /><circle cx="12" cy="9.8" r=".6" /><circle cx="14.5" cy="11" r=".6" /><path d="M9 4.5c-.8-.9.8-1.6 0-2.5M12 4.5c-.8-.9.8-1.6 0-2.5M15 4.5c-.8-.9.8-1.6 0-2.5" /></>,
   mihrab: <><path d="M4 20.5h16" /><path d="M5.5 20.5V4.5h13v16" /><path d="M8.5 20.5V12a3.5 3.5 0 0 1 7 0v8.5" /><path d="M12 8.5V7" /></>,
   // Tövhid (/tawheed): dairə içində tək dik xətt — «bir» (canlı təsviri yoxdur)

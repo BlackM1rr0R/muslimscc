@@ -16,12 +16,16 @@ import { pickUi } from '../utils/uiText'
 import '../styles/DomeAcoustics.css'
 
 const RELATED = [
+  { page: 'underdome', title: { az: 'Günbəzin altında', en: 'Under the dome', ru: 'Под куполом', ar: 'تحت القبّة', tr: 'Kubbenin altında' },
+    text: { az: 'Səlimiyyə və Süleymaniyyə günbəzlərinə aşağıdan baxış', en: 'Looking up into the Selimiye and Süleymaniye domes', ru: 'Взгляд снизу на купола Селимие и Сулеймание', ar: 'نظرة من الأسفل إلى قبّتي السليمية والسليمانية', tr: 'Selimiye ve Süleymaniye kubbelerine alttan bakış' } },
   { page: 'history', title: { az: 'İslam tarixi', en: 'Islamic history', ru: 'История ислама', ar: 'التاريخ الإسلامي', tr: 'İslam tarihi' },
     text: { az: 'Elm və ixtiralar, işləyən usturlab', en: 'Science and inventions, a working astrolabe', ru: 'Наука и изобретения, работающая астролябия', ar: 'العلوم والاختراعات وأسطرلاب يعمل', tr: 'Bilim ve icatlar, çalışan usturlap' } },
   { page: 'sinequadrant', title: { az: 'Sinus rübü', en: 'The sine quadrant', ru: 'Синус-квадрант', ar: 'الربع المجيّب', tr: 'Rubu tahtası' },
     text: { az: 'Müvəqqitin aləti ilə bugünkü əsr vaxtı', en: 'Today’s Asr with the muwaqqit’s instrument', ru: 'Сегодняшний аср инструментом муваккита', ar: 'عصر اليوم بآلة الموقّت', tr: 'Muvakkitin aletiyle bugünkü ikindi' } },
   { page: 'adhanreach', title: { az: 'Azanın səsi şəhərdə', en: 'The adhan across the city', ru: 'Азан над городом', ar: 'صوت الأذان في المدينة', tr: 'Ezanın sesi şehirde' },
     text: { az: 'Səsgücləndiricidən əvvəl azan nə qədər uzağa çatırdı', en: 'How far the adhan carried before loudspeakers', ru: 'Как далеко был слышен азан до громкоговорителей', ar: 'إلى أيّ مدى كان يصل الأذان قبل مكبّرات الصوت', tr: 'Hoparlörden önce ezan ne kadar uzağa ulaşırdı' } },
+  { page: 'spatialadhan', title: { az: 'Azan qulaqlıqda: 3D səs', en: 'The adhan in headphones: 3D sound', ru: 'Азан в наушниках: объёмный звук', ar: 'الأذان في السمّاعات: صوت ثلاثي الأبعاد', tr: 'Ezan kulaklıkta: 3D ses' },
+    text: { az: 'Məscid planında gəzin — azan minarənin olduğu tərəfdən gəlir', en: 'Walk a mosque plan — the adhan comes from the minaret’s side', ru: 'Пройдите по плану мечети — азан звучит со стороны минарета', ar: 'تنقّل على مخطّط مسجد فيأتي الأذان من جهة المئذنة', tr: 'Cami planında gezin, ezan minarenin tarafından gelir' } },
   { page: 'mosques', title: { az: 'Yaxınlıqdakı məscidlər', en: 'Mosques near me', ru: 'Мечети рядом', ar: 'المساجد القريبة', tr: 'Yakındaki camiler' },
     text: { az: 'Xəritədə ən yaxın məscidlər', en: 'The nearest mosques on a map', ru: 'Ближайшие мечети на карте', ar: 'أقرب المساجد على الخريطة', tr: 'Haritada en yakın camiler' } },
   { page: 'prayer', title: { az: 'Namaz vaxtları', en: 'Prayer times', ru: 'Время намаза', ar: 'مواقيت الصلاة', tr: 'Namaz vakitleri' },

@@ -1,0 +1,41 @@
+/* ══════════════════════════════════════════════════════
+   /hourglass — Qum saatı (components/hourglass/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Sonsuz animasiya yalnız transform (hgl-stream), yalnız
+   .is-live (ekranda, hərəkətə icazə var). Toxunma hədəfləri ≥ 44px.
+   ══════════════════════════════════════════════════════ */
+.hgl-page { --hgl-sand: #d8a94f; --hgl-wood: #7a5230; }
+[data-theme="dark"] .hgl-page { --hgl-sand: #e3bd6d; --hgl-wood: #9a6f45; }
+.hgl-hero .breadcrumb, .hgl-hero .bc-list { justify-content: flex-start; }
+.hgl-hero .ui-container { text-align: start; }
+
+.ui-card.hgl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(16px, 4vw, 48px); align-items: center; padding: clamp(14px, 3vw, 32px); min-width: 0; }
+@media (max-width: 760px) { .ui-card.hgl { grid-template-columns: minmax(0, 1fr); } }
+.hgl__glasswrap { display: grid; justify-items: center; min-width: 0; }
+.hgl__glasswrap.is-upside { transform: rotate(180deg); }
+.hgl__svg { width: min(100%, 300px); height: auto; display: block; overflow: hidden; }
+.hgl__glass { fill: color-mix(in srgb, var(--note, var(--brand)) 8%, var(--surface-2)); }
+.hgl__grain, .hgl__stream { fill: var(--hgl-sand); }
+.hgl__grain { transition: transform .9s linear; }
+.hgl__line { fill: none; stroke: var(--text-strong); stroke-width: 2.5; stroke-linejoin: round; opacity: .75; }
+.hgl__wood { fill: var(--hgl-wood); }
+.hgl__post { stroke: var(--hgl-wood); stroke-width: 6; stroke-linecap: round; }
+.hgl__frame { transform-origin: 120px 160px; }
+@keyframes hgl-stream { from { transform: translateY(0); } to { transform: translateY(12px); } }
+.hgl__stream.is-live { animation: hgl-stream .5s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .hgl__grain { transition: none; } .hgl__stream.is-live { animation: none; } }
+html.a11y-motion-user .hgl__grain { transition: none; }
+html.a11y-reduce-motion .hgl__stream.is-live, html.a11y-motion-user .hgl__stream.is-live { animation: none; }
+
+.hgl__panel { display: grid; gap: 14px; min-width: 0; }
+.hgl__city { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; color: var(--text-secondary); }
+.hgl__text { min-height: 96px; display: grid; gap: 6px; align-content: center; justify-items: start; }
+.hgl__next { margin: 0; font-size: var(--step-1); font-weight: 600; color: var(--text-strong); }
+.hgl__left { margin: 0; font-size: var(--step-4); font-weight: 700; line-height: 1.25; color: var(--text-strong); }
+.hgl__btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.hgl__btn { min-height: 48px; gap: 8px; white-space: normal; }
+.hgl__status { margin: 0; min-height: 3.2em; line-height: 1.6; font-size: .9rem; color: var(--text-secondary); }
+.hgl__note { margin: 0; font-size: .87rem; color: var(--text-secondary); }
+
+.hgl-about { display: grid; gap: 10px; padding: clamp(16px, 3vw, 26px); }
+.hgl-about__h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--step-1); }
+.hgl-about p { margin: 0; line-height: 1.7; max-width: 75ch; }

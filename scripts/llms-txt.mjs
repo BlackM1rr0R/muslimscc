@@ -18,13 +18,13 @@ import { BRAND } from '../src/config/brand.js'
 // Bölmələr — qruplar (key-lər routes.js PAGES-dən). Siyahıda olmayan indekslənən səhifə "Other"-ə düşür.
 const GROUPS = [
   ['Quran', ['quran', 'mushaf', 'quranroots', 'quranmeaning', 'revelationorder', 'quranhistory', 'quranprophets', 'khatm', 'focus', 'hifz', 'qurangame']],
-  ['Prayer', ['prayer', 'qibla', 'onroad', 'simple', 'prayerguide', 'tracker', 'qada', 'jamaat', 'mosques', 'mosquetv', 'widget']],
+  ['Prayer', ['prayer', 'hourglass', 'qibla', 'onroad', 'simple', 'prayerguide', 'tracker', 'qada', 'jamaat', 'mosques', 'mosquetv', 'widget']],
   ['Hadith', ['hadith', 'nawawi40', 'hadithbooks', 'hadeethenc']],
   ['Dua and dhikr', ['duas', 'rabbana', 'hisn', 'dhikr', 'names', 'duajournal']],
-  ['Calendar, fasting and Hajj', ['calendar', 'hijri', 'ramadan', 'ramadanprep', 'lastten', 'hajjguide', 'holyplaces', 'kiswa', 'kaabadoor', 'zamzam']],
-  ['Learning', ['learn', 'tawheed', 'deenlevels', 'newmuslim', 'arabic', 'glossary', 'fatwa', 'history', 'sinequadrant', 'astrolabe', 'domeacoustics', 'adhanreach', 'muqarnas', 'sebil', 'charbagh', 'mosquelamp', 'mihrab', 'minbar', 'caravanserai', 'hammam', 'badgir', 'hejazrailway', 'bimaristan', 'baytalhikma', 'domeoftherock', 'nabawiexpansion', 'seerah', 'hilye', 'manuscript', 'sahaba', 'scholars', 'kids', 'quiz', 'books', 'videos']],
+  ['Calendar, fasting and Hajj', ['calendar', 'hijri', 'ramadan', 'ramadanprep', 'lastten', 'hajjguide', 'holyplaces', 'kiswa', 'kaabadoor', 'zamzam', 'makkahthennow']],
+  ['Learning', ['learn', 'tawheed', 'deenlevels', 'newmuslim', 'arabic', 'glossary', 'fatwa', 'history', 'sinequadrant', 'astrolabe', 'ulughbeg', 'domeacoustics', 'adhanreach', 'spatialadhan', 'seadepth', 'muqarnas', 'sebil', 'charbagh', 'mosquelamp', 'mihrab', 'minbar', 'caravanserai', 'silkroad', 'hammam', 'badgir', 'earthenmosques', 'waterclock', 'nashtifan', 'mostarbridge', 'hejazrailway', 'bimaristan', 'baytalhikma', 'universetokaaba', 'cordoba', 'roundcity', 'underdome', 'domeoftherock', 'nabawiexpansion', 'seerah', 'hilye', 'manuscript', 'sahaba', 'scholars', 'kids', 'quiz', 'books', 'videos']],
   ['Life guides and daily routines', ['bedtime', 'waking', 'newborn', 'nikahprep', 'sickvisit', 'bereavement', 'travelkit']],
-  ['Calculators and tools', ['zakat', 'units', 'inheritance', 'halalcheck', 'charity', 'babynames', 'namecalligraphy', 'squarekufic', 'quotes', 'dailytracker', 'muhasabah']],
+  ['Calculators and tools', ['zakat', 'units', 'inheritance', 'halalcheck', 'charity', 'babynames', 'namecalligraphy', 'squarekufic', 'sandwriting', 'quotes', 'dailytracker', 'muhasabah']],
 ]
 const OPTIONAL = ['about', 'privacy', 'terms', 'licenses']
 const SKIP = new Set(['home', 'analytics', 'group', 'aichat', 'donate', 'announcements', ...OPTIONAL])

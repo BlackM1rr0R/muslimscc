@@ -27,6 +27,8 @@ import '../styles/BaytAlHikmaPage.css'
 const ALL_SRC = Object.values(BH_SRC)
 
 const RELATED = [
+  { page: 'roundcity', title: { az: 'Bağdadın dairəvi şəhəri', en: 'The Round City of Baghdad', ru: 'Круглый город Багдада', ar: 'مدينة بغداد المدوّرة', tr: 'Bağdat’ın yuvarlak şehri' },
+    text: { az: '762-ci ilin şəhəri 3D-də addım-addım', en: 'The city of 762, step by step in 3D', ru: 'Город 762 года, шаг за шагом', ar: 'مدينة سنة 762 خطوة خطوة بالأبعاد الثلاثة', tr: '762’nin şehri, 3D’de adım adım' } },
   { page: 'history', title: { az: 'İslam tarixi', en: 'Islamic history', ru: 'История ислама', ar: 'التاريخ الإسلامي', tr: 'İslam tarihi' },
     text: { az: 'Elm adamları, o cümlədən Xarəzmi və Kindi', en: 'Scientists, including al-Khwarizmi and al-Kindi', ru: 'Учёные, в том числе аль-Хорезми и аль-Кинди', ar: 'العلماء ومنهم الخوارزمي والكندي', tr: 'Bilim insanları, Hârizmî ve Kindî dahil' } },
   { page: 'bimaristan', title: { az: 'Bimaristan: İslam xəstəxanaları', en: 'The bimaristan: hospitals of the Islamic world', ru: 'Бимаристан: больницы исламского мира', ar: 'البيمارستان: مستشفيات العالم الإسلامي', tr: 'Bîmâristan: İslâm dünyasının hastaneleri' },
@@ -35,6 +37,8 @@ const RELATED = [
     text: { az: 'Kağız, mürəkkəb, qələm və cild', en: 'Paper, ink, pen and binding', ru: 'Бумага, чернила, калам и переплёт', ar: 'الورق والحبر والقلم والتجليد', tr: 'Kâğıt, mürekkep, kalem ve cilt' } },
   { page: 'books', title: { az: 'Kitablar', en: 'Books', ru: 'Книги', ar: 'الكتب', tr: 'Kitaplar' },
     text: { az: 'Saytın kitabxanası', en: 'The site’s library', ru: 'Библиотека сайта', ar: 'مكتبة الموقع', tr: 'Sitenin kütüphanesi' } },
+  { page: 'silkroad', title: { az: 'İpək yolu', en: 'The Silk Road', ru: 'Шёлковый путь', ar: 'طريق الحرير', tr: 'İpek Yolu' },
+    text: { az: 'Şəhərlər, məscidlər və karvansaralar xəritədə', en: 'Cities, mosques and caravanserais on a map', ru: 'Города, мечети и караван-сараи на карте', ar: 'المدن والمساجد والخانات على الخريطة', tr: 'Haritada şehirler, camiler ve kervansaraylar' } },
 ]
 
 export default function BaytAlHikmaPage({ setPage }) {
