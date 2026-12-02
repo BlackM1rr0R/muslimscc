@@ -201,8 +201,11 @@ function withCovers(items) {
 export const PINNED_BOOKS = [
   {
     id: 'pin-en-muhum-dini-bilgiler',
+    // lang-ok: kitab yalnız azərbaycancadır — başqa dildə göstərilmir (hasLang)
     title: { az: 'Ən mühüm dini bilgilər', en: '', ru: '', ar: '', tr: '' },
+    // lang-ok: kitab yalnız azərbaycancadır — başqa dildə göstərilmir (hasLang)
     author: { az: 'Dr. Yusif ibn Əbdürrəhman ər-Rəşid', en: '', ru: '', ar: '', tr: '' },
+    // lang-ok: kitab yalnız azərbaycancadır — başqa dildə göstərilmir (hasLang)
     description: { az: 'Dinin əsas bilgiləri iyirmi dərsdə. Tərcümə edən: Əbu Zeyd Həbibli.', en: '', ru: '', ar: '', tr: '' },
     category: 'aqida',
     coverUrl: '',

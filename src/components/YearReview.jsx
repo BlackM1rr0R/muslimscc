@@ -79,7 +79,7 @@ function useYearData(mode = 'hijri') {
     if (typeof window === 'undefined') return null
     const now = new Date()
     const h = gregorianToHijri(fromLocalDate(now))
-    const start = mode === 'greg' ? new Date(now.getFullYear(), 0, 1) : hijriToGregorian({ year: h.year, month: 1, day: 1 })
+    const start = mode === 'greg' ? { year: now.getFullYear(), month: 1, day: 1 } : hijriToGregorian({ year: h.year, month: 1, day: 1 })
     if (!start) return null
     const from = gKey(start), to = toKey(now)
     const qs = readJSON('quran_stats', {})

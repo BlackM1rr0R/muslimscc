@@ -44,6 +44,8 @@ test('illik icmal: miladi il rejimi ("2026 — mənim ilim")', async ({ page }) 
   const y = String(new Date().getFullYear())
   await expect(yr.locator('h2')).toHaveText(`${y} — mənim ilim`)
   await expect(yr.getByTestId('yr-greg')).toHaveAttribute('aria-pressed', 'true')
+  // gKey() Date obyekti alanda dövr 0 gün olurdu (2026-12) — başlıq düz, saylar boş
+  await expect(yr.locator('.yr__lead')).not.toContainText('— 0 gün')
 })
 
 test('illik icmal: məlumat yoxdursa göstərilmir', async ({ page }) => {
