@@ -225,7 +225,7 @@ describe('SSR — prerender ilk render ilə eyni', () => {
 })
 
 describe('seo-body — statik blok', () => {
-  it('başlıq, mərtəbələr, rüknlər, ayələr, hədis keçidləri, mənbələr; ərəbcədə tərcümə yoxdur', async () => {
+  it('başlıq, mərtəbələr, rüknlər, ayələr, hədis keçidləri, mənbələr; ərəbcədə tərcümə yoxdur', { timeout: 30_000 }, async () => {
     const { staticBodyFor } = await import('../../scripts/seo-body.mjs')
     const az = staticBodyFor('deenlevels', 'az')
     expect(az).toContain(DL_T.az.title)

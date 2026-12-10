@@ -6,16 +6,14 @@
 //     dünyada axtarış (Open-Meteo geocoding — saxta cavab); "Səfər namazı" dərsinə keçid
 // Şəbəkə: yeni /api endpoint YOXDUR. Geocoding bu faylda saxtadır.
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach as reachDefer } from './fixtures.js'
 
+// fixtures.reach: hər .defer-ph yer tutucusunu növbə ilə görünüşə gətirir. Əvvəlki kor scrollBy dövrü CI-də
+// ilk addımda footer-ə düşürdü (səhifə hələ qısa idi), sonra scroll anchoring orada saxlayırdı — DeferRender
+// bölmələri heç qurulmurdu və scrollIntoViewIfNeeded test vaxtı bitənədək gözləyirdi.
+// 40 s: hədəf 3-cü yer tutucudadır (/prayer: məşrəbiyyə → təyyarə → yol) — hər biri ayrıca chunk + render
 async function reach(page, testId) {
-  const el = page.getByTestId(testId)
-  for (let i = 0; i < 80 && !(await el.count()); i++) {
-    await page.evaluate(() => window.scrollBy(0, 600))
-    await page.waitForTimeout(150)
-  }
-  await el.scrollIntoViewIfNeeded()
-  return el
+  return reachDefer(page, testId, { timeout: 40_000 })
 }
 
 async function serious(page, include) {

@@ -8,17 +8,15 @@
 //   • /account-da 4 bölmə; /en-də azərbaycanca yazı yoxdur; axe (açıq + tünd, ərəbcə RTL)
 // Overpass mock-u /overpass/ — yeni modulların adında "overpass" YOXDUR (chunk adı ilə toqquşmasın).
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach as reachDefer } from './fixtures.js'
 import { fakeUserSession } from './userAuth.js'
 
+// fixtures.reach: hər .defer-ph yer tutucusunu növbə ilə görünüşə gətirir. Əvvəlki kor scrollBy dövrü CI-də
+// ilk addımda footer-ə düşürdü (səhifə hələ qısa idi), sonra scroll anchoring orada saxlayırdı — DeferRender
+// bölmələri heç qurulmurdu və scrollIntoViewIfNeeded test vaxtı bitənədək gözləyirdi.
+// 40 s: hədəf 3-cü yer tutucudadır (/prayer: məşrəbiyyə → təyyarə → yol) — hər biri ayrıca chunk + render
 async function reach(page, testId) {
-  const el = page.getByTestId(testId).first()
-  for (let i = 0; i < 90 && !(await el.count()); i++) {
-    await page.evaluate(() => window.scrollBy(0, 700))
-    await page.waitForTimeout(120)
-  }
-  await el.scrollIntoViewIfNeeded()
-  return el
+  return (await reachDefer(page, testId, { timeout: 40_000 })).first()
 }
 const seed = (page, data) => page.addInitScript((d) => {
   if (sessionStorage.getItem('ve-seeded')) return

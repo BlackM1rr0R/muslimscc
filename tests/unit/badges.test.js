@@ -65,6 +65,22 @@ describe('badges', () => {
     expect(ids).toContain('adhkar_both')
   })
 
+  // qa-a.spec «/quran: pozuq localStorage»: BadgeToast boş vaxtda syncBadges çağırır —
+  // quran_stats.dates massiv deyilsə "number 5 is not iterable" (Uncaught in promise)
+  it('pozuq yaddaş (dates rəqəm/obyekt/sətir, kahf/plan/life/adhkar pozuq) çökdürmür', () => {
+    const bad = [
+      ['quran_stats', '{"dates":5}'], ['quran_stats', '{"dates":{"a":1}}'], ['quran_stats', '{"dates":"2026-01-01"}'],
+      ['quran_stats', '5'], ['quran_stats', 'null'], ['kahf_fridays_v1', '{"a":1}'], ['quran_khatm_plan', '"x"'],
+      ['quran_life_v1', '[1]'], ['adhkar_done_v1', '7'], ['quiz_scores', '5'], [BADGE_KEY, '[5]'],
+    ]
+    for (const [k, v] of bad) {
+      localStorage.clear()
+      localStorage.setItem(k, v)
+      expect(() => syncBadges(), `${k}=${v}`).not.toThrow()
+      expect(() => badgeList(), `${k}=${v}`).not.toThrow()
+    }
+  })
+
   it('grantBadge yalnız tanınan nişan və bir dəfə', () => {
     localStorage.setItem(BADGE_KEY, '{}')
     grantBadge('nope')

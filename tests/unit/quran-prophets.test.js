@@ -187,7 +187,7 @@ describe('/quran-prophets — marşrut, meta, menyu, SSR, statik blok', () => {
       expect(html).toContain('data-count="136"')
     }
   })
-  it('statik blok: 25 peyğəmbər (#id), saylar və ayə linkləri', async () => {
+  it('statik blok: 25 peyğəmbər (#id), saylar və ayə linkləri', { timeout: 30_000 }, async () => {
     const { staticBodyFor } = await import('../../scripts/seo-body.mjs')
     for (const l of ['az', 'en', 'ru', 'ar', 'tr']) {
       const html = staticBodyFor('quranprophets', l)

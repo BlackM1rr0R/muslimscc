@@ -632,6 +632,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Axtarış ikonu ✕-in yanında (tam enli axtarış sətri süzgəclə birlikdə 58 px yer tuturdu) */
+.qm-sn-head-acts {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.qm-sn-head-search .qm-sn-search-icon { width: 20px; height: 20px; color: currentColor; }
+
 @media (hover: hover) {
   .qm-sn-close:hover {
     background: var(--surface-2);
@@ -743,7 +752,7 @@
 /* Menyu açılanda axtarış, qruplar və alt hissə kənardan bir az sürüşərək
    növbə ilə yumşaq görünür (--gi — qrupun sırası, SideNav.jsx). Panelin
    gəlişi ilə eyni vaxtda başlayır və ~0.5 s-də bitir. */
-.qm-sn--drawer.is-open .qm-sn-search-wrap,
+.qm-sn--drawer.is-open .qm-sn-filter-wrap,
 .qm-sn--drawer.is-open .qm-sn-group,
 .qm-sn--drawer.is-open .qm-sn-foot {
   animation: qm-sn-slide-in var(--dur-3, 360ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
@@ -751,7 +760,7 @@
   animation-delay: calc(100ms + min(var(--gi, 0), 7) * var(--stagger, 40ms));
 }
 
-.qm-sn--drawer.is-open .qm-sn-search-wrap { animation-delay: 60ms; }
+.qm-sn--drawer.is-open .qm-sn-filter-wrap { animation-delay: 60ms; }
 /* Brend işarəsi panel gələndə bir dəfə yumşaq dönüb oturur */
 .qm-sn--drawer.is-open .qm-sn-brand-mark { animation: qm-sn-mark-in 620ms var(--ease-spring, ease) 120ms backwards; }
 @keyframes qm-sn-mark-in {
@@ -1095,13 +1104,13 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   .qm-sn--drawer.is-dragging .qm-sn-panel,
   .qm-sn--drawer.is-dragging .qm-sn-backdrop { transition: none !important; }
   /* Bölmələr sürüşmədən, növbə ilə solaraq görünür */
-  .qm-sn--drawer.is-open .qm-sn-search-wrap,
+  .qm-sn--drawer.is-open .qm-sn-filter-wrap,
   .qm-sn--drawer.is-open .qm-sn-group,
   .qm-sn--drawer.is-open .qm-sn-foot {
     animation: qm-sn-fade-in 280ms ease-out backwards !important;
     animation-delay: calc(80ms + min(var(--gi, 0), 7) * 35ms) !important;
   }
-  .qm-sn--drawer.is-open .qm-sn-search-wrap { animation-delay: 40ms !important; }
+  .qm-sn--drawer.is-open .qm-sn-filter-wrap { animation-delay: 40ms !important; }
   .qm-sn--drawer.is-open .qm-sn-brand-mark,
   .qm-sn--drawer.is-open .qm-sn-group.is-expanded .qm-sn-items > li,
   .qm-sn--rail .qm-sn-item.is-current { animation: none !important; }
@@ -1250,7 +1259,7 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   --qm-sn-fpad-end: 14px;
 }
 .qm-sn--drawer .qm-sn-filter-wrap {
-  padding-block: 0 8px;
+  padding-block: 2px 8px;
   padding-inline: var(--qm-sn-pad) max(var(--qm-sn-pad), var(--qm-sn-edge));
   --qm-sn-fpad: var(--qm-sn-pad);
   --qm-sn-fpad-end: max(var(--qm-sn-pad), var(--qm-sn-edge));
@@ -1296,7 +1305,7 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   color: var(--text-tertiary);
   pointer-events: none;
 }
-.qm-sn--drawer .qm-sn-filter-icon { top: 22px; inset-inline-start: calc(var(--qm-sn-fpad) + 13px); }
+.qm-sn--drawer .qm-sn-filter-icon { top: 24px; inset-inline-start: calc(var(--qm-sn-fpad) + 13px); }
 .qm-sn-filter-clear {
   position: absolute;
   top: 18px;
@@ -1313,7 +1322,7 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   cursor: pointer;
   transform: translateY(-50%);
 }
-.qm-sn--drawer .qm-sn-filter-clear { top: 22px; width: 44px; height: 44px; inset-inline-end: var(--qm-sn-fpad-end); }
+.qm-sn--drawer .qm-sn-filter-clear { top: 24px; width: 44px; height: 44px; inset-inline-end: var(--qm-sn-fpad-end); }
 .qm-sn-filter-clear:hover { color: var(--text-strong); }
 .qm-sn-filter-clear:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 

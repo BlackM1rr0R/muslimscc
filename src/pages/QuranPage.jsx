@@ -1132,14 +1132,19 @@ export default function QuranPage() {
     // altından 8px aşağı gətirilir — iki kadr yerində qalana qədər (ən çox ~30);
     // istifadəçi özü sürüşdürsə — dayanır
     const settle = () => {
-      let frames = 0, stable = 0, last = null
+      // Panelin yeri də sabit olmalıdır: son düzəliş yuxarı sürüşdürəndə başlıq (useScrollDirection) 1–2 kadr
+      // SONRA qayıdır və paneli 48px aşağı itələyir — yalnız kartın yerinə baxanda dövr ondan əvvəl bitirdi
+      // və kartın başı panelin altında qalırdı (e2e quran.spec «ləng şrift», mobile)
+      let frames = 0, stable = 0, last = null, lastBar = null
       const tick = () => {
         if (!el.isConnected || userInputAtRef.current > startedAt) return
         const top = el.getBoundingClientRect().top
-        stable = last !== null && Math.abs(top - last) < 1 ? stable + 1 : 0
+        const bar = toolbarRef.current?.getBoundingClientRect().bottom ?? 0
+        stable = last !== null && Math.abs(top - last) < 1 && Math.abs(bar - lastBar) < 1 ? stable + 1 : 0
         last = top
-        if (stable >= 2 || ++frames > 30) return
-        const want = (toolbarRef.current?.getBoundingClientRect().bottom ?? 0) + 8
+        lastBar = bar
+        if (stable >= 4 || ++frames > 45) return
+        const want = bar + 8
         if (Math.abs(top - want) >= 1) {
           ignoreScrollUntilRef.current = performance.now() + 150
           window.scrollBy(0, top - want)

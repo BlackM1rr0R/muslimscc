@@ -110,7 +110,7 @@ test.describe('qeydiyyat', () => {
     await page.getByLabel('Şifrə', { exact: true }).fill('Bakı-Şəki 2026 yol!')
     await page.getByRole('button', { name: 'Hesab yarat' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'E-poçtunuzu yoxlayın' })).toBeVisible()
-    await expect(page.getByRole('status')).toContainText(USER_EMAIL)
+    await expect(page.getByRole('status').filter({ hasText: USER_EMAIL })).toHaveCount(1)
     await expect(page).toHaveURL(/\/signup$/)
     expect(await page.evaluate(() => localStorage.getItem('mcc_logged_in'))).toBeNull()
     expectCleanConsole(consoleProblems)

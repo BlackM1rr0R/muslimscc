@@ -7,6 +7,15 @@
 // ═══════════════════════════════════════════════════════
 import { test, expect, expectCleanConsole, settle } from './fixtures.js'
 
+// Oxuma yeri 1 s-də bir yazılır (scroll-spy növbəsi): ≥49 görünən an hələ uçuşda olan yazı (49 → 50) ola bilər.
+// 1.2 s ara ilə iki oxunuş eyni olanda dəyər sabitdir — ondan sonra götürülür (CI mobile: 49 oxunub, düymə 50 göstərirdi)
+async function stableValue(read) {
+  let prev = Symbol('none')
+  await expect.poll(async () => { const v = await read(); const same = v === prev; prev = v; return same },
+    { intervals: [1200], timeout: 10_000, message: 'oxuma yeri sabitləşməlidir' }).toBe(true)
+  return prev
+}
+
 const TOTAL = 286
 
 function baqara(identifier) {
@@ -226,6 +235,8 @@ test('surə siyahısı «Nazil olma sırası» ilə: kartda sıra nömrəsi, cə
 // (axtarış, menyu) bağlanması (popstate) yer yazmanı həmişəlik söndürürdü; başqa səhifəyə keçidin
 // scrollTo(0,0)-ı surənin başını yazırdı.
 test('davam et: dünən ?a=7-dən 50-yə qədər oxunub (arada axtarış açılıb bağlanıb) → sabah 50-dən, yer 50 qalır', async ({ page, consoleProblems }) => {
+  // Uzun ssenari (3 naviqasiya, təkərlə sürüşmə, 2 × 1.3 s yazma növbəsi): CI mobile-da ~31 s — 30 s limitini keçirdi
+  test.slow()
   await page.goto('/quran/2-al-baqara?a=7')
   await settle(page)
   await expectAyahOnTop(page, 7)
@@ -233,7 +244,11 @@ test('davam et: dünən ?a=7-dən 50-yə qədər oxunub (arada axtarış açıl�
   // Arada üst qat açılıb bağlanır: useBackToClose → history.back() → popstate
   await page.keyboard.press('/')
   await page.waitForFunction(() => !!history.state?.qmOverlay)
+  // qmOverlay tarix qeydi dialoqun chunk-ı gəlməmiş yazılır — Esc dialoq görünəndən sonra (əks halda Esc boşa gedir)
+  const searchDlg = page.getByRole('dialog', { name: 'Saytda axtarış' })
+  await expect(searchDlg).toBeVisible()
   await page.keyboard.press('Escape')
+  await expect(searchDlg).toBeHidden()
   await page.waitForFunction(() => !history.state?.qmOverlay)
 
   // İstifadəçi kimi (təkərlə) 50-ci ayəyə qədər oxuyur
@@ -247,7 +262,7 @@ test('davam et: dünən ?a=7-dən 50-yə qədər oxunub (arada axtarış açıl�
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_bookmark'))?.ayah), {
     message: 'oxunan 50-ci ayə yazılmalıdır (köhnə kodda 7 qalırdı)', timeout: 5000,
   }).toBeGreaterThanOrEqual(49)
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('quran_bookmark')).ayah)
+  const saved = await stableValue(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_bookmark')).ayah))
   expect(saved).toBeLessThanOrEqual(51)
   // Ünvan da oxunan yerə keçib — köhnə ?a=7 yenidən açılışda yeri silməsin
   await expect(page).toHaveURL(new RegExp(`/quran/2-al-baqara\\?a=${saved}$`))
@@ -301,5 +316,28 @@ test('ayəyə keçid combobox-u: «5» süzür, ↓ ilə 50, Enter keçir; ərə
   const arField = page.getByRole('combobox', { name: 'رقم الآية' })
   await arField.fill('٤٠')
   await arField.press('Enter')
+  await expectAyahOnTop(page, 40)
+})
+
+// Telefonda keçid: settle() kartı panelin altına düzəldəndən 1–2 kadr sonra başlıq (useScrollDirection) qayıdırdı və
+// paneli 48px aşağı itələyirdi — kartın başı panelin altında qalırdı (CI/yüklü maşında combobox testi). Şriftlər
+// saxlanılır ki, ərəbcə səhifə ləng maşındakı kimi yüklənsin (köhnə build-də mobile 2/2 düşürdü)
+test('ləng şrift: keçiddən sonra şrift gələndə ayə yenə panelin altında, ekranın yuxarısındadır (ərəbcə)', async ({ page }) => {
+  test.slow()
+  let release
+  const gate = new Promise((r) => { release = r })
+  await page.route(/\.woff2(\?|$)/, async (route) => { await gate; await route.continue() })
+  // şriftlər saxlanılır — load hadisəsi gəlmir, DOM kifayətdir
+  await page.goto('/ar/quran/2-al-baqara', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('#ayah-1')).toBeVisible({ timeout: 20_000 })
+  expect(await page.evaluate(() => document.fonts.status)).toBe('loading')
+  await page.getByRole('button', { name: 'انتقل إلى آية' }).click()
+  const field = page.getByRole('combobox', { name: 'رقم الآية' })
+  await field.fill('40')
+  await field.press('Enter')
+  await expectAyahOnTop(page, 40)
+  release()
+  await page.waitForFunction(() => document.fonts.status === 'loaded')
+  await page.waitForTimeout(800)
   await expectAyahOnTop(page, 40)
 })

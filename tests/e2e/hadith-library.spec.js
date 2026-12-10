@@ -9,6 +9,15 @@
 // ═══════════════════════════════════════════════════════
 import { test, expect, expectCleanConsole, settle } from './fixtures.js'
 
+// Oxuma yeri 1 s-də bir yazılır (scroll-spy növbəsi): ≥49 görünən an hələ uçuşda olan yazı (49 → 50) ola bilər.
+// 1.2 s ara ilə iki oxunuş eyni olanda dəyər sabitdir — ondan sonra götürülür (CI mobile: 49 oxunub, düymə 50 göstərirdi)
+async function stableValue(read) {
+  let prev = Symbol('none')
+  await expect.poll(async () => { const v = await read(); const same = v === prev; prev = v; return same },
+    { intervals: [1200], timeout: 10_000, message: 'oxuma yeri sabitləşməlidir' }).toBe(true)
+  return prev
+}
+
 const CDN = /cdn\.jsdelivr\.net\/gh\/fawazahmed0\/hadith-api@1\/editions\/([a-z]+)-([a-z]+)\/sections\/(\d+)\.min\.json/
 const RAW = /raw\.githubusercontent\.com\/fawazahmed0\/hadith-api\//
 
@@ -120,6 +129,8 @@ test('şəbəkə xətası: xəta vəziyyəti və yenidən cəhd', async ({ page 
 // Şikayət 2026-12-10: «hədisdə harada qaldığım düz göstərilmir». Kartlarda tam mətn var — siyahını
 // sürüşdürərək oxuyan 50-ci hədisə çatsa da, «son oxunan» yalnız AÇILAN hədis idi (məs. 7).
 test('sürüşdürərək oxunan yer yadda qalır: 7-ni açıb 50-yə qədər oxu → sabah «Davam et» 50-ni açır', async ({ page, consoleProblems }) => {
+  // Uzun ssenari (3 naviqasiya, təkərlə sürüşmə, 2 × 1.3 s yazma növbəsi): CI mobile-da ~31 s — 30 s limitini keçirdi
+  test.slow()
   const N = 80
   await page.route(RAW, route => route.fulfill({ status: 503, body: '' }))
   await page.route(CDN, route => {
@@ -157,7 +168,7 @@ test('sürüşdürərək oxunan yer yadda qalır: 7-ni açıb 50-yə qədər oxu
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('muslim_cc_hadith_last'))?.n), {
     message: 'sürüşmə ilə oxunan 50-ci hədis yazılmalıdır', timeout: 5000,
   }).toBeGreaterThanOrEqual(49)
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('muslim_cc_hadith_last')).n)
+  const saved = await stableValue(() => page.evaluate(() => JSON.parse(localStorage.getItem('muslim_cc_hadith_last')).n))
   expect(saved).toBeLessThanOrEqual(51)
 
   // Sabah (saat 1 gün irəli): kitabxananın «Davam et» düyməsi həmin hədisi göstərir və açır

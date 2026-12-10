@@ -132,7 +132,10 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
 
     await pins.getByRole('button', { name: 'Aşağı apar: Quran', exact: true }).click()
     await expect(pins.getByRole('link')).toHaveText(['Hədis', 'Quran'])
-    await expect(rail.getByRole('status')).toHaveText('Quran yerini dəyişdi')
+    await expect(rail.getByTestId('sn-live')).toHaveText('Quran yerini dəyişdi')
+    // Elan aria-live ilə; menyu səhifəyə role="status" əlavə etmir (səhifənin öz bildirişləri ilə qarışırdı)
+    await expect(rail.getByTestId('sn-live')).toHaveAttribute('aria-live', 'polite')
+    await expect(rail.getByRole('status')).toHaveCount(0)
     // Fokus köçən sətrin düyməsində qalır (sonda — "Aşağı" söndü, "Yuxarı"-ya keçir)
     await expect(pins.getByRole('button', { name: 'Yuxarı apar: Quran', exact: true })).toBeFocused()
 
@@ -151,7 +154,7 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
     const rail = railOf(page)
     const name = 'Quran necə toplandı'
     await rail.getByRole('button', { name: `Arxivə at: ${name}`, exact: true }).click()
-    await expect(rail.getByRole('status')).toHaveText(`${name} arxivə atıldı`)
+    await expect(rail.getByTestId('sn-live')).toHaveText(`${name} arxivə atıldı`)
     const archiveBtn = rail.getByRole('button', { name: 'Arxiv', exact: true })
     // Cari səhifə arxivə atıldı — «Arxiv» açılır, sətir cari səhifə kimi görünür
     await expect(archiveBtn).toHaveAttribute('aria-expanded', 'true')
@@ -184,7 +187,7 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
     await filter.fill('hedis')
     const results = rail.getByTestId('sn-results')
     await expect(results.getByRole('link', { name: 'Hədis', exact: true })).toBeVisible()
-    await expect(rail.getByRole('status')).toHaveText(/bölmə tapıldı$/)
+    await expect(rail.getByTestId('sn-live')).toHaveText(/bölmə tapıldı$/)
     await expect(rail.getByRole('button', { name: 'Əsas', exact: true })).toHaveCount(0)
     await filter.press('ArrowDown')
     await expect(results.getByRole('link').first()).toBeFocused()

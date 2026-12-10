@@ -90,6 +90,11 @@ test.describe('telefon menyusu', () => {
       return r.height > 0 && r.top >= b.y - 1 && r.bottom <= b.y + b.height + 1
     }).length, body)
     expect(rows).toBeGreaterThanOrEqual(12)
+    // Saytda axtarış ✕-in yanında ikon düyməsidir (≥44 px), süzgəc sahəsi tam enlidir
+    const searchBtn = drawer.getByRole('button', { name: 'Hədis, ayə, dua axtar…', exact: true })
+    const sb = await searchBtn.boundingBox()
+    expect(Math.min(sb.width, sb.height)).toBeGreaterThanOrEqual(44)
+    await expect(drawer.getByRole('searchbox', { name: 'Bölmələri süz' })).toBeVisible()
     // Dillər "AZ ▾" düyməsinin arxasında; "Digər dillər" seçicisinin boş olmayan yer tutucusu var
     await expect(drawer.getByRole('button', { name: 'EN — English' })).toHaveCount(0)
     const toggle = drawer.getByRole('button', { name: 'AZ — Dil', exact: true })
@@ -97,6 +102,9 @@ test.describe('telefon menyusu', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await expect(drawer.getByRole('button', { name: 'EN — English' })).toBeVisible()
     await expect(drawer.getByRole('combobox', { name: /^Digər dillər/ }).locator('option').first()).toHaveText('Dil seçin…')
+    // İkon düyməsi saytda axtarışı açır (menyu bağlanır)
+    await searchBtn.click()
+    await expect(page.getByRole('dialog', { name: 'Saytda axtarış' })).toBeVisible()
   })
 })
 

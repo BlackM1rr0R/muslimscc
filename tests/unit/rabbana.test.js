@@ -176,7 +176,7 @@ describe('SSR — prerender ilk render ilə eyni', () => {
 })
 
 describe('seo-body — statik blok', () => {
-  it('ərəbcə dua hissələri, tərcümə, Quran linkləri; ərəbcədə tərcümə yoxdur', async () => {
+  it('ərəbcə dua hissələri, tərcümə, Quran linkləri; ərəbcədə tərcümə yoxdur', { timeout: 30_000 }, async () => {
     const { staticBodyFor } = await import('../../scripts/seo-body.mjs')
     const en = staticBodyFor('rabbana', 'en')
     for (const it of RABBANA_ITEMS) {

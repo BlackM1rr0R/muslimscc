@@ -49,10 +49,16 @@ async function stroke(page, main) {
 }
 
 test('yazı, geri al, külək; heç nə saxlanmır', async ({ page, consoleProblems }) => {
+  test.slow()   // aşağıdakı boş-vaxt gözləməsi (BadgeToast) yüklü maşında ~10 s+
   const main = await open(page)
   const box = main.getByTestId('sand')
   await expect(main.getByTestId('sw-respect')).toContainText('do not use them where they could end up underfoot.')
   const keys = () => page.evaluate(() => Object.keys(localStorage).sort().join(','))
+  // Saytın öz fon işi (BadgeToast → boş vaxtda syncBadges) ilk dəfə qm_badges_v1 yazır — bu səhifənin
+  // yazısı deyil; ondan sonra götürülən siyahı yalnız Qumda yazının izini yoxlayır (CI-də 2.5 s-dən ləng idi)
+  // Telefonda menyu da boş vaxtda qurulur (Header.jsx whenIdle → SideNav) və «Son açdıqlarım»ı (nav_recent_v1) yazır
+  await expect.poll(() => page.evaluate(() => ['qm_badges_v1', 'nav_recent_v1'].every((k) => localStorage.getItem(k) !== null)),
+    { timeout: 30_000 }).toBe(true)
   const before = await keys()
   await stroke(page, main)
   await expect(box).toHaveAttribute('data-strokes', '1')

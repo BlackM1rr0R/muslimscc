@@ -28,12 +28,17 @@ const BROKEN = {
 for (const [url, store] of Object.entries(BROKEN)) {
   test(`${url}: pozuq localStorage ilə səhifə çökmür`, async ({ page, consoleProblems }, info) => {
     test.skip(info.project.name === 'mobile', 'masaüstü kifayətdir')
+    // BadgeToast iki boş-vaxt zəncirindən sonra işləyir (lazyWhenIdle + whenIdle 2.5 s) — yüklü maşında ~10 s+
+    test.slow()
     await page.addInitScript((s) => { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v) }, store)
     await page.goto(url)
     await settle(page)
     await expect(page.locator('main h1')).toBeVisible()
     await expect(page.locator('main')).not.toContainText('[object Object]')
     await expect(page.locator('main')).not.toContainText('NaN')
+    // BadgeToast boş vaxtda (≥2.5 s) syncBadges çağırır və ilk dəfə qm_badges_v1 yazır —
+    // gözləməsək pozuq quran_stats.dates xətası ("number 5 is not iterable") yalnız ləng maşında görünürdü
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('qm_badges_v1')), { timeout: 30_000 }).not.toBeNull()
     expectCleanConsole(consoleProblems)
   })
 }
@@ -137,7 +142,8 @@ test('Quran: ayə axtarışında şəbəkə xətası "nəticə yoxdur" kimi gös
   await page.goto('/quran')
   await settle(page)
   await page.getByRole('button', { name: 'Ayə axtar' }).click()
-  await page.locator('.qp-search input, input[type="search"]').first().fill('rəhmət')
+  // main-ə məhdud: yan menyunun süzgəci də input[type=search]-dir və DOM-da əvvəl gəlir
+  await page.getByRole('main').getByRole('searchbox', { name: 'Ayə axtar' }).fill('rəhmət')
   await expect(page.getByRole('alert')).toContainText('Axtarış alınmadı')
   await expect(page.getByRole('button', { name: 'Yenidən cəhd et' })).toBeVisible()
 })

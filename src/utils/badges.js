@@ -88,7 +88,9 @@ function extraStats() {
   } catch { /* */ }
   // Ramazan: bir Ramazanda Quran oxunan gün sayı (ən çox olan il)
   const rq = {}
-  for (const k of safeJSON('quran_stats', {}).dates || []) {
+  // dates massiv deyilsə (pozuq yaddaş: {"dates":5}) — boş; əks halda for..of atır
+  const qDates = safeJSON('quran_stats', {}).dates
+  for (const k of Array.isArray(qDates) ? qDates : []) {
     const h = typeof k === 'string' ? hOf(k) : null
     if (h && h.month === 9) rq[h.year] = (rq[h.year] || 0) + 1
   }

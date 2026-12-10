@@ -647,7 +647,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   // ── Şəxsi hissə: süzgəc, sətir əməliyyatları, elanlar ──
   const [query, setQuery] = useState('')
   const [openRow, setOpenRow] = useState(null)      // toxunma: əməliyyatları açıq sətir ("blok:açar")
-  const [status, setStatus] = useState('')          // ekran oxuyucusuna elan (role="status")
+  const [status, setStatus] = useState('')          // ekran oxuyucusuna elan (aria-live="polite")
   const [, setFocusTick] = useState(0)              // openRow dəyişməsə də (artıq açıq) fokus effekti işləsin
   const filterRef = useRef(null)
   const pendingFocusRef = useRef(null)              // əməliyyatdan sonra fokusun gedəcəyi yer
@@ -1314,8 +1314,9 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
       )}
     </div>
   )
-  // Elan sahəsi (boş ola bilər — role="status", "alert" deyil)
-  const liveRegion = <p className="qm-sn-sr" role="status" aria-live="polite">{status}</p>
+  // Elan sahəsi (boş ola bilər; "alert" deyil). role="status" YOX — yan panel hər səhifədə var və
+  // səhifənin öz role="status" bildirişləri (qeydiyyat, saxlanıldı…) ilə qarışırdı; aria-live eyni cür oxunur
+  const liveRegion = <p className="qm-sn-sr" aria-live="polite" aria-atomic="true" data-testid="sn-live">{status}</p>
   const bodyEvents = {
     onKeyDown: onBodyKeyDown,
     onPointerDown: onBodyPointerDown,
@@ -1425,6 +1426,19 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
                 {brandAccent && <span className="qm-sn-brand-accent">{brandAccent}</span>}
               </span>
             </a>
+            {/* Axtarış (GlobalSearch dialoqunu açır) — ✕-in yanında ikon: əvvəlki tam enli sətir
+                süzgəc sahəsi ilə birlikdə 360×780-də menyu sətirlərinə yer qoymurdu (ux-layout ≥12 sətir) */}
+            <div className="qm-sn-head-acts">
+            <button
+              type="button"
+              className="qm-sn-close qm-sn-head-search"
+              onClick={openSearch}
+              aria-haspopup="dialog"
+              aria-label={l.searchHint}
+              title={l.search}
+            >
+              <SearchIcon />
+            </button>
             <button
               ref={closeBtnRef}
               type="button"
@@ -1441,15 +1455,9 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
                 <span className="qm-sn-x-line" />
               </span>
             </button>
+            </div>
           </div>
 
-          {/* ── Axtarış (GlobalSearch dialoqunu açır) ── */}
-          <div className="qm-sn-search-wrap">
-            <button type="button" className="qm-sn-search" onClick={openSearch} aria-haspopup="dialog">
-              <SearchIcon />
-              <span className="qm-sn-search-text">{l.searchHint}</span>
-            </button>
-          </div>
           {filterBox}
           {liveRegion}
 
