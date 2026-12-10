@@ -68,7 +68,8 @@ test.describe('menyuda "Yeni" nişanı', () => {
     // Başqa səhifəyə keçəndə də qayıtmır (cihazda yadda qalır)
     await page.goto('/en/about')
     await settle(page)
-    await expect(page.locator('.qm-sn--rail a[href="/en/bedtime-sunnah"]')).not.toHaveAttribute('aria-describedby', /.+/)
+    // Qrupdakı sətir («Son açdıqlarım» blokunda da eyni link var — SideNav-ın şəxsi hissəsi)
+    await expect(page.locator('.qm-sn--rail .qm-sn-group a[href="/en/bedtime-sunnah"]')).not.toHaveAttribute('aria-describedby', /.+/)
   })
 
   test('çəkmə menyu (telefon): nişan görünür', async ({ page, isMobile }) => {

@@ -18,6 +18,9 @@
 //         — həftəlik karuselin kartları (üz, elementlər, bağlanış) qovluğa, caption + alt_text-lər stdout-a. Dərc ETMİR.
 //     TAG=$(cat .current_tag) docker compose exec -T api node scripts/instagram.js ramadan-preview [--date YYYY-MM-DD] > story.jpg
 //         — Ramazan geri sayımı story-si (yalnız Ramazana 90 … 1 gün qalan günlər). Dərc ETMİR, bazaya yazmır.
+//     TAG=$(cat .current_tag) docker compose exec api node scripts/instagram.js ramadan-series-preview --year 1448 --dir /tmp/rs [--lang az] [--no-render]
+//         — Ramazan seriyasının (IG_RAMADAN_SERIES) BÜTÜN günləri: tarix, gün, element, mənbə, caption stdout-a; kartlar qovluğa
+//           (<tarix>-rseries-feed.jpg). Dərc ETMİR, bazaya yazmır. Lokal: node server/scripts/instagram.js ramadan-series-preview …
 //     TAG=$(cat .current_tag) docker compose exec api node scripts/instagram.js publish-now --slot 1 --yes
 //         — bu günün 1-ci yuvasını İNDİ dərc et (gündə yuva başına bir dəfə; IG_ENABLED=1 lazımdır)
 //
@@ -38,6 +41,7 @@ const USAGE = 'İstifadə:\n' +
   '  node scripts/instagram.js preview <yuva 0-5> [--format feed|story] [--lang az|en|ru|tr|ar] [--date YYYY-MM-DD] [--out fayl.jpg]\n' +
   '  node scripts/instagram.js carousel-preview [--date YYYY-MM-DD] --dir <qovluq>\n' +
   '  node scripts/instagram.js ramadan-preview [--date YYYY-MM-DD] [--lang az|en|ru|tr|ar] [--out fayl.jpg]\n' +
+  '  node scripts/instagram.js ramadan-series-preview [--year <hicri il>] [--dir <qovluq>] [--lang az|en|ru|tr|ar] [--no-render]\n' +
   '  node scripts/instagram.js publish-now --slot <0-5> --yes\n' +
   '  node scripts/instagram.js check-glyphs [--render]'
 
@@ -47,7 +51,8 @@ function parse(argv) {
     const a = argv[i]
     if (a === '--yes') o.flags.add('yes')
     else if (a === '--render') o.flags.add('render')
-    else if (/^--(format|lang|date|out|slot|dir)$/.test(a)) o[a.slice(2)] = argv[++i]
+    else if (a === '--no-render') o.flags.add('no-render')
+    else if (/^--(format|lang|date|out|slot|dir|year)$/.test(a)) o[a.slice(2)] = argv[++i]
     else if (a.startsWith('--')) throw new Error(`Naməlum seçim: ${a}`)
     else o._.push(a)
   }
@@ -68,9 +73,9 @@ async function main() {
   let o
   try { o = parse(process.argv.slice(2)) } catch (e) { console.error(e.message + '\n' + USAGE); return 2 }
   const cmd = o._[0]
-  if (!['status', 'token-info', 'preview', 'carousel-preview', 'ramadan-preview', 'publish-now', 'check-glyphs'].includes(cmd)) { console.error(USAGE); return 2 }
+  if (!['status', 'token-info', 'preview', 'carousel-preview', 'ramadan-preview', 'ramadan-series-preview', 'publish-now', 'check-glyphs'].includes(cmd)) { console.error(USAGE); return 2 }
   if (cmd === 'check-glyphs') return checkGlyphs(o.flags.has('render'))
-  const memory = cmd === 'preview' || cmd === 'carousel-preview' || cmd === 'ramadan-preview'
+  const memory = cmd === 'preview' || cmd === 'carousel-preview' || cmd === 'ramadan-preview' || cmd === 'ramadan-series-preview'
   const db = openDb(memory)
   const ig = createInstagram({ db, env: process.env, publicOrigin: process.env.PUBLIC_ORIGIN || 'https://muslims.cc' })
   try {
@@ -137,6 +142,7 @@ async function main() {
       console.error(`${date} · ${p.content.key} · ${p.content.headline} · ${p.content.stepTitle} · ${p.jpeg.length} bayt${o.out ? ` → ${o.out}` : ''}`)
       return 0
     }
+    if (cmd === 'ramadan-series-preview') return seriesPreview(ig, o)
     if (cmd === 'publish-now') {
       const slot = Number(o.slot)
       if (!Number.isInteger(slot) || !o.flags.has('yes')) { console.error('Təsdiq lazımdır: --slot <N> --yes'); return 2 }
@@ -149,6 +155,29 @@ async function main() {
     try { db.close() } catch { /* */ }
   }
   return 0
+}
+
+/** Ramazan seriyasının bütün günləri (dry-run): plan + seçilən element + caption; kartlar --dir qovluğuna. Dərc etmir. */
+async function seriesPreview(ig, o) {
+  const RS = require('../instagramRamadanSeries')
+  if ((o.lang && !LANGS.includes(o.lang)) || (o.year && !/^\d{4}$/.test(o.year))) { console.error(USAGE); return 2 }
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku' }).format(new Date())
+  const year = o.year ? Number(o.year) : (RS.DATA.years.find((y) => y.e >= today) || {}).y
+  const plan = RS.seriesPlan(year)
+  if (!plan.length) { console.error(`Hicri il ${o.year || '?'} məlumat faylında yoxdur`); return 1 }
+  const render = !o.flags.has('no-render') && o.dir
+  if (render) fs.mkdirSync(o.dir, { recursive: true })
+  console.log(`Ramazan ${year}: ${plan[0].start} … ${plan[0].end} (${plan[0].days} gün; Ümmül-Qura hesabı — gözlənilən, hilalın görülməsinə bağlıdır) · ${plan.length} post`)
+  let bad = 0
+  for (const d of plan) {
+    const p = await ig.prepareRamadanSeries(d.date, o.lang ? { lang: o.lang } : {})
+    if (!p) { bad++; console.log(`\n=== ${d.date} ${d.phase} ${d.n} · ${RS.itemKey(d.item)} — SIĞAN ELEMENT YOXDUR`); continue }
+    if (render) fs.writeFileSync(path.join(o.dir, `${d.date}-rseries-feed.jpg`), p.jpeg)
+    console.log(`\n=== ${d.date} · ${p.content.title} · ${p.key} · ${p.content.key}${p.primary ? '' : ` (ehtiyat; plan: ${RS.itemKey(d.item)})`} · ${p.content.ref}`)
+    console.log(p.caption)
+  }
+  console.log(`\n${plan.length - bad}/${plan.length} gün hazırdır${render ? ` → ${o.dir}` : ''}`)
+  return bad ? 1 : 0
 }
 
 /** Bütün hovuzların ərəb mətni şriftlə düzgün çəkilə bilərmi (instagramCard.contentIssues). */

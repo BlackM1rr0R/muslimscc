@@ -17,8 +17,9 @@ import { descFor } from '../seo/meta'
 import { pathFor } from '../seo/routes'
 import Icon, { hasIcon } from './Icon'
 import { useBackToClose } from '../utils/useBackToClose'
-import { pickUi } from '../utils/uiText'
+import { pickUi, uiDictLang } from '../utils/uiText'
 import { openTour } from '../utils/tour'
+import { openI18nFix } from '../utils/i18nFix'
 // Stillər öz faylındadır (2026-11-25: giriş CSS-indən köçürüldü — yalnız bu komponentlə yüklənir)
 import '../styles/PageHelp.css'
 
@@ -29,6 +30,14 @@ const L = {
   ru: { how: 'Как это работает', onPage: 'На этой странице', related: 'Связанные разделы', close: 'Закрыть', tour: 'Что здесь можно делать?', tourHint: 'Тур по сайту за одну минуту' },
   ar: { how: 'طريقة العمل', onPage: 'في هذه الصفحة', related: 'أقسام ذات صلة', close: 'إغلاق', tour: 'ماذا يمكنني أن أفعل هنا؟', tourHint: 'جولة في الموقع مدتها دقيقة واحدة' },
   tr: { how: 'Nasıl işler', onPage: 'Bu sayfada', related: 'İlgili bölümler', close: 'Kapat', tour: 'Burada neler yapabilirim?', tourHint: 'Sitede bir dakikalık tanıtım turu' },
+}
+// "Tərcüməni düzəlt" — yalnız 44 əlavə dildə görünür (components/I18nFix.jsx); yeni yazılar
+const FIX = {
+  az: { fix: 'Tərcüməni düzəltməyi təklif et', fixHint: 'Bu dildə yazı səhvdirsə və ya qəribə səslənirsə, ona toxunun və daha yaxşı variantı yazın.' },
+  en: { fix: 'Suggest a translation fix', fixHint: 'If a text in this language is wrong or sounds odd, tap it and write a better version.' },
+  ru: { fix: 'Предложить исправление перевода', fixHint: 'Если текст на этом языке ошибочен или звучит странно, нажмите на него и напишите лучший вариант.' },
+  ar: { fix: 'اقترح تصحيحًا للترجمة', fixHint: 'إن كان نص بهذه اللغة خاطئًا أو غريبًا، فانقر عليه واكتب صيغة أفضل.' },
+  tr: { fix: 'Çeviri düzeltmesi öner', fixHint: 'Bu dildeki bir yazı yanlışsa veya tuhaf duruyorsa, ona dokunun ve daha iyisini yazın.' },
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -56,6 +65,8 @@ function readPage() {
 export default function PageHelp({ page, onClose, onNavigate }) {
   const { lang } = useLang()
   const l = pickUi(L, lang)
+  // Yalnız əlavə dilin lüğəti yüklənibsə (az/en/ru/ar/tr-də yoxdur)
+  const fix = uiDictLang() ? pickUi(FIX, lang) : null
   const panelRef = useRef(null)
   const returnRef = useRef(null)
   useBackToClose(true, onClose)
@@ -151,6 +162,17 @@ export default function PageHelp({ page, onClose, onNavigate }) {
             </button>
             <p className="vx-help__how">{l.tourHint}</p>
           </section>
+
+          {/* Tərcüməni düzəlt (I18nFixHost): pəncərə bağlanır, sonra seçim rejimi açılır */}
+          {fix && (
+            <section className="vx-help__sec">
+              <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm vx-help__tour" data-testid="i18nfix-open"
+                onClick={() => { onClose(); requestAnimationFrame(openI18nFix) }}>
+                <Icon name="edit" size={16} className="ui-btn__icon" /> {fix.fix}
+              </button>
+              <p className="vx-help__how">{fix.fixHint}</p>
+            </section>
+          )}
 
           {related.length > 0 && (
             <section className="vx-help__sec">

@@ -319,13 +319,16 @@ const pageIdOf = (h) => {
   const id = siteIdOf(h)
   return id != null && hadithPageIds.has(String(id)) ? id : null
 }
+// 2026-12-10: hədis düymənin altında, yerində açılır (səhifə sürüşmür); düymə «Başqa təsadüfi hədis» olur
 const RANDOM_T = {
-  az: { btn: 'Təsadüfi hədis', aria: 'Təsadüfi hədis — siyahıdan birini aç' },
-  en: { btn: 'Random hadith', aria: 'Random hadith — open one from the list' },
-  ru: { btn: 'Случайный хадис', aria: 'Случайный хадис — открыть один из списка' },
-  tr: { btn: 'Rastgele hadis', aria: 'Rastgele hadis — listeden birini aç' },
-  ar: { btn: 'حديث عشوائي', aria: 'حديث عشوائي — افتح حديثًا من القائمة' },
+  az: { btn: 'Təsadüfi hədis', aria: 'Təsadüfi hədis — burada göstər', next: 'Başqa təsadüfi hədis', nextAria: 'Başqa təsadüfi hədis — burada göstər', close: 'Təsadüfi hədisi bağla', region: 'Təsadüfi hədis', said: n => `Təsadüfi hədis № ${n}` },
+  en: { btn: 'Random hadith', aria: 'Random hadith — show it here', next: 'Another random hadith', nextAria: 'Another random hadith — show it here', close: 'Close the random hadith', region: 'Random hadith', said: n => `Random hadith no. ${n}` },
+  ru: { btn: 'Случайный хадис', aria: 'Случайный хадис — показать здесь', next: 'Другой случайный хадис', nextAria: 'Другой случайный хадис — показать здесь', close: 'Закрыть случайный хадис', region: 'Случайный хадис', said: n => `Случайный хадис № ${n}` },
+  tr: { btn: 'Rastgele hadis', aria: 'Rastgele hadis — burada göster', next: 'Başka bir rastgele hadis', nextAria: 'Başka bir rastgele hadis — burada göster', close: 'Rastgele hadisi kapat', region: 'Rastgele hadis', said: n => `Rastgele hadis no. ${n}` },
+  ar: { btn: 'حديث عشوائي', aria: 'حديث عشوائي — اعرضه هنا', next: 'حديث عشوائي آخر', nextAria: 'حديث عشوائي آخر — اعرضه هنا', close: 'أغلق الحديث العشوائي', region: 'حديث عشوائي', said: n => `حديث عشوائي رقم ${n}` },
 }
+// Ekran oxuyucusu üçün elan: nömrə + mətnin əvvəli (uzun hədis bütöv oxunmasın — kart özü yerindədir)
+const sayFirst = (s, max = 220) => { const t = String(s || '').trim(); return t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, '')}…` : t }
 
 const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggleFav, onShare, onOpenFull, lang, index }) {
   const fu = pickUi(FULL_T, lang, 'en')
@@ -831,24 +834,17 @@ function HadithBody({ setPage }) {
   const focusSid = focus ? (siteIdOf(focus) ?? focus.id) : null
   useEffect(() => { if (focusSid != null) recordHadithRead({ src: 'site', id: focusSid, lang }) }, [focusSid, lang])
 
-  // Təsadüfi hədis: süzülmüş siyahıdan (Quran ayəsi yox, zəif — yalnız "Zəif" süzgəcində),
-  // ardıcıl təkrarsız → /hadith/<id> (fokus kartı). Kart görünəndə ora sürüşür və fokus alır.
-  const navigateTo = useNavigate()
+  // Təsadüfi hədis: süzülmüş siyahıdan (Quran ayəsi yox, zəif — yalnız "Zəif" süzgəcində), ardıcıl
+  // təkrarsız. 2026-12-10: əvvəl /hadith/<id>-ə keçib aşağıdakı fokus kartına SÜRÜŞÜRDÜ — oxucu yerini
+  // itirirdi. İndi hədis düymənin altında, yerində göstərilir; düymə yerində qalır və «Başqa təsadüfi
+  // hədis» olur — ardıcıl oxumaq üçün tərpənmək lazım deyil. Düymənin yuxarısında heç nə dəyişmir
+  // (layout shift yox); fokus düymədə qalır; yeni hədis ekran oxuyucusuna nəzakətlə (polite) elan olunur.
   const focusRef = useRef(null)
   const lastRandomRef = useRef(null)
-  const randomScrollRef = useRef(false)
   const [rollKey, setRollKey] = useState(0)
+  const [randomId, setRandomId] = useState(null)
   const ru = pickUi(RANDOM_T, lang, 'en')
-  const scrollToFocus = useCallback(() => {
-    const el = focusRef.current
-    if (!el) return
-    let reduce = true
-    try {
-      reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-reduce-motion')
-    } catch { /* */ }
-    el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
-    el.focus({ preventScroll: true })
-  }, [])
+  const randomHadith = useMemo(() => (randomId == null ? null : list.find(h => String(pageIdOf(h)) === String(randomId)) || null), [randomId, list])
   const showRandom = useCallback(() => {
     // Siyahı hələ köhnə (gecikdirilmiş) süzgəclə qurulubsa — cari süzgəclə hesabla
     const fresh = dCat === safeCat && dShowFavs === showFavs && dGradeF === gradeF
@@ -859,16 +855,11 @@ function HadithBody({ setPage }) {
     haptic(6)
     lastRandomRef.current = id
     setRollKey(k => k + 1)
-    if (String(id) === String(focusSid)) { requestAnimationFrame(scrollToFocus); return }
-    randomScrollRef.current = true
-    navigateTo(pathFor('hadith', lang, id))
-  }, [filtered, filterBy, dCat, safeCat, dShowFavs, showFavs, dGradeF, gradeF, favSet, list, focusSid, lang, navigateTo, scrollToFocus])
-  useEffect(() => {
-    if (!randomScrollRef.current || focusSid == null) return undefined
-    randomScrollRef.current = false
-    const raf = requestAnimationFrame(scrollToFocus)
-    return () => cancelAnimationFrame(raf)
-  }, [focusSid, scrollToFocus])
+    setRandomId(id)
+  }, [filtered, filterBy, dCat, safeCat, dShowFavs, showFavs, dGradeF, gradeF, favSet, list, focusSid])
+  const randomSaid = randomHadith
+    ? `${ru.said(pageIdOf(randomHadith))}. ${sayFirst(lang === 'ar' ? randomHadith.ar : (randomHadith.text || randomHadith.ar))}`
+    : ''
 
   const countText = hadithCount(filtered.length, lang)
 
@@ -886,11 +877,26 @@ function HadithBody({ setPage }) {
       <div className="hadith-page ui-section ui-section--tight">
         <div className="ui-container">
           <div className="hadith-random">
-            <button type="button" className="ui-btn ui-btn--secondary hadith-random__btn" data-testid="hadith-random"
-              aria-label={ru.aria} onClick={showRandom}>
-              <span key={rollKey} className={`hadith-random__die${rollKey ? ' is-rolling' : ''}`} aria-hidden="true"><Icon name="dice" size={20} /></span>
-              <span>{ru.btn}</span>
-            </button>
+            <div className="hadith-random__bar">
+              <button type="button" className="ui-btn ui-btn--secondary hadith-random__btn" data-testid="hadith-random"
+                aria-label={randomHadith ? ru.nextAria : ru.aria} aria-controls={randomHadith ? 'hadith-random-card' : undefined} onClick={showRandom}>
+                <span key={rollKey} className={`hadith-random__die${rollKey ? ' is-rolling' : ''}`} aria-hidden="true"><Icon name="dice" size={20} /></span>
+                <span>{randomHadith ? ru.next : ru.btn}</span>
+              </button>
+              {randomHadith && (
+                <button type="button" className="ui-icon-btn hadith-random__close" data-testid="hadith-random-close"
+                  aria-label={ru.close} title={ru.close} onClick={() => setRandomId(null)}>
+                  <Icon name="close" size={18} />
+                </button>
+              )}
+            </div>
+            {randomHadith && (
+              <section className="hadith-random__card" id="hadith-random-card" data-testid="hadith-random-card" aria-label={ru.region}>
+                <HadithCard key={randomId} hadith={randomHadith} lang={lang} index={0} displayNum={pageIdOf(randomHadith)}
+                  isFav={isFav(randomHadith)} onToggleFav={toggleFav} onShare={shareHadith} onOpenFull={openFull} />
+              </section>
+            )}
+            <p className="ui-sr-only" aria-live="polite" data-testid="hadith-random-live">{randomSaid}</p>
           </div>
           <div className="hadith-search">
             <Icon name="search" size={19} className="hadith-search__icon" />

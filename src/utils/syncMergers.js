@@ -36,6 +36,8 @@ import { sanitizeVisits as sanitizeSickVisits, SICK_KEY } from './sickVisits'
 import { mergeRoutine, ROUTINE_KEY } from './sleepRoutine'
 import { flatPrep, unflatPrep, isEmptyPrep, PREP_KEY } from './ramadanPrep'
 import { mergeMemo, MEMO_KEY } from './prayerMemo'
+import { mergePrefs, mergeRecent, isEmptyPrefs, NAV_PREFS_KEY, NAV_RECENT_KEY } from './navPersonal'
+import { personalMergers, PERSONAL_PREFERENCE_KEYS } from './syncMergersPersonal'
 
 export const CONFLICT = Symbol('conflict')
 
@@ -191,6 +193,10 @@ export const MERGERS = {
     const keep = Object.keys(out).sort().slice(-60)
     return Object.fromEntries(keep.map((d) => [d, out[d]]))
   }, { ok: isObj }),
+  // Oxuma yeri (Quran əlfəcini, son hədis): hər iki cihaz oxuyubsa — ƏN SON oxunan qalır
+  // (əvvəl ziddiyyət idi: istifadəçi seçməli olurdu və köhnə yer qalib gələ bilirdi)
+  quran_bookmark: json((L, R) => latestOf(L, R, 'time'), { ok: isObj }),
+  muslim_cc_hadith_last: json((L, R) => latestOf(L, R, 'at'), { ok: isObj }),
   // Sevimlilər / saxlanılanlar — əlavə və silinmə hər iki tərəfdən
   quran_saved_ayahs: json((L, R, B) => mergeSet3(L, R, B, (x) => `${x?.s}:${x?.a}`)
     .sort((x, y) => (Number(y?.t) || 0) - (Number(x?.t) || 0)), { ok: Array.isArray }),
@@ -344,6 +350,16 @@ export const MERGERS = {
     const out = mergeMemo(L, R, B)
     return Object.keys(out).length ? out : undefined
   }, { ok: isObj }),
+  // Menyu (SideNav): bərkidilənlər və arxiv — bölmə üzrə birlik, eyni bölmə iki cihazda — sonra dəyişən (t);
+  // sıra — sonra dəyişdirilən; son açılanlar — bölmə üzrə ən təzə vaxt (utils/navPersonal)
+  [NAV_PREFS_KEY]: json((L, R) => {
+    const out = mergePrefs(L, R)
+    return isEmptyPrefs(out) ? undefined : out
+  }, { ok: isObj }),
+  [NAV_RECENT_KEY]: json((L, R) => {
+    const out = mergeRecent(L, R)
+    return out.l.length ? out : undefined
+  }, { ok: isObj }),
   // Günün bitən seansları { gün: say } — gün üzrə sayğac (iki cihazın artımı toplanır), son 14 gün
   [FOCUS_DONE_KEY]: json((L, R, B) => {
     const Lm = sanitizeDone(L), Rm = sanitizeDone(R), Bm = B === undefined ? null : sanitizeDone(B)
@@ -367,8 +383,21 @@ function latestBy(a, b) {
   return (Number(b.t) || 0) > (Number(a.t) || 0) ? b : a
 }
 
+/** Vaxt sahəsi (field) böyük olan; bərabərdirsə — bu cihazınkı */
+function latestOf(a, b, field) {
+  if (!a) return b || undefined
+  if (!b) return a
+  return (Number(b[field]) || 0) > (Number(a[field]) || 0) ? b : a
+}
+
 /** Cihaz tərcihləri: hər iki tərəf dəyişibsə ziddiyyət deyil (avtomatik yolda bu cihazınkı qalır) */
-export const PREFERENCE_KEYS = new Set(['muslim_cc_lang', 'muslim_cc_theme'])
+export const PREFERENCE_KEYS = new Set(['muslim_cc_lang', 'muslim_cc_theme', ...PERSONAL_PREFERENCE_KEYS])
+
+// 2-ci dəstə: sevimlilər, hifz/öyrənmə irəliləyişi, Quran statistikası, qəza, oruc (utils/syncMergersPersonal).
+// Yalnız hələ birləşdiricisi olmayan açarlar əlavə olunur — burada yazılan üstündür.
+for (const [k, fn] of Object.entries(personalMergers({ json, idSet, mergeSet3, mergeMap3, mergeCounter, CONFLICT }))) {
+  if (!Object.prototype.hasOwnProperty.call(MERGERS, k)) MERGERS[k] = fn
+}
 
 /** Profilin ad sahəsindəki açar ("mcc_profile:<id>:dua_journal") → əsas açar (birləşdirici eynidir) */
 const baseKey = (key) => {
@@ -385,3 +414,5 @@ export function runMerger(key, l, r, b) {
   try { return fn(l, r, b) } catch { return CONFLICT }
 }
 export const hasMerger = (key) => Object.prototype.hasOwnProperty.call(MERGERS, baseKey(key))
+/** Cihaz tərcihidirmi — profilin ad sahəsindəki açar da ("mcc_profile:<id>:mushaf_last_page") */
+export const isPreferenceKey = (key) => PREFERENCE_KEYS.has(baseKey(key))

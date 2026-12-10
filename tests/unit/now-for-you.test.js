@@ -94,3 +94,29 @@ describe('nowForYou: təqvim', () => {
     expect(r.map((x) => x.id)).toEqual(['arafah', 'dhulhijjah', 'fridayEve'])
   })
 })
+
+describe('nowForYou: Ramazan geri sayımı (ana səhifə, 60 gün əvvəldən)', () => {
+  it('Ramazan 1448 — Ümmül-Qura ilə gözlənilən başlanğıc 2027-02-08; 2026-12-10 → 60 gün', async () => {
+    const { ramadanStatus } = await import('../../src/utils/ramadanPrep.js')
+    const st = ramadanStatus('2026-12-10')
+    expect(st).toMatchObject({ phase: 'before', year: 1448, daysLeft: 60 })
+    expect(st.range.s).toBe('2027-02-08')
+    expect(ramadanStatus('2026-12-09').daysLeft).toBe(61)
+    expect(ramadanStatus('2027-02-07').daysLeft).toBe(1)
+    expect(ramadanStatus('2027-02-08').phase).toBe('ramadan')
+  })
+  it('1…60 gün qalanda təklif var → /road-to-ramadan; 61-də və Ramazanda yoxdur', () => {
+    const r = pickNowItems(base({ ramadan: { daysLeft: 60, start: '2027-02-08' } }))
+    expect(r[0]).toMatchObject({ id: 'ramadanSoon', page: 'ramadanprep', reason: { kind: 'ramadanSoon', n: 60, start: '2027-02-08' } })
+    expect(ids({ ramadan: { daysLeft: 1, start: '2027-02-08' } })).toContain('ramadanSoon')
+    expect(ids({ ramadan: { daysLeft: 61, start: '2027-02-08' } })).not.toContain('ramadanSoon')
+    expect(ids({ ramadan: { daysLeft: 0, start: '2027-02-08' } })).not.toContain('ramadanSoon')
+    expect(ids({ ramadan: null })).not.toContain('ramadanSoon')
+    expect(ids({ hijri: { year: 1448, month: 9, day: 2 }, ramadan: { daysLeft: 5, start: 'x' } })).not.toContain('ramadanSoon')
+  })
+  it('sünnə orucundan əvvəl gəlir, amma ən çox 3 təklif qalır', () => {
+    const r = ids({ weekday: 1, secs: at('06:10'), ramadan: { daysLeft: 30, start: '2027-02-08' } })
+    expect(r[0]).toBe('ramadanSoon')
+    expect(r.length).toBeLessThanOrEqual(3)
+  })
+})

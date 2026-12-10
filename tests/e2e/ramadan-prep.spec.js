@@ -81,8 +81,8 @@ test('son 10 gecə: 21-ci gecə aktivdir və təkdir, işarələr, dua mənbəsi
 
   // Qədr gecəsinin duası — Tirmizi 3513 (bələdçidən)
   const dua = page.getByTestId('rpp-dua')
-  await expect(dua).toContainText('اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي')
-  await expect(dua).toContainText('Tirmidhi 3513 (al-Albani: sahih)')
+  await expect(dua).toContainText('اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي')
+  await expect(dua).toContainText('Tirmidhi 3513, Ibn Majah 3850 (al-Albani: sahih)')
 
   // Etikaf rejimi
   const open = page.getByTestId('rpp-focus-open')

@@ -40,6 +40,8 @@ describe('isBackupKey', () => {
     for (const k of Object.keys(CACHE)) expect(isBackupKey(k)).toBe(false)
     expect(isBackupKey('')).toBe(false)
     expect(isBackupKey(null)).toBe(false)
+    // namaz vaxtlarının keşi (PrayerPage) — sinxronlanmır, bərpada yazılmır (hər cihazda gün/şəhərlə dəyişir)
+    expect(isBackupKey('cached_prayer_times')).toBe(false)
   })
 })
 

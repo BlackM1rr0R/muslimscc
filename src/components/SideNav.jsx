@@ -33,6 +33,18 @@
 //   robotlar da görür); adi klikdə SPA naviqasiyası işləyir.
 // • Yuxarıdakı axtarış sahəsi GlobalSearch dialoqunu açır: onOpenSearch
 //   verilməyibsə "qm-open-search" hadisəsi göndərilir (Header.jsx dinləyir).
+//
+// Şəxsi hissə (sahibin istəyi, 2026-12; utils/navPersonal + hooks/useNavPersonal):
+// • «Mənim bölmələrim» — bərkidilən bölmələr ən yuxarıda, ↑/↓ düymələri ilə sıralanır.
+// • «Son açdıqlarım» — son açılan 5 bölmə (cari səhifə, ana səhifə, bərkidilən və arxivdəkilər çıxılır).
+// • «Arxiv» — "oxuyub bitirdim" deyə arxivə atılanlar qrupundan çıxıb aşağıdakı yığılmış
+//   qrupa düşür, oradan qaytarılır. Cari səhifə arxivdədirsə — «Arxiv» açılır (əlçatan qalır).
+// • Sətir əməliyyatları: siçanlı ekranda sətrin üstünə gələndə / fokusda (bərkit, arxivə at);
+//   toxunma ekranında "⋯" düyməsi və ya uzun basma; klaviaturada Shift+F10 / Kontekst düyməsi.
+// • Süzgəc sahəsi: 130 sətri yazdıqca süzür (5 dilin adları, ə/ı/ş/ç/ğ/ö/ü ↔ sadə latın),
+//   ↑/↓ ilə nəticələr arasında, Enter birincini açır, Esc təmizləyir.
+// • Yaddaş yalnız mount-dan sonra oxunur (prerender / ilk render boşdur), boyamadan əvvəl —
+//   əsas siyahı yerindən oynamır; bloklar yumşaq görünür ("hərəkəti azalt"da — animasiyasız).
 // ═══════════════════════════════════════════════════════
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -40,7 +52,13 @@ import { useNavigate } from 'react-router-dom'
 import { useLang } from '../contexts/LangContext'
 import { applyUiDict } from '../i18n/load'
 import { brandName } from '../config/brand'
-import { NAV_GROUPS, navGroupOf } from '../data/navigation'
+import { NAV_GROUPS, NAV_ITEMS, navGroupOf } from '../data/navigation'
+import useNavPersonal from '../hooks/useNavPersonal'
+import useMedia from '../hooks/useMedia'
+import {
+  archivedSet, pinnedList, isPinned, setPinned, setArchived, movePinned,
+  recentKeys, buildFilterIndex, filterKeys, MAX_PINS, MAX_RECENT, SHOW_RECENT,
+} from '../utils/navPersonal'
 import { pathFor, parsePath, hasPageInLang, EXTRA_LANGS, EXTRA_CODES } from '../seo/routes'
 import { isOverlayEntry } from '../utils/useBackToClose'
 import Icon, { BrandMark } from './Icon'
@@ -74,6 +92,14 @@ const LANG_PREF_KEY = 'muslim_cc_lang'
 // Qrupun açılma animasiyası (SideNav.css → .qm-sn-items-wrap) + kiçik ehtiyat
 const EXPAND_MS = 320
 
+// «Arxiv» qrupunun açarı (NAV_GROUPS-da yoxdur — həmişə ən aşağıda, susmaya görə yığılı)
+const ARCHIVE_KEY = 'archive'
+const ITEM_BY_KEY = Object.fromEntries(NAV_ITEMS.map(it => [it.key, it]))
+// Toxunma ekranında uzun basma (ms) və barmağın "tərpənmədi" sayılan yolu (px)
+const LONG_PRESS_MS = 500
+const LONG_PRESS_SLOP = 10
+const TOUCH_MQ = '(hover: none), (pointer: coarse)'
+
 // ── Üfüqi çəkib bağlama (useDrawerSwipe) ──
 const SWIPE_SLOP = 10          // bu qədər hərəkətə qədər istiqamət bəlli deyil
 const SWIPE_CLOSE_PX = 80      // bundan çox çəkmək bağlayır
@@ -103,6 +129,142 @@ const ACCOUNT_LABELS = {
   ar: { signIn: 'دخول', account: 'حسابي', panel: 'لوحة الإدارة' },
 }
 const PANEL_ROLES = new Set(['editor', 'admin', 'superadmin'])
+
+// Şəxsi hissə: bərkidilənlər, son açılanlar, arxiv, süzgəc. Say ifadələri — tam cümlə.
+const ruFound = (n) => {
+  const m10 = n % 10, m100 = n % 100
+  if (m10 === 1 && m100 !== 11) return `Найден ${n} раздел`
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `Найдено ${n} раздела`
+  return `Найдено ${n} разделов`
+}
+const arFound = (n) => {
+  if (n === 1) return 'تم العثور على قسم واحد'
+  if (n === 2) return 'تم العثور على قسمين'
+  if (n >= 3 && n <= 10) return `تم العثور على ${n} أقسام`
+  return `تم العثور على ${n} قسمًا`
+}
+const PERSONAL_LABELS = {
+  az: {
+    mine: 'Mənim bölmələrim',
+    recent: 'Son açdıqlarım',
+    archive: 'Arxiv',
+    filter: 'Bölmələri süz',
+    filterHint: 'Bölmənin adını yazın…',
+    clear: 'Süzgəci təmizlə',
+    results: 'Uyğun bölmələr',
+    none: 'Belə bölmə tapılmadı',
+    found: (n) => `${n} bölmə tapıldı`,
+    inArchive: 'Arxivdə',
+    pin: (x) => `Bərkit: ${x}`,
+    toArchive: (x) => `Arxivə at: ${x}`,
+    restore: (x) => `Arxivdən qaytar: ${x}`,
+    up: (x) => `Yuxarı apar: ${x}`,
+    down: (x) => `Aşağı apar: ${x}`,
+    more: (x) => `Əməliyyatlar: ${x}`,
+    pinned: (x) => `${x} bərkidildi`,
+    unpinned: (x) => `${x} bərkidilənlərdən çıxdı`,
+    archived: (x) => `${x} arxivə atıldı`,
+    restored: (x) => `${x} arxivdən qaytarıldı`,
+    moved: (x) => `${x} yerini dəyişdi`,
+    pinFull: `Ən çox ${MAX_PINS} bölmə bərkitmək olar`,
+  },
+  en: {
+    mine: 'My sections',
+    recent: 'Recently opened',
+    archive: 'Archive',
+    filter: 'Filter sections',
+    filterHint: 'Type a section name…',
+    clear: 'Clear filter',
+    results: 'Matching sections',
+    none: 'No matching sections',
+    found: (n) => (n === 1 ? '1 section found' : `${n} sections found`),
+    inArchive: 'Archived',
+    pin: (x) => `Pin ${x}`,
+    toArchive: (x) => `Archive ${x}`,
+    restore: (x) => `Restore ${x}`,
+    up: (x) => `Move ${x} up`,
+    down: (x) => `Move ${x} down`,
+    more: (x) => `Actions for ${x}`,
+    pinned: (x) => `${x} pinned`,
+    unpinned: (x) => `${x} unpinned`,
+    archived: (x) => `${x} archived`,
+    restored: (x) => `${x} restored`,
+    moved: (x) => `${x} moved`,
+    pinFull: `You can pin up to ${MAX_PINS} sections`,
+  },
+  ru: {
+    mine: 'Мои разделы',
+    recent: 'Недавно открытые',
+    archive: 'Архив',
+    filter: 'Фильтр разделов',
+    filterHint: 'Введите название раздела…',
+    clear: 'Очистить фильтр',
+    results: 'Подходящие разделы',
+    none: 'Подходящих разделов нет',
+    found: ruFound,
+    inArchive: 'В архиве',
+    pin: (x) => `Закрепить: ${x}`,
+    toArchive: (x) => `В архив: ${x}`,
+    restore: (x) => `Вернуть из архива: ${x}`,
+    up: (x) => `Переместить выше: ${x}`,
+    down: (x) => `Переместить ниже: ${x}`,
+    more: (x) => `Действия: ${x}`,
+    pinned: (x) => `Закреплено: ${x}`,
+    unpinned: (x) => `Откреплено: ${x}`,
+    archived: (x) => `Перенесено в архив: ${x}`,
+    restored: (x) => `Возвращено из архива: ${x}`,
+    moved: (x) => `Перемещено: ${x}`,
+    pinFull: `Можно закрепить не больше ${MAX_PINS} разделов`,
+  },
+  tr: {
+    mine: 'Bölümlerim',
+    recent: 'Son açtıklarım',
+    archive: 'Arşiv',
+    filter: 'Bölümleri filtrele',
+    filterHint: 'Bölüm adını yazın…',
+    clear: 'Filtreyi temizle',
+    results: 'Eşleşen bölümler',
+    none: 'Eşleşen bölüm yok',
+    found: (n) => `${n} bölüm bulundu`,
+    inArchive: 'Arşivde',
+    pin: (x) => `Sabitle: ${x}`,
+    toArchive: (x) => `Arşivle: ${x}`,
+    restore: (x) => `Arşivden çıkar: ${x}`,
+    up: (x) => `Yukarı taşı: ${x}`,
+    down: (x) => `Aşağı taşı: ${x}`,
+    more: (x) => `İşlemler: ${x}`,
+    pinned: (x) => `${x} sabitlendi`,
+    unpinned: (x) => `${x} sabitlemeden çıkarıldı`,
+    archived: (x) => `${x} arşivlendi`,
+    restored: (x) => `${x} arşivden çıkarıldı`,
+    moved: (x) => `${x} taşındı`,
+    pinFull: `En fazla ${MAX_PINS} bölüm sabitlenebilir`,
+  },
+  ar: {
+    mine: 'أقسامي',
+    recent: 'فُتحت مؤخرًا',
+    archive: 'الأرشيف',
+    filter: 'تصفية الأقسام',
+    filterHint: 'اكتب اسم القسم…',
+    clear: 'مسح التصفية',
+    results: 'الأقسام المطابقة',
+    none: 'لا توجد أقسام مطابقة',
+    found: arFound,
+    inArchive: 'في الأرشيف',
+    pin: (x) => `تثبيت ${x}`,
+    toArchive: (x) => `أرشفة ${x}`,
+    restore: (x) => `استعادة ${x} من الأرشيف`,
+    up: (x) => `نقل ${x} إلى الأعلى`,
+    down: (x) => `نقل ${x} إلى الأسفل`,
+    more: (x) => `إجراءات ${x}`,
+    pinned: (x) => `تم تثبيت ${x}`,
+    unpinned: (x) => `تم إلغاء تثبيت ${x}`,
+    archived: (x) => `تمت أرشفة ${x}`,
+    restored: (x) => `تمت استعادة ${x}`,
+    moved: (x) => `تم نقل ${x}`,
+    pinFull: `يمكن تثبيت ${MAX_PINS} قسمًا كحد أقصى`,
+  },
+}
 
 const LABELS = {
   az: {
@@ -446,7 +608,16 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   const hasPanel = authStatus === 'user' && PANEL_ROLES.has(authUser?.role)
   // İstiqamət kontekstdən: ərəbcə və rtl əlavə dillər (urdu interfeysi) — rtl
   const isRtl = (uiDir || (lang === 'ar' ? 'rtl' : 'ltr')) === 'rtl'
-  const currentGroup = navGroupOf(currentPage)
+  const pl = pickUi(PERSONAL_LABELS, lang)
+  // Şəxsi hissə: bərkidilənlər, arxiv, son açılanlar (prerender və ilk render-də boş)
+  const { prefs, recent, ready, updatePrefs, recordRecent } = useNavPersonal()
+  const archived = useMemo(() => {
+    const s = archivedSet(prefs)
+    for (const k of s) if (!ITEM_BY_KEY[k]) s.delete(k)
+    return s
+  }, [prefs])
+  // Cari səhifə arxivdədirsə — onun "qrupu" «Arxiv»dir (açılır, sətri görünür)
+  const currentGroup = archived.has(currentPage) ? ARCHIVE_KEY : navGroupOf(currentPage)
   // Hələ açılmamış yeni səhifələr (prerender və ilk render-də boş)
   const newKeys = useNewBadges()
 
@@ -472,6 +643,114 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   useEffect(() => { if (!open) setLangOpen(false) }, [open])
   const langPanelId = `${id || 'qm-sn'}-langs`
   const langCode = String(siteLang || lang).toUpperCase()
+
+  // ── Şəxsi hissə: süzgəc, sətir əməliyyatları, elanlar ──
+  const [query, setQuery] = useState('')
+  const [openRow, setOpenRow] = useState(null)      // toxunma: əməliyyatları açıq sətir ("blok:açar")
+  const [status, setStatus] = useState('')          // ekran oxuyucusuna elan (role="status")
+  const [, setFocusTick] = useState(0)              // openRow dəyişməsə də (artıq açıq) fokus effekti işləsin
+  const filterRef = useRef(null)
+  const pendingFocusRef = useRef(null)              // əməliyyatdan sonra fokusun gedəcəyi yer
+  const pressRef = useRef(null)                     // uzun basma: { id, x, y, timer, row }
+  const pressFiredRef = useRef(false)               // uzun basmadan sonrakı klik udulur
+  const ctxKeyRef = useRef(0)                       // klaviatura ilə kontekst menyusu (vaxt)
+  const filterId = `${id || 'qm-sn'}-${mode}-filter`
+  // Toxunma ekranı ("⋯" düyməsi) — SideNav.css-dəki eyni sorğu; serverdə false
+  const coarse = useMedia(TOUCH_MQ, false)
+
+  // «Son açdıqlarım»: açılan bölmə qeyd olunur (ana səhifə — yox; tanınmayan marşrut — yox)
+  useEffect(() => {
+    if (currentPage && currentPage !== 'home' && ITEM_BY_KEY[currentPage]) recordRecent(currentPage)
+  }, [currentPage, recordRecent])
+
+  // Menyu bağlananda süzgəc və açıq sətir təmizlənir
+  useEffect(() => {
+    if (isRail || open) return
+    setQuery('')
+    setOpenRow(null)
+  }, [open, isRail])
+
+  // Süzgəc indeksi: 5 dilin adları (əlavə dildə "en" yerində tərcümədir — dil dəyişəndə yenidən)
+  const filterIndex = useMemo(
+    () => buildFilterIndex(NAV_ITEMS),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang, siteLang],
+  )
+  const matches = useMemo(() => (query.trim() ? filterKeys(filterIndex, query) : null), [filterIndex, query])
+  const filtering = matches !== null
+  useEffect(() => {
+    if (matches === null) return
+    setStatus(matches.length ? pl.found(matches.length) : pl.none)
+  }, [matches, pl])
+
+  // Əməliyyatdan sonra fokus: düymə yox olubsa (sətir başqa bloka keçib) — növbəti uyğun yerə
+  useEffect(() => {
+    const want = pendingFocusRef.current
+    if (!want) return
+    pendingFocusRef.current = null
+    const act = document.activeElement
+    const box = isRail ? bodyRef.current?.parentElement : panelRef.current
+    // force — fokus yerində olsa belə köçürülür (əməliyyatları açanda)
+    // (toxunma rejimində əməliyyat zolağı bağlananda düymə görünməz olur — onda da köçürülür)
+    if (!want.force && act && act !== document.body && act.isConnected && !act.disabled && isVisible(act) && box?.contains(act)) return
+    for (const c of want.list) {
+      const el = typeof c === 'function' ? c() : c
+      if (el && el.isConnected && !el.disabled && isVisible(el)) { el.focus({ preventScroll: false }); return }
+    }
+  })
+
+  const rowSel = (row) => `li[data-row="${row}"]`
+  const itemLabel = (key) => {
+    const it = ITEM_BY_KEY[key]
+    return it ? (pickUi(it.label, lang) || it.label.en) : key
+  }
+
+  /** Sətrin qonşu linkləri və qrup başlığı — sətir yox olsa fokus bura keçir */
+  const neighbours = (li) => {
+    if (!li) return []
+    // Sətir yerində qalıbsa (toxunma: zolaq bağlandı) — onun "⋯" düyməsi və ya linki
+    const near = [li.querySelector('.qm-sn-item-more'), li.querySelector('.qm-sn-item')]
+    const next = li.nextElementSibling?.querySelector('.qm-sn-item')
+    const prev = li.previousElementSibling?.querySelector('.qm-sn-item')
+    if (next) near.push(next)
+    if (prev) near.push(prev)
+    const g = li.closest('.qm-sn-group, .qm-sn-shelf')
+    const head = g?.querySelector('.qm-sn-group-btn')
+    if (head) near.push(head)
+    near.push(() => filterRef.current)
+    return near
+  }
+
+  const togglePin = (key, li) => {
+    const label = itemLabel(key)
+    const on = !isPinned(prefs, key)
+    const next = updatePrefs(p => setPinned(p, key, on))
+    if (on && !isPinned(next, key)) { setStatus(pl.pinFull); return }
+    setStatus(on ? pl.pinned(label) : pl.unpinned(label))
+    setOpenRow(null)
+    pendingFocusRef.current = { list: neighbours(li) }
+  }
+
+  const toggleArchive = (key, li) => {
+    const label = itemLabel(key)
+    const on = !archived.has(key)
+    updatePrefs(p => setArchived(p, key, on))
+    setStatus(on ? pl.archived(label) : pl.restored(label))
+    setOpenRow(null)
+    pendingFocusRef.current = { list: neighbours(li) }
+  }
+
+  const movePin = (key, dir, li) => {
+    updatePrefs(p => movePinned(p, key, dir, Date.now()))
+    setStatus(pl.moved(itemLabel(key)))
+    // Sətir yerini dəyişəndə React onun DOM düyününü köçürə bilər (fokus itir) — eyni düyməyə qaytar;
+    // kənara çatıbsa (düymə söndü) — əks istiqamət düyməsinə, o da yoxdursa — linkə
+    const row = li?.dataset.row
+    const q = (sel) => () => bodyRef.current?.querySelector(`${rowSel(row)} ${sel}`)
+    const same = dir < 0 ? 'up' : 'down'
+    const other = dir < 0 ? 'down' : 'up'
+    pendingFocusRef.current = { list: [q(`[data-act="${same}"]`), q(`[data-act="${other}"]`), q('.qm-sn-item')] }
+  }
 
   // ── Səhifə dəyişəndə onun qrupu açılsın və sətri görünsün ──
   // (istifadəçinin öz seçimi deyil — yaddaşa yazılmır)
@@ -507,7 +786,8 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     const t1 = window.setTimeout(measure, EXPAND_MS)
     const t2 = window.setTimeout(measure, 900)
     return () => { window.clearTimeout(t1); window.clearTimeout(t2) }
-  }, [isRail, currentPage, expanded, lang])
+    // prefs/recent/filtering: bərkidilənlər, son açılanlar və süzgəc sətirlərin yerini dəyişir
+  }, [isRail, currentPage, expanded, lang, prefs, recent, filtering])
   useEffect(() => {
     if (!ind.instant || !ind.on) return undefined
     const r = requestAnimationFrame(() => setInd(p => ({ ...p, instant: false })))
@@ -627,10 +907,129 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   }
 
   const onItemClick = (e, key) => {
+    // Uzun basmadan sonra gələn klik keçid etmir (əməliyyatlar açıldı)
+    if (pressFiredRef.current) {
+      pressFiredRef.current = false
+      e.preventDefault()
+      return
+    }
     if (!isPlainClick(e)) return
     e.preventDefault()
     setPage?.(key)
+    if (query) setQuery('')
+    setOpenRow(null)
     if (!isRail) onClose?.()
+  }
+
+  // ── Sətirlər: klaviatura (↑/↓, Home/End, Shift+F10), uzun basma — hadisələr qutuda toplanır ──
+  const visibleLinks = () => Array.from(bodyRef.current?.querySelectorAll('.qm-sn-item') || []).filter(isVisible)
+
+  /** Sətrin əməliyyatlarını aç və birinci düyməyə fokus ver */
+  const openRowActions = (li) => {
+    const row = li?.dataset.row
+    if (!row) return
+    setOpenRow(row)
+    // force: fokus hələ linkdədir — render-dən sonra birinci əməliyyat düyməsinə keçir
+    pendingFocusRef.current = { force: true, list: [() => bodyRef.current?.querySelector(`${rowSel(row)} .qm-sn-item-act:not(:disabled)`)] }
+    setFocusTick(n => n + 1)
+  }
+
+  const onBodyKeyDown = (e) => {
+    const t = e.target
+    const li = t.closest?.('li[data-row]')
+    // Açıq əməliyyatlar (toxunma rejimi): Esc bağlayır, fokus "⋯"-yə qayıdır
+    if (e.key === 'Escape' && li && openRow === li.dataset.row) {
+      e.preventDefault()
+      e.stopPropagation()
+      setOpenRow(null)
+      const more = li.querySelector('.qm-sn-item-more')
+      ;(isVisible(more) ? more : li.querySelector('.qm-sn-item'))?.focus()
+      return
+    }
+    // Süzgəc nəticəsində Esc — süzgəc təmizlənir, fokus sahəyə qayıdır (menyu bağlanmır)
+    if (e.key === 'Escape' && filtering) {
+      e.preventDefault()
+      e.stopPropagation()
+      setQuery('')
+      filterRef.current?.focus()
+      return
+    }
+    if (!t.classList?.contains('qm-sn-item')) return
+    if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+      e.preventDefault()
+      ctxKeyRef.current = Date.now()
+      openRowActions(li)
+      return
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return
+    const links = visibleLinks()
+    const i = links.indexOf(t)
+    if (i < 0) return
+    e.preventDefault()
+    if (e.key === 'ArrowUp' && i === 0) { filterRef.current?.focus(); return }
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1 : i + (e.key === 'ArrowDown' ? 1 : -1)
+    links[Math.max(0, Math.min(links.length - 1, j))]?.focus()
+  }
+
+  const cancelPress = () => {
+    const p = pressRef.current
+    if (p) window.clearTimeout(p.timer)
+    pressRef.current = null
+  }
+  const onBodyPointerDown = (e) => {
+    cancelPress()
+    pressFiredRef.current = false
+    if (e.pointerType === 'mouse') return
+    const link = e.target.closest?.('.qm-sn-item')
+    const li = link?.closest('li[data-row]')
+    if (!li) return
+    const timer = window.setTimeout(() => {
+      pressRef.current = null
+      pressFiredRef.current = true
+      openRowActions(li)
+    }, LONG_PRESS_MS)
+    pressRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, timer }
+  }
+  const onBodyPointerMove = (e) => {
+    const p = pressRef.current
+    if (!p || p.id !== e.pointerId) return
+    if (Math.abs(e.clientX - p.x) > LONG_PRESS_SLOP || Math.abs(e.clientY - p.y) > LONG_PRESS_SLOP) cancelPress()
+  }
+  // Toxunma / klaviatura ilə kontekst menyusu — əvəzinə sətrin əməliyyatları; siçanın sağ kliki — brauzerin öz menyusu
+  const onBodyContextMenu = (e) => {
+    if (!e.target.closest?.('.qm-sn-item')) return
+    const byKey = Date.now() - ctxKeyRef.current < 600
+    if (pressFiredRef.current || pressRef.current || byKey || e.nativeEvent?.pointerType === 'touch') {
+      e.preventDefault()
+      if (!pressFiredRef.current && !byKey) {
+        cancelPress()
+        pressFiredRef.current = true
+        openRowActions(e.target.closest('li[data-row]'))
+      }
+    }
+  }
+  useEffect(() => () => { const p = pressRef.current; if (p) window.clearTimeout(p.timer) }, [])
+
+  // Süzgəc sahəsi: ↓ — birinci nəticə, Enter — birincini aç, Esc — təmizlə (boşdursa menyu bağlanır)
+  const onFilterKeyDown = (e) => {
+    if (e.key === 'Escape' && query) {
+      e.preventDefault()
+      e.stopPropagation()
+      setQuery('')
+      return
+    }
+    if (e.key === 'ArrowDown') {
+      const first = visibleLinks()[0]
+      if (first) { e.preventDefault(); first.focus() }
+      return
+    }
+    if (e.key === 'Enter' && matches?.length) {
+      e.preventDefault()
+      const key = matches[0]
+      setQuery('')
+      setPage?.(key)
+      if (!isRail) onClose?.()
+    }
   }
 
   // Menyunu bağlamazdan əvvəl fokusu açan düyməyə veririk ki, növbəti dialoq
@@ -695,15 +1094,118 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   // --gi (qrupun sırası) hər iki rejimə verilir: menyuda da, yan paneldə də
   // qruplar növbə ilə yumşaq görünür (SideNav.css).
   const GroupHeading = isRail ? 'div' : 'h2'
-  const groups = NAV_GROUPS.map((group, gi) => {
-    const isOpen = expanded.has(group.key)
-    const hasCurrent = group.items.some(it => it.key === currentPage)
-    const listId = `qm-sn-${mode}-${group.key}`
-    const groupLabel = pickUi(group.label, lang) || group.label.en
+
+  // Bərkidilənlər və son açılanlar (yalnız tanınan bölmələr; yaddaş oxunana qədər boş)
+  const pins = ready ? pinnedList(prefs).filter(k => ITEM_BY_KEY[k]) : []
+  const recents = ready
+    ? recentKeys(recent, new Set([currentPage, 'home', ...pins, ...archived]), MAX_RECENT).filter(k => ITEM_BY_KEY[k]).slice(0, SHOW_RECENT)
+    : []
+  const pinsFull = pins.length >= MAX_PINS
+
+  /**
+   * Bir sətir: link + əməliyyatlar.
+   * block: 'g' (qrup), 'pin' (Mənim bölmələrim), 'rec' (Son açdıqlarım), 'arc' (Arxiv), 'f' (süzgəc nəticəsi)
+   * Cari səhifə yalnız qrupda / arxivdə / nəticədə is-current-dir (yan panelin göstəricisi onu ölçür);
+   * «Mənim bölmələrim»də — sakit "is-here" işarəsi.
+   */
+  const renderRow = (item, block, index = 0, count = 1) => {
+    const key = item.key
+    const row = `${block}:${key}`
+    const isCurrent = key === currentPage
+    const markCurrent = isCurrent && block !== 'pin' && block !== 'rec'
+    const label = pickUi(item.label, lang) || item.label.en
+    const pinned = isPinned(prefs, key)
+    const inArchive = archived.has(key)
+    // "Yeni" nişanı linkin adına qarışmır (ad dəyişməsin), aria-describedby ilə oxunur
+    const isNew = block === 'g' && !isCurrent && newKeys.has(key)
+    const newId = isNew ? `qm-sn-new-${mode}-${key}` : undefined
+    const tagId = block === 'f' && inArchive ? `qm-sn-arc-${mode}-${key}` : undefined
+    const rowOpen = openRow === row
+    const actBtn = (act, icon, aria, onClick, extra = {}) => (
+      <button
+        key={act}
+        type="button"
+        className="qm-sn-item-act"
+        data-act={act}
+        aria-label={aria}
+        title={aria}
+        // Tab sırasına yalnız sətir açıq olanda (⋯ / uzun basma / Shift+F10) — əks halda 130 sətir × 3 düymə
+        // klaviatura ilə menyunu keçməyi üç dəfə uzadırdı. Siçan və ekran oxuyucusu üçün düymələr qalır.
+        tabIndex={rowOpen ? undefined : -1}
+        onClick={(e) => onClick(e.currentTarget.closest('li'))}
+        {...extra}
+      >
+        <Icon name={icon} size={16} />
+      </button>
+    )
+    let acts
+    if (block === 'pin') {
+      acts = [
+        actBtn('up', 'arrowUp', pl.up(label), (li) => movePin(key, -1, li), { disabled: index === 0 }),
+        actBtn('down', 'arrowDown', pl.down(label), (li) => movePin(key, 1, li), { disabled: index === count - 1 }),
+        actBtn('pin', 'pushpin', pl.pin(label), (li) => togglePin(key, li), { 'aria-pressed': true }),
+      ]
+    } else if (block === 'arc' || inArchive) {
+      acts = [actBtn('archive', 'unarchive', pl.restore(label), (li) => toggleArchive(key, li))]
+    } else {
+      acts = [
+        // Dəyişən ad yox, sabit ad + aria-pressed (ARIA keçid düyməsi qaydası)
+        actBtn('pin', 'pushpin', pl.pin(label), (li) => togglePin(key, li), {
+          'aria-pressed': pinned,
+          'aria-disabled': !pinned && pinsFull ? true : undefined,
+        }),
+        actBtn('archive', 'archiveBox', pl.toArchive(label), (li) => toggleArchive(key, li)),
+      ]
+    }
+    return (
+      <li
+        key={key}
+        data-row={row}
+        className={`qm-sn-li${isNew ? ' has-new' : ''}${tagId ? ' has-tag' : ''}${rowOpen ? ' is-acts-open' : ''}${pinned && block !== 'pin' ? ' is-pinned' : ''}`}
+      >
+        <a
+          href={pathFor(key, lang)}
+          className={`qm-sn-item${markCurrent ? ' is-current' : ''}${isCurrent && !markCurrent ? ' is-here' : ''}`}
+          aria-current={markCurrent ? 'page' : undefined}
+          aria-describedby={[newId, tagId].filter(Boolean).join(' ') || undefined}
+          aria-keyshortcuts="Shift+F10"
+          onClick={(e) => onItemClick(e, key)}
+        >
+          {/* Xətti SVG ikon (Icon.jsx); ikon yoxdursa emoji ehtiyatı. Yan paneldə qızılı xətt üzərinə gələndə yenidən çəkilir (İkon A, ui.css → .ic-draw) */}
+          <span className="qm-sn-item-icon" aria-hidden="true">
+            <Icon name={key} size={18} fallback={item.icon} draw={isRail} />
+          </span>
+          <span className="qm-sn-item-label">{label}</span>
+        </a>
+        {isNew && <span className="qm-sn-new" id={newId}>{l.isNew}</span>}
+        {tagId && <span className="qm-sn-new qm-sn-tag" id={tagId}>{pl.inArchive}</span>}
+        {/* DOM yüngül qalsın: siçanlı ekranda hər sətirdə (üstünə gələndə görünür), toxunmada — yalnız açıq sətirdə */}
+        {(!coarse || rowOpen) && <span className={`qm-sn-acts${rowOpen ? ' is-open' : ''}`}>{acts}</span>}
+        {/* Toxunma ekranında: əməliyyatları açan "⋯" */}
+        {coarse && <button
+          type="button"
+          className="qm-sn-item-more"
+          aria-expanded={rowOpen}
+          aria-label={pl.more(label)}
+          onClick={(e) => {
+            if (rowOpen) setOpenRow(null)
+            else openRowActions(e.currentTarget.closest('li'))
+          }}
+        >
+          <Icon name={rowOpen ? 'close' : 'moreH'} size={18} />
+        </button>}
+      </li>
+    )
+  }
+
+  const renderGroup = (key, label, items, gi, block = 'g', badge = null) => {
+    const isOpen = expanded.has(key)
+    const hasCurrent = items.some(it => it.key === currentPage)
+    const listId = `qm-sn-${mode}-${key}`
     return (
       <div
-        key={group.key}
-        className={`qm-sn-group${isOpen ? ' is-expanded' : ''}${hasCurrent ? ' has-current' : ''}`}
+        key={key}
+        className={`qm-sn-group${isOpen ? ' is-expanded' : ''}${hasCurrent ? ' has-current' : ''}${block === 'arc' ? ' qm-sn-group--archive' : ''}`}
         style={{ '--gi': gi }}
       >
         <GroupHeading className="qm-sn-group-h">
@@ -712,9 +1214,10 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
             className="qm-sn-group-btn"
             aria-expanded={isOpen}
             aria-controls={listId}
-            onClick={() => toggleGroup(group.key)}
+            onClick={() => toggleGroup(key)}
           >
-            <span className="qm-sn-group-label">{groupLabel}</span>
+            <span className="qm-sn-group-label">{label}</span>
+            {badge}
             {hasCurrent && !isOpen && <span className="qm-sn-group-dot" aria-hidden="true" />}
             <svg className="qm-sn-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="6 9 12 15 18 9" />
@@ -722,37 +1225,105 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
           </button>
         </GroupHeading>
         <div className="qm-sn-items-wrap" id={listId}>
-          <ul className="qm-sn-items" aria-label={groupLabel}>
-            {group.items.map(item => {
-              const isCurrent = item.key === currentPage
-              const label = pickUi(item.label, lang) || item.label.en
-              // "Yeni" nişanı linkin adına qarışmır (ad dəyişməsin), aria-describedby ilə oxunur
-              const isNew = !isCurrent && newKeys.has(item.key)
-              const newId = isNew ? `qm-sn-new-${mode}-${item.key}` : undefined
-              return (
-                <li key={item.key} className={`qm-sn-li${isNew ? ' has-new' : ''}`}>
-                  <a
-                    href={pathFor(item.key, lang)}
-                    className={`qm-sn-item${isCurrent ? ' is-current' : ''}`}
-                    aria-current={isCurrent ? 'page' : undefined}
-                    aria-describedby={newId}
-                    onClick={(e) => onItemClick(e, item.key)}
-                  >
-                    {/* Xətti SVG ikon (Icon.jsx); ikon yoxdursa emoji ehtiyatı. Yan paneldə qızılı xətt üzərinə gələndə yenidən çəkilir (İkon A, ui.css → .ic-draw) */}
-                    <span className="qm-sn-item-icon" aria-hidden="true">
-                      <Icon name={item.key} size={18} fallback={item.icon} draw={isRail} />
-                    </span>
-                    <span className="qm-sn-item-label">{label}</span>
-                  </a>
-                  {isNew && <span className="qm-sn-new" id={newId}>{l.isNew}</span>}
-                </li>
-              )
-            })}
+          <ul className="qm-sn-items" aria-label={label}>
+            {items.map(item => renderRow(item, block))}
           </ul>
         </div>
       </div>
     )
-  })
+  }
+
+  // «Mənim bölmələrim» / «Son açdıqlarım» — yığılmayan sakit bloklar (qrup başlığı üslubunda)
+  const renderShelf = (kind, label, keys) => {
+    if (!keys.length) return null
+    const headId = `qm-sn-${mode}-${kind}-h`
+    return (
+      <div key={kind} className={`qm-sn-shelf qm-sn-shelf--${kind}`} data-testid={`sn-${kind}`}>
+        <GroupHeading className="qm-sn-shelf-h" id={headId}>{label}</GroupHeading>
+        <ul className="qm-sn-items" aria-labelledby={headId}>
+          {keys.map((k, i) => renderRow(ITEM_BY_KEY[k], kind, i, keys.length))}
+        </ul>
+      </div>
+    )
+  }
+
+  let groups
+  if (filtering) {
+    // Süzgəc: bütün bölmələr (arxivdəkilər də) bir düz siyahıda, menyunun sırası ilə
+    groups = (
+      <div className="qm-sn-results" id={`qm-sn-${mode}-results`} data-testid="sn-results">
+        {matches.length ? (
+          <ul className="qm-sn-items" aria-label={pl.results}>
+            {matches.map(k => renderRow(ITEM_BY_KEY[k], 'f'))}
+          </ul>
+        ) : (
+          <p className="qm-sn-empty">{pl.none}</p>
+        )}
+      </div>
+    )
+  } else {
+    const archivedItems = NAV_ITEMS.filter(it => archived.has(it.key))
+    groups = [
+      renderShelf('pin', pl.mine, pins),
+      renderShelf('rec', pl.recent, recents),
+      ...NAV_GROUPS.map((group, gi) => {
+        const items = group.items.filter(it => !archived.has(it.key))
+        if (!items.length) return null
+        return renderGroup(group.key, pickUi(group.label, lang) || group.label.en, items, gi)
+      }),
+      archivedItems.length > 0 && renderGroup(
+        ARCHIVE_KEY, pl.archive, archivedItems, NAV_GROUPS.length, 'arc',
+        <span className="qm-sn-count" aria-hidden="true">{archivedItems.length}</span>,
+      ),
+    ]
+  }
+
+  // Süzgəc sahəsi (hər iki rejimdə — axtarış düyməsinin altında)
+  const filterBox = (
+    <div className="qm-sn-filter-wrap">
+      <label className="qm-sn-sr" htmlFor={filterId}>{pl.filter}</label>
+      <span className="qm-sn-filter-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 5h16l-6.2 7.4V19l-3.6-1.8v-4.8z" />
+        </svg>
+      </span>
+      <input
+        ref={filterRef}
+        id={filterId}
+        className="qm-sn-filter"
+        type="search"
+        enterKeyHint="go"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={pl.filterHint}
+        value={query}
+        onChange={(e) => { setQuery(e.target.value); setOpenRow(null) }}
+        onKeyDown={onFilterKeyDown}
+        aria-controls={filtering ? `qm-sn-${mode}-results` : undefined}
+      />
+      {query && (
+        <button
+          type="button"
+          className="qm-sn-filter-clear"
+          onClick={() => { setQuery(''); filterRef.current?.focus() }}
+          aria-label={pl.clear}
+          title={pl.clear}
+        >
+          <Icon name="close" size={16} />
+        </button>
+      )}
+    </div>
+  )
+  // Elan sahəsi (boş ola bilər — role="status", "alert" deyil)
+  const liveRegion = <p className="qm-sn-sr" role="status" aria-live="polite">{status}</p>
+  const bodyEvents = {
+    onKeyDown: onBodyKeyDown,
+    onPointerDown: onBodyPointerDown,
+    onPointerMove: onBodyPointerMove,
+    onPointerUp: cancelPress,
+    onPointerCancel: cancelPress,
+    onContextMenu: onBodyContextMenu,
+  }
 
   // ═══ Yan panel (≥1024px) ═══
   if (isRail) {
@@ -772,7 +1343,9 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
             <kbd className="qm-sn-kbd" aria-hidden="true">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
         </div>
-        <div className={`qm-sn-body has-pill${ind.on ? ' has-ind' : ''}`} ref={bodyRef}>
+        {filterBox}
+        {liveRegion}
+        <div className={`qm-sn-body has-pill${ind.on ? ' has-ind' : ''}`} ref={bodyRef} {...bodyEvents}>
           {/* v6: siçanın üstündə olduğu sətrin arxasında sürüşən "hap" (src/motion/HoverPill) */}
           <HoverPill containerRef={bodyRef} selector=".qm-sn-item" className="qm-sn-hover" />
           {/* Cari sətrin qızılı göstəricisi — Motion yayı ilə (ilk ölçüdə yerində doğulur) */}
@@ -784,7 +1357,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
             aria-hidden="true"
           />
           {groups}
-          {tourBtn}
+          {!filtering && tourBtn}
         </div>
         {/* Hesab — 1024–1439px (başlıqda yer azdır, orada düymə ≥1440px-dədir; SideNav.css) */}
         <div className="qm-sn-rail-foot">
@@ -877,11 +1450,13 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
               <span className="qm-sn-search-text">{l.searchHint}</span>
             </button>
           </div>
+          {filterBox}
+          {liveRegion}
 
           {/* ── Qruplar ── */}
-          <nav className="qm-sn-body" ref={bodyRef} aria-label={l.sections}>
+          <nav className="qm-sn-body" ref={bodyRef} aria-label={l.sections} {...bodyEvents}>
             {groups}
-            {tourBtn}
+            {!filtering && tourBtn}
           </nav>
 
           {/* ── Alt hissə: bir sətir ikon düymələri (alətlər, hesab, tema, dil) ──

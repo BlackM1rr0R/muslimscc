@@ -44,6 +44,7 @@ export default function SandCanvas({ t }) {
   const [auto, setAuto] = useState(false)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
   const [penDown, setPenDown] = useState(false)
 
   const canvasRef = useRef(null)
@@ -261,15 +262,21 @@ export default function SandCanvas({ t }) {
     const now = performance.now()
     return exportBlob(strokes.current, (st) => strokeAlpha(st, now, autoRef.current, reducedRef.current))
   }
+  // aria-disabled (disabled yox): basılan və ya izlər silinəndə fokusda qalan düymədən klaviatura fokusu <body>-yə
+  // düşməsin; boş / təkrar basış burada kəsilir
   const download = async () => {
+    if (busyRef.current || !strokes.current.length) return
+    busyRef.current = true
     const win = preopenWindow()
     setBusy(true)
     try {
       const blob = await blobNow()
       if (blob) saveBlob(blob, FILE, win)
-    } finally { setBusy(false) }
+    } finally { busyRef.current = false; setBusy(false) }
   }
   const share = async () => {
+    if (busyRef.current || !strokes.current.length) return
+    busyRef.current = true
     setBusy(true)
     try {
       const blob = await blobNow()
@@ -278,7 +285,7 @@ export default function SandCanvas({ t }) {
       if (canShareFile(file)) {
         try { await navigator.share({ files: [file], title: t.title }) } catch { /* istifadəçi imtina etdi */ }
       } else saveBlob(blob, FILE)
-    } finally { setBusy(false) }
+    } finally { busyRef.current = false; setBusy(false) }
   }
 
   return (
@@ -302,8 +309,8 @@ export default function SandCanvas({ t }) {
       <div className="sw__bar">
         <button type="button" className="ui-btn ui-btn--primary sw__btn" onClick={blow} data-testid="sw-wind"><Icon name="wind" size={18} /> {t.wind}</button>
         <button type="button" className="ui-btn ui-btn--ghost sw__btn" onClick={undo} data-testid="sw-undo"><Icon name="refresh" size={18} /> {t.undo}</button>
-        <button type="button" className="ui-btn ui-btn--ghost sw__btn" onClick={download} disabled={busy || !count} data-testid="sw-download"><Icon name="download" size={18} /> {t.download}</button>
-        <button type="button" className="ui-btn ui-btn--ghost sw__btn" onClick={share} disabled={busy || !count} data-testid="sw-share"><Icon name="share" size={18} /> {t.share}</button>
+        <button type="button" className="ui-btn ui-btn--ghost sw__btn" onClick={download} aria-disabled={busy || !count || undefined} data-testid="sw-download"><Icon name="download" size={18} /> {t.download}</button>
+        <button type="button" className="ui-btn ui-btn--ghost sw__btn" onClick={share} aria-disabled={busy || !count || undefined} data-testid="sw-share"><Icon name="share" size={18} /> {t.share}</button>
       </div>
       <p className="sw__note"><Icon name="lock" size={16} /> {t.privacy}</p>
     </div>

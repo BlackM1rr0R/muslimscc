@@ -37,7 +37,7 @@ import { recordHadithRead } from '../utils/hadithLastRead'
    bütöv kitab heç vaxt yüklənmir. Dərəcələr mənbədə olduğu kimi göstərilir —
    heç nə hesablanmır və dəyişmir; dərəcə yoxdursa heç nə göstərilmir.
    localStorage: hadithlib_tr_v1 (tərcümə), hadithlib_last_v1 (son açılan),
-   hadithlib_starred_v1 (seçilmişlər — "kitab/bölmə/nömrə").
+   hadithlib_starred_v1 (seçilmişlər — "kitab/bölmə/nömrə"; sinxronlanır, utils/syncMergersPersonal).
    ══════════════════════════════════════════════════════════════════ */
 
 const LABELS = {
@@ -58,7 +58,7 @@ const LABELS = {
     noLang: 'Bu kitabın seçdiyiniz dildə tərcüməsi mənbədə yoxdur — ingiliscə tərcümə göstərilir.',
     trFailed: 'Tərcümə yüklənmədi — yalnız ərəbcə mətn göstərilir.',
     close: 'Bağla', prev: 'Əvvəlki', next: 'Növbəti', copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş',
-    star: 'Seçilmişlərə əlavə et', unstar: 'Seçilmişlərdən çıxar', favTitle: 'Seçilmiş hədislər', favLead: 'Ulduzla işarələdiyiniz hədislər (yalnız bu cihazda).',
+    star: 'Seçilmişlərə əlavə et', unstar: 'Seçilmişlərdən çıxar', favTitle: 'Seçilmiş hədislər', favLead: 'Ulduzla işarələdiyiniz hədislər — bu cihazda saxlanılır; sinxronizasiya açıqdırsa, digər cihazlarınıza da keçir.',
     grades: 'Hədis alimlərinin dərəcəsi', weakMark: 'Zəif dərəcə var', fabMark: 'Uydurma dərəcəsi var',
     weakNote: 'Zəif (daif) rəvayətlər kitablarda olduğu kimi göstərilir və hədis alimlərinin verdiyi dərəcə ilə işarələnir. Dərəcələr mənbədən olduğu kimi götürülür — biz onları dəyişmir və hesablamırıq. Dərəcə göstərilməyibsə, mənbədə yoxdur.',
     weakNoteTitle: 'Zəif rəvayətlər haqqında',
@@ -88,7 +88,7 @@ const LABELS = {
     noLang: 'The source has no translation of this book in your language — the English one is shown.',
     trFailed: 'The translation did not load — only the Arabic text is shown.',
     close: 'Close', prev: 'Previous', next: 'Next', copy: 'Copy', copied: 'Copied', share: 'Share',
-    star: 'Add to favourites', unstar: 'Remove from favourites', favTitle: 'Favourite hadiths', favLead: 'Hadiths you starred (on this device only).',
+    star: 'Add to favourites', unstar: 'Remove from favourites', favTitle: 'Favourite hadiths', favLead: 'Hadiths you starred — saved on this device; if sync is on, they also reach your other devices.',
     grades: 'Grades by hadith scholars', weakMark: 'Has a weak grade', fabMark: 'Has a fabricated grade',
     weakNote: 'Weak (da‘if) narrations are shown as they appear in the books and are labelled with the grades given by hadith scholars. Grades are taken exactly as the source gives them — we do not change or compute them. If no grade is shown, the source has none.',
     weakNoteTitle: 'About weak narrations',
@@ -118,7 +118,7 @@ const LABELS = {
     noLang: 'В источнике нет перевода этой книги на ваш язык — показан английский.',
     trFailed: 'Перевод не загрузился — показан только арабский текст.',
     close: 'Закрыть', prev: 'Предыдущий', next: 'Следующий', copy: 'Копировать', copied: 'Скопировано', share: 'Поделиться',
-    star: 'Добавить в избранное', unstar: 'Убрать из избранного', favTitle: 'Избранные хадисы', favLead: 'Хадисы, отмеченные звёздочкой (только на этом устройстве).',
+    star: 'Добавить в избранное', unstar: 'Убрать из избранного', favTitle: 'Избранные хадисы', favLead: 'Хадисы, отмеченные звёздочкой, — хранятся на этом устройстве; если синхронизация включена, они появятся и на других ваших устройствах.',
     grades: 'Оценки знатоков хадисов', weakMark: 'Есть оценка «слабый»', fabMark: 'Есть оценка «выдуманный»',
     weakNote: 'Слабые (да‘иф) риваяты показаны так, как они приведены в книгах, и помечены оценками знатоков хадисов. Оценки взяты из источника без изменений — мы их не меняем и не вычисляем. Если оценки нет, её нет и в источнике.',
     weakNoteTitle: 'О слабых риваятах',
@@ -149,7 +149,7 @@ const LABELS = {
     noLang: 'لا توجد في المصدر ترجمة لهذا الكتاب بلغتك، فتُعرض الترجمة الإنجليزية.',
     trFailed: 'تعذّر تحميل الترجمة، ويُعرض النص العربي وحده.',
     close: 'إغلاق', prev: 'السابق', next: 'التالي', copy: 'نسخ', copied: 'تم النسخ', share: 'مشاركة',
-    star: 'أضف إلى المفضلة', unstar: 'أزل من المفضلة', favTitle: 'الأحاديث المفضلة', favLead: 'الأحاديث التي علّمتها بالنجمة (على هذا الجهاز فقط).',
+    star: 'أضف إلى المفضلة', unstar: 'أزل من المفضلة', favTitle: 'الأحاديث المفضلة', favLead: 'الأحاديث التي علّمتها بالنجمة — تُحفظ على هذا الجهاز، وإن كانت المزامنة مفعّلة تصل إلى أجهزتك الأخرى أيضًا.',
     grades: 'أحكام أهل الحديث', weakMark: 'فيه حكم بالضعف', fabMark: 'فيه حكم بالوضع',
     weakNote: 'تُعرض الروايات الضعيفة كما وردت في الكتب، وتُميَّز بأحكام أهل الحديث عليها. والأحكام منقولة من المصدر كما هي دون تغيير أو استنتاج، فإن لم يظهر حكم فليس في المصدر حكم.',
     weakNoteTitle: 'عن الروايات الضعيفة',
@@ -180,7 +180,7 @@ const LABELS = {
     noLang: 'Kaynakta bu kitabın sizin dilinizde tercümesi yok — İngilizce tercüme gösteriliyor.',
     trFailed: 'Tercüme yüklenemedi — yalnızca Arapça metin gösteriliyor.',
     close: 'Kapat', prev: 'Önceki', next: 'Sonraki', copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş',
-    star: 'Favorilere ekle', unstar: 'Favorilerden çıkar', favTitle: 'Favori hadisler', favLead: 'Yıldızla işaretlediğiniz hadisler (yalnızca bu cihazda).',
+    star: 'Favorilere ekle', unstar: 'Favorilerden çıkar', favTitle: 'Favori hadisler', favLead: 'Yıldızla işaretlediğiniz hadisler — bu cihazda saklanır; senkronizasyon açıksa diğer cihazlarınıza da geçer.',
     grades: 'Hadis âlimlerinin hükmü', weakMark: 'Zayıf hükmü var', fabMark: 'Uydurma hükmü var',
     weakNote: 'Zayıf (daîf) rivayetler kitaplarda geçtiği gibi gösterilir ve hadis âlimlerinin verdiği hükümle işaretlenir. Hükümler kaynaktan olduğu gibi alınır — onları değiştirmiyor ve hesaplamıyoruz. Hüküm gösterilmiyorsa kaynakta yoktur.',
     weakNoteTitle: 'Zayıf rivayetler hakkında',
@@ -442,6 +442,96 @@ export default function HadithLibraryPage() {
 
   const view = !route.book ? 'library' : (route.sec == null ? 'book' : 'section')
 
+  // ── Oxuma yeri: bölmədə sürüşdükcə (2026-12-10) ──
+  // Kartlarda hədisin tam mətni var — çoxu pəncərəni açmadan, siyahını sürüşdürərək oxuyur. Əvvəl
+  // «son oxunan» yalnız pəncərə açılanda yazılırdı: 7-ci hədisi açıb 50-yə qədər sürüşdürən sabah
+  // yenə 7 görürdü. İndi ekranın yuxarısındakı kart (yapışqan panelin altında) da yazılır — yalnız
+  // istifadəçinin real sürüşməsindən sonra (proqram sürüşməsi, pəncərənin bağlanması sayılmır),
+  // saniyədə ən çox bir dəfə; başqa səhifəyə keçid zamanı (ünvan dəyişib) yazılmır.
+  const gridRef = useRef(null)
+  const scrollArmedRef = useRef(false)
+  const listSig = `${list.length}|${list[0]?.n ?? ''}|${list[list.length - 1]?.n ?? ''}|${filter}|${q}`
+  const routeNRef = useRef(route.n)
+  routeNRef.current = route.n
+  const langRef = useRef(lang)
+  langRef.current = lang
+  // Pəncərə açılır/bağlanır (bağlananda kart «nearest» sürüşür) — yeni real giriş gözlənilir
+  useEffect(() => { scrollArmedRef.current = false }, [route.n, route.book, route.sec])
+  useEffect(() => {
+    const grid = gridRef.current
+    if (view !== 'section' || !ready || !grid || typeof IntersectionObserver === 'undefined') return undefined
+    const path = window.location.pathname
+    const { book: b, sec: s } = route
+    const bar = document.querySelector('.hl-toolbar--sticky')
+    const cs = bar ? getComputedStyle(bar) : null
+    const top = cs && cs.position === 'sticky' ? Math.max(0, Math.round((parseFloat(cs.top) || 0) + bar.offsetHeight)) : 64
+    const vh = window.innerHeight
+    const bottom = Math.max(0, Math.round(vh - top - Math.max(80, (vh - top) * 0.35)))
+    let cur = null, pending = null, timer = 0, lastAt = -Infinity
+    const flush = () => {
+      clearTimeout(timer); timer = 0
+      const n = pending; pending = null
+      // Pəncərə açıqdırsa onun öz yazısı (açılan hədis) üstündür — siyahıdakı köhnə yer atılır
+      if (n == null || routeNRef.current != null) return
+      lastAt = Date.now()
+      const v = { book: b, sec: s, n }
+      writeJSON(LAST_KEY, v)
+      recordHadithRead({ src: 'lib', ...v, lang: langRef.current })
+    }
+    const queue = () => {
+      if (cur == null || !scrollArmedRef.current || routeNRef.current != null || window.location.pathname !== path) return
+      pending = cur
+      const w = 1000 - (Date.now() - lastAt)
+      if (w <= 0) flush(); else if (!timer) timer = setTimeout(flush, w)
+    }
+    const visible = new Set()
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target) }
+      // Zolaqdakı ən yuxarı kart (yalnız quyruğu görünürsə — növbəti); oxumalar yalnız görünən kartlardır
+      let best = null, bestTop = Infinity
+      for (const el of visible) {
+        const r = el.getBoundingClientRect()
+        if (r.bottom <= top + 48) continue
+        // Kompüterdə şəbəkə 2–3 sütundur: eyni sırada sənəd sırası ilə birinci (Set-in sırası yox)
+        const same = best && Math.abs(r.top - bestTop) < 2
+        if ((!same && r.top < bestTop) || (same && (el.compareDocumentPosition(best) & Node.DOCUMENT_POSITION_FOLLOWING))) { best = el; bestTop = r.top }
+      }
+      if (best) { cur = best.dataset.n; queue() }
+    }, { rootMargin: `-${top}px 0px -${bottom}px 0px` })
+    grid.querySelectorAll('[data-n]').forEach(el => io.observe(el))
+    const onInput = () => { scrollArmedRef.current = true }
+    const onKey = (e) => {
+      const t = e.target
+      if (!(t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) && /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) onInput()
+    }
+    const onPointer = (e) => { if (e.target === document.documentElement) onInput() }
+    const onHide = () => { if (document.visibilityState !== 'visible') flush() }
+    window.addEventListener('scroll', queue, { passive: true })
+    window.addEventListener('wheel', onInput, { passive: true })
+    window.addEventListener('touchmove', onInput, { passive: true })
+    window.addEventListener('pointerdown', onPointer, { passive: true })
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      io.disconnect()
+      window.removeEventListener('scroll', queue)
+      window.removeEventListener('wheel', onInput)
+      window.removeEventListener('touchmove', onInput)
+      window.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onHide)
+      flush()
+      // «Davam et» düyməsi bölmədən çıxanda yenilənir; dəyişməyibsə eyni obyekt — yenidən render yox
+      const v = readJSON(LAST_KEY, null)
+      setLast(prev => (JSON.stringify(prev) === JSON.stringify(v) ? prev : v))
+    }
+    // Asılılıq siyahının ÖZÜ deyil, imzasıdır: `list` hər render-də yeni massivdir (useStarred hər dəfə yeni
+    // obyekt qaytarır → matches → list). Əvvəl effekt hər render-də yenidən qurulurdu, təmizlikdəki setLast
+    // yeni render doğururdu — dövr; müşahidəçi ilk cavabını verməmiş sökülür, yer ya heç, ya gec yazılırdı.
+  }, [view, ready, route.book, route.sec, listSig, limit]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const translationSelect = route.book && (
     <label className="hl-tr">
       <span className="hl-tr__label"><Icon name="globe" size={15} /> {L.trLabel}</span>
@@ -686,13 +776,13 @@ export default function HadithLibraryPage() {
                       <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => { setQ(''); setFilter('all') }}><Icon name="refresh" className="ui-btn__icon" /> {L.reset}</button>
                     </div>
                   ) : (
-                    <ol className="hl-grid">
+                    <ol className="hl-grid" ref={gridRef}>
                       {list.slice(0, limit).map(h => {
                         const tone = hadithTone(h)
                         const on = stars.has(sid(h.n))
                         return (
                           <m.li layoutId={morphOn ? morphId(`hl-${h.n}`) : undefined} transition={SPRING.soft} data-wow-off=""
-                            key={h.n} id={`hl-h-${h.n.replace('.', '-')}`} className={`ui-card hl-card${tone ? ` hl-card--${tone}` : ''}${route.n === h.n ? ' is-current' : ''}`}>
+                            key={h.n} id={`hl-h-${h.n.replace('.', '-')}`} data-n={h.n} className={`ui-card hl-card${tone ? ` hl-card--${tone}` : ''}${route.n === h.n ? ' is-current' : ''}`}>
                             <div className="hl-card__top">
                               <span className="hl-card__n ui-num" dir="ltr">{h.n}</span>
                               {tone && <span className={`hl-tone hl-tone--${tone}`}><Icon name="alert" size={12} /> {tone === 'fab' ? L.fabMark : L.weakMark}</span>}

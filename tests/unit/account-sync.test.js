@@ -59,7 +59,7 @@ describe('hesaba bağlı sinxronizasiya', () => {
   beforeEach(() => { events.length = 0 })
 
   it('A: şifrə ilə ilk giriş, hesabda sinxronizasiya yoxdur → avtomatik açılır (blok + şifrə qabı + bağlantı)', async () => {
-    newDevice({ quran_bookmark: '{"surah":18,"ayah":10,"name":"Kəhf","time":5}', muslim_cc_hadith_last: '{"src":"site","id":42,"lang":"az","at":7}', hifz_progress: '{"1":2}' })
+    newDevice({ quran_bookmark: '{"surah":18,"ayah":10,"name":"Kəhf","time":5}', muslim_cc_hadith_last: '{"src":"site","id":42,"lang":"az","at":7}', hifz_progress: '{"1":2}', mergerless_test_v1: '{"1":2}' })
     expect(await acc.afterLogin(USER, { password: PASSWORD })).toBe('linked')
     const s = readSync()
     expect(s.acct).toBe(12)
@@ -87,20 +87,20 @@ describe('hesaba bağlı sinxronizasiya', () => {
   }, 30000)
 
   it('C: bu cihazda fərqli məlumat → "choose"; "bu cihazdakı" seçimi birləşdirir və göndərir', async () => {
-    newDevice({ hifz_progress: '{"1":2,"2":2}', dua_favs: '[5]', muslim_cc_lang: 'en' })
+    newDevice({ mergerless_test_v1: '{"1":2,"2":2}', dua_favs: '[5]', muslim_cc_lang: 'en' })
     expect(await acc.afterLogin(USER, { password: PASSWORD })).toBe('choose')
     expect(acc.readState()).toMatchObject({ status: 'choose', conflicts: 1 })   // dil ziddiyyət sayılmır
     expect(readSync()).toBeNull()                                                 // hələ heç nə yazılmayıb
     expect(localStorage.getItem('quran_bookmark')).toBeNull()
     expect(await acc.resolveChoice(USER, 'local')).toBe('linked')
-    expect(localStorage.getItem('hifz_progress')).toBe('{"1":2,"2":2}')         // bu cihazdakı qaldı
+    expect(localStorage.getItem('mergerless_test_v1')).toBe('{"1":2,"2":2}')         // bu cihazdakı qaldı
     expect(localStorage.getItem('quran_bookmark')).toContain('"surah":18')       // hesabdakı gəldi
     expect(localStorage.getItem('dua_favs')).toBe('[5]')                          // yalnız yerli — qaldı
     // Birləşmə serverə göndərilib: D cihazı hamısını alır
     newDevice()
     await acc.afterLogin(USER, { password: PASSWORD })
     expect(localStorage.getItem('dua_favs')).toBe('[5]')
-    expect(localStorage.getItem('hifz_progress')).toBe('{"1":2,"2":2}')
+    expect(localStorage.getItem('mergerless_test_v1')).toBe('{"1":2,"2":2}')
   }, 60000)
 
   it('C2: fərqlər yalnız birləşdiricisi olan açarlardadır → seçim soruşulmur, birləşir və göndərilir', async () => {

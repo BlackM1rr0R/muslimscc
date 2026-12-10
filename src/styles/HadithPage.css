@@ -481,7 +481,13 @@
 .hadith-focus__all { justify-self: start; font-weight: 600; }
 
 /* Təsadüfi hədis düyməsi — zər fırlanır (bir dəfə, ~0.5 s); hərəkət azaldılıbsa fırlanmır */
-.hadith-random { display: flex; justify-content: flex-start; margin-bottom: var(--space-3); }
+.hadith-random { display: grid; gap: 10px; margin-bottom: var(--space-3); }
+.hadith-random__bar { display: flex; align-items: center; gap: 8px; }
+.hadith-random__btn { min-height: 44px; }
+.hadith-random__close { width: 44px; height: 44px; }
+/* 2026-12-10: təsadüfi hədis düymənin altında, yerində (fokus kartı ilə eyni çərçivə) */
+.hadith-random__card { padding: 12px; border-radius: 18px; background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-line); }
+.hadith-random__card > .hadith-card { margin: 0; }
 .hadith-random__btn { gap: 8px; }
 .hadith-random__die { display: inline-flex; }
 @media (prefers-reduced-motion: no-preference) {

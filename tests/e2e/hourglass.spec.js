@@ -79,6 +79,9 @@ test('sensor yalnız düymədən sonra; başıaşağı çevriləndə saat dönü
   expect(await page.evaluate(() => window.__asked)).toBe(0)
   await main.getByTestId('hgl-tilt').click()
   await expect(box).toHaveAttribute('data-tilt', 'on')
+  // Ad vəziyyəti deyir («Turn off…») — aria-pressed ilə ikiqat deyilməsin
+  await expect(main.getByTestId('hgl-tilt')).toHaveAccessibleName('Turn off the tilt sensor')
+  await expect(main.getByTestId('hgl-tilt')).not.toHaveAttribute('aria-pressed', /.*/)
   expect(await page.evaluate(() => window.__asked)).toBe(1)
   await page.evaluate(() => window.__tilt(80))
   await expect(box).toHaveAttribute('data-tilt', 'ready')

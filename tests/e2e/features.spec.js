@@ -42,7 +42,7 @@ for (const [lang, edition] of Object.entries(EDITIONS)) {
 test('hədis axtarışı nəticə verir', async ({ page, consoleProblems }) => {
   await page.goto('/hadith')
   await settle(page)
-  const search = page.getByRole('searchbox').or(page.getByPlaceholder(/axtar/i)).first()
+  const search = page.getByRole('searchbox', { name: 'Hədis axtar...' }) // menyunun «Bölmələri süz» sahəsi də searchbox-dur
   await search.fill('namaz')
   // Nəticə hədis siyahısında görünməlidir (menyudakı "Namaz" bəndləri sayılmır)
   await expect(page.locator('#qm-main, main').first().getByText(/namaz/i).nth(1)).toBeVisible()

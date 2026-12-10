@@ -38,7 +38,7 @@ export const PROFILE_KEYS = [
   'quran_khatm_certs_v1', 'mushaf_last_page', 'kahf_fridays_v1', 'hifz_progress', 'hifz_srs', 'hifz_tests_v1',
   'world_khatm_v1',
   // Namaz, oruc
-  'muslim_cc_prayer_status', 'muslim_cc_prayer_stats', 'daily_tracker', 'muslim_cc_qada', 'jumuah_v1',
+  'muslim_cc_prayer_status', 'muslim_cc_prayer_stats', 'daily_tracker', 'muslim_cc_qada', 'muslim_cc_qada_v1', 'jumuah_v1',
   'muslim_cc_ramadan_fasts_v1', 'muslim_cc_sunnah_fasts_v1', 'muslim_cc_ramadan_khatm_v1',
   'ramadan_album_v1', 'muslim_cc_iftar_log_v1',
   // Zikr, dua
@@ -74,6 +74,8 @@ export const PROFILE_KEYS = [
   'ramadan_prep_v1',
   // Namaz dualarını əzbərləmə — Leitner qutuları (utils/prayerMemo)
   'prayer_memo_v1',
+  // Menyu: «Mənim bölmələrim», arxiv, «Son açdıqlarım» (utils/navPersonal)
+  'nav_personal_v1', 'nav_recent_v1',
 ]
 const SCOPED = new Set(PROFILE_KEYS)
 export const isProfileScoped = (k) => SCOPED.has(k)

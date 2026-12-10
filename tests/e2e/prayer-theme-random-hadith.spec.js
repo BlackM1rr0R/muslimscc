@@ -2,7 +2,7 @@
 // 1) "Namaz vaxtına görə" tema (utils/prayerTheme.js): sübhdən məğribə işıqlı,
 //    məğribdən sübhə tünd; açıq səhifədə məğrib anında özü keçir; ilk kadr
 //    index.html skriptindən düzgündür; şəhər yoxdursa — sistem rejimi + ipucu.
-// 2) "Təsadüfi hədis" (/hadith): siyahıdan bir hədis açır, ardıcıl təkrarsız.
+// 2) "Təsadüfi hədis" (/hadith): hədisi düymənin altında, yerində göstərir, ardıcıl təkrarsız.
 // ═══════════════════════════════════════════════════════
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, expectCleanConsole, settle } from './fixtures.js'
@@ -10,14 +10,6 @@ import { computeTimes, CALC_METHODS } from '../../src/utils/prayCalc.js'
 import { HADITH_IDS } from '../../src/seo/hadithIds.js'
 
 const PAGE_IDS = new Set(HADITH_IDS)
-/** Ünvan /hadith/<id>-dir və id indekslənən hədis səhifəsidir */
-async function expectHadithPage(page) {
-  await expect(page).toHaveURL(/\/hadith\/\d+$/)
-  const id = new URL(page.url()).pathname.split('/').pop()
-  expect(PAGE_IDS.has(id), `/hadith/${id} indekslənən səhifə deyil`).toBe(true)
-  return id
-}
-
 const H = 3600000
 // Bakı (UTC+4, yay vaxtı yoxdur), 2026-11-28 — saytın öz hesabı (Əbu Bəkr metodu)
 const BAKU_CITY = { lat: 40.4093, lng: 49.8671 }
@@ -139,26 +131,48 @@ for (const [url, theme] of [['/about', 'light'], ['/about', 'dark'], ['/ar/about
 }
 
 test.describe('təsadüfi hədis', () => {
-  test('düymə siyahıdan bir hədis açır, ardıcıl təkrarsız, klaviatura ilə', async ({ page, consoleProblems }) => {
+  /** Yerində açılan kartın nömrəsi indekslənən /hadith/<id> səhifəsidir (hovuz yalnız onlardır) */
+  async function randomCardId(page) {
+    const card = page.getByTestId('hadith-random-card').locator('article.hadith-card')
+    await expect(card).toHaveCount(1)
+    const id = (await card.locator('.hadith-num').textContent()).replace('#', '').trim()
+    expect(PAGE_IDS.has(id), `/hadith/${id} indekslənən səhifə deyil`).toBe(true)
+    return id
+  }
+
+  // 2026-12-10: əvvəl /hadith/<id>-ə keçib aşağıdakı fokus kartına sürüşürdü — indi düymənin altında, yerində
+  test('düymə hədisi yerində göstərir: səhifə sürüşmür, ünvan dəyişmir, «Başqa» düyməsi yerində qalır, elan olunur', async ({ page, consoleProblems }) => {
     await page.goto('/hadith')
     await settle(page)
     await expect(page.locator('article.hadith-card').first()).toBeVisible()
-    const btn = page.getByRole('button', { name: /^Təsadüfi hədis/ })
-    await expect(btn).toBeVisible()
-    await btn.click()
-    await expectHadithPage(page)
-    const focus = page.getByTestId('hadith-focus')
-    await expect(focus).toBeVisible()
-    await expect(focus).toBeFocused()
-    await expect(focus.locator('article.hadith-card')).toHaveCount(1)
-    const first = page.url()
+    const btn = page.getByTestId('hadith-random')
+    await expect(btn).toHaveAccessibleName(/^Təsadüfi hədis/)
+    await btn.scrollIntoViewIfNeeded()
+    const url = page.url()
+    const top0 = (await btn.boundingBox()).y
 
-    // Klaviatura: düyməyə fokus + Enter → başqa hədis
-    await btn.focus()
+    await btn.click()
+    const first = await randomCardId(page)
+    await expect(page).toHaveURL(url)                                 // keçid yoxdur
+    await expect(page.getByTestId('hadith-focus')).toHaveCount(0)
+    // Səhifə sürüşməyib: düymə ekranda eyni yerdədir (yuxarıda heç nə dəyişməyib)
+    expect(Math.abs((await btn.boundingBox()).y - top0)).toBeLessThan(1)
+    await expect(btn).toHaveAccessibleName(/^Başqa təsadüfi hədis/)
+    await expect(btn).toBeFocused()                                   // fokus düymədə qalır
+    await expect(page.getByTestId('hadith-random-live')).toContainText(`Təsadüfi hədis № ${first}`)
+    // Kart düymənin düz altındadır — ekranda, oxunur
+    await expect(page.getByTestId('hadith-random-card')).toBeInViewport()
+
+    // Klaviatura: Enter → başqa hədis, yenə yerində
     await page.keyboard.press('Enter')
-    await expect(page).not.toHaveURL(first)
-    await expectHadithPage(page)
-    await expect(page.getByTestId('hadith-focus')).toBeVisible()
+    await expect.poll(() => randomCardId(page)).not.toBe(first)
+    expect(Math.abs((await btn.boundingBox()).y - top0)).toBeLessThan(1)
+    await expect(page).toHaveURL(url)
+
+    // Bağla
+    await page.getByTestId('hadith-random-close').click()
+    await expect(page.getByTestId('hadith-random-card')).toHaveCount(0)
+    await expect(page.getByTestId('hadith-random-live')).toHaveText('')
     expectCleanConsole(consoleProblems)
   })
 
@@ -169,13 +183,10 @@ test.describe('təsadüfi hədis', () => {
     await page.locator('.hadith-gradef__btn[data-tone="ok"]').click()
     let prev = ''
     for (let i = 0; i < 8; i++) {
-      await page.getByRole('button', { name: /^Təsadüfi hədis/ }).click()
-      if (prev) await expect(page).not.toHaveURL(prev)
-      const id = await expectHadithPage(page)
-      prev = page.url()
-      const card = page.getByTestId('hadith-focus').locator('article.hadith-card')
-      await expect(card.locator('.hadith-num')).toHaveText(`#${id}`)
-      const grade = card.locator('[data-grade]')
+      await page.getByTestId('hadith-random').click()
+      if (prev) await expect.poll(() => randomCardId(page)).not.toBe(prev)
+      prev = await randomCardId(page)
+      const grade = page.getByTestId('hadith-random-card').locator('[data-grade]')
       await expect(grade).toHaveCount(1)
       expect(['s', 'h', 'mq']).toContain(await grade.getAttribute('data-grade'))
     }

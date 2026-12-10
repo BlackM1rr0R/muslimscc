@@ -37,6 +37,7 @@ const crypto = require('node:crypto')
 const express = require('express')
 const { renderCampaign, MAIL_THEMES, DEFAULT_THEME } = require('./mailer')
 const { SCHEMA: WELCOME_SCHEMA } = require('./welcome')
+const { createRamadanReminder } = require('./ramadanReminder')
 
 const MAIL_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
 const DAY = 86400e3
@@ -302,6 +303,41 @@ function createMailCampaignsRouter(opts) {
     }
   }
 
+  // ── Sistem kampaniyası (server/ramadanReminder.js): admin yoxdur, alıcılar — hamısı (uyğun hesablar), açar — request_id
+  //    (UNIQUE: iki proses eyni açarla ikinci kampaniya yarada bilməz). → { id, count, duplicate? } | { error } ──
+  const campaignByKey = (key) => st.byRequest.get(key) || null
+  function createSystemCampaign(raw, { key }) {
+    const v = validContent(raw, publicOrigin)
+    if (v.error) return { error: v.error }
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(String(key || ''))) return { error: 'bad_key' }
+    const ex = campaignByKey(key)
+    if (ex) return { id: ex.id, count: ex.recipient_count, duplicate: true }
+    const content = v.content
+    const a = audience({ mode: 'all', ids: [] }, content)
+    if (!a.count) return { error: 'no_recipients' }
+    const t = now()
+    try {
+      const id = tx(() => {
+        const r = st.insCampaign.run(content.versions[content.fallback].subject, JSON.stringify(content), null, t, a.count, key, t)
+        const cid = Number(r.lastInsertRowid)
+        for (const row of a.rows) st.insSend.run(cid, row.id, versionFor(content, row.site_lang), t)
+        st.audit.run(null, 'create', cid, JSON.stringify({ mode: 'all', count: a.count, langs: Object.keys(content.versions), auto: key }), t)
+        return cid
+      })
+      return { id, count: a.count }
+    } catch (e) {
+      // Yanaşı proses eyni açarla artıq yaradıb (UNIQUE) — yenisi yoxdur
+      const again = campaignByKey(key)
+      if (again) return { id: again.id, count: again.recipient_count, duplicate: true }
+      throw e
+    }
+  }
+  // Ramazan xatırlatması — susmaya görə SÖNÜK (yalnız sahib: node scripts/ramadan-reminder.js --enable); testlərdə işləmir
+  const ramadanReminder = createRamadanReminder({
+    db, mailer, publicOrigin, now, log, allowInTests: opts.allowRamadanReminderInTests === true,
+    store: { campaignByKey, createSystemCampaign },
+  })
+
   // ── Göndəriş planlayıcısı ──
   function claimNext(t) {
     return tx(() => {
@@ -345,6 +381,7 @@ function createMailCampaignsRouter(opts) {
     let n = 0
     try {
       const t = now()
+      try { ramadanReminder.tick() } catch (e) { log.error && log.error('ramadan reminder:', e && e.message) }
       // Yarımçıq qalmış (proses çöküb) göndərişlər çatdırılmış sayılır — ikiqat məktub olmasın
       for (const s of st.stale.all(t - STALE_MS)) settle(s, 'sent', t)
       st.finish.run(t, t)
@@ -548,7 +585,8 @@ function createMailCampaignsRouter(opts) {
     }
   }
   router.summaryUser = (uid) => ({ optedOut: Boolean(st.optoutOf.get(uid)), campaignEmails: st.countSendsOf.get(uid).n })
-  router.store = { audience, optout: (uid, t = now()) => st.optout.run(uid, t), claimNext, versionFor }
+  router.store = { audience, optout: (uid, t = now()) => st.optout.run(uid, t), claimNext, versionFor, campaignByKey, createSystemCampaign }
+  router.ramadanReminder = ramadanReminder
   return router
 }
 

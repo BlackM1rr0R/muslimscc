@@ -17,7 +17,7 @@
 // ═══════════════════════════════════════════════════════
 import { collectBackup, restoreBackup, isBackupKey, afterProfileWrite } from './userBackup'
 import { dataHasProfiles, isProfileScoped } from './profileCore'
-import { runMerger, hasMerger, CONFLICT, PREFERENCE_KEYS } from './syncMergers'
+import { runMerger, hasMerger, isPreferenceKey, CONFLICT, PREFERENCE_KEYS } from './syncMergers'
 
 export const CONFLICT_IGNORE = PREFERENCE_KEYS
 
@@ -42,7 +42,7 @@ export function mergeData(local = {}, remote = {}, base = null, { prefs = 'local
     else if (hasMerger(k)) {
       const m = runMerger(k, l, r, base ? b : undefined)
       if (m === CONFLICT) { conflicts.push(k); v = l } else { v = m; merged.push(k) }
-    } else if (PREFERENCE_KEYS.has(k)) v = prefs === 'remote' ? r : l
+    } else if (isPreferenceKey(k)) v = prefs === 'remote' ? r : l
     else { conflicts.push(k); v = l }
     if (v !== undefined) data[k] = v
   }

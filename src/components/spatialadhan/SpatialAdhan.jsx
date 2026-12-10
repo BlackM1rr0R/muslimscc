@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../Icon'
 import { loadAdhan } from '../../utils/adhanBuffer'
 import { pauseOtherAudio, onOtherAudio } from '../../utils/otherAudio'
+import useSettled from '../../hooks/useSettled'
 import { PLAN, HALL, COURT, MINARET, PANNER, START, MOVE_IDS, move, distanceTo, directionOf, placeOf, relSource, pointToPlan } from './spatialModel'
 
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
@@ -125,7 +126,8 @@ export default function SpatialAdhan({ t }) {
   const playing = state === 'playing'
   const place = placeOf(pos)
   const dir = directionOf(pos)
-  const readout = t.readout(t.places[place], t.dirs[dir], Math.round(distanceTo(pos)))
+  // Sürükləmədə məsafə hər metrdə dəyişir — canlı bölgə yalnız dinləyici dayananda yenilənir
+  const readout = useSettled(t.readout(t.places[place], t.dirs[dir], Math.round(distanceTo(pos))))
   const status = state === 'loading' ? t.loading : playing ? t.playing : state === 'stopped' ? t.stopped
     : state === 'error' ? t.err : state === 'unsupported' ? t.noAudio : ''
 
@@ -175,7 +177,7 @@ export default function SpatialAdhan({ t }) {
               onClick={() => setPos(START)} data-testid="sad-reset"><Icon name="refresh" size={18} /></button>
           </div>
           <button type="button" className={`ui-btn ${playing ? 'ui-btn--secondary' : 'ui-btn--primary'} sad__play`}
-            onClick={play} disabled={state === 'loading'} data-testid="sad-play">
+            onClick={play} aria-disabled={state === 'loading' || undefined} data-testid="sad-play">
             <Icon name={playing ? 'stop' : 'play'} size={18} /> {playing ? t.stop : t.play}
           </button>
           <p className="sad__status" role="status" aria-live="polite" data-testid="sad-status">{status}</p>

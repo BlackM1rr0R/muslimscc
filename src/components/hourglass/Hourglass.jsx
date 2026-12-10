@@ -165,7 +165,8 @@ export default function Hourglass({ t, lang }) {
         </div>
         <div className="hgl__btns">
           <button type="button" className="ui-btn ui-btn--primary hgl__btn" onClick={flip} data-testid="hgl-flip"><Icon name="refresh" size={18} /> {t.flip}</button>
-          <button type="button" className="ui-btn ui-btn--secondary hgl__btn" onClick={toggleTilt} aria-pressed={tiltOn} data-testid="hgl-tilt">{tiltOn ? t.tiltOff : t.tiltOn}</button>
+          {/* Ad vəziyyətlə dəyişir («söndür») — aria-pressed əlavə etmirik, yoxsa «söndür, basılıb» ikiqat deyilir */}
+          <button type="button" className="ui-btn ui-btn--secondary hgl__btn" onClick={toggleTilt} data-testid="hgl-tilt" data-on={tiltOn}>{tiltOn ? t.tiltOff : t.tiltOn}</button>
         </div>
         {/* Sonda boşluq növbələşir: mətn hər çevirmədə dəyişir, ona görə ekran oxuyucu yenidən elan edir */}
         <p className="hgl__status" role="status" aria-live="polite" data-testid="hgl-status">{[turns > 0 ? t.flipped : '', tiltMsg].filter(Boolean).join(' ') + (turns > 0 && turns % 2 === 0 ? ' ' : '')}</p>

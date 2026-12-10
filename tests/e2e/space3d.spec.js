@@ -74,6 +74,11 @@ test('dairəvi Bağdad: addımlar, darvazalar və Beytül-Hikmə ilə qarşılı
   await expect(main.getByTestId('rc-gates').getByRole('link', { name: 'Wikipedia — History of Baghdad' })).toHaveCount(4)
   await main.locator('[data-testid="rc-step"][data-step="centre"]').click()
   await expect(main.getByTestId('rc-next')).toBeDisabled()
+  // Klaviatura: sonuncu addımda «Next» fokusda qalır (disabled → fokus <body>-yə düşürdü); Enter heç nə etmir
+  await main.getByTestId('rc-next').focus()
+  await page.keyboard.press('Enter')
+  await expect(main.getByTestId('rc-next')).toBeFocused()
+  await expect(main.getByTestId('rc-explore')).toHaveAttribute('data-step', 'centre')
   await expect(main.getByTestId('rc-svg').locator('[data-part="centre"]')).toHaveCount(1)
   await main.getByTestId('rc-keys').focus()
   await page.keyboard.press('ArrowRight')
@@ -97,6 +102,15 @@ test('günbəzin altı: məscid, baxış, sensor alınmayanda mesaj', async ({ p
   await main.getByTestId('ud-keys').focus()
   await page.keyboard.press('ArrowLeft')
   await expect(ex).toHaveAttribute('data-yaw', '10')
+  // Canlı bölgə hər addımda yox, baxış dayananda bir dəfə yenilənir (sürükləmə hər kadrda yaw dəyişir)
+  const status = main.getByTestId('ud-status')
+  await expect(status).toHaveText('Looking 350° to the right of the mihrab')
+  await status.evaluate((el) => { window.__udN = 0; new MutationObserver(() => { window.__udN++ }).observe(el, { subtree: true, childList: true, characterData: true }) })
+  // Altı ox basışı bir seriyada (bir evaluate) — yavaş CI-də basışlar arası fasilə nəticəni dəyişməsin
+  await main.getByTestId('ud-keys').evaluate((el) => { for (let i = 0; i < 6; i++) el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })) })
+  await expect(ex).toHaveAttribute('data-yaw', '70')
+  await expect(status).toHaveText('Looking 290° to the right of the mihrab')
+  expect(await page.evaluate(() => window.__udN)).toBeLessThanOrEqual(2)
   await main.getByTestId('ud-gyro').click()
   await expect(main.getByTestId('ud-status')).toContainText('No orientation data')
   await main.getByTestId('ud-right').click()
@@ -113,6 +127,8 @@ test.describe('hərəkətə icazə', () => {
     await expect(main.getByTestId('uv-explore')).toHaveAttribute('data-stage', 'kaaba')
     await expect(main.getByTestId('uv-stage')).toHaveAttribute('data-mode', /^(gl|nogl)$/, { timeout: 30000 })
     await expect(main.getByTestId('uv-explore')).toBeInViewport()
+    // WebGL-də də SVG-nin adı (mətn alternativi) əlçatanlıq ağacındadır — kətan aria-hidden-dir
+    await expect(main.getByTestId('uv-stage').getByRole('img')).toHaveAccessibleName(/^Kaaba\. Muslims face the Kaaba/)
   })
   test('WebGL yoxdursa SVG qalır və düymələr işləyir', async ({ page }) => {
     await page.addInitScript(() => {

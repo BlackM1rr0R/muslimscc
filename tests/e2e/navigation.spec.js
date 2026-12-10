@@ -105,3 +105,166 @@ test('naməlum ünvan "tapılmadı" səhifəsini noindex ilə göstərir', async
   await expect(page.locator('h1').first()).toBeVisible()
   expectCleanConsole(consoleProblems)
 })
+
+// ═══ Menyunun şəxsi hissəsi: «Mənim bölmələrim», «Son açdıqlarım», «Arxiv», süzgəc ═══
+test.describe('menyu — şəxsi hissə (kompüter)', () => {
+  test.skip(({ isMobile }) => isMobile, 'yalnız geniş ekran')
+  const railOf = (page) => page.getByRole('navigation', { name: 'Bölmələr', exact: true })
+
+  test('son açılanlar; bərkit, sırala, götür — yenidən yükləmədə qalır', async ({ page, consoleProblems }) => {
+    await page.goto('/hadith')
+    await settle(page)
+    await page.goto('/duas')
+    await settle(page)
+    const rail = railOf(page)
+    // Son açılan: Hədis (cari səhifə — Dualar — siyahıda yoxdur)
+    const rec = rail.getByTestId('sn-rec')
+    await expect(rec.getByRole('link')).toHaveText(['Hədis'])
+
+    const main = rail.getByRole('list', { name: 'Əsas', exact: true })
+    await main.getByRole('button', { name: 'Bərkit: Quran', exact: true }).click()
+    await main.getByRole('button', { name: 'Bərkit: Hədis', exact: true }).click()
+    const pins = rail.getByTestId('sn-pin')
+    await expect(pins.getByRole('link')).toHaveText(['Quran', 'Hədis'])
+    await expect(main.getByRole('button', { name: 'Bərkit: Quran', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    // Bərkidilən bölmə «Son açdıqlarım»da təkrarlanmır
+    await expect(rec).toHaveCount(0)
+
+    await pins.getByRole('button', { name: 'Aşağı apar: Quran', exact: true }).click()
+    await expect(pins.getByRole('link')).toHaveText(['Hədis', 'Quran'])
+    await expect(rail.getByRole('status')).toHaveText('Quran yerini dəyişdi')
+    // Fokus köçən sətrin düyməsində qalır (sonda — "Aşağı" söndü, "Yuxarı"-ya keçir)
+    await expect(pins.getByRole('button', { name: 'Yuxarı apar: Quran', exact: true })).toBeFocused()
+
+    await page.reload()
+    await settle(page)
+    await expect(railOf(page).getByTestId('sn-pin').getByRole('link')).toHaveText(['Hədis', 'Quran'])
+
+    await railOf(page).getByTestId('sn-pin').getByRole('button', { name: 'Bərkit: Hədis', exact: true }).click()
+    await expect(railOf(page).getByTestId('sn-pin').getByRole('link')).toHaveText(['Quran'])
+    expectCleanConsole(consoleProblems)
+  })
+
+  test('arxiv: qrupdan çıxır, «Arxiv»dən qaytarılır; cari səhifə arxivdə əlçatan qalır', async ({ page, consoleProblems }) => {
+    await page.goto('/quran-history')
+    await settle(page)
+    const rail = railOf(page)
+    const name = 'Quran necə toplandı'
+    await rail.getByRole('button', { name: `Arxivə at: ${name}`, exact: true }).click()
+    await expect(rail.getByRole('status')).toHaveText(`${name} arxivə atıldı`)
+    const archiveBtn = rail.getByRole('button', { name: 'Arxiv', exact: true })
+    // Cari səhifə arxivə atıldı — «Arxiv» açılır, sətir cari səhifə kimi görünür
+    await expect(archiveBtn).toHaveAttribute('aria-expanded', 'true')
+    const archiveList = rail.getByRole('list', { name: 'Arxiv', exact: true })
+    await expect(archiveList.getByRole('link', { name, exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(rail.getByRole('list', { name: 'Quran', exact: true }).getByRole('link', { name, exact: true })).toHaveCount(0)
+
+    // Başqa səhifədə «Arxiv» yığılıdır, süzgəc arxivdəkini də tapır
+    await page.goto('/duas')
+    await settle(page)
+    await expect(railOf(page).getByRole('button', { name: 'Arxiv', exact: true })).toHaveAttribute('aria-expanded', 'false')
+    const filter = railOf(page).getByRole('searchbox', { name: 'Bölmələri süz' })
+    await filter.fill('necə toplandi')
+    const found = railOf(page).getByTestId('sn-results').getByRole('link', { name, exact: true })
+    await expect(found).toBeVisible()
+    await expect(found).toHaveAccessibleDescription('Arxivdə')
+    await railOf(page).getByTestId('sn-results').getByRole('button', { name: `Arxivdən qaytar: ${name}`, exact: true }).click()
+    await filter.press('Escape')
+    await expect(filter).toHaveValue('')
+    await expect(railOf(page).getByRole('button', { name: 'Arxiv', exact: true })).toHaveCount(0)
+    await expect(railOf(page).getByRole('list', { name: 'Quran', exact: true }).getByRole('link', { name, exact: true })).toBeVisible()
+    expectCleanConsole(consoleProblems)
+  })
+
+  test('süzgəc: diakritiksiz, 5 dilin adları, ↓/↑ ilə gəzinti, Enter açır, Esc təmizləyir', async ({ page, consoleProblems }) => {
+    await page.goto('/')
+    await settle(page)
+    const rail = railOf(page)
+    const filter = rail.getByRole('searchbox', { name: 'Bölmələri süz' })
+    await filter.fill('hedis')
+    const results = rail.getByTestId('sn-results')
+    await expect(results.getByRole('link', { name: 'Hədis', exact: true })).toBeVisible()
+    await expect(rail.getByRole('status')).toHaveText(/bölmə tapıldı$/)
+    await expect(rail.getByRole('button', { name: 'Əsas', exact: true })).toHaveCount(0)
+    await filter.press('ArrowDown')
+    await expect(results.getByRole('link').first()).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(filter).toBeFocused()
+    await filter.fill('zzzqqq')
+    await expect(results).toContainText('Belə bölmə tapılmadı')
+    await filter.press('Escape')
+    await expect(filter).toHaveValue('')
+    await expect(rail.getByRole('button', { name: 'Əsas', exact: true })).toBeVisible()
+    // ingiliscə ad azərbaycanca interfeysdə də tapılır; Enter birinci nəticəni açır
+    await filter.fill('prayer times')
+    await filter.press('Enter')
+    await expect(page).toHaveURL(/\/prayer$/)
+    await expect(filter).toHaveValue('')
+    expectCleanConsole(consoleProblems)
+  })
+})
+
+test.describe('menyu — şəxsi hissə (telefon)', () => {
+  test.skip(({ isMobile }) => !isMobile, 'yalnız telefon')
+
+  test('"⋯" və uzun basma əməliyyatları açır; süzgəcdə Esc əvvəl təmizləyir, sonra bağlayır', async ({ page, consoleProblems }) => {
+    await page.goto('/')
+    await settle(page)
+    const burger = page.getByRole('button', { name: 'Menyu', exact: true })
+    await burger.click()
+    const drawer = page.getByRole('dialog')
+    await expect(drawer).toBeVisible()
+    const main = drawer.getByRole('list', { name: 'Əsas', exact: true })
+    // Toxunma ekranında əməliyyatlar gizlidir, "⋯" görünür
+    await expect(main.getByRole('button', { name: 'Bərkit: Quran', exact: true })).toBeHidden()
+    const more = main.getByRole('button', { name: 'Əməliyyatlar: Quran', exact: true })
+    await more.click()
+    await expect(more).toHaveAttribute('aria-expanded', 'true')
+    const pin = main.getByRole('button', { name: 'Bərkit: Quran', exact: true })
+    await expect(pin).toBeFocused()
+    await pin.click()
+    await expect(drawer.getByTestId('sn-pin').getByRole('link')).toHaveText(['Quran'])
+    await expect(more).toHaveAttribute('aria-expanded', 'false')
+
+    // Uzun basma (≥ 0.5 s, barmaq tərpənmir) — əməliyyatlar açılır, keçid olmur
+    const link = main.getByRole('link', { name: 'Hədis', exact: true })
+    const box = await link.boundingBox()
+    const at = { pointerType: 'touch', pointerId: 7, isPrimary: true, bubbles: true, clientX: box.x + 20, clientY: box.y + box.height / 2 }
+    await link.dispatchEvent('pointerdown', at)
+    await expect(main.getByRole('button', { name: 'Arxivə at: Hədis', exact: true })).toBeVisible()
+    await link.dispatchEvent('pointerup', at)
+    await expect(page).not.toHaveURL(/\/hadith$/)
+    await page.keyboard.press('Escape')
+    await expect(main.getByRole('button', { name: 'Arxivə at: Hədis', exact: true })).toBeHidden()
+    await expect(drawer).toBeVisible()
+
+    const filter = drawer.getByRole('searchbox', { name: 'Bölmələri süz' })
+    await filter.fill('zekat')
+    await expect(drawer.getByTestId('sn-results').getByRole('link', { name: 'Zəkat', exact: true })).toBeVisible()
+    await filter.press('Escape')
+    await expect(filter).toHaveValue('')
+    await expect(drawer).toBeVisible()
+    await filter.press('Escape')
+    await expect(drawer).toBeHidden()
+    expectCleanConsole(consoleProblems)
+  })
+})
+
+test('menyu süzgəci rusca və ərəbcə (rtl) adları tapır', async ({ page, isMobile }) => {
+  for (const [url, burgerName, filterName, q, hit] of [
+    ['/ru', 'Меню', 'Фильтр разделов', 'время', 'Время намаза'],
+    ['/ar', 'القائمة', 'تصفية الأقسام', 'مواقيت', 'مواقيت الصلاة'],
+  ]) {
+    await page.goto(url)
+    await settle(page)
+    let scope = page.locator('.qm-sn--rail')
+    if (isMobile) {
+      await page.getByRole('button', { name: burgerName, exact: true }).click()
+      scope = page.getByRole('dialog')
+    }
+    const filter = scope.getByRole('searchbox', { name: filterName })
+    await filter.fill(q)
+    await expect(scope.getByTestId('sn-results').getByRole('link', { name: hit, exact: true })).toBeVisible()
+    if (url === '/ar') await expect(scope.locator('xpath=ancestor-or-self::*[@dir][1]')).toHaveAttribute('dir', 'rtl')
+  }
+})

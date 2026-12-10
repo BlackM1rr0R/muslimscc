@@ -65,6 +65,9 @@ export function setUiDict(lang, d) {
 /** Lüğəti yüklənmiş dil (və ya null). */
 export const uiDictLang = () => dictLang
 
+/** Yüklənmiş lüğətin özü (yalnız oxumaq üçün; "Tərcüməni düzəlt" — components/I18nFix.jsx) */
+export const uiDictData = () => dict
+
 // ── Tarix formatı ──
 // Komponentlər tarixi interfeys dilinin lokalı ilə göstərir (LOCALES[lang] ||
 // 'en-GB'); əlavə dildə interfeys "en" olduğu üçün tarix ingiliscə çıxırdı

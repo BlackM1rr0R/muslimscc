@@ -26,9 +26,10 @@ for (const m of ['./auth', './users', './security', './syncKeys', './mailer', '.
   './prompts', './ai-utils', './prayer-utils', './daily-ayah', './checkin', './fasting', './reminders', './prayCalc', './eclipse', './eclipse-lib', './daily-hadith', './daily-hadith-data', './personal', './hijri',
   './readTogether', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './quranMeaning',
-  './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './adminSso',
+  './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './adminSso',
   './prayerRooms', './janaza', './volunteers',
-  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagram-ramadan-data', './tiktok']) require(m)
+  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok',
+  './i18nSuggest', './i18nCheck', './i18nKeys']) require(m)
 // Paket asılılıqları da (server/package.json → npm ci) — image-də yoxdursa bazadan ƏVVƏL çöksün
 for (const m of ['@simplewebauthn/server']) require(m)
 // sharp (Instagram kartları, server/instagramCard.js) yalnız YOXLANIR (require.resolve) — libvips IG sönülüdürsə yüklənmir;
@@ -83,6 +84,8 @@ app.use('/api/telegram', limit(60000, 600))
 app.use('/api/ig', limit(60000, 60))
 // TikTok (server/tiktok.js): bir dəfəlik OAuth qoşulması (connect / callback) və PULL_FROM_URL video ünvanı
 app.use('/api/tiktok', limit(60000, 30))
+// Tərcümə təklifləri (server/i18nSuggest.js) — girişsiz POST; modulun öz IP heşi limiti də var (10 dəq 10, gündə 60)
+app.use('/api/i18n', limit(60000, 20))
 
 // ─── Admin girişi (server/auth.js) ───────────────────────────────────
 const authLib = require('./auth')
@@ -286,8 +289,11 @@ const mailCampaignsRouter = require('./mailCampaigns').createMailCampaignsRouter
   db, requireAdmin, adminRoleOf: usersStore.adminRole, mailer, publicOrigin: PUBLIC_ORIGIN, secret: () => personalRouter.store.secret(),
 })
 app.use('/api', mailCampaignsRouter)
+// Tərcümə təklifləri (44 əlavə dil) — ziyarətçi təklif edir, baş admin təsdiqləyir; təsdiqlənənlər ixrac → scripts/apply-i18n-suggestions.mjs
+const i18nSuggestRouter = require('./i18nSuggest').createI18nSuggestRouter({ db, requireAdmin, adminRoleOf: usersStore.adminRole, allowedOrigins: ALLOWED })
+app.use('/api', i18nSuggestRouter)
 setInterval(() => {
-  for (const r of [publicProfileRouter, familyDuaRouter, duaWallRouter, mosqueRepRouter, weeklyRouter, mailCampaignsRouter]) {
+  for (const r of [publicProfileRouter, familyDuaRouter, duaWallRouter, mosqueRepRouter, weeklyRouter, mailCampaignsRouter, i18nSuggestRouter]) {
     try { r.purge() } catch (e) { console.error('community purge:', e && e.message) }
   }
 }, 3600e3).unref()

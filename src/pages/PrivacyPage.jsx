@@ -213,6 +213,7 @@ const DOC = {
       feedback: { h: 'Xəta hesabatları və rəylər', body: [
         '**"Səhv bildir":** səhifə, səhvin növü, mətniniz və — yalnız özünüz yazsanız — sizinlə əlaqə yolu serverimizdə saxlanılır. Onları yalnız administratorlar oxuyur və idarə panelində silir; onlarla birlikdə {ip} ünvanı, kuki və brauzer məlumatı saxlanmır.',
         '**AI cavabını qiymətləndirmək:** cavabı faydasız kimi işarələsəniz, sual, cavab, seçdiyiniz səbəb və istəyə bağlı şərhiniz eyni qaydada saxlanılır.',
+        '**Tərcümə təklifləri:** 44 əlavə dildən birində «Tərcüməni düzəltməyi təklif et» ilə yazdığınız təklifdə yalnız dil, interfeysin ingiliscə yazısı, sizin tərcüməniz və göndərilmə vaxtı serverimizdə saxlanılır — hesab, {ip} ünvanı, kuki və brauzer məlumatı yox. Təklifi baş administrator yoxlayır; rədd edilənlər və sayta əlavə olunanlar 90 gündən, baxılmayanlar bir ildən sonra silinir.',
         '**Avtomatik xəta hesabatları:** səhifədə proqram xətası baş versə, brauzeriniz bizə xəta mesajını, skript faylını və sətrini, səhifənin yolunu (sorğu sətri olmadan) göndərir; mesajdakı e-poçt ünvanları və uzun rəqəmlər gizlədilir. Bu hesabatlar yalnız serverin yaddaşında qalır və o yenidən başlayanda silinir; {ip} ünvanı, kuki və brauzerin təsviri saxlanmır. Brauzerlərin göndərdiyi təhlükəsizlik siyasəti ({csp}) pozuntusu hesabatları da eyni qaydada işlənir.',
       ] },
       embeds: { h: 'Bloklar, paylaşma və Instagram', body: [
@@ -474,6 +475,7 @@ const DOC = {
       feedback: { h: 'Error reports and feedback', body: [
         '**“Report an error”:** the page, the kind of error, your text and — only if you enter it — a way to contact you are stored on our server. Only administrators can read them, and they delete them in the admin panel; no {ip} address, cookie or browser details are saved with them.',
         '**Rating an AI answer:** if you mark an answer as not helpful, the question, the answer, the reason you pick and your optional comment are stored in the same way.',
+        '**Translation suggestions:** when you use “Suggest a translation fix” in one of the 44 extra languages, only the language, the English interface text, your translation and the time it was sent are stored on our server — no account, {ip} address, cookie or browser details. The chief administrator reviews each suggestion; rejected ones and ones added to the site are deleted after 90 days, unreviewed ones after one year.',
         '**Automatic error reports:** if a page hits a programming error, your browser sends us the error message, the script file and line, and the page path (without the query string); email addresses and long numbers in the message are masked. These reports are kept only in the server’s memory and are cleared when it restarts; no {ip} address, cookie or browser description is stored. Security-policy ({csp}) violation reports sent by browsers are handled the same way.',
       ] },
       embeds: { h: 'Widgets, sharing and Instagram', body: [
@@ -738,6 +740,7 @@ const DOC = {
       feedback: { h: 'Сообщения об ошибках и отзывы', body: [
         '**«Сообщить об ошибке»:** на сервере сохраняются страница, вид ошибки, ваш текст и — только если вы его укажете — способ связаться с вами. Читают это только администраторы, они же удаляют записи в панели управления; {ip}-адрес, куки и данные браузера вместе с ними не сохраняются.',
         '**Оценка ответа ИИ:** если вы отметите ответ как бесполезный, вопрос, ответ, выбранная причина и комментарий (по желанию) сохраняются так же.',
+        '**Предложения по переводу:** если вы воспользуетесь функцией «Предложить исправление перевода» на одном из 44 дополнительных языков, на сервере сохраняются только язык, английский текст интерфейса, ваш перевод и время отправки — без аккаунта, {ip}-адреса, куки и данных браузера. Каждое предложение проверяет главный администратор; отклонённые и добавленные на сайт удаляются через 90 дней, непросмотренные — через год.',
         '**Автоматические отчёты об ошибках:** если на странице происходит программная ошибка, браузер отправляет нам текст ошибки, файл скрипта и строку, а также путь страницы (без строки запроса); адреса почты и длинные числа в тексте маскируются. Эти отчёты хранятся только в памяти сервера и стираются при его перезапуске; {ip}-адрес, куки и описание браузера не сохраняются. Так же обрабатываются отчёты браузеров о нарушениях политики безопасности ({csp}).',
       ] },
       embeds: { h: 'Виджеты, «Поделиться» и Instagram', body: [
@@ -1002,6 +1005,7 @@ const DOC = {
       feedback: { h: 'تقارير الأخطاء والملاحظات', body: [
         '**«الإبلاغ عن خطأ»:** تُحفظ على خادمنا الصفحة ونوع الخطأ ونصك ووسيلة للتواصل معك إن كتبتها فقط. ولا يقرؤها إلا مسؤولو الموقع، وهم من يحذفونها من لوحة الإدارة؛ ولا يُحفظ معها عنوان {ip} ولا ملفات تعريف الارتباط ولا بيانات المتصفح.',
         '**تقييم إجابة المساعد الذكي:** إن وسمت إجابة بأنها غير مفيدة، يُحفظ السؤال والإجابة والسبب الذي تختاره وتعليقك الاختياري بالطريقة نفسها.',
+        '**اقتراحات الترجمة:** إذا استخدمت «اقترح تصحيحًا للترجمة» في إحدى اللغات الإضافية الأربع والأربعين، فلا يُحفظ على خادمنا إلا اللغة ونص الواجهة الإنجليزي وترجمتك ووقت الإرسال — دون حساب ولا عنوان {ip} ولا ملفات تعريف الارتباط ولا بيانات المتصفح. يراجع المشرف الأعلى كل اقتراح؛ وتُحذف المرفوضة والمضافة إلى الموقع بعد 90 يومًا، وغير المراجَعة بعد سنة.',
         '**تقارير الأخطاء التلقائية:** إن وقع خطأ برمجي في صفحة، يرسل متصفحك إلينا رسالة الخطأ وملف السكربت والسطر ومسار الصفحة (دون سلسلة الاستعلام)، مع إخفاء عناوين البريد والأرقام الطويلة في الرسالة. وتبقى هذه التقارير في ذاكرة الخادم فقط وتُمحى عند إعادة تشغيله، ولا يُحفظ عنوان {ip} ولا ملفات تعريف الارتباط ولا وصف المتصفح. وتُعالَج بالطريقة نفسها تقارير المتصفحات عن مخالفات سياسة الأمان ({csp}).',
       ] },
       embeds: { h: 'الأدوات والمشاركة وإنستغرام', body: [
@@ -1263,6 +1267,7 @@ const DOC = {
       feedback: { h: 'Hata raporları ve geri bildirim', body: [
         '**“Hata bildir”:** sayfa, hatanın türü, metniniz ve — yalnızca siz yazarsanız — size ulaşma yolu sunucumuzda saklanır. Bunları yalnızca yöneticiler okur ve yönetim panelinden siler; bunlarla birlikte {ip} adresi, çerez veya tarayıcı bilgisi saklanmaz.',
         '**Yapay zekâ cevabını değerlendirme:** bir cevabı faydasız olarak işaretlerseniz soru, cevap, seçtiğiniz sebep ve isteğe bağlı yorumunuz aynı şekilde saklanır.',
+        '**Çeviri önerileri:** 44 ek dilden birinde «Çeviri düzeltmesi öner» ile gönderdiğiniz öneride sunucumuzda yalnızca dil, arayüzün İngilizce metni, sizin çeviriniz ve gönderim zamanı saklanır — hesap, {ip} adresi, çerez ve tarayıcı bilgisi saklanmaz. Her öneriyi baş yönetici inceler; reddedilenler ve siteye eklenenler 90 gün, incelenmeyenler bir yıl sonra silinir.',
         '**Otomatik hata raporları:** bir sayfada program hatası olursa tarayıcınız bize hata mesajını, betik dosyasını ve satırını, sayfanın yolunu (sorgu dizesi olmadan) gönderir; mesajdaki e-posta adresleri ve uzun sayılar maskelenir. Bu raporlar yalnızca sunucunun belleğinde tutulur ve sunucu yeniden başladığında silinir; {ip} adresi, çerez veya tarayıcı tanımı saklanmaz. Tarayıcıların gönderdiği güvenlik politikası ({csp}) ihlali raporları da aynı şekilde işlenir.',
       ] },
       embeds: { h: 'Araçlar, paylaşma ve Instagram', body: [

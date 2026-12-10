@@ -8,6 +8,8 @@
 //     times    — { fajr, sunrise, dhuhr, asr, maghrib, isha } (saniyə; bilinməyən — null)
 //     weekday  — 0 (bazar) … 6 (şənbə); hijri — { year, month, day } (bu gün)
 //     tomorrow — { weekday, hijri } (sabah) — sabahkı oruc / cümə üçün
+//     ramadan  — { daysLeft, start } (utils/ramadanPrep.ramadanStatus — Ümmül-Qura) — Ramazana
+//                1…RAMADAN_SOON_DAYS gün qalanda "Ramazana N gün qaldı" → /road-to-ramadan
 //   → [{ id, page, param?, hash?, icon, reason: { kind, … } }]
 //
 // QAYDALAR:
@@ -22,6 +24,8 @@
 import { fastStatus } from './fastStatus'
 
 const H = 3600
+// Ana səhifədə Ramazan geri sayımı neçə gün əvvəldən görünür
+export const RAMADAN_SOON_DAYS = 60
 // Namaz vaxtları bilinmirsə — kobud cihaz saatı (yalnız təklif seçimi üçün)
 const FALLBACK = { fajr: 5 * H, sunrise: 6.5 * H, dhuhr: 12.5 * H, asr: 15.5 * H, maghrib: 18 * H, isha: 19.5 * H }
 
@@ -54,7 +58,7 @@ function nextPrayer(secs, t) {
   return 'fajr'
 }
 
-export function pickNowItems({ secs, times, weekday, hijri, tomorrow, max = 3 } = {}) {
+export function pickNowItems({ secs, times, weekday, hijri, tomorrow, ramadan, max = 3 } = {}) {
   const t = fill(times)
   const s = Number.isFinite(secs) ? secs : 12 * H
   const out = []
@@ -65,6 +69,11 @@ export function pickNowItems({ secs, times, weekday, hijri, tomorrow, max = 3 } 
   if (hm === 9) {
     if (s < t.maghrib) add(10, { id: 'iftar', page: 'ramadan', icon: 'ramadan', reason: { kind: 'iftar', prayer: 'maghrib', at: t.maghrib } })
     else add(10, { id: 'taraweeh', page: 'ramadan', hash: 'taraweeh-log', icon: 'moonStar', reason: { kind: 'hijri' } })
+  }
+  // Ramazana 1…60 gün: gözlənilən başlanğıc (hilalın görülməsinə bağlıdır) → Ramazana hazırlıq yolu
+  const rd = ramadan?.daysLeft
+  if (hm !== 9 && Number.isInteger(rd) && rd >= 1 && rd <= RAMADAN_SOON_DAYS && ramadan.start) {
+    add(15, { id: 'ramadanSoon', page: 'ramadanprep', icon: 'moonStar', reason: { kind: 'ramadanSoon', n: rd, start: ramadan.start } })
   }
   if (hm === 12 && hd === 9) add(11, { id: 'arafah', page: 'calendar', hash: 'cal-fasts', icon: 'calendar', reason: { kind: 'hijri' } })
   if (hm === 12 && hd === 8 && s >= t.asr) add(12, { id: 'arafahTomorrow', page: 'calendar', hash: 'cal-fasts', icon: 'calendar', reason: { kind: 'hijri' } })

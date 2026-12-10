@@ -60,9 +60,11 @@ test('ayəyə keçid: 90 yazıb Enter → həmin ayə görünür, ünvanda a=90'
   await expect(page.locator('#ayah-1')).toBeVisible()
 
   await page.getByRole('button', { name: 'Ayəyə keç' }).click()
-  const field = page.getByRole('spinbutton', { name: 'Ayənin nömrəsi' })
+  const field = page.getByRole('combobox', { name: 'Ayənin nömrəsi' })
   await expect(field).toBeFocused()
   await field.fill('90')
+  // Yazmaq siyahını süzür, ilk uyğun (90) avtomatik aktivdir
+  await expect(page.getByRole('listbox', { name: 'Ayələr' }).getByRole('option').first()).toHaveAttribute('aria-selected', 'true')
   await field.press('Enter')
 
   await expectAyahOnTop(page, 90)
@@ -80,14 +82,21 @@ test('ayəyə keçid: hədddən kənar rəqəm qəbul edilmir, siyahıdan seçm�
   await page.goto('/quran/2-al-baqara')
   await settle(page)
   await page.getByRole('button', { name: 'Ayəyə keç' }).click()
-  const field = page.getByRole('spinbutton', { name: 'Ayənin nömrəsi' })
+  const field = page.getByRole('combobox', { name: 'Ayənin nömrəsi' })
+  await expect(field).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.getByText(`1–${TOTAL}`, { exact: true })).toBeVisible()
   await field.fill('300')
   await field.press('Enter')
   await expect(page.getByRole('alert').filter({ hasText: `1 ilə ${TOTAL} arasında` })).toBeVisible()
   await expect(page).not.toHaveURL(/a=300/)
 
-  // Nömrə şəbəkəsindən seçim
-  await page.getByRole('group', { name: 'Və ya siyahıdan seçin' }).getByRole('button', { name: '200-cü ayə' }).click()
+  // Siyahıdan seçim (combobox: sahəni təmizlə → bütün ayələr; sətir 44 px, ayənin ilk sözləri ilə)
+  await field.fill('')
+  const list = page.getByRole('listbox', { name: 'Ayələr' })
+  await expect(list.getByRole('option')).toHaveCount(TOTAL)
+  const opt = list.getByRole('option', { name: /^200-cü ayə: \[test/ })
+  expect((await opt.boundingBox()).height).toBeGreaterThanOrEqual(44)
+  await opt.click()
   await expectAyahOnTop(page, 200)
   await expect(page).toHaveURL(/a=200\b/)
   await expect(page.getByRole('dialog', { name: 'Ayəyə keç' })).toBeHidden()
@@ -99,7 +108,15 @@ test('G qısayolu sahəni fokuslayır, Esc paneli bağlayır', async ({ page }) 
   await settle(page)
   await expect(page.locator('#ayah-1')).toBeVisible()
   await page.keyboard.press('g')
-  await expect(page.getByRole('spinbutton', { name: 'Ayənin nömrəsi' })).toBeFocused()
+  const field = page.getByRole('combobox', { name: 'Ayənin nömrəsi' })
+  await expect(field).toBeFocused()
+  // Klaviatura: ↓ cari ayədən başlayır, ↓ növbəti; Esc əvvəl siyahını, sonra paneli bağlayır
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(field).toHaveAttribute('aria-activedescendant', /qp-jump-opt-\d+/)
+  await page.keyboard.press('Escape')
+  await expect(field).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('dialog', { name: 'Ayəyə keç' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Ayəyə keç' })).toBeHidden()
   await expect(page.getByRole('button', { name: 'Ayəyə keç' })).toBeFocused()
@@ -202,4 +219,87 @@ test('surə siyahısı «Nazil olma sırası» ilə: kartda sıra nömrəsi, cə
   await expect(first).toHaveAttribute('data-n', '96')
   await expect(first.locator('.surah-meta')).toContainText('Nazil olma sırası: 1')
   await expect(first.locator('.surah-meta')).toContainText('Məkki')
+})
+
+// Şikayət 2026-12-10: «50-ci ayədə qalmışdım, sabah davam edəndə 7 deyir». Kök səbəblər (readingPlace.js):
+// ünvandakı ?a=7 oxuduqca yenilənmirdi və yenidən açılışda əlfəcinin üstünə yazılırdı; üst qatın
+// (axtarış, menyu) bağlanması (popstate) yer yazmanı həmişəlik söndürürdü; başqa səhifəyə keçidin
+// scrollTo(0,0)-ı surənin başını yazırdı.
+test('davam et: dünən ?a=7-dən 50-yə qədər oxunub (arada axtarış açılıb bağlanıb) → sabah 50-dən, yer 50 qalır', async ({ page, consoleProblems }) => {
+  await page.goto('/quran/2-al-baqara?a=7')
+  await settle(page)
+  await expectAyahOnTop(page, 7)
+
+  // Arada üst qat açılıb bağlanır: useBackToClose → history.back() → popstate
+  await page.keyboard.press('/')
+  await page.waitForFunction(() => !!history.state?.qmOverlay)
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !history.state?.qmOverlay)
+
+  // İstifadəçi kimi (təkərlə) 50-ci ayəyə qədər oxuyur
+  for (let i = 0; i < 60; i++) {
+    const d = await page.evaluate(() => document.getElementById('ayah-50').getBoundingClientRect().top
+      - document.querySelector('.reader-toolbar').getBoundingClientRect().bottom - 8)
+    if (Math.abs(d) < 24) break
+    await page.mouse.wheel(0, Math.max(-1200, Math.min(1200, d)))
+    await page.waitForTimeout(60)
+  }
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('quran_bookmark'))?.ayah), {
+    message: 'oxunan 50-ci ayə yazılmalıdır (köhnə kodda 7 qalırdı)', timeout: 5000,
+  }).toBeGreaterThanOrEqual(49)
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('quran_bookmark')).ayah)
+  expect(saved).toBeLessThanOrEqual(51)
+  // Ünvan da oxunan yerə keçib — köhnə ?a=7 yenidən açılışda yeri silməsin
+  await expect(page).toHaveURL(new RegExp(`/quran/2-al-baqara\\?a=${saved}$`))
+
+  // Sabah: tab bərpa olunur (eyni ünvan) — oxuyucu həmin yerdə açılır, yer dəyişmir
+  const tomorrow = await page.evaluate(() => Date.now() + 86_400_000)
+  await page.clock.setFixedTime(tomorrow)
+  await page.reload()
+  await settle(page)
+  await expectAyahOnTop(page, saved)
+  await page.waitForTimeout(1300)   // yazma növbəsi (1 s)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('quran_bookmark')).ayah)).toBe(saved)
+
+  // Başqa səhifəyə keçid (loqo → ana səhifə: oxuyucu hələ ekrandaykən scrollTo(0,0)) yeri pozmur
+  await page.evaluate(() => document.querySelector('header a.logo').click())
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/)
+  await page.waitForTimeout(1300)
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('quran_bookmark')).ayah)).toBe(saved)
+
+  // «Oxumağa davam et» həmin ayəni göstərir və açır
+  await page.goto('/quran')
+  await settle(page)
+  const cont = page.getByRole('button', { name: /Oxumağa davam et/ })
+  await expect(cont).toContainText(`Bəqərə, ${saved}-`)
+  await cont.click()
+  await expectAyahOnTop(page, saved)
+  await expect(page).toHaveURL(new RegExp(`/quran/2-al-baqara\\?a=${saved}$`))
+  expectCleanConsole(consoleProblems)
+})
+
+test('ayəyə keçid combobox-u: «5» süzür, ↓ ilə 50, Enter keçir; ərəbcədə ٤٠ qəbul olunur (RTL)', async ({ page, consoleProblems }) => {
+  await page.goto('/quran/2-al-baqara')
+  await settle(page)
+  await page.getByRole('button', { name: 'Ayəyə keç' }).click()
+  const field = page.getByRole('combobox', { name: 'Ayənin nömrəsi' })
+  await field.pressSequentially('5')
+  const opts = page.getByRole('listbox', { name: 'Ayələr' }).getByRole('option')
+  await expect(opts).toHaveCount(11)                       // 5, 50–59
+  await expect(opts.first()).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('ArrowDown')
+  await expect(opts.nth(1)).toHaveAttribute('aria-selected', 'true')
+  await page.keyboard.press('Enter')
+  await expectAyahOnTop(page, 50)
+  await expect(page).toHaveURL(/a=50$/)
+  expectCleanConsole(consoleProblems)
+
+  await page.goto('/ar/quran/2-al-baqara')
+  await settle(page)
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await page.getByRole('button', { name: 'انتقل إلى آية' }).click()
+  const arField = page.getByRole('combobox', { name: 'رقم الآية' })
+  await arField.fill('٤٠')
+  await arField.press('Enter')
+  await expectAyahOnTop(page, 40)
 })

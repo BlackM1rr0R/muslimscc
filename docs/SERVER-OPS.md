@@ -110,6 +110,40 @@ TAG=$(cat .current_tag) docker compose exec api node scripts/admin-user.js list
 ```
 Digər: `set-password <email>` (bütün sessiyaları ləğv edir), `delete <email>`. Parol menecerindən: `… | docker compose exec -T api node scripts/admin-user.js set-password <email> --password-stdin`. Şifrə heç vaxt arqumentdə verilmir.
 
+### Ramazan xatırlatma məktubu — susmaya görə SÖNÜK, yalnız sahib yandırır
+
+Kod: `server/ramadanReminder.js` (şablon + planlayıcı), göndəriş admin kampaniyalarının növbəsi ilə (`server/mailCampaigns.js`:
+saatda ≤ 300, məktublar arası ≥ 700 ms, imtina keçidi + List-Unsubscribe, imtina edənlərə / təsdiqlənməmiş / bloklanmış
+hesablara heç vaxt). Test: `tests/unit/server-ramadan-reminder.test.js`.
+
+**Nə göndərir:** Ramazandan **N gün əvvəl** (susmaya görə 7, `--days 1-30`), həmin gün **10:00 Asia/Baku**-dan sonra, **bir dəfə**
+(hicri il üzrə; kampaniyanın `request_id`-si `ramadan-reminder-<il>` — iki api prosesi də ikinci kampaniya yarada bilməz) bütün
+uyğun hesablara məktub (`dawn` başlığı — aypara, ulduz, fənərlər):
+- mövzu: "Ramadan 1448 is approaching" (az: "Ramazan 1448 yaxınlaşır" …);
+- "The blessed month of Ramadan 1448 is near. **Expected start: 8 February 2027**" — tarix saytın `/road-to-ramadan` hesabıdır
+  (Ümmül-Qura), sonra saytın öz qeydi (prepText.js → calc): "The date is calculated with the Umm al-Qura calendar. The start is
+  announced locally (by sighting or calculation, depending on the country), so the local date may differ by a day.";
+- keçidlər: Ramazana hazırlıq yolu (`/road-to-ramadan`), Ramazan səhifəsi (`/ramadan` — imsakiyyə, bələdçi, xətm planı),
+  düymə "Road to Ramadan"; imza "The Muslims.cc team". **Ayə, hədis, dua yoxdur.**
+- Dil: alıcının sayt dili (az / en / ru / tr / ar); dili bilinməyən və 44 əlavə dildə olanlar — ingiliscə (kampaniyanın
+  `versionFor` qaydası; xoş gəldin məktubunun "en + ar" variantı yalnız onun öz şablonundadır).
+
+**Yandırmaq (serverdə, root):**
+
+```sh
+cd /opt/muslimscc
+TAG=$(cat .current_tag) docker compose exec api node scripts/ramadan-reminder.js --status              # sönük / açıq, göndəriş günü
+TAG=$(cat .current_tag) docker compose exec api node scripts/ramadan-reminder.js --preview --lang az   # mətn (göndərmir)
+TAG=$(cat .current_tag) docker compose exec api node scripts/ramadan-reminder.js --to <öz e-poçtunuz> --lang az   # bir sınaq məktubu
+TAG=$(cat .current_tag) docker compose exec api node scripts/ramadan-reminder.js --enable [--days 7]   # yandır
+TAG=$(cat .current_tag) docker compose exec api node scripts/ramadan-reminder.js --disable             # söndür
+```
+
+Açar bazadadır (`campaign_meta`: `ramadan_reminder_auto`, `ramadan_reminder_days`) — api-ni yenidən yaratmaq lazım deyil.
+`RESEND_API_KEY` yoxdursa kampaniya yaradılmır. Yaranan kampaniya admin panelində (Məktublar) görünür və oradan **ləğv** edilə
+bilər. Pəncərə açıq ikən yandırılsa (məs. 3 gün qalmış), kampaniya həmin gün 10:00-dan sonra yaranır. Testlərdə (`VITEST` /
+`NODE_ENV=test`) planlayıcı heç vaxt kampaniya yaratmır.
+
 ### Ehtiyat nüsxə — systemd timer
 
 ```sh

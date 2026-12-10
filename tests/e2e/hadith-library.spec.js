@@ -77,7 +77,7 @@ test('kitab → bölmə → hədis: dərəcələr olduğu kimi, oxu pəncərəsi
   await page.keyboard.press('Escape')
   await expect(dlg).toBeHidden()
   await expect(page).toHaveURL(/#abudawud\/1$/)
-  await page.getByRole('button', { name: 'Kitabxana' }).click()
+  await page.getByRole('button', { name: 'Kitabxana', exact: true }).click()
   await expect(page.locator('.hl-fav')).toHaveCount(1)
 
   expectCleanConsole(consoleProblems)
@@ -115,4 +115,60 @@ test('şəbəkə xətası: xəta vəziyyəti və yenidən cəhd', async ({ page 
   state.fail = false
   await page.getByRole('button', { name: 'Yenidən cəhd et' }).click()
   await expect(page.locator('.hl-card')).toHaveCount(3)
+})
+
+// Şikayət 2026-12-10: «hədisdə harada qaldığım düz göstərilmir». Kartlarda tam mətn var — siyahını
+// sürüşdürərək oxuyan 50-ci hədisə çatsa da, «son oxunan» yalnız AÇILAN hədis idi (məs. 7).
+test('sürüşdürərək oxunan yer yadda qalır: 7-ni açıb 50-yə qədər oxu → sabah «Davam et» 50-ni açır', async ({ page, consoleProblems }) => {
+  const N = 80
+  await page.route(RAW, route => route.fulfill({ status: 503, body: '' }))
+  await page.route(CDN, route => {
+    const [, prefix, book, sec] = route.request().url().match(CDN)
+    const ar = prefix === 'ara'
+    const hadiths = Array.from({ length: N }, (_, i) => ({
+      hadithnumber: i + 1, arabicnumber: i + 1,
+      text: ar ? `حدثنا [اختبار ${i + 1}] ` + 'كلام '.repeat(30) : `Narrated test ${i + 1}: ` + 'lorem ipsum dolor sit amet '.repeat(8),
+      grades: [], reference: { book: Number(sec), hadith: i + 1 },
+    }))
+    return route.fulfill({ json: { metadata: { name: book, section: { [sec]: 'Test' }, section_detail: {} }, hadiths }, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  await page.goto('/hadith-library#abudawud/1')
+  await settle(page)
+  await expect(page.locator('.hl-card')).toHaveCount(60)
+
+  // Dünən: 7-ci hədisi pəncərədə açıb bağladı
+  await page.locator('#hl-h-7 .hl-card__open').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('muslim_cc_hadith_last'))?.n)).toBe(7)
+
+  // Sonra siyahını təkərlə 50-ci hədisə qədər oxudu (50-ci kart ekranın yuxarısında)
+  for (let i = 0; i < 40; i++) {
+    const d = await page.evaluate(() => {
+      const bar = document.querySelector('.hl-toolbar--sticky')
+      const top = bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().bottom : 64
+      return document.getElementById('hl-h-50').getBoundingClientRect().top - top - 12
+    })
+    if (Math.abs(d) < 30) break
+    await page.mouse.wheel(0, Math.max(-1200, Math.min(1200, d)))
+    await page.waitForTimeout(60)
+  }
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('muslim_cc_hadith_last'))?.n), {
+    message: 'sürüşmə ilə oxunan 50-ci hədis yazılmalıdır', timeout: 5000,
+  }).toBeGreaterThanOrEqual(49)
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('muslim_cc_hadith_last')).n)
+  expect(saved).toBeLessThanOrEqual(51)
+
+  // Sabah (saat 1 gün irəli): kitabxananın «Davam et» düyməsi həmin hədisi göstərir və açır
+  const tomorrow = await page.evaluate(() => Date.now() + 86_400_000)
+  await page.clock.setFixedTime(tomorrow)
+  await page.goto('/hadith-library')
+  await settle(page)
+  const cont = page.getByRole('button', { name: /Davam et/ })
+  await expect(cont).toContainText(String(saved))
+  await cont.click()
+  await expect(page.getByRole('dialog').locator('.hl-read__ar')).toContainText(`اختبار ${saved}`)
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('muslim_cc_hadith_last'))?.n)).toBe(saved)
+  expectCleanConsole(consoleProblems)
 })

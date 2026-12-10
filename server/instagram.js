@@ -31,6 +31,10 @@
 // • RAMAZAN GERİ SAYIMI (IG_RAMADAN, susmaya görə açıq; IG_RAMADAN_TIME susmaya görə 07:00): gündə bir əlavə STORY —
 //   "N days until Ramadan", hicri tarix, saytın /road-to-ramadan yolunun bugünkü addımı (instagramRamadan.js, 'dawn' teması).
 //   Yalnız Ramazana 90 … 1 gün qalanda; Ramazan ərzində və sonra özü sönür. Sətir: (gün, 'ramadan', 'story').
+// • RAMAZAN SERİYASI (IG_RAMADAN_SERIES=1, susmaya görə SÖNÜLÜ; IG_RAMADAN_SERIES_TIME susmaya görə 16:00): Ramazandan əvvəlki
+//   3 gün və Ramazanın hər günü bir FEED postu — ayə / Buxari-Müslim hədisi / dua, yalnız saytın verbatim məlumatı
+//   (instagramRamadanSeries.js — yalnız istinadlar), adi kart və caption qaydaları, başlıq "Ramazanın N-ci günü".
+//   Sətir: (gün, 'ramadan-series', 'feed'); kart <tarix>-rseries-feed.jpg ('night' teması).
 // ═══════════════════════════════════════════════════════════════════════
 'use strict'
 
@@ -44,6 +48,7 @@ const IG_DATA = require('./instagram-data')
 const { nowAt } = require('./telegramBot')
 const REEL = require('./instagramReel')
 const RAMADAN = require('./instagramRamadan')
+const RSERIES = require('./instagramRamadanSeries')
 
 const LANGS = ['az', 'en', 'ru', 'tr', 'ar']
 const TZ = 'Asia/Baku'
@@ -64,6 +69,9 @@ const CARD_NAME_RE = /^(\d{4}-\d{2}-\d{2})-([0-5])-(feed|story)\.jpg$/
 const RAMADAN_NAME_RE = /^(\d{4}-\d{2}-\d{2})-ramadan-story\.jpg$/
 const RAMADAN_SLOT = 'ramadan'
 const DEFAULT_RAMADAN_TIME = '07:00'
+const RSERIES_NAME_RE = /^(\d{4}-\d{2}-\d{2})-rseries-feed\.jpg$/
+const RSERIES_SLOT = 'ramadan-series'
+const DEFAULT_RSERIES_TIME = '16:00'
 const TOKEN_RE = /^[A-Za-z0-9._|-]{20,2048}$/
 const USER_ID_RE = /^\d{5,30}$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -89,6 +97,7 @@ const HASHTAGS = {
     dua: ['#dua', '#zikr', '#gününduası', '#müsəlman', '#islam'],
     name: ['#əsmaülhüsna', '#allahınadları', '#zikr', '#islam'],
     reel: ['#quran', '#tilavət', '#ayə', '#qurani_kərim', '#islam'],
+    ramadan: ['#ramazan', '#oruc', '#islam'],
   },
   en: {
     ayah: ['#quran', '#quranverses', '#verseoftheday', '#islamicreminder', '#quranquotes'],
@@ -96,6 +105,7 @@ const HASHTAGS = {
     dua: ['#dua', '#dhikr', '#duaoftheday', '#islamicreminder', '#remembrance'],
     name: ['#asmaulhusna', '#99namesofallah', '#namesofallah', '#dhikr', '#islamicreminder'],
     reel: ['#quranrecitation', '#quran', '#tilawah', '#quranverses', '#islamicreminder'],
+    ramadan: ['#ramadan', '#ramadanmubarak', '#fasting', '#ramadanreminder', '#islamicreminder'],
   },
   ru: {
     ayah: ['#коран', '#аят', '#ислам', '#мусульмане'],
@@ -103,6 +113,7 @@ const HASHTAGS = {
     dua: ['#дуа', '#зикр', '#ислам', '#мусульмане'],
     name: ['#асмаульхусна', '#именааллаха', '#зикр', '#ислам'],
     reel: ['#коран', '#чтениекорана', '#аят', '#ислам'],
+    ramadan: ['#рамадан', '#пост', '#ураза', '#ислам'],
   },
   tr: {
     ayah: ['#kuran', '#ayet', '#kuranıkerim', '#islam'],
@@ -110,6 +121,7 @@ const HASHTAGS = {
     dua: ['#dua', '#zikir', '#müslüman', '#islam'],
     name: ['#esmaülhüsna', '#allahınisimleri', '#zikir', '#islam'],
     reel: ['#kuran', '#tilavet', '#kuranıkerim', '#islam'],
+    ramadan: ['#ramazan', '#oruç', '#islam'],
   },
   ar: {
     ayah: ['#قرآن', '#آية', '#القرآن_الكريم', '#تدبر'],
@@ -117,6 +129,7 @@ const HASHTAGS = {
     dua: ['#دعاء', '#ذكر', '#أذكار', '#دعاء_اليوم'],
     name: ['#أسماء_الله_الحسنى', '#ذكر', '#الله'],
     reel: ['#تلاوة', '#قرآن', '#القرآن_الكريم', '#تلاوة_خاشعة'],
+    ramadan: ['#رمضان', '#صيام', '#رمضان_كريم', '#شهر_رمضان'],
   },
 }
 const CAPTION_MAX = 2200
@@ -223,6 +236,9 @@ function parseConfig(env = {}) {
   // Ramazan geri sayımı story-si: susmaya görə açıq (IG_RAMADAN=0 söndürür); yalnız Ramazandan əvvəlki 90 gündə işləyir
   const ramadan = String(env.IG_RAMADAN == null ? '1' : env.IG_RAMADAN).trim() !== '0'
   const ramadanTime = parseHHMM(env.IG_RAMADAN_TIME, DEFAULT_RAMADAN_TIME)
+  // Ramazan seriyası (feed): susmaya görə SÖNÜLÜ — yalnız IG_RAMADAN_SERIES=1 ilə
+  const ramadanSeries = String(env.IG_RAMADAN_SERIES || '').trim() === '1'
+  const ramadanSeriesTime = parseHHMM(env.IG_RAMADAN_SERIES_TIME, DEFAULT_RSERIES_TIME)
   const configured = Boolean(token || userId)
   let reason = null
   if (env.IG_ENABLED !== '1') reason = 'disabled'
@@ -230,7 +246,7 @@ function parseConfig(env = {}) {
   else if (!TOKEN_RE.test(token) || !USER_ID_RE.test(userId)) reason = 'bad_format'
   return {
     enabled: !reason, reason, configured, token, userId, host, version, lang, slots, stories, captionLangs, reels, reelTime, reelKinds,
-    altText, locationId, carousel, carouselTime, carouselDay, insights, ramadan, ramadanTime,
+    altText, locationId, carousel, carouselTime, carouselDay, insights, ramadan, ramadanTime, ramadanSeries, ramadanSeriesTime,
   }
 }
 
@@ -288,6 +304,12 @@ function nameContent(lang, n, origin) {
   const text = lang === 'ar' ? '' : (n.m[lang] || '')
   if (lang !== 'ar' && !text) return null
   return { kind: 'name', key: `name:${n.n}`, title: TITLES.name[lang], ar: n.ar, tl: lang === 'ar' ? '' : n.tl, text, ref: `${PROOF[lang]}: ${n.proof[lang] || n.proof.en}`, link: linkFor(origin, lang, `/names/${n.n}-${n.slug}`) }
+}
+/** Ramazan bələdçisinin duası (instagram-ramadan-data.js guideDuas — bələdçidəki mətn və mənbə, Albani hökmü ilə) */
+function guideDuaContent(lang, d, origin) {
+  const text = lang === 'ar' ? '' : (d.t[lang] || '')
+  if (lang !== 'ar' && !text) return null
+  return { kind: 'dua', key: `gdua:${d.id}`, title: TITLES.dua[lang], ar: d.ar, text, ref: d.src[lang] || d.src.en, link: linkFor(origin, lang, `/ramadan#rp-g-${d.id}`) }
 }
 function ayahContent(lang, pick, data, origin) {
   const ar = data.texts.ar
@@ -730,7 +752,7 @@ function createInstagram(opts = {}) {
   // ── Kart faylları ──
   const cardName = (dateKey, slotIndex, format) => `${dateKey}-${slotIndex}-${format}.jpg`
   function writeCard(name, buf) {
-    if (!CARD_NAME_RE.test(name) && !CAROUSEL_NAME_RE.test(name) && !RAMADAN_NAME_RE.test(name)) throw new Error('bad card name')
+    if (!CARD_NAME_RE.test(name) && !CAROUSEL_NAME_RE.test(name) && !RAMADAN_NAME_RE.test(name) && !RSERIES_NAME_RE.test(name)) throw new Error('bad card name')
     fs.mkdirSync(cardDir, { recursive: true, mode: 0o700 })
     const tmp = path.join(cardDir, `.${name}.${process.pid}.tmp`)
     fs.writeFileSync(tmp, buf, { mode: 0o644 })
@@ -741,7 +763,7 @@ function createInstagram(opts = {}) {
     let list = []
     try { list = fs.readdirSync(cardDir) } catch { return 0 }
     for (const f of list) {
-      const m = CARD_NAME_RE.exec(f) || CAROUSEL_NAME_RE.exec(f) || RAMADAN_NAME_RE.exec(f) || REEL.VIDEO_MP4_RE.exec(f) || REEL.VIDEO_META_RE.exec(f)
+      const m = CARD_NAME_RE.exec(f) || CAROUSEL_NAME_RE.exec(f) || RAMADAN_NAME_RE.exec(f) || RSERIES_NAME_RE.exec(f) || REEL.VIDEO_MP4_RE.exec(f) || REEL.VIDEO_META_RE.exec(f)
       const p = path.join(cardDir, f)
       try {
         const old = m ? Date.parse(`${m[1]}T00:00:00Z`) < t - CARD_TTL_MS : (f.endsWith('.tmp') && fs.statSync(p).mtimeMs < t - 3600e3)
@@ -1138,6 +1160,104 @@ function createInstagram(opts = {}) {
     }
   }
 
+  // ── Ramazan seriyası (IG_RAMADAN_SERIES=1; instagramRamadanSeries.js): Ramazandan əvvəlki 3 gün + Ramazanın hər günü bir
+  //    feed postu. Mətn yalnız saytın məlumatıdır (ayə — alquran.cloud, hədis — daily-hadith-data, dua — instagram-data /
+  //    Ramazan bələdçisi); kart və caption adi postlar kimidir, yalnız başlıq "Ramazanın N-ci günü" / "N gün qaldı". ──
+  /** Seriyanın elementi → məzmun (başlıq günün adı ilə) | null (id məlumatda yoxdur); throw — ayə mənbəyi əlçatmazdır */
+  async function seriesContent(st, item, lang) {
+    const titled = (c, L) => (c ? { ...c, title: RSERIES.titleFor(st, L) || c.title } : c)
+    let build = null
+    if (item.kind === 'ayah') {
+      const p = dailyAyah.parseRef(item.ref)
+      if (!p) return null
+      const pick = { ...p, ref: item.ref }
+      const data = await ayahData(pick)
+      if (!data) throw failure('transient', 'ayah source unavailable')
+      // Tərcüməçinin ayədən sonrakı izah qeydi (RSERIES.AYAH_TRIM) — gözlənilən nümunə yoxdursa element yararsızdır
+      build = (L) => {
+        const c = ayahContent(L, pick, data, origin)
+        if (!c || !c.text) return c
+        const text = RSERIES.trimAyahText(item.ref, L, c.text)
+        return text ? { ...c, text } : null
+      }
+    } else if (item.kind === 'hadith') {
+      const h = dailyHadith.LIST.find((x) => x.id === item.id)
+      if (!h || !isBukhariMuslim(h.src.az)) return null
+      build = (L) => hadithContent(L, h, origin)
+    } else if (item.kind === 'dua') {
+      const d = IG_DATA.duas.find((x) => x.id === item.id)
+      if (!d) return null
+      build = (L) => duaContent(L, d, origin)
+    } else if (item.kind === 'gdua') {
+      const d = RSERIES.guideDua(item.id)
+      if (!d) return null
+      build = (L) => guideDuaContent(L, d, origin)
+    } else return null
+    const first = build(lang)
+    if (!first) return null
+    return withVariant(titled(first, lang), (L) => titled(build(L), L))
+  }
+  /** Caption-a tarix qeydi (RSERIES.DATE_NOTE, caption dillərində) — "Saytda oxuyun" sətrindən əvvəl; 2200-ü keçirsə null */
+  function withDateNote(caption, lang1) {
+    const langs = [...new Set([lang1, ...cfg.captionLangs])].filter((L) => RSERIES.DATE_NOTE[L])
+    const note = langs.map((L) => RSERIES.DATE_NOTE[L]).join('\n')
+    const marker = `\n\n${READ_MORE[lang1]}: `
+    const i = caption.lastIndexOf(marker)
+    const out = i >= 0 ? `${caption.slice(0, i)}\n\n${note}${caption.slice(i)}` : `${caption}\n\n${note}`
+    return out.length <= CAPTION_MAX ? out : null
+  }
+  /** Günün postu → { day, content, caption, jpeg } | null (seriya bu gün dərc etmir / heç bir namizəd sığmır) */
+  async function prepareRamadanSeries(dateKey, { lang = cfg.lang } = {}) {
+    const st = RSERIES.seriesDay(dateKey)
+    if (!st) return null
+    for (let k = 0; ; k++) {
+      const item = RSERIES.candidateFor(st, k)
+      if (!item) return null
+      const content = await seriesContent(st, item, lang)
+      if (!content) { log.warn(`Instagram: Ramazan seriyası ${RSERIES.itemKey(item)} saytın məlumatında yoxdur — ehtiyat`); continue }
+      const issues = checkArabic(content)
+      if (issues.length) { skipLog(content.key, issues); continue }
+      const base = buildCaptionMulti(content, cfg.captionLangs, { day: dateKey, tagKind: 'ramadan' })
+      const L1 = content.variant && content.variant(cfg.captionLangs[0]) ? cfg.captionLangs[0] : lang
+      const caption = base ? withDateNote(base, L1) : null
+      if (!caption) continue
+      const jpeg = await render(content, { format: 'feed', theme: 'night', lang })
+      if (!jpeg) continue
+      return { day: st, key: RSERIES.seriesKey(st), primary: k === 0, content, caption, jpeg }
+    }
+  }
+  async function runRamadanSeries(row, dateKey) {
+    try {
+      const prep = await prepareRamadanSeries(dateKey)
+      if (!prep) throw failure('fatal', 'ramadan series: no fitting item')
+      const name = `${dateKey}-rseries-feed.jpg`
+      writeCard(name, prep.jpeg)
+      const mid = await publishImage(`${origin}/api/ig/card/${name}`, { caption: prep.caption, altText: altTextFor(prep.content, cfg.lang) })
+      q.done.run(mid, `${prep.key}:${prep.content.key}`.slice(0, 300), now(), row.id)
+      log.log(`Instagram: Ramazan seriyası dərc olundu — ${dateKey} ${prep.key} ${prep.content.key}`)
+      return true
+    } catch (e) {
+      return recordFailure(row, e, 'feed', dateKey, RSERIES_SLOT)
+    }
+  }
+  async function ramadanSeriesTick(t) {
+    const sm = toMin(cfg.ramadanSeriesTime), cur = toMin(t.hhmm)
+    if (cur < sm || cur > sm + CATCHUP_MIN) return 0
+    if (!RSERIES.seriesDay(t.dateKey)) return 0
+    const row = claimRow(t.dateKey, RSERIES_SLOT, 'feed', 'rseries')
+    return row && await runRamadanSeries(row, t.dateKey) ? 1 : 0
+  }
+  function ramadanSeriesStatus() {
+    const day = nowAt(TZ, now()).dateKey
+    const st = RSERIES.seriesDay(day)
+    const row = q.get.get(day, RSERIES_SLOT, 'feed')
+    return {
+      enabled: cfg.ramadanSeries, time: cfg.ramadanSeriesTime, date: day,
+      today: st ? { phase: st.phase, n: st.n, year: st.year, start: st.start, item: RSERIES.itemKey(st.item) } : null,
+      post: row ? { status: row.status, error: row.error ? String(row.error).slice(0, 120) : null, ig_media_id: row.ig_media_id, item: row.item } : null,
+    }
+  }
+
   /** Sətri bu proses üçün "tut": yeni — INSERT; retry vaxtı çatıb və ya yarımçıq qalıb — atom UPDATE. */
   function claimRow(day, slotKey, format, kind) {
     const t = now()
@@ -1168,6 +1288,7 @@ function createInstagram(opts = {}) {
       if (cfg.reels && !authBlocked) n += await reelTick(t)
       if (cfg.carousel && !authBlocked) n += await carouselTick(t)
       if (cfg.ramadan && !authBlocked) n += await ramadanTick(t)
+      if (cfg.ramadanSeries && !authBlocked) n += await ramadanSeriesTick(t)
     } catch (e) {
       log.error('Instagram tick:', e && e.message)
     } finally { busy = false }
@@ -1275,6 +1396,7 @@ function createInstagram(opts = {}) {
       carousel: carouselStatus(),
       insights: insightsStatus(),
       ramadan: ramadanStatus(),
+      ramadanSeries: ramadanSeriesStatus(),
       growth: { altText: cfg.altText, location: Boolean(cfg.locationId), hashtagsMax: HASHTAG_MAX },
     }
   }
@@ -1320,7 +1442,7 @@ function createInstagram(opts = {}) {
         notFound(res)
       })
     }
-    if (!CARD_NAME_RE.test(name) && !CAROUSEL_NAME_RE.test(name) && !RAMADAN_NAME_RE.test(name)) return notFound(res)
+    if (!CARD_NAME_RE.test(name) && !CAROUSEL_NAME_RE.test(name) && !RAMADAN_NAME_RE.test(name) && !RSERIES_NAME_RE.test(name)) return notFound(res)
     let buf
     try { buf = fs.readFileSync(path.join(cardDir, name)) } catch { return notFound(res) }
     res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' })
@@ -1402,7 +1524,7 @@ function createInstagram(opts = {}) {
 
   return {
     enabled: cfg.enabled, config: cfg, router, adminRouter, tick, refreshTick, insightsTick, purge, purgeCards, publishNow, preview, status,
-    tokenInfo, prepare, prepareCarousel, prepareRamadan, ramadanStatus, carouselTheme, carouselColour, cardDir, reelInfo, textVideoInfo, slotVideo, _q: q, _graph: graph, _publishImage: publishImage, _publishReel: publishReel,
+    tokenInfo, prepare, prepareCarousel, prepareRamadan, ramadanStatus, prepareRamadanSeries, ramadanSeriesStatus, carouselTheme, carouselColour, cardDir, reelInfo, textVideoInfo, slotVideo, _q: q, _graph: graph, _publishImage: publishImage, _publishReel: publishReel,
     _publishCarousel: publishCarousel,
   }
 }
@@ -1410,6 +1532,6 @@ function createInstagram(opts = {}) {
 module.exports = {
   createInstagram, parseConfig, parseSlots, parseCaptionLangs, parseReelKinds, kindFor, themeFor, themeForSlot, videoKeyForSlot, staticCandidate, contentById, itemIdOf,
   CAROUSEL_COLOURS, DEFAULT_REEL_KINDS, nextSlot, buildCaption, buildCaptionMulti, classifyError, isBukhariMuslim,
-  hadithContent, duaContent, nameContent, ayahContent, sealToken, openToken, CARD_NAME_RE, SLOT_KINDS, DEFAULT_SLOTS, LANGS,
-  hashtagsFor, firstLine, altTextFor, buildCarouselCaption, CAROUSEL_NAME_RE, RAMADAN_NAME_RE, RAMADAN_SLOT, DEFAULT_RAMADAN_TIME, CAROUSEL_THEMES, HASHTAG_MAX, HASHTAGS, CAPTION_MAX,
+  hadithContent, duaContent, nameContent, ayahContent, guideDuaContent, sealToken, openToken, CARD_NAME_RE, SLOT_KINDS, DEFAULT_SLOTS, LANGS,
+  hashtagsFor, firstLine, altTextFor, buildCarouselCaption, CAROUSEL_NAME_RE, RAMADAN_NAME_RE, RAMADAN_SLOT, DEFAULT_RAMADAN_TIME, RSERIES_NAME_RE, RSERIES_SLOT, DEFAULT_RSERIES_TIME, CAROUSEL_THEMES, HASHTAG_MAX, HASHTAGS, CAPTION_MAX,
 }

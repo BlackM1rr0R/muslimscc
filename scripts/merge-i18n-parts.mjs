@@ -54,3 +54,9 @@ for (const f of fs.readdirSync(path.join(JOB, 'in'))) {
   for (const b of bad.slice(0, 3)) console.log('   ·', b)
 }
 console.log(`cəmi +${total}`)
+// Tərcümə təklifləri serverinin açar siyahısı (server/i18nKeys.js) yeni açarlarla yenilənsin
+if (total) {
+  const { buildKeyData, render } = await import('./gen-i18n-keys.mjs')
+  fs.writeFileSync(path.join(ROOT, 'server/i18nKeys.js'), render(buildKeyData()))
+  console.log('server/i18nKeys.js yeniləndi')
+}

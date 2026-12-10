@@ -159,13 +159,18 @@ test('avtomatik sinxronizasiya: iki cihazda oxunan ayələr birləşir, ziddiyy�
   await pageB.evaluate((v) => { localStorage.setItem('quran_life_v1', JSON.stringify(v)); localStorage.setItem('dua_favs', '[1,2]') }, lifeB)
   await page.evaluate((v) => { localStorage.setItem('quran_life_v1', JSON.stringify(v)); localStorage.setItem('dua_favs', '[1,3]') }, lifeA)
 
-  // B göndərir (açılışda avtomatik dövr) → v2
+  // B göndərir (açılışda avtomatik dövr) → v2. Yeniləmə özü də göndərə bilər (visibilitychange
+  // 'hidden' → push; PUT çatır, cavab köhnə sənədə gəlmir) — serverin v2-si kifayət deyil: B-nin
+  // özü v2-ni bilənə qədər gözlə, yoxsa B-nin açılış dövrü A ilə yarışır (puts [2,2], A-da 'AQ==')
+  const syncOf = async (p) => JSON.parse(await ls(p, 'muslim_cc_sync') || 'null')
   await pageB.reload()
   await expect.poll(() => fake.store.size && [...fake.store.values()][0].version, { timeout: 15000 }).toBe(2)
+  await expect.poll(async () => (await syncOf(pageB))?.version, { timeout: 15000 }).toBe(2)
 
   // A göndərir: 409 → birləşmə → serverin versiyası (2) ilə yenidən → v3
   await page.reload()
   await expect.poll(() => [...fake.store.values()][0].version, { timeout: 15000 }).toBe(3)
+  await expect.poll(async () => (await syncOf(page))?.version, { timeout: 15000 }).toBe(3)   // A-nın cavabı yazılıb
   expect(puts.slice(-2)).toEqual([1, 2])
   const lifeOf = async (p) => JSON.parse(await ls(p, 'quran_life_v1'))
   expect((await lifeOf(page)).e).toBe('AQE=')                    // 1:1 + 2:2

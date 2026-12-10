@@ -1,0 +1,80 @@
+/* "Tərcüməni düzəlt" (components/I18nFix.jsx) — yalnız tənbəl chunk ilə yüklənir.
+   Seçim rejimi: aşağıda sabit zolaq; siçan altındakı seçilə bilən yazı nöqtəli konturla (outline — tərtibat dəyişmir). */
+.i18nfix-bar {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-dialog, 1300);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 10px 12px 10px 16px;
+  padding-inline: 16px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface-raised, var(--surface-1));
+  box-shadow: var(--shadow-4);
+  color: var(--text-strong);
+}
+.i18nfix-bar__ic { flex-shrink: 0; color: var(--brand); }
+.i18nfix-bar__msg { flex: 1; min-width: 0; margin: 0; font-size: var(--step--1); line-height: 1.5; }
+.i18nfix-bar .ui-btn { flex-shrink: 0; min-height: 44px; }
+
+.i18nfix-picking body { cursor: crosshair; }
+.i18nfix-picking [data-i18nfix-ui] { cursor: auto; }
+.i18nfix-hl {
+  outline: 2px dashed var(--brand) !important;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.i18nfix { width: min(560px, calc(100vw - 32px)); }
+.i18nfix__titles { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.i18nfix__body { display: grid; gap: 16px; }
+.i18nfix__src { display: grid; gap: 4px; }
+.i18nfix__src p {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text-body);
+  font-size: var(--step--1);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.i18nfix__which { margin: 0; padding: 0; border: 0; display: grid; gap: 6px; }
+.i18nfix__which legend { margin-bottom: 6px; }
+.i18nfix__opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--step--1);
+}
+.i18nfix__opt input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--brand); }
+.i18nfix__err { margin: 0; color: var(--bad); font-size: var(--step--1); }
+.i18nfix__privacy {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--step--2, 13px);
+  line-height: 1.5;
+}
+.i18nfix__privacy svg { flex-shrink: 0; margin-top: 2px; }
+.i18nfix__thanks { display: flex; gap: 8px; align-items: center; margin: 0; color: var(--text-strong); }
+.i18nfix__thanks svg { color: var(--good, var(--brand)); flex-shrink: 0; }
+.i18nfix__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.i18nfix__actions .ui-btn { min-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .i18nfix-backdrop > .ui-dialog { animation: none; }
+}

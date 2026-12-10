@@ -73,7 +73,7 @@ test('filtr dəyişəndə siyahı sıfırlanır və yuxarı qalxır', async ({ p
   // Axtarış da sıfırlayır
   await page.getByRole('group', { name: 'Kateqoriyalar' }).getByRole('button', { name: 'Hamısı', exact: true }).click()
   await page.evaluate(() => window.scrollTo(0, 0))
-  await page.getByRole('searchbox').fill('namaz')
+  await page.getByRole('searchbox', { name: 'Hədis axtar...' }).fill('namaz')
   await expect(page.locator(CARDS).first()).toBeVisible()
   await expect.poll(() => page.locator(CARDS).count()).toBeLessThanOrEqual(30)
   expectCleanConsole(consoleProblems)

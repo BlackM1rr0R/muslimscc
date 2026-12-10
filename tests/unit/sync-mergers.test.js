@@ -159,7 +159,7 @@ describe('açar birləşdiriciləri', () => {
   })
   it('pozuq JSON → ziddiyyət; birləşdiricisiz açar → ziddiyyət', () => {
     expect(runMerger('hadith_favs', '{oops', '[1]')).toBe(CONFLICT)
-    expect(runMerger('hifz_progress', '{}', '{"1":2}')).toBe(CONFLICT)
+    expect(runMerger('mergerless_test_v1', '{}', '{"1":2}')).toBe(CONFLICT)
   })
 })
 
@@ -213,17 +213,17 @@ describe('mergeData (3 tərəfli)', () => {
 
 describe('planMerge / applyMerge (yeni cihaz, baza yoxdur)', () => {
   it('birləşdiricisi olan açarlar ziddiyyət sayılmır və birləşir; qalanlar — seçim', () => {
-    const local = { dua_favs: '[5]', hifz_progress: '{"1":2,"2":2}', [LIFE_KEY]: lifeStr(lifeWith([1])), only_local: 'L', muslim_cc_lang: 'en' }
-    const remote = { dua_favs: '[6]', hifz_progress: '{"1":2}', [LIFE_KEY]: lifeStr(lifeWith([9])), only_remote: 'R', muslim_cc_lang: 'az' }
+    const local = { dua_favs: '[5]', mergerless_test_v1: '{"1":2,"2":2}', [LIFE_KEY]: lifeStr(lifeWith([1])), only_local: 'L', muslim_cc_lang: 'en' }
+    const remote = { dua_favs: '[6]', mergerless_test_v1: '{"1":2}', [LIFE_KEY]: lifeStr(lifeWith([9])), only_remote: 'R', muslim_cc_lang: 'az' }
     const p = planMerge(local, remote)
-    expect(p.conflicts).toEqual(['hifz_progress'])
+    expect(p.conflicts).toEqual(['mergerless_test_v1'])
     expect(p.merged.sort()).toEqual(['dua_favs', LIFE_KEY].sort())
     expect(p.localOnly).toEqual(['only_local'])
     expect(p.remoteOnly).toEqual(['only_remote'])
 
     const st = store(local)
     const res = applyMerge({ data: remote, count: 5 }, 'remote', st)
-    expect(st.getItem('hifz_progress')).toBe('{"1":2}')                    // ziddiyyət → hesabdakı
+    expect(st.getItem('mergerless_test_v1')).toBe('{"1":2}')                    // ziddiyyət → hesabdakı
     expect(JSON.parse(st.getItem('dua_favs'))).toEqual([5, 6])              // birləşdi
     expect(countBits(sanitizeLife(JSON.parse(st.getItem(LIFE_KEY))).e)).toBe(2)
     expect(st.getItem('only_local')).toBe('L')
@@ -233,7 +233,7 @@ describe('planMerge / applyMerge (yeni cihaz, baza yoxdur)', () => {
 
     const st2 = store(local)
     applyMerge({ data: remote, count: 5 }, 'local', st2)
-    expect(st2.getItem('hifz_progress')).toBe('{"1":2,"2":2}')
+    expect(st2.getItem('mergerless_test_v1')).toBe('{"1":2,"2":2}')
   })
   it('fərq yoxdursa — göndərmə lazım deyil', () => {
     const st = store({ a: '1' })
@@ -246,5 +246,23 @@ describe('planMerge / applyMerge (yeni cihaz, baza yoxdur)', () => {
     expect(st.getItem('b')).toBeNull()
     expect(st.getItem('c')).toBe('3')
     expect(st.getItem('muslim_cc_sync')).toBe('keep')
+  })
+})
+
+describe('oxuma yeri: quran_bookmark və muslim_cc_hadith_last — ən son oxunan qalır (2026-12-10)', () => {
+  it('iki cihaz fərqli yerdədir → ziddiyyət yox, vaxtı təzə olan qalib gəlir', () => {
+    const phone = J({ surah: 2, ayah: 50, name: 'Bəqərə', time: 2000 })
+    const desk = J({ surah: 2, ayah: 7, name: 'Bəqərə', time: 1000 })
+    expect(runMerger('quran_bookmark', desk, phone, undefined)).toBe(phone)
+    expect(runMerger('quran_bookmark', phone, desk, undefined)).toBe(phone)
+    const r = mergeData({ quran_bookmark: desk }, { quran_bookmark: phone }, { quran_bookmark: J({ surah: 1, time: 1 }) })
+    expect(r.conflicts).toEqual([])
+    expect(r.data.quran_bookmark).toBe(phone)
+    const h1 = J({ src: 'lib', book: 'bukhari', sec: 1, n: 50, lang: 'az', at: 9 })
+    const h2 = J({ src: 'lib', book: 'bukhari', sec: 1, n: 7, lang: 'az', at: 3 })
+    expect(runMerger('muslim_cc_hadith_last', h2, h1, undefined)).toBe(h1)
+  })
+  it('pozuq dəyər → köhnə qayda (ziddiyyət)', () => {
+    expect(runMerger('quran_bookmark', 'L', J({ surah: 2, time: 1 }), undefined)).toBe(CONFLICT)
   })
 })

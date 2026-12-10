@@ -9,6 +9,7 @@ import Icon from '../Icon'
 import Stage3D from '../space3d/Stage3D'
 import S3Sources from '../space3d/S3Sources'
 import { num } from '../space3d/num'
+import useSettled from '../../hooks/useSettled'
 import UdFallback from './UdFallback'
 import { UD_DOMES, UD_VIEWS, clampPitch, norm360, orientBasis, srcList } from './udData'
 
@@ -56,7 +57,8 @@ export default function UnderDomeExplore({ t }) {
     } catch { setGyro('fail') }
   }
   const look = (pitch) => { stopGyro(); setView(v => ({ ...v, pitch })) }
-  const yawShown = Math.round(norm360(-view.yaw))
+  // Sürükləmədə yaw hər kadrda dəyişir — status (canlı bölgə) yalnız baxış dayananda yenilənir
+  const yawShown = useSettled(Math.round(norm360(-view.yaw)))
   const status = gyro === 'off' ? t.looking(yawShown) : t.gyro[gyro]
   return (
     <figure className="ui-card s3-panel" data-testid="ud-explore" data-dome={id} data-yaw={Math.round(view.yaw)} data-pitch={Math.round(view.pitch)}>

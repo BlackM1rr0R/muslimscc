@@ -19,6 +19,10 @@
 // Hər uğurlu göndərmə / gətirmə / qoşulmadan sonra blokun açıq məlumatı "baza" kimi
 // IndexedDB-də saxlanılır (utils/syncBase) — avtomatik rejim 409-da 3 tərəfli birləşdirir
 // (utils/autoSync → utils/syncMerge). Unutmada baza da silinir.
+// İtən cavab: PUT-dan əvvəl göndərilən blokun heşi "pend" kimi yazılır (cavab gələndə silinir).
+// Vərəq bağlanarkən (visibilitychange → push) PUT serverə çatıb cavab itərsə, növbəti 409-da
+// serverdəki blokun heşi pend-ə bərabərdirsə — o, bu cihazın öz göndərməsidir: baza odur,
+// birləşmə serverdəkinə bərabərdirsə yeni PUT edilmir (tests/unit/auto-sync-lost-response.test.js).
 // ═══════════════════════════════════════════════════════
 import { apiFetch, ApiError } from '../api/http'
 import { deriveKeys, generateCode, normalizeCode, encryptText, decryptText } from './syncCrypto'
@@ -43,14 +47,31 @@ async function upload(code, version) {
   const backup = collectBackup()
   const blob = await encryptText(key, JSON.stringify(backup))
   if (blob.length > MAX_BLOB) throw new Error('too_big')
+  const hash = hashData(backup.data)
+  // Göndərilən blokun heşi — cavab itərsə (vərəq bağlanır, şəbəkə kəsilir) PUT serverə çatmış ola
+  // bilər; növbəti 409-da serverdəki blok elə budursa, o, bu cihazın öz göndərməsidir (autoSync).
+  const prevPend = readSync()?.pend
+  setPend(code, hash)
   try {
     const r = await apiFetch(path(id), { method: 'PUT', body: { blob, version } })
     await setBase(code, r.version, backup.data)
-    return { version: r.version, updatedAt: r.updatedAt, count: backup.count, hash: hashData(backup.data) }
+    return { version: r.version, updatedAt: r.updatedAt, count: backup.count, hash }
   } catch (e) {
+    // cavab gəldi — server BU bloku qəbul etməyib; əvvəlki cavabsız göndərmə (varsa) hələ naməlumdur
+    if (e instanceof ApiError) setPend(code, prevPend || null)
     if (e instanceof ApiError && e.status === 409) return { conflict: true, version: e.body?.version ?? null }
     throw e
   }
+}
+
+/** Cavabı gözlənilən göndərmənin heşi (sync.pend) — null: sil */
+function setPend(code, hash) {
+  const s = readSync()
+  if (!s || s.code !== code) return
+  const next = { ...s }
+  if (hash) next.pend = hash
+  else delete next.pend
+  writeSync(next)
 }
 
 /** Sinxronizasiyanı aç: yeni kod, ilk göndəriş. Qaytarır: { code } */
@@ -101,7 +122,9 @@ export function link(remote) {
 export async function rebase(remote) {
   const s = readSync()
   if (!s || s.code !== remote.code) return
-  writeSync({ ...s, version: remote.version })
+  const next = { ...s, version: remote.version }
+  delete next.pend                      // gözlənilən göndərmə artıq bu bloka daxildir
+  writeSync(next)
   await setBase(remote.code, remote.version, remote.backup.data)
 }
 
@@ -130,7 +153,9 @@ export async function push() {
   if (!s) throw new Error('not_linked')
   const r = await upload(s.code, s.version)
   if (r.conflict) return { conflict: true }
-  writeSync({ ...s, version: r.version, syncedAt: new Date().toISOString(), hash: r.hash })
+  const next = { ...(readSync() || s), version: r.version, syncedAt: new Date().toISOString(), hash: r.hash }
+  delete next.pend
+  writeSync(next)
   return { ok: true, count: r.count }
 }
 

@@ -12,6 +12,7 @@ import * as PREP from '../../src/utils/ramadanPrep.js'
 import * as PREP_TEXT from '../../src/components/ramadanPrep/prepText.js'
 import * as GUIDE from '../../src/data/ramadanGuide.js'
 import * as HIJRI from '../../src/utils/hijri.js'
+import { ramadanDayLabel } from '../../src/utils/ramadan.js'
 
 const { openDb } = require('../../server/db.js')
 const ig = require('../../server/instagram.js')
@@ -74,7 +75,7 @@ function siteView(day) {
 
 describe('Ramazan geri sayımı — məlumat faylı saytla eynidir', () => {
   it('instagram-ramadan-data.js mənbə ilə eynidir (scripts/build-instagram-data.mjs)', () => {
-    const src = { ...RANGE, ...PREP, ...PREP_TEXT, ...GUIDE, ...HIJRI }
+    const src = { ...RANGE, ...PREP, ...PREP_TEXT, ...GUIDE, ...HIJRI, ramadanDayLabel }
     expect(JSON.parse(JSON.stringify(DATA))).toEqual(buildRamadanData(src))
   })
 

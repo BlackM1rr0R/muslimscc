@@ -215,7 +215,7 @@ test.describe('stub ilə', () => {
     expect(await activeSrc(page)).toBe('')
     // Yazı sahəsində boşluq oynatmır
     await page.getByRole('button', { name: 'Ayəyə keç' }).click()
-    await page.getByRole('spinbutton', { name: 'Ayənin nömrəsi' }).press('Space')
+    await page.getByRole('combobox', { name: 'Ayənin nömrəsi' }).press('Space')
     expect(await activeSrc(page)).toBe('')
     expectCleanConsole(consoleProblems)
   })

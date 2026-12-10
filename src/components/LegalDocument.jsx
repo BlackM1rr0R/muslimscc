@@ -1,4 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
+// Xarici link yalnız http(s)/mailto/saytdaxili yol ilə (src/utils/i18nCheck.js)
+import { SAFE_HREF } from '../utils/i18nCheck'
 import { useLang } from '../contexts/LangContext'
 import { BRAND, filled, tr, brandName } from '../config/brand'
 import { LEGAL_KEYS, LEGAL_TITLES, legalPath, isRouted } from './legalLinks'
@@ -249,8 +251,11 @@ function Inline({ text, v, lang, setPage }) {
             onClick={(e) => { if (setPage && isRouted(key) && isPlainClick(e)) { e.preventDefault(); setPage(key) } }}
           >{label}</a>,
         )
-      } else {
+      } else if (SAFE_HREF.test(href)) {
         out.push(<a key={m.index} href={href} target="_blank" rel="noopener noreferrer" className="lg-ext">{label}</a>)
+      } else {
+        // Dərin müdafiə: javascript:, data:, //yad-host və s. — link YOX, adi mətn (lüğət mətni ziyarətçi təklifindən gələ bilər)
+        out.push(label)
       }
     }
     last = INLINE.lastIndex

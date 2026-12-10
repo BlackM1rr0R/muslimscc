@@ -122,10 +122,14 @@ describe('dini məzmun — yalnız saytın Ramazan bələdçisindən (verbatim, 
     expect(block('suhoor-iftar', 'dua').src.en).toBe('Abu Dawud 2357 (al-Albani: hasan)')
     expect(block('eid', 'hadith').src.en).toMatch(/1909/)
   })
-  it('Qədr gecəsinin duası — Tirmizi 3513 (əl-Albani: səhih), mətni dəyişməyib', () => {
+  // 2026-12-10 (content-review): «كَرِيمٌ»-siz — İbn Macə 3850-də hərfən belədir (hadith-api); saytın digər nüsxələri
+  // (hadiths.js id 310, quotes.js) ilə eyni. Tərcümələrdən yalnız «Kərim / Generous» sözü çıxarılıb.
+  it('Qədr gecəsinin duası — Tirmizi 3513, İbn Macə 3850 (əl-Albani: səhih), «كَرِيمٌ»-siz', () => {
     const d = block('laylat-al-qadr', 'dua')
-    expect(d.ar).toBe('اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي')
-    expect(d.src.en).toBe('Tirmidhi 3513 (al-Albani: sahih)')
+    expect(d.ar).toBe('اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي')
+    expect(d.src.en).toBe('Tirmidhi 3513, Ibn Majah 3850 (al-Albani: sahih)')
+    for (const l of ['az', 'en', 'ru', 'tr']) expect(d.text[l]).not.toMatch(/Kərim|Generous|Щедр|kerim/i)
+    for (const l of ['az', 'en', 'ru', 'tr']) expect(d.translit[l]).not.toMatch(/k[əa]r[iī]mun|карымун|kerîmün/i)
     for (const l of ['az', 'en', 'ru', 'tr']) expect(d.text[l]).toBeTruthy()
   })
 })

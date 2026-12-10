@@ -24,6 +24,9 @@ import Icon from '../Icon'
 import { pickUi } from '../../utils/uiText'
 import { gregorianToHijri, addGDays, weekdayOf, formatHijri } from '../../utils/hijri'
 import { pickNowItems, hmToSecs, secsToHm } from '../../utils/nowForYou'
+import { ramadanStatus } from '../../utils/ramadanPrep'
+import { gKey } from '../../utils/hijri'
+import { dayLabel } from '../../utils/dayLabel'
 
 const T = {
   az: {
@@ -33,6 +36,7 @@ const T = {
     fastToday: 'Bu gün sünnə orucu günüdür', fastTomorrow: 'Sabah sünnə orucu günüdür', fridayEve: 'Sabah cümədir', focus: 'Quranla bir neçə dəqiqə',
     afterFajr: 'Sübhdən sonra · {time}', afterIsha: 'İşadan sonra · {time}', iftarAt: 'Məğrib (iftar): {time}', next: 'Növbəti namaz: {prayer} {time}', fridayWhy: 'Cümənin fəziləti və hökmləri',
     mon: 'Bazar ertəsi', thu: 'Cümə axşamı', bid: 'Ağ günlər (13–15)', shawwal: 'Şəvvalın altı günü', ashura: 'Aşura', tasua: 'Tasua', loading: 'Təkliflər hazırlanır',
+    ramadanSoon: (n) => `Ramazana ${n} gün qaldı`, startsOn: (d) => `Gözlənilən başlanğıc: ${d}`, moon: 'hilalın görülməsinə bağlıdır',
   },
   en: {
     ey: 'Right now', title: 'Now for you',
@@ -41,6 +45,7 @@ const T = {
     fastToday: 'Today is a Sunnah fast day', fastTomorrow: 'Tomorrow is a Sunnah fast day', fridayEve: 'Tomorrow is Friday', focus: 'A few minutes with the Quran',
     afterFajr: 'After Fajr · {time}', afterIsha: 'After Isha · {time}', iftarAt: 'Maghrib (iftar): {time}', next: 'Next prayer: {prayer} at {time}', fridayWhy: 'Friday — virtues and rulings',
     mon: 'Monday', thu: 'Thursday', bid: 'The white days (13–15)', shawwal: 'Six days of Shawwal', ashura: 'Ashura', tasua: 'Tasu‘a', loading: 'Preparing suggestions',
+    ramadanSoon: (n) => (n === 1 ? '1 day until Ramadan' : `${n} days until Ramadan`), startsOn: (d) => `Expected start: ${d}`, moon: 'depends on the moon sighting',
   },
   ru: {
     ey: 'Сейчас', title: 'Сейчас для вас',
@@ -49,6 +54,7 @@ const T = {
     fastToday: 'Сегодня день желательного поста', fastTomorrow: 'Завтра день желательного поста', fridayEve: 'Завтра пятница', focus: 'Несколько минут с Кораном',
     afterFajr: 'После фаджра · {time}', afterIsha: 'После иша · {time}', iftarAt: 'Магриб (ифтар): {time}', next: 'Следующий намаз: {prayer} в {time}', fridayWhy: 'Пятница — достоинства и нормы',
     mon: 'Понедельник', thu: 'Четверг', bid: 'Белые дни (13–15)', shawwal: 'Шесть дней шавваля', ashura: 'Ашура', tasua: 'Тасуа', loading: 'Готовим подсказки',
+    ramadanSoon: (n) => `До Рамадана ${n} ${ruDays(n)}`, startsOn: (d) => `Ожидаемое начало: ${d}`, moon: 'зависит от видения месяца',
   },
   ar: {
     ey: 'الآن', title: 'الآن لك',
@@ -57,6 +63,7 @@ const T = {
     fastToday: 'اليوم من أيام صيام السنة', fastTomorrow: 'غدًا من أيام صيام السنة', fridayEve: 'غدًا الجمعة', focus: 'دقائق مع القرآن',
     afterFajr: 'بعد الفجر · {time}', afterIsha: 'بعد العشاء · {time}', iftarAt: 'المغرب (الإفطار): {time}', next: 'الصلاة التالية: {prayer} في {time}', fridayWhy: 'الجمعة — الفضل والأحكام',
     mon: 'الاثنين', thu: 'الخميس', bid: 'الأيام البيض (13–15)', shawwal: 'ست من شوال', ashura: 'عاشوراء', tasua: 'تاسوعاء', loading: 'جارٍ تجهيز الاقتراحات',
+    ramadanSoon: (n) => (n === 1 ? 'يوم واحد حتى رمضان' : n === 2 ? 'يومان حتى رمضان' : `${n} ${n <= 10 ? 'أيام' : 'يومًا'} حتى رمضان`), startsOn: (d) => `البداية المتوقعة: ${d}`, moon: 'بحسب رؤية الهلال',
   },
   tr: {
     ey: 'Şimdi', title: 'Şimdi sizin için',
@@ -65,9 +72,12 @@ const T = {
     fastToday: 'Bugün sünnet oruç günü', fastTomorrow: 'Yarın sünnet oruç günü', fridayEve: 'Yarın cuma', focus: 'Kur’an ile birkaç dakika',
     afterFajr: 'Sabah namazından sonra · {time}', afterIsha: 'Yatsıdan sonra · {time}', iftarAt: 'Akşam (iftar): {time}', next: 'Sıradaki namaz: {prayer} {time}', fridayWhy: 'Cuma — fazileti ve hükümleri',
     mon: 'Pazartesi', thu: 'Perşembe', bid: 'Beyaz günler (13–15)', shawwal: 'Şevval’in altı günü', ashura: 'Aşure', tasua: 'Tasua', loading: 'Öneriler hazırlanıyor',
+    ramadanSoon: (n) => `Ramazan’a ${n} gün kaldı`, startsOn: (d) => `Beklenen başlangıç: ${d}`, moon: 'hilalin görülmesine bağlıdır',
   },
 }
 
+// Rus dilində gün sözünün forması (bütöv ifadə üçün)
+const ruDays = (n) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'дня' : 'дней' }
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ''))
 const parseDate = (k) => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(k || ''); return m ? { year: +m[3], month: +m[2], day: +m[1] } : null }
 const fromDevice = () => { const d = new Date(); return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() } }
@@ -113,9 +123,13 @@ export default function NowForYou() {
     let secs = nowSecs
     if (!Number.isFinite(secs)) { const d = new Date(); secs = d.getHours() * 3600 + d.getMinutes() * 60 }
     const hijri = safeHijri(g)
+    // Ramazana qalan gün — saytın Ümmül-Qura hesabı (/road-to-ramadan ilə eyni)
+    let rs = null
+    try { rs = ramadanStatus(gKey(g)) } catch { rs = null }
     const items = pickNowItems({
       secs, times, weekday: weekdayOf(g), hijri,
       tomorrow: { weekday: weekdayOf(g1), hijri: safeHijri(g1) },
+      ramadan: rs?.phase === 'before' ? { daysLeft: rs.daysLeft, start: rs.range.s } : null,
     })
     return { items, hijri }
     // tick — dəqiqəlik yenilənmə
@@ -132,6 +146,7 @@ export default function NowForYou() {
     if (r.kind === 'fast') return t[r.r] || ''
     if (r.kind === 'tomorrowFriday') return t.fridayWhy
     if (r.kind === 'hijri' && data.hijri) return formatHijri(data.hijri, lang)
+    if (r.kind === 'ramadanSoon') return `${t.startsOn(dayLabel(r.start, lang))} · ${t.moon}`
     return ''
   }
 
@@ -158,8 +173,8 @@ export default function NowForYou() {
                   <a className="ui-card ui-card--interactive hp-now__item" href={href} onClick={onClick} data-now={it.id}>
                     <span className="ui-icon-tile ui-icon-tile--sm hp-now__ic" aria-hidden="true"><Icon name={it.icon} size={20} /></span>
                     <span className="hp-now__txt">
-                      <span className="hp-now__ttl">{t[it.id]}</span>
-                      <span className="hp-now__why">{reasonText(it)}</span>
+                      <span className="hp-now__ttl">{it.id === 'ramadanSoon' ? t.ramadanSoon(it.reason.n) : t[it.id]}</span>
+                      <span className="hp-now__why" title={it.id === 'ramadanSoon' ? reasonText(it) : undefined}>{reasonText(it)}</span>
                     </span>
                     <Icon name="arrow" size={16} className="hp-now__go ui-flip-rtl" />
                   </a>

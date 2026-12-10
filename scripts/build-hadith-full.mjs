@@ -76,7 +76,8 @@ const src = fs.readFileSync(path.join(ROOT, 'src/data/hadiths.js'), 'utf8')
 const tmp = path.join(CACHE, 'raw.mjs')
 fs.mkdirSync(CACHE, { recursive: true })
 fs.writeFileSync(tmp, src.slice(src.indexOf('const RAW')).replace('const RAW =', 'export const RAW ='))
-const { RAW } = await import(pathToFileURL(tmp).href)
+// TEXT_UNVERIFIED_IDS — mətni nömrədə tapılmayan, saytda gizlədilən rəvayətlər (hadiths.js)
+const { RAW, TEXT_UNVERIFIED_IDS } = await import(pathToFileURL(tmp).href)
 
 const { parseIsnad } = await import(pathToFileURL(path.join(ROOT, 'src/utils/isnad.js')).href)
 const { narratorIds } = await import(pathToFileURL(path.join(ROOT, 'src/data/hadithNarrators.js')).href)
@@ -210,6 +211,7 @@ const index = {}
 const narrators = {}
 for (const h of RAW) {
   if (!/\d/.test(String(h.source || ''))) continue
+  if (TEXT_UNVERIFIED_IDS && TEXT_UNVERIFIED_IDS.has(h.id)) continue
   let hit = null
   // Bütün istinadlar (", " / "; " ilə ayrılmış) — ilk tutuşan
   for (const part of String(h.source).split(/[;,]\s*(?=[A-ZƏİÜÖÇŞĞ])/)) {

@@ -470,60 +470,94 @@ html.no-cv .surah-card { content-visibility: visible; }
   align-items: end;
   gap: 6px 10px;
 }
-.qp-jump__row { display: flex; align-items: center; gap: 8px; }
-.qp-jump .qp-jump__input {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  font-size: 16px; /* iOS-da fokusda böyütmə olmasın */
-  font-variant-numeric: tabular-nums;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-.qp-jump__input::-webkit-inner-spin-button,
-.qp-jump__input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.qp-jump__of { flex-shrink: 0; color: var(--text-tertiary); font-size: 14px; font-weight: 500; }
+.qp-jump__label { grid-column: 1 / -1; }
 .qp-jump .qp-jump__go { min-height: 44px; gap: 6px; }
 .qp-jump__hint { grid-column: 1 / -1; }
 .qp-jump__hint.is-error { color: var(--bad); font-weight: 500; }
-.qp-jump__sub {
-  margin: 14px 0 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+
+/* Combobox (components/quran/AyahJump.jsx): sahə + «1–286» + siyahı düyməsi bir idarədə */
+.qp-combo { position: relative; display: flex; align-items: center; min-width: 0; }
+.qp-jump .qp-combo__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline-end: 96px; /* «1–286» və ox düyməsi üçün yer */
+  font-size: 16px; /* iOS-da fokusda böyütmə olmasın */
+  font-variant-numeric: tabular-nums;
+}
+.qp-combo__range {
+  position: absolute;
+  inset-inline-end: 44px;
   color: var(--text-tertiary);
   font-size: 13px;
   font-weight: 500;
+  pointer-events: none;
 }
-/* Ayə nömrələrinin şəbəkəsi — uzun surədə öz içində sürüşür */
-.qp-jump__grid {
+.qp-combo__toggle {
+  position: absolute;
+  inset-inline-end: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-  gap: 6px;
-  max-height: min(232px, 38vh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 2px;
-  margin: -2px;
-}
-.qp-jump__num {
-  min-height: 40px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-1);
+  border: 0;
+  background: none;
   color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color var(--dur-1) ease, color var(--dur-1) ease, transform var(--dur-1) var(--ease-out);
 }
-@media (hover: hover) { .qp-jump__num:hover { border-color: var(--brand-line); color: var(--brand); } }
-.qp-jump__num:active { transform: scale(0.94); }
-.qp-jump__num[aria-current="true"] { background: var(--brand-soft-2); border-color: var(--brand-line); color: var(--brand-strong); }
-[data-theme="dark"] .qp-jump__num[aria-current="true"] { color: var(--brand); }
-@media (pointer: coarse) { .qp-jump__num { min-height: 44px; } }
+.qp-combo__chev { transform: rotate(90deg); transition: transform var(--dur-2) var(--ease-out); }
+.qp-combo__chev.is-open { transform: rotate(-90deg); }
+@media (hover: hover) { .qp-combo__toggle:hover { color: var(--brand); } }
+
+/* Siyahı — öz içində sürüşür (səhifə yerində qalır), hər sətir ≥ 44 px */
+.qp-combo__list {
+  position: relative; /* offsetTop siyahıya görə */
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 4px;
+  max-height: min(264px, 40vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+.qp-combo__opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.qp-combo__n {
+  flex: 0 0 auto;
+  min-width: 2.6em;
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+}
+.qp-combo__txt {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  text-align: start;
+}
+@media (hover: hover) { .qp-combo__opt:hover { background: var(--surface-2); } }
+.qp-combo__opt.is-current .qp-combo__n { color: var(--brand-strong); }
+.qp-combo__opt.is-current { box-shadow: inset 3px 0 0 var(--brand-line); }
+[dir="rtl"] .qp-combo__opt.is-current { box-shadow: inset -3px 0 0 var(--brand-line); }
+.qp-combo__opt[aria-selected="true"] { background: var(--brand-soft-2); color: var(--text-primary); outline: 2px solid var(--brand-line); outline-offset: -2px; }
+[data-theme="dark"] .qp-combo__opt.is-current .qp-combo__n { color: var(--brand); }
 
 /* Surənin başlıq kartı — sakit panel: nömrə + ad (ərəbcə h1, yerli ad h2),
    altında açar göstəricilər (ayə · yer · səhifə · cüz) */
@@ -1055,7 +1089,7 @@ html.no-cv .surah-card { content-visibility: visible; }
   .qp-continue__bar::after { animation: none; }
   /* Vurğu sabit görünür, solmur — JS onu 2.6 s sonra götürür */
   .ayah-flash { animation: none; opacity: 1; }
-  .qp-jump__num { transition: none; }
+  .qp-combo__chev { transition: none; }
   .reader-progress > span,
   .surah-num::before,
   .surah-card,

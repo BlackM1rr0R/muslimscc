@@ -24,6 +24,8 @@ import './styles/AccessibilityWidget.css'
 // D dəstəsi: "Kəşf et" turu + menyuda "Yeni" nişanlarının "açıldı" qeydi. Host kiçikdir (adi import —
 // tur düyməsinin hadisəsi itməsin); turun özü və ilk gəliş təklifi öz içində tənbəl yüklənir.
 import TourHost from './components/tour/TourHost'
+// "Tərcüməni düzəlt" (44 əlavə dil) — kiçik host; seçim rejimi tənbəl chunk-dır (components/I18nFix.jsx)
+import I18nFixHost from './components/I18nFixHost'
 import QuranAudioHost from './components/quran/QuranAudioHost'
 import { lazyWhenIdle, whenIdle } from './utils/idle'
 import { usePageviews } from './api/analytics'
@@ -781,6 +783,7 @@ function AppInner() {
           sərhəddə olsa host o vaxta qədər mount olmur, "Turu başlat" kliki (qm-tour-open) itir və
           yeni səhifənin "Yeni" nişanı götürülmür. Host adi importdur; tur öz Suspense-i ilə yüklənir. */}
       <TourHost page={page} setPage={navigate} />
+      <I18nFixHost page={page} />
     </>
   )
 }

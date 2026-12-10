@@ -285,6 +285,11 @@ const P = {
   chevronLeft: <path d="m15 6-6 6 6 6" />,
   gift: <><rect x="3.5" y="8" width="17" height="4.5" rx="1" /><path d="M5 12.5v8h14v-8M12 8v12.5" /><path d="M12 8S10.5 3.5 8 4.2C6 4.8 7 8 12 8zM12 8s1.5-4.5 4-3.8C18 4.8 17 8 12 8z" /></>,
   megaphone: <><path d="m3.5 11 15-5v12l-15-4z" /><path d="M11.5 16.4a3 3 0 0 1-5.8-1.5" /><path d="M21 9.5v5" /></>,
+  // Menyu sətrinin əməliyyatları (SideNav): bərkit, arxivə at, arxivdən qaytar, "⋯"
+  pushpin: <><path d="M9 4h6l-1 5.5 3.5 3.5h-11L10 9.5z" /><path d="M12 13v7" /></>,
+  archiveBox: <><rect x="3.5" y="4.5" width="17" height="4.5" rx="1" /><path d="M5 9v9.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V9" /><path d="M10 13h4" /></>,
+  unarchive: <><rect x="3.5" y="4.5" width="17" height="4.5" rx="1" /><path d="M5 9v9.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V9" /><path d="M12 18v-6M9.5 14.5 12 12l2.5 2.5" /></>,
+  moreH: <><circle cx="5.5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="18.5" cy="12" r="1.2" /></>,
 }
 
 /**

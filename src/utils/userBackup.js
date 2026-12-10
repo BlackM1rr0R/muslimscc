@@ -32,6 +32,7 @@ const EXCLUDE_KEYS = new Set([
   'muslim_cc_landing_path', 'muslim_cc_visit_count',
   'muslim_cc_pwa_installed', 'install_dismissed',
   'muslim_cc_admin_default_city', 'qmOverlay',
+  'cached_prayer_times', // namaz/PrayerPage: son yüklənmiş vaxtlar — keşdir, hər cihazda gün/şəhərlə dəyişir (sinxronda ziddiyyət yaradırdı)
   LAST_BACKUP_KEY,
   'muslim_cc_motion', // zəif cihaz rejimi (utils/liteDevice) — cihaza aiddir
   'muslim_cc_sync',   // sinxronizasiya kodu + bu cihazın versiyası (utils/userSync) — cihaza aiddir

@@ -40,8 +40,13 @@ import useLifeRecorder from '../components/quran/useLifeRecorder'
 import OfflinePack from '../components/OfflinePack'
 import OfflineAudio from '../components/quran/OfflineAudio'
 import DeferRender from '../components/DeferRender'
+import { lazyPage } from '../utils/lazyPage'
 import { whenIdle } from '../utils/idle'
 import { initialAyahCount, nextAyahCount, needsFullRender } from '../components/quran/ayahWindow'
+import { createPlaceSaver, placeUrl } from '../components/quran/readingPlace'
+import { OVERLAY_KEY } from '../utils/useBackToClose'
+import AyahJump from '../components/quran/AyahJump'
+import { previewWords } from '../components/quran/ayahPicker'
 import { quranEncOptions, quranEncUrl, readTranslationChoices, translationFor, saveTranslationChoice, fetchQuranEncSura, fetchQuranEncMeta, quranEncEntry } from '../utils/quranEnc'
 import { diffWords } from '../utils/wordDiff'
 // Paralel tərcümə: seçim yaddaşı (kiçik); seçici, yükləyici və stillər — tənbəl komponentdə
@@ -235,11 +240,16 @@ function useVerseOfDay(lang) {
 
 // "Ayəyə keç" idarəsi (oxuyucunun panelində) və ayə nömrəsinin linki
 const JUMP_LABELS = {
-  az: { jump:'Ayəyə keç', field:'Ayənin nömrəsi', go:'Keç', pick:'Və ya siyahıdan seçin', link:'Bu ayənin linki', range: n => `1 ilə ${n} arasında rəqəm yazın` },
-  en: { jump:'Go to verse', field:'Verse number', go:'Go', pick:'Or pick from the list', link:'Link to this verse', range: n => `Enter a number from 1 to ${n}` },
-  ru: { jump:'Перейти к аяту', field:'Номер аята', go:'Перейти', pick:'Или выберите из списка', link:'Ссылка на этот аят', range: n => `Введите число от 1 до ${n}` },
-  ar: { jump:'انتقل إلى آية', field:'رقم الآية', go:'انتقل', pick:'أو اختر من القائمة', link:'رابط هذه الآية', range: n => `أدخل رقمًا من 1 إلى ${n}` },
-  tr: { jump:'Ayete git', field:'Ayet numarası', go:'Git', pick:'Ya da listeden seçin', link:'Bu ayetin bağlantısı', range: n => `1 ile ${n} arasında bir sayı yazın` },
+  az: { jump:'Ayəyə keç', field:'Ayənin nömrəsi', go:'Keç', pick:'Və ya siyahıdan seçin', link:'Bu ayənin linki', range: n => `1 ilə ${n} arasında rəqəm yazın`,
+    list:'Ayələr', show:'Ayələrin siyahısını aç', hide:'Ayələrin siyahısını bağla', count: n => `Uyğun ayə sayı: ${n}` },
+  en: { jump:'Go to verse', field:'Verse number', go:'Go', pick:'Or pick from the list', link:'Link to this verse', range: n => `Enter a number from 1 to ${n}`,
+    list:'Verses', show:'Open the list of verses', hide:'Close the list of verses', count: n => `Matching verses: ${n}` },
+  ru: { jump:'Перейти к аяту', field:'Номер аята', go:'Перейти', pick:'Или выберите из списка', link:'Ссылка на этот аят', range: n => `Введите число от 1 до ${n}`,
+    list:'Аяты', show:'Открыть список аятов', hide:'Закрыть список аятов', count: n => `Подходящих аятов: ${n}` },
+  ar: { jump:'انتقل إلى آية', field:'رقم الآية', go:'انتقل', pick:'أو اختر من القائمة', link:'رابط هذه الآية', range: n => `أدخل رقمًا من 1 إلى ${n}`,
+    list:'الآيات', show:'افتح قائمة الآيات', hide:'أغلق قائمة الآيات', count: n => `عدد الآيات المطابقة: ${n}` },
+  tr: { jump:'Ayete git', field:'Ayet numarası', go:'Git', pick:'Ya da listeden seçin', link:'Bu ayetin bağlantısı', range: n => `1 ile ${n} arasında bir sayı yazın`,
+    list:'Ayetler', show:'Ayet listesini aç', hide:'Ayet listesini kapat', count: n => `Eşleşen ayet sayısı: ${n}` },
 }
 
 // Azərbaycan dilində sıra şəkilçisi rəqəmin oxunuşuna görədir:
@@ -505,8 +515,13 @@ function useSurah(num, lang, attempt = 0) {
     let cancelled = false
     setLoading(true); setData(null); setError(null)
     const eds = lang === 'ar' ? 'ar.alafasy,ar.muyassar' : `ar.alafasy,${edition}`
-    fetchJSON(`https://api.alquran.cloud/v1/surah/${num}/editions/${eds}`)
-      .then(d => {
+    // CLS: başlıq altındakı tənbəl hissələrin chunk-ları ilə PARALEL — surə onlarla bir kadrda
+    // commit olunur (bax warmReader). Chunk xətası surəni saxlamır (hissə öz Suspense-i ilə gəlir).
+    Promise.all([
+      fetchJSON(`https://api.alquran.cloud/v1/surah/${num}/editions/${eds}`),
+      warmReader().catch(() => {})
+    ])
+      .then(([d]) => {
         if (cancelled) return
         const [arabic, trans] = Array.isArray(d?.data) ? d.data : []
         // Tərcümə məhz seçilmiş dilin nəşrindən gəlməlidir; gəlmədisə xəta
@@ -585,22 +600,24 @@ const QuranBreath = lazy(() => import('../components/quran/QuranBreath'))
 const SAJDAH_BADGE = { az: 'Səcdə', en: 'Sajdah', ru: 'Саджда', ar: 'سجدة', tr: 'Secde' }
 // v5.8: 3D Quran qalaktikası (three.js — yalnız bölməyə yaxınlaşanda)
 const QuranGalaxy = lazy(() => import('../components/quran/QuranGalaxy'))
-const loadRhythm = () => import('../components/quran/SurahRhythm')
-const SurahRhythm = lazy(loadRhythm)
-const SurahGlyph = lazy(() => import('../components/quran/viz/SurahGlyph'))
+// lazyPage: chunk yüklənibsə Suspense-siz, sinxron render (React.lazy ilk render-də HƏMİŞƏ suspend edir)
+const SurahRhythm = lazyPage(() => import('../components/quran/SurahRhythm'))
+const SurahGlyph = lazyPage(() => import('../components/quran/viz/SurahGlyph'))
 const SurahSpark = lazy(() => import('../components/quran/viz/SurahGlyph').then(m => ({ default: m.SurahSpark })))
-const loadInfographic = () => import('../components/quran/viz/SurahInfographic')
-const SurahInfographic = lazy(loadInfographic)
-// PERFORMANS (2026-11-29): oxuyucunun ilk ekranındakı tənbəl hissələr. Surənin məlumatı keçid
-// (startTransition) ilə render olunur — chunk hələ yüklənməyibsə React bütün oxuyucunun commit-ini
-// onun gəlişinə qədər saxlayırdı (toxunuşdan sonra +0.3–0.6 s boşluq). Siyahıda boş vaxtda və
+const SurahInfographic = lazyPage(() => import('../components/quran/viz/SurahInfographic'))
+// PERFORMANS (2026-11-29): oxuyucunun ilk ekranındakı tənbəl hissələr. Siyahıda boş vaxtda və
 // karta basılan anda (pointerdown) əvvəlcədən yüklənir.
-let readerWarm = false
+// CLS (2026-12-10, SEO nightly: /ar/quran/1-al-faatiha 0.15, /en/quran/36-yaseen > 0.1): birbaşa
+// açılışda bu hissələr <Suspense fallback={null}> ilə surədən SONRA peyda olub ayələri aşağı
+// itələyirdi. useSurah surəni yalnız bu Promise həll olandan sonra commit edir — oxuyucu bir
+// kadrda, tam qurulur (tests/unit/quran-reader-cls.test.js).
+let readerWarm = null
 const warmReader = () => {
-  if (readerWarm) return
-  readerWarm = true
-  loadRhythm().catch(() => { readerWarm = false })
-  loadInfographic().catch(() => { readerWarm = false })
+  if (!readerWarm) {
+    readerWarm = Promise.all([SurahRhythm.preload(), SurahInfographic.preload(), SurahGlyph.preload()])
+    readerWarm.catch(() => { readerWarm = null })
+  }
+  return readerWarm
 }
 const SurahNightSky = lazy(() => import('../components/quran/viz/SurahNightSky'))
 // Surə atmosferi — yalnız səhnəsi olan surədə və seçim açıq olanda yüklənir
@@ -762,77 +779,7 @@ const AyahCard = memo(function AyahCard({ verse, surahNum, lang, trLang = lang, 
   )
 })
 
-// ── "Ayəyə keç" paneli ──
-// Rəqəm sahəsi (Enter ilə, 1…N yoxlaması) + ayə nömrələrinin şəbəkəsi
-// (uzun surədə — məs. 286 ayə — barmaqla seçmək rahat olsun). Panel
-// yapışqan panelin altında açılır; Esc və ya kənara klik bağlayır.
-function AyahJump({ total, current, labels, onJump, onClose, inputRef, triggerRef, lang }) {
-  const [value, setValue] = useState('')
-  const [error, setError] = useState(false)
-  const panelRef = useRef(null)
-  const gridRef = useRef(null)
-
-  // Açılanda: sahəyə fokus, şəbəkədə cari ayə görünsün
-  useEffect(() => {
-    inputRef.current?.focus({ preventScroll: true })
-    const grid = gridRef.current
-    const cur = grid?.querySelector('[aria-current="true"]')
-    if (cur) {
-      const off = cur.getBoundingClientRect().top - grid.getBoundingClientRect().top + grid.scrollTop
-      grid.scrollTop = off - grid.clientHeight / 2 + cur.offsetHeight / 2
-    }
-  }, [inputRef])
-
-  // Kənara klik / Esc → bağla (Esc-də fokus açan düyməyə qayıdır)
-  useEffect(() => {
-    const onDown = e => {
-      if (panelRef.current?.contains(e.target) || triggerRef.current?.contains(e.target)) return
-      onClose(false)
-    }
-    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); onClose(true) } }
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
-  }, [onClose, triggerRef])
-
-  const submit = e => {
-    e.preventDefault()
-    const n = Number(String(value).trim())
-    if (!Number.isInteger(n) || n < 1 || n > total) { setError(true); inputRef.current?.focus(); return }
-    onJump(n)
-  }
-  const nums = useMemo(() => Array.from({ length: total }, (_, i) => i + 1), [total])
-  const hintId = 'qp-jump-hint'
-  return (
-    <div className="qp-jump ui-enter-drop" ref={panelRef} id="qp-jump" role="dialog" aria-label={labels.jump}>
-      <form className="qp-jump__form" onSubmit={submit} noValidate>
-        <label className="ui-field qp-jump__field">
-          <span className="ui-field__label">{labels.field}</span>
-          <span className="qp-jump__row">
-            <input ref={inputRef} className="ui-input qp-jump__input" type="number" inputMode="numeric"
-              min={1} max={total} step={1} dir="ltr" placeholder={current ? String(current) : '1'}
-              value={value} aria-invalid={error || undefined} aria-describedby={hintId}
-              onChange={e => { setValue(e.target.value); setError(false) }} />
-            <span className="qp-jump__of ui-num" dir="ltr" aria-hidden="true">/ {total}</span>
-          </span>
-        </label>
-        <button type="submit" className="ui-btn ui-btn--primary qp-jump__go">
-          {labels.go}<DirArrow />
-        </button>
-        <span id={hintId} className={`ui-field__hint qp-jump__hint${error ? ' is-error' : ''}`} role={error ? 'alert' : undefined}>
-          {labels.range(total)}
-        </span>
-      </form>
-      <p className="qp-jump__sub">{labels.pick}</p>
-      <div className="qp-jump__grid" ref={gridRef} role="group" aria-label={labels.pick}>
-        {nums.map(n => (
-          <button type="button" key={n} className="qp-jump__num ui-num" aria-current={n === current ? 'true' : undefined}
-            aria-label={capFirst(ayahLabel(n, lang))} onClick={() => onJump(n)}>{n}</button>
-        ))}
-      </div>
-    </div>
-  )
-}
+// «Ayəyə keç» paneli — components/quran/AyahJump.jsx (combobox: yaz və ya siyahıdan seç)
 
 function calcStreak(dates) {
   if (!dates.length) return 0
@@ -1070,6 +1017,8 @@ export default function QuranPage() {
     writeBookmark(bm)
     if (render) setBookmark(bm)
   }, [])
+  const saveBookmarkRef = useRef(saveBookmark)
+  saveBookmarkRef.current = saveBookmark
 
   // Ünvanı yenilə (s, a): /quran/<s>-<slug>?a=N. Siyahıdan açılış — yeni
   // tarixçə girişi (Geri → siyahı); oxuyucunun içində (növbəti surə, ayəyə
@@ -1137,27 +1086,32 @@ export default function QuranPage() {
   const ignoreScrollUntilRef = useRef(0)
   const placeIoRef = useRef(null)
   const userInputAtRef = useRef(0)
-  const pendingSaveRef = useRef(null)
-  const saveTimerRef = useRef(null)
-  const lastSaveRef = useRef(0)
 
-  // Yazma throttle: ən çox saniyədə bir dəfə, sonuncu dəyər itmir
-  const flushSave = useCallback(() => {
-    clearTimeout(saveTimerRef.current)
-    saveTimerRef.current = null
-    const p = pendingSaveRef.current
-    if (!p) return
-    pendingSaveRef.current = null
-    lastSaveRef.current = Date.now()
-    saveBookmark(p.s, p.n, { render: false })
-  }, [saveBookmark])
+  // Yazma növbəsi (components/quran/readingPlace.js): ən çox saniyədə bir dəfə, sonuncu dəyər itmir;
+  // hər yazı ünvanın ?a=N-ni də yeniləyir (köhnə ?a=7 sabah 50-ni silməsin); ünvan artıq bu
+  // surənin oxuyucusu deyilsə (başqa səhifəyə keçid) yeni yer qəbul edilmir
+  const placeSaverRef = useRef(null)
+  if (!placeSaverRef.current) {
+    placeSaverRef.current = createPlaceSaver({
+      save: (s, n) => saveBookmarkRef.current(s, n, { render: false }),
+      readerSurah: () => (typeof window === 'undefined' ? null : readLoc(window.location.pathname, '').s),
+      syncUrl: (s, n) => {
+        try {
+          // Açıq üst qatın (useBackToClose) tarixçə girişinə toxunmuruq — bağlanandan sonra yenilənir
+          if (window.history.state?.[OVERLAY_KEY]) return
+          const url = placeUrl(window.location, n)
+          if (url !== window.location.pathname + window.location.search + window.location.hash) {
+            // Marşrutlayıcıya xəbər vermədən (286 kart hər saniyə yenidən render olmasın); vəziyyət qalır
+            window.history.replaceState(window.history.state, '', url)
+          }
+        } catch { /* */ }
+      },
+    })
+  }
+  const flushSave = useCallback(() => { placeSaverRef.current.flush() }, [])
   const queueSave = useCallback((n) => {
-    if (!selectedRef.current) return
-    pendingSaveRef.current = { s: selectedRef.current, n }
-    const wait = 1000 - (Date.now() - lastSaveRef.current)
-    if (wait <= 0) flushSave()
-    else if (!saveTimerRef.current) saveTimerRef.current = setTimeout(flushSave, wait)
-  }, [flushSave])
+    if (selectedRef.current) placeSaverRef.current.queue(selectedRef.current, n)
+  }, [])
 
   // Ayəyə keç: hamar sürüşmə (hərəkət azaldılıbsa və ya yüklənmədən sonra — dərhal),
   // scroll-margin-top yapışqan panelin altında saxlayır (CSS), kart qısa vurğulanır
@@ -1213,6 +1167,7 @@ export default function QuranPage() {
       }).catch(() => {})
     }
     currentAyahRef.current = n
+    placeSaverRef.current.cancel()   // növbədəki köhnə yer bu seçimin üstünə yazılmasın
     saveBookmark(selectedRef.current, n, { render: false })
     setQuery(selectedRef.current, n)
     setFlash(f => {
@@ -1229,6 +1184,7 @@ export default function QuranPage() {
     haptic()
     setParSel(n)
     currentAyahRef.current = n
+    placeSaverRef.current.cancel()   // növbədəki köhnə yer bu seçimin üstünə yazılmasın
     saveBookmark(selectedRef.current, n, { render: false })
     setQuery(selectedRef.current, n)
     setFlash(f => {
@@ -1295,7 +1251,6 @@ export default function QuranPage() {
     const band = Math.max(80, Math.round((vh - top) * 0.35))
     const bottom = Math.max(0, vh - top - band)
     const visible = new Set()
-    let leaving = false
     const io = new IntersectionObserver(entries => {
       for (const e of entries) {
         const n = Number(e.target.dataset.ayah)
@@ -1313,24 +1268,26 @@ export default function QuranPage() {
       }) ?? sorted[sorted.length - 1]
       currentAyahRef.current = cur
       paintProgress(cur)
-      if (!leaving && armedRef.current && !jumpingRef.current) queueSave(cur)
+      if (armedRef.current && !jumpingRef.current) queueSave(cur)
     }, { rootMargin: `-${top}px 0px -${bottom}px 0px` })
     placeIoRef.current = io
     listRef.current.querySelectorAll('[data-ayah]').forEach(el => io.observe(el))
-    // "Geri" (popstate): oxuyucu bir an ekranda qalır, səhifə yuxarı sürüşür → 1-ci ayə "cari" görünüb
-    // yerin üstünə yazılırdı. Keçid başlayan kimi yer yazmanı söndür, növbədəki yazını ləğv et.
+    // popstate: «Geri» (oxuyucu bir an ekranda qalır, səhifə yuxarı sürüşür) VƏ üst qatın bağlanması
+    // (menyu, axtarış — useBackToClose history.back() edir). Əvvəl hər popstate yer yazmanı bu surə
+    // üçün HƏMİŞƏLİK söndürürdü: menyunu 7-ci ayədə açıb bağlayan 50-yə qədər oxusa da, yer 7 qalırdı.
+    // İndi oxuyucudan çıxmağı ünvan özü göstərir (readingPlace → queue ünvan başqadırsa rədd edir).
     const onPop = () => {
-      flushSave()            // geridən ƏVVƏL növbəyə düşən (həqiqi) yer itməsin
-      armedRef.current = false
-      leaving = true         // sonrakı sürüşmələr (marşrutlayıcının scrollTo-su) yer yazmasın
+      flushSave()            // keçiddən ƏVVƏL növbəyə düşən (həqiqi) yer itməsin
+      if (readLoc(window.location.pathname, '').s !== selectedRef.current) armedRef.current = false
     }
     window.addEventListener('popstate', onPop, true)
+    // Sürüşmə özü yazmanı «silahlandırmır» (brauzerin sürüşmə bərpası, App-in scrollTo-su, panel və
+    // şriftin itələməsi oxuma deyil) — yalnız aşağıdakı real giriş
     const onScroll = () => {
-      if (leaving || jumpingRef.current || performance.now() < ignoreScrollUntilRef.current) return
-      armedRef.current = true
+      if (!armedRef.current || jumpingRef.current || performance.now() < ignoreScrollUntilRef.current) return
       if (currentAyahRef.current) queueSave(currentAyahRef.current)
     }
-    // İstifadəçinin real girişi (təkər, toxunuş, klaviatura) — yazma dərhal
+    // İstifadəçinin real girişi (təkər, toxunuş, klaviatura, sürüşmə zolağını tutmaq) — yazma dərhal
     // "silahlanır", proqram sürüşməsinin gözləmə pəncərəsi ləğv olunur
     const onInput = () => {
       userInputAtRef.current = performance.now()
@@ -1345,6 +1302,9 @@ export default function QuranPage() {
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('wheel', onInput, { passive: true })
     window.addEventListener('touchmove', onInput, { passive: true })
+    // Sürüşmə zolağı (kompüter): yalnız sənədin özünə düşən basış — düymələr sayılmır
+    const onPointer = (e) => { if (e.target === document.documentElement) onInput() }
+    window.addEventListener('pointerdown', onPointer, { passive: true })
     window.addEventListener('keydown', onKeyScroll)
     window.addEventListener('pagehide', flushSave)
     document.addEventListener('visibilitychange', onHide)
@@ -1355,6 +1315,7 @@ export default function QuranPage() {
       window.removeEventListener('popstate', onPop, true)
       window.removeEventListener('wheel', onInput)
       window.removeEventListener('touchmove', onInput)
+      window.removeEventListener('pointerdown', onPointer)
       window.removeEventListener('keydown', onKeyScroll)
       window.removeEventListener('pagehide', flushSave)
       document.removeEventListener('visibilitychange', onHide)
@@ -1508,6 +1469,8 @@ export default function QuranPage() {
 
   const openSurah = (num, ayah) => {
     if (!num) return
+    // Əvvəlki surədə növbəyə düşən yer indi yazılsın — sonra (effektin təmizliyində) yeni surənin üstünə yox
+    flushSave()
     // Siyahıdan açılırsa yeri yadda saxla (əvvəlki/növbəti surədə yox)
     const fromList = !selected
     if (fromList) listScrollRef.current = window.scrollY
@@ -1752,7 +1715,10 @@ export default function QuranPage() {
           {/* Surədə irəliləyiş — panelin alt kənarında nazik xətt (JS birbaşa transform yazır) */}
           <span className="reader-progress" aria-hidden="true"><span ref={progressRef} /></span>
           {jumpOpen && ready && (
-            <AyahJump total={surah.verses.length} current={currentAyahRef.current} labels={jl} lang={lang}
+            <AyahJump total={surah.verses.length} current={currentAyahRef.current} labels={jl}
+              optionLabel={n => capFirst(ayahLabel(n, lang))}
+              preview={n => previewWords(lang === 'ar' ? surah.verses[n - 1]?.ar : surah.verses[n - 1]?.tr)}
+              previewLang={lang === 'ar' ? 'ar' : tlang} arrow={<DirArrow />}
               onJump={onJump} onClose={closeJump} inputRef={jumpInputRef} triggerRef={jumpBtnRef} />
           )}
         </div>

@@ -353,6 +353,8 @@ export const test = base.extend({
     }))
     // "Səhv bildir" / AI qiymətləndirməsi (server/feedback.js → POST /api/feedback)
     await page.route((u) => u.pathname === '/api/feedback', (route) => route.fulfill({ status: 201, json: { ok: true } }))
+    // "Tərcüməni düzəlt" (server/i18nSuggest.js → POST /api/i18n/suggest) — tests/e2e/i18n-fix.spec.js öz saxtasını qoyur
+    await page.route((u) => u.pathname === '/api/i18n/suggest', (route) => route.fulfill({ status: 201, json: { ok: true } }))
     // Namaz vaxtları abunəliyi və vidjet (server/ics.js) — brauzer adətən yalnız linki göstərir; açılsa — boş cavab
     await page.route((u) => u.pathname === '/api/prayer.ics', (route) => route.fulfill({ contentType: 'text/calendar', body: 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//muslims.cc//e2e//EN\r\nEND:VCALENDAR\r\n' }))
     await page.route((u) => u.pathname === '/api/prayer.json', (route) => route.fulfill({ json: { days: [] } }))

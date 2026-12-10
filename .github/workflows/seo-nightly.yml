@@ -57,4 +57,6 @@ jobs:
         run: npx --yes @lhci/cli@0.14.0 autorun --config=.lighthouserc.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
-        with: { name: lighthouse, path: .lighthouseci, retention-days: 14 }
+        # include-hidden-files: v4.4+ nöqtəli qovluqları susmaya görə atır — hesabat heç yüklənmirdi
+        # ("No files were found with the provided path: .lighthouseci", 2026-12)
+        with: { name: lighthouse, path: .lighthouseci, retention-days: 14, include-hidden-files: true }

@@ -84,10 +84,15 @@ test('klaviatura: Boşluq endirir, oxlar yazır, Boşluq qaldırır', async ({ p
 test('şəkil yalnız düymə ilə yüklənir', async ({ page }) => {
   const main = await open(page)
   await expect(main.getByTestId('sw-download')).toBeDisabled()
+  await expect(main.getByTestId('sw-download')).toHaveAttribute('aria-disabled', 'true')
   await stroke(page, main)
+  // Klaviatura ilə: şəkil hazırlanarkən düymə disabled olmur — fokus düymədə qalır
   const dl = page.waitForEvent('download')
-  await main.getByTestId('sw-download').click()
+  await main.getByTestId('sw-download').focus()
+  await page.keyboard.press('Enter')
   expect((await dl).suggestedFilename()).toBe('sand-muslims-cc.png')
+  await expect(main.getByTestId('sw-download')).toBeFocused()
+  await expect(main.getByTestId('sw-download')).not.toHaveAttribute('aria-disabled', 'true')
 })
 
 test.describe('hərəkətə icazə', () => {

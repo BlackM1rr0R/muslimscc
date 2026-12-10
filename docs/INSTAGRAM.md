@@ -124,6 +124,8 @@ IG_ENABLED=1
 # IG_CAROUSEL_TIME=11:00        # Asia/Baku
 # IG_RAMADAN=0                  # Ramazan geri sayımı story-sini söndürür (susmaya görə AÇIQ; yalnız Ramazana 90 … 1 gün qalanda işləyir)
 # IG_RAMADAN_TIME=07:00         # Ramazan story-sinin vaxtı (Asia/Baku)
+# IG_RAMADAN_SERIES=1           # Ramazan seriyası: Ramazandan əvvəlki 3 gün + Ramazanın hər günü bir feed postu (susmaya görə SÖNÜLÜ)
+# IG_RAMADAN_SERIES_TIME=16:00  # seriyanın vaxtı (Asia/Baku)
 # IG_ALT_TEXT=0                 # feed / karusel şəkillərinin alt_text-ini söndürür (susmaya görə açıq)
 # IG_LOCATION_ID=<rəqəm>        # məkan teqi (feed, reel, karusel); susmaya görə yoxdur
 # IG_INSIGHTS=0                 # statistikanı söndürür (susmaya görə açıq; icazə yoxdursa özü dayanır)
@@ -353,6 +355,7 @@ testlər: `tests/unit/server-instagram-growth.test.js`. Admin → Instagram → 
 | Statistika (insights) | **açıq** (icazə yoxdursa özü dayanır) | `IG_INSIGHTS=0` söndürür |
 | Reel-in ilk kadrı (hook) | **açıq** | — (CI renderi) |
 | Ramazan geri sayımı story-si | **açıq** (yalnız Ramazandan əvvəlki 90 gün) | `IG_RAMADAN=0` söndürür (+ `IG_RAMADAN_TIME`) |
+| Ramazan seriyası (feed) | sönülü | `IG_RAMADAN_SERIES=1` (+ `IG_RAMADAN_SERIES_TIME`) |
 
 ### Caption və heşteqlər
 
@@ -427,6 +430,46 @@ server ID-ni özü axtarmır və susmaya görə məkan **qoyulmur**. ID-ni tapma
   `/api/ig/card/<tarix>-ramadan-story.jpg` (7 gün saxlanır). Admin → Instagram → "Ramadan countdown (story)": vəziyyət,
   qalan gün, bugünkü addım, dərc vəziyyəti, superadmin üçün önizləmə.
 - Önizləmə: `TAG=$(cat .current_tag) docker compose exec -T api node scripts/instagram.js ramadan-preview --date <gün> > story.jpg`.
+
+### Ramazan seriyası (IG_RAMADAN_SERIES=1, susmaya görə sönülü)
+
+- **Ramazandan əvvəlki 3 gün** və **Ramazanın hər günü** bir əlavə **feed postu** (1080×1350, `night` teması — 13:00 `day` və
+  18:00 `dawn` arasında), susmaya görə **16:00** Asia/Baku (`IG_RAMADAN_SERIES_TIME`), +90 dəq tutma. Story yoxdur.
+  Ramazanın başlanğıcı geri sayım story-si ilə eyni hesabdır (`instagram-ramadan-data.js → years`, Ümmül-Qura) —
+  **gözlənilən** tarixdir, yerli elan hilalın görülməsinə görə bir gün fərqlənə bilər. Ramazan 1448: **2027-02-05** (3 gün qalmış)
+  … **2027-03-08** (29-cu gün); Ümmül-Qura ilə 1448-in Ramazanı 29 gündür, ona görə 30-cu gün postu bu il yoxdur (32 post).
+- Kart və caption **adi postların qaydaları ilə eynidir** (ərəbcə, tərcümə, mənbə, "Səhih" yalnız Buxari / Müslim, ikidilli
+  caption, `alt_text`, ≤ 5 heşteq, mətn qısaldılmır). Fərq yalnız başlıqdadır: "Ramazanın 5-ci günü" / "Day 5 of Ramadan"
+  (saytın `utils/ramadan → ramadanDayLabel`), əvvəlki günlərdə "Ramazana 3 gün qaldı" (prepText). Heşteq hovuzu `ramadan`
+  (`#ramazan #oruc`, `#ramadan #fasting …`, `#رمضان …`) — yandırmazdan əvvəl Instagram-da axtarın (yuxarıda "Caption və heşteqlər").
+- **Məzmun — yalnız saytın verbatim məlumatı**, `server/instagramRamadanSeries.js`-də yalnız istinadlar var (`BEFORE`, `DAYS`,
+  `RESERVE`): ayə — alquran.cloud (günün ayəsi ilə eyni nəşrlər), hədis — `daily-hadith-data.js` (yalnız Buxari / Müslim),
+  dua — `instagram-data.js` (`src/data/duas.js`) və Ramazan bələdçisinin iki duası (`src/data/ramadanGuide.js` → builder →
+  `instagram-ramadan-data.js → guideDuas`: iftar duası Əbu Davud 2357, Qədr gecəsinin duası Tirmizi 3513 — mənbə və Albani hökmü
+  bələdçidəki kimi; keçid `/ramadan#rp-g-<bölmə>`). Bələdçi dəyişəndə `node scripts/build-instagram-data.mjs` —
+  `tests/unit/server-instagram-ramadan.test.js` sinxronluğu, `server-instagram-ramadan-series.test.js` hər elementin saytda
+  olduğunu və mətnin hərfbəhərf eyni qaldığını yoxlayır. Siyahını content-reviewer yoxlamadan dəyişməyin.
+- Element kartda sığmırsa / ərəb yoxlamasından keçmirsə — `RESERVE`-dən sıradakı (loga yazılır). 2:185, 2:187, 33:35 və 97:1-5
+  feed kartına sığmır — ona görə seriyada yoxdur (97:1-3 var).
+- **Content-review (2026-12-10):** seriyada yalnız ərəb mətni göstərilən Buxari / Müslim nömrəsində **hərfən** olan hədislər var
+  (`tests/unit/hadith-text-verbatim.test.js`, hadith-api keşi). 64, 236, 237, 451, 813, 1442 saytda gizlədilib
+  (`hadiths.js → TEXT_UNVERIFIED_IDS`) və heç bir lentə düşmür; 2:184 və id 1 (Buxari 8 — tərcümə ərəbcə hissədən uzundur)
+  çıxarılıb; 97:1-3 — 20-ci gün (həmin axşam son on gecə başlayır). Qədr duası «كَرِيمٌ»-sizdir (Tirmizi 3513, İbn Macə 3850).
+- **97:1-3 az tərcüməsi:** Məmmədəliyev tərcüməsinin ayədən sonrakı izahı «(O, ramazan ayının on doqquzuna, … təsadüf edir).»
+  kartda və caption-da **göstərilmir** — `instagramRamadanSeries.js → AYAH_TRIM` (sabit nümunə; tapılmasa element yararsız sayılır,
+  mətn başqa cür dəyişdirilmir). Ayənin içindəki tərcüməçi mötərizələri qalır.
+- Hər caption-da (caption dillərində) qeyd: "Tarix yerli hilal müşahidəsinə və ya hesablamaya bağlıdır." / "The date depends on
+  local moon sighting or calculation." — keçiddən əvvəl.
+- Bir dəfə dərc: `instagram_posts` (gün, `ramadan-series`, `feed`), item `rseries:<hicri il>:<b|d><n>:<element>`; kart
+  `/api/ig/card/<tarix>-rseries-feed.jpg` (7 gün saxlanır). `scripts/instagram.js status` / admin API `ramadanSeries` sahəsi.
+- 24 saatlıq limit: Ramazanda gündə +1 post (cəmi ~8) — problem deyil.
+- **Dry-run (bütün günlər, dərc etmir, bazaya yazmır):**
+  `node server/scripts/instagram.js ramadan-series-preview --year 1448 --dir /tmp/rs [--lang en] [--no-render]` (lokal;
+  ayələr üçün alquran.cloud lazımdır) və ya konteynerdə `TAG=$(cat .current_tag) docker compose exec api node scripts/instagram.js ramadan-series-preview --year 1448 --dir /tmp/rs`.
+  Hər gün üçün tarix, başlıq, element, mənbə və caption çap olunur; kartlar qovluğa yazılır.
+- **Yandırmaq (sahib):** dry-run çıxışına və kartlara baxın → `api.env` → `IG_RAMADAN_SERIES=1` (istəsəniz
+  `IG_RAMADAN_SERIES_TIME=16:00`) → api-ni yenidən yaradın (yuxarıda "5. api env-i oxusun"). Ramazan bitəndə özü dayanır;
+  növbəti il 3 gün qalmış yenidən başlayır (dəyişəni silənə qədər).
 
 ### Reel-in ilk kadrı
 

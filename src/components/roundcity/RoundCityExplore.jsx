@@ -33,8 +33,9 @@ export default function RoundCityExplore({ t }) {
         </Stage3D>
       </div>
       <div className="s3-btns">
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm s3-nav" onClick={() => go(step - 1)} disabled={step === 0} data-testid="rc-prev"><Icon name="chevronLeft" className="ui-btn__icon ui-flip-rtl" />{t.prev}</button>
-        <button type="button" className="ui-btn ui-btn--primary ui-btn--sm s3-nav" onClick={() => go(step + 1)} disabled={step === RC_LAST} data-testid="rc-next">{t.next}<Icon name="chevron" className="ui-btn__icon ui-flip-rtl" /></button>
+        {/* aria-disabled, disabled yox: sonda klaviatura fokusu <body>-yə düşməsin (go() onsuz da sərhəddə qalır) */}
+        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm s3-nav" onClick={() => go(step - 1)} aria-disabled={step === 0 || undefined} data-testid="rc-prev"><Icon name="chevronLeft" className="ui-btn__icon ui-flip-rtl" />{t.prev}</button>
+        <button type="button" className="ui-btn ui-btn--primary ui-btn--sm s3-nav" onClick={() => go(step + 1)} aria-disabled={step === RC_LAST || undefined} data-testid="rc-next">{t.next}<Icon name="chevron" className="ui-btn__icon ui-flip-rtl" /></button>
         <span className="s3-pair" dir="ltr">
           <button type="button" className="s3-btn" onClick={() => turn(-30)} aria-label={t.left} data-testid="rc-left"><Icon name="chevronLeft" size={18} /></button>
           <button type="button" className="s3-btn" onClick={() => turn(30)} aria-label={t.right} data-testid="rc-right"><Icon name="chevron" size={18} /></button>

@@ -19,6 +19,8 @@
 //   STEP_TEXT; "g:<bölmə>" — Ramazan bələdçisinin başlığı ilə, səhifədəki stepView kimi), "N gün qaldı" ifadələri (T.daysLeft,
 //   bütöv cümlə), gözlənilən başlanğıc (T.startsOn), hicri ayların adları. src/ uzantısız import işlədir → esbuild ilə yığılır
 //   (scripts/server-lib/ramadan-entry.mjs). tests/unit/server-instagram-ramadan.test.js sinxronluğu yoxlayır.
+//   Ramazan seriyası üçün (server/instagramRamadanSeries.js): "Ramazanın N-ci günü" ifadələri (utils/ramadan → ramadanDayLabel)
+//   və Ramazan bələdçisinin dua blokları (src/data/ramadanGuide.js — ərəbcə, tərcümə, mənbə olduğu kimi).
 // ═══════════════════════════════════════════════════════
 import fs from 'node:fs'
 import path from 'node:path'
@@ -64,7 +66,7 @@ export const RAMADAN_LAST_YEAR = 1480
 
 /** src modulları (scripts/server-lib/ramadan-entry.mjs-in ixracları) → serverin məlumat faylı */
 export function buildRamadanData(src) {
-  const { ramadanRange, roadPlan, ROAD_DAYS, STEP_KINDS, T, STEP_TEXT, RAMADAN_GUIDE, HIJRI_MONTHS, HIJRI_SUFFIX, formatGregorian, parseGKey } = src
+  const { ramadanRange, roadPlan, ROAD_DAYS, STEP_KINDS, T, STEP_TEXT, RAMADAN_GUIDE, HIJRI_MONTHS, HIJRI_SUFFIX, formatGregorian, parseGKey, ramadanDayLabel } = src
   const pick = (obj, l) => (obj && (obj[l] ?? obj.en))
   const kinds = STEP_KINDS.slice()
   const steps = {}
@@ -106,7 +108,23 @@ export function buildRamadanData(src) {
   }
   const hijriMonths = Object.fromEntries(LANGS.map((l) => [l, pick(HIJRI_MONTHS, l).slice()]))
   const hijriSuffix = Object.fromEntries(LANGS.map((l) => [l, pick(HIJRI_SUFFIX, l)]))
-  return { roadDays: ROAD_DAYS, kinds, steps, daysLeft, labels, hijriMonths, hijriSuffix, years }
+  // ── Ramazan seriyası (server/instagramRamadanSeries.js): "Ramazanın N-ci günü" (utils/ramadan → ramadanDayLabel, saytdakı
+  //    kimi) və Ramazan bələdçisinin dua blokları OLDUĞU KİMİ (ərəbcə, tərcümə, mənbə + Albani hökmü — bələdçinin src-i) ──
+  const dayLabels = Object.fromEntries(LANGS.map((l) => [l, Array.from({ length: 30 }, (_, i) => ramadanDayLabel(i + 1, l))]))
+  const guideDuas = []
+  for (const sec of RAMADAN_GUIDE) {
+    for (const b of sec.blocks || []) {
+      if (b.t !== 'dua') continue
+      if (guideDuas.some((d) => d.id === sec.id)) throw new Error(`bələdçinin bölməsində bir neçə dua var: ${sec.id}`)
+      if (!b.ar || !b.src || !b.text) throw new Error(`bələdçi duası natamamdır: ${sec.id}`)
+      guideDuas.push({
+        id: sec.id, ar: b.ar,
+        t: Object.fromEntries(LANGS.filter((l) => l !== 'ar' && b.text[l]).map((l) => [l, b.text[l]])),
+        src: Object.fromEntries(LANGS.filter((l) => b.src[l]).map((l) => [l, b.src[l]])),
+      })
+    }
+  }
+  return { roadDays: ROAD_DAYS, kinds, steps, daysLeft, labels, hijriMonths, hijriSuffix, years, dayLabels, guideDuas }
 }
 
 /** Saytın modullarını esbuild ilə yaddaşda yığıb açır (node uzantısız importları həll etmir). */

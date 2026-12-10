@@ -18,7 +18,7 @@
 // Hadisə: window 'qm-autosync' { detail: { type: 'pushed' | 'pulled' | 'merged' | 'conflict' | 'error' } }
 //   merged: { changed } — bu cihaza yazılan (o biri cihazdan gələn) açarların sayı
 // ═══════════════════════════════════════════════════════
-import { readSync, push, fetchRemote, link, markSynced, dataHash, rebase } from './userSync'
+import { readSync, push, fetchRemote, link, markSynced, dataHash, hashData, rebase } from './userSync'
 import { getBase } from './syncBase'
 import { collectBackup } from './userBackup'
 
@@ -37,20 +37,32 @@ function announce(keys) {
 
 /**
  * push() 409 verdi: serverdəkini gətir, bazaya görə 3 tərəfli birləşdir, yaz, yenidən göndər.
- * → { status: 'merged', changed } | { status: 'conflict', keys } | { status: 'none' } (baza yoxdur) | { status: 'busy' }
+ * → { status: 'merged', changed } | { status: 'synced' } (serverdəki = bu cihazınkı, PUT yoxdur)
+ *   | { status: 'conflict', keys } | { status: 'none' } (baza yoxdur) | { status: 'busy' }
  */
 export async function mergeOnConflict(s) {
   let base = await getBase(s.code, s.version)
-  if (!base) return { status: 'none' }
+  // Cavabı itmiş göndərmə (vərəq bağlanarkən): PUT serverə çatıb, versiya/baza yazılmayıb
+  const pend = readSync()?.pend
+  if (!base && !pend) return { status: 'none' }
   const { mergeData, writeMerged } = await import('./syncMerge')   // tənbəl: birləşdiricilər yalnız lazım olanda
   const changed = new Set()
   for (let attempt = 0; attempt < 2; attempt++) {
     const remote = await fetchRemote(s.code)
+    const remoteHash = hashData(remote.backup.data)
+    // Serverdəki blok bu cihazın öz göndərməsidir → baza odur (öz məlumatımıza qarşı ziddiyyət yox)
+    if (attempt === 0 && pend && remoteHash === pend) base = remote.backup.data
+    if (!base) return { status: 'none' }
     const local = collectBackup().data
     const res = mergeData(local, remote.backup.data, base)
     if (res.conflicts.length) return { status: 'conflict', keys: res.conflicts }
     for (const k of writeMerged(res.data, local)) changed.add(k)
     await rebase(remote)               // yerli məlumat artıq serverdəkinin davamıdır
+    // Birləşmə serverdəkinə bərabərdir → göndəriləcək yeni heç nə yoxdur (artıq versiya yaratma)
+    if (dataHash() === remoteHash) {
+      markSynced(); announce(changed)
+      return changed.size ? { status: 'merged', changed: changed.size } : { status: 'synced' }
+    }
     const r = await push()
     if (!r.conflict) { announce(changed); return { status: 'merged', changed: changed.size } }
     base = remote.backup.data          // arada yenə göndərilib — yeni baza: indicə birləşdiyimiz blok
@@ -73,6 +85,7 @@ export async function autoSyncOnce({ now = Date.now(), force = false, pushOnly =
       if (r.conflict) {
         const m = await mergeOnConflict(s)
         if (m.status === 'merged') { emit('merged', { changed: m.changed }); return 'merged' }
+        if (m.status === 'synced') { emit('pushed'); return 'pushed' }   // serverdəki elə bu cihazınkıdır
         if (m.status === 'busy') return 'idle'
         emit('conflict', { keys: m.keys || [] }); return 'conflict'
       }

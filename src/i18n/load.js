@@ -9,6 +9,13 @@ const FILES = import.meta.glob('./[a-z][a-z].json')
 /** Bu dilin lüğəti varmı? */
 export const hasUiDict = (lang) => Boolean(FILES[`./${lang}.json`])
 
+/** Dilin lüğətini yalnız OXU (tətbiq etmədən) — admin «Tərcümə təklifləri» cari tərcüməni göstərir */
+export async function loadUiDict(lang) {
+  if (!hasUiDict(lang)) return null
+  const m = await FILES[`./${lang}.json`]()
+  return m.default || m
+}
+
 /**
  * Dilin lüğətini qoy (əsas dil və ya lüğəti olmayan dil — sil).
  * Qaytarır: dəyişiklik oldusa true.

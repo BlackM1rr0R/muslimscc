@@ -103,6 +103,34 @@ test('yer: oxlar, düymələr və sürükləmə; səs yalnız düymə ilə', asy
   expectCleanConsole(consoleProblems)
 })
 
+test('klaviatura: yüklənərkən «Play» fokusda qalır; yer oxunuşu seriyadan sonra bir dəfə elan olunur', async ({ page }) => {
+  const main = await open(page)
+  const box = main.getByTestId('spatial-adhan')
+  const readout = main.getByTestId('sad-readout')
+  await expect(readout).toHaveText('Courtyard. The minaret is ahead on the right, about 20 m away.')
+  // Canlı bölgə (role=status): on ox basışı bir seriyada — hər metr üçün ayrıca elan yoxdur
+  await readout.evaluate((el) => { window.__sadN = 0; new MutationObserver(() => { window.__sadN++ }).observe(el, { subtree: true, childList: true, characterData: true }) })
+  await main.getByTestId('sad-plan').evaluate((el) => { for (let i = 0; i < 10; i++) el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true })) })
+  await expect(box).toHaveAttribute('data-place', 'hall')
+  await expect(readout).toContainText('Prayer hall')
+  expect(await page.evaluate(() => window.__sadN)).toBeLessThanOrEqual(2)
+  // Yüklənmə ləngiyəndə düymə disabled olmur (aria-disabled) — fokus <body>-yə düşmür, təkrar Enter ikinci yükləmə başlatmır
+  let release
+  const gate = new Promise((r) => { release = r })
+  await page.route(/\/audio\/azan\.mp3(\?|$)/, async (route) => { await gate; await route.continue() })
+  const play = main.getByTestId('sad-play')
+  await play.focus()
+  await page.keyboard.press('Enter')
+  await expect(box).toHaveAttribute('data-state', 'loading')
+  await expect(play).toHaveAttribute('aria-disabled', 'true')
+  await expect(play).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(box).toHaveAttribute('data-state', 'loading')
+  release()
+  await expect(box).toHaveAttribute('data-state', /^(playing|error)$/, { timeout: 20_000 })
+  await expect(play).toBeFocused()
+})
+
 for (const from of ['adhan-reach', 'dome-acoustics']) {
   test(`${from} səhifəsindən keçid var`, async ({ page }) => {
     await page.goto(`/en/${from}`)

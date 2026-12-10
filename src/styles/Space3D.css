@@ -20,7 +20,8 @@
 .s3-canvas { pointer-events: none; opacity: 0; }
 .s3-stage[data-mode="gl"] .s3-canvas { opacity: 1; pointer-events: auto; cursor: grab; }
 .s3-stage[data-mode="gl"] .s3-canvas:active { cursor: grabbing; }
-.s3-stage[data-mode="gl"] .s3-fallback { visibility: hidden; }
+/* opacity, visibility yox: SVG-nin role=img adı WebGL-də də ekran oxuyucunun mətn alternatividir (kətan aria-hidden) */
+.s3-stage[data-mode="gl"] .s3-fallback { opacity: 0; pointer-events: none; }
 .s3-svg { display: block; width: 100%; height: 100%; }
 .s3-focus { border-radius: var(--radius-md); }
 .s3-focus:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
