@@ -1,10 +1,7 @@
 // v5.9 (3-cü partiya): əkiz ayələr, mövzular kainatı, Quranda adı keçən yerlər
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
-const scrollTo = async (page, loc) => {
-  for (let i = 0; i < 40 && !(await loc.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(150) }
-  await loc.scrollIntoViewIfNeeded()
-}
+const scrollTo = (page, loc) => reach(page, loc)
 
 test('Əkiz ayələr: 2:48 ↔ 2:123, fərqli sözlər işarəli, surə dəyişir', async ({ page }) => {
   await page.goto('/hifz')

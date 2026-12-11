@@ -1,10 +1,7 @@
 // v6.1: Mushafda canlı qiraət, Elm yolları, Peyğəmbərlər şəcərəsi, xəttatlıq kompozisiyası, Siyər tuneli
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
-const scrollTo = async (page, loc) => {
-  for (let i = 0; i < 50 && !(await loc.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(150) }
-  await loc.scrollIntoViewIfNeeded()
-}
+const scrollTo = (page, loc) => reach(page, loc)
 
 // 0.9 s səssiz WAV (8 kHz, 16 bit) — real oxutma üçün ("ended" hadisəsi gəlsin)
 function silentWav(sec = 0.9) {

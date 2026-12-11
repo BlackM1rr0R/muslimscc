@@ -1,12 +1,7 @@
 // v5.8 (3-cü partiya): Quran qalaktikası, 99 ad səması, Zen vizualizatoru
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
-async function scrollTo(page, testId) {
-  const el = page.getByTestId(testId)
-  for (let i = 0; i < 30 && !(await el.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(200) }
-  await el.scrollIntoViewIfNeeded()
-  return el
-}
+const scrollTo = (page, testId) => reach(page, testId)
 
 test('Quran qalaktikası: yüklənir, nazil olma sırası düyməsi', async ({ page }) => {
   await page.goto('/quran')

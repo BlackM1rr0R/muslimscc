@@ -1,11 +1,8 @@
 // v6.6: Ulduzlarla qiblə, Günəş tutulmaları, rəkət sayğacı, uşaq adları, elm adamları
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
-const scrollTo = async (page, loc) => {
-  for (let i = 0; i < 80 && !(await loc.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(150) }
-  await loc.scrollIntoViewIfNeeded()
-}
+const scrollTo = (page, loc) => reach(page, loc)
 
 test('Ulduzlarla qiblə: qübbə, Bakının qiblə bucağı, Qütb ulduzu üsulu, ayələr və vaxt sürüşdürücüsü', async ({ page }) => {
   // 2026-11-13 21:00 Bakı vaxtı — qaranlıq

@@ -1,10 +1,7 @@
 // v5.9 (2-ci partiya): İslam həndəsi naxışı, Hicrət 3D, səhifənin öz paylaşma şəkli
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
-const scrollTo = async (page, loc) => {
-  for (let i = 0; i < 40 && !(await loc.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(150) }
-  await loc.scrollIntoViewIfNeeded()
-}
+const scrollTo = (page, loc) => reach(page, loc)
 
 test('Naxış generatoru: kətan çəkilir, ulduz növü və bucaq dəyişir, divar kağızı yüklənir', async ({ page }) => {
   await page.goto('/quotes')

@@ -1,11 +1,8 @@
 // v6.3: Rəsdül-qiblə, dünyada oruc müddəti, Surələr şəhəri 3D, adı mənası ilə cütlə,
 // uşaqlar üçün dəstəmaz oyunu, rəvayət qalaktikası
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
-const scrollTo = async (page, loc) => {
-  for (let i = 0; i < 70 && !(await loc.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(150) }
-  await loc.scrollIntoViewIfNeeded()
-}
+const scrollTo = (page, loc) => reach(page, loc)
 
 test('Rəsdül-qiblə: geri sayım, şəhər vaxtı, 4 növbəti an', async ({ page }) => {
   await page.goto('/qibla')

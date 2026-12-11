@@ -27,11 +27,7 @@ export default function DeferRender({ children, height = '400px', rootMargin = '
     const go = () => { if (alive) setOn(true) }
     let io = null
     if (typeof IntersectionObserver === 'function' && ref.current) {
-      // Yuxarı sərhəd "sonsuz": yer tutucu ekranın ÜSTÜNƏ keçibsə də qurulur. Əks halda
-      // sürətli sürüşmə (fling, End, lövbər, yüklü CPU-da uzun kadr) onu iki kadr arasında
-      // tam ötüb keçəndə kəsişmə heç vaxt qeydə alınmır və bölmə əbədi boş qalırdı.
-      const below = String(rootMargin).trim().split(/\s+/)[0] || '0px'
-      io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) go() }, { rootMargin: `100000px 0px ${below} 0px` })
+      io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) go() }, { rootMargin })
       io.observe(ref.current)
     } else go()
     if (idle) whenIdle({ delay }).then(go)

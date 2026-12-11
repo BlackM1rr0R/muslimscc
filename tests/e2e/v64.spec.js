@@ -1,10 +1,7 @@
 // v6.4: Əsrin kölgəsi (/prayer), Quranın mozaikası (/quran)
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
-const scrollTo = async (page, loc) => {
-  for (let i = 0; i < 80 && !(await loc.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(150) }
-  await loc.scrollIntoViewIfNeeded()
-}
+const scrollTo = (page, loc) => reach(page, loc)
 
 test('Əsrin kölgəsi: əsr 1× anında kölgə günorta kölgəsi + 1 boy, 2× sonra', async ({ page }) => {
   await page.goto('/prayer')
