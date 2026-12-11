@@ -61,7 +61,7 @@ test.describe('telefon (360 px)', () => {
       await expect(c.locator('.hp-dr__src')).toHaveText(/^— \S/)
       await expect(c.locator('.hp-dr__tx')).not.toBeEmpty()
     }
-    await expect(b.getByTestId('dr-hadith').getByRole('link')).toHaveAttribute('href', /\/nawawi40#h-\d+$/)
+    await expect(b.getByTestId('dr-hadith').locator('a.hp-dr__more')).toHaveAttribute('href', /\/nawawi40#h-\d+$/)
     await expect(b.getByTestId('dr-ayah').getByRole('link')).toHaveAttribute('href', /\/quran\/\d+[^?]*\?a=\d+$/)
     await expect(b.getByTestId('dr-dua').getByRole('link')).toHaveAttribute('href', /\/duas$/)
     await expect(b.getByTestId('dr-dhikr').getByRole('link')).toHaveAttribute('href', /\/dhikr$/)
@@ -128,7 +128,7 @@ test('seçim günə bağlıdır: yenidən yükləmədə eyni, ertəsi gün başq
   await settle(page)
   await ready(page)
   const d1 = await arabicTexts(page)
-  const h1 = await block(page).getByTestId('dr-hadith').getByRole('link').getAttribute('href')
+  const h1 = await block(page).getByTestId('dr-hadith').locator('a.hp-dr__more').getAttribute('href')
   await page.reload()
   await settle(page)
   await ready(page)
@@ -139,7 +139,7 @@ test('seçim günə bağlıdır: yenidən yükləmədə eyni, ertəsi gün başq
   await ready(page)
   const d2 = await arabicTexts(page)
   expect(d2).not.toEqual(d1)
-  expect(await block(page).getByTestId('dr-hadith').getByRole('link').getAttribute('href')).not.toBe(h1)
+  expect(await block(page).getByTestId('dr-hadith').locator('a.hp-dr__more').getAttribute('href')).not.toBe(h1)
 })
 
 test('zikr sayğacı zikr səhifəsinin yaddaşını işlədir və yenidən yükləmədə qalır', async ({ page }) => {
