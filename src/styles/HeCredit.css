@@ -4,7 +4,8 @@
   margin: 0.35rem 0 0;
   font-size: 0.78rem;
   line-height: 1.45;
-  color: var(--text-muted, #6b7280);
+  /* --text-secondary: yerli mövzular (məs. yatma ekranı .slr--light/dark) onu yenidən təyin edir — kontrast AA */
+  color: var(--text-secondary, #4b5563);
   overflow-wrap: anywhere;
 }
 .he-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

@@ -68,8 +68,8 @@ test('kitab → bölmə → hədis: dərəcələr olduğu kimi, oxu pəncərəsi
   await expect(page.locator('.hl-card').nth(2).locator('.hl-grade')).toHaveCount(0)
   await expect(page.locator('.hl-card__tr')).toHaveCount(0)
 
-  // Axtarış bölmə daxilində
-  await page.locator('.hl-search input').fill('text 3')
+  // Axtarış bölmə daxilində — mətn yalnız ərəbcədir (tərcümə nəşrləri yoxdur), ərəbcə axtarılır
+  await page.locator('.hl-search input').fill('اختبار 3')
   await expect(page.locator('.hl-card')).toHaveCount(1)
   await page.locator('.hl-search input').fill('')
 
