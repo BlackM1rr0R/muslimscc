@@ -1,5 +1,5 @@
 // v5.8 (1-ci partiya): seçib paylaş, divar kağızı, yan ekran lövhəsi, 404 Qibləsi, Məkkə canlı yayımı
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
 test('seçib paylaş: ayə mətnini seçəndə menyu, "Şəkil kartı" sitat generatoruna aparır', async ({ page }) => {
   await page.goto('/quran/1-al-faatiha')
@@ -42,8 +42,7 @@ test('Məkkə canlı: önizləmə → YouTube iframe (rəsmi kanal)', async ({ p
   await page.goto('/holyplaces')
   await settle(page)
   const live = page.getByTestId('makkah-live')
-  for (let i = 0; i < 20 && !(await live.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(250) }
-  await live.scrollIntoViewIfNeeded()
+  await reach(page, live)
   await expect(live.locator('iframe')).toHaveCount(0)
   await live.getByTestId('mkl-watch').click()
   await expect(live.locator('iframe')).toHaveAttribute('src', /live_stream\?channel=UCos52azQNBgW63_9uDJoPDA/)

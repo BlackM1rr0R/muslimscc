@@ -1,5 +1,5 @@
 // v5.8 (4-cü partiya): Hilal AR, AR Kəbə düyməsi
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
 test('Hilal AR: açılır, Ayın istiqaməti və hündürlüyü göstərilir, tuşlananda "Ay buradadır"', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'yalnız toxunma ekranı')
@@ -30,8 +30,7 @@ test('AR Kəbə: Android-də Scene Viewer keçidi, model faylları verilir', asy
   await page.goto('/holyplaces')
   await settle(page)
   const k = page.getByTestId('kaaba-3d')
-  for (let i = 0; i < 20 && !(await k.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(250) }
-  await k.scrollIntoViewIfNeeded()
+  await reach(page, k)
   await expect(k.getByTestId('k3d-ar')).toHaveAttribute('href', /^intent:\/\/arvr\.google\.com\/scene-viewer.*kaaba\.glb/)
   expect((await request.get('/models/kaaba.glb')).status()).toBe(200)
   expect((await request.get('/models/kaaba.usdz')).status()).toBe(200)
@@ -41,8 +40,7 @@ test('3D Həcc yolu: addımlar, kamera uçuşu, mətn dəyişir', async ({ page 
   await page.goto('/hajjguide')
   await settle(page)
   const h = page.getByTestId('hajj-3d')
-  for (let i = 0; i < 30 && !(await h.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(250) }
-  await h.scrollIntoViewIfNeeded()
+  await reach(page, h)
   await expect(h.locator('canvas')).toHaveCount(1)
   const text = h.getByTestId('hj3-text')
   const before = await text.textContent()

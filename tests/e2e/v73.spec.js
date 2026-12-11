@@ -2,17 +2,8 @@
 // v7.3: Nəbəvi çətirləri, əl-İdrisi, Hicrət yolu, bir mudd su, ulduzlu gecə kartı, ad tuğrası,
 // Quranın yazı tarixi, günün sünnəsi, hilal müşahidələri, krossvord, yaddaş oyunu
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach } from './fixtures.js'
 
-async function reach(page, testId) {
-  const el = page.getByTestId(testId)
-  for (let i = 0; i < 80 && !(await el.count()); i++) {
-    await page.evaluate(() => window.scrollBy(0, 600))
-    await page.waitForTimeout(150)
-  }
-  await el.scrollIntoViewIfNeeded()
-  return el
-}
 
 test('Nəbəvi çətirləri: günorta açıq, gecə bağlı', async ({ page, consoleProblems }) => {
   test.setTimeout(60_000)

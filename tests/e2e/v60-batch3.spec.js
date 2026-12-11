@@ -1,5 +1,5 @@
 // v6.0 (3-cü partiya): duaların səsi (hisnmuslim.com), səhabə ailə ağacı
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
 test('Dua səsi: Dualar səhifəsində "Dinlə" — hisnmuslim.com faylı istənir, mənbə göstərilir', async ({ page }) => {
   await page.route(/hisnmuslim\.com\/audio\//, route => route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.alloc(0) }))
@@ -17,8 +17,7 @@ test('Səhabə ağacı: Peyğəmbər ﷺ mərkəzdə, kart əlaqələri, toxunan
   await page.goto('/sahaba')
   await settle(page)
   const tr = page.getByTestId('sahaba-tree')
-  for (let i = 0; i < 40 && !(await tr.count()); i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(150) }
-  await tr.scrollIntoViewIfNeeded()
+  await reach(page, tr)
   await expect(tr).toContainText('Peyğəmbər ﷺ')
   if (info.project.name === 'mobile') {
     // Telefonda (≤ 600px) SVG yerinə oxunaqlı siyahı
