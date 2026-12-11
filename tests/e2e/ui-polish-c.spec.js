@@ -96,10 +96,20 @@ test.describe('hərəkətə icazə', () => {
     await settle(page)
     await page.getByRole('button', { name: 'Menyu', exact: true }).click()
     const before = await page.locator('html').getAttribute('data-theme')
+    // Halqa ~1 s yaşayır — yüklü CI-də sonrakı yoxlamalara qədər silinə bilər; yaranması klikdən
+    // ƏVVƏL qurulan müşahidəçi ilə qeydə alınır (VT olsaydı, qm-theme-vt sinfi də qeydə düşür).
+    await page.evaluate(() => {
+      window.__fanar = 0; window.__vt = false
+      new MutationObserver((ms) => {
+        for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains('qm-fanar')) window.__fanar++
+      }).observe(document.body, { childList: true })
+      new MutationObserver(() => { if (document.documentElement.classList.contains('qm-theme-vt')) window.__vt = true })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    })
     await page.locator('.qm-sn--drawer button.qm-sn-tool[aria-pressed]').click()
     await expect.poll(() => page.locator('html').getAttribute('data-theme')).toBe(before === 'dark' ? null : 'dark')
-    await expect(page.locator('html')).not.toHaveClass(/\bqm-theme-vt\b/)
-    await expect(page.locator('.qm-fanar')).toHaveCount(1)
+    await expect.poll(() => page.evaluate(() => window.__fanar)).toBe(1)
+    expect(await page.evaluate(() => window.__vt)).toBe(false)
     await expect(page.locator('.qm-fanar')).toHaveCount(0, { timeout: 3000 })
   })
 })
