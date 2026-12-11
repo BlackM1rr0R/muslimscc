@@ -8,7 +8,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import React, { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { HADITHS } from '../../src/data/hadiths.js'
+import { createRequire } from 'node:module'
+import { HADITHS, HADITH_MERGED } from '../../src/data/hadiths.js'
+import { hePairCheck } from '../../scripts/build-hadith-sources.mjs'
 import { HADITH_SNIPPETS } from '../../src/data/hadithSnippets.js'
 import { HADITH_HE_VERSION } from '../../src/data/hadithFull.js'
 import { HE_CREDIT, heUrl } from '../../src/utils/heCredit.js'
@@ -17,6 +19,7 @@ globalThis.React = React
 const { HadithTr, HeCredit } = await import('../../src/components/HeCredit.jsx')
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
+const DAILY = createRequire(import.meta.url)('../../server/daily-hadith-data.js')
 const rd = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8')
 const LANGS = ['az', 'en', 'ru', 'tr']
 // hadith-api-nin tərcümə nəşri (ara- — ərəb nəşri — icazəlidir)
@@ -71,6 +74,41 @@ describe('hədis tərcümələri — yalnız HadeethEnc.com', () => {
       for (const k of ['en', 'tr', 'ru', 'az', 'eng', 'tur', 'rus', 'tx']) expect(j[k], `${f} ${k}`).toBeUndefined()
       if (j.he) expect(String(j.he.id), f).toMatch(/^\d+$/)
     }
+  })
+
+  it('hər HadeethEnc cütü hədisin özünə uyğundur: HE ərəb mətni bizim hərfi mətnlə tutuşur, ravi eynidir (content-review 2026-12-11)', () => {
+    const dir = path.join(ROOT, 'public/data/hadith-full')
+    const heOf = new Map()
+    let n = 0
+    for (const h of HADITHS.ar) {
+      const j = JSON.parse(fs.readFileSync(path.join(dir, `${h.id}.json`), 'utf8'))
+      const tr = LANGS.map((L) => HADITHS[L].find((x) => x.id === h.id)).find((x) => x?.he)
+      if (!j.he) { expect(tr, `#${h.id} tərcümə var, HE cütü yoxdur`).toBeUndefined(); continue }
+      if (tr) expect(tr.he, `#${h.id}`).toBe(j.he.id)
+      expect(String(j.he.ar || ''), `#${h.id} HadeethEnc ərəb mətni`).not.toBe('')
+      const r = hePairCheck(j.ar, h.m, j.he.ar)
+      expect(r.ok, `#${h.id} → HE ${j.he.id}: ${r.why} (örtük ${r.cov})`).toBe(true)
+      heOf.set(h.id, j.he.id)
+      n++
+    }
+    expect(n).toBeGreaterThan(200)
+    // Rəyçinin tapdığı səhv / qismən cütlər — tərcüməsizdir (birləşdirilibsə saxlanılan id də yoxlanır)
+    const WRONG = [91, 100, 284, 508, 645, 841, 1090, 1096, 1286, 1580, 1399, 1665, 1900, 1978, 1035, 1379, 172, 837, 1175]
+    for (const id of WRONG) expect(heOf.has(HADITH_MERGED[id] ?? id), `#${id}`).toBe(false)
+    for (const L of LANGS) for (const h of HADITHS[L]) if (WRONG.includes(h.id)) expect(h.text, `#${h.id} ${L}`).toBe('')
+    // Günün hədisi yalnız yoxlanmış cütlərdən
+    for (const d of DAILY) expect(heOf.get(d.id), `daily #${d.id}`).toBe(String(d.he))
+    for (const id of [1286, 1900, 1978]) expect(DAILY.some((d) => d.id === id), `daily #${id}`).toBe(false)
+  })
+
+  it('hePairCheck: fərqli ravi, HE-də artıq söz və birləşdirilmiş rəvayətlər rədd olunur', () => {
+    const ours = 'حدثنا فلان عن ابي هريره قال قال رسول الله صلى الله عليه وسلم "لا ضرر ولا ضرار"'
+    const m = ours.indexOf('"')
+    expect(hePairCheck(ours, m, 'عن أبي هريرة رضي الله عنه مرفوعاً: «لا ضرر ولا ضرار»').ok).toBe(true)
+    expect(hePairCheck(ours, m, 'عن أبي سعيد الخدري رضي الله عنه مرفوعاً: «لا ضرر ولا ضرار»')).toMatchObject({ ok: false, narr: false })
+    expect(hePairCheck(ours, m, 'عن أبي هريرة رضي الله عنه مرفوعاً: «لا ضرر ولا ضرار، ومن ضار ضاره الله ومن شاق شق الله عليه»').ok).toBe(false)
+    expect(hePairCheck(ours, m, 'عن أبي هريرة رضي الله عنه مرفوعاً: «لا ضرر ولا ضرار». وفي رواية: «لا ضرر»')).toMatchObject({ ok: false, multi: true })
+    expect(hePairCheck(ours, m, '').ok).toBe(false)
   })
 
   it('public/data/hadith-he: hər dil faylı HadeethEnc mənbəli və versiyalıdır; index.json yalnız saytın he id-lərinə aparır', () => {

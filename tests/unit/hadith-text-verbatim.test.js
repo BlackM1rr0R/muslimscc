@@ -46,13 +46,22 @@ describe('hədis mətni — yalnız hərfi mənbə (struktur)', () => {
     }
     for (const h of shown) expect(h.text).toBe(h.ar)
   })
-  it('eyni kitab + nömrə saytda bir dəfədir; birləşən id-lər saxlanılan id-yə gedir', () => {
+  it('eyni rəvayət (kitab + nömrə + hadith-api h) saytda bir dəfədir; birləşən id-lər saxlanılan id-yə gedir', () => {
+    // 2026-12-11 content-review: eyni Fuad nömrəsindəki FƏRQLİ rəvayətlər (fərqli h, fərqli mətn) ayrı qalır
     const seen = new Map()
     for (const h of shown) {
-      const k = `${h.c}:${h.n}`
+      const k = `${h.c}:${h.n}:${DEC.shown[h.id].h}`
       expect(seen.has(k), `${k}: ${seen.get(k)} və ${h.id}`).toBe(false)
       seen.set(k, h.id)
     }
+    const byCn = new Map()
+    for (const h of shown) {
+      const k = `${h.c}:${h.n}`
+      if (byCn.has(k)) expect(byCn.get(k).ar, `${k}: ${byCn.get(k).id} və ${h.id} eyni mətndir`).not.toBe(h.ar)
+      else byCn.set(k, h)
+    }
+    for (const id of [695, 950, 1167, 1382, 862]) expect(shown.some((h) => h.id === id), `#${id} ayrı göstərilir`).toBe(true)
+    for (const id of [351, 1719, 1864]) expect(DEC.hidden[id], `#${id} gizlədilib`).toBeTruthy()
     const ids = new Set(shown.map((h) => h.id))
     for (const [from, to] of Object.entries(HADITH_MERGED)) {
       expect(ids.has(Number(from)), `${from} həm birləşib, həm göstərilir`).toBe(false)

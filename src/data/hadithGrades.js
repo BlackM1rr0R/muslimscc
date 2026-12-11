@@ -203,6 +203,7 @@ export const SUNAN_GRADES = {
   1592: [["Al-Albani","Sahih"],["Muhammad Muhyi Al-Din Abdul Hamid","Sahih"],["Shuaib Al Arnaut","Sahih"],["Zubair Ali Zai","Daif"]],
   1594: [["Al-Albani","Sahih"],["Muhammad Fouad Abd al-Baqi","Sahih"],["Shuaib Al Arnaut","Sahih"],["Zubair Ali Zai","Isnaad Sahih"]],
   1595: [["Ahmad Muhammad Shakir","Sahih"],["Al-Albani","Sahih"],["Zubair Ali Zai","Isnaad Sahih"]],
+  1596: [["Al-Albani","Sahih"],["Muhammad Muhyi Al-Din Abdul Hamid","Sahih"],["Shuaib Al Arnaut","Sahih"],["Zubair Ali Zai","Isnaad Hasan"]],
   1597: [["Abu Ghuddah","Sahih"],["Al-Albani","Sahih"],["Zubair Ali Zai","Sahih - Agreed Upon"]],
   1600: [["Ahmad Muhammad Shakir","Sahih"],["Al-Albani","Sahih"],["Bashar Awad Maarouf","Hasan Sahih"],["Zubair Ali Zai","Hasan"]],
   1602: [["Al-Albani","Sahih"],["Muhammad Muhyi Al-Din Abdul Hamid","Sahih"],["Zubair Ali Zai","Sahih"]],

@@ -345,6 +345,13 @@ function snippet(text, max = 58) {
   const cut = [...s].slice(0, max).join('')
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max * 0.6)).replace(/[,;:—–-]+$/, '')}…`
 }
+// Başlıq / təsvir / h1 üçün mətn (≤ max simvol). HadeethEnc tərcüməsi KƏSİLMİR (lisenziya: dəyişdirməmək) — yalnız
+// tam sığırsa olduğu kimi; sığmırsa (və ərəbcədə) öz mənbə mətnimiz: hadith-api ərəb matnının əvvəli.
+function hadithFit(h, lang, max) {
+  const tr = lang !== 'ar' && h.text && h.he ? String(h.text).trim() : ''
+  if (tr && !/\s{2,}|\n/.test(tr) && [...tr].length <= max) return tr
+  return snippet(matnOf(h), max)
+}
 export const HADITH_T = {
   az: { more: 'Hədisin ərəbcə mətni, tərcüməsi, mənbəyi və səhihlik dərəcəsi — Muslims.cc.', t: (s, src) => `«${s}» — ${src}`, h1: 'Hədis', grade: { s: 'Səhih', h: 'Həsən' }, by: { bukhari: 'Buxari', muslim: 'Müslim', albani: 'Albani' }, src: 'Mənbə', gradeL: 'Dərəcəsi', all: 'Bütün hədislər', prev: 'Əvvəlki hədis', next: 'Növbəti hədis' },
   en: { more: 'The hadith’s Arabic text, translation, source and authenticity grade — Muslims.cc.', t: (s, src) => `“${s}” — ${src}`, h1: 'Hadith', grade: { s: 'Sahih', h: 'Hasan' }, by: { bukhari: 'al-Bukhari', muslim: 'Muslim', albani: 'al-Albani' }, src: 'Source', gradeL: 'Grade', all: 'All hadith', prev: 'Previous hadith', next: 'Next hadith' },
@@ -363,7 +370,7 @@ function hadithTitleDup(lang) {
     const h = hadithInfo(id, lang)
     if (!h) continue
     const src1 = hadithSrc1(h)
-    const t = L.t(snippet(hadithLead(h, lang), Math.max(16, 60 - [...src1].length - 6)), src1)
+    const t = L.t(hadithFit(h, lang, Math.max(16, 60 - [...src1].length - 6)), src1)
     if (seen.has(t)) dup.add(String(id)); else seen.add(t)
   }
   return (DUP[lang] = dup)
@@ -462,11 +469,12 @@ export function detailMeta(key, lang, param) {
     let src1 = hadithSrc1(h)
     // Bu dildə başqa hədisin başlığı ilə eynidirsə — nömrə əlavə olunur (başlıqlar unikal qalsın)
     if (hadithTitleDup(lang).has(String(param))) src1 = `${src1} · ${param}`
-    const sn = snippet(text, Math.max(16, 60 - [...src1].length - 6))
-    // Mənbə əvvəldə: eyni HadeethEnc tərcüməsi iki kitabdakı rəvayətə düşəndə də təsvir unikal qalır (mətn kəsilsə belə)
-    let d = `${h.src} — ${text}`
+    const sn = hadithFit(h, lang, Math.max(16, 60 - [...src1].length - 6))
+    // Mənbə əvvəldə: eyni HadeethEnc tərcüməsi iki kitabdakı rəvayətə düşəndə də təsvir unikal qalır.
+    // HadeethEnc mətni yalnız tam sığırsa (kəsilmir), yoxsa ərəb matnının əvvəli (hadithFit)
+    let d = `${h.src} — ${hadithFit(h, lang, 160 - [...`${h.src} — `].length)}`
     if ([...d].length < 80) d = `${d}. ${L.more}`
-    return { t: L.t(sn, src1), d: clamp(d), h1: `${L.h1}: ${snippet(text, 90)}`, intro: text, crumb: sn }
+    return { t: L.t(sn, src1), d: clamp(d), h1: `${L.h1}: ${hadithFit(h, lang, 90)}`, intro: text, crumb: sn }
   }
   if (key === 'hisn') {
     // Dildən asılı deyil: səhifə yalnız ərəbcədir (routes.js → DETAILS.hisn.langs)

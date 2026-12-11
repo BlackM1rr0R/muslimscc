@@ -87,7 +87,7 @@ async function loadFawaz() {
 }
 
 // ── HadeethEnc.com rəsmi CSV (dil başına bir fayl) ──
-function parseCsv(text) {
+export function parseCsv(text) {
   const rows = []; let row = [], f = '', q = false
   for (let i = 0; i < text.length; i++) {
     const ch = text[i]
@@ -114,21 +114,21 @@ async function loadHe(lang) {
   const version = (rows[0]?.[0] || '').match(/\(v(\d+(?:\.\d+)+)\)/)?.[1] || null
   const hi = rows.findIndex(r => r[0] === 'id')
   const head = rows[hi]; const col = (k) => head.indexOf(k)
-  const C = { id: col('id'), t: col('hadith_text'), x: col('explanation'), g: col('grade_ar') }
+  const C = { id: col('id'), t: col('hadith_text'), x: col('explanation'), g: col('grade_ar'), a: col('hadith_text_ar') }
   const map = new Map()
   const body = rows.slice(hi + 1)
   // Pozuq CSV (2026-12: pa — dırnaqlar qaçırılmayıb, sütunlar sürüşür) → həmin dil API-dən (eyni məzmun, id başına)
   const broken = body.filter(r => r.length !== head.length).length > body.length * 0.01
   if (!broken) for (const r of body) {
     const id = clean(r[C.id]); const t = clean(r[C.t])
-    if (id && t) map.set(id, { t, x: clean(r[C.x]), g: C.g >= 0 ? clean(r[C.g]) : '' })
+    if (id && t) map.set(id, { t, x: clean(r[C.x]), g: C.g >= 0 ? clean(r[C.g]) : '', a: C.a >= 0 ? clean(r[C.a]) : '' })
   }
   if (broken) map.api = lang
   return { version, map }
 }
 
 // ── Matnın başlanğıcı (başlıq / qısa mətn bunun ardından götürülür; mətn özü DƏYİŞMİR) ──
-function matnOffset(text, frag) {
+export function matnOffset(text, frag) {
   const words = [...text.matchAll(/\S+/g)].map(m => ({ i: m.index, n: tk(norm(m[0])) })).filter(w => w.n)
   const fr = norm(frag).split(' ').filter(Boolean).map(tk)
   let f = -1
@@ -145,6 +145,53 @@ const sim = (a, b) => { // söz örtüyü (sıra nəzərə alınmır) — eyni n
   const A = norm(a).split(' ').filter(Boolean).map(tk), B = new Set(norm(b).split(' ').filter(Boolean).map(tk))
   return A.length ? A.filter(w => B.has(w)).length / A.length : 0
 }
+// ── HadeethEnc cütləşməsinin yoxlanması (2026-12-11 content-review: təxricdə kitabın olması kifayət deyil) ──
+// HadeethEnc-in ərəb mətni (CSV hadith_text_ar) bizim hərfi ərəb mətnimizlə (hadith-api) tutuşmalıdır:
+//   1) matn: HE-nin «…» içindəki sözlərinin ≥ HE_MIN_COV hissəsi bizim mətnimizdə var (HE bizimkindən UZUN deyil —
+//      qismən cüt: HE daha çox söz deyirsə tərcümə bizim göstərdiyimizdən artığını deyər);
+//   2) ravi: HE "عن X …" ilə başlayırsa, X-in adı bizim isnadın sonunda (matndan əvvəl) olmalıdır (Kufə isnadında
+//      İbn Məsud "عبد الله" kimi gəlir). Ravi müəyyən olunmursa — yalnız matn yoxlanır.
+// Keçməyən cüt — tərcüməsiz (ərəbcə + "lisenziyalı tərcümə yoxdur"); təxmin edilmir.
+export const HE_MIN_COV = 0.85
+const skel = (w) => { const s = w.replace(/^ال(?=..)/, '').replace(/[اويىءهئؤ]/g, ''); return s.length >= 2 ? s : w }
+const skToks = (s) => norm(s).split(' ').filter(Boolean).map(tk).map(skel)
+const NARR_STOP = new Set(['عن', 'ابن', 'بن', 'ابي', 'ابو', 'ام', 'عبد', 'الله', 'رضي', 'عنه', 'عنها', 'عنهما', 'عنهم', 'جميعا',
+  'مرفوعا', 'المومنين', 'قال', 'قالت', 'ان', 'انه', 'انها', 'النبي', 'رسول', 'صلي', 'عليه', 'سلم', 'او', 'الانصاري'].map(skel))
+/** HE ərəb mətnindən ravinin ad sözləri (skelet) | null */
+export function heNarrator(heAr) {
+  const m = /^\s*عَ?نْ?\s+([^،,:«"]{2,80}?)(?:\s*[-–(]?\s*رَ?ضِ?يَ?\s|[،,:«"]|\s+قَ?الَ?)/.exec(String(heAr || ''))
+  if (!m) return null
+  const t = skToks(m[1]).filter(w => !NARR_STOP.has(w) && w.length > 1)
+  return t.length ? t.slice(0, 3) : null
+}
+/** HE-nin Peyğəmbərə aid sözləri («…»); yoxdursa ilk ":"-dan sonrası */
+const heMatn = (heAr) => {
+  const s = String(heAr || '')
+  const q = [...s.matchAll(/«([^»]+)»/g)].map(x => x[1]).join(' ')
+  return q.trim() ? q : s.slice(s.indexOf(':') + 1)
+}
+/** { ok, cov, narr } — HadeethEnc ərəb mətni bizim rəvayətlə eynidirmi */
+export function hePairCheck(ourAr, m, heAr) {
+  if (!heAr) return { ok: false, cov: 0, narr: null, why: 'he-ar-yox' }
+  const Q = skToks(heMatn(heAr)); const T = new Set(skToks(ourAr))
+  const cov = Q.length ? Q.filter(w => T.has(w)).length / Q.length : 0
+  const names = heNarrator(heAr)
+  let narr = null
+  if (names) {
+    const head = String(ourAr).slice(0, (m || 0) + 40)
+    const H = skToks(head)
+    // ad sözü: eyni və ya önşəkilçi / sonluqla (لعائشة, جابرا) — fərq ≤ 2 hərf
+    narr = names.some(n => H.some(w => w === n || (w.length - n.length <= 2 && w.length > n.length && (w.startsWith(n) || w.endsWith(n)))))
+    const tail = norm(String(ourAr).slice(Math.max(0, (m || 0) - 160), (m || 0) + 10))
+    if (!narr && names.includes(skel('مسعود')) && tail.includes('عبد الله')) narr = true
+  }
+  // HE bir neçə rəvayəti birləşdirir ("وفي رواية", ikinci "عن X رضي الله…") — tərcümə göstərdiyimizdən artığını deyir
+  const nh = norm(heAr)
+  const multi = /في روايه|في لفظ/.test(nh) || /[».]\s*و?عَ?نْ?\s[^«».]{0,80}?رَ?ضِ?يَ?\s/.test(String(heAr))
+  const ok = cov >= HE_MIN_COV && narr !== false && !multi
+  return { ok, cov: Math.round(cov * 100) / 100, narr, multi, why: ok ? '' : (narr === false ? 'ravi fərqlidir' : multi ? 'HE bir neçə rəvayəti birləşdirir' : 'matn tutuşmur / HE daha uzundur') }
+}
+
 const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
 const writeCsv = (file, head, rows) => fs.writeFileSync(file, '﻿' + [head, ...rows].map(r => r.map(esc).join(',')).join('\n') + '\n')
 const isQuranSource = (src) => /^(Quran\b|Bəqərə|Ali İmran|Nisa|Maidə|Ənam|Əraf|Ənfal|Tövbə|Yunus|Hud|Yusuf|Rə?ad|İbrahim|Hicr|Nəhl|İsra|Kəhf|Məryəm|Taha|Ənbiya|Həcc|Muminun|Nur|Furqan|Şuəra|Nəml|Q[əa]s[əa]s|Ənkəbut|Rum|Loğman|Səcdə|Əhzab|Səba|Fatir|Yasin|Saffat|Sad|Zumər|Ğafir|Fussilət|Şura|Zuxruf|Duxan|Casiyə|Əhqaf|Muhəmməd|Fəth|Hucurat|Qaf|Zariyat|Tur|Nəcm|Qəmər|Rəhman|Vaqiə|Hədid|Mucadələ|Həşr|Mumtəhinə|Səff|Cumuə|Munafiqun|Təğabun|Talaq|Təhrim|Mulk|Qələm|Haqqə|Məaric|Nuh|Cin|M[uü]zzəmmil|Muddəssir|Qiyamə|İnsan|Mursəlat|Nəbə|Naziat|Əbəsə|Təkvir|İnfitar|Mutəffifin|İnşiqaq|Buruc|Tariq|Əla|Ğaşiyə|Fəcr|Bələd|Şəms|Leyl|Duha|İnşirah|Tin|Ələq|Qədr|Bəyyinə|Zəlzələ|Adiyat|Qariə|Təkasur|Əsr|Huməzə|Fil|Qureyş|Maun|Kövsər|Kafirun|Nəsr|Məsəd|İxlas|Fələq|Nas)( \d|$)/.test(String(src || '').trim())
@@ -226,16 +273,21 @@ async function build() {
   }
   // Birləşmə: eyni kitab + nömrə → səhifəsi olan, sonra kiçik id qalır
   const groups = new Map()
-  for (const id of ids) { const s = dec.shown[id]; const k = `${s.c}:${s.n}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(id) }
+  // Açar kitab + nömrə + hadith-api rəvayəti (h): eyni Fuad nömrəsindəki FƏRQLİ rəvayətlər birləşmir (content-review 2026-12-11)
+  for (const id of ids) { const s = dec.shown[id]; const k = `${s.c}:${s.n}:${s.h}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(id) }
   const merged = {}, keep = []
   for (const g of groups.values()) {
-    const k = g.find(id => dec.shown[id].p) ?? g[0]
+    // r — content-review-dən bərpa olunan: mövcud saxlanılan id qalır, bərpa olunan ona yönləndirilir
+    const k = g.find(id => dec.shown[id].p && !dec.shown[id].r) ?? g.find(id => dec.shown[id].p) ?? g[0]
     keep.push(k)
     for (const id of g) if (id !== k) merged[id] = k
   }
   keep.sort((a, b) => a - b)
   const rows = [], grades = {}, full = {}, expl = Object.fromEntries(BASE.map(l => [l, []]))
   const usedHe = new Set()
+  // HadeethEnc ərəb mətni (hər dil faylında eyni sütun) — cütləşmənin yoxlanması üçün
+  const heArOf = (he) => { for (const d of Object.values(HE)) { const a = d.map.get(he)?.a; if (a) return a } return '' }
+  const heDropped = []
   const fullDir = path.join(ROOT, 'public/data/hadith-full')
   fs.rmSync(fullDir, { recursive: true, force: true }); fs.mkdirSync(fullDir, { recursive: true })
   const { parseIsnad } = await import(pathToFileURL(path.join(ROOT, 'src/utils/isnad.js')).href)
@@ -244,27 +296,33 @@ async function build() {
     const sub = (F[s.c].get(s.n) || []).find(x => String(x.h) === String(s.h))
     if (!sub) throw new Error(`${id}: ${s.c} ${s.n} (${s.h}) hadith-api-də yoxdur`)
     const t = {}
-    if (s.he) for (const l of BASE) { const r = HE[l]?.map.get(s.he); if (r) t[l] = r.t }
-    if (s.he && Object.keys(t).length) usedHe.add(s.he)
-    if (s.he) for (const l of EXTRA) if (HE[l]?.map.get(s.he)) usedHe.add(s.he)
-    rows.push({ id, cat: s.cat, c: s.c, n: s.n, m: s.m, ar: sub.text, ...(s.he ? { he: s.he } : {}), t })
+    // HadeethEnc cütü yalnız onun ərəb mətni bizim rəvayətlə tutuşanda (hePairCheck) — yoxsa tərcüməsiz
+    const heAr = s.he ? heArOf(s.he) : ''
+    const pc = s.he ? hePairCheck(sub.text, s.m, heAr) : null
+    const he = pc?.ok ? s.he : null
+    if (s.he && !he) heDropped.push([id, `${BOOK_AZ[s.c]} ${s.n}`, s.he, pc.why, pc.cov, pc.narr === false ? 'fərqli' : pc.narr ? 'eyni' : '—'])
+    if (he) for (const l of BASE) { const r = HE[l]?.map.get(he); if (r) t[l] = r.t }
+    if (he && Object.keys(t).length) usedHe.add(he)
+    if (he) for (const l of EXTRA) if (HE[l]?.map.get(he)) usedHe.add(he)
+    rows.push({ id, cat: s.cat, c: s.c, n: s.n, m: s.m, ar: sub.text, ...(he ? { he } : {}), t })
     if (!['bukhari', 'muslim'].includes(s.c)) {
       // Albaninin datasetdə səhv düşmüş hökmləri (köhnə build-hadith-grades.mjs-dən, istinadla) — GRADE_OVERRIDES
       const ov = GRADE_OVERRIDES[`${s.c}:${sub.h}`]
       const g = sub.grades.map(([n, gr]) => (ov && n === 'Al-Albani' ? [n, ov.grade, ov.note] : [n, gr]))
       if (g.length) grades[id] = g
       // hadith-api-də hökm yoxdursa — HadeethEnc-in hökmü OLDUĞU KİMİ (ərəbcə sütun grade_ar)
-      else if (s.he && HE.en?.map.get(s.he)?.g) grades[id] = [['HadeethEnc', HE.en.map.get(s.he).g, `he:${s.he}`]]
+      else if (he && HE.en?.map.get(he)?.g) grades[id] = [['HadeethEnc', HE.en.map.get(he).g, `he:${he}`]]
     }
 
     full[id] = s.nid || ''
     const o = { ref: [s.c, sub.h, String(s.n)], ar: sub.text }
     const chain = parseIsnad(sub.text)
     if (chain) o.isnad = chain
-    if (s.he) {
+    if (he) {
       const x = {}
-      for (const l of BASE) { const r = HE[l]?.map.get(s.he); if (r?.x) { x[l] = r.x; expl[l].push(id) } }
-      o.he = { id: s.he, ...(Object.keys(x).length ? { x } : {}) }
+      for (const l of BASE) { const r = HE[l]?.map.get(he); if (r?.x) { x[l] = r.x; expl[l].push(id) } }
+      // ar — HadeethEnc-in ərəb mətni olduğu kimi (cütləşmənin yoxlanması: tests/unit/hadith-licensed-translations.test.js)
+      o.he = { id: he, ar: heAr, ...(Object.keys(x).length ? { x } : {}) }
     }
     fs.writeFileSync(path.join(fullDir, `${id}.json`), JSON.stringify(o))
   }
@@ -395,9 +453,12 @@ export const HADITH_REDIRECTS = ${q(redirects)}
       [...Object.entries(dec.hidden).map(([id, r]) => [id, r, dec.hiddenPages?.includes(+id) ? 'bəli (301 → /hadith)' : 'xeyr']),
         ...Object.entries(dec.review).map(([id, r]) => [id, `Aşağı əminlik — insan yoxlaması gözləyir (təklif: ${r.proposed})`, r.p ? 'bəli (301 → /hadith)' : 'xeyr'])]
         .sort((a, b) => a[0] - b[0]))
+    writeCsv(path.join(LISTS, 'review-later.csv'), ['id', 'köhnə mənbə', 'təklif olunan mənbə', 'oxşarlıq', 'təklif', 'səhifə idi'],
+      Object.entries(dec.review).map(([id, r]) => [id, r.old, r.proposed, r.sim, r.action === 'keep-number' ? 'nömrəni saxla' : 'yenidən nömrələ', r.p ? 'bəli' : 'xeyr']))
+    writeCsv(path.join(LISTS, 'he-dropped.csv'), ['id', 'mənbə', 'HadeethEnc id', 'səbəb', 'matn örtüyü', 'ravi'], heDropped)
   }
   const stat = { kept: keep.length, merged: Object.keys(merged).length, hidden: Object.keys(dec.hidden).length, review: Object.keys(dec.review).length, pages: pageIds.length, redirects: Object.keys(redirects).length,
-    base: Object.fromEntries(BASE.map(l => [l, rows.filter(r => r.t[l]).length])), basePages: Object.fromEntries(BASE.map((l, i) => [l, tl.filter(b => b & (1 << i)).length])), extra: perLang, grades: Object.keys(grades).length }
+    base: Object.fromEntries(BASE.map(l => [l, rows.filter(r => r.t[l]).length])), basePages: Object.fromEntries(BASE.map((l, i) => [l, tl.filter(b => b & (1 << i)).length])), extra: perLang, grades: Object.keys(grades).length, heDropped: heDropped.length }
   console.log(JSON.stringify(stat))
   return stat
 }
