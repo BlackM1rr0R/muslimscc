@@ -45,7 +45,7 @@ const GRADE_OVERRIDES = {
 }
 // Kiçik vidjetlərin hədisləri (src/data/hadithSnippets.js): [harada, köhnə id]
 const SNIPPETS = [['muddWater', 1602], ['jamaat', 35], ['jamaat', 1915], ['jumua', 347], ['jumua', 870],
-  ['QiyamMode', 1808], ['donate', 546], ['donate', 312], ['donate', 552], ['donate', 629]]
+  ['jumua', 1037], ['QiyamMode', 1808], ['donate', 546], ['donate', 312], ['donate', 552], ['donate', 629]]
 const EXTRA = ['id', 'ur', 'bn', 'fa', 'ms', 'fr', 'de', 'es', 'pt', 'hi', 'uz', 'sw', 'ha', 'so', 'ps', 'bs', 'sq', 'it', 'nl', 'zh',
   'ta', 'ml', 'te', 'kn', 'gu', 'pa', 'as', 'am', 'om', 'yo', 'ff', 'rw', 'ku', 'ky', 'tg', 'ug', 'th', 'vi', 'tl', 'km', 'ja', 'sv', 'ro', 'sr', 'si']
 const COLL = Object.keys(BOOK_AZ)

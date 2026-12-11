@@ -2,7 +2,7 @@
 // Kiçik vidjetlərin hədisləri — src/data/hadiths.js qeydinin OLDUĞU KİMİ surəti (1 MB-lıq faylı yükləməsinlər deyə):
 //   ar — hadith-api ərəb mətninin matnı (isnaddan sonrası), text — HadeethEnc.com tərcüməsi (he — id), g — dərəcə.
 //   Tərcümə olmayan dildə ərəbcə + "lisenziyalı tərcümə yoxdur" (components/HeCredit.jsx → HadithTr).
-// İstifadə: muddWater 1602, jamaat 35, jamaat 1915, jumua 347, jumua 870, QiyamMode 1808, donate 546, donate 312, donate 552, donate 629. Yoxlama: tests/unit/hadith-text-verbatim.test.js, hadith-licensed-translations.test.js.
+// İstifadə: muddWater 1602, jamaat 35, jamaat 1915, jumua 347, jumua 870, jumua 1037, QiyamMode 1808, donate 546, donate 312, donate 552, donate 629. Yoxlama: tests/unit/hadith-text-verbatim.test.js, hadith-licensed-translations.test.js.
 export const HADITH_SNIPPETS = {
  "35": {
   "id": 35,
@@ -104,6 +104,16 @@ export const HADITH_SNIPPETS = {
   "g": {
    "g": "s",
    "gb": "bukhari"
+  }
+ },
+ "1037": {
+  "id": 1037,
+  "source": "Muslim 854",
+  "ar": "خَيْرُ يَوْمٍ طَلَعَتْ عَلَيْهِ الشَّمْسُ يَوْمُ الْجُمُعَةِ فِيهِ خُلِقَ آدَمُ وَفِيهِ أُدْخِلَ الْجَنَّةَ وَفِيهِ أُخْرِجَ مِنْهَا ‏\"‏ ‏.‏",
+  "text": {},
+  "g": {
+   "g": "s",
+   "gb": "muslim"
   }
  },
  "1569": {
