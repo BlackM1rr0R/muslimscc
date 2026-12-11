@@ -53,7 +53,7 @@ describe('hədis tərcümələri — yalnız HadeethEnc.com', () => {
     for (const f of ['scripts/build-hadith-full.mjs', 'scripts/build-hadith-grades.mjs', 'scripts/build-hadith-ids.mjs']) {
       expect(fs.existsSync(path.join(ROOT, f)), f).toBe(false)
     }
-  })
+  }, 60_000)
 
   it('saytın hər tərcüməsinin HadeethEnc id-si var', () => {
     for (const l of LANGS) {

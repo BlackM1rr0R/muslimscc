@@ -11,7 +11,7 @@ import { createRequire } from 'node:module'
 import { HADITHS, HADITH_MERGED, BOOK_AZ } from '../../src/data/hadiths.js'
 import { HADITH_IDS } from '../../src/seo/hadithIds.js'
 import { HADITH_SNIPPETS } from '../../src/data/hadithSnippets.js'
-import { matnOf } from '../../src/utils/hadithMatn.js'
+import { matnOf, stripMatnMarkers } from '../../src/utils/hadithMatn.js'
 
 const require = createRequire(import.meta.url)
 const DEC = JSON.parse(fs.readFileSync(path.resolve('src/data/hadithSources.json'), 'utf8'))
@@ -91,7 +91,9 @@ describe('hədis mətni — yalnız hərfi mənbə (struktur)', () => {
       const h = byId.ar.get(s.id)
       expect(h, `${s.id}`).toBeTruthy()
       expect(s.source).toBe(h.source)
-      expect(s.ar).toBe(matnOf(h))
+      // surət matnın ardıcıl başlanğıcıdır (sondakı şərh/isnad kəsilib, dırnaq işarələri atılıb — cutMatn)
+      expect(s.ar.length, `${s.id}`).toBeGreaterThan(5)
+      expect(stripMatnMarkers(matnOf(h)).startsWith(s.ar), `${s.id}`).toBe(true)
       for (const l of ['az', 'en', 'ru', 'tr']) expect(s.text[l] || '').toBe(byId[l].get(s.id).text)
       if (Object.keys(s.text).length) expect(s.he).toBe(byId.en.get(s.id).he || byId.ru.get(s.id).he)
     }
