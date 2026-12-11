@@ -1,5 +1,7 @@
 // ═══════════════════════════════════════════════════════
-// Hədis kitabxanası (/hadith-library) — fawazahmed0/hadith-api
+// Hədis kitabxanası (/hadith-library) — fawazahmed0/hadith-api (yalnız ərəb nəşri, ara-*)
+//   • tərcümə yalnız HadeethEnc.com-dan (sahibin qərarı, 2026-12-11): /data/hadith-he/index.json-da olan hədisdə
+//     oxu pəncərəsində «HadeethEnc tərcüməsi» paneli + istinad; hadith-api tərcümə nəşrləri sorğulanmır
 //   • kitab kartları → bölmələr → hədis kartları → oxu pəncərəsi, hash ünvan
 //   • dərəcələr mənbədəki kimi ("Al-Albani: Sahih"), zəif dərəcə işarələnir,
 //     dərəcəsi olmayan hədisdə çip yoxdur
@@ -52,8 +54,8 @@ test('kitab → bölmə → hədis: dərəcələr olduğu kimi, oxu pəncərəsi
   await page.locator('#hl-main').getByRole('button', { name: 'Sünən Əbu Davud', exact: true }).click()
   await expect(page).toHaveURL(/#abudawud$/)
   await expect(page.locator('.hl-sec').first()).toBeVisible()
-  // az: mənbədə Azərbaycan dilinə tərcümə yoxdur — qeyd göstərilir
-  await expect(page.locator('.hl-note')).toContainText('ingiliscə')
+  // Tərcümə seçimi yoxdur (hadith-api tərcümə nəşrləri işlənmir)
+  await expect(page.locator('.hl-tr__select')).toHaveCount(0)
 
   await page.locator('.hl-sec__open').first().click()
   await expect(page).toHaveURL(/#abudawud\/1$/)
@@ -64,7 +66,7 @@ test('kitab → bölmə → hədis: dərəcələr olduğu kimi, oxu pəncərəsi
   await expect(page.locator('.hl-card').nth(1).locator('.hl-grade--weak')).toHaveText('Al-Albani: Daif')
   await expect(page.locator('.hl-card').nth(1)).toHaveClass(/hl-card--weak/)
   await expect(page.locator('.hl-card').nth(2).locator('.hl-grade')).toHaveCount(0)
-  await expect(c1.locator('.hl-card__tr')).toContainText('[eng text 1]')
+  await expect(page.locator('.hl-card__tr')).toHaveCount(0)
 
   // Axtarış bölmə daxilində
   await page.locator('.hl-search input').fill('text 3')
@@ -112,7 +114,41 @@ test('ərəbcə interfeysdə susmaya görə yalnız ərəb mətni', async ({ pag
   await settle(page)
   await expect(page.locator('.hl-card')).toHaveCount(3)
   await expect(page.locator('.hl-card__tr')).toHaveCount(0)
-  await expect(page.locator('.hl-tr__select')).toHaveValue('')
+  await expect(page.locator('.hl-tr__select')).toHaveCount(0)
+})
+
+test('HadeethEnc tərcüməsi paneli: indeksdəki hədisdə tərcümə + istinad; yalnız ara-* nəşri sorğulanır', async ({ page, consoleProblems }) => {
+  const editions = new Set()
+  await page.route(RAW, route => route.fulfill({ status: 503, body: '' }))
+  await page.route(CDN, route => {
+    const [, prefix, book, sec] = route.request().url().match(CDN)
+    editions.add(prefix)
+    const hadiths = [8, 9].map(n => ({ hadithnumber: n, arabicnumber: n, text: `حدثنا [اختبار ${n}]`, grades: [], reference: { book: Number(sec), hadith: n } }))
+    return route.fulfill({ json: { metadata: { name: book, section: { [sec]: 'Test' }, section_detail: {} }, hadiths }, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  const heCalls = []
+  await page.route(/hadeethenc\.com\/api\/v1\/hadeeths\/one\//, route => {
+    const u = new URL(route.request().url())
+    heCalls.push(`${u.searchParams.get('language')}:${u.searchParams.get('id')}`)
+    return route.fulfill({ json: { id: u.searchParams.get('id'), title: 'T', hadeeth: '[HE test translation]', attribution: 'Bukhari', grade: 'Sahih' }, headers: { 'Access-Control-Allow-Origin': '*' } })
+  })
+  // bukhari:8 → HadeethEnc 65000 (public/data/hadith-he/index.json)
+  await page.goto('/en/hadith-library#bukhari/1/8')
+  await settle(page)
+  const dlg = page.getByRole('dialog')
+  await expect(dlg.locator('.hl-read__ar')).toContainText('اختبار 8')
+  const he = dlg.getByTestId('hl-he')
+  await expect(he).toContainText('HadeethEnc translation')
+  await expect(he.locator('.hl-read__tr')).toHaveText('[HE test translation]')
+  await expect(he.getByTestId('he-credit')).toHaveAttribute('data-he', '65000')
+  await expect(he.locator('.he-credit a')).toHaveAttribute('href', 'https://hadeethenc.com/en/browse/hadith/65000')
+  expect(heCalls).toEqual(['en:65000'])
+  // 9 indeksdə yoxdur — panel yoxdur, yalnız ərəbcə
+  await dlg.getByRole('button', { name: 'Next' }).click()
+  await expect(dlg.locator('.hl-read__ar')).toContainText('اختبار 9')
+  await expect(dlg.getByTestId('hl-he')).toHaveCount(0)
+  expect([...editions]).toEqual(['ara'])
+  expectCleanConsole(consoleProblems)
 })
 
 test('şəbəkə xətası: xəta vəziyyəti və yenidən cəhd', async ({ page }) => {

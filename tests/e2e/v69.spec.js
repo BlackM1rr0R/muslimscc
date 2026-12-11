@@ -18,9 +18,10 @@ test('tam mətn: rəsmi az tərcüməsi və şərh (HadeethEnc), ravi keçidi s�
   const card = page.getByTestId('hadith-focus').locator('article.hadith-card')
   await card.getByTestId('hadith-full-btn').click()
   const dlg = page.getByRole('dialog')
-  await expect(dlg.locator('.hfull__tr').first()).toContainText('qəzəb zamanı')
-  await expect(dlg.locator('.hfull__expl')).toBeVisible()
-  await expect(dlg.getByRole('link', { name: 'Mənbədə aç' })).toHaveAttribute('href', /hadeethenc\.com\/az\/browse\/hadith\/\d+/)
+  // 2026-12-11: pəncərədə yalnız HadeethEnc şərhi (olduğu kimi) + istinad (data-he, versiya, keçid)
+  await expect(dlg.locator('.hfull__expl')).toContainText('qəzəb')
+  await expect(dlg.getByTestId('he-credit')).toHaveAttribute('data-he', '5351')
+  await expect(dlg.locator('.he-credit a')).toHaveAttribute('href', 'https://hadeethenc.com/az/browse/hadith/5351')
   await page.keyboard.press('Escape')
   await expect(dlg).toBeHidden()
   // Bağlanan pəncərə öz tarixçə girişini history.back() ilə (setTimeout 0) götürür. Ondan ƏVVƏL

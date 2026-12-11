@@ -4,16 +4,19 @@ import {
   parseSeconds, fmtClock, vesselCap, parseLog, addEntry, loadLog, saveLog, trendOf,
 } from '../../src/utils/muddWater.js'
 import { HADITHS } from '../../src/data/hadiths.js'
+import { matnOf } from '../../src/utils/hadithMatn.js'
 
 describe('muddWater — hədis surəti', () => {
-  it('src/data/hadiths.js id 1602 ilə hərfi-hərfinə eynidir', () => {
+  it('src/data/hadiths.js id 1602 ilə hərfi-hərfinə eynidir (ərəbcə — matn; tərcümə yalnız HadeethEnc)', () => {
+    expect(MUDD_HADITH.id).toBe(1602)
     for (const l of ['az', 'en', 'ru', 'tr', 'ar']) {
       const h = HADITHS[l].find(x => x.id === MUDD_HADITH.id)
       expect(h, l).toBeTruthy()
       expect(h.source).toBe(MUDD_HADITH.source)
-      expect(h.ar).toBe(MUDD_HADITH.ar)
-      expect(h.text).toBe(MUDD_HADITH.text[l])
+      expect(matnOf(h)).toBe(MUDD_HADITH.ar)
+      if (l !== 'ar') expect(h.text).toBe(MUDD_HADITH.text[l] || '')
     }
+    expect(MUDD_HADITH.ar.replace(/[\u064B-\u0652]/g, '')).toMatch(/بالمد/)
   })
 })
 

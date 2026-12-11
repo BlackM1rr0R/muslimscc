@@ -29,12 +29,16 @@ describe('təkrarsız hədislər', () => {
     }
   })
 
-  it('hər saxlanılan hədisin 4 dildə mətni var', () => {
+  it('hər saxlanılan hədisin ərəb mətni var; tərcümə yalnız HadeethEnc-dəndir (he), yoxdursa boşdur', () => {
+    // 2026-12-11: öz tərcümələrimiz yoxdur — tərcümə yalnız HadeethEnc.com (he id ilə), qalanında yalnız ərəbcə
     for (const l of LANGS) {
       for (const h of uniqueHadithsFor(HADITHS, l)) {
-        expect(String(h.text || '').trim().length, `#${h.id} (${l}) boşdur`).toBeGreaterThan(0)
+        expect(String(h.ar || '').trim().length, `#${h.id} ərəbcə boşdur`).toBeGreaterThan(0)
+        if (String(h.text || '').trim()) expect(h.he, `#${h.id} (${l}) mətn var, HadeethEnc id yoxdur`).toMatch(/^\d+$/)
+        else expect(h.he).toBeUndefined()
       }
     }
+    for (const l of LANGS) expect(HADITHS[l].filter(h => h.text).length, l).toBeGreaterThan(100)
   })
 })
 

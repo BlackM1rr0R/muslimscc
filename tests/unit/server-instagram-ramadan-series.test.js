@@ -76,25 +76,31 @@ describe('Ramazan seriyası — gün xəritəsi', () => {
     expect(ramadanRange(1448)).toMatchObject({ s: '2027-02-08', e: '2027-03-08', days: 29 })
     expect(RS.seriesDay('2027-02-04')).toBeNull()
     expect(RS.seriesDay('2027-02-05')).toMatchObject({ phase: 'before', n: 3, year: 1448, start: '2027-02-08', days: 29 })
-    expect(RS.seriesDay('2027-02-07')).toMatchObject({ phase: 'before', n: 1 })
+    // 2026-12-11: hədisi HadeethEnc tərcüməsi olmayan günlər (null) dərc olunmur — 2 və 1 gün qalmış, 2-ci gün və s.
+    expect(RS.seriesDay('2027-02-06')).toBeNull()
+    expect(RS.seriesDay('2027-02-07')).toBeNull()
     expect(RS.seriesDay('2027-02-08')).toMatchObject({ phase: 'ramadan', n: 1, item: RS.DAYS[0] })
     expect(RS.seriesDay('2027-02-27')).toMatchObject({ phase: 'ramadan', n: 20, item: { kind: 'ayah', ref: '97:1-3' } })
-    expect(RS.seriesDay('2027-02-09')).toMatchObject({ n: 2, item: { kind: 'hadith', id: 61 } })
-    expect(RS.seriesDay('2027-03-08')).toMatchObject({ phase: 'ramadan', n: 29 })
+    expect(RS.seriesDay('2027-02-09')).toBeNull()
+    expect(RS.seriesDay('2027-03-05')).toMatchObject({ n: 26, item: { kind: 'dua', id: 84 } })
+    expect(RS.seriesDay('2027-03-07')).toMatchObject({ phase: 'ramadan', n: 28 })
+    expect(RS.seriesDay('2027-03-08')).toBeNull()
     expect(RS.seriesDay('2027-03-09')).toBeNull()
     expect(RS.seriesDay('2026-12-10')).toBeNull()
     expect(RS.seriesDay('2027-02-30')).toBeNull()
     expect(RS.seriesDay('bad')).toBeNull()
   })
 
-  it('29 günlük ayda 32 post, 30 günlük ayda (1447) 33 — 30-cu gün yalnız ay 30 gündürsə', () => {
+  it('29 günlük ayda 18 post, 30 günlük ayda (1447) 19 — boş (null) günlər dərc olunmur, 30-cu gün yalnız ay 30 gündürsə', () => {
+    const nulls = RS.DAYS.filter((x) => !x).length
+    expect(nulls).toBe(12)
     const p48 = RS.seriesPlan(1448)
-    expect(p48).toHaveLength(32)
+    expect(p48).toHaveLength(1 + 29 - nulls)
     expect(p48[0].date).toBe('2027-02-05')
-    expect(p48.at(-1)).toMatchObject({ date: '2027-03-08', n: 29 })
+    expect(p48.at(-1)).toMatchObject({ date: '2027-03-07', n: 28 })
     expect(ramadanRange(1447).days).toBe(30)
     const p47 = RS.seriesPlan(1447)
-    expect(p47).toHaveLength(33)
+    expect(p47).toHaveLength(1 + 30 - nulls)
     expect(p47.at(-1)).toMatchObject({ date: '2026-03-19', n: 30, item: RS.DAYS[29] })
     expect(RS.seriesPlan(1300)).toEqual([])
     // Hər gün tək, tarixlər ardıcıl
@@ -104,9 +110,10 @@ describe('Ramazan seriyası — gün xəritəsi', () => {
 
   it('başlıq — saytın ifadələri (ramadanDayLabel, "N gün qaldı"), bütöv cümlə', () => {
     for (const L of ['az', 'en', 'ru', 'tr', 'ar']) {
-      expect(RS.titleFor(RS.seriesDay('2027-02-12'), L)).toBe(ramadanDayLabel(5, L))
+      expect(RS.titleFor(RS.seriesDay('2027-02-11'), L)).toBe(ramadanDayLabel(4, L))
+      expect(RS.titleFor({ phase: 'ramadan', n: 5 }, L)).toBe(ramadanDayLabel(5, L))
     }
-    expect(RS.titleFor(RS.seriesDay('2027-02-07'), 'en')).toBe('1 day until Ramadan')
+    expect(RS.titleFor({ phase: 'before', n: 1 }, 'en')).toBe('1 day until Ramadan')
     expect(RS.titleFor(RS.seriesDay('2027-02-05'), 'en')).toBe('3 days until Ramadan')
     expect(RS.titleFor(RS.seriesDay('2027-02-05'), 'az')).toBe('Ramazana 3 gün qaldı')
   })
@@ -124,7 +131,7 @@ describe('Ramazan seriyası — elementlər saytın verbatim məlumatıdır', ()
     const keys = RS.allItems().map(RS.itemKey)
     expect(new Set(keys).size).toBe(keys.length)
     expect(RS.DAYS).toHaveLength(30)
-    expect(Object.keys(RS.BEFORE).sort()).toEqual(['1', '2', '3'])
+    expect(Object.keys(RS.BEFORE).sort()).toEqual(['3'])
     for (const it of RS.allItems()) {
       if (it.kind === 'ayah') expect(dailyAyah.parseRef(it.ref), it.ref).toBeTruthy()
       else if (it.kind === 'hadith') {
@@ -133,6 +140,8 @@ describe('Ramazan seriyası — elementlər saytın verbatim məlumatıdır', ()
         // Yalnız Buxari / Müslim ("Səhih" qaydası) və bütün dillərdə saytın mətni
         expect(ig.isBukhariMuslim(h.src.az), `hadith ${it.id} ${h.src.az}`).toBe(true)
         for (const L of ['ar', 'az', 'en', 'ru', 'tr']) expect(h.t[L], `hadith ${it.id} ${L}`).toBeTruthy()
+        // Tərcümə yalnız HadeethEnc.com — id daily-hadith-data-da
+        expect(h.he, `hadith ${it.id} he`).toBeTruthy()
       } else if (it.kind === 'dua') {
         const d = IG_DATA.duas.find((x) => x.id === it.id)
         expect(d, `dua ${it.id}`).toBeTruthy()
@@ -173,8 +182,8 @@ describe('Ramazan seriyası — elementlər saytın verbatim məlumatıdır', ()
       const it = d.item
       if (it.kind === 'hadith') {
         const h = dailyHadith.LIST.find((x) => x.id === it.id)
-        expect(p.content).toMatchObject({ key: `hadith:${h.id}`, ar: h.t.ar, text: h.t.az, ref: `${h.src.az} · Səhih` })
-        expect(en).toMatchObject({ ar: h.t.ar, text: h.t.en, ref: `${h.src.en} · Sahih` })
+        expect(p.content).toMatchObject({ key: `hadith:${h.id}`, ar: h.t.ar, text: h.t.az, ref: `${h.src.az} · Səhih · ${dailyHadith.heCredit('az')}` })
+        expect(en).toMatchObject({ ar: h.t.ar, text: h.t.en, ref: `${h.src.en} · Sahih · ${dailyHadith.heCredit('en')}` })
         expect(p.caption).toContain(h.t.ar)
         expect(p.caption).toContain(`${h.t.az}\n—\n${h.t.en}`)
       } else if (it.kind === 'dua') {
@@ -250,7 +259,7 @@ describe('Ramazan seriyası — planlayıcı', () => {
     const body = media[0].body
     expect(body.get('media_type')).toBeNull()
     expect(body.get('image_url')).toBe('https://muslims.cc/api/ig/card/2027-02-08-rseries-feed.jpg')
-    expect(body.get('caption').split('\n')[0]).toBe('Ramazanın 1-ci günü: Buxari 38 · Səhih | Day 1 of Ramadan')
+    expect(body.get('caption').split('\n')[0]).toBe(`Ramazanın 1-ci günü: Buxari 38 · Səhih · ${dailyHadith.heCredit('az')} | Day 1 of Ramadan`)
     expect(body.get('alt_text')).toContain('Ramazanın 1-ci günü')
     expect(igr._q.get.get('2027-02-08', ig.RSERIES_SLOT, 'feed')).toMatchObject({ status: 'published', item: 'rseries:1448:d1:hadith:62' })
     t = baku('2027-02-08T16:30:00')

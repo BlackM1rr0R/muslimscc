@@ -29,10 +29,13 @@ test('Fidyə/kəffarə: fidyə 30 gün = 30 kasıb ≈ 45 kq; and kəffarəsi 2 
 test('Hədis səhifəsi /en/hadith/8: başlıq, seçilmiş hədis kartı, bütün hədislərə keçid', async ({ page }) => {
   await page.goto('/en/hadith/8')
   await settle(page)
-  await expect(page).toHaveTitle(/Actions are by intentions/)
+  // 2026-12-11: #8 (Buxari 1) üçün HadeethEnc ingiliscə tərcüməsi yoxdur — başlıq ərəb mətnindən + mənbə,
+  // kartda ərəbcə və "lisenziyalı tərcümə yoxdur" qeydi (bu dil versiyası noindex-dir)
+  await expect(page).toHaveTitle(/Bukhari 1\b/)
   const f = page.getByTestId('hadith-focus')
   await expect(f).toBeVisible()
-  await expect(f).toContainText('Actions are by intentions')
+  await expect(f.getByTestId('he-none')).toContainText('No licensed translation')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   await f.locator('a.hadith-focus__all').click()
   await expect(page).toHaveURL(/\/en\/hadith$/)
   await expect(page.getByTestId('hadith-focus')).toHaveCount(0)

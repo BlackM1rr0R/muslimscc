@@ -138,7 +138,9 @@ test('menyudan yenidən açılan siyahı yuxarıdan başlayır', async ({ page }
 })
 
 // v6.9: ravi sətri + "Tam mətn" pəncərəsi (hadith-api nəşrindən olduğu kimi)
-test('tam mətn: ravi görünür, pəncərədə isnadlı ərəbcə və türkcə tərcümə, ingiliscəyə keçid', async ({ page, consoleProblems }) => {
+// 2026-12-11: tərcümə yalnız HadeethEnc.com — pəncərədə hadith-api tərcümə nəşrləri (tr/en) və dil düymələri yoxdur;
+// HadeethEnc şərhi istinadı ilə (data-he) göstərilir
+test('tam mətn: ravi görünür, pəncərədə isnadlı ərəbcə və HadeethEnc şərhi istinadla; hadith-api tərcüməsi yoxdur', async ({ page, consoleProblems }) => {
   await page.goto('/hadith/1')
   await settle(page)
   const card = page.getByTestId('hadith-focus').locator(CARDS)
@@ -147,9 +149,11 @@ test('tam mətn: ravi görünür, pəncərədə isnadlı ərəbcə və türkcə 
   const dlg = page.getByRole('dialog')
   await expect(dlg.getByTestId('hadith-full')).toBeVisible()
   await expect(dlg.locator('.hfull__ar')).toContainText('صلى الله عليه وسلم')
-  await expect(dlg.locator('.hfull__tr')).toContainText('İslam beş şey üzerine')
-  await dlg.getByRole('button', { name: 'English' }).click()
-  await expect(dlg.locator('.hfull__tr')).toContainText("Narrated Ibn 'Umar")
+  await expect(dlg.locator('.hfull__expl')).toContainText('İslam')
+  await expect(dlg.getByTestId('he-credit')).toHaveAttribute('data-he', '65000')
+  await expect(dlg.locator('.he-credit a')).toHaveAttribute('href', 'https://hadeethenc.com/az/browse/hadith/65000')
+  await expect(dlg.getByRole('button', { name: 'English' })).toHaveCount(0)
+  await expect(dlg).not.toContainText("Narrated Ibn 'Umar")
   await page.keyboard.press('Escape')
   await expect(dlg).toBeHidden()
   expectCleanConsole(consoleProblems)

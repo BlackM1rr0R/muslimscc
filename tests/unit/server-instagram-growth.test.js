@@ -11,6 +11,7 @@ const { openDb } = require('../../server/db.js')
 const ig = require('../../server/instagram.js')
 const card = require('../../server/instagramCard.js')
 const LIST = require('../../server/daily-hadith-data.js')
+const dailyHadith = require('../../server/daily-hadith.js')
 const IG_DATA = require('../../server/instagram-data.js')
 
 const TOKEN = 'IGAAtesttoken0123456789abcdefABCDEF'
@@ -105,7 +106,7 @@ describe('heşteqlər və caption', () => {
     const c = ig.hadithContent('az', h, O)
     c.variant = (L) => ig.hadithContent(L, h, O)
     const cap = ig.buildCaptionMulti(c, ['az', 'en'], { day: '2026-11-25' })
-    expect(cap.split('\n')[0]).toBe(`Günün hədisi: ${h.src.az} · Səhih | Hadith of the day`)
+    expect(cap.split('\n')[0]).toBe(`Günün hədisi: ${h.src.az} · Səhih · ${dailyHadith.heCredit('az')} | Hadith of the day`)
     const n = IG_DATA.names[0]
     const nc = ig.nameContent('az', n, O)
     expect(ig.firstLine(nc)).toBe(`${nc.title}: ${n.tl}`)
@@ -129,7 +130,7 @@ describe('heşteqlər və caption', () => {
 
   it('alt_text: kartın təsviri, istinadla', () => {
     const h = LIST.find((x) => /^Buxari/.test(x.src.az))
-    expect(ig.altTextFor(ig.hadithContent('az', h, O), 'az')).toBe(`Günün hədisi: ${h.src.az} · Səhih — ərəb mətni və tərcüməsi`)
+    expect(ig.altTextFor(ig.hadithContent('az', h, O), 'az')).toBe(`Günün hədisi: ${h.src.az} · Səhih · ${dailyHadith.heCredit('az')} — ərəb mətni və tərcüməsi`)
     const n = IG_DATA.names[0]
     expect(ig.altTextFor(ig.nameContent('en', n, O), 'en')).toMatch(/— Arabic script, transliteration and meaning$/)
   })

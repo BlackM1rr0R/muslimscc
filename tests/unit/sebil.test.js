@@ -92,10 +92,12 @@ describe('mənbələr — hər iddianın mənbəsi var', () => {
 })
 
 describe('hədis — yalnız istinad', () => {
-  it('saytdakı hədis səhifəsi var (Nəsai 3664), sunnah.com keçidləri', () => {
-    expect(HADITH_IDS).toContain(SB_HADITH_ID)
-    const hd = HADITHS.en.find(x => String(x.id) === SB_HADITH_ID)
-    expect(hd?.source).toBe('Nəsai 3664')
+  it('saytdakı hədis səhifəsi (varsa) Nəsai 3664-dür; sunnah.com keçidləri', () => {
+    // 2026-12-11: /hadith/553 gizlədildi (hərfi təsdiqlənmədi) — SB_HADITH_ID null, yalnız sunnah.com istinadı
+    if (SB_HADITH_ID) {
+      expect(HADITH_IDS).toContain(SB_HADITH_ID)
+      expect(HADITHS.en.find(x => String(x.id) === SB_HADITH_ID)?.source).toBe('Nəsai 3664')
+    } else expect(HADITH_IDS).not.toContain('553')
     for (const l of SB_HADITH_LINKS) { expect(l.url).toMatch(/^https:\/\/sunnah\.com\/[a-z]+:\d+$/); expect(l.lang).toBe('en') }
   })
   it('mətnlərdə hədisin özü və dərəcəsi yazılmayıb', () => {
@@ -163,7 +165,8 @@ describe('SSR — prerender ilk render ilə eyni', () => {
       expect(html).not.toContain('data-testid="sb-reduced"')
       for (const s of Object.values(SB_SRC)) expect(html).toContain(s.url.replace(/&/g, '&amp;'))
       expect(html).toMatch(/<bdi lang="tr">TDV İslâm Ansiklopedisi — Taksim Suları<\/bdi>/)
-      expect(html).toMatch(/href="\/(ar|en)\/hadith\/553"/)
+      expect(html).not.toMatch(/href="\/(ar|en)\/hadith\/553"/)
+      expect(html).toContain('https://sunnah.com/nasai:3664')
       expect(html).not.toMatch(/<img|https?:\/\/[^"]*\.(png|jpe?g|webp|svg)/)
     })
   }

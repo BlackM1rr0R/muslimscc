@@ -130,11 +130,13 @@ describe('mənbə məlumatı — səhifələrin istinad etdiyi indekslər', () =
     expect(ch(28).items.length).toBeGreaterThan(20)
   })
   it('hədis 1063 — Buxari 247 (dəstəmaz və sağ tərəf), 5 dildə', () => {
+    const plain = (s) => String(s || '').replace(/[\u064B-\u0652]/g, '')
     for (const l of ['az', 'en', 'ru', 'tr', 'ar']) {
       const x = HADITHS[l].find((v) => v.id === 1063)
       expect(x.source).toBe('Buxari 247')
-      expect(x.ar).toContain('شِقِّكَ الأَيْمَنِ')
-      expect(x.text).toBeTruthy()
+      expect(plain(x.ar)).toContain('شقك الأيمن')
+      // 2026-12-11: tərcümə yalnız HadeethEnc — bu hədisdə yoxdursa kartda «lisenziyalı tərcümə yoxdur» qeydi
+      if (x.text && l !== 'ar') expect(x.he).toBeTruthy()
     }
   })
   it('marşrutlar', () => {

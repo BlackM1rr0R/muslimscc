@@ -15,13 +15,22 @@ describe('hədisin tam mətni və ravi', () => {
     expect(narratorName('abuhurayra', 'az')).toBe('Əbu Hureyrə')
     expect(narratorName('abuhurayra', 'fr')).toBe('Abu Hurayrah')
   })
-  it('hər indeks yazısının faylı var, ərəb mətni boş deyil, ravi açarları tanınır', () => {
+  it('hər indeks yazısının faylı var, ərəb mətni boş deyil, ravi açarları tanınır; tərcümə — yalnız HadeethEnc', () => {
     const ids = Object.keys(HADITH_FULL)
-    expect(ids.length).toBeGreaterThan(1000)
+    expect(ids.length).toBeGreaterThan(600)
+    const byId = new Map((HADITHS_DATA?.ar || []).map(h => [String(h.id), h]))
     for (const id of ids) {
       const d = JSON.parse(fs.readFileSync(`public/data/hadith-full/${id}.json`, 'utf8'))
       expect(d.ar.length).toBeGreaterThan(10)
-      expect(d.en || d.tr || d.he?.az).toBeTruthy()
+      // ref — [kitab, hadithnumber, nömrə]; ərəb mətni saytdakı ilə eynidir (hadith-api, OLDUĞU KİMİ)
+      expect(Array.isArray(d.ref) && d.ref.length === 3).toBe(true)
+      const h = byId.get(id)
+      expect(d.ref[0]).toBe(h.c)
+      expect(d.ref[2]).toBe(String(h.n))
+      expect(d.ar).toBe(h.ar)
+      // hadith-api tərcümə nəşrləri yoxdur (2026-12-11)
+      for (const k of ['en', 'tr', 'ru', 'eng', 'tur', 'rus', 'tx']) expect(d[k], `${id}.${k}`).toBeUndefined()
+      if (d.he) expect(String(d.he.id)).toMatch(/^\d+$/)
       for (const k of (HADITH_FULL[id] ? HADITH_FULL[id].split(',') : [])) expect(narratorName(k, 'az')).toBeTruthy()
     }
   }, 30_000)

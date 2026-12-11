@@ -9,6 +9,8 @@ import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import { stripComments } from '../../scripts/shell-min.mjs'
 import { expected as quranRedirects } from '../../scripts/gen-quran-redirects.mjs'
+import { expected as hadithRedirects } from '../../scripts/gen-hadith-redirects.mjs'
+import { HADITH_REDIRECTS } from '../../src/seo/hadithIds.js'
 import { siteSchema } from '../../src/seo/siteSchema.js'
 import { detailJsonLd } from '../../src/seo/detailData.js'
 import { ALL_LANGS } from '../../src/seo/routes.js'
@@ -94,6 +96,22 @@ describe('nginx (infra/nginx/muslims.cc.conf)', () => {
     expect(conf).toContain('    36 36-yaseen;')
     // {n} olan regex dırnaqda olmalıdır
     expect(conf).toMatch(/location ~ "\^\/\(\?<quran_pre>[^"]+\{0,2\}\)\$" \{/)
+  })
+
+  it('/hadith/<id> → 301 cədvəli generatorla sinxrondur (node scripts/gen-hadith-redirects.mjs)', () => {
+    const e = hadithRedirects()
+    expect(e.current.nginx).toBe(e.nginx)
+    expect(e.current.ht).toBe(e.ht)
+    expect(conf).toMatch(/^map \$hadith_n \$hadith_to \{$/m)
+    // Birləşdirilmiş → saxlanılan id, gizlədilmiş → /hadith siyahısı ("-")
+    const [merged, target] = Object.entries(HADITH_REDIRECTS).find(([, to]) => to)
+    const removed = Object.entries(HADITH_REDIRECTS).find(([, to]) => !to)[0]
+    expect(conf).toContain(`    ${merged} ${target};`)
+    expect(conf).toContain(`    ${removed} -;`)
+    expect(conf).toMatch(/location ~ "\^\/\(\?<hadith_pre>[^"]+hadith\/\(\?<hadith_n>\[0-9\]\{1,4\}\)\$" \{/)
+    const ht = read('public/.htaccess')
+    expect(ht).toContain(`RewriteRule ^((?:[a-z]{2}/)?)hadith/${merged}$ /$1hadith/${target} [R=301,L]`)
+    expect(ht).toContain(`RewriteRule ^((?:[a-z]{2}/)?)hadith/${removed}$ /$1hadith [R=301,L]`)
   })
 
   it('mosque-tv: X-Frame-Options yoxdur, COOP və Report-Only CSP (frame-ancestors *) var', () => {

@@ -50,7 +50,7 @@ describe('build məlumatı', () => {
   })
   it('Buxari/Müslim hədislərinin hamısı səhih', () => {
     const bm = list.filter(h => /^(Buxari|Muslim|Müslim)\b/.test(h.source) && !/Ədəb əl-Müfrəd/.test(h.source))
-    expect(bm.length).toBeGreaterThan(500)
+    expect(bm.length).toBeGreaterThan(350)   // 2026-12-11: yalnız hərfi mənbəli (scripts/build-hadith-sources.mjs)
     expect(bm.every(h => h.g === 's')).toBe(true)
   })
   it('datasetdəki bilinən xətalar düzəldilib (İbn Macə 224, 215, 4250 zəif deyil)', () => {

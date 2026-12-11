@@ -114,8 +114,9 @@ test('vəqf addımları və xəritə', async ({ page }) => {
   await expect(card).toHaveAttribute('data-place', 'uskudar')
   await expect(map.locator('[data-testid="sb-place"][data-place="uskudar"]')).toHaveAttribute('aria-pressed', 'true')
 
-  const hadith = main.getByTestId('sb-hadith-link')
-  await expect(hadith).toHaveAttribute('href', '/en/hadith/553')
+  // 2026-12-11: /hadith/553 (Nəsai 3664) gizlədilib — saytdakı səhifəyə keçid yoxdur, sunnah.com istinadı qalır
+  await expect(main.getByTestId('sb-hadith-link')).toHaveCount(0)
+  await expect(main.getByTestId('sb-hadith').locator('a[href="https://sunnah.com/nasai:3664"]')).toHaveCount(1)
   await expect(main.getByTestId('sb-sources').locator('a')).toHaveCount(15)
 })
 

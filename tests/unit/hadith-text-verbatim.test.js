@@ -1,93 +1,127 @@
-// Hədislərin ərəb mətni göstərilən Buxari / Müslim nömrəsində OLDUĞU KİMİ varmı (hadith-api ərəb nəşri, normallaşdırılmış
-// alt sətir: hərəkələr, əlif / hə / ya formaları, durğu işarələri atılır — scripts/build-hadith-grades.mjs → norm ilə eyni).
-//   • Ramazan seriyası (server/instagramRamadanSeries.js) — hər hədis MÜTLƏQ keçməlidir.
-//   • Bütün hadiths.js (saytda göstərilənlər): keçməyənlər KNOWN siyahısındadır — sonrakı content-review üçün (2026-12-10:
-//     788 nömrəli Buxari / Müslim istinadından 326-sı). Yeni uyğunsuzluq testi yıxır; düzəldilən id siyahıdan silinməlidir.
-//   • Fəsil + nömrə istinadları ("Buxari, İman 3") burada yoxlanmır.
-// Keş: node_modules/.cache/hadith-grades/ara-{bukhari,muslim}.json (scripts/build-hadith-grades.mjs yükləyir) — yoxdursa test buraxılır.
+// Saytda göstərilən HƏR hədis hadith-api (fawazahmed0, Unlicense) ərəb nəşrindəki kitab + nömrəyə HƏRFİ bağlıdır
+// (sahibin qərarı, 2026-12-11; generator: scripts/build-hadith-sources.mjs, qərarlar: src/data/hadithSources.json).
+//   • KNOWN (istisna) siyahısı BOŞDUR — uyğunsuz qeyd saytda göstərilmir (hidden / review), testi yıxmır, saytdan çıxır.
+//   • Struktur yoxlaması həmişə işləyir: c + n + m, mənbə sətri, hadith-full faylı, gizlədilənlər, birləşmə, Ramazan seriyası.
+//   • Mətnin özü nəşrlə BAYT-BAYT müqayisə olunur, əgər hadith-api keşi varsa:
+//     HADITH_API_DIR (ara-<kitab>.json) və ya node_modules/.cache/hadith-sources/fawaz — yoxdursa həmin hissə buraxılır.
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
-import { HADITHS, TEXT_UNVERIFIED_IDS } from '../../src/data/hadiths.js'
+import { HADITHS, HADITH_MERGED, BOOK_AZ } from '../../src/data/hadiths.js'
+import { HADITH_IDS } from '../../src/seo/hadithIds.js'
+import { HADITH_SNIPPETS } from '../../src/data/hadithSnippets.js'
+import { matnOf } from '../../src/utils/hadithMatn.js'
 
 const require = createRequire(import.meta.url)
-const CACHE = path.resolve('node_modules/.cache/hadith-grades')
-const have = ['bukhari', 'muslim'].every((b) => fs.existsSync(path.join(CACHE, `ara-${b}.json`)))
+const DEC = JSON.parse(fs.readFileSync(path.resolve('src/data/hadithSources.json'), 'utf8'))
+const DIR = process.env.HADITH_API_DIR || path.resolve('node_modules/.cache/hadith-sources/fawaz')
+const BOOKS = ['bukhari', 'muslim', 'abudawud', 'tirmidhi', 'nasai', 'ibnmajah', 'malik', 'nawawi']
+const have = BOOKS.every((b) => fs.existsSync(path.join(DIR, `ara-${b}.json`)))
 
-const norm = (s) => String(s || '').replace(/[\u064B-\u0670\u065F\u06D6-\u06ED\u0640]/g, '')
-  .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
-  .replace(/[^ء-ي\s]/g, ' ').replace(/\s+/g, ' ').trim()
+/** Sahibin qərarı: istisna yoxdur. Bu siyahıya id əlavə etmək QADAĞANDIR — uyğunsuz qeyd gizlədilir. */
+const KNOWN = new Set([])
 
-// 2026-12-10: mətni göstərilən nömrədə hərfi tapılmayan hədislər (dəyişdirilməyib — sonrakı yoxlama üçün)
-const KNOWN = new Set([
-  7, 34, 38, 40, 41, 43, 52, 58, 70, 71, 72, 73, 74, 77, 86, 88, 99, 103, 108, 113,
-  117, 124, 125, 127, 128, 129, 131, 139, 140, 142, 144, 145, 146, 153, 154, 155, 157, 159, 161, 168,
-  174, 178, 182, 184, 186, 196, 198, 203, 209, 213, 216, 218, 221, 234, 238, 247, 252, 257, 258, 267,
-  268, 278, 282, 284, 289, 292, 300, 306, 307, 314, 318, 332, 333, 335, 344, 346, 347, 348, 351, 352,
-  354, 361, 368, 369, 375, 377, 387, 391, 393, 399, 405, 407, 411, 415, 433, 436, 439, 440, 446, 460,
-  463, 468, 480, 481, 485, 494, 502, 505, 511, 515, 529, 532, 536, 547, 549, 556, 560, 569, 570, 571,
-  579, 588, 591, 592, 594, 600, 605, 614, 619, 623, 624, 627, 629, 631, 633, 635, 640, 645, 664, 675,
-  683, 685, 686, 687, 688, 691, 697, 701, 703, 705, 707, 721, 727, 728, 732, 733, 736, 742, 745, 747,
-  751, 754, 764, 766, 775, 776, 777, 784, 785, 789, 790, 791, 793, 795, 797, 804, 805, 807, 809, 811,
-  812, 817, 819, 836, 838, 841, 847, 852, 861, 862, 867, 868, 870, 876, 882, 895, 897, 905, 914, 915,
-  922, 923, 933, 940, 942, 945, 950, 954, 955, 957, 960, 963, 968, 974, 987, 988, 989, 992, 994, 1001,
-  1003, 1007, 1011, 1026, 1029, 1030, 1031, 1035, 1038, 1041, 1042, 1045, 1046, 1047, 1053, 1061, 1065, 1072, 1076, 1079,
-  1080, 1085, 1087, 1089, 1090, 1091, 1094, 1113, 1114, 1115, 1119, 1125, 1128, 1132, 1133, 1135, 1139, 1141, 1147, 1164,
-  1165, 1166, 1170, 1171, 1175, 1176, 1195, 1198, 1201, 1204, 1206, 1208, 1214, 1229, 1235, 1241, 1255, 1257, 1259, 1270,
-  1274, 1276, 1277, 1285, 1300, 1303, 1307, 1308, 1318, 1330, 1331, 1352, 1355, 1356, 1361, 1364, 1368, 1372, 1373, 1390,
-  1391, 1393, 1397, 1399, 1400, 1402, 1420, 1422, 1429, 1430, 1433, 1439, 1443, 1448, 1453, 1454, 1460, 1462, 1465, 1469,
-  1477, 1478, 1481, 1492, 1495, 1909,
-])
+const shown = HADITHS.ar
 
-function index() {
-  const load = (b) => JSON.parse(fs.readFileSync(path.join(CACHE, `ara-${b}.json`), 'utf8')).hadiths
-  const B = new Map(), M = new Map()
-  for (const x of load('bukhari')) B.set(x.hadithnumber, `${B.get(x.hadithnumber) || ''} ${norm(x.text)}`)
-  for (const x of load('muslim')) { const k = Math.floor(x.arabicnumber); M.set(k, `${M.get(k) || ''} ${norm(x.text)}`) }
-  return { B, M }
-}
-const refsOf = (src) => [...String(src).matchAll(/(Buxari|Muslim|Müslim)\s+(\d+)\b/g)].map(([, b, n]) => ({ b: b === 'Buxari' ? 'B' : 'M', n: Number(n) }))
-const verbatim = (I, h) => refsOf(h.source).some(({ b, n }) => (I[b].get(n) || '').includes(norm(h.ar)))
-
-describe.skipIf(!have)('hədis mətni nömrədə hərfi (hadith-api keşi)', () => {
-  const I = have ? index() : null
-  const byId = new Map(HADITHS.az.map((h) => [h.id, h]))
-
-  it('Ramazan seriyasının bütün hədisləri göstərilən nömrədə hərfi var', () => {
+describe('hədis mətni — yalnız hərfi mənbə (struktur)', () => {
+  it('KNOWN boşdur; hər göstərilən hədisin kitabı, nömrəsi, matn başlanğıcı və mənbə sətri var', () => {
+    expect(KNOWN.size).toBe(0)
+    expect(shown.length).toBeGreaterThan(600)
+    for (const h of shown) {
+      expect(BOOKS, `${h.id}`).toContain(h.c)
+      expect(Number.isInteger(h.n) && h.n > 0, `${h.id} n`).toBe(true)
+      expect(Number.isInteger(h.m) && h.m >= 0 && h.m < h.ar.length, `${h.id} m`).toBe(true)
+      expect(h.source).toBe(`${BOOK_AZ[h.c]} ${h.n}`)
+      expect(matnOf(h).length, `${h.id} matn`).toBeGreaterThan(5)
+      const d = DEC.shown[h.id]
+      expect(d, `${h.id} hadithSources.json`).toBeTruthy()
+      expect([d.c, d.n]).toEqual([h.c, h.n])
+    }
+  })
+  it('hər dildə eyni hədislər, eyni ərəb mətni; ərəbcədə text = ar', () => {
+    for (const l of ['az', 'en', 'ru', 'tr']) {
+      expect(HADITHS[l].map((h) => h.id)).toEqual(shown.map((h) => h.id))
+      HADITHS[l].forEach((h, i) => expect(h.ar).toBe(shown[i].ar))
+    }
+    for (const h of shown) expect(h.text).toBe(h.ar)
+  })
+  it('eyni kitab + nömrə saytda bir dəfədir; birləşən id-lər saxlanılan id-yə gedir', () => {
+    const seen = new Map()
+    for (const h of shown) {
+      const k = `${h.c}:${h.n}`
+      expect(seen.has(k), `${k}: ${seen.get(k)} və ${h.id}`).toBe(false)
+      seen.set(k, h.id)
+    }
+    const ids = new Set(shown.map((h) => h.id))
+    for (const [from, to] of Object.entries(HADITH_MERGED)) {
+      expect(ids.has(Number(from)), `${from} həm birləşib, həm göstərilir`).toBe(false)
+      expect(ids.has(to), `${from} → ${to}`).toBe(true)
+    }
+  })
+  it('gizlədilənlər və "review" saytda yoxdur, səhifələri də yoxdur', () => {
+    const ids = new Set(shown.map((h) => String(h.id)))
+    const pages = new Set(HADITH_IDS)
+    for (const id of [...Object.keys(DEC.hidden), ...Object.keys(DEC.review)]) {
+      if (HADITH_MERGED[id] != null) continue
+      expect(ids.has(id), `${id} gizlədilib, amma göstərilir`).toBe(false)
+      expect(pages.has(id), `${id} gizlədilib, amma səhifəsi var`).toBe(false)
+    }
+  })
+  it('hədisin tam faylı (public/data/hadith-full) eyni kitab + nömrə və eyni ərəb mətnidir', () => {
+    for (const h of shown) {
+      const d = JSON.parse(fs.readFileSync(`public/data/hadith-full/${h.id}.json`, 'utf8'))
+      expect(d.ref[0]).toBe(h.c)
+      expect(d.ref[2]).toBe(String(h.n))
+      expect(d.ar).toBe(h.ar)
+    }
+  }, 30_000)
+  it('kiçik vidjetlərin surətləri (hadithSnippets) data ilə hərfi eynidir', () => {
+    const byId = Object.fromEntries(['az', 'en', 'ru', 'tr', 'ar'].map((l) => [l, new Map(HADITHS[l].map((h) => [h.id, h]))]))
+    for (const s of Object.values(HADITH_SNIPPETS)) {
+      const h = byId.ar.get(s.id)
+      expect(h, `${s.id}`).toBeTruthy()
+      expect(s.source).toBe(h.source)
+      expect(s.ar).toBe(matnOf(h))
+      for (const l of ['az', 'en', 'ru', 'tr']) expect(s.text[l] || '').toBe(byId[l].get(s.id).text)
+      if (Object.keys(s.text).length) expect(s.he).toBe(byId.en.get(s.id).he || byId.ru.get(s.id).he)
+    }
+  })
+  it('Ramazan seriyası və "günün hədisi" yalnız saytdakı hərfi hədislərdir', () => {
     const RS = require('../../server/instagramRamadanSeries.js')
-    const ids = RS.allItems().filter((x) => x.kind === 'hadith').map((x) => x.id)
-    expect(ids.length).toBeGreaterThan(5)
-    for (const id of ids) {
-      const h = byId.get(id)
-      expect(h, `hadith ${id} saytda göstərilmir`).toBeTruthy()
-      expect(refsOf(h.source).length, `${id} ${h.source}`).toBeGreaterThan(0)
-      expect(verbatim(I, h), `${id} ${h.source}: ${h.ar}`).toBe(true)
-    }
-  })
-
-  it('düzəldilmiş istinadlar (2026-12-10) tutuşur; gizlədilənlər saytda yoxdur', () => {
-    for (const [id, src] of [[63, 'Buxari 7492'], [846, 'Buxari 6669'], [544, 'Muslim 1151'], [666, 'Buxari 7492'], [1337, 'Muslim 1155']]) {
-      expect(byId.get(id).source).toBe(src)
-      expect(verbatim(I, byId.get(id)), String(id)).toBe(true)
-    }
-    for (const id of [64, 236, 237, 451, 813, 1442]) {
-      expect(TEXT_UNVERIFIED_IDS.has(id)).toBe(true)
-      for (const l of ['az', 'en', 'ru', 'tr', 'ar']) expect(HADITHS[l].some((h) => h.id === id), `${l} ${id}`).toBe(false)
-    }
     const daily = require('../../server/daily-hadith-data.js')
-    for (const id of TEXT_UNVERIFIED_IDS) expect(daily.some((h) => h.id === id), `daily ${id}`).toBe(false)
-  })
-
-  it('bütün hadiths.js: yeni uyğunsuzluq yoxdur (köhnələri KNOWN-da, sonrakı yoxlama üçün)', () => {
-    const fail = []
-    let total = 0
-    for (const h of HADITHS.az) {
-      if (!refsOf(h.source).length) continue
-      total++
-      if (!verbatim(I, h)) fail.push(h.id)
+    const byId = new Map(shown.map((h) => [h.id, h]))
+    const dailyIds = new Set(daily.map((h) => h.id))
+    const ids = RS.allItems().filter((x) => x.kind === 'hadith').map((x) => x.id)
+    expect(ids.length).toBeGreaterThan(0)
+    for (const id of ids) {
+      expect(byId.has(id), `seriya: ${id}`).toBe(true)
+      expect(dailyIds.has(id), `seriya: ${id} günün hədisi siyahısında yoxdur`).toBe(true)
     }
-    expect(total).toBeGreaterThan(700)
-    expect(fail.filter((id) => !KNOWN.has(id)), 'yeni uyğunsuzluq').toEqual([])
+    for (const h of daily) expect(h.t.ar).toBe(matnOf(byId.get(h.id)))
+  })
+})
+
+describe.skipIf(!have)('hədis mətni — hadith-api nəşri ilə bayt-bayt (keş)', () => {
+  const books = {}
+  if (have) {
+    for (const b of BOOKS) {
+      const m = new Map()
+      for (const x of JSON.parse(fs.readFileSync(path.join(DIR, `ara-${b}.json`), 'utf8')).hadiths) {
+        const n = Math.floor(b === 'muslim' ? x.arabicnumber : x.hadithnumber)
+        if (!m.has(n)) m.set(n, [])
+        m.get(n).push({ h: x.hadithnumber, text: String(x.text || '').trim() })
+      }
+      books[b] = m
+    }
+  }
+  it('hər göstərilən hədisin ərəb mətni nəşrdəki kitab + nömrədə OLDUĞU KİMİDİR', () => {
+    const bad = []
+    for (const h of shown) {
+      const d = DEC.shown[h.id]
+      const sub = (books[h.c].get(h.n) || []).find((x) => String(x.h) === String(d.h))
+      if (!sub || sub.text !== h.ar) bad.push(h.id)
+    }
+    expect(bad.filter((id) => !KNOWN.has(id))).toEqual([])
   })
 })
