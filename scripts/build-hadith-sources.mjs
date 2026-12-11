@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Hədislər — YALNIZ hərfi mənbə (sahibin qərarı, 2026-12-11: "hibrid")
 //
