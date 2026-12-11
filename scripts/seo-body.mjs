@@ -42,6 +42,7 @@ import { prayerCity, cityName, citySlug, monthTable, isAzCity, WORLD_PAGE_CITIES
 import { G_MONTHS } from '../src/utils/hijri.js'
 import { BABY_NAMES, nameIn } from '../src/data/babyNames.js'
 import { HADITH_IDS } from '../src/seo/hadithIds.js'
+import { splitHadithAr, dropMatnMarkers } from '../src/utils/hadithMatn.js'
 import { HISN_DUA_IDS } from '../src/seo/hisnIds.js'
 import { QIBLA_GUIDE, QIBLA_GUIDE_TXT, QIBLA_SOURCES } from '../src/data/guides/QiblaPage.js'
 import { MOSQUE_GUIDE, MOSQUE_GUIDE_TXT, MOSQUE_SOURCES } from '../src/data/guides/MosqueFinderPage.js'
@@ -643,6 +644,17 @@ function hadithExplBlock(lang, id) {
   return `<section><h2>${esc(u.expl)}</h2><p lang="${lang}">${esc(x)}</p>${heCreditHtml(lang, d.he.id)}</section>`
 }
 
+// Hədisin ərəb mətni (tam səhifə): isnad (sönük) + matn + sondakı müəllif şərhi / ikinci isnad ayrıca qeyd kimi —
+// SPA-dakı HadithAr split ilə eyni (utils/hadithMatn → splitHadithAr); hadith-api dırnaq işarələri atılır, söz atılmır
+function hadithArHtml(h) {
+  if (!h.arText) return ''
+  const p = splitHadithAr(h.arText, h.m)
+  const isnad = dropMatnMarkers(p.isnad)
+  const note = dropMatnMarkers(p.note).replace(/^[\s.،,]+/, '')
+  return `<blockquote lang="ar" dir="rtl" class="seo-static__ar">${isnad ? `<span class="hadith-isnad">${esc(isnad)}</span> ` : ''}${esc(dropMatnMarkers(p.matn))}</blockquote>` +
+    (note ? `<p lang="ar" dir="rtl" class="hadith-ar-note">${esc(note)}</p>` : '')
+}
+
 function hadithBody(lang, id) {
   const h = hadithInfo(id, lang)
   if (!h) return ''
@@ -654,7 +666,7 @@ function hadithBody(lang, id) {
   return shell(lang,
     detailCrumbs('hadith', lang, id) +
     `<header><h1>${esc(m.h1)}</h1></header>` +
-    (h.arText ? `<blockquote lang="ar" dir="rtl" class="seo-static__ar">${esc(h.arText)}</blockquote>` : '') +
+    hadithArHtml(h) +
     (tr ? `<p class="seo-static__lead">${esc(h.text)}</p>${heCreditHtml(lang, h.he)}` : '') +
     facts([[T.src, h.src], [T.gradeL, hadithGradeText(h.grade, lang)],
       ...(narratorLine(id, lang) ? [[(FULL_T[lang] || FULL_T.en).narr, narratorLine(id, lang)]] : [])]) +

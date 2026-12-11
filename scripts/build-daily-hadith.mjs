@@ -8,7 +8,8 @@
 // siyahı serverə ayrıca JS kimi yazılır.
 //
 // 2026-12-11 (sahibin qərarı — yalnız hərfi mənbə + lisenziyalı tərcümə):
-//   • ərəbcə (t.ar) — hadith-api mətninin matnı (src/utils/hadithMatn.js), OLDUĞU KİMİ;
+//   • ərəbcə (t.ar) — hadith-api mətninin matnı (src/utils/hadithMatn.js → shortMatn): ardıcıl başlanğıc hissə, sonu
+//     şərh / ikinci isnaddan əvvəl kəsilib, dırnaq işarələri (‏"‏ ‏.‏) atılıb — söz dəyişdirilmir;
 //   • tərcümələr (t.az/en/ru/tr) — YALNIZ HadeethEnc.com (he — id, v — versiya), dəyişdirilmədən və
 //     KƏSİLMƏDƏN: hər 4 dildə tərcüməsi olan və hər biri TEXT_MAX-a sığan hədislər seçilir
 //     (bildiriş mətni kəsilmir — server/daily-hadith.js);
@@ -23,7 +24,7 @@ import { HADITH_HE_VERSION } from '../src/data/hadithFull.js'
 import { gradeOf } from '../src/utils/hadithGrade.js'
 import { SUNAN_GRADES } from '../src/data/hadithGrades.js'
 import { localizeSource } from '../src/utils/sourceNames.js'
-import { matnOf } from '../src/utils/hadithMatn.js'
+import { matnOf, shortMatn } from '../src/utils/hadithMatn.js'
 
 export const TEXT_MAX = 400   // server/daily-hadith.js → HADITH_BODY_MAX ilə eyni
 export const AR_MAX = 400
@@ -38,8 +39,10 @@ export function buildList() {
   for (const h of HADITHS.ar) {
     const id = String(h.id)
     if (!ids.has(id) || gradeOf(h, SUNAN_GRADES).g !== 's') continue
-    const ar = matnOf(h)
-    if (!ar || ar.length > AR_MAX) continue
+    // Siyahının tərkibi dəyişməsin deyə (günün hədisi növbəsi) uzunluq süzgəci əvvəlki kimi tam matna görədir
+    if (!matnOf(h) || matnOf(h).length > AR_MAX) continue
+    const ar = shortMatn(h)
+    if (!ar) continue
     const t = {}, src = {}
     let he = null, ok = true
     for (const l of TR) {
@@ -61,7 +64,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const out = buildList()
   const v = Object.fromEntries(TR.map(l => [l, HADITH_HE_VERSION[l] || null]))
   const header = `// AVTOMATİK YARADILIB — scripts/build-daily-hadith.mjs (əl ilə dəyişməyin)
-// "Günün hədisi" siyahısı: yalnız səhih, saytda səhifəsi olan hədislər. t.ar — hadith-api ərəb mətninin matnı,
+// "Günün hədisi" siyahısı: yalnız səhih, saytda səhifəsi olan hədislər. t.ar — hadith-api ərəb mətninin matnı (şərhsiz, işarəsiz),
 // t.az/en/ru/tr — HadeethEnc.com tərcüməsi OLDUĞU KİMİ (he — id; HE_VERSION — versiya). Oxuyan: server/daily-hadith.js
 'use strict'
 `

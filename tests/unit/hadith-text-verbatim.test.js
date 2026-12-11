@@ -11,7 +11,7 @@ import { createRequire } from 'node:module'
 import { HADITHS, HADITH_MERGED, BOOK_AZ } from '../../src/data/hadiths.js'
 import { HADITH_IDS } from '../../src/seo/hadithIds.js'
 import { HADITH_SNIPPETS } from '../../src/data/hadithSnippets.js'
-import { matnOf, stripMatnMarkers } from '../../src/utils/hadithMatn.js'
+import { matnOf, stripMatnMarkers, shortMatn } from '../../src/utils/hadithMatn.js'
 
 const require = createRequire(import.meta.url)
 const DEC = JSON.parse(fs.readFileSync(path.resolve('src/data/hadithSources.json'), 'utf8'))
@@ -109,7 +109,7 @@ describe('hədis mətni — yalnız hərfi mənbə (struktur)', () => {
       expect(byId.has(id), `seriya: ${id}`).toBe(true)
       expect(dailyIds.has(id), `seriya: ${id} günün hədisi siyahısında yoxdur`).toBe(true)
     }
-    for (const h of daily) expect(h.t.ar).toBe(matnOf(byId.get(h.id)))
+    for (const h of daily) expect(h.t.ar).toBe(shortMatn(byId.get(h.id)))
   })
 })
 

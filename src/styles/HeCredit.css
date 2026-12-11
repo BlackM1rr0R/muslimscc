@@ -13,3 +13,14 @@
 .he-none { font-style: italic; }
 /* Hədisin isnad hissəsi (mətn olduğu kimi, yalnız sönük) */
 .hadith-isnad { opacity: 0.62; font-size: 0.86em; }
+/* Hədisin sonundakı müəllif şərhi / ikinci isnad (hadith-api mətnində olduğu kimi) — hədisin özü deyil:
+   ayrıca, kiçik və sönük, yuxarıdan nazik xətlə ayrılır (HadithAr split) */
+.hadith-ar-note {
+  margin: 0.5rem 0 0;
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--border, rgba(0, 0, 0, 0.15));
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.8;
+  color: var(--text-secondary, #4b5563);
+  text-align: right;
+}

@@ -21,7 +21,7 @@ import { isPlainClick } from '../PageLink'
 import { useGuideSources } from '../lifeguide/GuideParts'
 import { pickUi } from '../../utils/uiText'
 import { localizeSource } from '../../utils/sourceNames'
-import { matnOf } from '../../utils/hadithMatn'
+import { shortMatn } from '../../utils/hadithMatn'
 import { HADITH_IDS } from '../../seo/hadithIds'
 import { HadithTr } from '../HeCredit'
 import { loadHadithData, peekHadithData } from '../../utils/hadithData'
@@ -236,7 +236,7 @@ export function HadithProof({ id, lang, siteLang }) {
     <figure className="slr-dua slr-hadith" data-testid={`slr-hadith-${id}`}>
       {hadith ? (
         <>
-          <p className="slr-dua__ar ui-arabic" lang="ar" dir="rtl">{matnOf(hadith)}</p>
+          <p className="slr-dua__ar ui-arabic" lang="ar" dir="rtl">{shortMatn(hadith)}</p>
           <HadithTr h={hadith} lang={lang} className="slr-dua__text" />
           <figcaption className="slr-src">
             <span>{t.source}:</span> <cite dir="auto">{localizeSource(hadith.source, lang)}</cite>

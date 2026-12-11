@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { pickUi } from '../utils/uiText'
 import { gradeGroup } from '../utils/hadithGrade'
+import { shortMatn } from '../utils/hadithMatn'
 import '../styles/HadithGalaxy.css'
 
 const T = {
@@ -151,8 +152,9 @@ export default function HadithGalaxy({ list, cats, catsEn, lang = 'az', sourceOf
           <div className="hgx__info" aria-live="polite" data-testid="hgx-info">
             {star ? (
               <div className="hgx__hadith">
-                {star.h.ar && <p className="hgx__ar ui-arabic" lang="ar" dir="rtl">{star.h.ar}</p>}
-                {star.h.text && <p className="hgx__tr">{star.h.text}</p>}
+                {/* qısa göstəriş: matn (isnadsız, şərhsiz — shortMatn); ərəbcədə text elə ar-dır, təkrar göstərilmir */}
+                {star.h.ar && <p className="hgx__ar ui-arabic" lang="ar" dir="rtl">{shortMatn(star.h)}</p>}
+                {star.h.text && star.h.text !== star.h.ar && <p className="hgx__tr">{star.h.text}</p>}
                 <p className="hgx__src">{sourceOf(star.h.source)} · {cats[grp.k]}</p>
                 <button type="button" className="ui-btn ui-btn--inverse ui-btn--sm" onClick={() => onPickCat(grp.k)}>{t.show}</button>
               </div>

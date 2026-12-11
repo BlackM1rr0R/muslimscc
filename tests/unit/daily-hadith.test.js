@@ -4,7 +4,7 @@ import { HADITH_IDS } from '../../src/seo/hadithIds.js'
 import { HADITHS } from '../../src/data/hadiths.js'
 import { gradeOf } from '../../src/utils/hadithGrade.js'
 import { SUNAN_GRADES } from '../../src/data/hadithGrades.js'
-import { matnOf } from '../../src/utils/hadithMatn.js'
+import { shortMatn } from '../../src/utils/hadithMatn.js'
 
 const require = createRequire(import.meta.url)
 const dh = require('../../server/daily-hadith.js')
@@ -20,7 +20,8 @@ describe('Günün hədisi (server/daily-hadith.js)', () => {
       expect(ids.has(id)).toBe(true)
       expect(gradeOf(by.az.get(id), SUNAN_GRADES).g).toBe('s')   // saytın öz qiymət qaydası (Sünən: Albani)
       for (const l of ['az', 'en', 'ru', 'tr', 'ar']) { expect(h.t[l]).toBeTruthy(); expect(h.src[l]).toBeTruthy() }
-      expect(h.t.ar).toBe(matnOf(by.ar.get(id)))
+      // ərəbcə — matn, sonu şərh / ikinci isnaddan əvvəl kəsilib, dırnaq işarələri atılıb (shortMatn)
+      expect(h.t.ar).toBe(shortMatn(by.ar.get(id)))
       for (const l of ['az', 'en', 'ru', 'tr']) {
         expect(h.t[l]).toBe(by[l].get(id).text)
         expect(by[l].get(id).he).toBe(h.he)

@@ -12,7 +12,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { hadithIdsBySahaba } from '../utils/hadithFull'
 import { loadHadithData, peekHadithData } from '../utils/hadithData'
 import { localizeSource } from '../utils/sourceNames'
-import { matnOf } from '../utils/hadithMatn'
+import { shortMatn } from '../utils/hadithMatn'
 import { HadithTr } from './HeCredit'
 // Hədis səhifələri yalnız 5 əsas dildə var (/de/hadith/<id> — server 404): əlavə dildə /en/hadith/<id>
 import { pathFor, canonicalLang } from '../seo/routes'
@@ -60,7 +60,7 @@ export default function SahabaNarrations({ slug, lang }) {
           const href = PAGE_IDS.has(String(h.id)) ? pathFor('hadith', canonicalLang('hadith', lang, String(h.id)), String(h.id)) : null
           return (
             <li key={h.id} className="ui-quote sp-quote sp-narr__item">
-              <p className="ui-quote__ar ui-arabic sp-quote__ar" lang="ar" dir="rtl">{matnOf(h)}</p>
+              <p className="ui-quote__ar ui-arabic sp-quote__ar" lang="ar" dir="rtl">{shortMatn(h)}</p>
               <HadithTr h={h} lang={lang} className="sp-quote__text" />
               <p className="ui-quote__src sp-narr__src">
                 — {localizeSource(h.source, lang)}

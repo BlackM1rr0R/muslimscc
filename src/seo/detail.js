@@ -39,7 +39,7 @@ import { INTL_QURAN, INTL_BODY_UI } from './intl.js'
 import { INTL_QURAN_SECTION } from './intlMeta.js'
 import { prayerCity, cityName, countryName, isAzCity, PRAYER_CITY_T } from './prayerCity.js'
 import { HADITH_IDS } from './hadithIds.js'
-import { matnOf } from '../utils/hadithMatn.js'
+import { shortMatn, splitHadithAr, dropMatnMarkers } from '../utils/hadithMatn.js'
 import { HISN_DUA_IDS } from './hisnIds.js'
 import { HISN_BOOK, HISN_AR, hisnPlain, hisnCrumb, hisnItem } from './hisnDua.js'
 
@@ -336,8 +336,9 @@ export function hadithInfo(id, lang) {
   const ar = (HADITH_MAP.ar ||= new Map(HADITHS.ar.map(x => [String(x.id), x]))).get(String(id))
   return { ...h, arText: h.ar || ar?.ar || '', src: localizeSource(h.source, l), grade: gradeOf(h, SUNAN_GRADES) }
 }
-// Başlıq/təsvir mətni: tərcümə (HadeethEnc) varsa o, yoxsa (və ərəbcədə) — matn (isnaddan sonrakı ərəb mətni)
-const hadithLead = (h, lang) => (lang === 'ar' || !h.text ? matnOf(h) : h.text)
+// Başlıq/təsvir mətni: tərcümə (HadeethEnc) varsa o, yoxsa (və ərəbcədə) — matn (isnaddan sonrakı ərəb mətni; sonu
+// şərh / ikinci isnaddan əvvəl kəsilib, dırnaq işarələri atılıb — shortMatn)
+const hadithLead = (h, lang) => (lang === 'ar' || !h.text ? shortMatn(h) : h.text)
 // Başlıq üçün mətnin əvvəli — söz sərhədində
 function snippet(text, max = 58) {
   const s = String(text || '').replace(/\s+/g, ' ').replace(/^[«"“]+/, '').trim()
@@ -350,7 +351,7 @@ function snippet(text, max = 58) {
 function hadithFit(h, lang, max) {
   const tr = lang !== 'ar' && h.text && h.he ? String(h.text).trim() : ''
   if (tr && !/\s{2,}|\n/.test(tr) && [...tr].length <= max) return tr
-  return snippet(matnOf(h), max)
+  return snippet(shortMatn(h), max)
 }
 export const HADITH_T = {
   az: { more: 'Hədisin ərəbcə mətni, tərcüməsi, mənbəyi və səhihlik dərəcəsi — Muslims.cc.', t: (s, src) => `«${s}» — ${src}`, h1: 'Hədis', grade: { s: 'Səhih', h: 'Həsən' }, by: { bukhari: 'Buxari', muslim: 'Müslim', albani: 'Albani' }, src: 'Mənbə', gradeL: 'Dərəcəsi', all: 'Bütün hədislər', prev: 'Əvvəlki hədis', next: 'Növbəti hədis' },
@@ -622,7 +623,9 @@ export function detailJsonLd(key, lang, param) {
     const h = hadithInfo(param, lang)
     // Tərcümə (abstract) yalnız HadeethEnc-dəndir — istinadı ilə (creditText: HadeethEnc.com; Organization url/logo tələb edir)
     const tr = lang !== 'ar' && h.text && h.he
-    main = { '@type': 'Quotation', text: h.arText || m.intro, ...(tr ? { abstract: h.text, creditText: 'HadeethEnc.com' } : {}), citation: h.src, inLanguage: 'ar', url }
+    // Sitat — isnad + matn (dırnaq işarəsiz); sondakı müəllif şərhi hədisin özü deyil, sitata daxil edilmir
+    const p = splitHadithAr(h.arText, h.m)
+    main = { '@type': 'Quotation', text: dropMatnMarkers(`${p.isnad} ${p.matn}`) || m.intro, ...(tr ? { abstract: h.text, creditText: 'HadeethEnc.com' } : {}), citation: h.src, inLanguage: 'ar', url }
   } else if (key === 'hisn') {
     // Zikr — kitabdan sitat (Quotation, isPartOf: Book); mətn və təxric ar.json-dan olduğu kimi
     const x = hisnInfo(param)

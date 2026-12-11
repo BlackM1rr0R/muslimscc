@@ -19,7 +19,7 @@
 
 import { parseSurahRef, localizeSource } from './sourceNames.js'
 import { uniqueHadithsFor } from './uniqueHadiths.js'
-import { matnOf } from './hadithMatn.js'
+import { shortMatn } from './hadithMatn.js'
 
 export const MIN_QUERY = 2
 
@@ -469,9 +469,9 @@ export function buildSources(data, lang, pages = []) {
     //     Quran ayələridir, Quran qrupu onları yoxlanılmış tərcümə ilə göstərir;
     //   • "Məşhur" — heç bir hədis toplusunda olmayan məşhur sözlər.
     if (isNotHadith(h.source)) continue
-    // Ərəbcə — hadith-api mətninin matnı (isnadsız); tərcümə yalnız HadeethEnc.com (he — id, nəticədə istinad).
+    // Ərəbcə — hadith-api mətninin matnı (isnadsız, sonu şərh / ikinci isnaddan əvvəl kəsilib — shortMatn); tərcümə yalnız HadeethEnc.com (he — id, nəticədə istinad).
     // Tərcümə yoxdursa əsas mətn ərəbcədir.
-    const matn = matnOf(h)
+    const matn = shortMatn(h)
     const tr = !isAr && h.he ? String(h.text || '') : ''
     const text = tr || matn
     const ar = tr ? matn : ''

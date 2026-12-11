@@ -158,3 +158,20 @@ test('tam mətn: ravi görünür, pəncərədə isnadlı ərəbcə və HadeethEn
   await expect(dlg).toBeHidden()
   expectCleanConsole(consoleProblems)
 })
+
+// content-review 2026-12-11: tam hədis kartında hadith-api dırnaq işarələri (‏"‏ ‏.‏) görünmür; sondakı müəllif şərhi
+// («قال أبو عيسى …», ikinci isnad) hədisin özü kimi yox, ayrıca sönük qeyd kimi (HadithAr split → .hadith-ar-note)
+test('tam hədis: dırnaq işarəsi yoxdur, Tirmizinin şərhi ayrıca qeyddir (/hadith/13 — Tirmizi 1987)', async ({ page, consoleProblems }) => {
+  await page.goto('/hadith/13')
+  await settle(page)
+  const card = page.getByTestId('hadith-focus').locator(CARDS)
+  const ar = card.locator('.hadith-arabic')
+  await expect(ar).toBeVisible()
+  await expect(ar).not.toContainText('"')
+  await expect(ar).not.toContainText('عِيسَى')
+  const note = card.getByTestId('hadith-ar-note')
+  await expect(note).toBeVisible()
+  await expect(note).toContainText('عِيسَى')
+  await expect(note).not.toContainText('"')
+  expectCleanConsole(consoleProblems)
+})

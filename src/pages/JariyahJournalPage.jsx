@@ -21,7 +21,7 @@ import { localizeSource } from '../utils/sourceNames'
 import { dayLabel } from '../utils/dayLabel'
 import { pathFor } from '../seo/routes'
 import { HADITH_IDS } from '../seo/hadithIds'
-import { matnOf } from '../utils/hadithMatn'
+import { shortMatn } from '../utils/hadithMatn'
 import { HadithTr } from '../components/HeCredit'
 import { isPlainClick } from '../components/PageLink'
 import {
@@ -230,7 +230,7 @@ export default function JariyahJournalPage({ setPage }) {
                 <figure className="ui-quote jrj-quote" data-testid="jrj-hadith">
                   <blockquote>
                     {/* Ərəbcə yalnız tam mətndirsə (kəsik nüsxə heç bir dildə, ərəbcədə də göstərilmir — "Tam hədis" linki qalır) */}
-                    {hadith.h.fullAr && <p className="ui-quote__ar ui-arabic" lang="ar" dir="rtl">{matnOf(hadith.h.h)}</p>}
+                    {hadith.h.fullAr && <p className="ui-quote__ar ui-arabic" lang="ar" dir="rtl">{shortMatn(hadith.h.h)}</p>}
                     {/* Tərcümə yalnız HadeethEnc.com-dan (istinadla); yoxdursa qeyd */}
                     <HadithTr h={hadith.h.h} lang={lang} className="ui-quote__text" />
                   </blockquote>

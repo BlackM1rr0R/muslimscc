@@ -3,6 +3,7 @@
 //   <HeNone lang={uiLang} />
 import { pickUi } from '../utils/uiText'
 import { HE_CREDIT, heUrl, heVersion } from '../utils/heCredit'
+import { splitHadithAr, dropMatnMarkers } from '../utils/hadithMatn'
 import '../styles/HeCredit.css'
 
 export function HeCredit({ lang, trLang, id, className = '' }) {
@@ -42,9 +43,27 @@ export function HadithTr({ h, lang, trLang, className = '', noneClassName = '' }
   return <HeNone lang={lang} className={noneClassName} />
 }
 
-/** Hədisin ərəb mətni OLDUĞU KİMİ; m — matnın başlanğıcı: ondan əvvəlki isnad sönük göstərilir (kəsilmir). */
-export function HadithAr({ ar, m = 0, className = 'ui-arabic', ...rest }) {
+/**
+ * Hədisin ərəb mətni OLDUĞU KİMİ; m — matnın başlanğıcı: ondan əvvəlki isnad sönük göstərilir (kəsilmir).
+ * split — saytın hədisi (tam səhifə / kart): mətn utils/hadithMatn → splitHadithAr ilə isnad + matn + qeyd bölünür;
+ * hadith-api-nin dırnaq/nöqtə işarələri (‏"‏ ‏.‏) atılır, sondakı şərh / ikinci isnad (müəllifin qeydi) hədisin
+ * özü kimi yox, ayrıca sönük qeyd kimi göstərilir. Heç bir söz atılmır.
+ */
+export function HadithAr({ ar, m = 0, split = false, className = 'ui-arabic', ...rest }) {
   const s = String(ar || '')
+  if (split) {
+    const p = splitHadithAr(s, m)
+    const isnad = dropMatnMarkers(p.isnad)
+    const note = dropMatnMarkers(p.note).replace(/^[\s.،,]+/, '')
+    return (
+      <>
+        <p className={className} lang="ar" dir="rtl" {...rest}>
+          {isnad && <><span className="hadith-isnad">{isnad}</span>{' '}</>}{dropMatnMarkers(p.matn)}
+        </p>
+        {note && <p className="hadith-ar-note ui-arabic" lang="ar" dir="rtl" data-testid="hadith-ar-note">{note}</p>}
+      </>
+    )
+  }
   const k = m > 0 && m < s.length ? m : 0
   return (
     <p className={className} lang="ar" dir="rtl" {...rest}>

@@ -7,7 +7,7 @@ import { FULL_T, narratorParts, hasFull } from '../utils/hadithFull'
 import { HADITH_HE_EXPL } from '../data/hadithFull'
 import { HeCredit, HeNone, HadithAr } from '../components/HeCredit'
 import { HE_CREDIT, heUrl } from '../utils/heCredit'
-import { matnOf } from '../utils/hadithMatn'
+import { shortMatn } from '../utils/hadithMatn'
 import HeroOrnament from '../components/HeroOrnament'
 import { createPortal } from 'react-dom'
 import { useLang } from '../contexts/LangContext'
@@ -391,7 +391,7 @@ const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggl
           <ReportErrorButton compact kind="hadith" refText={`${source || ''} #${displayNum}`.trim()} className="hadith-report-btn" />
         </div>
       </div>
-      <HadithAr className="hadith-arabic ui-arabic" ar={hadith.ar} m={isLocal ? hadith.m : 0} />
+      <HadithAr className="hadith-arabic ui-arabic" ar={hadith.ar} m={isLocal ? hadith.m : 0} split={isLocal} />
       {showBody && <p className="hadith-text" lang={trLang || lang}>{hadith.text}</p>}
       {heId && <HeCredit lang={lang} trLang={trLang} id={heId} />}
       {isLocal && !showBody && lang !== 'ar' && <HeNone lang={lang} />}
@@ -699,7 +699,9 @@ function HadithBody({ setPage }) {
     // Tərcümə (HadeethEnc) istinadı ilə birlikdə paylaşılır — şərt: mənbə aydın göstərilsin
     const credit = !hadith._custom && hadith.he ? `\n${pickUi(HE_CREDIT, lang, 'en').by} — ${heUrl(trLang, hadith.he)}` : ''
     const body = hadith.text && hadith.text !== hadith.ar ? `${hadith.text}${credit}\n\n` : ''
-    const text = `${hadith.ar}\n\n${body}— ${localizeSource(hadith.source, lang)}\n\n${brandName(lang)} — muslims.cc`
+    // Paylaşılan ərəbcə — matn (shortMatn: isnadsız, şərhsiz, dırnaq işarəsiz); admin hədisi — öz mətni
+    const ar = hadith._custom ? hadith.ar : shortMatn(hadith)
+    const text = `${ar}\n\n${body}— ${localizeSource(hadith.source, lang)}\n\n${brandName(lang)} — muslims.cc`
     // alert() əvəzinə sakit bildiriş (2 san.) — axını kəsmir
     const copy = async () => {
       try {
@@ -871,7 +873,7 @@ function HadithBody({ setPage }) {
     setRandomId(id)
   }, [filtered, filterBy, dCat, safeCat, dShowFavs, showFavs, dGradeF, gradeF, favSet, list, focusSid])
   const randomSaid = randomHadith
-    ? `${ru.said(pageIdOf(randomHadith))}. ${sayFirst(lang === 'ar' || !randomHadith.text ? matnOf(randomHadith) : randomHadith.text)}`
+    ? `${ru.said(pageIdOf(randomHadith))}. ${sayFirst(lang === 'ar' || !randomHadith.text ? shortMatn(randomHadith) : randomHadith.text)}`
     : ''
 
   const countText = hadithCount(filtered.length, lang)
