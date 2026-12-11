@@ -513,13 +513,21 @@ function AppInner() {
   }
 
   // Skip link: <main>-ə fokus (hash dəyişmir)
+  // Səhifə keçidi/hidratasiya anında <main> qısa müddət yox ola və ya fokus qəbul etməyə
+  // bilər (focus() səssizcə heç nə etmir) — onda bir neçə kadr ərzində yenidən cəhd edilir.
   const skipToMain = (e) => {
+    if (!document.getElementById(MAIN_ID)) return   // brauzerin öz #qm-main keçidi işləsin
     e.preventDefault()
-    const main = document.getElementById(MAIN_ID)
-    if (main) {
-      main.focus({ preventScroll: true })
-      main.scrollIntoView({ block: 'start' })
+    let tries = 0
+    const go = () => {
+      const main = document.getElementById(MAIN_ID)
+      if (main) {
+        main.focus({ preventScroll: true })
+        if (document.activeElement === main) { main.scrollIntoView({ block: 'start' }); return }
+      }
+      if (++tries < 20) requestAnimationFrame(go)
     }
+    go()
   }
 
   // Yeni səhifə commit olunanda View Transition-a "yeni kadr hazırdır" de

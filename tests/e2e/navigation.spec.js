@@ -110,6 +110,11 @@ test('naməlum ünvan "tapılmadı" səhifəsini noindex ilə göstərir', async
 test.describe('menyu — şəxsi hissə (kompüter)', () => {
   test.skip(({ isMobile }) => isMobile, 'yalnız geniş ekran')
   const railOf = (page) => page.getByRole('navigation', { name: 'Bölmələr', exact: true })
+  // Əməliyyat düymələri yalnız aktiv (siçanın üstündə olduğu) sətirdə render olunur — əvvəl sətrin üstünə gəl
+  const rowBtn = async (scope, link, button) => {
+    await scope.getByRole('link', { name: link, exact: true }).hover()
+    return scope.getByRole('button', { name: button, exact: true })
+  }
 
   test('son açılanlar; bərkit, sırala, götür — yenidən yükləmədə qalır', async ({ page, consoleProblems }) => {
     await page.goto('/hadith')
@@ -122,15 +127,22 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
     await expect(rec.getByRole('link')).toHaveText(['Hədis'])
 
     const main = rail.getByRole('list', { name: 'Əsas', exact: true })
-    await main.getByRole('button', { name: 'Bərkit: Quran', exact: true }).click()
-    await main.getByRole('button', { name: 'Bərkit: Hədis', exact: true }).click()
+    // Yüngül panel: heç bir sətrin üstündə deyilik — düymə yoxdur
+    await page.mouse.move(900, 600)
+    await expect(rail.locator('.qm-sn-item-act')).toHaveCount(0)
+    await (await rowBtn(main, 'Quran', 'Bərkit: Quran')).click()
+    // Düymələr yalnız aktiv sətirlərdədir: siçanın altındakı (yuxarıda blok yarananda sətirlər sürüşür)
+    // və fokusdakı (basılan düymə) — ən çox 2 sətir, 128 sətir yalnız linkdir
+    await expect(rail.locator('li:has(> .qm-sn-acts)')).not.toHaveCount(0)
+    expect(await rail.locator('li:has(> .qm-sn-acts)').count()).toBeLessThanOrEqual(2)
+    await (await rowBtn(main, 'Hədis', 'Bərkit: Hədis')).click()
     const pins = rail.getByTestId('sn-pin')
     await expect(pins.getByRole('link')).toHaveText(['Quran', 'Hədis'])
-    await expect(main.getByRole('button', { name: 'Bərkit: Quran', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(await rowBtn(main, 'Quran', 'Bərkit: Quran')).toHaveAttribute('aria-pressed', 'true')
     // Bərkidilən bölmə «Son açdıqlarım»da təkrarlanmır
     await expect(rec).toHaveCount(0)
 
-    await pins.getByRole('button', { name: 'Aşağı apar: Quran', exact: true }).click()
+    await (await rowBtn(pins, 'Quran', 'Aşağı apar: Quran')).click()
     await expect(pins.getByRole('link')).toHaveText(['Hədis', 'Quran'])
     await expect(rail.getByTestId('sn-live')).toHaveText('Quran yerini dəyişdi')
     // Elan aria-live ilə; menyu səhifəyə role="status" əlavə etmir (səhifənin öz bildirişləri ilə qarışırdı)
@@ -143,7 +155,7 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
     await settle(page)
     await expect(railOf(page).getByTestId('sn-pin').getByRole('link')).toHaveText(['Hədis', 'Quran'])
 
-    await railOf(page).getByTestId('sn-pin').getByRole('button', { name: 'Bərkit: Hədis', exact: true }).click()
+    await (await rowBtn(railOf(page).getByTestId('sn-pin'), 'Hədis', 'Bərkit: Hədis')).click()
     await expect(railOf(page).getByTestId('sn-pin').getByRole('link')).toHaveText(['Quran'])
     expectCleanConsole(consoleProblems)
   })
@@ -153,7 +165,7 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
     await settle(page)
     const rail = railOf(page)
     const name = 'Quran necə toplandı'
-    await rail.getByRole('button', { name: `Arxivə at: ${name}`, exact: true }).click()
+    await (await rowBtn(rail.getByRole('list', { name: 'Quran', exact: true }), name, `Arxivə at: ${name}`)).click()
     await expect(rail.getByTestId('sn-live')).toHaveText(`${name} arxivə atıldı`)
     const archiveBtn = rail.getByRole('button', { name: 'Arxiv', exact: true })
     // Cari səhifə arxivə atıldı — «Arxiv» açılır, sətir cari səhifə kimi görünür
@@ -171,11 +183,35 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
     const found = railOf(page).getByTestId('sn-results').getByRole('link', { name, exact: true })
     await expect(found).toBeVisible()
     await expect(found).toHaveAccessibleDescription('Arxivdə')
-    await railOf(page).getByTestId('sn-results').getByRole('button', { name: `Arxivdən qaytar: ${name}`, exact: true }).click()
+    await (await rowBtn(railOf(page).getByTestId('sn-results'), name, `Arxivdən qaytar: ${name}`)).click()
     await filter.press('Escape')
     await expect(filter).toHaveValue('')
     await expect(railOf(page).getByRole('button', { name: 'Arxiv', exact: true })).toHaveCount(0)
     await expect(railOf(page).getByRole('list', { name: 'Quran', exact: true }).getByRole('link', { name, exact: true })).toBeVisible()
+    expectCleanConsole(consoleProblems)
+  })
+
+  test('klaviatura: Shift+F10 sətrin əməliyyatlarını açır, Esc bağlayır (düymələr Tab sırasına yalnız açıqda düşür)', async ({ page, consoleProblems }) => {
+    await page.goto('/duas')
+    await settle(page)
+    const rail = railOf(page)
+    const main = rail.getByRole('list', { name: 'Əsas', exact: true })
+    const link = main.getByRole('link', { name: 'Quran', exact: true })
+    await link.focus()
+    // Fokusdakı sətrin düymələri DOM-dadır (ekran oxuyucusu üçün), amma Tab sırasında deyil
+    const pin = main.getByRole('button', { name: 'Bərkit: Quran', exact: true })
+    await expect(pin).toHaveAttribute('tabindex', '-1')
+    await page.keyboard.press('Shift+F10')
+    await expect(pin).toBeFocused()
+    await expect(pin).not.toHaveAttribute('tabindex', '-1')
+    await page.keyboard.press('Tab')
+    await expect(main.getByRole('button', { name: 'Arxivə at: Quran', exact: true })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(link).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(main.getByRole('link', { name: 'Hədis', exact: true })).toBeFocused()
+    // Əvvəlki sətrin düymələri artıq render olunmur
+    await expect(pin).toHaveCount(0)
     expectCleanConsole(consoleProblems)
   })
 

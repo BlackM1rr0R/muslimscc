@@ -47,7 +47,7 @@
 //   əsas siyahı yerindən oynamır; bloklar yumşaq görünür ("hərəkəti azalt"da — animasiyasız).
 // ═══════════════════════════════════════════════════════
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '../contexts/LangContext'
 import { applyUiDict } from '../i18n/load'
@@ -55,6 +55,7 @@ import { brandName } from '../config/brand'
 import { NAV_GROUPS, NAV_ITEMS, navGroupOf } from '../data/navigation'
 import useNavPersonal from '../hooks/useNavPersonal'
 import useMedia from '../hooks/useMedia'
+import { createRowStore, ACTIVE, OPEN } from '../utils/navRowStore'
 import {
   archivedSet, pinnedList, isPinned, setPinned, setArchived, movePinned,
   recentKeys, buildFilterIndex, filterKeys, MAX_PINS, MAX_RECENT, SHOW_RECENT,
@@ -597,6 +598,111 @@ function SearchIcon() {
   )
 }
 
+/**
+ * Menyunun bir sətri (memo): link + (yalnız AKTİV sətirdə) əməliyyat düymələri.
+ * block: 'g' (qrup), 'pin' (Mənim bölmələrim), 'rec' (Son açdıqlarım), 'arc' (Arxiv), 'f' (süzgəc nəticəsi).
+ * Aktivlik (siçan üstündə / fokusda / açılıb) utils/navRowStore-dan gəlir — dəyişəndə yalnız bu sətir
+ * render olunur. Bütün props primitiv və ya sabitdir (api, store, pl) — marşrut dəyişəndə yalnız
+ * cari səhifəsi dəyişən 2 sətir və «Son açdıqlarım» yenidən render olunur.
+ * Ekran oxuyucusu / klaviatura: link fokusda olanda sətir aktivdir (düymələr DOM-da), Shift+F10 /
+ * Kontekst düyməsi onları Tab sırasına salıb birincisinə fokus verir (aria-keyshortcuts);
+ * toxunma ekranında (VoiceOver/TalkBack daxil) hər sətirdə "⋯" düyməsi.
+ */
+const NavRow = memo(function NavRow({
+  item, block, mode, href, label, isRail, markCurrent, isHere, isNew, newText, tagText,
+  pinned, inArchive, pinsFull, first, last, coarse, pl, store, api,
+}) {
+  const key = item.key
+  const row = `${block}:${key}`
+  const flags = useSyncExternalStore(store.subscribe, () => store.flags(row), () => 0)
+  const rowOpen = (flags & OPEN) !== 0
+  const showActs = rowOpen || ((flags & ACTIVE) !== 0 && !coarse)
+  const liRef = useRef(null)
+  // Açılan kimi (⋯ / uzun basma / Shift+F10) birinci aktiv düyməyə fokus
+  useEffect(() => {
+    if (!rowOpen || !store.takeFocus(row)) return
+    liRef.current?.querySelector('.qm-sn-item-act:not(:disabled)')?.focus()
+  }, [rowOpen, row, store])
+
+  const newId = isNew ? `qm-sn-new-${mode}-${key}` : undefined
+  const tagId = tagText ? `qm-sn-arc-${mode}-${key}` : undefined
+  const actBtn = (act, icon, aria, extra = {}) => (
+    <button
+      key={act}
+      type="button"
+      className="qm-sn-item-act"
+      data-act={act}
+      aria-label={aria}
+      title={aria}
+      // Tab sırasına yalnız sətir açıq olanda (⋯ / uzun basma / Shift+F10) — əks halda hər sətir
+      // klaviatura ilə menyunu keçməyi üç dəfə uzadırdı
+      tabIndex={rowOpen ? undefined : -1}
+      onClick={(e) => api.act(act, key, e.currentTarget.closest('li'))}
+      {...extra}
+    >
+      <Icon name={icon} size={16} />
+    </button>
+  )
+  let acts = null
+  if (showActs) {
+    if (block === 'pin') {
+      acts = [
+        actBtn('up', 'arrowUp', pl.up(label), { disabled: first }),
+        actBtn('down', 'arrowDown', pl.down(label), { disabled: last }),
+        actBtn('pin', 'pushpin', pl.pin(label), { 'aria-pressed': true }),
+      ]
+    } else if (block === 'arc' || inArchive) {
+      acts = [actBtn('restore', 'unarchive', pl.restore(label))]
+    } else {
+      acts = [
+        // Dəyişən ad yox, sabit ad + aria-pressed (ARIA keçid düyməsi qaydası)
+        actBtn('pin', 'pushpin', pl.pin(label), {
+          'aria-pressed': pinned,
+          'aria-disabled': !pinned && pinsFull ? true : undefined,
+        }),
+        actBtn('archive', 'archiveBox', pl.toArchive(label)),
+      ]
+    }
+  }
+  return (
+    <li
+      ref={liRef}
+      data-row={row}
+      className={`qm-sn-li${isNew ? ' has-new' : ''}${tagId ? ' has-tag' : ''}${rowOpen ? ' is-acts-open' : ''}${pinned && block !== 'pin' ? ' is-pinned' : ''}`}
+    >
+      <a
+        href={href}
+        className={`qm-sn-item${markCurrent ? ' is-current' : ''}${isHere ? ' is-here' : ''}`}
+        aria-current={markCurrent ? 'page' : undefined}
+        aria-describedby={[newId, tagId].filter(Boolean).join(' ') || undefined}
+        aria-keyshortcuts="Shift+F10"
+        onClick={(e) => api.click(e, key)}
+      >
+        {/* Xətti SVG ikon (Icon.jsx); ikon yoxdursa emoji ehtiyatı. Yan paneldə qızılı xətt üzərinə gələndə yenidən çəkilir (İkon A, ui.css → .ic-draw) */}
+        <span className="qm-sn-item-icon" aria-hidden="true">
+          <Icon name={key} size={18} fallback={item.icon} draw={isRail} />
+        </span>
+        <span className="qm-sn-item-label">{label}</span>
+      </a>
+      {isNew && <span className="qm-sn-new" id={newId}>{newText}</span>}
+      {tagId && <span className="qm-sn-new qm-sn-tag" id={tagId}>{tagText}</span>}
+      {acts && <span className={`qm-sn-acts${rowOpen ? ' is-open' : ''}`}>{acts}</span>}
+      {/* Toxunma ekranında: əməliyyatları açan "⋯" */}
+      {coarse && (
+        <button
+          type="button"
+          className="qm-sn-item-more"
+          aria-expanded={rowOpen}
+          aria-label={pl.more(label)}
+          onClick={(e) => api.more(e.currentTarget.closest('li'), rowOpen)}
+        >
+          <Icon name={rowOpen ? 'close' : 'moreH'} size={18} />
+        </button>
+      )}
+    </li>
+  )
+})
+
 export default function SideNav({ mode = 'drawer', id, open = false, onClose, currentPage, setPage, onOpenSearch, returnFocusRef }) {
   const isRail = mode === 'rail'
   const { lang, siteLang = lang, dir: uiDir, setLang, dark, toggleDark } = useLang()
@@ -646,9 +752,9 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
 
   // ── Şəxsi hissə: süzgəc, sətir əməliyyatları, elanlar ──
   const [query, setQuery] = useState('')
-  const [openRow, setOpenRow] = useState(null)      // toxunma: əməliyyatları açıq sətir ("blok:açar")
+  // Aktiv sətir (siçan / fokus / açıq) — React vəziyyəti deyil: dəyişəndə yalnız 2 sətir render olunur
+  const [rowStore] = useState(createRowStore)
   const [status, setStatus] = useState('')          // ekran oxuyucusuna elan (aria-live="polite")
-  const [, setFocusTick] = useState(0)              // openRow dəyişməsə də (artıq açıq) fokus effekti işləsin
   const filterRef = useRef(null)
   const pendingFocusRef = useRef(null)              // əməliyyatdan sonra fokusun gedəcəyi yer
   const pressRef = useRef(null)                     // uzun basma: { id, x, y, timer, row }
@@ -667,8 +773,8 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   useEffect(() => {
     if (isRail || open) return
     setQuery('')
-    setOpenRow(null)
-  }, [open, isRail])
+    rowStore.setOpen(null)
+  }, [open, isRail, rowStore])
 
   // Süzgəc indeksi: 5 dilin adları (əlavə dildə "en" yerində tərcümədir — dil dəyişəndə yenidən)
   const filterIndex = useMemo(
@@ -727,7 +833,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     const next = updatePrefs(p => setPinned(p, key, on))
     if (on && !isPinned(next, key)) { setStatus(pl.pinFull); return }
     setStatus(on ? pl.pinned(label) : pl.unpinned(label))
-    setOpenRow(null)
+    rowStore.setOpen(null)
     pendingFocusRef.current = { list: neighbours(li) }
   }
 
@@ -736,7 +842,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     const on = !archived.has(key)
     updatePrefs(p => setArchived(p, key, on))
     setStatus(on ? pl.archived(label) : pl.restored(label))
-    setOpenRow(null)
+    rowStore.setOpen(null)
     pendingFocusRef.current = { list: neighbours(li) }
   }
 
@@ -917,7 +1023,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     e.preventDefault()
     setPage?.(key)
     if (query) setQuery('')
-    setOpenRow(null)
+    rowStore.setOpen(null)
     if (!isRail) onClose?.()
   }
 
@@ -928,20 +1034,19 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   const openRowActions = (li) => {
     const row = li?.dataset.row
     if (!row) return
-    setOpenRow(row)
-    // force: fokus hələ linkdədir — render-dən sonra birinci əməliyyat düyməsinə keçir
-    pendingFocusRef.current = { force: true, list: [() => bodyRef.current?.querySelector(`${rowSel(row)} .qm-sn-item-act:not(:disabled)`)] }
-    setFocusTick(n => n + 1)
+    // Artıq açıqdırsa — sadəcə fokus; yoxsa sətir açılır və NavRow birinci düyməyə fokus verir
+    if (rowStore.getOpen() === row) { li.querySelector('.qm-sn-item-act:not(:disabled)')?.focus(); return }
+    rowStore.setOpen(row, true)
   }
 
   const onBodyKeyDown = (e) => {
     const t = e.target
     const li = t.closest?.('li[data-row]')
     // Açıq əməliyyatlar (toxunma rejimi): Esc bağlayır, fokus "⋯"-yə qayıdır
-    if (e.key === 'Escape' && li && openRow === li.dataset.row) {
+    if (e.key === 'Escape' && li && rowStore.getOpen() === li.dataset.row) {
       e.preventDefault()
       e.stopPropagation()
-      setOpenRow(null)
+      rowStore.setOpen(null)
       const more = li.querySelector('.qm-sn-item-more')
       ;(isVisible(more) ? more : li.querySelector('.qm-sn-item'))?.focus()
       return
@@ -1102,99 +1207,53 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     : []
   const pinsFull = pins.length >= MAX_PINS
 
-  /**
-   * Bir sətir: link + əməliyyatlar.
-   * block: 'g' (qrup), 'pin' (Mənim bölmələrim), 'rec' (Son açdıqlarım), 'arc' (Arxiv), 'f' (süzgəc nəticəsi)
-   * Cari səhifə yalnız qrupda / arxivdə / nəticədə is-current-dir (yan panelin göstəricisi onu ölçür);
-   * «Mənim bölmələrim»də — sakit "is-here" işarəsi.
-   */
+  // Sətirlərin sabit əməliyyatları (memo-lu NavRow-lar hər render-də yenidən qurulmasın)
+  const handlersRef = useRef(null)
+  handlersRef.current = { onItemClick, togglePin, toggleArchive, movePin, openRowActions }
+  const rowApi = useMemo(() => ({
+    click: (e, key) => handlersRef.current.onItemClick(e, key),
+    act: (act, key, li) => {
+      const h = handlersRef.current
+      if (act === 'up' || act === 'down') h.movePin(key, act === 'up' ? -1 : 1, li)
+      else if (act === 'pin') h.togglePin(key, li)
+      else h.toggleArchive(key, li)
+    },
+    more: (li, isOpen) => {
+      if (isOpen) rowStore.setOpen(null)
+      else handlersRef.current.openRowActions(li)
+    },
+  }), [rowStore])
+
   const renderRow = (item, block, index = 0, count = 1) => {
     const key = item.key
-    const row = `${block}:${key}`
     const isCurrent = key === currentPage
     const markCurrent = isCurrent && block !== 'pin' && block !== 'rec'
-    const label = pickUi(item.label, lang) || item.label.en
-    const pinned = isPinned(prefs, key)
     const inArchive = archived.has(key)
-    // "Yeni" nişanı linkin adına qarışmır (ad dəyişməsin), aria-describedby ilə oxunur
-    const isNew = block === 'g' && !isCurrent && newKeys.has(key)
-    const newId = isNew ? `qm-sn-new-${mode}-${key}` : undefined
-    const tagId = block === 'f' && inArchive ? `qm-sn-arc-${mode}-${key}` : undefined
-    const rowOpen = openRow === row
-    const actBtn = (act, icon, aria, onClick, extra = {}) => (
-      <button
-        key={act}
-        type="button"
-        className="qm-sn-item-act"
-        data-act={act}
-        aria-label={aria}
-        title={aria}
-        // Tab sırasına yalnız sətir açıq olanda (⋯ / uzun basma / Shift+F10) — əks halda 130 sətir × 3 düymə
-        // klaviatura ilə menyunu keçməyi üç dəfə uzadırdı. Siçan və ekran oxuyucusu üçün düymələr qalır.
-        tabIndex={rowOpen ? undefined : -1}
-        onClick={(e) => onClick(e.currentTarget.closest('li'))}
-        {...extra}
-      >
-        <Icon name={icon} size={16} />
-      </button>
-    )
-    let acts
-    if (block === 'pin') {
-      acts = [
-        actBtn('up', 'arrowUp', pl.up(label), (li) => movePin(key, -1, li), { disabled: index === 0 }),
-        actBtn('down', 'arrowDown', pl.down(label), (li) => movePin(key, 1, li), { disabled: index === count - 1 }),
-        actBtn('pin', 'pushpin', pl.pin(label), (li) => togglePin(key, li), { 'aria-pressed': true }),
-      ]
-    } else if (block === 'arc' || inArchive) {
-      acts = [actBtn('archive', 'unarchive', pl.restore(label), (li) => toggleArchive(key, li))]
-    } else {
-      acts = [
-        // Dəyişən ad yox, sabit ad + aria-pressed (ARIA keçid düyməsi qaydası)
-        actBtn('pin', 'pushpin', pl.pin(label), (li) => togglePin(key, li), {
-          'aria-pressed': pinned,
-          'aria-disabled': !pinned && pinsFull ? true : undefined,
-        }),
-        actBtn('archive', 'archiveBox', pl.toArchive(label), (li) => toggleArchive(key, li)),
-      ]
-    }
     return (
-      <li
+      <NavRow
         key={key}
-        data-row={row}
-        className={`qm-sn-li${isNew ? ' has-new' : ''}${tagId ? ' has-tag' : ''}${rowOpen ? ' is-acts-open' : ''}${pinned && block !== 'pin' ? ' is-pinned' : ''}`}
-      >
-        <a
-          href={pathFor(key, lang)}
-          className={`qm-sn-item${markCurrent ? ' is-current' : ''}${isCurrent && !markCurrent ? ' is-here' : ''}`}
-          aria-current={markCurrent ? 'page' : undefined}
-          aria-describedby={[newId, tagId].filter(Boolean).join(' ') || undefined}
-          aria-keyshortcuts="Shift+F10"
-          onClick={(e) => onItemClick(e, key)}
-        >
-          {/* Xətti SVG ikon (Icon.jsx); ikon yoxdursa emoji ehtiyatı. Yan paneldə qızılı xətt üzərinə gələndə yenidən çəkilir (İkon A, ui.css → .ic-draw) */}
-          <span className="qm-sn-item-icon" aria-hidden="true">
-            <Icon name={key} size={18} fallback={item.icon} draw={isRail} />
-          </span>
-          <span className="qm-sn-item-label">{label}</span>
-        </a>
-        {isNew && <span className="qm-sn-new" id={newId}>{l.isNew}</span>}
-        {tagId && <span className="qm-sn-new qm-sn-tag" id={tagId}>{pl.inArchive}</span>}
-        {/* DOM yüngül qalsın: siçanlı ekranda hər sətirdə (üstünə gələndə görünür), toxunmada — yalnız açıq sətirdə */}
-        {(!coarse || rowOpen) && <span className={`qm-sn-acts${rowOpen ? ' is-open' : ''}`}>{acts}</span>}
-        {/* Toxunma ekranında: əməliyyatları açan "⋯" */}
-        {coarse && <button
-          type="button"
-          className="qm-sn-item-more"
-          aria-expanded={rowOpen}
-          aria-label={pl.more(label)}
-          onClick={(e) => {
-            if (rowOpen) setOpenRow(null)
-            else openRowActions(e.currentTarget.closest('li'))
-          }}
-        >
-          <Icon name={rowOpen ? 'close' : 'moreH'} size={18} />
-        </button>}
-      </li>
+        item={item}
+        block={block}
+        mode={mode}
+        href={pathFor(key, lang)}
+        label={pickUi(item.label, lang) || item.label.en}
+        isRail={isRail}
+        markCurrent={markCurrent}
+        isHere={isCurrent && !markCurrent}
+        // "Yeni" nişanı linkin adına qarışmır (ad dəyişməsin), aria-describedby ilə oxunur
+        isNew={block === 'g' && !isCurrent && newKeys.has(key)}
+        newText={l.isNew}
+        tagText={block === 'f' && inArchive ? pl.inArchive : ''}
+        pinned={isPinned(prefs, key)}
+        inArchive={inArchive}
+        pinsFull={pinsFull}
+        first={index === 0}
+        last={index === count - 1}
+        coarse={coarse}
+        pl={pl}
+        store={rowStore}
+        api={rowApi}
+      />
     )
   }
 
@@ -1297,7 +1356,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
         spellCheck={false}
         placeholder={pl.filterHint}
         value={query}
-        onChange={(e) => { setQuery(e.target.value); setOpenRow(null) }}
+        onChange={(e) => { setQuery(e.target.value); rowStore.setOpen(null) }}
         onKeyDown={onFilterKeyDown}
         aria-controls={filtering ? `qm-sn-${mode}-results` : undefined}
       />
@@ -1317,8 +1376,14 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   // Elan sahəsi (boş ola bilər; "alert" deyil). role="status" YOX — yan panel hər səhifədə var və
   // səhifənin öz role="status" bildirişləri (qeydiyyat, saxlanıldı…) ilə qarışırdı; aria-live eyni cür oxunur
   const liveRegion = <p className="qm-sn-sr" aria-live="polite" aria-atomic="true" data-testid="sn-live">{status}</p>
+  // Aktiv sətir: siçan (pointerover — yalnız siçan), klaviatura fokusu (focusin/focusout)
+  const rowOf = (el) => el?.closest?.('li[data-row]')?.dataset.row ?? null
   const bodyEvents = {
     onKeyDown: onBodyKeyDown,
+    onPointerOver: (e) => { if (e.pointerType === 'mouse') rowStore.setHover(rowOf(e.target)) },
+    onPointerLeave: () => rowStore.setHover(null),
+    onFocus: (e) => rowStore.setFocus(rowOf(e.target)),
+    onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) rowStore.setFocus(null) },
     onPointerDown: onBodyPointerDown,
     onPointerMove: onBodyPointerMove,
     onPointerUp: cancelPress,

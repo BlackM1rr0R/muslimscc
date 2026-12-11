@@ -1436,8 +1436,11 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
 /* Siçanlı ekran: əməliyyatlar yalnız üstünə gələndə / fokusda (menyu sakit qalsın) */
 @media (hover: hover) and (pointer: fine) {
   .qm-sn-acts { opacity: 0; transition: opacity var(--dur-1, 150ms) ease; }
+  /* Düymələr yalnız aktiv sətirdə render olunur (SideNav → NavRow); siçanla klikdən sonra linkdə
+     qalan fokus onları göstərməsin — yalnız klaviatura fokusu (:focus-visible) və açıq sətir */
   .qm-sn-li:hover > .qm-sn-acts,
-  .qm-sn-li:focus-within > .qm-sn-acts { opacity: 1; }
+  .qm-sn-li:has(:focus-visible) > .qm-sn-acts,
+  .qm-sn-acts.is-open { opacity: 1; }
 }
 
 /* Toxunma ekranı: "⋯" həmişə görünür (44px), əməliyyatlar onu basanda / uzun basmada */
