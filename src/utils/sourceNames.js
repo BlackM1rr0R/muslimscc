@@ -60,6 +60,9 @@ const NAMES = [
   ['Əbu Yala', { en: "Abu Ya'la", ru: 'Абу Яла', tr: "Ebû Ya'lâ", ar: 'أبو يعلى' }],
   ['Əbu Nuaym', { en: "Abu Nu'aym", ru: 'Абу Нуайм', tr: 'Ebû Nuaym', ar: 'أبو نعيم' }],
   ['Muvatta', { en: "al-Muwatta'", ru: 'аль-Муватта', tr: 'Muvatta', ar: 'الموطأ' }],
+  // 2026-12-11: hadith-api nəşrlərinin adları (scripts/build-hadith-sources.mjs → "Malik, Muvatta 5", "Nəvəvi, Ərbəin 19")
+  ['Malik', { en: 'Malik', ru: 'Малик', tr: 'Mâlik', ar: 'مالك' }],
+  ['Nəvəvi, Ərbəin', { en: "an-Nawawi, al-Arba'in", ru: 'ан-Навави, «Сорок хадисов»', tr: 'Nevevî, Erbaîn', ar: 'الأربعون النووية' }],
   // Hədis toplusunda olmayan məşhur sözlər (hadiths.js)
   ['Məşhur', { en: 'Popular saying', ru: 'Известное изречение', tr: 'Meşhur söz', ar: 'قول مشهور' }],
   ['Dua', { en: 'Dua', ru: 'Дуа', tr: 'Dua', ar: 'دعاء' }],

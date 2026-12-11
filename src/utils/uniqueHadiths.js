@@ -142,24 +142,10 @@ function hadithInfo(HADITHS) {
   let info = infoCache.get(HADITHS)
   if (info) return info
   const az = (HADITHS && (HADITHS.az || HADITHS.en)) || []
-  // Digər dillərin tərcümələri də açar olur: bəzi cütlərin ərəbcəsi bir hərflə
-  // fərqlənir (فلا يؤذ / فلا يؤذي) və az mətni də fərqlidir, amma en/ru/tr
-  // tərcüməsi eynidir — /en/hadith-də iki eyni kart görünürdü (məs. id 349 və
-  // 579, "Buxari 6018"). Açar dil prefiksi ilə yazılır ki, dillər arası səhv
-  // uyğunluq olmasın; qısa ümumi ifadələr açar sayılmır.
-  const TR_LANGS = ['en', 'ru', 'tr']
-  const textById = Object.fromEntries(TR_LANGS.map(l => [
-    l, new Map(((HADITHS && HADITHS[l]) || []).map(h => [h.id, h.text])),
-  ]))
-  // Hər qeyd bir dəfə normallaşdırılır
-  const rows = az.map(h => {
-    const keys = hadithKeys(h.ar, h.text, h.source)
-    for (const l of TR_LANGS) {
-      const t = normText(textById[l].get(h.id))
-      if (t.length >= 25) keys.push(`${l}:${t}`)
-    }
-    return { id: h.id, keys }
-  })
+  // 2026-12-11: mətn hərfi mənbədir (hadith-api, kitab + nömrə) və eyni nömrəli id-lər build zamanı birləşdirilib
+  // (hadiths.js → HADITH_MERGED). Tərcümə (HadeethEnc) açar DEYİL: fərqli kitab/nömrədəki iki rəvayətin HadeethEnc
+  // tərcüməsi eyni ola bilər, amma ərəb mətnləri ayrıdır — ikisi də göstərilir.
+  const rows = az.map(h => ({ id: h.id, keys: hadithKeys(h.ar, '', h.source) }))
   const { items, aliases } = dedupeList(rows, r => r.keys)
   // Saxlanılan hədisin açarlarına qrupdakı bütün surətlərin açarları da
   // əlavə olunur — admin panelindəki surət hansı id-dən köçürülübsə, tanınsın
@@ -256,16 +242,19 @@ export function customHadithKeyHashes(ar, azText, source) {
  *             ərəbcədə text === ar olanda text yazılmır (yükləyici bərpa edir)
  *   aliases — [[atılan id, saxlanılan id], ...] (hadithAliases ilə eyni)
  */
-export function buildHadithLangData(HADITHS, lang, sunanGrades = {}) {
+export function buildHadithLangData(HADITHS, lang, sunanGrades = {}, merged = {}) {
   const info = hadithInfo(HADITHS)
   const list = uniqueHadithsFor(HADITHS, lang).map(h => {
-    const row = { id: h.id, cat: h.cat, source: h.source, ar: h.ar, text: h.text }
+    // m — matnın başlanğıcı (ar-da simvol indeksi), he — HadeethEnc id (tərcümə + istinad üçün); text '' — bu dildə
+    // lisenziyalı tərcümə yoxdur
+    const row = { id: h.id, cat: h.cat, source: h.source, ar: h.ar, text: h.text || '', ...(h.m ? { m: h.m } : {}), ...(h.he ? { he: h.he } : {}) }
     if (row.text === row.ar && row.ar) delete row.text
     // Dərəcə kodu (utils/hadithGrade.js): g / gb / ga — yoxdursa yazılmır
     Object.assign(row, gradeOf(h, sunanGrades))
     return row
   })
-  return { list, aliases: [...info.aliases] }
+  const extra = Object.entries(merged || {}).map(([a, b]) => [Number(a), b])
+  return { list, aliases: [...info.aliases, ...extra] }
 }
 
 /**

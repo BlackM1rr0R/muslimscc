@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════
 // İsnad (ravilər zənciri) — hədisin ərəbcə tam mətnindən (hadith-api) çıxarılır
-// (scripts/build-hadith-full.mjs işlədir; test: tests/unit/isnad.test.js)
+// (scripts/build-hadith-sources.mjs işlədir; test: tests/unit/isnad.test.js)
 //
 // "حَدَّثَنَا A، قَالَ أَخْبَرَنَا B، عَنْ C، عَنِ ابْنِ عُمَرَ ـ رضى الله عنهما ـ قَالَ قَالَ رَسُولُ اللَّهِ ﷺ"
 //   → ['A', 'B', 'C', 'ابْنِ عُمَرَ']

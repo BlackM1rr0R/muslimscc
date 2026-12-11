@@ -20,6 +20,7 @@
 
 import { reviveHadithLangData, reviveHadithMergeKeys } from './uniqueHadiths.js'
 import { withChunkRetry } from './chunkRetry.js'
+import { HE_EXTRA_LANGS } from '../api/hadeethenc.js'
 
 // Statik import() çağırışları — Vite hər dil üçün ayrıca chunk yaradır.
 // withChunkRetry: deploydan sonra köhnə tabda chunk yoxdursa — bir dəfə yenilə
@@ -35,12 +36,28 @@ const cache = new Map()    // dil → hazır məlumat
 const pending = new Map()  // dil → Promise
 const failed = new Map()   // dil → son yükləmə xətası (useHadithData bir dəfə atır)
 
-/** uniqueHadithsFor kimi: naməlum dil → ingiliscə. */
-export const hadithLangOf = (lang) => (LOADERS[lang] ? lang : 'en')
+/**
+ * Məlumatın dili: 5 əsas dil olduğu kimi; HadeethEnc-də olan əlavə dil (de, id, …) də özüdür —
+ * siyahı ingilis modulundan, TƏRCÜMƏ isə həmin dilin HadeethEnc faylından gəlir (aşağıda);
+ * naməlum dil → ingiliscə.
+ */
+export const hadithLangOf = (lang) => (LOADERS[lang] || HE_EXTRA_LANGS.includes(lang) ? lang : 'en')
 
 /** Yüklənibsə — hazır məlumat, yoxsa null (sinxron). */
 export function peekHadithData(lang) {
   return cache.get(hadithLangOf(lang)) || null
+}
+
+// 2026-12-11 (sahibin qərarı): tərcümə YALNIZ HadeethEnc.com-dandır. Əlavə dildə hər hədisin (he — HadeethEnc id)
+// həmin dildəki tərcüməsi /data/hadith-he/<dil>.json-dan (scripts/build-hadith-sources.mjs) olduğu kimi; yoxdursa
+// text boşdur — kart ərəbcəni və "lisenziyalı tərcümə yoxdur" qeydini göstərir (ingiliscəyə düşmür).
+async function loadExtra(l) {
+  const [base, he] = await Promise.all([
+    loadHadithData('en'),
+    fetch(`/data/hadith-he/${l}.json`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() }),
+  ])
+  const t = he?.t || {}
+  return { ...base, lang: l, list: base.list.map(h => ({ ...h, text: (h.he && t[h.he]) || '' })) }
 }
 
 /** Dilin hədis məlumatı: { lang, list, aliases: Map, keysOf(id) }. */
@@ -48,8 +65,7 @@ export function loadHadithData(lang) {
   const l = hadithLangOf(lang)
   if (cache.has(l)) return Promise.resolve(cache.get(l))
   if (!pending.has(l)) {
-    const p = LOADERS[l]().then((m) => {
-      const data = { lang: l, ...reviveHadithLangData(m.default) }
+    const p = (LOADERS[l] ? LOADERS[l]().then(m => ({ lang: l, ...reviveHadithLangData(m.default) })) : loadExtra(l)).then((data) => {
       cache.set(l, data)
       pending.delete(l)
       return data
