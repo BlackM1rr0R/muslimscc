@@ -89,7 +89,7 @@ test('yeni cihaz: şifrə ilə giriş → kod açılır, məlumat bərpa olunur,
   const quran = card.locator('a[data-kind="quran"]')
   await expect(quran).toHaveAttribute('href', /\/quran\/18[^?]*\?a=10$/)
   await expect(quran).toContainText('ayə 10')
-  await expect(card.locator('a[data-kind="hadith"]')).toHaveAttribute('href', /\/hadith\/42$/)
+  await expect(card.locator('a[data-kind="hadith"]')).toHaveAttribute('href', /\/hadith\/23$/)
 
   // Hesab səhifəsi: sinxron vəziyyəti və eyni siyahı
   await page.goto('/account')

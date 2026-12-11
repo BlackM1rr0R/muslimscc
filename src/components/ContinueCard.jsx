@@ -95,7 +95,7 @@ function describe(it, l, lang, books) {
         const name = b ? (b.name?.[lang] || b.name?.en || '') : ''
         return { title: name ? `${l.hadith} · ${name}` : l.hadith, sub: l.hadithN(v.n) }
       }
-      return { title: l.hadith, sub: l.hadithN(v.id) }
+      return { title: l.hadith, sub: v.id ? l.hadithN(v.id) : '' }
     }
     case 'arabic': return { title: l.arabic, sub: v.done ? l.arabicDone(v.done) : l.arabicGo }
     case 'lesson': return { title: l.lesson, sub: l.lessonRead(v.read) }

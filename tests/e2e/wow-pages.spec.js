@@ -219,7 +219,7 @@ test('Qiyam rejimi: kart, tam ekran, hədis və vitr surələri, Esc bağlayır'
   const q = page.getByTestId('qiyam')
   await expect(q).toBeVisible()
   await expect(q.getByTestId('qiyam-count')).toContainText('dəq')
-  await expect(q).toContainText('Təhəccüd 14')
+  await expect(q).toContainText('Buxari 1145')
   await expect(q.locator('.qy__chip')).toHaveCount(3)
   await expect(q.locator('.qy__dua')).toHaveCount(2)
   await page.keyboard.press('Escape')

@@ -102,4 +102,12 @@ describe('buildContinueItems', () => {
     expect(continueHref(items[0], pathFor, 'az')).toBe('/hadith/12')
     expect(continueHref(items[1], pathFor, 'az')).toBe('/quran/36')
   })
+
+  it('birləşdirilmiş köhnə hədis id → saxlanan id; gizlədilmiş → /hadith siyahısı', () => {
+    const merged = buildContinueItems(mem({ muslim_cc_hadith_last: JSON.stringify({ src: 'site', id: 42, lang: 'az', at: 1 }) }))
+    expect(continueHref(merged[0], pathFor, 'az')).toBe('/hadith/23')
+    expect(merged[0].vars).toEqual({ id: 23 })
+    const hidden = buildContinueItems(mem({ muslim_cc_hadith_last: JSON.stringify({ src: 'site', id: 15, lang: 'az', at: 1 }) }))
+    expect(continueHref(hidden[0], pathFor, 'az')).toBe('/hadith')
+  })
 })

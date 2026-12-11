@@ -12,6 +12,7 @@
 // Sıra: vaxtı bilinənlər (ən təzəsi əvvəl), sonra sabit sıra.
 // ═══════════════════════════════════════════════════════
 import { readHadithLast } from './hadithLastRead'
+import { HADITH_REDIRECTS } from '../seo/hadithIds.js'
 import { sanitizeShelf, currentBook, SHELF_KEY } from './bookShelf'
 
 const ARABIC_PASS = 70   // components/arabic/progress.js → PASS_PERCENT
@@ -42,7 +43,12 @@ export function buildContinueItems(storage) {
 
   const h = readHadithLast(storage)
   if (h?.src === 'lib') push({ key: 'hadith', icon: 'hadithbooks', page: 'hadithbooks', hash: `#${h.book}/${h.sec}/${h.n}`, at: h.at, vars: { book: h.book, n: h.n } })
-  else if (h?.src === 'site') push({ key: 'hadith', icon: 'hadith', page: 'hadith', param: String(h.id), at: h.at, vars: { id: h.id } })
+  else if (h?.src === 'site') {
+    // birləşdirilmiş köhnə id → saxlanan hədis; gizlədilmiş (0) → /hadith siyahısı
+    const to = Object.prototype.hasOwnProperty.call(HADITH_REDIRECTS, String(h.id)) ? HADITH_REDIRECTS[String(h.id)] : h.id
+    if (to) push({ key: 'hadith', icon: 'hadith', page: 'hadith', param: String(to), at: h.at, vars: { id: to } })
+    else push({ key: 'hadith', icon: 'hadith', page: 'hadith', at: h.at, vars: {} })
+  }
 
   const ac = json(storage, 'arabic_course_v1')
   if (ac && typeof ac === 'object' && !Array.isArray(ac)) {
