@@ -292,7 +292,10 @@ function hadithContent(lang, h, origin) {
   if (lang !== 'ar' && !text) return null
   const src = h.src[lang] || h.src.en
   const sahih = isBukhariMuslim(h.src.az)
-  return { kind: 'hadith', key: `hadith:${h.id}`, title: TITLES.hadith[lang], ar, text, ref: sahih ? `${src} · ${SAHIH[lang]}` : src, link: linkFor(origin, lang, `/hadith/${h.id}`) }
+  // Tərcümə — HadeethEnc.com: istinad mənbə sətrindədir (kartda və caption-da), versiya ilə
+  const credit = lang === 'ar' ? '' : dailyHadith.heCredit(lang)
+  const ref = [sahih ? `${src} · ${SAHIH[lang]}` : src, credit].filter(Boolean).join(' · ')
+  return { kind: 'hadith', key: `hadith:${h.id}`, title: TITLES.hadith[lang], ar, text, ref, link: linkFor(origin, lang, `/hadith/${h.id}`) }
 }
 function duaContent(lang, d, origin) {
   const text = lang === 'ar' ? '' : (d.t[lang] || '')

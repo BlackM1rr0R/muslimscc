@@ -395,6 +395,11 @@ function createTelegramBot({
     // Sünən rəvayətlərinin hökmü (Albani və s.) siyahıda yoxdur — uydurulmur; "Saytda aç" səhifəsində göstərilir.
     const bm = /^(Buxari|Muslim|Müslim)\b/.test(String(h.src.az || '')) && !/Ədəb əl-Müfrəd/.test(String(h.src.az || ''))
     const body = [`<b>📜 ${esc(dailyHadith.TITLE[hl])}</b>`, '', esc(h.t[hl] || h.t.en), '', `— ${esc(h.src[hl] || h.src.en)}${bm ? ` · ${esc(SAHIH[hl])}` : ''}`]
+    // Tərcümə — HadeethEnc.com (lisenziya: mənbə + versiya + keçid); ərəbcədə tərcümə yoxdur
+    if (hl !== 'ar' && h.he) {
+      const tl = h.t[hl] ? hl : 'en'
+      body.push(`<a href="${esc(dailyHadith.heUrl(tl, h.he))}">${esc(dailyHadith.heCredit(tl))}</a>`)
+    }
     return { text: body.join('\n'), kb: linkKb(L, link) }
   }
 
