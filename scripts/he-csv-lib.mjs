@@ -16,6 +16,34 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const argOf = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null }
 export const HE_DIR = argOf('--he') || path.join(ROOT, 'node_modules', '.cache', 'hadith-sources', 'he')
 export const BASE_TR = ['az', 'en', 'ru', 'tr']
+export const FAWAZ_DIR = argOf('--fawaz') || path.join(ROOT, 'node_modules', '.cache', 'hadith-sources', 'fawaz')
+
+/**
+ * fawazahmed0/hadith-api (Unlicense) ərəb nəşri: kitab → Map(nömrə → [{ h, text, grades }]).
+ * Muslim — Fuad Əbdülbaqi nömrəsi (arabicnumber), build-hadith-sources.mjs ilə eyni. Yoxdursa CDN-dən yüklənir.
+ */
+const fawazCache = new Map()
+export async function fawazBook(c, dir = FAWAZ_DIR) {
+  if (fawazCache.has(c)) return fawazCache.get(c)
+  const f = path.join(dir, `ara-${c}.json`)
+  if (!fs.existsSync(f)) {
+    const r = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-${c}.min.json`)
+    if (!r.ok) throw new Error(`ara-${c}: HTTP ${r.status}`)
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(f, await r.text())
+  }
+  const map = new Map()
+  for (const x of JSON.parse(fs.readFileSync(f, 'utf8')).hadiths) {
+    if (!x.text) continue
+    const n = c === 'muslim' ? Math.floor(x.arabicnumber) : Math.floor(x.hadithnumber)
+    if (!n) continue
+    const grades = (x.grades || []).filter(g => g?.name && g?.grade && String(g.grade).trim() !== '-').map(g => [g.name.trim(), String(g.grade).trim()])
+    if (!map.has(n)) map.set(n, [])
+    map.get(n).push({ h: x.hadithnumber, text: x.text.trim(), grades })
+  }
+  fawazCache.set(c, map)
+  return map
+}
 
 const clean = (s) => String(s ?? '').split('\r').join('').trim()
 

@@ -6,8 +6,9 @@
 // • Yuxarıdan görünüş: ortada çubuq, kölgə Günəşin tərsinə düşür; kölgə ucunun gün boyu izi.
 //   İki dairə: günorta kölgəsi + 1 boy (1×) və + 2 boy (2×). Kölgənin ucu dairəyə çatanda — əsr.
 // • Sürüşdürmə ilə günün istənilən anı; "Günü oynat" — günəşin doğuşundan batışına (~10 s).
-// • Mənbə: Cəbrail hədisi — Əbu Davud 393 (əl-Albani: həsən səhih), Tirmizi 149. Ərəb mətni hədisin
-//   özündən (hadith-api, söz-söz); izah — bizim sözlərimizlə, tərcümə deyil.
+// • Mənbə: Cəbrail hədisi — Əbu Davud 393 (əl-Albani: həsən səhih — hadith-api qeydindən), Tirmizi 149.
+//   Ərəb mətni hədisin özündən (hadith-api, tam matn — scripts/build-asr-hadith.mjs). Tərcümə yalnız HadeethEnc-dən;
+//   orada yoxdur → "lisenziyalı tərcümə yoxdur" qeydi (öz tərcüməmiz / izahımız yoxdur).
 // • Hesab — utils/asrShadow.js (Meeus; saytın cədvəli ilə ±2 dəq, testlə). Hərəkət azaldılıbsa — oynatma dərhal.
 // Stillər: src/styles/AsrShadow.css
 // ═══════════════════════════════════════════════════════
@@ -17,8 +18,9 @@ import { pickUi } from '../../utils/uiText'
 import { localizeSource } from '../../utils/sourceNames'
 import { asrDay, shadowVec, tipPath, localDayStart } from '../../utils/asrShadow'
 import { asrOfLoc } from '../../utils/madhab'
-// Hədis mətni UI obyektindən kənarda — əlavə dillərdə lüğətlə tərcümə olunmur (src/data/asrHadith.js)
-import { ASR_HADITH, ASR_HADITH_AR } from '../../data/asrHadith'
+// Hədis mətni UI obyektindən kənarda — əlavə dillərdə lüğətlə tərcümə olunmur (src/data/asrHadith.js, avtomatik)
+import { ASR_HADITH } from '../../data/asrHadith'
+import { HadithTr } from '../HeCredit'
 import '../../styles/AsrShadow.css'
 
 const T = {
@@ -206,8 +208,8 @@ export default function AsrShadow({ loc, lang = 'az', city = '', siteAsr }) {
         </div>
       </div>
       <figure className="ash__hadith">
-        <blockquote className="ui-arabic" lang="ar" dir="rtl">{ASR_HADITH_AR}</blockquote>
-        {lang !== 'ar' && <p data-testid="ash-hadith">{ASR_HADITH[lang] || ASR_HADITH.en}</p>}
+        <blockquote className="ui-arabic" lang="ar" dir="rtl">{ASR_HADITH.ar}</blockquote>
+        <HadithTr h={ASR_HADITH} lang={lang} trLang={['az', 'en', 'ru', 'tr'].includes(lang) ? lang : 'en'} />
         <figcaption>
           <a href="https://sunnah.com/abudawud:393" target="_blank" rel="noopener noreferrer">{localizeSource('Əbu Davud 393', lang)}</a> · {t.grade} ·{' '}
           <a href="https://sunnah.com/tirmidhi:149" target="_blank" rel="noopener noreferrer">{localizeSource('Tirmizi 149', lang)}</a>

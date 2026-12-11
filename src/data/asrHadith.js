@@ -1,20 +1,18 @@
-// ═══════════════════════════════════════════════════════
-// Cəbrail hədisi — əsr vaxtı (components/prayer/AsrShadow.jsx)
-// Əbu Davud 393 (əl-Albani: həsən səhih), Tirmizi 149 — sunnah.com, hadith-api.
-//
-// NİYƏ src/data: dini mətn UI obyektində olsa, əlavə dillərdə uiText lüğəti ilə
-// (süni) tərcümə olunardı. src/data lüğət plaqininin fayl dəstindən kənardadır —
-// əlavə dillər ingiliscə mətni görür (qayda: dini mətn süni tərcümə edilmir).
-// ═══════════════════════════════════════════════════════
-
-// lang-ok: hədisin ərəb mətni (Əbu Davud 393, hadith-api ilə söz-söz eyni) — tərcümə edilmir
-export const ASR_HADITH_AR = 'وَصَلَّى بِيَ الْعَصْرَ حِينَ كَانَ ظِلُّهُ مِثْلَهُ … فَلَمَّا كَانَ الْغَدُ … وَصَلَّى بِيَ الْعَصْرَ حِينَ كَانَ ظِلُّهُ مِثْلَيْهِ'
-
-// Mənanın qısa ifadəsi (5 dil). Günorta kölgəsi barədə izah — UI-dadır (AsrShadow T.noonNote).
+// Avtomatik yaradılır: node scripts/build-asr-hadith.mjs — əl ilə redaktə etmə
+// Cəbrail hədisi — əsr vaxtı (components/prayer/AsrShadow.jsx).
+// ar — fawazahmed0/hadith-api «ara-abudawud» 393: matn OLDUĞU KİMİ (isnad atılıb, mətn dəyişməyib).
+// grade — həmin qeydin hadith-api-dəki əl-Albani hökmü. also — eyni hədisin ikinci mənbəsi (mətnin orada olduğu yoxlanıb).
+// text — yalnız HadeethEnc.com tərcüməsi (he — id); HadeethEnc-də tutuşan qeyd yoxdursa boşdur: ərəbcə + "tərcümə yoxdur".
+// src/data-dadır: dini mətn UI lüğətinə düşmür (əlavə dillər süni tərcümə görmür).
 export const ASR_HADITH = {
-  az: 'Cəbrail (ə) Peyğəmbərə (ﷺ) iki gün namaz qıldırdı: birinci gün əsri hər şeyin kölgəsi özü qədər olanda, ikinci gün iki misli olanda.',
-  en: 'Jibril (peace be upon him) led the Prophet (ﷺ) in prayer on two days: on the first day he prayed Asr when the shadow of everything was equal to it, on the second day when it was twice as long.',
-  ru: 'Джибриль (мир ему) два дня руководил молитвой Пророка (ﷺ): в первый день аср — когда тень каждой вещи стала равна ей, во второй — когда вдвое длиннее.',
-  tr: 'Cebrail (a.s.) Peygamber’e (ﷺ) iki gün namaz kıldırdı: ilk gün ikindiyi her şeyin gölgesi kendisi kadar olunca, ikinci gün iki katı olunca.',
-  ar: 'أمَّ جبريلُ عليه السلام النبيَّ ﷺ يومين: صلى العصر في اليوم الأول حين كان ظل كل شيء مثله، وفي الثاني حين كان مثليه.',
+ "c": "abudawud",
+ "n": 393,
+ "source": "Əbu Davud 393",
+ "also": "Tirmizi 149",
+ "grade": {
+  "by": "Al-Albani",
+  "g": "Hasan Sahih"
+ },
+ "ar": "أَمَّنِي جِبْرِيلُ عَلَيْهِ السَّلاَمُ عِنْدَ الْبَيْتِ مَرَّتَيْنِ فَصَلَّى بِيَ الظُّهْرَ حِينَ زَالَتِ الشَّمْسُ وَكَانَتْ قَدْرَ الشِّرَاكِ وَصَلَّى بِيَ الْعَصْرَ حِينَ كَانَ ظِلُّهُ مِثْلَهُ وَصَلَّى بِيَ - يَعْنِي الْمَغْرِبَ - حِينَ أَفْطَرَ الصَّائِمُ وَصَلَّى بِيَ الْعِشَاءَ حِينَ غَابَ الشَّفَقُ وَصَلَّى بِيَ الْفَجْرَ حِينَ حَرُمَ الطَّعَامُ وَالشَّرَابُ عَلَى الصَّائِمِ فَلَمَّا كَانَ الْغَدُ صَلَّى بِيَ الظُّهْرَ حِينَ كَانَ ظِلُّهُ مِثْلَهُ وَصَلَّى بِيَ الْعَصْرَ حِينَ كَانَ ظِلُّهُ مِثْلَيْهِ وَصَلَّى بِيَ الْمَغْرِبَ حِينَ أَفْطَرَ الصَّائِمُ وَصَلَّى بِيَ الْعِشَاءَ إِلَى ثُلُثِ اللَّيْلِ وَصَلَّى بِيَ الْفَجْرَ فَأَسْفَرَ ثُمَّ الْتَفَتَ إِلَىَّ فَقَالَ يَا مُحَمَّدُ هَذَا وَقْتُ الأَنْبِيَاءِ مِنْ قَبْلِكَ وَالْوَقْتُ مَا بَيْنَ هَذَيْنِ الْوَقْتَيْنِ ‏\"‏ ‏.‏",
+ "text": {}
 }
