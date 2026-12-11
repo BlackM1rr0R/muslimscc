@@ -36,7 +36,7 @@ import zlib from 'node:zlib'
 
 // Gizli admin ünvanı (VITE_ADMIN_PATH) routes.js-dən ƏVVƏL process.env-ə düşsün
 import './admin-path-env.mjs'
-import { SITE, LANGS, LOCALES, PAGES, INDEXABLE, DETAILS, DEFAULT_LANG, pathFor, detailParams, detailLangs, langsFor, seoLangsFor, canonicalLang, xDefaultLang, uiLang, dirOf } from '../src/seo/routes.js'
+import { SITE, LANGS, LOCALES, PAGES, INDEXABLE, DETAILS, DEFAULT_LANG, pathFor, detailParams, detailLangs, langsFor, seoLangsFor, canonicalLang, xDefaultLang, uiLang, dirOf, detailNoindex } from '../src/seo/routes.js'
 import { titleFor, descFor, fitDesc, shortName, UI, ogImageFor, OG_ALT } from '../src/seo/meta.js'
 import { brandName } from '../src/config/brand.js'
 import { siteSchema } from '../src/seo/siteSchema.js'
@@ -571,7 +571,8 @@ for (const key of Object.keys(DETAILS)) {
   for (const param of detailParams(key)) {
     // coreOnly — 5 əsas dil; langs — yalnız həmin dillər (Hisnul-Müslim zikri: ar); routes.js → detailLangs
     for (const lang of detailLangs(key)) {
-      writeRoute(renderPage(template, key, lang, false, param), pathFor(key, lang, param))
+      // Hədisin lisenziyalı tərcüməsi olmayan dil versiyası — noindex (routes.js → detailNoindex; sitemap-a düşmür)
+      writeRoute(renderPage(template, key, lang, detailNoindex(key, lang, param), param), pathFor(key, lang, param))
       detailCount++
     }
   }

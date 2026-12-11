@@ -39,6 +39,7 @@ import { INTL_QURAN, INTL_BODY_UI } from './intl.js'
 import { INTL_QURAN_SECTION } from './intlMeta.js'
 import { prayerCity, cityName, countryName, isAzCity, PRAYER_CITY_T } from './prayerCity.js'
 import { HADITH_IDS } from './hadithIds.js'
+import { matnOf } from '../utils/hadithMatn.js'
 import { HISN_DUA_IDS } from './hisnIds.js'
 import { HISN_BOOK, HISN_AR, hisnPlain, hisnCrumb, hisnItem } from './hisnDua.js'
 
@@ -335,6 +336,8 @@ export function hadithInfo(id, lang) {
   const ar = (HADITH_MAP.ar ||= new Map(HADITHS.ar.map(x => [String(x.id), x]))).get(String(id))
   return { ...h, arText: h.ar || ar?.ar || '', src: localizeSource(h.source, l), grade: gradeOf(h, SUNAN_GRADES) }
 }
+// Başlıq/təsvir mətni: tərcümə (HadeethEnc) varsa o, yoxsa (və ərəbcədə) — matn (isnaddan sonrakı ərəb mətni)
+const hadithLead = (h, lang) => (lang === 'ar' || !h.text ? matnOf(h) : h.text)
 // Başlıq üçün mətnin əvvəli — söz sərhədində
 function snippet(text, max = 58) {
   const s = String(text || '').replace(/\s+/g, ' ').replace(/^[«"“]+/, '').trim()
@@ -360,7 +363,7 @@ function hadithTitleDup(lang) {
     const h = hadithInfo(id, lang)
     if (!h) continue
     const src1 = hadithSrc1(h)
-    const t = L.t(snippet(lang === 'ar' ? h.arText : h.text, Math.max(16, 60 - [...src1].length - 6)), src1)
+    const t = L.t(snippet(hadithLead(h, lang), Math.max(16, 60 - [...src1].length - 6)), src1)
     if (seen.has(t)) dup.add(String(id)); else seen.add(t)
   }
   return (DUP[lang] = dup)
@@ -453,14 +456,15 @@ export function detailMeta(key, lang, param) {
     const h = hadithInfo(param, lang)
     if (!h) return null
     const L = HADITH_T[lang] || HADITH_T.az
-    const text = lang === 'ar' ? h.arText : h.text
+    const text = hadithLead(h, lang)
     // Başlıq ≤ 60: mənbə adı + dırnaqlar çıxılır, qalan yer mətnin əvvəlinə
     // Başlıqda yalnız ilk mənbə ("İbn Hibban 3467; Təbərani …" → "İbn Hibban 3467")
     let src1 = hadithSrc1(h)
     // Bu dildə başqa hədisin başlığı ilə eynidirsə — nömrə əlavə olunur (başlıqlar unikal qalsın)
     if (hadithTitleDup(lang).has(String(param))) src1 = `${src1} · ${param}`
     const sn = snippet(text, Math.max(16, 60 - [...src1].length - 6))
-    let d = `${text} — ${h.src}`
+    // Mənbə əvvəldə: eyni HadeethEnc tərcüməsi iki kitabdakı rəvayətə düşəndə də təsvir unikal qalır (mətn kəsilsə belə)
+    let d = `${h.src} — ${text}`
     if ([...d].length < 80) d = `${d}. ${L.more}`
     return { t: L.t(sn, src1), d: clamp(d), h1: `${L.h1}: ${snippet(text, 90)}`, intro: text, crumb: sn }
   }
@@ -608,7 +612,9 @@ export function detailJsonLd(key, lang, param) {
     }
   } else if (key === 'hadith') {
     const h = hadithInfo(param, lang)
-    main = { '@type': 'Quotation', text: h.arText || m.intro, ...(lang !== 'ar' ? { abstract: m.intro } : {}), citation: h.src, inLanguage: lang, url }
+    // Tərcümə (abstract) yalnız HadeethEnc-dəndir — istinadı ilə (creditText: HadeethEnc.com; Organization url/logo tələb edir)
+    const tr = lang !== 'ar' && h.text && h.he
+    main = { '@type': 'Quotation', text: h.arText || m.intro, ...(tr ? { abstract: h.text, creditText: 'HadeethEnc.com' } : {}), citation: h.src, inLanguage: 'ar', url }
   } else if (key === 'hisn') {
     // Zikr — kitabdan sitat (Quotation, isPartOf: Book); mətn və təxric ar.json-dan olduğu kimi
     const x = hisnInfo(param)

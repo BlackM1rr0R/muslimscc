@@ -11,7 +11,7 @@
 import { SURAH_SLUGS } from './surahSlugs.js'
 import { NAME_SLUGS, REMOVED_NAME_SLUGS, SAHABA_SLUGS, SCHOLAR_SLUGS, LESSON_SLUGS, GLOSSARY_SLUGS, PRAYER_CITY_SLUGS } from './detailSlugs.js'
 import { EXTRA_LANGS, EXTRA_CODES, EXTRA_PAGES, EXTRA_UI_LANG, isExtraLang } from './langs.js'
-import { HADITH_IDS } from './hadithIds.js'
+import { HADITH_IDS, HADITH_TL, HADITH_REDIRECTS } from './hadithIds.js'
 import { HISN_DUA_IDS } from './hisnIds.js'
 
 export const SITE = 'https://muslims.cc'
@@ -61,8 +61,26 @@ const onlyLangs = (key, param) => (param != null && param !== '' ? DETAILS[key]?
 export const detailInLang = (key, lang) => !DETAILS[key]?.langs || DETAILS[key].langs.includes(lang)
 /** Detal səhifələrinin yazıldığı dillər (prerender, dist yoxlamaları). */
 export const detailLangs = (key) => DETAILS[key]?.langs || (DETAILS[key]?.coreOnly ? LANGS : langsFor(key))
+/**
+ * Hədis səhifəsinin İNDEKSLƏNƏN dilləri (sahibin qərarı, 2026-12-11): ərəbcə həmişə; az/en/ru/tr yalnız lisenziyalı
+ * (HadeethEnc.com) tərcümə varsa (src/seo/hadithIds.js → HADITH_TL). Tərcüməsiz dil versiyası açıqdır (ərəbcə +
+ * "lisenziyalı tərcümə yoxdur"), amma noindex, sitemap-a və hreflang-a düşmür. Naməlum id → null.
+ */
+const HADITH_BITS = { az: 1, en: 2, ru: 4, tr: 8 } // lang-ok: bit maskası, mətn deyil (ərəbcə həmişə indekslənir)
+let hadithTl = null
+export function hadithIndexLangs(id) {
+  hadithTl ||= new Map(HADITH_IDS.map((x, i) => [x, HADITH_TL[i] || 0]))
+  const b = hadithTl.get(String(id))
+  return b == null ? null : LANGS.filter(l => l === 'ar' || (b & HADITH_BITS[l]))
+}
+const hadithLangs = (key, param) => (key === 'hadith' && param != null && param !== '' ? hadithIndexLangs(param) : null)
 /** hreflang / sitemap dilləri — səhifə (və detal parametri) üçün */
-export const seoLangsFor = (key, param) => onlyLangs(key, param) || (isCoreDetail(key, param) ? LANGS : langsFor(key))
+export const seoLangsFor = (key, param) => onlyLangs(key, param) || hadithLangs(key, param) || (isCoreDetail(key, param) ? LANGS : langsFor(key))
+/** Detalın bu dil versiyası indekslənmirmi? (hədis — tərcüməsiz dil; robots noindex, hreflang yoxdur) */
+export const detailNoindex = (key, lang, param) => {
+  const h = hadithLangs(key, param)
+  return !!h && LANGS.includes(lang) && !h.includes(lang)
+}
 /** canonical-ın dili: əlavə dildə əsas-məzmunlu detal → ingiliscə səhifə; tək dilli detal → həmin dil */
 export const canonicalLang = (key, lang, param) => {
   const only = onlyLangs(key, param)
@@ -70,7 +88,7 @@ export const canonicalLang = (key, lang, param) => {
   return isCoreDetail(key, param) && !LANGS.includes(lang) ? 'en' : lang
 }
 /** hreflang x-default-un dili: susmaya görə az; tək dilli detalda — onun dili (az ünvanı yoxdur). */
-export const xDefaultLang = (key, param) => onlyLangs(key, param)?.[0] || DEFAULT_LANG
+export const xDefaultLang = (key, param) => onlyLangs(key, param)?.[0] || (hadithLangs(key, param)?.includes(DEFAULT_LANG) === false ? 'ar' : DEFAULT_LANG)
 
 /** Məzmun cədvəllərində ehtiyat dil: əlavə dildə ingiliscə, əsas dildə azərbaycanca. */
 export const contentFallback = (lang) => (isExtraLang(lang) ? 'en' : DEFAULT_LANG)
@@ -535,6 +553,12 @@ function parseCore(pathname) {
   // Köhnə siyahıdan çıxarılmış ad (/names/23-al-khafid) — siyahıya yönləndirilir
   if (param == null && rest.length === 1 && isRemovedDetailSegment(page.key, rest[0])) {
     return { lang, key: page.key, known: true, param: null, removed: true }
+  }
+  // Hədis (2026-12-11): eyni kitab + nömrəyə birləşdirilmiş köhnə səhifə → saxlanılan id (App.jsx canonical-a replace edir);
+  // gizlədilmiş (hərfi mənbəsi tapılmayan) → /hadith siyahısı. Server: nginx 301 (scripts/gen-hadith-redirects.mjs)
+  if (param == null && rest.length === 1 && page.key === 'hadith' && Object.prototype.hasOwnProperty.call(HADITH_REDIRECTS, rest[0])) {
+    const to = HADITH_REDIRECTS[rest[0]]
+    return to ? { lang, key: page.key, known: true, param: String(to) } : { lang, key: page.key, known: true, param: null, removed: true }
   }
   return { lang, key: page.key, known: param != null, param }
 }

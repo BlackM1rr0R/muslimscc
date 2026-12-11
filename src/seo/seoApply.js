@@ -9,7 +9,7 @@
 // Seo.jsx onu boş vaxtda əvvəlcədən yükləyir — naviqasiyada gecikmə olmur.
 // Məntiq Seo.jsx-dəki əvvəlki applySeo/applySelfSeo ilə EYNİDİR.
 // ═══════════════════════════════════════════════════════
-import { SITE, LANGS, LOCALES, DETAILS, NOINDEX_KEYS, urlFor, pathFor, seoLangsFor, canonicalLang, xDefaultLang, uiLang } from './routes'
+import { SITE, LANGS, LOCALES, DETAILS, NOINDEX_KEYS, urlFor, pathFor, seoLangsFor, canonicalLang, xDefaultLang, uiLang, detailNoindex } from './routes'
 import { titleFor, descFor, fitDesc, ogImageFor, OG_ALT } from './meta'
 import { brandName } from '../config/brand'
 import { siteSchema } from './siteSchema'
@@ -120,11 +120,13 @@ export function applySeo(page, lang, param, detail, bootNotFound = false) {
   const isNotFound = page === 'notfound' || bootNotFound
   // İstifadəçi məzmunu (qrup otağı və s.) — indekslənmir, kanonik siyahı səhifəsidir
   const isPrivateDetail = param != null && DETAILS[page]?.noindex
+  // Hədisin lisenziyalı tərcüməsi olmayan dil versiyası (routes.js → detailNoindex): noindex, hreflang yoxdur
+  const isNoindexVariant = param != null && detailNoindex(page, lang, param)
 
   document.title = title
   setMeta('name', 'description', desc)
   setMeta('name', 'robots',
-    NOINDEX_KEYS.has(page) || isNotFound || isPrivateDetail
+    NOINDEX_KEYS.has(page) || isNotFound || isPrivateDetail || isNoindexVariant
       ? 'noindex, nofollow'
       : 'index, follow, max-image-preview:large, max-snippet:-1')
 
@@ -147,7 +149,7 @@ export function applySeo(page, lang, param, detail, bootNotFound = false) {
 
   // canonical + hreflang — hər dil variantı bir-birini göstərir (Quran — 25 dil).
   // İndekslənməyən səhifədə (NOINDEX_KEYS) hreflang və sxem yoxdur — prerender.mjs (headFor) ilə eyni
-  const isNoindexPage = NOINDEX_KEYS.has(page) || isPrivateDetail
+  const isNoindexPage = NOINDEX_KEYS.has(page) || isPrivateDetail || isNoindexVariant
   setLinks('canonical', isNotFound ? [] : [{ rel: 'canonical', href: canonical }])
   setLinks('alt', isNotFound || isNoindexPage ? [] : [
     ...seoLangsFor(page, param).map(l => ({

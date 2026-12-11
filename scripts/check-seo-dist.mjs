@@ -13,7 +13,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  SITE, PAGES, DETAILS, pathFor, detailParams, detailLangs, langsFor, seoLangsFor, canonicalLang, xDefaultLang,
+  SITE, PAGES, DETAILS, pathFor, detailParams, detailLangs, langsFor, seoLangsFor, canonicalLang, xDefaultLang, detailNoindex,
 } from '../src/seo/routes.js'
 
 // ── HTML-dən çıxarış ──
@@ -90,7 +90,8 @@ export function checkJsonLd(text) {
 export function expected(key, lang, param = null) {
   const p = param ?? undefined
   const page = PAGES.find(x => x.key === key)
-  const noindex = Boolean(page?.noindex)
+  // Hədisin lisenziyalı tərcüməsi olmayan dil versiyası da noindex-dir (routes.js → detailNoindex)
+  const noindex = Boolean(page?.noindex) || (param != null && detailNoindex(key, lang, param))
   return {
     noindex,
     canonical: SITE + pathFor(key, canonicalLang(key, lang, param), p),

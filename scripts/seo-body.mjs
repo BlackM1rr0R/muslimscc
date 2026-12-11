@@ -25,6 +25,7 @@ import { LANGS, EXTRA_LANGS, EXTRA_CODES, EXTRA_PAGES, dirOf, pathFor, detailPar
 import { localDigits } from '../src/seo/intl.js'
 import { shortName, descFor } from '../src/seo/meta.js'
 import { FULL_T, narratorLine, hasFull } from '../src/utils/hadithFull.js'
+import { HE_CREDIT, heUrl, heVersion } from '../src/utils/heCredit.js'
 import {
   BODY_UI, SECTION_LABEL, detailMeta, crumbsFor, surahInfo, nameInfo, sahabaInfo, sentencesOf,
   termInfo, GLOSSARY_CAT_LABEL, hadithInfo, hadithGradeText, HADITH_T, hisnInfo, HISN_AR, HISN_BOOK } from '../src/seo/detailData.js'
@@ -625,21 +626,21 @@ function babyNamesBody(lang) {
 }
 
 // ═══ Hədis (/hadith/<id>, v6.8) — yalnız saytın yoxlanmış datası: ərəbcə mətn, tərcümə, mənbə, dərəcə ═══
-// v6.9: tam mətn (isnadla ərəbcə + tam tərcümə) — public/data/hadith-full/<id>.json,
-// hadith-api nəşrindən olduğu kimi (scripts/build-hadith-full.mjs)
-function hadithFullBlock(lang, id) {
-  if (!hasFull(id)) return ''
+// 2026-12-11 (sahibin qərarı): ərəb mətni hadith-api ərəb nəşrindən OLDUĞU KİMİ (isnadla), tərcümə və şərh YALNIZ
+// HadeethEnc.com-dan (istinad + versiya + keçid). Tərcüməsiz dil versiyası noindex-dir — statik məzmunu yazılmır.
+function heCreditHtml(lang, id) {
+  const t = HE_CREDIT[lang] || HE_CREDIT.en
+  const v = heVersion(lang)
+  return `<p><small><a href="${esc(heUrl(lang, id))}" rel="noopener">${esc(t.by)}</a>${v ? ` · ${esc(t.ver)} ${esc(v)}` : ''}</small></p>`
+}
+function hadithExplBlock(lang, id) {
+  if (!hasFull(id) || lang === 'ar') return ''
   let d
   try { d = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'data', 'hadith-full', `${id}.json`), 'utf8')) } catch { return '' }
+  const x = d.he?.x?.[lang]
+  if (!x) return ''
   const u = FULL_T[lang] || FULL_T.en
-  const order = lang === 'ru' ? ['ru', 'en'] : (lang === 'tr' || lang === 'az') ? ['tr', 'en'] : ['en']
-  const he = lang === 'az' && d.he?.az ? d.he : null
-  const k = lang === 'ar' || he ? null : order.find(x => d[x])
-  return `<section><h2>${esc(u.title)}</h2>` +
-    `<h3>${esc(u.arH)}</h3><p lang="ar" dir="rtl" class="seo-static__ar">${esc(d.ar)}</p>` +
-    (he ? `<h3>${esc(u.trH)}</h3><p lang="az">${esc(he.az)}</p>` + (he.x ? `<h3>${esc(u.expl)}</h3><p lang="az">${esc(he.x)}</p>` : '') : '') +
-    (k ? `<h3>${esc(u.trH)}</h3><p lang="${k}">${esc(d[k])}</p>` : '') +
-    `<p><small>${esc(he ? u.heNote : u.note)}</small></p></section>`
+  return `<section><h2>${esc(u.expl)}</h2><p lang="${lang}">${esc(x)}</p>${heCreditHtml(lang, d.he.id)}</section>`
 }
 
 function hadithBody(lang, id) {
@@ -649,14 +650,15 @@ function hadithBody(lang, id) {
   const T = HADITH_T[lang] || HADITH_T.az
   const i = HADITH_IDS.indexOf(String(id))
   const near = (j, label) => (j >= 0 && j < HADITH_IDS.length ? { href: pathFor('hadith', lang, HADITH_IDS[j]), label, name: detailMeta('hadith', lang, HADITH_IDS[j])?.crumb || '' } : null)
+  const tr = lang !== 'ar' && h.text && h.he
   return shell(lang,
     detailCrumbs('hadith', lang, id) +
     `<header><h1>${esc(m.h1)}</h1></header>` +
     (h.arText ? `<blockquote lang="ar" dir="rtl" class="seo-static__ar">${esc(h.arText)}</blockquote>` : '') +
-    (lang !== 'ar' ? `<p class="seo-static__lead">${esc(h.text)}</p>` : '') +
+    (tr ? `<p class="seo-static__lead">${esc(h.text)}</p>${heCreditHtml(lang, h.he)}` : '') +
     facts([[T.src, h.src], [T.gradeL, hadithGradeText(h.grade, lang)],
       ...(narratorLine(id, lang) ? [[(FULL_T[lang] || FULL_T.en).narr, narratorLine(id, lang)]] : [])]) +
-    hadithFullBlock(lang, id) +
+    hadithExplBlock(lang, id) +
     pager(near(i - 1, T.prev), near(i + 1, T.next)) +
     `<p><a href="${pathFor('hadith', lang)}">${esc(T.all)}</a></p>`,
   )
