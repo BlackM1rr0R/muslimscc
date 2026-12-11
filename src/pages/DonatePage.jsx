@@ -2,6 +2,7 @@ import { useLang } from '../contexts/LangContext'
 import { brandName } from '../config/brand'
 import HeroOrnament from '../components/HeroOrnament'
 import { VerseCard, HadithCard } from '../components/VirtueCards'
+import { HADITH_SNIPPETS as S } from '../data/hadithSnippets'
 import '../styles/DonatePage.css'
 import '../styles/ToolsMotion.css'
 import GeoStarfield from '../components/prayer/GeoStarfield'
@@ -22,7 +23,7 @@ import { pickUi } from '../utils/uiText'
 // Muslims.cc konkret bir məscid və ya fond deyil — bu səhifədə ödəniş
 // rekvizitləri, ianə qəbulu, məbləğ və ya layihə YOXDUR. Səhifə:
 // • sədəqənin fəzilətini göstərir — ayə api.alquran.cloud-dan gətirilir
-//   (yaddaşdan yazılmır), hədislər src/data/hadiths.js-dən OLDUĞU KİMİ
+//   (yaddaşdan yazılmır), hədislər src/data/hadithSnippets.js-dən OLDUĞU KİMİ
 //   köçürülüb (id ilə; 1.2 MB-lıq faylı bir səhifəyə görə yükləməmək üçün);
 // • sədəqə bələdçisi (src/data/pageGuides/DonatePage.js): daha üç fəzilət,
 //   davamlı sədəqə (sədəqeyi-cariyə), vermənin ədəbi — hamısı mənbə ilə;
@@ -32,19 +33,9 @@ import { pickUi } from '../utils/uiText'
 // • zəkat kalkulyatoruna, sədəqə gündəliyinə və yaxınlıqdakı məscidlərə aparır.
 // ═══════════════════════════════════════════════════════
 
-// src/data/hadiths.js-dən bayt-bayt köçürülüb — mətni burada DƏYİŞMƏ
-// (düzəliş lazımdırsa əvvəl hadiths.js-də et, sonra buraya köçür).
-// Ərəbcə tərcümə yoxdur: ərəb dilində yalnız əsl mətn göstərilir.
-const CHARITY_HADITHS = [
-  { id: 546, source: 'Muslim 2588', ar: 'مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ',
-    az: 'Sədəqə malı azaltmaz.', en: 'Charity does not decrease wealth.', ru: 'Милостыня не уменьшает богатства.', tr: 'Sadaka malı eksiltmez.' },
-  { id: 312, source: 'Buxari 1410', ar: 'مَنْ تَصَدَّقَ بِعِدْلِ تَمْرَةٍ مِنْ كَسْبٍ طَيِّبٍ',
-    az: 'Kim halal qazancından bir xurma qədər sədəqə versə, Allah onu sağ əli ilə qəbul edər.', en: 'Whoever gives a date\'s worth of charity from pure earnings, Allah accepts it with His right hand.', ru: 'Кто подаст милостыню размером с финик из чистого заработка, Аллах примет её Своей правой рукой.', tr: 'Kim helal kazancından hurma büyüklüğünde sadaka verirse, Allah onu sağ eliyle kabul eder.' },
-  { id: 552, source: 'Buxari 1442', ar: 'مَا مِنْ يَوْمٍ يُصْبِحُ الْعِبَادُ فِيهِ إِلَّا مَلَكَانِ يَنْزِلَانِ فَيَقُولُ أَحَدُهُمَا اللَّهُمَّ أَعْطِ مُنْفِقًا خَلَفًا',
-    az: 'Hər gün iki mələk enər; biri "Allahım, infaq edənə əvəzini ver" deyər, digəri "Allahım, xəsisə tələf ver" deyər.', en: 'Every day two angels descend; one says: "O Allah, give the spender a replacement," and the other says: "O Allah, give the miser destruction."', ru: 'Каждый день спускаются два ангела; один говорит: «О Аллах, возмести расходующему», другой: «О Аллах, уничтожь имущество скупого».', tr: 'Her gün iki melek iner; biri "Allah\'ım infak edene karşılığını ver" der, diğeri "Allah\'ım cimriye telef ver" der.' },
-  { id: 629, source: 'Muslim 1631', ar: 'إِذَا مَاتَ الْإِنْسَانُ انْقَطَعَ عَمَلُهُ إِلَّا مِنْ ثَلَاثَةٍ صَدَقَةٍ جَارِيَةٍ أَوْ عِلْمٍ يُنْتَفَعُ بِهِ أَوْ وَلَدٍ صَالِحٍ يَدْعُو لَهُ',
-    az: 'İnsan öldükdə əməli kəsilər, üç şey istisnadır: davamlı sədəqə, faydalı elm, dua edən saleh övlad.', en: 'When a person dies, his deeds end except for three: ongoing charity, beneficial knowledge, or a righteous child who prays for him.', ru: 'Когда человек умирает, его дела прекращаются, кроме трёх: непрерывной милостыни, полезного знания или праведного ребёнка, молящегося за него.', tr: 'İnsan öldüğünde ameli kesilir, üç şey müstesna: sadaka-i cariye, faydalı ilim, dua eden salih evlat.' },
-]
+// Hədislər — src/data/hadithSnippets.js (hadiths.js-in OLDUĞU KİMİ surəti: hadith-api ərəb mətni +
+// HadeethEnc.com tərcüməsi, istinadla; tərcümə yoxdursa — qeyd). Köhnə id-lər: 546 → 1569, 312, 552 → 159, 629 → 56.
+const CHARITY_HADITHS = [S[1569], S[312], S[159], S[56]]
 
 // İnfaq haqqında ayə (Bəqərə 2:261) — mətn API-dən gəlir
 const CHARITY_VERSE = '2:261'
@@ -322,7 +313,7 @@ export default function DonatePage({ setPage }) {
         </div>
       </section>
 
-      {/* ═══ Fəzilətlər — ayə (API) + hədislər (hadiths.js) ═══ */}
+      {/* ═══ Fəzilətlər — ayə (API) + hədislər (hadithSnippets.js) ═══ */}
       <section id="dn-virtues" className="ui-section dn-virtues" aria-labelledby="dn-virtues-title">
         <div className="ui-container">
           <div className="ui-section-head" data-reveal>

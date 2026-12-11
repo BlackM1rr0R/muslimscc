@@ -3,8 +3,8 @@
 //
 // Mənbə: fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api),
 // lisenziya: Unlicense (ictimai mülkiyyət). Bölmə adları, hədis nömrə
-// aralıqları və tərcümə nəşrləri bu repozitoriyanın info.json (6 MB) və
-// editions.json fayllarından bir dəfəlik çıxarılıb — səhifə açılanda böyük
+// aralıqları bu repozitoriyanın info.json (6 MB) faylından bir dəfəlik
+// çıxarılıb (2026-12-11: tərcümə nəşrləri çıxarıldı — tərcümə yalnız HadeethEnc.com) — səhifə açılanda böyük
 // faylları yükləməsin. Bölmə adları mənbədə yalnız ingiliscədir və olduğu
 // kimi saxlanılır. Hədis mətnləri və dərəcələri isə yalnız brauzerdə, bölmə-
 // bölmə yüklənir: src/api/hadithLibrary.js.
@@ -71,25 +71,6 @@ export const BOOKS = [
     kind: { az: 'Ərbəin', en: 'Arba‘in', ru: 'Арбаин', ar: 'أربعون', tr: 'Erbaîn' },
   },
 ]
-
-// Tərcümə dilləri (mənbədəki nəşr prefiksi → öz dilində adı).
-// Azərbaycan dilində nəşr mənbədə yoxdur.
-export const TRANSLATION_LANGS = {
-  eng: { name: 'English', lang: 'en', dir: 'ltr' },
-  rus: { name: 'Русский', lang: 'ru', dir: 'ltr' },
-  tur: { name: 'Türkçe', lang: 'tr', dir: 'ltr' },
-  fra: { name: 'Français', lang: 'fr', dir: 'ltr' },
-  ind: { name: 'Bahasa Indonesia', lang: 'id', dir: 'ltr' },
-  urd: { name: 'اردو', lang: 'ur', dir: 'rtl' },
-  ben: { name: 'বাংলা', lang: 'bn', dir: 'ltr' },
-  tam: { name: 'தமிழ்', lang: 'ta', dir: 'ltr' },
-}
-
-// Sayt dili → susmaya görə tərcümə nəşri (yoxdursa ingiliscə; ərəbcədə — yalnız ərəb mətni)
-// lang-ok: dəyərlər mətn deyil, nəşr kodlarıdır
-export const DEFAULT_TRANSLATION = { az: 'eng', en: 'eng', ru: 'rus', tr: 'tur', ar: '',
-  // Əlavə dillər (src/seo/langs.js): mənbədə öz dilində nəşri olanlar
-  id: 'ind', ur: 'urd', bn: 'ben', fr: 'fra' }
 
 export const BOOK_DATA = {
   bukhari: {
@@ -195,17 +176,6 @@ export const BOOK_DATA = {
       [96,"Holding Fast to the Qur'an and Sunnah",7268,7370],
       [97,"Oneness, Uniqueness of Allah (Tawheed)",7371,7563],
     ],
-    // tərcümə nəşrləri: dil kodu → [tərcüməçi, mənbə] (editions.json-dakı kimi; "Unknown" boş)
-    editions: {
-      ben: [""],
-      eng: ["Muhsin Khan"],
-      fra: [""],
-      ind: [""],
-      rus: ["Abdullah Nirsha And Editors Of Daura.com","https://isnad.link/book/sahih-al-buhari"],
-      tam: [""],
-      tur: [""],
-      urd: [""],
-    },
   },
   muslim: {
     total: 7563,
@@ -269,17 +239,6 @@ export const BOOK_DATA = {
       [55,"The Book of Zuhd and Softening of Hearts ",7417,7522],
       [56,"The Book of Commentary on the Qur'an",7523,7563],
     ],
-    // tərcümə nəşrləri: dil kodu → [tərcüməçi, mənbə] (editions.json-dakı kimi; "Unknown" boş)
-    editions: {
-      ben: [""],
-      eng: ["Abdul Hamid Siddiqui"],
-      fra: [""],
-      ind: [""],
-      rus: ["","https://isnad.link/"],
-      tam: [""],
-      tur: [""],
-      urd: [""],
-    },
   },
   abudawud: {
     total: 5274,
@@ -329,16 +288,6 @@ export const BOOK_DATA = {
       [42,"Model Behavior of the Prophet (Kitab Al-Sunnah)",4596,4772],
       [43,"General Behavior (Kitab Al-Adab)",4773,5274],
     ],
-    // tərcümə nəşrləri: dil kodu → [tərcüməçi, mənbə] (editions.json-dakı kimi; "Unknown" boş)
-    editions: {
-      ben: [""],
-      eng: [""],
-      fra: [""],
-      ind: [""],
-      rus: ["","https://isnad.link/"],
-      tur: [""],
-      urd: [""],
-    },
   },
   tirmidhi: {
     total: 3998,
@@ -394,14 +343,6 @@ export const BOOK_DATA = {
       [48,"Chapters on Supplication",3370,3604.1],
       [49,"Chapters on Virtues",3605,3956],
     ],
-    // tərcümə nəşrləri: dil kodu → [tərcüməçi, mənbə] (editions.json-dakı kimi; "Unknown" boş)
-    editions: {
-      ben: [""],
-      eng: [""],
-      ind: [""],
-      tur: [""],
-      urd: [""],
-    },
   },
   nasai: {
     total: 5765,
@@ -460,15 +401,6 @@ export const BOOK_DATA = {
       [50,"The Book of Seeking Refuge with Allah",5428,5539],
       [51,"The Book of Drinks",5540,5758],
     ],
-    // tərcümə nəşrləri: dil kodu → [tərcüməçi, mənbə] (editions.json-dakı kimi; "Unknown" boş)
-    editions: {
-      ben: [""],
-      eng: [""],
-      fra: [""],
-      ind: [""],
-      tur: [""],
-      urd: [""],
-    },
   },
   ibnmajah: {
     total: 4343,
@@ -513,15 +445,6 @@ export const BOOK_DATA = {
       [36,"Tribulations",3927,4099],
       [37,"Zuhd",4100,4341],
     ],
-    // tərcümə nəşrləri: dil kodu → [tərcüməçi, mənbə] (editions.json-dakı kimi; "Unknown" boş)
-    editions: {
-      ben: [""],
-      eng: [""],
-      fra: [""],
-      ind: [""],
-      tur: [""],
-      urd: [""],
-    },
   },
   malik: {
     total: 1858,
@@ -590,15 +513,6 @@ export const BOOK_DATA = {
       [60,"The Supplication of the Unjustly Wronged",1857,1857],
       [61,"The Names of the Prophet, may Allah Bless Him and Grant Him Peace",1858,1858],
     ],
-    // tərcümə nəşrləri: dil kodu → [tərcüməçi, mənbə] (editions.json-dakı kimi; "Unknown" boş)
-    editions: {
-      ben: [""],
-      eng: [""],
-      fra: [""],
-      ind: [""],
-      tur: [""],
-      urd: [""],
-    },
   },
   nawawi: {
     total: 42,
@@ -606,13 +520,6 @@ export const BOOK_DATA = {
     sections: [
       [1,"Forty Hadith of an-Nawawi",1,42],
     ],
-    // tərcümə nəşrləri: dil kodu → [tərcüməçi, mənbə] (editions.json-dakı kimi; "Unknown" boş)
-    editions: {
-      ben: ["Imam Nawawi"],
-      eng: ["Imam Nawawi"],
-      fra: [""],
-      tur: ["Imam Nawawi"],
-    },
   },
   qudsi: {
     total: 40,
@@ -620,10 +527,5 @@ export const BOOK_DATA = {
     sections: [
       [1,"Forty Hadith Qudsi",1,40],
     ],
-    // tərcümə nəşrləri: dil kodu → [tərcüməçi, mənbə] (editions.json-dakı kimi; "Unknown" boş)
-    editions: {
-      eng: [""],
-      fra: [""],
-    },
   },
 }

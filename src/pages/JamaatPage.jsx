@@ -73,8 +73,8 @@ const V3 = {
     { t: { az: 'Dua anını axtarın', en: 'Seek the moment of du‘a', ru: 'Ищите час дуа', ar: 'تحرّي ساعة الإجابة', tr: 'Dua anını arayın' }, d: { az: 'Cümə günü bir an var: müsəlman bəndə namazda ikən o an Allahdan nə istəsə, ona verilir.', en: 'On Friday there is a moment: no Muslim servant standing in prayer asks Allah for something in it but He gives it to him.', ru: 'В пятницу есть час: о чём бы мусульманин, стоящий в молитве, ни попросил в это время Аллаха, ему будет дано.', ar: 'فيه ساعة لا يوافقها عبد مسلم وهو قائم يصلي يسأل الله تعالى شيئًا إلا أعطاه إياه.', tr: 'Cuma gününde bir an vardır: namazda olan Müslüman kul o anda Allah’tan ne isterse verilir.' }, src: 'Buxari 935' },
   ],
 }
-// Qüsl hədisi (Buxari 877) addımlarda göstərilir — fəzilət kartlarında təkrarlanmır
-const JUMUA_CARDS = JUMUA_VIRTUES.filter(h => h.source !== 'Buxari 877')
+// Qüsl hədisi addımlarda göstərilir (Buxari 877) — fəzilət kartlarında təkrarlanmır (hadiths.js #870)
+const JUMUA_CARDS = JUMUA_VIRTUES.filter(h => h.id !== 870)
 
 const LABELS = {
   az: {
@@ -604,7 +604,7 @@ export default function JamaatPage({ setPage }) {
                 {l.groupJamaat}
               </h3>
               <VerseCard verseRef="2:43" lang={lang} />
-              {JAMAAT_VIRTUES.map(h => <HadithCard key={h.ref} h={h} lang={lang} />)}
+              {JAMAAT_VIRTUES.map(h => <HadithCard key={h.ref || h.id} h={h} lang={lang} />)}
             </div>
 
             <div className="jm-vgroup" role="group" aria-labelledby="jm-vg-jumua" data-reveal="stagger">
@@ -613,7 +613,7 @@ export default function JamaatPage({ setPage }) {
                 {l.groupJumua}
               </h3>
               <VerseCard verseRef="62:9" lang={lang} />
-              {JUMUA_CARDS.map(h => <HadithCard key={h.ref} h={h} lang={lang} />)}
+              {JUMUA_CARDS.map(h => <HadithCard key={h.ref || h.id} h={h} lang={lang} />)}
             </div>
           </div>
         </section>

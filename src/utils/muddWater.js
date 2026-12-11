@@ -6,10 +6,11 @@
 //   orta qiymət (MUDD_L) götürülür, ekranda "təxminən" yazılır.
 // • Kran axını L/dəq: zəif ≈ 4, adi ≈ 8, güclü ≈ 12 və ya istifadəçinin öz rəqəmi.
 // • Tarixçə: son 7 dəstəmaz, localStorage 'muslim_cc_mudd_log'.
-// • MUDD_HADITH — src/data/hadiths.js id 1602-nin OLDUĞU KİMİ surəti (komponent
-//   1 MB-lıq hədis faylını yükləməsin deyə). tests/unit/muddWater.test.js
-//   surətin data ilə hərfi-hərfinə eyni olduğunu yoxlayır.
+// • MUDD_HADITH — src/data/hadiths.js id 1602-nin OLDUĞU KİMİ surəti (src/data/hadithSnippets.js,
+//   generator yaradır; komponent 1 MB-lıq hədis faylını yükləməsin deyə). Tərcümə yalnız HadeethEnc.com.
 // ═══════════════════════════════════════════════════════
+
+import { HADITH_SNIPPETS } from '../data/hadithSnippets.js'
 
 export const MUDD_MIN_L = 0.5
 export const MUDD_MAX_L = 0.75
@@ -22,19 +23,8 @@ export const FLOW_IDS = ['low', 'normal', 'strong', 'custom']
 export const CUSTOM_MIN = 0.5
 export const CUSTOM_MAX = 30
 
-/** src/data/hadiths.js → id 1602 (verbatim) */
-export const MUDD_HADITH = Object.freeze({
-  id: 1602,
-  source: 'Muslim, Hayz 51',
-  ar: 'كَانَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَغْتَسِلُ بِالصَّاعِ وَيَتَوَضَّأُ بِالْمُدِّ',
-  text: Object.freeze({
-    az: "Rəsulullah (s.a.s) bir sa' su ilə qüsl alır, bir müdd su ilə dəstəmaz alırdı.",
-    en: "The Messenger of Allah would perform ghusl with a sa' of water and wudu with a mudd of water.",
-    ru: 'Посланник Аллаха совершал полное омовение одним саа воды и малое омовение одним муддом воды.',
-    tr: "Rasulullah (s.a.s) bir sa' su ile gusül alır, bir müdd su ile abdest alırdı.",
-    ar: 'كَانَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَغْتَسِلُ بِالصَّاعِ وَيَتَوَضَّأُ بِالْمُدِّ',
-  }),
-})
+/** src/data/hadiths.js → id 1602 (hadithSnippets.js — verbatim surət) */
+export const MUDD_HADITH = HADITH_SNIPPETS[1602]
 
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : Number.NaN)
 

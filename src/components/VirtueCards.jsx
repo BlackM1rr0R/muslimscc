@@ -5,8 +5,8 @@
 // eyni kartları göstərir, ona görə komponent ortaqdır.
 // • Ayə mətni YADDAŞDAN YAZILMIR: api.alquran.cloud-dan gətirilir (Quran
 //   səhifəsi ilə eyni nəşrlər); sorğu alınmasa kart heç göstərilmir.
-// • Hədis mətni çağıran tərəfin verdiyi qeyddir (src/data/hadiths.js-dən
-//   olduğu kimi köçürülmüş) — burada heç bir dini mətn yoxdur.
+// • Hədis mətni çağıran tərəfin verdiyi qeyddir (src/data/hadithSnippets.js — hadiths.js-in
+//   olduğu kimi surəti; tərcümə yalnız HadeethEnc.com, istinadla) — burada heç bir dini mətn yoxdur.
 // Üslublar src/styles/VirtueCards.css-dədir (jm-v* sinifləri, dizayn v2) —
 // hər iki səhifə komponentlə birlikdə eyni faylı yükləyir.
 // ═══════════════════════════════════════════════════════
@@ -15,6 +15,7 @@ import { filled } from '../config/brand'
 import { localizeSource } from '../utils/sourceNames'
 import '../styles/VirtueCards.css'
 import { pickUi } from '../utils/uiText'
+import { HadithTr } from './HeCredit'
 
 // Kart nişanları (5 dil)
 const KIND = {
@@ -145,11 +146,13 @@ export function VerseCard({ verseRef, lang }) {
 export function HadithCard({ h, lang }) {
   const tx = h.text || h
   const text = lang === 'ar' ? '' : (tx[lang] || '')
+  // h.id — saytın hədis məlumatından (hadithSnippets): tərcümə yalnız HadeethEnc, istinadla; yoxdursa qeyd
+  const fromData = h.id != null
   return (
     <figure className="jm-vcard jm-vcard--hadith">
       <span className="jm-vkind jm-vkind--gold">{KIND.hadith[lang]}</span>
       <blockquote className="jm-varabic jm-varabic--sm" lang="ar" dir="rtl">{h.ar}</blockquote>
-      {filled(text) && <p className="jm-vtext">{text}</p>}
+      {fromData ? <HadithTr h={h} lang={lang} className="jm-vtext" /> : filled(text) && <p className="jm-vtext">{text}</p>}
       <figcaption className="jm-vsource"><span>— {localizeSource(h.source, lang)}</span></figcaption>
     </figure>
   )

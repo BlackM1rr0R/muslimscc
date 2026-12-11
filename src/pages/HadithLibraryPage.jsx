@@ -9,7 +9,8 @@ import useStarred from '../components/collect/useStarred'
 import { copyText, readJSON, shareOrCopy, writeJSON } from '../components/reader/share'
 import { OVERLAY_KEY } from '../utils/useBackToClose'
 import { fetchSectionPair } from '../api/hadithLibrary'
-import { BOOKS, BOOK_DATA, TRANSLATION_LANGS, DEFAULT_TRANSLATION } from '../data/hadithLibrary'
+import { BOOKS, BOOK_DATA } from '../data/hadithLibrary'
+import HeTranslationPanel from '../components/HeTranslationPanel'
 import '../styles/HadithLibraryPage.css'
 // Dizayn v6 (src/motion): hədis kartı → oxu pəncərəsi morph (layoutId), hero rəqəmləri sayğacla
 import { m } from 'motion/react'
@@ -33,19 +34,20 @@ import { recordHadithRead } from '../utils/hadithLastRead'
    açıq. Kitab/bölmə keçidləri tarixçəyə yazılır (Geri işləyir), açıq hədis
    isə ReaderDialog-un girişində saxlanılır (Nawawi40Page kimi).
 
-   Bölmələr yalnız açılanda yüklənir (ərəbcə + seçilmiş tərcümə, 2 sorğu);
+   Bölmələr yalnız açılanda yüklənir (yalnız ərəbcə; 2026-12-11-dən hadith-api tərcümə nəşrləri işlədilmir —
+   tərcümə yalnız HadeethEnc.com-dan, /data/hadith-he/index.json indeksində olan kitab:nömrə üçün);
    bütöv kitab heç vaxt yüklənmir. Dərəcələr mənbədə olduğu kimi göstərilir —
    heç nə hesablanmır və dəyişmir; dərəcə yoxdursa heç nə göstərilmir.
-   localStorage: hadithlib_tr_v1 (tərcümə), hadithlib_last_v1 (son açılan),
+   localStorage: hadithlib_last_v1 (son açılan),
    hadithlib_starred_v1 (seçilmişlər — "kitab/bölmə/nömrə"; sinxronlanır, utils/syncMergersPersonal).
    ══════════════════════════════════════════════════════════════════ */
 
 const LABELS = {
   az: {
     eyebrow: 'Hədis', title: 'Hədis kitabxanası',
-    lead: 'Səhih əl-Buxari, Səhih Müslim, Sünən kitabları və Müvətta — bölmə-bölmə, ərəbcə mətn və tərcümə ilə. Alimlərin verdiyi dərəcələr mənbədə olduğu kimi göstərilir.',
-    how: 'Kitabı, sonra bölməni seçin. Hədis kartına toxunanda ərəbcə mətn, tərcümə və dərəcələr oxu pəncərəsində açılır. Ünvanı paylaşsanız, həmin hədis açılacaq.',
-    statBooks: 'kitab', statHadiths: 'hədis', statLangs: 'tərcümə dili',
+    lead: 'Səhih əl-Buxari, Səhih Müslim, Sünən kitabları və Müvətta — bölmə-bölmə, ərəbcə mətn ilə. Alimlərin verdiyi dərəcələr mənbədə olduğu kimi göstərilir.',
+    how: 'Kitabı, sonra bölməni seçin. Hədis kartına toxunanda ərəbcə mətn və dərəcələr oxu pəncərəsində açılır; HadeethEnc.com-da lisenziyalı tərcüməsi olan hədislərdə tərcümə də göstərilir. Ünvanı paylaşsanız, həmin hədis açılacaq.',
+    statBooks: 'kitab', statHadiths: 'hədis',
     cont: 'Davam et', library: 'Kitabxana', booksTitle: 'Kitablar', booksLead: 'Kitabı seçin — bölmələri açılacaq.',
     hadiths: 'hədis', sections: 'bölmə', chapters: 'Bölmələr', open: 'Aç',
     searchSections: 'Bölmə axtar...', searchHadith: 'Bu bölmədə axtar (mətn, nömrə, dərəcə)...', clear: 'Axtarışı təmizlə',
@@ -53,10 +55,6 @@ const LABELS = {
     none: 'Heç nə tapılmadı.', reset: 'Süzgəci sıfırla', showMore: 'Daha çox göstər', shown: 'göstərilir',
     loading: 'Bölmə yüklənir...', errTitle: 'Bölmə yüklənmədi', errText: 'Mənbəyə qoşulmaq alınmadı. Bir az sonra yenidən cəhd edin.',
     offline: 'İnternet bağlantısı yoxdur. Əvvəl açdığınız bölmələr bağlantısız da açılır.', retry: 'Yenidən cəhd et',
-    trLabel: 'Tərcümə', arOnly: 'Yalnız ərəbcə',
-    noAz: 'Bu kitabların Azərbaycan dilinə tərcüməsi mənbədə yoxdur, ona görə ingiliscə tərcümə göstərilir. Tərcümə dilini alət zolağından dəyişə bilərsiniz.',
-    noLang: 'Bu kitabın seçdiyiniz dildə tərcüməsi mənbədə yoxdur — ingiliscə tərcümə göstərilir.',
-    trFailed: 'Tərcümə yüklənmədi — yalnız ərəbcə mətn göstərilir.',
     close: 'Bağla', prev: 'Əvvəlki', next: 'Növbəti', copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş',
     star: 'Seçilmişlərə əlavə et', unstar: 'Seçilmişlərdən çıxar', favTitle: 'Seçilmiş hədislər', favLead: 'Ulduzla işarələdiyiniz hədislər — bu cihazda saxlanılır; sinxronizasiya açıqdırsa, digər cihazlarınıza da keçir.',
     grades: 'Hədis alimlərinin dərəcəsi', weakMark: 'Zəif dərəcə var', fabMark: 'Uydurma dərəcəsi var',
@@ -65,7 +63,6 @@ const LABELS = {
     legendWeak: 'zəif (daif, münkər, şazz)', legendFab: 'uydurma (məvdu, batil)',
     aboutEyebrow: 'Mənbə', aboutTitle: 'Məlumat və lisenziya',
     dataLine: 'Məlumat', licenseNote: 'ictimai mülkiyyət — sərbəst istifadə olunur.',
-    trSources: 'Tərcümə mənbəyi', translator: 'Tərcüməçi', unknownTr: 'tərcüməçi mənbədə göstərilməyib',
     enTitles: 'Bölmə adları mənbədə yalnız ingiliscədir və dəyişmədən verilir.',
     noChapter: 'Bölməsiz hədislər', noChapterHint: 'mənbədə bölməyə aid edilməyib',
     section: 'Bölmə', arNum: 'Ərəbcə nəşrdə nömrəsi', ref: 'İstinad', backBook: 'Bölmələrə qayıt',
@@ -73,9 +70,9 @@ const LABELS = {
   },
   en: {
     eyebrow: 'Hadith', title: 'Hadith Library',
-    lead: 'Sahih al-Bukhari, Sahih Muslim, the Sunan and the Muwatta — chapter by chapter, with the Arabic text and a translation. Grades given by the scholars are shown exactly as the source has them.',
-    how: 'Choose a book, then a chapter. Tap a hadith card to open its Arabic text, translation and grades in the reader. Share the address and the same hadith opens.',
-    statBooks: 'books', statHadiths: 'hadiths', statLangs: 'translation languages',
+    lead: 'Sahih al-Bukhari, Sahih Muslim, the Sunan and the Muwatta — chapter by chapter, with the Arabic text. Grades given by the scholars are shown exactly as the source has them.',
+    how: 'Choose a book, then a chapter. Tap a hadith card to open its Arabic text and grades in the reader; where HadeethEnc.com has a licensed translation, it is shown too. Share the address and the same hadith opens.',
+    statBooks: 'books', statHadiths: 'hadiths',
     cont: 'Continue', library: 'Library', booksTitle: 'Books', booksLead: 'Choose a book to see its chapters.',
     hadiths: 'hadiths', sections: 'chapters', chapters: 'Chapters', open: 'Open',
     searchSections: 'Search chapters...', searchHadith: 'Search this chapter (text, number, grade)...', clear: 'Clear search',
@@ -83,10 +80,6 @@ const LABELS = {
     none: 'Nothing found.', reset: 'Reset filters', showMore: 'Show more', shown: 'shown',
     loading: 'Loading the chapter...', errTitle: 'The chapter did not load', errText: 'Could not reach the source. Please try again in a moment.',
     offline: 'You are offline. Chapters you opened before still open without a connection.', retry: 'Try again',
-    trLabel: 'Translation', arOnly: 'Arabic only',
-    noAz: 'The source has no Azerbaijani translation of these books, so the English one is shown. You can change the translation language in the toolbar.',
-    noLang: 'The source has no translation of this book in your language — the English one is shown.',
-    trFailed: 'The translation did not load — only the Arabic text is shown.',
     close: 'Close', prev: 'Previous', next: 'Next', copy: 'Copy', copied: 'Copied', share: 'Share',
     star: 'Add to favourites', unstar: 'Remove from favourites', favTitle: 'Favourite hadiths', favLead: 'Hadiths you starred — saved on this device; if sync is on, they also reach your other devices.',
     grades: 'Grades by hadith scholars', weakMark: 'Has a weak grade', fabMark: 'Has a fabricated grade',
@@ -95,7 +88,6 @@ const LABELS = {
     legendWeak: 'weak (da‘if, munkar, shadh)', legendFab: 'fabricated (mawdu‘, batil)',
     aboutEyebrow: 'Source', aboutTitle: 'Data and licence',
     dataLine: 'Data', licenseNote: 'public domain — free to use.',
-    trSources: 'Translation source', translator: 'Translator', unknownTr: 'translator not named in the source',
     enTitles: 'Chapter titles exist in English only in the source and are shown unchanged.',
     noChapter: 'Hadiths without a chapter', noChapterHint: 'not assigned to a chapter in the source',
     section: 'Chapter', arNum: 'Number in the Arabic edition', ref: 'Reference', backBook: 'Back to chapters',
@@ -103,9 +95,9 @@ const LABELS = {
   },
   ru: {
     eyebrow: 'Хадисы', title: 'Библиотека хадисов',
-    lead: '«Сахих» аль-Бухари, «Сахих» Муслима, сборники «Сунан» и «Муватта» — по разделам, с арабским текстом и переводом. Оценки учёных показаны в точности как в источнике.',
-    how: 'Выберите книгу, затем раздел. Нажмите на карточку хадиса — откроется арабский текст, перевод и оценки. Поделитесь адресом — откроется тот же хадис.',
-    statBooks: 'книг', statHadiths: 'хадисов', statLangs: 'языков перевода',
+    lead: '«Сахих» аль-Бухари, «Сахих» Муслима, сборники «Сунан» и «Муватта» — по разделам, с арабским текстом. Оценки учёных показаны в точности как в источнике.',
+    how: 'Выберите книгу, затем раздел. Нажмите на карточку хадиса — откроются арабский текст и оценки; если на HadeethEnc.com есть лицензированный перевод, он тоже показан. Поделитесь адресом — откроется тот же хадис.', // lang-ok[HadeethEnc]: xüsusi ad
+    statBooks: 'книг', statHadiths: 'хадисов',
     cont: 'Продолжить', library: 'Библиотека', booksTitle: 'Книги', booksLead: 'Выберите книгу, чтобы увидеть её разделы.',
     hadiths: 'хадисов', sections: 'разделов', chapters: 'Разделы', open: 'Открыть',
     searchSections: 'Поиск раздела...', searchHadith: 'Поиск в разделе (текст, номер, оценка)...', clear: 'Очистить поиск',
@@ -113,10 +105,6 @@ const LABELS = {
     none: 'Ничего не найдено.', reset: 'Сбросить фильтры', showMore: 'Показать ещё', shown: 'показано',
     loading: 'Раздел загружается...', errTitle: 'Раздел не загрузился', errText: 'Не удалось связаться с источником. Попробуйте ещё раз чуть позже.',
     offline: 'Нет подключения к интернету. Ранее открытые разделы открываются и без сети.', retry: 'Повторить',
-    trLabel: 'Перевод', arOnly: 'Только арабский',
-    noAz: 'В источнике нет перевода этих книг на азербайджанский, поэтому показан английский. Язык перевода можно сменить на панели.',
-    noLang: 'В источнике нет перевода этой книги на ваш язык — показан английский.',
-    trFailed: 'Перевод не загрузился — показан только арабский текст.',
     close: 'Закрыть', prev: 'Предыдущий', next: 'Следующий', copy: 'Копировать', copied: 'Скопировано', share: 'Поделиться',
     star: 'Добавить в избранное', unstar: 'Убрать из избранного', favTitle: 'Избранные хадисы', favLead: 'Хадисы, отмеченные звёздочкой, — хранятся на этом устройстве; если синхронизация включена, они появятся и на других ваших устройствах.',
     grades: 'Оценки знатоков хадисов', weakMark: 'Есть оценка «слабый»', fabMark: 'Есть оценка «выдуманный»',
@@ -125,7 +113,6 @@ const LABELS = {
     legendWeak: 'слабый (да‘иф, мункар, шазз)', legendFab: 'выдуманный (мауду‘, батыль)',
     aboutEyebrow: 'Источник', aboutTitle: 'Данные и лицензия',
     dataLine: 'Данные', licenseNote: 'общественное достояние — можно свободно использовать.',
-    trSources: 'Источник перевода', translator: 'Переводчик', unknownTr: 'переводчик в источнике не указан',
     enTitles: 'Названия разделов в источнике есть только на английском и даны без изменений.',
     noChapter: 'Хадисы вне разделов', noChapterHint: 'в источнике не отнесены к разделу',
     section: 'Раздел', arNum: 'Номер в арабском издании', ref: 'Ссылка', backBook: 'К разделам',
@@ -134,9 +121,9 @@ const LABELS = {
   },
   ar: {
     eyebrow: 'الحديث', title: 'مكتبة الحديث',
-    lead: 'صحيح البخاري وصحيح مسلم والسنن والموطأ — كتابًا كتابًا، بالنص العربي ومع الترجمة. وأحكام أهل العلم معروضة كما وردت في المصدر.',
+    lead: 'صحيح البخاري وصحيح مسلم والسنن والموطأ — كتابًا كتابًا، بالنص العربي. وأحكام أهل العلم معروضة كما وردت في المصدر.',
     how: 'اختر الكتاب ثم الباب، واضغط على بطاقة الحديث ليُفتح نصه وأحكامه في نافذة القراءة. وإذا شاركت الرابط فُتح الحديث نفسه.',
-    statBooks: 'كتب', statHadiths: 'حديثًا', statLangs: 'لغات ترجمة',
+    statBooks: 'كتب', statHadiths: 'حديثًا',
     cont: 'تابِع', library: 'المكتبة', booksTitle: 'الكتب', booksLead: 'اختر كتابًا لتظهر أبوابه.',
     hadiths: 'حديثًا', sections: 'كتابًا', chapters: 'الكتب والأبواب', open: 'فتح',
     searchSections: 'ابحث في الأبواب...', searchHadith: 'ابحث في هذا الباب (النص، الرقم، الحكم)...', clear: 'مسح البحث',
@@ -144,10 +131,6 @@ const LABELS = {
     none: 'لم يُعثر على شيء.', reset: 'إلغاء التصفية', showMore: 'عرض المزيد', shown: 'معروض',
     loading: 'جارٍ تحميل الباب...', errTitle: 'تعذّر تحميل الباب', errText: 'تعذّر الاتصال بالمصدر، حاول مرة أخرى بعد قليل.',
     offline: 'لا يوجد اتصال بالإنترنت، والأبواب التي فتحتها من قبل تُفتح دون اتصال.', retry: 'إعادة المحاولة',
-    trLabel: 'الترجمة', arOnly: 'العربية فقط',
-    noAz: 'لا توجد في المصدر ترجمة أذربيجانية لهذه الكتب، فتُعرض الترجمة الإنجليزية، ويمكنك تغيير لغة الترجمة من شريط الأدوات.',
-    noLang: 'لا توجد في المصدر ترجمة لهذا الكتاب بلغتك، فتُعرض الترجمة الإنجليزية.',
-    trFailed: 'تعذّر تحميل الترجمة، ويُعرض النص العربي وحده.',
     close: 'إغلاق', prev: 'السابق', next: 'التالي', copy: 'نسخ', copied: 'تم النسخ', share: 'مشاركة',
     star: 'أضف إلى المفضلة', unstar: 'أزل من المفضلة', favTitle: 'الأحاديث المفضلة', favLead: 'الأحاديث التي علّمتها بالنجمة — تُحفظ على هذا الجهاز، وإن كانت المزامنة مفعّلة تصل إلى أجهزتك الأخرى أيضًا.',
     grades: 'أحكام أهل الحديث', weakMark: 'فيه حكم بالضعف', fabMark: 'فيه حكم بالوضع',
@@ -156,7 +139,6 @@ const LABELS = {
     legendWeak: 'ضعيف (ضعيف، منكر، شاذ)', legendFab: 'موضوع (موضوع، باطل)',
     aboutEyebrow: 'المصدر', aboutTitle: 'البيانات والترخيص',
     dataLine: 'البيانات', licenseNote: 'ملك عام، يجوز استعماله بحرية.',
-    trSources: 'مصدر الترجمة', translator: 'المترجم', unknownTr: 'لم يُذكر المترجم في المصدر',
     enTitles: 'أسماء الأبواب في المصدر بالإنجليزية فقط، وتُعرض دون تغيير.',
     noChapter: 'أحاديث بلا باب', noChapterHint: 'لم تُنسب إلى باب في المصدر',
     section: 'الباب', arNum: 'رقمه في الطبعة العربية', ref: 'المرجع', backBook: 'العودة إلى الأبواب',
@@ -165,9 +147,9 @@ const LABELS = {
   },
   tr: {
     eyebrow: 'Hadis', title: 'Hadis Kütüphanesi',
-    lead: 'Sahîh-i Buhârî, Sahîh-i Müslim, Sünenler ve Muvatta — bölüm bölüm, Arapça metin ve tercümeyle. Âlimlerin verdiği hükümler kaynakta olduğu gibi gösterilir.',
-    how: 'Bir kitap, sonra bir bölüm seçin. Hadis kartına dokununca Arapça metin, tercüme ve hükümler okuma penceresinde açılır. Adresi paylaşırsanız aynı hadis açılır.',
-    statBooks: 'kitap', statHadiths: 'hadis', statLangs: 'tercüme dili',
+    lead: 'Sahîh-i Buhârî, Sahîh-i Müslim, Sünenler ve Muvatta — bölüm bölüm, Arapça metinle. Âlimlerin verdiği hükümler kaynakta olduğu gibi gösterilir.',
+    how: 'Bir kitap, sonra bir bölüm seçin. Hadis kartına dokununca Arapça metin ve hükümler okuma penceresinde açılır; HadeethEnc.com’da lisanslı tercümesi olan hadislerde tercüme de gösterilir. Adresi paylaşırsanız aynı hadis açılır.',
+    statBooks: 'kitap', statHadiths: 'hadis',
     cont: 'Devam et', library: 'Kütüphane', booksTitle: 'Kitaplar', booksLead: 'Bölümlerini görmek için bir kitap seçin.',
     hadiths: 'hadis', sections: 'bölüm', chapters: 'Bölümler', open: 'Aç',
     searchSections: 'Bölüm ara...', searchHadith: 'Bu bölümde ara (metin, numara, hüküm)...', clear: 'Aramayı temizle',
@@ -175,10 +157,6 @@ const LABELS = {
     none: 'Bir şey bulunamadı.', reset: 'Filtreleri sıfırla', showMore: 'Daha fazla göster', shown: 'gösteriliyor',
     loading: 'Bölüm yükleniyor...', errTitle: 'Bölüm yüklenemedi', errText: 'Kaynağa bağlanılamadı. Biraz sonra yeniden deneyin.',
     offline: 'İnternet bağlantısı yok. Daha önce açtığınız bölümler bağlantısız da açılır.', retry: 'Yeniden dene',
-    trLabel: 'Tercüme', arOnly: 'Yalnızca Arapça',
-    noAz: 'Kaynakta bu kitapların Azerbaycan Türkçesi tercümesi yok, bu yüzden İngilizce tercüme gösteriliyor. Tercüme dilini araç çubuğundan değiştirebilirsiniz.',
-    noLang: 'Kaynakta bu kitabın sizin dilinizde tercümesi yok — İngilizce tercüme gösteriliyor.',
-    trFailed: 'Tercüme yüklenemedi — yalnızca Arapça metin gösteriliyor.',
     close: 'Kapat', prev: 'Önceki', next: 'Sonraki', copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş',
     star: 'Favorilere ekle', unstar: 'Favorilerden çıkar', favTitle: 'Favori hadisler', favLead: 'Yıldızla işaretlediğiniz hadisler — bu cihazda saklanır; senkronizasyon açıksa diğer cihazlarınıza da geçer.',
     grades: 'Hadis âlimlerinin hükmü', weakMark: 'Zayıf hükmü var', fabMark: 'Uydurma hükmü var',
@@ -187,7 +165,6 @@ const LABELS = {
     legendWeak: 'zayıf (daîf, münker, şâz)', legendFab: 'uydurma (mevzû, bâtıl)',
     aboutEyebrow: 'Kaynak', aboutTitle: 'Veri ve lisans',
     dataLine: 'Veri', licenseNote: 'kamu malı — serbestçe kullanılabilir.',
-    trSources: 'Tercüme kaynağı', translator: 'Mütercim', unknownTr: 'mütercim kaynakta belirtilmemiş',
     enTitles: 'Bölüm adları kaynakta yalnızca İngilizcedir ve değiştirilmeden verilir.',
     noChapter: 'Bölümsüz hadisler', noChapterHint: 'kaynakta bir bölüme bağlanmamış',
     section: 'Bölüm', arNum: 'Arapça baskıdaki numarası', ref: 'Kaynak', backBook: 'Bölümlere dön',
@@ -221,13 +198,10 @@ function sectionsOf(book) {
   return [...list.filter(s => !(s[0] === 0 && !s[1])), ...list.filter(s => s[0] === 0 && !s[1])]
 }
 const TOTAL_HADITHS = BOOKS.reduce((a, b) => a + (BOOK_DATA[b.key]?.total || 0), 0)
-const ALL_LANGS = new Set(BOOKS.flatMap(b => Object.keys(BOOK_DATA[b.key]?.editions || {})))
 
-const TR_KEY = 'hadithlib_tr_v1'
 const LAST_KEY = 'hadithlib_last_v1'
 const STAR_KEY = 'hadithlib_starred_v1'
 const PAGE = 60
-const NATURAL = { az: 'aze', en: 'eng', ru: 'rus', tr: 'tur', ar: '' } // lang-ok: nəşr kodları
 
 // #bukhari/1/5 ↔ { book, sec, n }
 function parseHash(hash) {
@@ -260,19 +234,14 @@ function pushUrl(hash) {
 }
 
 export default function HadithLibraryPage() {
-  // siteLang — URL-in dili: /id/hadith-library-də hədisin tərcüməsi indoneziyaca
-  // nəşrdən gəlir (hazır mənbə), interfeys isə lüğətdən (src/utils/uiText.js)
+  // siteLang — URL-in dili: /id/hadith-library-də HadeethEnc tərcüməsi (varsa) indoneziyacadır,
+  // interfeys isə lüğətdən (src/utils/uiText.js). 2026-12-11: hadith-api-nin tərcümə nəşrləri işlədilmir
   const { lang, siteLang = lang } = useLang()
   const location = useLocation()
   const L = pickUi(LABELS, lang, 'en')
   const isAr = lang === 'ar'
 
   const [route, setRoute] = useState(() => (typeof window === 'undefined' ? { book: null, sec: null, n: null } : parseHash(window.location.hash)))
-  const [trPref, setTrPref] = useState(() => {
-    const v = readJSON(TR_KEY, null)
-    return typeof v === 'string' && (v === '' || TRANSLATION_LANGS[v]) ? v : DEFAULT_TRANSLATION[siteLang] ?? DEFAULT_TRANSLATION[lang] ?? 'eng'
-  })
-  const [userPicked, setUserPicked] = useState(() => typeof readJSON(TR_KEY, null) === 'string')
   const [data, setData] = useState({ key: '', status: 'idle', hadiths: [], trError: false, offline: false })
   const [reload, setReload] = useState(0)
   const [q, setQ] = useState('')
@@ -287,8 +256,6 @@ export default function HadithLibraryPage() {
   const stars = useStarred(STAR_KEY)
   const mainRef = useRef(null)
 
-  // Sayt dili dəyişəndə (istifadəçi özü seçməyibsə) tərcümə də dəyişir
-  useEffect(() => { if (!userPicked) setTrPref(DEFAULT_TRANSLATION[siteLang] ?? DEFAULT_TRANSLATION[lang] ?? 'eng') }, [lang, siteLang, userPicked])
 
   // Hash → vəziyyət. Açıq hədis nömrəsi cari girişdən silinir (ReaderDialog
   // öz girişini qoyur, nömrə ora yazılır) — bağlananda Geri yenidən açmasın.
@@ -340,19 +307,13 @@ export default function HadithLibraryPage() {
   const secRow = secIdx >= 0 ? secs[secIdx] : null
   const single = secs.length === 1
 
-  // Tərcümə nəşri: seçilmiş dil bu kitabda yoxdursa ingiliscə
-  const eds = bookData?.editions || {}
-  const trCode = trPref === '' ? '' : (eds[trPref] ? trPref : (eds.eng ? 'eng' : ''))
-  const natural = NATURAL[lang]
-  const showNoLang = !!route.book && trCode !== '' && natural && !eds[natural] && !(userPicked && trPref === trCode)
-
-  // Bölmə yüklənməsi (ərəbcə + tərcümə)
-  const dataKey = route.book && route.sec != null ? `${route.book}/${route.sec}/${trCode}` : ''
+  // Bölmə yüklənməsi — yalnız ərəbcə mətn və dərəcələr (tərcümə: HadeethEnc paneli, oxu pəncərəsində)
+  const dataKey = route.book && route.sec != null ? `${route.book}/${route.sec}` : ''
   useEffect(() => {
     if (!dataKey) return undefined
     const ac = new AbortController()
     setData(d => (d.key === dataKey && d.status === 'ok' ? d : { key: dataKey, status: 'loading', hadiths: [], trError: false, offline: false }))
-    fetchSectionPair(route.book, route.sec, trCode, ac.signal)
+    fetchSectionPair(route.book, route.sec, '', ac.signal)
       .then(res => { if (!ac.signal.aborted) setData({ key: dataKey, status: 'ok', hadiths: res.hadiths, trError: res.trError, offline: false }) })
       .catch(err => {
         if (ac.signal.aborted || err?.name === 'AbortError') return
@@ -368,7 +329,7 @@ export default function HadithLibraryPage() {
   const searched = useMemo(() => {
     const s = norm(q.trim())
     if (!s) return hadiths
-    return hadiths.filter(h => h.n === s || h.an === s || norm(h.ar).includes(s) || norm(h.tr).includes(s)
+    return hadiths.filter(h => h.n === s || h.an === s || norm(h.ar).includes(s)
       || h.grades.some(g => norm(`${g.name} ${g.grade}`).includes(s)))
   }, [hadiths, q])
   const matches = useCallback((h, f) => (f === 'all' ? true : f === 'weak' ? hadithTone(h) !== '' : stars.has(`${route.book}/${route.sec}/${h.n}`)), [stars, route.book, route.sec])
@@ -410,20 +371,18 @@ export default function HadithLibraryPage() {
   const bookName = book ? pick(book.name, lang) : ''
   const secTitle = (s) => (s[0] === 0 && !s[1] ? L.noChapter : s[1])
   const secIsEn = (s) => !(s[0] === 0 && !s[1])
-  const trMeta = trCode ? TRANSLATION_LANGS[trCode] : null
   const shareUrl = cur ? `${window.location.origin}${baseUrl()}${toHash({ book: route.book, sec: route.sec, n: cur.n })}` : ''
   const refLine = cur && secRow ? `${bookName} ${cur.n}${single ? '' : ` — ${L.section} ${secRow[0]}${secIsEn(secRow) ? `: ${secRow[1]}` : ''}`}` : ''
   const copy = async () => {
     if (!cur) return
     const grades = cur.grades.map(g => `${g.name}: ${g.grade}`).join('; ')
-    if (await copyText([cur.ar, cur.tr, `— ${refLine}`, grades, shareUrl].filter(Boolean).join('\n\n'))) flash('copy')
+    if (await copyText([cur.ar, `— ${refLine}`, grades, shareUrl].filter(Boolean).join('\n\n'))) flash('copy')
   }
   const share = async () => {
     if (!cur) return
-    const r = await shareOrCopy({ title: `${bookName} ${cur.n}`, text: [cur.ar, cur.tr].filter(Boolean).join('\n\n').slice(0, 900), url: shareUrl })
+    const r = await shareOrCopy({ title: `${bookName} ${cur.n}`, text: cur.ar.slice(0, 900), url: shareUrl })
     if (r === 'copied') flash('share')
   }
-  const changeTr = (v) => { setTrPref(v); setUserPicked(true); writeJSON(TR_KEY, v) }
 
   const filteredSecs = useMemo(() => {
     const s = norm(secQ.trim())
@@ -532,17 +491,6 @@ export default function HadithLibraryPage() {
     // yeni render doğururdu — dövr; müşahidəçi ilk cavabını verməmiş sökülür, yer ya heç, ya gec yazılırdı.
   }, [view, ready, route.book, route.sec, listSig, limit]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const translationSelect = route.book && (
-    <label className="hl-tr">
-      <span className="hl-tr__label"><Icon name="globe" size={15} /> {L.trLabel}</span>
-      <select className="ui-select ui-select--sm hl-tr__select" value={trCode} onChange={e => changeTr(e.target.value)} aria-label={L.trLabel}>
-        <option value="">{L.arOnly}</option>
-        {Object.keys(TRANSLATION_LANGS).filter(c => eds[c]).map(c => (
-          <option key={c} value={c} lang={TRANSLATION_LANGS[c].lang}>{TRANSLATION_LANGS[c].name}</option>
-        ))}
-      </select>
-    </label>
-  )
 
 
   return (
@@ -564,7 +512,6 @@ export default function HadithLibraryPage() {
               <ul className="ui-page-hero__stats hl-hero__stats">
                 <li><b className="ui-num"><NumberTicker value={BOOKS.length} lang={lang} /></b><span>{L.statBooks}</span></li>
                 <li><b className="ui-num"><NumberTicker value={TOTAL_HADITHS} lang={lang} delay={0.08} /></b><span>{L.statHadiths}</span></li>
-                <li><b className="ui-num"><NumberTicker value={ALL_LANGS.size} lang={lang} delay={0.16} /></b><span>{L.statLangs}</span></li>
               </ul>
               {lastBook && (
                 <button type="button" className="ui-btn ui-btn--primary ui-btn--sm hl-hero__btn"
@@ -609,7 +556,6 @@ export default function HadithLibraryPage() {
               <ul className="hl-books">
                 {BOOKS.map(b => {
                   const d = BOOK_DATA[b.key]
-                  const langs = Object.keys(TRANSLATION_LANGS).filter(c => d.editions[c])
                   return (
                     <li key={b.key} className="ui-card hl-book">
                       <div className="hl-book__top">
@@ -624,8 +570,7 @@ export default function HadithLibraryPage() {
                         <li><b className="ui-num">{fmt(d.total)}</b> {L.hadiths}</li>
                         {d.sections.length > 1 && <li><b className="ui-num">{d.sections.length}</b> {L.sections}</li>}
                       </ul>
-                      <div className="hl-book__langs" aria-label={L.trLabel}>
-                        {langs.map(c => <span key={c} className="hl-lang" title={TRANSLATION_LANGS[c].name} lang={TRANSLATION_LANGS[c].lang}>{TRANSLATION_LANGS[c].lang.toUpperCase()}</span>)}
+                      <div className="hl-book__langs">
                         <span className="hl-book__go" aria-hidden="true">{L.open} <Icon name="chevron" size={14} className="ui-flip-rtl" /></span>
                       </div>
                     </li>
@@ -678,10 +623,6 @@ export default function HadithLibraryPage() {
             </div>
           )}
 
-          {(view === 'book' || view === 'section') && showNoLang && (
-            <p className="ui-callout ui-callout--note hl-note"><Icon name="globe" /> <span>{lang === 'az' ? L.noAz : L.noLang}</span></p>
-          )}
-
           {view === 'book' && (
             <>
               <div className="hl-toolbar">
@@ -690,7 +631,6 @@ export default function HadithLibraryPage() {
                   <input className="ui-input" type="search" value={secQ} onChange={e => setSecQ(e.target.value)} placeholder={L.searchSections} aria-label={L.searchSections} enterKeyHint="search" />
                   {secQ && <button type="button" className="ui-search__clear" onClick={() => setSecQ('')} aria-label={L.clear} title={L.clear}><Icon name="close" /></button>}
                 </div>
-                {translationSelect}
                 <span className="hl-toolbar__count ui-num" aria-live="polite">{filteredSecs.length} {L.sections}</span>
               </div>
               {filteredSecs.length === 0 ? (
@@ -733,7 +673,6 @@ export default function HadithLibraryPage() {
                     <input className="ui-input" type="search" value={q} onChange={e => { setQ(e.target.value); setLimit(PAGE) }} placeholder={L.searchHadith} aria-label={L.searchHadith} enterKeyHint="search" />
                     {q && <button type="button" className="ui-search__clear" onClick={() => setQ('')} aria-label={L.clear} title={L.clear}><Icon name="close" /></button>}
                   </div>
-                  {translationSelect}
                 </div>
                 <div className="hl-toolbar__row">
                   <div className="ui-chips hl-filters" role="group" aria-label={L.filterLabel}>
@@ -770,7 +709,6 @@ export default function HadithLibraryPage() {
                 </div>
               ) : (
                 <>
-                  {data.trError && <p className="ui-callout ui-callout--warn hl-note"><Icon name="alert" /> <span>{L.trFailed}</span></p>}
                   {list.length === 0 ? (
                     <div className="ui-empty ui-empty--card" role="status"><Icon name="search" /><strong>{L.none}</strong>
                       <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => { setQ(''); setFilter('all') }}><Icon name="refresh" className="ui-btn__icon" /> {L.reset}</button>
@@ -789,7 +727,6 @@ export default function HadithLibraryPage() {
                               <StarButton on={on} onToggle={() => stars.toggle(sid(h.n))} label={`${on ? L.unstar : L.star}: ${bookName} ${h.n}`} className="hl-card__star" size={17} />
                             </div>
                             <p className="hl-card__ar ui-arabic" lang="ar" dir="rtl">{h.ar}</p>
-                            {h.tr && trMeta && <p className="hl-card__tr" lang={trMeta.lang} dir={trMeta.dir}>{h.tr}</p>}
                             {h.grades.length > 0 && (
                               <ul className="hl-grades hl-grades--card" aria-label={L.grades}>
                                 {h.grades.slice(0, 2).map((g, i) => <GradeChip key={i} g={g} />)}
@@ -857,15 +794,6 @@ export default function HadithLibraryPage() {
                 <Icon name="books" size={16} />
                 <span>{L.dataLine}: <a href="https://github.com/fawazahmed0/hadith-api" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr" style={{ textDecoration: 'underline' }}>fawazahmed0/hadith-api</a> (<span lang="en">Unlicense</span>) — {L.licenseNote}</span>
               </p>
-              {route.book && trCode && (
-                <p className="hl-src__line">
-                  <Icon name="globe" size={16} />
-                  <span>{L.trSources}: <span lang={trMeta.lang}>{trMeta.name}</span> · {(eds[trCode]?.[0]) ? <>{L.translator}: <span lang="en" dir="ltr">{eds[trCode][0]}</span></> : L.unknownTr}
-                    {eds[trCode]?.[1] && <> · <a href={eds[trCode][1]} target="_blank" rel="noopener noreferrer nofollow" dir="ltr">{eds[trCode][1].replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></>}
-                    {' '}(<code lang="en" dir="ltr">{trCode}-{route.book}</code>)
-                  </span>
-                </p>
-              )}
               <p className="hl-src__line"><Icon name="info" size={16} /> <span>{L.enTitles}</span></p>
             </div>
           </div>
@@ -904,7 +832,8 @@ export default function HadithLibraryPage() {
               )}
             </h2>
             <p className="hl-read__ar ui-arabic" lang="ar" dir="rtl">{cur.ar}</p>
-            {cur.tr && trMeta && <p className="hl-read__tr" lang={trMeta.lang} dir={trMeta.dir}>{cur.tr}</p>}
+            {/* 2026-12-11: tərcümə yalnız HadeethEnc.com-dan — kitab + nömrə saytın yoxlanmış indeksindədirsə */}
+            {!isAr && <HeTranslationPanel book={route.book} n={cur.n} lang={lang} siteLang={siteLang} />}
             {cur.grades.length > 0 && (
               <div className="hl-read__grades">
                 <h3 className="hl-read__h"><Icon name="shield" size={15} /> {L.grades}</h3>
@@ -919,7 +848,6 @@ export default function HadithLibraryPage() {
               <span>
                 <strong>{L.ref}:</strong> {bookName}, <span className="ui-num" dir="ltr">{cur.n}</span>
                 {cur.an && cur.an !== cur.n && <> · {L.arNum}: <span className="ui-num" dir="ltr">{cur.an}</span></>}
-                {trMeta && <> · {L.trLabel}: <span lang={trMeta.lang}>{trMeta.name}</span>{eds[trCode]?.[0] && <> (<span lang="en" dir="ltr">{eds[trCode][0]}</span>)</>}</>}
               </span>
             </p>
             <div className="hl-read__actions">

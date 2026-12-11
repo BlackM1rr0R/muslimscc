@@ -74,7 +74,9 @@ export const SB_FACTS = [
 // content-reviewer yoxladı (2026-11-29): Nəsai 3664 (Albani: həsən). Əbu Davud 1681 götürüldü — mətni fərqlidir, dərəcəsi mübahisəlidir. Hədisin mətni yazılmır; saytdakı hədis səhifəsi (öz mənbəsi və dərəcəsi ilə)
 // və sunnah.com keçidləri. Lazım deyilsə — SB_SHOW_HADITH_REF = false.
 export const SB_SHOW_HADITH_REF = true
-export const SB_HADITH_ID = '553' // /hadith/553 — saytdakı hədis (Nəsai 3664), id sətir kimi (HADITH_IDS)
+// 2026-12-11: /hadith/553 (Nəsai 3664) gizlədildi — ərəb mətni hadith-api-də hərfi təsdiqlənmədi (hadithSources.json → review).
+// Saytdakı səhifəyə keçid yoxdur (null), yalnız sunnah.com istinadı qalır. Səhifə qayıdarsa — id-ni yenidən yaz.
+export const SB_HADITH_ID = null
 export const SB_HADITH_LINKS = [
   { label: 'sunnah.com — Sunan an-Nasa’i 3664', lang: 'en', url: 'https://sunnah.com/nasai:3664' },
 ]

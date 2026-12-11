@@ -8,6 +8,7 @@ import Icon from '../Icon'
 import { POPULAR_AYAHS } from './content'
 import { getSurahLocal } from '../../data/surahNamesAz'
 import { localizeSource } from '../../utils/sourceNames'
+import { matnOf } from '../../utils/hadithMatn'
 
 const SOURCES = ['library', 'ayah', 'hadith', 'custom']
 const SRC_LABEL = { library: 'srcLibrary', ayah: 'srcAyah', hadith: 'srcHadith', custom: 'srcCustom' }
@@ -132,7 +133,7 @@ export default function SourcePanel({
               {results.slice(0, limit).map(h => (
                 <li key={h.id}>
                   <button type="button" className="qg-hitem" aria-pressed={hadithId === h.id} onClick={() => onHadith(h)}>
-                    <span className="qg-hitem__text">{lang === 'ar' ? h.ar : h.text}</span>
+                    <span className="qg-hitem__text">{lang === 'ar' || !h.text ? matnOf(h) : h.text}</span>
                     <span className="qg-hitem__src"><bdi>{localizeSource(h.source, lang)}</bdi></span>
                   </button>
                 </li>

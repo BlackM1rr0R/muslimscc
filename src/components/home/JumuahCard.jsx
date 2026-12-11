@@ -4,10 +4,9 @@
 //   • Cümə namazına geri sayım (zöhr azanı — usePrayerTimes), keçibsə "qılındı"
 //   • Kəhf surəsi: oxu düyməsi (/quran/18) + "oxudum" işarəsi
 //   • Salavat sayğacı: hər toxunuş +1, hər 100-də halqa dolur (yaddaş: bu cihaz)
-//   Hədislər — saytın hədis bazasından (hadiths.js id 574, 1982), dərəcə ilə:
-//   Əbu Davud 1047 (səhih, əl-Albani), əl-Hakim 2/399 (səhih, əl-Albani —
-//   Səhihul-Cami 6470). Ərəbcədən başqa dillərə tərcümə yalnız 4 əsas dildə
-//   (az/en/ru/tr) var — qalan dillərdə ərəb mətni + ingiliscə göstərilir.
+//   2026-12-11: iki hədis sitatı çıxarıldı (sahibin qərarı — yalnız hərfi mənbə): hadiths.js #1982
+//   (əl-Hakim 2/399) hadith-api nəşrlərində yoxdur; #574-ün mətni hərfi olaraq İbn Macə 1637-dir
+//   (Əbu Davud 1047 deyil) və onu əl-Albani zəif sayır — ana səhifədə göstərilmir.
 //   Sınaq: ?jumuah=1 — istənilən gün göstərir.
 // ═══════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -23,29 +22,12 @@ import '../../styles/JumuahCard.css'
 
 const KEY = 'jumuah_v1'
 const T = {
-  az: { ey: 'Cümə günü', title: 'Cümə mübarək', sub: 'Həftənin ən fəzilətli günü — üç kiçik əməl.', toJumuah: 'Cümə namazına', done: 'Cümə namazının vaxtı keçdi — Allah qəbul etsin', at: 'Zöhr azanı', kahf: 'Kəhf surəsi', kahfRead: 'Oxu', kahfDone: 'Oxudum', salawat: 'Salavat', tap: 'Toxunun: +1', today: 'bu gün', hadith: 'Hədis' },
-  en: { ey: 'Friday', title: 'Jumu‘ah Mubarak', sub: 'The best day of the week — three small deeds.', toJumuah: 'Until Jumu‘ah', done: 'Jumu‘ah time has passed — may Allah accept it', at: 'Dhuhr adhan', kahf: 'Surah al-Kahf', kahfRead: 'Read', kahfDone: 'I read it', salawat: 'Salawat', tap: 'Tap: +1', today: 'today', hadith: 'Hadith' },
-  ru: { ey: 'Пятница', title: 'Благословенной пятницы', sub: 'Лучший день недели — три небольших дела.', toJumuah: 'До пятничной молитвы', done: 'Время пятничной молитвы прошло — да примет Аллах', at: 'Азан зухра', kahf: 'Сура аль-Кахф', kahfRead: 'Читать', kahfDone: 'Прочитал', salawat: 'Салават', tap: 'Нажмите: +1', today: 'сегодня', hadith: 'Хадис' },
-  ar: { ey: 'يوم الجمعة', title: 'جمعة مباركة', sub: 'خير يوم طلعت عليه الشمس — ثلاثة أعمال يسيرة.', toJumuah: 'حتى صلاة الجمعة', done: 'مضى وقت الجمعة — تقبّل الله', at: 'أذان الظهر', kahf: 'سورة الكهف', kahfRead: 'اقرأ', kahfDone: 'قرأتها', salawat: 'الصلاة على النبي ﷺ', tap: 'المس: +1', today: 'اليوم', hadith: 'الحديث' },
-  tr: { ey: 'Cuma günü', title: 'Hayırlı Cumalar', sub: 'Haftanın en faziletli günü — üç küçük amel.', toJumuah: 'Cuma namazına', done: 'Cuma namazının vakti geçti — Allah kabul etsin', at: 'Öğle ezanı', kahf: 'Kehf suresi', kahfRead: 'Oku', kahfDone: 'Okudum', salawat: 'Salavat', tap: 'Dokunun: +1', today: 'bugün', hadith: 'Hadis' },
+  az: { ey: 'Cümə günü', title: 'Cümə mübarək', sub: 'Həftənin ən fəzilətli günü — üç kiçik əməl.', toJumuah: 'Cümə namazına', done: 'Cümə namazının vaxtı keçdi — Allah qəbul etsin', at: 'Zöhr azanı', kahf: 'Kəhf surəsi', kahfRead: 'Oxu', kahfDone: 'Oxudum', salawat: 'Salavat', tap: 'Toxunun: +1', today: 'bu gün' },
+  en: { ey: 'Friday', title: 'Jumu‘ah Mubarak', sub: 'The best day of the week — three small deeds.', toJumuah: 'Until Jumu‘ah', done: 'Jumu‘ah time has passed — may Allah accept it', at: 'Dhuhr adhan', kahf: 'Surah al-Kahf', kahfRead: 'Read', kahfDone: 'I read it', salawat: 'Salawat', tap: 'Tap: +1', today: 'today' },
+  ru: { ey: 'Пятница', title: 'Благословенной пятницы', sub: 'Лучший день недели — три небольших дела.', toJumuah: 'До пятничной молитвы', done: 'Время пятничной молитвы прошло — да примет Аллах', at: 'Азан зухра', kahf: 'Сура аль-Кахф', kahfRead: 'Читать', kahfDone: 'Прочитал', salawat: 'Салават', tap: 'Нажмите: +1', today: 'сегодня' },
+  ar: { ey: 'يوم الجمعة', title: 'جمعة مباركة', sub: 'خير يوم طلعت عليه الشمس — ثلاثة أعمال يسيرة.', toJumuah: 'حتى صلاة الجمعة', done: 'مضى وقت الجمعة — تقبّل الله', at: 'أذان الظهر', kahf: 'سورة الكهف', kahfRead: 'اقرأ', kahfDone: 'قرأتها', salawat: 'الصلاة على النبي ﷺ', tap: 'المس: +1', today: 'اليوم' },
+  tr: { ey: 'Cuma günü', title: 'Hayırlı Cumalar', sub: 'Haftanın en faziletli günü — üç küçük amel.', toJumuah: 'Cuma namazına', done: 'Cuma namazının vakti geçti — Allah kabul etsin', at: 'Öğle ezanı', kahf: 'Kehf suresi', kahfRead: 'Oku', kahfDone: 'Okudum', salawat: 'Salavat', tap: 'Dokunun: +1', today: 'bugün' },
 }
-// Hədis mətnləri — hadiths.js-dən olduğu kimi (tərcümə yalnız 4 dildə; dil lüğətinə düşmür)
-const H_SALAWAT = {
-  ar: 'أَكْثِرُوا الصَّلَاةَ عَلَيَّ يَوْمَ الْجُمُعَةِ', src: 'Əbu Davud 1047', grade: 'Səhih — əl-Albani',
-  tr_: { az: 'Cümə günü mənə çox salavat gətirin.', en: 'Send abundant salawat upon me on Friday.', ru: 'Чаще благословляйте меня в пятницу.', tr: 'Cuma günü bana çokça salavat getirin.' },
-}
-const H_KAHF = {
-  ar: 'مَنْ قَرَأَ سُورَةَ الْكَهْفِ يَوْمَ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ', src: 'əl-Hakim 2/399', grade: 'Səhih — əl-Albani (Səhihul-Cami 6470)',
-  tr_: { az: 'Kim cümə günü Kəhf surəsini oxusa, iki cümə arası nur ilə aydınlanar.', en: 'Whoever reads Surah al-Kahf on Friday, light will illuminate for him between the two Fridays.', ru: 'Кто прочтёт суру аль-Кахф в пятницу, его осветит свет между двумя пятницами.', tr: 'Kim cuma günü Kehf suresini okursa iki cuma arası nurla aydınlanır.' },
-}
-const SRC_LOCAL = {
-  'Əbu Davud 1047': { az: 'Əbu Davud 1047', en: 'Abu Dawud 1047', ru: 'Абу Дауд 1047', ar: 'أبو داود 1047', tr: 'Ebû Dâvûd 1047' },
-  'əl-Hakim 2/399': { az: 'əl-Hakim 2/399', en: 'al-Hakim 2/399', ru: 'аль-Хаким 2/399', ar: 'الحاكم 2/399', tr: 'Hâkim 2/399' },
-  'Səhih — əl-Albani': { az: 'Səhih — əl-Albani', en: 'Sahih — al-Albani', ru: 'Сахих — аль-Албани', ar: 'صحيح — الألباني', tr: 'Sahih — Elbânî' },
-  'Səhih — əl-Albani (Səhihul-Cami 6470)': { az: 'Səhih — əl-Albani (Səhihul-Cami 6470)', en: 'Sahih — al-Albani (Sahih al-Jami‘ 6470)', ru: 'Сахих — аль-Албани (Сахих аль-Джами‘ 6470)', ar: 'صحيح — الألباني (صحيح الجامع 6470)', tr: 'Sahih — Elbânî (Sahîhu’l-Câmi‘ 6470)' },
-}
-const loc = (s, lang) => SRC_LOCAL[s]?.[lang] || SRC_LOCAL[s]?.en || s
-
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` }
 function readState() {
   try {
@@ -57,17 +39,6 @@ function readState() {
 const fmt = (ms) => {
   const m = Math.max(0, Math.round(ms / 60000))
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`
-}
-
-function Quote({ h, lang, l }) {
-  const tr = lang === 'ar' ? '' : (h.tr_[lang] || h.tr_.en)
-  return (
-    <figure className="jm-quote">
-      <blockquote className="jm-quote__ar ui-arabic" lang="ar" dir="rtl">{h.ar}</blockquote>
-      {tr && <p className="jm-quote__tr">{tr}</p>}
-      <figcaption className="jm-quote__src">{l.hadith} · {loc(h.src, lang)} · <span className="jm-quote__grade">{loc(h.grade, lang)}</span></figcaption>
-    </figure>
-  )
 }
 
 export default function JumuahCard() {
@@ -143,7 +114,6 @@ export default function JumuahCard() {
                   <Icon name="check" className="ui-btn__icon" /> {l.kahfDone}
                 </button>
               </div>
-              <Quote h={H_KAHF} lang={lang} l={l} />
             </div>
 
             {/* 3. Salavat sayğacı */}
@@ -160,7 +130,6 @@ export default function JumuahCard() {
                 <span className="ui-sr-only">{l.salawat}: </span><b key={`n${bump}`} className="jm__count ui-num">{st.salawat}</b>
                 <span className="jm__tap-hint"><span className="ui-sr-only">. </span>{l.tap}{laps > 0 ? ` · ×${laps}00` : ''}</span>
               </button>
-              <Quote h={H_SALAWAT} lang={lang} l={l} />
             </div>
           </div>
         </div>

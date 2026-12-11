@@ -52,7 +52,7 @@ export default function SebilPage({ setPage }) {
   const { lang } = useLang()
   const navigate = useNavigate()
   const t = pickUi(SB_T, lang, 'en')
-  const hadithHref = pathFor('hadith', lang, SB_HADITH_ID)
+  const hadithHref = SB_HADITH_ID ? pathFor('hadith', lang, SB_HADITH_ID) : null
   return (
     <div className="sb-page">
       <header className="ui-page-hero sb-hero">
@@ -105,12 +105,14 @@ export default function SebilPage({ setPage }) {
             <aside className="ui-card ui-card--sunken sb-about" aria-labelledby="sb-hadith-h" data-testid="sb-hadith">
               <h2 id="sb-hadith-h" className="sb-about__h"><Icon name="hadith" size={18} /> {t.hadithTitle}</h2>
               <p>{t.hadithText}</p>
-              <p>
-                <a href={hadithHref} className="sb-link" data-testid="sb-hadith-link"
-                  onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); navigate(hadithHref) } }}>
-                  <Icon name="hadith" size={16} /> {t.hadithSite}
-                </a>
-              </p>
+              {hadithHref && (
+                <p>
+                  <a href={hadithHref} className="sb-link" data-testid="sb-hadith-link"
+                    onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); navigate(hadithHref) } }}>
+                    <Icon name="hadith" size={16} /> {t.hadithSite}
+                  </a>
+                </p>
+              )}
               <SbSources items={SB_HADITH_LINKS} title={t.sources} />
             </aside>
           )}

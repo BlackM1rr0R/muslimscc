@@ -21,6 +21,8 @@ import { pickUi } from '../utils/uiText'
 import { useReduced } from '../motion/reduced'
 import { loadHadithData, peekHadithData } from '../utils/hadithData'
 import { localizeSource } from '../utils/sourceNames'
+import { matnOf } from '../utils/hadithMatn'
+import { HadithTr } from './HeCredit'
 // Hədis səhifələri yalnız 5 əsas dildə var (/de/hadith/<id> — server 404): əlavə dildə /en/hadith/<id>
 import { pathFor, canonicalLang } from '../seo/routes'
 import { DAILY_SUNNAH } from '../data/dailySunnah'
@@ -148,8 +150,6 @@ export default function DailySunnah({ date }) {
   })
 
   const href = hadith ? pathFor('hadith', canonicalLang('hadith', lang, String(hadith.id)), String(hadith.id)) : null
-  const text = (hadith?.text || '').trim()
-  const showText = text && text !== (hadith?.ar || '').trim()
   const gradeName = hadith?.g ? pickUi(GRADE, lang, 'en')[hadith.g] : ''
   const by = hadith?.gb ? graderName(hadith.gb, lang) : ''
 
@@ -170,8 +170,8 @@ export default function DailySunnah({ date }) {
             {hadith ? (
               <>
                 <blockquote className="ds__quote">
-                  <p className="ds__ar ui-arabic" lang="ar" dir="rtl">{hadith.ar}</p>
-                  {showText && <p className="ds__tx">{text}</p>}
+                  <p className="ds__ar ui-arabic" lang="ar" dir="rtl">{matnOf(hadith)}</p>
+                  <HadithTr h={hadith} lang={lang} className="ds__tx" />
                 </blockquote>
                 <figcaption className="ds__src">
                   <span>— {localizeSource(hadith.source, lang)}</span>

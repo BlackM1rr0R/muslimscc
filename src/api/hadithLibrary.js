@@ -4,7 +4,8 @@
 // Fayllar jsDelivr CDN-dən (CORS: *), bölmə-bölmə yüklənir — heç vaxt
 // bütöv kitab (bəziləri 10+ MB) yüklənmir:
 //   editions/<nəşr>/sections/<bölmə>.min.json
-//   nəşr = <dil prefiksi>-<kitab>, məs. ara-bukhari, eng-bukhari, rus-muslim
+//   nəşr = ara-<kitab>, məs. ara-bukhari (2026-12-11: yalnız ərəbcə — hadith-api-nin
+//   tərcümə nəşrləri işlədilmir; tərcümə yalnız HadeethEnc.com-dan, src/api/hadeethenc.js)
 // Cavab: { metadata: { name, section, section_detail }, hadiths: [
 //   { hadithnumber, arabicnumber, text, grades: [{ name, grade }], reference } ] }
 // CDN əlçatmazdırsa — müəllifin tövsiyə etdiyi ehtiyat ünvan (raw.githubusercontent).
@@ -78,30 +79,18 @@ export async function fetchSection(edition, section, signal) {
 }
 
 /**
- * Ərəbcə mətn + (varsa) tərcümə — hədis nömrəsinə görə birləşdirilir.
- * Tərcümə yüklənməsə ərəbcə yenə göstərilir (trError=true).
- * Qaytarır: { hadiths: [{ n, an, ar, tr, grades }], trError }
+ * Bölmənin ərəbcə mətni və dərəcələri (ara-<kitab>). Adı köhnə çağırışlarla uyğunluq üçün saxlanılıb;
+ * 3-cü arqument (keçmişdə tərcümə nəşri) nəzərə alınmır — tr həmişə boşdur, trError həmişə false.
+ * Qaytarır: { hadiths: [{ n, an, ar, tr: '', grades }], trError: false }
  */
-export async function fetchSectionPair(book, section, trCode, signal) {
-  const [arRes, trRes] = await Promise.allSettled([
-    fetchSection(`ara-${book}`, section, signal),
-    trCode ? fetchSection(`${trCode}-${book}`, section, signal) : Promise.resolve(null),
-  ])
-  if (arRes.status === 'rejected') throw arRes.reason
-  const trData = trRes.status === 'fulfilled' ? trRes.value : null
-  const trError = trRes.status === 'rejected' && trRes.reason?.name !== 'AbortError'
-  const trMap = new Map((trData?.hadiths || []).map(h => [String(h.hadithnumber), h]))
-  const hadiths = arRes.value.hadiths.map((h) => {
-    const t = trMap.get(String(h.hadithnumber))
-    // Dərəcələr hər iki nəşrdə eynidir; ərəbcədə boşdursa tərcümədəkini götür
-    const grades = (h.grades?.length ? h.grades : t?.grades) || []
-    return {
-      n: String(h.hadithnumber),
-      an: h.arabicnumber != null ? String(h.arabicnumber) : '',
-      ar: String(h.text || ''),
-      tr: t ? String(t.text || '') : '',
-      grades: grades.filter(g => g && g.name && g.grade && String(g.grade).trim() !== '-'),
-    }
-  })
-  return { hadiths, trError }
+export async function fetchSectionPair(book, section, _unused, signal) {
+  const data = await fetchSection(`ara-${book}`, section, signal)
+  const hadiths = data.hadiths.map((h) => ({
+    n: String(h.hadithnumber),
+    an: h.arabicnumber != null ? String(h.arabicnumber) : '',
+    ar: String(h.text || ''),
+    tr: '',
+    grades: (h.grades || []).filter(g => g && g.name && g.grade && String(g.grade).trim() !== '-'),
+  }))
+  return { hadiths, trError: false }
 }

@@ -16,7 +16,9 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '../Icon'
 import GeoStarfield from './GeoStarfield'
-import { HADITHS } from '../../data/hadiths'
+import { HADITH_SNIPPETS } from '../../data/hadithSnippets'
+import { HadithTr } from '../HeCredit'
+import { localizeSource } from '../../utils/sourceNames'
 import { getSurahLocal } from '../../data/surahNamesAz'
 import { pathFor } from '../../seo/routes'
 import { qiyamState, hm } from '../../utils/qiyam'
@@ -37,7 +39,8 @@ const HISN_WITR = [33, 34]
 export default function QiyamMode({ nowMin, maghrib, fajr, lang = 'az', onClose }) {
   const t = pickUi(T, lang)
   const st = qiyamState(nowMin, maghrib, fajr)
-  const hadith = (pickUi(HADITHS, lang, 'en')).find(h => h.id === 1808)
+  // Buxari 1145 (köhnə id 1808 → 1028) — hadithSnippets: matn + HadeethEnc tərcüməsi
+  const hadith = HADITH_SNIPPETS[1028]
   const [duas, setDuas] = useState([])
   const [awake, setAwake] = useState(false)
   const closeRef = useRef(null)
@@ -95,8 +98,8 @@ export default function QiyamMode({ nowMin, maghrib, fajr, lang = 'az', onClose 
         {hadith && (
           <figure className="qy__card qy__hadith">
             <p className="qy__ar ui-arabic" lang="ar" dir="rtl">{hadith.ar}</p>
-            {lang !== 'ar' && <p className="qy__tx">{hadith.text}</p>}
-            <figcaption className="qy__src">{t.src}: {hadith.source}</figcaption>
+            <HadithTr h={hadith} lang={lang} className="qy__tx" />
+            <figcaption className="qy__src">{t.src}: {localizeSource(hadith.source, lang)}</figcaption>
           </figure>
         )}
 

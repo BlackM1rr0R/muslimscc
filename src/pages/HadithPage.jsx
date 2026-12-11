@@ -5,6 +5,9 @@ import ShareCardButton from '../components/ShareCardButton'
 import HadithMemorize, { MEM_T, memorizeStatus } from '../components/HadithMemorize'
 import { FULL_T, narratorParts, hasFull } from '../utils/hadithFull'
 import { HADITH_HE_EXPL } from '../data/hadithFull'
+import { HeCredit, HeNone, HadithAr } from '../components/HeCredit'
+import { HE_CREDIT, heUrl } from '../utils/heCredit'
+import { matnOf } from '../utils/hadithMatn'
 import HeroOrnament from '../components/HeroOrnament'
 import { createPortal } from 'react-dom'
 import { useLang } from '../contexts/LangContext'
@@ -12,7 +15,7 @@ import { brandName } from '../config/brand'
 import { T } from '../data/i18n'
 // PERFORMANS: bütöv data/hadiths.js (5 dil) əvəzinə yalnız cari dilin
 // build-zamanı hazırlanmış təkrarsız siyahısı (utils/hadithData.js)
-import { useHadithData, loadHadithData, loadHadithKeys } from '../utils/hadithData'
+import { useHadithData, loadHadithData, loadHadithKeys, hadithLangOf } from '../utils/hadithData'
 import { whenIdle } from '../utils/idle'
 import { localizeSource } from '../utils/sourceNames'
 import { customHadithKeyHashes, dedupeList } from '../utils/uniqueHadiths'
@@ -330,27 +333,30 @@ const RANDOM_T = {
 // Ekran oxuyucusu üçün elan: nömrə + mətnin əvvəli (uzun hədis bütöv oxunmasın — kart özü yerindədir)
 const sayFirst = (s, max = 220) => { const t = String(s || '').trim(); return t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, '')}…` : t }
 
-const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggleFav, onShare, onOpenFull, lang, index }) {
+const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggleFav, onShare, onOpenFull, lang, trLang, index }) {
   const fu = pickUi(FULL_T, lang, 'en')
   const sid = siteIdOf(hadith)
   const narr = sid != null ? narratorParts(sid, lang) : []
   const nav = useNavigate()
   const full = onOpenFull && sid != null && hasFull(sid)
-  // v6.9: rəsmi şərhi olan hədis — kart 3D çevrilir, arxa üzdə şərh (HadeethEnc, az)
-  const canFlip = lang === 'az' && sid != null && HADITH_HE_EXPL.has(Number(sid))
+  // v6.9: rəsmi şərhi olan hədis — kart 3D çevrilir, arxa üzdə şərh (HadeethEnc; az/en/ru/tr — olduğu kimi)
+  const canFlip = sid != null && !!HADITH_HE_EXPL[lang]?.has(Number(sid)) && (trLang || lang) === lang
   const [flip, setFlip] = useState(false)
   const [expl, setExpl] = useState(null)
   const doFlip = () => {
     setFlip(f => !f)
     if (!expl) {
       fetch(`/data/hadith-full/${sid}.json`).then(r => (r.ok ? r.json() : null))
-        .then(d => setExpl(d?.he?.x ? { x: d.he.x, id: d.he.id } : { x: '' })).catch(() => setExpl({ x: '' }))
+        .then(d => setExpl(d?.he?.x?.[lang] ? { x: d.he.x[lang], id: d.he.id } : { x: '' })).catch(() => setExpl({ x: '' }))
     }
   }
   const b = pickUi(BTN_LABELS, lang, 'en')
-  // Ərəbcədə hadith.text elə hadith.ar-ın özüdür — eyni mətni iki dəfə göstərməyək
+  // Ərəbcədə hadith.text elə hadith.ar-ın özüdür — eyni mətni iki dəfə göstərməyək.
+  // 2026-12-11: tərcümə yalnız HadeethEnc.com-dandır (he — onun id-si) — istinadla; admin hədisinin öz mətni var
   const text = (hadith.text || '').trim()
   const showBody = text && text !== (hadith.ar || '').trim()
+  const isLocal = !hadith._custom
+  const heId = isLocal && showBody ? hadith.he : null
   const source = localizeSource(hadith.source, lang)
   return (
     // Kart: yuxarıda nömrə + kateqoriya + əməllər, ortada ərəbcə (Amiri) və
@@ -385,8 +391,10 @@ const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggl
           <ReportErrorButton compact kind="hadith" refText={`${source || ''} #${displayNum}`.trim()} className="hadith-report-btn" />
         </div>
       </div>
-      <p className="hadith-arabic ui-arabic" lang="ar" dir="rtl">{hadith.ar}</p>
-      {showBody && <p className="hadith-text">{hadith.text}</p>}
+      <HadithAr className="hadith-arabic ui-arabic" ar={hadith.ar} m={isLocal ? hadith.m : 0} />
+      {showBody && <p className="hadith-text" lang={trLang || lang}>{hadith.text}</p>}
+      {heId && <HeCredit lang={lang} trLang={trLang} id={heId} />}
+      {isLocal && !showBody && lang !== 'ar' && <HeNone lang={lang} />}
       {/* v6.9: ravi (səhabə) və tam mətn — hadith-api nəşrindən olduğu kimi */}
       {narr.length > 0 && (
         <p className="hadith-narr"><b>{fu.narr}:</b>{' '}
@@ -430,7 +438,7 @@ const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggl
           <p className="hadith-back__h">{fu.expl}</p>
           <div className="hadith-back__x">{expl ? (expl.x || fu.err) : fu.loading}</div>
           <div className="hadith-back__foot">
-            {expl?.id && <a className="ui-link" href={`https://hadeethenc.com/az/browse/hadith/${expl.id}`} target="_blank" rel="noopener noreferrer">{fu.heOpen}</a>}
+            {expl?.id && <a className="ui-link" href={heUrl(lang, expl.id)} target="_blank" rel="noopener noreferrer">{fu.heOpen}</a>}
             <button type="button" className="hadith-full-btn" onClick={doFlip}>
               <Icon name="arrow" size={15} className="ui-flip-rtl hadith-back__ic" /> {fu.back}
             </button>
@@ -588,11 +596,13 @@ function HadithBodyWait() {
 }
 
 export default function HadithPage({ setPage }) {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
+  // Məlumatın dili: əlavə dildə (/de/hadith) tərcümə həmin dilin HadeethEnc faylındandır (utils/hadithData)
+  const dl = hadithLangOf(siteLang || lang)
   // react-router-in ilk (açılış) ünvanının açarı "default"-dur; sonrakı keçidlərin açarı təsadüfidir
   const landing = useLocation().key === 'default'
-  if (!landing) useHadithData(lang) // eslint-disable-line react-hooks/rules-of-hooks -- şərt bir render boyu sabitdir: SPA keçidi — əvvəlki kimi bütöv gözlə
-  else loadHadithData(lang).catch(() => {}) // açılış: yükləməni dərhal başlat (siyahı aşağıda gözləyir)
+  if (!landing) useHadithData(dl) // eslint-disable-line react-hooks/rules-of-hooks -- şərt bir render boyu sabitdir: SPA keçidi — əvvəlki kimi bütöv gözlə
+  else loadHadithData(dl).catch(() => {}) // açılış: yükləməni dərhal başlat (siyahı aşağıda gözləyir)
   return (
     <>
       <HadithHero lang={lang} />
@@ -604,11 +614,12 @@ export default function HadithPage({ setPage }) {
 }
 
 function HadithBody({ setPage }) {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
   const t = pickUi(T, lang)?.hadith || T.az.hadith
   const cats = CATS_MAP[lang] || CATS_EN
-  // Cari dilin hədisləri (hazır deyilsə Suspense gözləyir — bax utils/hadithData.js)
-  const hadithData = useHadithData(lang)
+  // Cari dilin hədisləri (hazır deyilsə Suspense gözləyir — bax utils/hadithData.js); trLang — tərcümənin dili
+  const trLang = hadithLangOf(siteLang || lang)
+  const hadithData = useHadithData(trLang)
   // Kateqoriya İNDEKSLƏ saxlanılır: əvvəl adla idi və dil dəyişəndə ("Namaz" →
   // "Prayer") heç bir çip seçilmiş görünmürdü. Filtrlər sessionStorage-də —
   // geri qayıdanda (useInfiniteList-in mövqe yaddaşı ilə birlikdə) bərpa olunur.
@@ -685,7 +696,9 @@ function HadithBody({ setPage }) {
 
   const shareHadith = useCallback(async (hadith) => {
     // Ərəbcədə "tərcümə" elə ərəb mətnidir — iki dəfə yazılmasın
-    const body = hadith.text && hadith.text !== hadith.ar ? `${hadith.text}\n\n` : ''
+    // Tərcümə (HadeethEnc) istinadı ilə birlikdə paylaşılır — şərt: mənbə aydın göstərilsin
+    const credit = !hadith._custom && hadith.he ? `\n${pickUi(HE_CREDIT, lang, 'en').by} — ${heUrl(trLang, hadith.he)}` : ''
+    const body = hadith.text && hadith.text !== hadith.ar ? `${hadith.text}${credit}\n\n` : ''
     const text = `${hadith.ar}\n\n${body}— ${localizeSource(hadith.source, lang)}\n\n${brandName(lang)} — muslims.cc`
     // alert() əvəzinə sakit bildiriş (2 san.) — axını kəsmir
     const copy = async () => {
@@ -703,7 +716,7 @@ function HadithBody({ setPage }) {
     } else {
       await copy()
     }
-  }, [lang])
+  }, [lang, trLang])
 
   // Admin hədislərini uyğun formata çevirək
   const customForLang = useMemo(() => {
@@ -858,7 +871,7 @@ function HadithBody({ setPage }) {
     setRandomId(id)
   }, [filtered, filterBy, dCat, safeCat, dShowFavs, showFavs, dGradeF, gradeF, favSet, list, focusSid])
   const randomSaid = randomHadith
-    ? `${ru.said(pageIdOf(randomHadith))}. ${sayFirst(lang === 'ar' ? randomHadith.ar : (randomHadith.text || randomHadith.ar))}`
+    ? `${ru.said(pageIdOf(randomHadith))}. ${sayFirst(lang === 'ar' || !randomHadith.text ? matnOf(randomHadith) : randomHadith.text)}`
     : ''
 
   const countText = hadithCount(filtered.length, lang)
@@ -892,7 +905,7 @@ function HadithBody({ setPage }) {
             </div>
             {randomHadith && (
               <section className="hadith-random__card" id="hadith-random-card" data-testid="hadith-random-card" aria-label={ru.region}>
-                <HadithCard key={randomId} hadith={randomHadith} lang={lang} index={0} displayNum={pageIdOf(randomHadith)}
+                <HadithCard key={randomId} hadith={randomHadith} lang={lang} trLang={trLang} index={0} displayNum={pageIdOf(randomHadith)}
                   isFav={isFav(randomHadith)} onToggleFav={toggleFav} onShare={shareHadith} onOpenFull={openFull} />
               </section>
             )}
@@ -951,7 +964,7 @@ function HadithBody({ setPage }) {
               hər hərfdə bütün kartlar yenidən oynamasın. */}
           {focus && (
             <div className="hadith-focus" data-testid="hadith-focus" ref={focusRef} tabIndex={-1}>
-              <HadithCard hadith={focus} lang={lang} index={0} displayNum={siteIdOf(focus) ?? focus.id} isFav={isFav(focus)} onToggleFav={toggleFav} onShare={shareHadith} onOpenFull={openFull} />
+              <HadithCard hadith={focus} lang={lang} trLang={trLang} index={0} displayNum={siteIdOf(focus) ?? focus.id} isFav={isFav(focus)} onToggleFav={toggleFav} onShare={shareHadith} onOpenFull={openFull} />
               <a className="ui-link hadith-focus__all" href={pathFor('hadith', lang)} onClick={(e) => { if (isPlainClick(e) && setPage) { e.preventDefault(); setPage('hadith') } }}>
                 {pickUi(FOCUS_ALL, lang)} <Icon name="arrow" size={14} className="ui-link__arrow ui-flip-rtl" />
               </a>
@@ -992,6 +1005,7 @@ function HadithBody({ setPage }) {
                     key={h.id}
                     hadith={h}
                     lang={lang}
+                    trLang={trLang}
                     index={i}
                     displayNum={i + 1}
                     isFav={isFav(h)}
@@ -1003,7 +1017,7 @@ function HadithBody({ setPage }) {
             }
           </div>
 
-          <HadithFullDialog id={fullId} lang={lang} onClose={() => setFullId(null)}
+          <HadithFullDialog id={fullId} lang={lang} trLang={trLang} onClose={() => setFullId(null)}
             onPrev={fullIdx > 0 ? () => openFull(fullNav[fullIdx - 1]) : undefined}
             onNext={fullIdx >= 0 && fullIdx < fullNav.length - 1 ? () => openFull(fullNav[fullIdx + 1]) : undefined}
             position={fullIdx >= 0 ? `${fullIdx + 1} / ${fullNav.length}` : null} />

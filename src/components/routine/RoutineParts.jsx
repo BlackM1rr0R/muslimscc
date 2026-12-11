@@ -21,6 +21,9 @@ import { isPlainClick } from '../PageLink'
 import { useGuideSources } from '../lifeguide/GuideParts'
 import { pickUi } from '../../utils/uiText'
 import { localizeSource } from '../../utils/sourceNames'
+import { matnOf } from '../../utils/hadithMatn'
+import { HADITH_IDS } from '../../seo/hadithIds'
+import { HadithTr } from '../HeCredit'
 import { loadHadithData, peekHadithData } from '../../utils/hadithData'
 import { pathFor, canonicalLang } from '../../seo/routes'
 import { haptic } from '../../hooks/useHaptic'
@@ -227,16 +230,14 @@ export function HisnBlock({ hisn, failed, chapter, items, lang, siteLang, counte
 export function HadithProof({ id, lang, siteLang }) {
   const t = pickUi(RT, lang, 'en')
   const { hadith, failed } = useHadith(id, lang)
-  const text = (hadith?.text || '').trim()
-  const showText = text && text !== (hadith?.ar || '').trim()
   const l = siteLang || lang
-  const href = hadith ? pathFor('hadith', canonicalLang('hadith', l, String(hadith.id)), String(hadith.id)) : null
+  const href = hadith && HADITH_IDS.includes(String(hadith.id)) ? pathFor('hadith', canonicalLang('hadith', l, String(hadith.id)), String(hadith.id)) : null
   return (
     <figure className="slr-dua slr-hadith" data-testid={`slr-hadith-${id}`}>
       {hadith ? (
         <>
-          <p className="slr-dua__ar ui-arabic" lang="ar" dir="rtl">{hadith.ar}</p>
-          {showText && <p className="slr-dua__text">{text}</p>}
+          <p className="slr-dua__ar ui-arabic" lang="ar" dir="rtl">{matnOf(hadith)}</p>
+          <HadithTr h={hadith} lang={lang} className="slr-dua__text" />
           <figcaption className="slr-src">
             <span>{t.source}:</span> <cite dir="auto">{localizeSource(hadith.source, lang)}</cite>
             {href && <> · <SpaLink href={href} className="ui-link">{t.openHadith}</SpaLink></>}

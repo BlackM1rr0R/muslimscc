@@ -27,6 +27,7 @@ import { subscribeToQuotes } from '../data/adminContent'
 import { pickLang } from '../utils/pickLang'
 import { dedupeList, hadithKeys } from '../utils/uniqueHadiths'
 import { loadHadithData } from '../utils/hadithData'
+import { matnOf } from '../utils/hadithMatn'
 import {
   TEMPLATES, FORMATS, DEFAULT_STYLE, templateById, formatById, mostlyArabic,
   renderPng, saveBlob, preopenWindow, canShareFile,
@@ -262,8 +263,10 @@ export default function QuoteGeneratorPage() {
     } else if (source === 'ayah' && ayahState.data) {
       c = { ar: ayahState.data.ar, text: lang === 'ar' ? '' : ayahState.data.text, ref: ayahState.data.ref, kicker: t.kindVerse }
     } else if (source === 'hadith' && hadith) {
-      c = { ar: hadith.ar || '', text: lang === 'ar' ? '' : (hadith.text || ''), ref: refLabel(hadith.source, lang), kicker: t.kindHadith }
-      if (c.text === c.ar) c.text = ''
+      // Ərəbcə — hadith-api mətninin matnı; tərcümə yalnız HadeethEnc.com (istinad kartda mənbə sətrində)
+      const tr = lang === 'ar' || !hadith.he ? '' : (hadith.text || '')
+      c = { ar: matnOf(hadith), text: tr, ref: refLabel(hadith.source, lang) + (tr ? ' · HadeethEnc.com' : ''), kicker: t.kindHadith }
+      if (c.text === hadith.ar) c.text = ''
     } else if (source === 'custom') {
       const txt = String(custom.text || '').trim()
       const ar = String(custom.ar || '').trim()

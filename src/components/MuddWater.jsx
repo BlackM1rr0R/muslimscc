@@ -18,6 +18,8 @@ import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
 import { useReduced } from '../motion/reduced.js'
 import Icon from './Icon'
+import { HadithTr } from './HeCredit'
+import { localizeSource } from '../utils/sourceNames'
 import {
   MUDD_L, MUDD_MIN_L, MUDD_MAX_L, MUDD_HADITH, FLOWS, FLOW_IDS, CUSTOM_MIN, CUSTOM_MAX,
   flowLpm, lpmFromFillSeconds, litresFor, muddRatio, fmt1, parseSeconds, fmtClock, vesselCap,
@@ -266,7 +268,6 @@ export default function MuddWater() {
   const dateFmt = useMemo(() => {
     try { return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }) } catch { return new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' }) }
   }, [lang])
-  const hLang = MUDD_HADITH.text[lang] ? lang : 'en'
   const pct = trend.change == null ? null : Math.round(Math.abs(trend.change) * 100)
   const trendTxt = pct == null ? '' : pct < 5 ? u.same : fill(trend.change < 0 ? u.down : u.up, { p: pct })
 
@@ -348,9 +349,9 @@ export default function MuddWater() {
         <blockquote className="mw__hadith" data-testid="mw-hadith">
           <span className="mw__h">{u.hadithT}</span>
           <p className="mw__ar" lang="ar" dir="rtl">{MUDD_HADITH.ar}</p>
-          {lang !== 'ar' ? <p className="mw__tr">{MUDD_HADITH.text[hLang]}</p> : null}
+          <HadithTr h={MUDD_HADITH} lang={lang} className="mw__tr" />
           <footer>
-            <cite className="mw__src">{MUDD_HADITH.source}</cite>
+            <cite className="mw__src">{localizeSource(MUDD_HADITH.source, lang)}</cite>
             <span className="mw__also"> · {u.also} {u.alsoRef}</span>
             <span className="mw__sa"> · {u.saNote}</span>
           </footer>

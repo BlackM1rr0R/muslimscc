@@ -1,52 +1,41 @@
 // ═══════════════════════════════════════════════════════
-// HadithFullDialog — hədisin TAM mətni (isnadla ərəbcə) + tam tərcümə
+// HadithFullDialog — hədisin TAM ərəb mətni (isnadla) + ravilər zənciri + HadeethEnc şərhi
 //
-// Mənbə: fawazahmed0/hadith-api (Unlicense) — scripts/build-hadith-full.mjs
-// /data/hadith-full/<id>.json yaradır; mətnlər OLDUĞU KİMİDİR (tərcümə edilmir).
-// Azərbaycan dilində tam tərcümə mənbəsi yoxdur — türkcə göstərilir (seçim:
-// türkcə / ingiliscə / rusca, hansı varsa). Ravi: data/hadithNarrators.js.
+// Mənbə: fawazahmed0/hadith-api (Unlicense) ərəb nəşri — scripts/build-hadith-sources.mjs
+// /data/hadith-full/<id>.json yaradır; mətn OLDUĞU KİMİDİR. 2026-12-11 (sahibin qərarı): hadith-api-nin
+// tərcümə nəşrləri (eng/tur/rus …) İŞLƏDİLMİR — tərcümə və şərh yalnız HadeethEnc.com-dandır (istinad + versiya).
 // ═══════════════════════════════════════════════════════
 import { useEffect, useState } from 'react'
 import ReaderDialog from './reader/ReaderDialog'
 import IsnadChain from './IsnadChain'
 export { FULL_T, narratorLine, hasFull } from '../utils/hadithFull'
 import { FULL_T, narratorLine } from '../utils/hadithFull'
-import { HADITH_HE_VERSION } from '../data/hadithFull'
+import { BOOK_AZ } from '../utils/hadithBooks'
+import { HeCredit } from './HeCredit'
 import { localizeSource } from '../utils/sourceNames'
 import { pickUi } from '../utils/uiText'
 import '../styles/HadithFull.css'
 
-const TR_LABEL = { az: 'Azərbaycanca', tr: 'Türkçe', en: 'English', ru: 'Русский' } // lang-ok: dilin öz adı (endonim)
-const BOOK_AZ = { bukhari: 'Buxari', muslim: 'Muslim', tirmidhi: 'Tirmizi', abudawud: 'Əbu Davud', ibnmajah: 'İbn Macə', nasai: 'Nəsai' } // lang-ok: mənbə adı (localizeSource çevirir)
-
-// İlkin tərcümə dili: rus → rus (yoxdursa ingilis), türk/az → türk, digərləri → ingilis
-const trText = (d, k) => (k === 'az' ? d?.he?.az : d?.[k])
-const defaultTr = (lang, d) => {
-  if (lang === 'az' && d?.he?.az) return 'az'
-  const order = lang === 'ru' ? ['ru', 'en', 'tr'] : (lang === 'tr' || lang === 'az') ? ['tr', 'en', 'ru'] : ['en', 'tr', 'ru']
-  return order.find(k => trText(d, k)) || null
-}
-
-export default function HadithFullDialog({ id, lang, onClose, onPrev, onNext, position }) {
+export default function HadithFullDialog({ id, lang, trLang, onClose, onPrev, onNext, position }) {
   const u = pickUi(FULL_T, lang, 'en')
   const [data, setData] = useState(null)
   const [err, setErr] = useState(false)
-  const [trLang, setTrLang] = useState(null)
   useEffect(() => {
     if (id == null) return
     let live = true
-    setData(null); setErr(false); setTrLang(null)
+    setData(null); setErr(false)
     fetch(`/data/hadith-full/${id}.json`)
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json() })
-      .then(d => { if (live) { setData(d); setTrLang(defaultTr(lang, d)) } })
+      .then(d => { if (live) setData(d) })
       .catch(() => { if (live) setErr(true) })
     return () => { live = false }
   }, [id, lang])
 
   const narr = id != null ? narratorLine(id, lang) : null
-  const ref = data?.ref ? localizeSource(`${BOOK_AZ[data.ref[0]]} ${data.ref[2]}`, lang) : (lang === 'az' && data?.he?.src) || ''
-  const avail = data ? ['az', 'tr', 'en', 'ru'].filter(k => trText(data, k)) : []
-  const he = lang === 'az' ? data?.he : null
+  const ref = data?.ref ? localizeSource(`${BOOK_AZ[data.ref[0]]} ${data.ref[2]}`, lang) : ''
+  // Şərh yalnız 4 əsas dildə (HadeethEnc — olduğu kimi)
+  const xl = (trLang || lang) === lang ? lang : null
+  const expl = xl && lang !== 'ar' ? data?.he?.x?.[xl] : null
   return (
     <ReaderDialog
       open={id != null}
@@ -75,36 +64,14 @@ export default function HadithFullDialog({ id, lang, onClose, onPrev, onNext, po
             {data.isnad && data.ref && <IsnadChain book={data.ref[0]} chain={data.isnad} lang={lang} />}
             <h3 className="hfull__h">{u.arH}</h3>
             <p className="hfull__ar ui-arabic" lang="ar" dir="rtl">{data.ar}</p>
-            {lang !== 'ar' && trLang && (
-              <>
-                <div className="hfull__trhead">
-                  <h3 className="hfull__h">{u.trH}</h3>
-                  {avail.length > 1 && (
-                    <div className="hfull__chips" role="group" aria-label={u.trH}>
-                      {avail.map(k => (
-                        <button key={k} type="button" className="hfull__chip" aria-pressed={trLang === k}
-                          onClick={() => setTrLang(k)} lang={k}>{TR_LABEL[k]}</button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <p className="hfull__tr" lang={trLang}>{trText(data, trLang)}</p>
-              </>
-            )}
-            {he?.x && (
+            {expl && (
               <>
                 <h3 className="hfull__h">{u.expl}</h3>
-                <p className="hfull__tr hfull__expl" lang="az">{he.x}</p>
+                <p className="hfull__tr hfull__expl" lang={xl}>{expl}</p>
+                <HeCredit lang={lang} trLang={xl} id={data.he.id} />
               </>
             )}
-            {he && (
-              <p className="hfull__he">
-                {he.g && <span><b>{u.grade}:</b> {he.g}</span>}
-                {HADITH_HE_VERSION.az && <span>HadeethEnc.com · {u.heVer} {HADITH_HE_VERSION.az}</span>}
-                <a className="ui-link" href={`https://hadeethenc.com/az/browse/hadith/${he.id}`} target="_blank" rel="noopener noreferrer">{u.heOpen}</a>
-              </p>
-            )}
-            <p className="hfull__note">{he ? `${u.heNote} ` : ''}{data.ref ? u.note : ''}</p>
+            <p className="hfull__note">{expl ? `${u.heNote} ` : ''}{u.note}</p>
           </>
         )}
       </div>

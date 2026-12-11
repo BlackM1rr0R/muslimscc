@@ -89,11 +89,6 @@
 @keyframes jm-ripple { from { transform: scale(0.8); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
 
 /* Hədis sitatı */
-.jm-quote { margin: auto 0 0; padding-top: 10px; border-top: 1px dashed rgba(233, 196, 106, 0.25); }
-.jm-quote__ar { margin: 0; color: #f3e6c4; font-size: 1.1rem; line-height: 1.9; }
-.jm-quote__tr { margin: 4px 0 0; color: rgba(244, 236, 214, 0.85); font-size: var(--step--1); line-height: 1.5; }
-.jm-quote__src { margin-top: 6px; color: rgba(244, 236, 214, 0.6); font-size: var(--step--2); }
-.jm-quote__grade { color: #b7e4c7; font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   .jm__count, .jm__ripple { animation: none; }

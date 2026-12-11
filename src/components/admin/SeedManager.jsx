@@ -3,6 +3,7 @@ import { useLang } from '../../contexts/LangContext'
 import { AdminHeader, AdminAlert } from './AdminUi'
 import Icon from '../Icon'
 import { HADITHS } from '../../data/hadiths'
+import { matnOf } from '../../utils/hadithMatn'
 import { DUAS_DATA } from '../../data/duas'
 import { QUOTES as STATIC_QUOTES } from '../../data/quotes'
 import { addCustomHadith, addCustomDua, addCustomQuote } from '../../data/adminContent'
@@ -32,15 +33,12 @@ export default function SeedManager() {
     let count = 0
     for (const h of allHadiths.slice(0, 50)) {
       try {
+        // 2026-12-11: yalnız hadith-api ərəb mətni (matn). HadeethEnc tərcümələri burada köçürülmür —
+        // admin redaktəsində istinadsız qalardı (lisenziya: mənbə və versiya göstərilməlidir).
+        const ar = matnOf(h)
         await addCustomHadith({
-          ar: h.ar || '',
-          text: {
-            az: HADITHS.az?.find(x => x.id === h.id)?.text || '',
-            en: h.text || '',
-            ru: HADITHS.ru?.find(x => x.id === h.id)?.text || '',
-            ar: h.ar || '',
-            tr: HADITHS.tr?.find(x => x.id === h.id)?.text || '',
-          },
+          ar,
+          text: { az: '', en: '', ru: '', ar, tr: '' },
           source: h.source || '',
           category: CAT_MAP_HADITH[h.cat?.toLowerCase()] || 'general',
         })
