@@ -17,10 +17,13 @@ describe('əsr hədisi — hərfi mənbə', () => {
     expect(src.startsWith('// Avtomatik yaradılır: node scripts/build-asr-hadith.mjs')).toBe(true)
     expect(ASR_HADITH).toMatchObject({ c: 'abudawud', n: 393, source: 'Əbu Davud 393', also: 'Tirmizi 149', grade: { by: 'Al-Albani', g: 'Hasan Sahih' } })
     // əsr: birinci gün kölgə "misli", ikinci gün "iki misli" — tam matn, ixtisarsız (… yoxdur)
-    expect(ASR_HADITH.ar).toMatch(/^أَمَّنِي جِبْرِيلُ/)
-    expect(ASR_HADITH.ar).toContain('وَصَلَّى بِيَ الْعَصْرَ حِينَ كَانَ ظِلُّهُ مِثْلَهُ')
-    expect(ASR_HADITH.ar).toContain('وَصَلَّى بِيَ الْعَصْرَ حِينَ كَانَ ظِلُّهُ مِثْلَيْهِ')
-    expect(ASR_HADITH.ar).not.toContain('…')
+    // hərəkələrin sırası mənbədə fərqli ola bilər (şəddə + fəthə) — NFC ilə müqayisə
+    const n = (x) => x.normalize('NFC')
+    const ar = n(ASR_HADITH.ar)
+    expect(ar.startsWith(n('أَمَّنِي جِبْرِيلُ'))).toBe(true)
+    expect(ar).toContain(n('وَصَلَّى بِيَ الْعَصْرَ حِينَ كَانَ ظِلُّهُ مِثْلَهُ'))
+    expect(ar).toContain(n('وَصَلَّى بِيَ الْعَصْرَ حِينَ كَانَ ظِلُّهُ مِثْلَيْهِ'))
+    expect(ar).not.toContain('…')
   })
 
   it('tərcümə yalnız HadeethEnc id-si ilə; yoxdursa "lisenziyalı tərcümə yoxdur"', () => {
@@ -29,6 +32,6 @@ describe('əsr hədisi — hərfi mənbə', () => {
     const html = renderToStaticMarkup(React.createElement(HadithTr, { h: ASR_HADITH, lang: 'az' }))
     expect(html).toContain(has ? 'he-credit' : 'he-none')
     // öz tərcüməmiz (köhnə ASR_HADITH.az/en …) qalmayıb
-    for (const k of ['az', 'en', 'ru', 'tr', 'ar']) expect(typeof ASR_HADITH[k], k).toBe('undefined')
+    for (const k of ['az', 'en', 'ru', 'tr']) expect(typeof ASR_HADITH[k], k).toBe('undefined')
   })
 })
