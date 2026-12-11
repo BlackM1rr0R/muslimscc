@@ -19,7 +19,7 @@ const norm = (s) => String(s || '').toLocaleLowerCase().normalize('NFKD').replac
 
 export default function SourcePanel({
   t, lang, source, onSource,
-  category, onCategory, onShuffle, onStep, libraryPos,
+  category, categories = CATEGORIES, onCategory, onShuffle, onStep, libraryPos,
   ayahForm, onAyahForm, onAyahSubmit, ayahState,
   hadiths, hadithId, onHadith, onRandomHadith,
   custom, onCustom,
@@ -51,7 +51,7 @@ export default function SourcePanel({
       {source === 'library' && (
         <div className="qg-sub">
           <div className="qg-chips chip-scroll wrap-desktop" role="group" aria-label={t.category}>
-            {CATEGORIES.map(cat => (
+            {categories.map(cat => (
               <button key={cat} type="button" className="ui-chip" aria-pressed={category === cat} onClick={() => onCategory(cat)}>
                 {t[cat]}
               </button>

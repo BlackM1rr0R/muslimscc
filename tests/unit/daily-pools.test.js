@@ -22,7 +22,8 @@ function legacy(lang, day) {
   const t = (x) => (lang === 'ar' ? '' : x)
   return [
     { type: 'ayah', ar: q.ar, text: t(pickUi(q.text, lang, 'en')), source: q.source },
-    { type: 'hadith', ar: h.ar, text: t(pickUi(h.text, lang, 'en')), source: h.source },
+    // hədis (2026-12-11): yalnız HadeethEnc tərcüməsi, yalnız həmin dildə; göstərilirsə mənbədə istinad
+    { type: 'hadith', ar: h.ar, text: lang === 'ar' ? '' : (h.text[lang] || undefined), source: lang !== 'ar' && h.text[lang] && h.he ? `${h.source} · HadeethEnc.com` : h.source },
     { type: 'dua', ar: d.ar, text: t(pickUi(d, lang, 'en')), source: d.source },
   ]
 }
@@ -35,9 +36,14 @@ describe('günün xatırlatmaları — dil başına hovuzlar', () => {
       const p = localizeDailyPools(FULL, lang)
       for (const k of ['AYAH_POOL', 'HADITH_POOL', 'DUA_POOL']) {
         expect(p[k].length).toBe(FULL[k].length)
-        expect(p[k].map(x => x.source)).toEqual(FULL[k].map(x => x.source))
+        expect(p[k].map(x => x.source.replace(/ · HadeethEnc\.com$/, ''))).toEqual(FULL[k].map(x => x.source))
         expect(p[k].map(x => x.ar)).toEqual(FULL[k].map(x => x.ar))
-        for (const x of p[k]) expect(Object.keys(x).sort()).toEqual(lang === 'ar' ? ['ar', 'source'] : ['ar', 'source', 't'])
+        for (const [i, x] of p[k].entries()) {
+          // hədisin bu dildə HadeethEnc tərcüməsi yoxdursa — yalnız ərəbcə + mənbə
+          const hasT = lang !== 'ar' && (k !== 'HADITH_POOL' || Boolean(FULL[k][i].text[lang]))
+          expect(Object.keys(x).sort()).toEqual(hasT ? ['ar', 'source', 't'] : ['ar', 'source'])
+          if (k === 'HADITH_POOL' && hasT) expect(x.source).toMatch(/ · HadeethEnc\.com$/)
+        }
       }
     }
   })

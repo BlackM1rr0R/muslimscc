@@ -61,7 +61,8 @@ import { pickUi } from '../utils/uiText'
 
 // Sitatın tərcüməsi YALNIZ cari dildə. Ərəbcədə orijinal mətn onsuz da
 // göstərilir — tərcümə sətri yoxdur.
-const translationOf = (q, lang) => (lang === 'ar' ? '' : pickLang(q?.text, lang))
+// Repo sitatı (quotes.js) hərfi mənbədəndir: həmin dildə tərcümə yoxdursa kart yalnız ərəbcə + istinadla çəkilir
+const translationOf = (q, lang) => (lang === 'ar' ? '' : pickLang(q?.text, lang, { warn: Boolean(q?._custom) }))
 
 // ── Dizayn v3: studiyanın altında "necə işləyir" bələdçisi (yeni gələn üçün) ──
 // Addım başlıqları sekmə adlarıdır (labels.js) — eyni sözlər, iki yerdə fərqli ad yox.
@@ -176,11 +177,14 @@ export default function QuoteGeneratorPage() {
   // Admin paneli yerli sitatları serverə köçürə bilir — surətlər bir dəfə sayılsın
   const QUOTES = useMemo(
     () => dedupeList([...customQuotes, ...STATIC_QUOTES], q => hadithKeys(q.ar, q.text?.az, q.source), { idOf: q => q }).items
-      // Cari dildə mətni olmayan admin sitatı bu dildə göstərilmir (ərəbcədə — orijinal varsa)
-      .filter(q => (lang === 'ar' ? q.ar : pickLang(q.text, lang, { warn: false }))),
+      // Cari dildə mətni olmayan admin sitatı bu dildə göstərilmir (ərəbcədə — orijinal varsa). Repo sitatının ərəbcəsi
+      // həmişə var — tərcüməsi olmayan dildə ərəbcə + istinad (src/data/quotes.js: tərcümə yalnız lisenziyalı mənbədən)
+      .filter(q => (lang === 'ar' || !q._custom ? q.ar : pickLang(q.text, lang, { warn: false }))),
     [customQuotes, lang],
   )
   const [category, setCategory] = useState('all')
+  // Kateqoriya çipləri — yalnız sitatı olanlar ("Hikmət" repo-dan çıxarılıb; admin sitatı varsa görünür)
+  const categories = useMemo(() => ['all', ...['quran', 'hadith', 'dua', 'wisdom'].filter(c => QUOTES.some(q => q.cat === c))], [QUOTES])
   const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Math.random() * STATIC_QUOTES.length))
   const pool = useMemo(() => (category === 'all' ? QUOTES : QUOTES.filter(q => q.cat === category)), [QUOTES, category])
   const poolIdx = pool.length ? ((quoteIdx % pool.length) + pool.length) % pool.length : 0
@@ -259,7 +263,9 @@ export default function QuoteGeneratorPage() {
   const content = useMemo(() => {
     let c = null
     if (source === 'library' && quote) {
-      c = { ar: quote.ar || '', text: translationOf(quote, lang), ref: refLabel(quote.source, lang), kicker: t[KIND_BY_CAT[quote.cat]] || '' }
+      // Hədis tərcüməsi HadeethEnc-dəndirsə (he) — istinad mənbə sətrində (hədis mənbəsindəki kimi)
+      const tx = translationOf(quote, lang)
+      c = { ar: quote.ar || '', text: tx, ref: refLabel(quote.source, lang) + (tx && quote.he ? ' · HadeethEnc.com' : ''), kicker: t[KIND_BY_CAT[quote.cat]] || '' }
     } else if (source === 'ayah' && ayahState.data) {
       c = { ar: ayahState.data.ar, text: lang === 'ar' ? '' : ayahState.data.text, ref: ayahState.data.ref, kicker: t.kindVerse }
     } else if (source === 'hadith' && hadith) {
@@ -617,7 +623,7 @@ export default function QuoteGeneratorPage() {
                     if (s === 'ayah' && !ayahReq) submitAyah()
                     bump()
                   }}
-                  category={category} onCategory={changeCategory} onShuffle={shuffle} onStep={step} libraryPos={libraryPos}
+                  category={category} categories={categories} onCategory={changeCategory} onShuffle={shuffle} onStep={step} libraryPos={libraryPos}
                   ayahForm={ayahForm} onAyahForm={setAyahForm} onAyahSubmit={submitAyah} ayahState={ayahState}
                   hadiths={hadithData?.list || null} hadithId={hadithId} onHadith={pickHadith} onRandomHadith={randomHadith}
                   custom={custom} onCustom={setCustom}

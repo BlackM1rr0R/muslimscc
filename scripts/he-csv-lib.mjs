@@ -94,6 +94,30 @@ export function coverage(a, b) {
   return A.length ? A.filter(w => B.has(w)).length / A.length : 0
 }
 
+// Yazılış fərqinə dözümlü örtük (Osmani rəsm ٱلْعَٰلَمِينَ ↔ sadə العالمين, وَ/فَ önşəkilçisi): söz skeleti —
+// build-hadith-sources.mjs-dəki tk + skel ilə eyni qayda (ال, uzun saitlər və həmzə daşıyıcıları atılır)
+const tk = (t) => t.replace(/^(وال|فال)/, 'ال').replace(/^[وف](?=...)/, '')
+const skel = (w) => { const s = w.replace(/^ال(?=..)/, '').replace(/[اويىءهئؤ]/g, ''); return s.length >= 2 ? s : w }
+const skToks = (s) => toks(s).map(tk).map(skel)
+/** a-nın söz skeletlərinin neçə hissəsi b-də var */
+export function skelCoverage(a, b) {
+  const A = skToks(a); const B = new Set(skToks(b))
+  return A.length ? A.filter(w => B.has(w)).length / A.length : 0
+}
+
+/** a-nın söz skeletlərinin SIRA ilə (ən uzun ortaq alt ardıcıllıq) neçə hissəsi b-də var */
+export function skelSequence(a, b) {
+  const A = skToks(a), B = skToks(b)
+  if (!A.length) return 0
+  let prev = new Array(B.length + 1).fill(0)
+  for (let i = 1; i <= A.length; i++) {
+    const cur = new Array(B.length + 1).fill(0)
+    for (let j = 1; j <= B.length; j++) cur[j] = A[i - 1] === B[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1])
+    prev = cur
+  }
+  return prev[B.length] / A.length
+}
+
 /** Bizim ərəb mətninə ən yaxın HE qeydləri (iki tərəfli örtüyə görə) — [{ id, cov, rev }] */
 export function nearestHe(ourAr, heMap, limit = 3) {
   const O = toks(ourAr); const OS = new Set(O)

@@ -62,6 +62,8 @@ const NAMES = [
   ['Muvatta', { en: "al-Muwatta'", ru: 'аль-Муватта', tr: 'Muvatta', ar: 'الموطأ' }],
   // 2026-12-11: hadith-api nəşrlərinin adları (scripts/build-hadith-sources.mjs → "Malik, Muvatta 5", "Nəvəvi, Ərbəin 19")
   ['Malik', { en: 'Malik', ru: 'Малик', tr: 'Mâlik', ar: 'مالك' }],
+  // 2026-12-11: sitatlardakı dualar (scripts/build-quotes.mjs → "Hisnul-Müslim 28" — fəsil nömrəsi)
+  ['Hisnul-Müslim', { en: 'Hisn al-Muslim', ru: 'Хисн аль-Муслим', tr: "Hısnü'l-Müslim", ar: 'حصن المسلم' }],
   ['Nəvəvi, Ərbəin', { en: "an-Nawawi, al-Arba'in", ru: 'ан-Навави, «Сорок хадисов»', tr: 'Nevevî, Erbaîn', ar: 'الأربعون النووية' }],
   // Hədis toplusunda olmayan məşhur sözlər (hadiths.js)
   ['Məşhur', { en: 'Popular saying', ru: 'Известное изречение', tr: 'Meşhur söz', ar: 'قول مشهور' }],

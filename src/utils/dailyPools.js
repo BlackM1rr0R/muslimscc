@@ -39,13 +39,15 @@ const pickFields = (obj, keys) => {
  * @param {Array} QUOTES     src/data/quotes.js
  * @param {Array} DUAS_DATA  src/data/duas.js
  * @returns {{ AYAH_POOL: Array, HADITH_POOL: Array, DUA_POOL: Array }}
- *   yalnız zolağın oxuduğu sahələr: quote → ar, text, source; dua → ar, source, az/en/ru/tr
+ *   yalnız zolağın oxuduğu sahələr: quote → ar, text, source, he (HadeethEnc id); dua → ar, source, az/en/ru/tr
  */
 export function buildDailyPools(QUOTES, DUAS_DATA) {
   const AYAH_POOL = preferShort(QUOTES.filter(q => q.cat === 'quran' && q.ar && q.source), q => q.text, 140)
-  const HADITH_POOL = preferShort(QUOTES.filter(q => q.cat === 'hadith' && q.ar && q.source), q => q.text, 100)
+  // Hədis sitatının tərcüməsi yalnız HadeethEnc-dəndir, bəzisində heç yoxdur (ərəbcə + mənbə) — onda qısalıq ərəbcəyə görə
+  const HADITH_POOL = preferShort(QUOTES.filter(q => q.cat === 'hadith' && q.ar && q.source),
+    q => (Object.keys(q.text || {}).length ? q.text : { en: q.ar }), 100)
   const DUA_POOL = preferShort(DUAS_DATA.filter(d => d.ar && d.source), d => d, 140)
-  const Q_FIELDS = ['ar', 'text', 'source']
+  const Q_FIELDS = ['ar', 'text', 'source', 'he']
   const D_FIELDS = ['ar', 'source', ...TEXT_LANGS]
   return {
     AYAH_POOL: AYAH_POOL.map(q => pickFields(q, Q_FIELDS)),
@@ -74,9 +76,17 @@ export function localizeDailyPools(pools, lang) {
     }
     return o
   }
+  // Hədis (2026-12-11): tərcümə YALNIZ HadeethEnc-dən və yalnız həmin dildə — ingiliscəyə düşülmür (yoxdursa ərəbcə +
+  // mənbə); tərcümə göstərilirsə mənbə sətrində istinad: "Buxari 13 · HadeethEnc.com"
+  const hadith = (q) => {
+    const o = { ar: q.ar, source: q.source }
+    const t = withT ? q.text?.[lang] : undefined
+    if (t) { o.t = t; if (q.he) o.source = `${q.source} · HadeethEnc.com` }
+    return o
+  }
   return {
     AYAH_POOL: pools.AYAH_POOL.map(q => one(q, q.text)),
-    HADITH_POOL: pools.HADITH_POOL.map(q => one(q, q.text)),
+    HADITH_POOL: pools.HADITH_POOL.map(hadith),
     DUA_POOL: pools.DUA_POOL.map(d => one(d, d)),
   }
 }
