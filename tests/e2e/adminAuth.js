@@ -17,6 +17,8 @@ export const ADMIN_PANEL = '/account/panel'
 export const ADMIN_EMAIL = 'admin@example.com'
 
 export const SITE_ADMIN_EMAIL = 'owner@example.com'
+/** GET /api/admin/summary-nin boş cavabı (server/adminSummary.js formasında) */
+export const EMPTY_SUMMARY = { generatedAt: 0, today: null, users: null, badges: { moderation: null, boards: null, feedback: null, errors: null }, lastCampaign: null }
 // Sayt hesabı ilə panel (server/adminSso.js) — 403 kodları
 const SITE_GATE = { need2fa: 'need_2fa', needReauth: 'need_reauth', hold: 'security_hold' }
 const LEGACY = new Set(['admin', 'temp', 'wrong'])
@@ -78,6 +80,8 @@ export async function fakeAdminSession(page, mode = 'site', opts = {}) {
     if (state.mustChange) return route.fulfill({ status: 403, json: { error: 'Password change required', code: 'must_change' } })
     if (pathname === '/api/admin/subscribers') return route.fulfill({ json: { count: 0, webpush: 0 } })
     if (pathname === '/api/admin/notification-history') return route.fulfill({ json: [] })
+    // Panelin xülasəsi (server/adminSummary.js) — susmaya görə boş: nişan yoxdur, kartlar "—"; spec-lər öz saxtasını qoya bilər
+    if (pathname === '/api/admin/summary') return route.fulfill({ json: EMPTY_SUMMARY })
     // Məzmun yazıları — testdə heç nə yazılmır, sadəcə uğur
     if (pathname.startsWith('/api/admin/content/') || pathname.startsWith('/api/admin/singletons/')) {
       return route.fulfill({ status: method === 'POST' ? 201 : 200, json: { id: 'test-id', ...(req.postDataJSON() || {}) } })

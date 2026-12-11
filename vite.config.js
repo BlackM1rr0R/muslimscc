@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { pathToFileURL } from 'url'
+import { execFileSync } from 'child_process'
 // Əlavə dillərin interfeys lüğəti — 5 dilli obyektlərin qeydiyyatı (src/utils/uiText.js)
 import uiDictPlugin from './scripts/vite-ui-dict-plugin.mjs'
 
@@ -168,12 +169,26 @@ const BUILD_ID = process.env.GITHUB_SHA
   ? `${process.env.GITHUB_SHA.slice(0, 12)}-${Date.now().toString(36)}`
   : `local-${Date.now().toString(36)}`
 
+// Admin paneli "Sayt sağlamlığı" (src/components/admin/SiteHealthManager.jsx → __BUILD_INFO__, /version.json):
+// commit SHA, build vaxtı, GitHub repo (owner/name). CI-da web.Dockerfile build-args (BUILD_*), yoxdursa GITHUB_*,
+// lokalda git. Yalnız admin chunk-ı istifadə edir (index.html-ə düşmür).
+const gitOut = (args) => { try { return execFileSync('git', args, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() } catch { return '' } }
+const BUILD_INFO = (() => {
+  const sha = [process.env.BUILD_SHA, process.env.GITHUB_SHA].find((x) => /^[0-9a-f]{40}$/.test(x || '')) || gitOut(['rev-parse', 'HEAD'])
+  const remote = gitOut(['config', '--get', 'remote.origin.url'])
+  const fromRemote = (/github\.com[/:]([\w.-]+\/[\w.-]+?)(?:\.git)?$/.exec(remote) || [])[1] || ''
+  const repo = [process.env.BUILD_REPO, process.env.GITHUB_REPOSITORY, fromRemote].find((x) => /^[\w.-]+\/[\w.-]+$/.test(x || '')) || ''
+  const t = Date.parse(process.env.BUILD_TIME || '')
+  return { sha: /^[0-9a-f]{40}$/.test(sha) ? sha : '', time: new Date(Number.isFinite(t) ? t : Date.now()).toISOString(), repo }
+})()
+
 function versionFilePlugin() {
   return {
     name: 'muslims-version-file',
     apply: 'build',
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD_ID }) })
+      // build — appUpdate.js müqayisə edir; sha/time/repo — admin paneli (sağlamlıq)
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ build: BUILD_ID, ...BUILD_INFO }) })
     },
   }
 }
@@ -189,7 +204,7 @@ const ADMIN_PATH_BUILD = process.env.VITE_ADMIN_PATH || loadEnv('production', pr
 
 export default defineConfig({
   plugins: [uiDictPlugin(), react(), dailyPoolsPlugin(), hadithLangPlugin(), nawawiHomePlugin(), versionFilePlugin(), entryClosurePlugin()],
-  define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __ADMIN_PATH__: JSON.stringify(ADMIN_PATH_BUILD) },
+  define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __ADMIN_PATH__: JSON.stringify(ADMIN_PATH_BUILD), __BUILD_INFO__: JSON.stringify(BUILD_INFO) },
 
   // Yalnız bir React nüsxəsi olsun deyə
   resolve: {

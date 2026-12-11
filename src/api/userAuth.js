@@ -274,17 +274,20 @@ export const getDataSummary = () => authFetch('/api/auth/data-summary')
 export const exportAccount = () => authFetch('/api/auth/export')
 
 // ── Admin paneli: istifadəçilər (admin / superadmin) ──
-// verified: '' | '1' | '0'; lang: '' | sayt dili | 'none'; sort: id|created|lastLogin|email|name|lang; dir: ''|asc|desc
-export function adminListUsers({ q = '', page = 1, verified = '', lang = '', sort = '', dir = '' } = {}) {
+// verified: '' | '1' | '0'; lang: '' | sayt dili | 'none'; sort: id|created|lastLogin|email|name|lang|mails; dir: ''|asc|desc
+// role: ROLES; joined/active: '1'|'7'|'30'|'90'|'365' gün (active həm də 'never' | 'idle'); status: blocked|optout|mailable;
+// mailed: '1'|'0' (yalnız baş admin — serverdə yoxlanır)
+export function adminListUsers({ q = '', page = 1, verified = '', lang = '', sort = '', dir = '', role = '', joined = '', active = '', status = '', mailed = '' } = {}) {
   const p = new URLSearchParams()
   if (q) p.set('q', q)
   p.set('page', String(page))
-  if (verified) p.set('verified', verified)
-  if (lang) p.set('lang', lang)
-  if (sort) p.set('sort', sort)
-  if (dir) p.set('dir', dir)
+  for (const [k, v] of Object.entries({ verified, lang, sort, dir, role, joined, active, status, mailed })) if (v) p.set(k, v)
   return authFetch(`/api/admin/users?${p}`)
 }
+/** İstifadəçi kartı: { user, mails } — mails yalnız baş adminə (başqalarına null) */
+export const adminUserDetail = (id) => authFetch(`/api/admin/users/${encodeURIComponent(id)}`)
+/** Panelin xülasəsi: gözləyən işlər, bu günün ziyarəti, yeni qeydiyyat, son kampaniya (server/adminSummary.js) */
+export const adminSummary = () => authFetch('/api/admin/summary')
 
 // ── Admin paneli: istifadəçilərə məktub (yalnız baş admin; server/mailCampaigns.js) ──
 export const adminMailPreview = (content, lang) => post('/api/admin/mail/preview', { content, lang })

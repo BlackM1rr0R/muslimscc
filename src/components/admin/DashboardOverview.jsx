@@ -235,7 +235,8 @@ function langNamer(l, lang) {
   }
 }
 
-export default function DashboardOverview({ counts, setActiveTab }) {
+// attention — AdminPage-dən "Diqqət tələb edir" zolağı (AdminAttention): salamın altında, KPI-lardan əvvəl
+export default function DashboardOverview({ counts, setActiveTab, attention = null }) {
   const { lang } = useLang()
   const l = pickUi(LABELS, lang)
   const f = useMemo(() => makeFormat(lang), [lang])
@@ -416,6 +417,7 @@ export default function DashboardOverview({ counts, setActiveTab }) {
         </div>
       </header>
 
+      {attention}
       {failedNote && <AdminAlert tone="warn">{failedNote}</AdminAlert>}
       {a && <ExcludedDaysNote lists={[a.excluded, a.prev?.excluded]} />}
 

@@ -1608,7 +1608,12 @@ export function homeBody(lang) {
     `</div></div></header>` +
     `<div class="qm-shell"><div class="qm-shell-main"><main style="min-height:calc(100vh - var(--header-h, 64px))">` +
     `<div class="hp-root"><div class="hp-top">` +
-    `<div class="drb-wrap" aria-hidden="true"><div class="drb drb--skeleton"></div></div>` +
+    // «Günün oxusu» yer tutucusu — components/home/DailyReadSkeleton.jsx ilə EYNİ quruluş (ölçülər HomePage.css → .hp-dr);
+    // kartların mətni müştəridə çəkilir (gün build-dən sonra dəyişir)
+    `<section class="hp-dr hp-dr--skel" aria-hidden="true"><div class="ui-container">` +
+    `<div class="hp-dr__head"><span class="ui-skeleton hp-dr__sk-ttl"></span></div>` +
+    `<div class="hp-dr__track">${'<div class="hp-dr__item"><div class="ui-skeleton hp-dr__card hp-dr__card--sk"></div></div>'.repeat(4)}</div>` +
+    `</div></section>` +
     `<section class="hp-hero"><div class="hp-hero-bg" aria-hidden="true"><div class="ui-pattern ui-pattern--fade hp-hero-pattern"></div><div class="hp-wx"></div></div>` +
     `<div class="hp-hero-inner"><div class="hp-hero-content">` +
     `<span class="ui-eyebrow hp-badge">${esc(t.badge)}</span>` +

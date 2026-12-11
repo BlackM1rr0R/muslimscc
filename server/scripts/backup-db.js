@@ -8,6 +8,11 @@
 // çıxarır, PRAGMA integrity_check ilə yoxlayır və surəti stdout-a verir;
 // müvəqqəti fayl (DB ilə eyni qovluqda — /data volume) dərhal silinir.
 // Host tərəfi: infra/backup.sh (gzip, 14 gün saxlama).
+//
+// Vəziyyət faylı (admin paneli → "Sayt sağlamlığı", server/siteHealth.js): <DB qovluğu>/backup-status.json
+//   • uğurlu surətdən sonra: { snapshotAt, snapshotBytes }
+//   • backup.sh arxivi yoxlayıb saxlayandan sonra:  node scripts/backup-db.js --record <gz bayt> <ok|off|failed>
+//     → { at, size, offsite } (off-site surətin vəziyyəti). Fayl sirr saxlamır.
 // ═══════════════════════════════════════════════════════════════════════
 'use strict'
 
@@ -17,6 +22,31 @@ const crypto = require('node:crypto')
 const { DatabaseSync } = require('node:sqlite')
 
 const src = process.env.DB_PATH || '/data/muslims.db'
+const statusFile = path.join(path.dirname(src), 'backup-status.json')
+
+/** Vəziyyət faylını yenilə (atomik: müvəqqəti fayl + rename). Alınmasa nüsxə dayanmır — yalnız xəbərdarlıq. */
+function writeStatus(patch) {
+  try {
+    let cur = {}
+    try { cur = JSON.parse(fs.readFileSync(statusFile, 'utf8')) || {} } catch { /* yoxdur */ }
+    const tmpStatus = `${statusFile}.${crypto.randomBytes(4).toString('hex')}.tmp`
+    fs.writeFileSync(tmpStatus, JSON.stringify({ ...cur, ...patch }), { mode: 0o600 })
+    fs.renameSync(tmpStatus, statusFile)
+  } catch (e) { console.error('xəbərdarlıq: backup-status.json yazılmadı:', e && e.message) }
+}
+
+// backup.sh: arxiv saxlanandan sonra nəticəni qeyd et (stdout istifadə olunmur)
+if (process.argv[2] === '--record') {
+  const size = Number(process.argv[3])
+  const offsite = process.argv[4]
+  if (!Number.isSafeInteger(size) || size <= 0 || !['ok', 'off', 'failed'].includes(offsite)) {
+    console.error('istifadə: backup-db.js --record <bayt> <ok|off|failed>')
+    process.exit(2)
+  }
+  writeStatus({ at: new Date().toISOString(), size, offsite })
+  process.exit(0)
+}
+
 if (process.stdout.isTTY) {
   console.error('stdout terminal deyil, fayla yönləndirin: ... backup-db.js > muslims.db')
   process.exit(2)
@@ -61,6 +91,7 @@ async function main() {
     const size = fs.statSync(tmp).size
     const total = await streamToStdout(tmp)
     if (total !== size) throw new Error(`yarımçıq oxundu: ${total}/${size} bayt`)
+    writeStatus({ snapshotAt: new Date().toISOString(), snapshotBytes: total })
     // backup.sh bu sətri oxuyur və açılmış arxivin ölçüsü ilə tutuşdurur
     console.error(`OK: ${total} bayt, sxem v${ver}`)
   } catch (e) {

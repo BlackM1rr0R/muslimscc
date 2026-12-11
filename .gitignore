@@ -71,3 +71,6 @@ scripts/.og-pages.json
 
 # Lighthouse CI hesabatları (.github/workflows/seo-nightly.yml)
 .lighthouseci/
+
+# agent git worktrees
+.claude/worktrees/

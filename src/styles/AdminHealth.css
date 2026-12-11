@@ -1,0 +1,73 @@
+/* ═══════════════════════════════════════════════════════
+   Admin paneli → "Sayt sağlamlığı" (src/components/admin/SiteHealthManager.jsx)
+   Yalnız tokenlər (light/dark avtomatik), məntiqi xassələr (RTL), 360 px-dən başlayaraq.
+   ═══════════════════════════════════════════════════════ */
+.hl { min-width: 0; }
+.hl-grid { display: grid; gap: 0 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.hl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.hl-muted, .hl-sub { color: var(--text-tertiary); }
+.hl-sub { font-weight: 400; font-size: var(--step--1); }
+.hl-h3 { margin: 14px 0 6px; font-size: var(--step--1); color: var(--text-secondary); }
+
+.hl-sha {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 32px; padding-inline: 2px;
+  color: var(--text-strong); text-decoration: underline; text-underline-offset: 3px;
+}
+.hl-sha svg { flex-shrink: 0; }
+@media (pointer: coarse) { .hl-sha { min-height: 44px; } }
+
+.hl-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.hl-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; overflow-wrap: anywhere; }
+.hl-list a { color: var(--text-strong); }
+@media (pointer: coarse) { .hl-list a { min-height: 44px; display: inline-flex; align-items: center; } }
+
+.ui-kv dd .hl-meter { display: block; margin-top: 6px; min-width: 120px; }
+.hl-meter.is-warn .ui-meter__fill { background: var(--warn); }
+.hl-meter.is-bad .ui-meter__fill { background: var(--bad); }
+
+.hl-table { margin-top: 12px; }
+.hl-table caption { caption-side: top; text-align: start; padding: 0 0 8px; color: var(--text-secondary); font-size: var(--step--1); }
+.hl-url { overflow-wrap: anywhere; }
+
+/* Filtrlər: telefonda alt-alta, genişdə yan-yana */
+.hl-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.hl-filters .ui-segmented > button { min-height: 44px; }
+.hl-count { color: var(--text-tertiary); font-family: var(--font-num, inherit); }
+
+/* Xəta qrupları */
+.hl-errs { list-style: none; margin: 0; padding: 0; }
+.hl-err { position: relative; border-inline-start: 3px solid var(--bad); }
+.hl-err--resolved { border-inline-start-color: var(--ok); }
+.hl-err--reopened { border-inline-start-color: var(--warn); }
+.hl-err__head { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.hl-err__msg { margin: 0 0 4px; color: var(--text-strong); font-weight: 600; overflow-wrap: anywhere; }
+.hl-err__where { margin: 0 0 8px; color: var(--text-secondary); font-size: var(--step--1); overflow-wrap: anywhere; }
+.hl-err__meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; font-size: var(--step--1); }
+.hl-err__meta > div { display: flex; gap: 6px; }
+.hl-err__meta dt { color: var(--text-tertiary); }
+.hl-err__meta dd { margin: 0; color: var(--text-body); }
+.hl-err__chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
+.hl-err__label { color: var(--text-tertiary); font-size: var(--step--1); margin-inline-end: 2px; }
+.hl-err__chips .ui-badge { max-width: 100%; overflow-wrap: anywhere; }
+.hl-err__stack { margin: 0 0 10px; }
+.hl-err__stack summary { cursor: pointer; min-height: 32px; display: inline-flex; align-items: center; color: var(--text-secondary); }
+@media (pointer: coarse) { .hl-err__stack summary { min-height: 44px; } }
+.hl-err__stack pre {
+  margin: 6px 0 0; padding: 10px 12px; max-height: 220px; overflow: auto;
+  background: var(--surface-2); border-radius: var(--radius-md);
+  font-size: var(--step--2); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left;
+}
+.hl-err__actions { display: flex; justify-content: flex-end; }
+.hl-err__actions .ui-btn { --ui-btn-h: 44px; }
+
+/* Sürət cədvəli: həddi aşan qırmızı (rəngdən əlavə qalın — rəng tək daşıyıcı deyil) */
+.hl-bad { color: var(--bad); font-weight: 700; }
+.hl-good { color: var(--text-body); }
+.hl-speed td, .hl-speed th { white-space: nowrap; }
+.hl-speed th:first-child, .hl-speed td:first-child { white-space: normal; min-width: 9ch; }
+
+.hl-setup { border-inline-start: 3px solid var(--warn); }
+.hl-steps { margin: 0 0 10px; padding-inline-start: 1.4em; display: grid; gap: 8px; color: var(--text-body); overflow-wrap: anywhere; }

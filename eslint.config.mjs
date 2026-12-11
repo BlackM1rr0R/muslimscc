@@ -13,6 +13,7 @@ export default [
       'dist/**', 'node_modules/**', 'mobile/**', 'public/**',
       'test-results/**', 'playwright-report/**', 'blob-report/**',
       'scripts/.icon-preview/**',
+      '.claude/**',              // agentlərin git worktree-ləri (.claude/worktrees)
       'server/eclipse-lib.js',   // avtomatik yığılır (scripts/build-server-eclipse.mjs)
     ],
   },

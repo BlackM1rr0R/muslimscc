@@ -25,11 +25,20 @@ const ON_PAGE = { az: 'Bu səhifədə', en: 'On this page', ru: 'На этой �
 // Aktiv xətt: ekranın yuxarısından 45 % — bölmənin başlanğıcı bu xətti keçəndə dayanacaq dəyişir
 const LINE = 0.45
 
-// .hp-slot "display: contents"-dir (HomePage.css) — öz qutusu yoxdur: içindəki ilk görünən element götürülür
-function boxOf(el) {
-  if (!el) return null
+// .hp-slot "display: contents"-dir (HomePage.css) — öz qutusu yoxdur: içindəki ilk görünən element götürülür.
+// Fazanın id-li İLK slotu boş ola bilər (məs. «Mənim virdim» vird yoxdursa heç nə çəkmir) — onda eyni
+// fazanın növbəti slotlarına (id-siz qonşulara) baxılır. Əvvəl boş slot fazanı «itirirdi»: Əsr dayanacağı
+// Məğribin yerini götürürdü, aktiv nöqtə Zöhrdə qalırdı və «Əsr» linki heç yerə aparmırdı.
+function boxIn(el) {
   if (el.getBoundingClientRect().height > 0) return el
   for (const c of el.children) if (c.getBoundingClientRect().height > 0) return c
+  return null
+}
+function boxOf(el) {
+  for (let s = el, first = true; s && (first || (s.classList?.contains('hp-slot') && !s.id)); s = s.nextElementSibling, first = false) {
+    const b = boxIn(s)
+    if (b) return b
+  }
   return null
 }
 

@@ -342,6 +342,13 @@ async function fakeAdminUsers(page, role) {
       const list = state.users.filter(u => !q || u.email.includes(q) || u.displayName.toLowerCase().includes(q))
       return route.fulfill({ json: { users: list, page: 1, pageSize: 50, total: list.length } })
     }
+    // İstifadəçi kartı (GET /api/admin/users/:id): baş adminə məktub tarixçəsi, adminə null
+    const detail = /^\/api\/admin\/users\/(\d+)$/.exec(url.pathname)
+    if (detail && req.method() === 'GET') {
+      const u = state.users.find(x => x.id === Number(detail[1]))
+      if (!u) return route.fulfill({ status: 404, json: { error: 'Not found', code: 'not_found' } })
+      return route.fulfill({ json: { user: { ...u, hasPassword: true, providers: [], passkeys: 0, activeSessions: 1 }, mails: role === 'superadmin' ? [] : null } })
+    }
     if (!req.headers()['x-requested-with']) return route.fulfill({ status: 403, json: { error: 'Forbidden', code: 'forbidden' } })
     const m = /^\/api\/admin\/users\/(\d+)\/(role|disable)$/.exec(url.pathname)
     const body = req.postDataJSON() || {}
@@ -362,6 +369,18 @@ async function fakeAdminUsers(page, role) {
   return state
 }
 
+/** "İstifadəçilər" siyahısında sətrin kartını (yan çekməcə) aç → kart lokatoru */
+async function openUserCard(page, email) {
+  await page.locator(`[data-testid="admin-user"][data-email="${email}"]`).getByTestId('user-open').click()
+  const card = page.getByTestId('user-drawer')
+  await expect(card).toHaveAttribute('data-email', email)
+  return card
+}
+async function closeUserCard(page) {
+  await page.getByTestId('user-drawer').getByRole('button', { name: 'Bağla' }).click()
+  await expect(page.getByTestId('user-drawer')).toHaveCount(0)
+}
+
 async function openUsersTab(page) {
   // Panel çəkilənə qədər gözlə — yoxsa mobildə menyu düyməsi hələ yoxdur, isVisible() false qaytarır və menyu açılmır
   await expect(page.getByRole('heading', { level: 1, name: 'İdarə paneli' })).toBeVisible()
@@ -380,20 +399,27 @@ test.describe('admin paneli: istifadəçilər', () => {
     await openUsersTab(page)
 
     const row = page.locator('[data-testid="admin-user"][data-email="zeyneb@example.com"]')
-    const select = row.getByTestId('role-select')
+    // superadmin hesabı — yalnız oxumaq üçün
+    await expect((await openUserCard(page, 'boss@example.com'))).toContainText('dəyişmək olmaz')
+    await closeUserCard(page)
+
+    const card = await openUserCard(page, 'zeyneb@example.com')
+    // Kartda serverin bildiyi faktlar; E2E şifrəli məlumat yoxdur
+    await expect(card).toContainText('Aktiv sessiyalar')
+    await expect(card).toContainText('uçdan-uca şifrəlidir')
+    const select = card.getByTestId('role-select')
     const values = await select.locator('option:not([disabled])').evaluateAll(os => os.map(o => o.value))
     expect(values).toEqual(['user', 'mosque_rep', 'editor', 'admin'])
-    // superadmin hesabı — yalnız oxumaq üçün
-    await expect(page.locator('[data-testid="admin-user"][data-email="boss@example.com"]')).toContainText('dəyişmək olmaz')
 
     await select.selectOption('mosque_rep')
-    await row.getByLabel('Məscidin ID-si').fill('Bakı məscidi')
-    await row.getByRole('button', { name: 'Rolu saxla' }).click()
-    await expect(page.getByRole('alert').filter({ hasText: 'Məscidin ID-si' })).toBeVisible()
+    await card.getByLabel('Məscidin ID-si').fill('Bakı məscidi')
+    await card.getByRole('button', { name: 'Rolu saxla' }).click()
+    await expect(card.getByRole('alert').filter({ hasText: 'Məscidin ID-si' })).toBeVisible()
     expect(state.bodies).toEqual([])
-    await row.getByLabel('Məscidin ID-si').fill('baku-taza-pir')
-    await row.getByRole('button', { name: 'Rolu saxla' }).click()
+    await card.getByLabel('Məscidin ID-si').fill('baku-taza-pir')
+    await card.getByRole('button', { name: 'Rolu saxla' }).click()
     await expect(row).toContainText('Məscid nümayəndəsi')
+    await closeUserCard(page)
     expect(state.bodies[0]).toEqual({ path: '/api/admin/users/1/role', body: { role: 'mosque_rep', mosqueId: 'baku-taza-pir' } })
     await expect(page.getByTestId('role-audit')).toContainText('zeyneb@example.com')
     await expect(page.getByTestId('role-audit')).toContainText('İstifadəçi → Məscid nümayəndəsi')
@@ -407,16 +433,23 @@ test.describe('admin paneli: istifadəçilər', () => {
     await expect(page.getByTestId('admin-role')).not.toHaveClass(/admin-role-badge--super/)
     await openUsersTab(page)
     const row = page.locator('[data-testid="admin-user"][data-email="zeyneb@example.com"]')
-    const values = await row.getByTestId('role-select').locator('option:not([disabled])').evaluateAll(os => os.map(o => o.value))
+    // admin: məktub sayı və seçim yoxdur (yalnız baş admin)
+    await expect(row.getByTestId('user-mailcount')).toHaveCount(0)
+    await expect((await openUserCard(page, 'ops@example.com'))).toContainText('dəyişmək olmaz')
+    await closeUserCard(page)
+    const card = await openUserCard(page, 'zeyneb@example.com')
+    const values = await card.getByTestId('role-select').locator('option:not([disabled])').evaluateAll(os => os.map(o => o.value))
     expect(values).toEqual(['user', 'mosque_rep', 'editor'])
-    await expect(page.locator('[data-testid="admin-user"][data-email="ops@example.com"]')).toContainText('dəyişmək olmaz')
-    await row.getByRole('button', { name: 'Blokla' }).click()
+    // adminə məktub tarixçəsi göstərilmir (server mails:null qaytarır)
+    await expect(card.getByText('Göndərilən məktublar')).toHaveCount(0)
+    await card.getByRole('button', { name: 'Blokla' }).click()
     await expect(row).toContainText('Bloklanıb')
+    await closeUserCard(page)
 
-    const race = page.locator('[data-testid="admin-user"][data-email="race@example.com"]')
+    const race = await openUserCard(page, 'race@example.com')
     await race.getByTestId('role-select').selectOption('user')
     await race.getByRole('button', { name: 'Rolu saxla' }).click()
-    await expect(page.getByRole('alert').filter({ hasText: 'yalnız baş admin edə bilər' })).toBeVisible()
+    await expect(race.getByRole('alert').filter({ hasText: 'yalnız baş admin edə bilər' })).toBeVisible()
   })
 
   test('blokla / bloku aç: POST /disable gövdəsi, nişan; superadmin sətrində düymə yoxdur', async ({ page, consoleProblems }) => {
@@ -425,18 +458,21 @@ test.describe('admin paneli: istifadəçilər', () => {
     await openUsersTab(page)
     const row = page.locator('[data-testid="admin-user"][data-email="zeyneb@example.com"]')
     await expect(row).not.toContainText('Bloklanıb')
-    await row.getByRole('button', { name: 'Blokla' }).click()
+    const card = await openUserCard(page, 'zeyneb@example.com')
+    await card.getByRole('button', { name: 'Blokla' }).click()
     await expect(row).toContainText('Bloklanıb')
+    await expect(card).toContainText('Bloklanıb')
     expect(state.bodies).toEqual([{ path: '/api/admin/users/1/disable', body: { disabled: true } }])
     expect(state.users.find(u => u.id === 1).disabled).toBe(true)
 
-    await row.getByRole('button', { name: 'Bloku aç' }).click()
+    await card.getByRole('button', { name: 'Bloku aç' }).click()
     await expect(row).not.toContainText('Bloklanıb')
-    await expect(row.getByRole('button', { name: 'Blokla' })).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Blokla' })).toBeVisible()
     expect(state.bodies[1]).toEqual({ path: '/api/admin/users/1/disable', body: { disabled: false } })
+    await closeUserCard(page)
 
     // Superadmin hesabı yalnız CLI ilə dəyişir — nə rol, nə blok düyməsi
-    const boss = page.locator('[data-testid="admin-user"][data-email="boss@example.com"]')
+    const boss = await openUserCard(page, 'boss@example.com')
     await expect(boss).toContainText('dəyişmək olmaz')
     await expect(boss.getByRole('button', { name: /Blokla|Bloku aç/ })).toHaveCount(0)
     expect(state.bodies).toHaveLength(2)

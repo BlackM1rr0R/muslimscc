@@ -1,0 +1,49 @@
+/* Admin paneli → Təhlükəsizlik: Fəaliyyət jurnalı + Giriş təhlükəsizliyi
+   (components/admin/AuditLog.jsx, LoginSecurity.jsx). Rənglər yalnız tokenlərdən — işıqlı/qaranlıq;
+   məntiqi xassələr (inline/block) — RTL; toxunma hədəfləri ≥ 44 px telefonda. */
+.asec-note { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 14px; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.5; }
+.asec-note > svg { flex: none; margin-block-start: 2px; }
+.asec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.asec-head .admin-section-title { margin-block-end: 8px; }
+
+/* Süzgəclər — HƏMİŞƏ görünür (UserManager-in .admin-users-filters sinfi telefonda açar düyməsi ilə gizlənir — onu işlətmirik) */
+.asec-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 0 0 14px; }
+.asec-filters .ui-field { flex: 1 1 170px; min-inline-size: 0; }
+
+/* Jurnal sətirləri (.admin-audit əsasında) */
+.asec-log li { align-items: start; }
+.asec-what { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.asec-what strong { color: var(--text-strong); font-weight: 600; }
+.asec-what code, .asec-meta code, .admin-audit__who code { font-size: 12px; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--text-body); overflow-wrap: anywhere; }
+.asec-cat { font-size: 12px; }
+.asec-target, .asec-meta { display: block; margin-block-start: 4px; color: var(--text-secondary); font-size: 13px; overflow-wrap: anywhere; }
+.asec-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 6px; }
+.asec-chip { max-inline-size: 100%; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+.asec-chip__k { color: var(--text-tertiary); }
+.asec-role { color: var(--text-tertiary); }
+
+/* Sessiya / blok kartları */
+.asec-cards { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.asec-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 16px; }
+.asec-card[data-current="1"] { border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+.asec-card__main { display: grid; gap: 6px; flex: 1 1 260px; min-inline-size: 0; }
+.asec-card__title { display: inline-flex; align-items: center; gap: 8px; color: var(--text-strong); overflow-wrap: anywhere; }
+.asec-card__badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.asec-card .ui-btn { min-block-size: 44px; }
+.asec-actions { margin: 14px 0 0; }
+
+/* Cari sessiya — səhifədaxili təsdiq */
+.asec-confirm { flex: 1 1 100%; display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid color-mix(in srgb, var(--bad) 40%, var(--line)); background: color-mix(in srgb, var(--bad) 7%, var(--surface-1)); }
+.asec-confirm__title { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; color: var(--text-strong); }
+.asec-confirm__title > svg { color: var(--bad); flex: none; }
+.asec-confirm__text { margin: 0; color: var(--text-secondary); font-size: 14px; }
+.asec-confirm__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.asec-confirm__btns .ui-btn { min-block-size: 44px; }
+.ui-btn.asec-btn-danger { background: var(--bad); color: #fff; }
+.ui-btn.asec-btn-danger:focus-visible { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 30%, transparent); }
+
+@media (max-width: 640px) {
+  .asec-card .ui-btn { flex: 1 1 100%; justify-content: center; }
+  .asec-filters .ui-field { flex-basis: calc(50% - 6px); }
+  .asec .admin-users-search .ui-btn, .asec .ui-select, .asec .ui-input { min-block-size: 44px; }
+}

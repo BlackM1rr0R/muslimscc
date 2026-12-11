@@ -99,6 +99,12 @@ function createFailureLimiter({ max, windowMs }) {
       else h.n++
     },
     reset(key) { hits.delete(key) },
+    /** Yalnız-oxu görüntü: hazırda bloklanmış açarlar (admin paneli → Giriş təhlükəsizliyi, server/adminSecurity.js) */
+    blockedEntries(now = Date.now()) {
+      const out = []
+      for (const [key, v] of hits) if (v.resetAt > now && v.n >= max) out.push({ key, n: v.n, resetAt: v.resetAt })
+      return out
+    },
   }
 }
 

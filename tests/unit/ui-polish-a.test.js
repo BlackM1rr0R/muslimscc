@@ -29,7 +29,7 @@ describe('Hero A — ana səhifənin statik ilk ekranı (seo-body → homeBody)'
 
   it('React hero-su ilə eyni quruluş (sinif ardıcıllığı) — keçiddə heç nə yerindən oynamasın', () => {
     const h = homeBody('az')
-    const order = ['class="header"', 'class="logo"', 'class="qm-shell"', 'class="hp-root"', 'class="hp-top"', 'class="drb-wrap"',
+    const order = ['class="header"', 'class="logo"', 'class="qm-shell"', 'class="hp-root"', 'class="hp-top"', 'class="hp-dr hp-dr--skel"', 'class="hp-dr__track"', 'hp-dr__card hp-dr__card--sk',
       'class="hp-hero"', 'class="hp-hero-bg"', 'hp-hero-pattern', 'class="hp-hero-inner"', 'class="hp-hero-content"',
       'hp-badge', 'class="hp-hero-title hp-shine"', 'class="hp-ht-row"', 'class="hp-ht-1"', 'class="hp-ht-ch"', 'class="hp-ht-2"',
       'class="hp-hero-sub"', 'class="hp-hero-btns"', 'class="hp-hero-trust"', 'class="hp-hero-visual"',

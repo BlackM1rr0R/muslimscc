@@ -25,7 +25,7 @@ const LABELS = {
     title: 'E-poçt göndər', sub: 'Saytın istifadəçilərinə məktub — yalnız baş admin',
     recipients: 'Alıcılar', recAll: 'Bütün təsdiqlənmiş istifadəçilər', recSelected: 'Seçilmiş istifadəçilər: {n}', recOne: 'Bir istifadəçi',
     recNote: 'Təsdiqlənməmiş, bloklanmış və bu məktublardan imtina etmiş hesablar heç vaxt məktub almır.',
-    pickHint: 'Ayrı-ayrı istifadəçiləri seçmək üçün «İstifadəçilər» bölməsində qutucuqları işarələyin.', clearTargets: 'Seçimi təmizlə',
+    pickHint: 'Ayrı-ayrı istifadəçiləri seçmək üçün «İstifadəçilər» bölməsində qutucuqları işarələyin.', clearTargets: 'Seçimi təmizlə', backToList: 'Siyahıya qayıt',
     language: 'Dil', langSingle: 'Hamıya bir versiya', langPer: 'Hər dilə ayrı versiya', langOf: 'Məktubun dili',
     include: 'Hansı dillərdə yazırsınız', fallback: 'Ehtiyat dil',
     fallbackHint: 'Sayt dili yazdığınız versiyalardan biri olmayan istifadəçilər ehtiyat dilin versiyasını alır.',
@@ -59,7 +59,7 @@ const LABELS = {
     title: 'Send email', sub: 'Email the site’s users — superadmin only',
     recipients: 'Recipients', recAll: 'All verified users', recSelected: 'Selected users: {n}', recOne: 'One user',
     recNote: 'Unverified, blocked and unsubscribed accounts never receive these emails.',
-    pickHint: 'To pick individual users, tick the boxes in the “Users” section.', clearTargets: 'Clear selection',
+    pickHint: 'To pick individual users, tick the boxes in the “Users” section.', clearTargets: 'Clear selection', backToList: 'Back to the list',
     language: 'Language', langSingle: 'One version for everyone', langPer: 'A version per language', langOf: 'Email language',
     include: 'Languages you are writing in', fallback: 'Fallback language',
     fallbackHint: 'Users whose site language is not one of your versions get the fallback version.',
@@ -93,7 +93,7 @@ const LABELS = {
     title: 'Отправить письмо', sub: 'Письмо пользователям сайта — только для суперадминистратора',
     recipients: 'Получатели', recAll: 'Все подтверждённые пользователи', recSelected: 'Выбранные пользователи: {n}', recOne: 'Один пользователь',
     recNote: 'Неподтверждённые, заблокированные и отписавшиеся аккаунты никогда не получают эти письма.',
-    pickHint: 'Чтобы выбрать отдельных пользователей, отметьте их в разделе «Пользователи».', clearTargets: 'Сбросить выбор',
+    pickHint: 'Чтобы выбрать отдельных пользователей, отметьте их в разделе «Пользователи».', clearTargets: 'Сбросить выбор', backToList: 'Назад к списку',
     language: 'Язык', langSingle: 'Одна версия для всех', langPer: 'Своя версия для каждого языка', langOf: 'Язык письма',
     include: 'На каких языках вы пишете', fallback: 'Запасной язык',
     fallbackHint: 'Пользователи, чей язык сайта не совпадает ни с одной версией, получат версию на запасном языке.',
@@ -130,7 +130,7 @@ const LABELS = {
     title: 'E-posta gönder', sub: 'Sitenin kullanıcılarına e-posta — yalnızca süper yönetici',
     recipients: 'Alıcılar', recAll: 'Tüm onaylı kullanıcılar', recSelected: 'Seçilen kullanıcılar: {n}', recOne: 'Tek kullanıcı',
     recNote: 'Onaylanmamış, engellenmiş ve abonelikten çıkmış hesaplar bu e-postaları asla almaz.',
-    pickHint: 'Tek tek kullanıcı seçmek için «Kullanıcılar» bölümünde kutucukları işaretleyin.', clearTargets: 'Seçimi temizle',
+    pickHint: 'Tek tek kullanıcı seçmek için «Kullanıcılar» bölümünde kutucukları işaretleyin.', clearTargets: 'Seçimi temizle', backToList: 'Listeye dön',
     language: 'Dil', langSingle: 'Herkese tek sürüm', langPer: 'Her dile ayrı sürüm', langOf: 'E-postanın dili',
     include: 'Hangi dillerde yazıyorsunuz', fallback: 'Yedek dil',
     fallbackHint: 'Site dili sürümlerinizden biri olmayan kullanıcılar yedek dildeki sürümü alır.',
@@ -165,7 +165,7 @@ const LABELS = {
     title: 'إرسال بريد', sub: 'رسالة إلى مستخدمي الموقع — للمشرف الأعلى فقط',
     recipients: 'المستلمون', recAll: 'كل المستخدمين المؤكَّدين', recSelected: 'المستخدمون المحددون: {n}', recOne: 'مستخدم واحد',
     recNote: 'الحسابات غير المؤكَّدة والمحظورة والملغاة اشتراكها لا تصلها هذه الرسائل أبدًا.',
-    pickHint: 'لاختيار مستخدمين بعينهم، حدّد المربعات في قسم «المستخدمون».', clearTargets: 'مسح التحديد',
+    pickHint: 'لاختيار مستخدمين بعينهم، حدّد المربعات في قسم «المستخدمون».', clearTargets: 'مسح التحديد', backToList: 'العودة إلى القائمة',
     language: 'اللغة', langSingle: 'نسخة واحدة للجميع', langPer: 'نسخة لكل لغة', langOf: 'لغة الرسالة',
     include: 'اللغات التي تكتب بها', fallback: 'اللغة الاحتياطية',
     fallbackHint: 'من لم تكن لغة الموقع لديه إحدى نسخك يتلقى نسخة اللغة الاحتياطية.',
@@ -222,7 +222,8 @@ function localError(content) {
   return ''
 }
 
-export default function MailComposer({ targets = [], onClearTargets }) {
+// onBack — "İstifadəçilər"-dən gəlinibsə siyahıya qayıtmaq (AdminPage; yalnız admin+)
+export default function MailComposer({ targets = [], onClearTargets, onBack }) {
   const { lang } = useLang()
   const l = pickUi(LABELS, lang)
   const hasTargets = targets.length > 0
@@ -364,7 +365,11 @@ export default function MailComposer({ targets = [], onClearTargets }) {
 
   return (
     <div className="admin-mail">
-      <AdminHeader icon="mail" title={l.title} sub={l.sub} />
+      <AdminHeader icon="mail" title={l.title} sub={l.sub}>
+        {onBack && hasTargets && (
+          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={onBack}><Icon name="arrow" className="ui-btn__icon admin-back-arrow" /> {l.backToList}</button>
+        )}
+      </AdminHeader>
       {list && list.mailEnabled === false && <AdminAlert tone="warn">{l.mailOff}</AdminAlert>}
       {err && <AdminAlert>{err}</AdminAlert>}
 

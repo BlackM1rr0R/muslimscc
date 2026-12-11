@@ -1,0 +1,305 @@
+// ═══════════════════════════════════════════════════════
+// Ana səhifə — «Günün oxusu»: günün ayəsi, hədisi, duası və zikri BİR baxışda
+// (sahibin istəyi 2026-12-11: «hamı hər gün oxusun» — səhifənin ən yuxarısında).
+//
+//   [ Ayə ] [ Hədis ] [ Dua ] [ Zikr ]   — masaüstündə 4 sütun,
+//   telefonda / planşetdə üfüqi sürüşən kartlar (scroll-snap, növbəti kart görünür).
+//
+// QAYDALAR:
+//   • Heç bir yeni dini mətn YOXDUR. Ayə, dua — build zamanı qurulan hovuzlar
+//     (utils/dailyPools.js: QUOTES, DUAS_DATA); zikr — data/dhikr.js; hədis — Nəvəvinin
+//     40 hədisi ("virtual:nawawi-home/<dil>", data/nawawi40.js). Admin «Günün məzmunu»
+//     (ayə, zikr) boş vaxtda yüklənir və varsa repo məlumatının yerini tutur.
+//     Seçim: utils/dailyItems.js → buildDailyRead (təqvim günü — o gün hamı eyni dördlüyü görür).
+//   • Mənbə sətri dilə çevrilir (localizeSource). Ərəb dilində tərcümə göstərilmir.
+//   • Əvvəlki «Günün xatırlatmaları» zolağının (DailyReminderBar — eyni 4 element, növbə ilə)
+//     və «Günün hekayələri»nin yerinə; «Bu gün» panelindəki hədis/ayə kartları da buraya köçüb.
+//   • Hündürlük CSS-də sabitdir (HomePage.css → .hp-dr): prerender yer tutucusu
+//     (scripts/seo-body.mjs → homeBody), React yer tutucusu (home/DailyReadSkeleton.jsx) və blok
+//     eyni yeri tutur — mətn kartın içində kəsilir (line-clamp), «Tam oxu» tam səhifəyə aparır.
+//   • Zikr sayğacı zikr səhifəsinin yaddaşını işlədir: 'dhikr_session' (seçilmiş zikr + say —
+//     /dhikr eyni yerdən davam edir), 'dhikr_daily_v1' (utils/myDay), 'dhikr_count_total',
+//     Tirmizi 3464 üçün xurma bağı (utils/palms). Yaddaş yalnız mount-dan sonra oxunur.
+// ═══════════════════════════════════════════════════════
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useLang } from '../../contexts/LangContext'
+import Icon from '../Icon'
+import AyahAudio, { parseRef } from '../AyahAudio'
+import { pathFor } from '../../seo/routes'
+import { isPlainClick } from '../PageLink'
+import { readDailyPools } from '../../utils/dailyPoolsStore'
+import { buildDailyRead, dayNumber } from '../../utils/dailyItems'
+import { localizeSource } from '../../utils/sourceNames'
+import { whenIdle } from '../../utils/idle'
+import { pickUi } from '../../utils/uiText'
+import { bumpDhikrDay } from '../../utils/myDay'
+import { bumpPalm, PALM_SOURCE } from '../../utils/palms'
+import { DHIKRS } from '../../data/dhikr'
+import { readSession, sessionCount, nextSession, writeSession } from '../../utils/dhikrSession'
+import { haptic } from '../../hooks/useHaptic'
+import '../../styles/DailyRead.css'
+
+// Nəvəvi hədisləri — dil üzrə kiçik chunk (HomeToday-dakı kimi; ~8 KB gzip)
+const NAWAWI_HOME = {
+  az: () => import('virtual:nawawi-home/az'),
+  en: () => import('virtual:nawawi-home/en'),
+  ru: () => import('virtual:nawawi-home/ru'),
+  tr: () => import('virtual:nawawi-home/tr'),
+  ar: () => import('virtual:nawawi-home/ar'),
+}
+const nawawiReady = new Map()
+const nawawiPending = new Map()
+/** Yükləməni başlat (bir dəfə); hovuzlarla paralel getsin deyə render-in əvvəlində çağırılır */
+function startNawawi(lang) {
+  const k = NAWAWI_HOME[lang] ? lang : 'en'
+  if (nawawiReady.has(k) || nawawiPending.has(k)) return k
+  nawawiPending.set(k, NAWAWI_HOME[k]()
+    .then((m) => { nawawiReady.set(k, Array.isArray(m.default) ? m.default : []) })
+    .catch(() => { nawawiReady.set(k, []) })
+    .finally(() => nawawiPending.delete(k)))
+  return k
+}
+
+const LABELS = {
+  az: {
+    title: 'Günün oxusu',
+    kind: { ayah: 'Günün ayəsi', hadith: 'Günün hədisi', dua: 'Günün duası', dhikr: 'Günün zikri' },
+    more: { ayah: 'Ayəni oxu', hadith: 'Tam oxu', dua: 'Daha çox dua', dhikr: 'Zikr sayğacına keç' },
+    copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş', shared: 'Keçid kopyalandı',
+    tap: 'Saymaq üçün toxunun', done: 'Tamamlandı! Allah qəbul etsin.',
+  },
+  en: {
+    title: 'Today’s reading',
+    kind: { ayah: 'Verse of the day', hadith: 'Hadith of the day', dua: 'Dua of the day', dhikr: 'Dhikr of the day' },
+    more: { ayah: 'Read the verse', hadith: 'Read in full', dua: 'More duas', dhikr: 'Open dhikr counter' },
+    copy: 'Copy', copied: 'Copied', share: 'Share', shared: 'Link copied',
+    tap: 'Tap to count', done: 'Completed! May Allah accept it.',
+  },
+  ru: {
+    title: 'Чтение дня',
+    kind: { ayah: 'Аят дня', hadith: 'Хадис дня', dua: 'Дуа дня', dhikr: 'Зикр дня' },
+    more: { ayah: 'Читать аят', hadith: 'Читать полностью', dua: 'Больше дуа', dhikr: 'Открыть счётчик зикра' },
+    copy: 'Копировать', copied: 'Скопировано', share: 'Поделиться', shared: 'Ссылка скопирована',
+    tap: 'Нажмите, чтобы считать', done: 'Завершено! Да примет Аллах.',
+  },
+  ar: {
+    title: 'قراءة اليوم',
+    kind: { ayah: 'آية اليوم', hadith: 'حديث اليوم', dua: 'دعاء اليوم', dhikr: 'ذكر اليوم' },
+    more: { ayah: 'اقرأ الآية', hadith: 'اقرأ كاملًا', dua: 'المزيد من الأدعية', dhikr: 'افتح عداد الذكر' },
+    copy: 'نسخ', copied: 'تم النسخ', share: 'مشاركة', shared: 'تم نسخ الرابط',
+    tap: 'اضغط للعدّ', done: 'تمّ! تقبّل الله منك.',
+  },
+  tr: {
+    title: 'Günün okuması',
+    kind: { ayah: 'Günün ayeti', hadith: 'Günün hadisi', dua: 'Günün duası', dhikr: 'Günün zikri' },
+    more: { ayah: 'Ayeti oku', hadith: 'Tamamını oku', dua: 'Daha fazla dua', dhikr: 'Zikir sayacına git' },
+    copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş', shared: 'Bağlantı kopyalandı',
+    tap: 'Saymak için dokunun', done: 'Tamamlandı! Allah kabul etsin.',
+  },
+}
+
+const ORDER = ['ayah', 'hadith', 'dua', 'dhikr']
+const ICON = { ayah: 'quran', hadith: 'hadith', dua: 'duas', dhikr: 'dhikr' }
+
+// ── Zikr sayğacı: zikr səhifəsinin yaddaşı (pages/DhikrPage.jsx ilə eyni açarlar və forma) ──
+const TOTAL_KEY = 'dhikr_count_total'
+const bumpTotal = () => {
+  try {
+    const n = parseInt(localStorage.getItem(TOTAL_KEY), 10)
+    localStorage.setItem(TOTAL_KEY, String((Number.isFinite(n) && n > 0 ? n : 0) + 1))
+  } catch { /* yaddaş bağlıdır */ }
+}
+
+function useFlash() {
+  const [done, setDone] = useState('')
+  useEffect(() => {
+    if (!done) return undefined
+    const id = setTimeout(() => setDone(''), 2000)
+    return () => clearTimeout(id)
+  }, [done])
+  return [done, setDone]
+}
+
+export default function DailyRead() {
+  const { lang } = useLang()
+  const nk = startNawawi(lang)
+  // Cari dilin hovuzları; hələ yoxdursa Suspense yer tutucusu (HomePage → DailyReadSkeleton)
+  const pools = readDailyPools(lang)
+  const l = pickUi(LABELS, lang, 'en')
+  const isAr = lang === 'ar'
+  const navigate = useNavigate()
+  const [day, setDay] = useState(dayNumber)
+  const [admin, setAdmin] = useState(null)
+  const [nawawi, setNawawi] = useState(() => nawawiReady.get(nk) || null)
+  const [flash, setFlash] = useFlash()
+  const [status, setStatus] = useState('')
+  // Zikr sayı — yaddaş yalnız mount-dan sonra (prerender / ilk render ilə uyğunsuzluq olmasın)
+  const [count, setCount] = useState(0)
+
+  // Nəvəvi hədisləri (yükləmə render-in əvvəlində başlayıb)
+  useEffect(() => {
+    let alive = true
+    const p = nawawiPending.get(nk)
+    if (nawawiReady.has(nk)) setNawawi(nawawiReady.get(nk))
+    else if (p) p.then(() => { if (alive) setNawawi(nawawiReady.get(nk) || []) })
+    return () => { alive = false }
+  }, [nk])
+
+  // Admin «Günün məzmunu» — boş vaxtda (ilk ekranı ləngitməsin); server yoxdursa repo məlumatı
+  useEffect(() => {
+    let unsub = () => {}
+    let alive = true
+    whenIdle()
+      .then(() => import('../../data/adminContent'))
+      .then(({ subscribeToDailyContent }) => {
+        if (!alive) return
+        try {
+          const u = subscribeToDailyContent((data) => setAdmin(data || null))
+          if (typeof u === 'function') unsub = u
+        } catch { /* server əlçatan deyil */ }
+      })
+      .catch(() => { /* chunk yüklənmədi */ })
+    return () => { alive = false; try { unsub() } catch { /* */ } }
+  }, [])
+
+  // Səhifə gecə yarısından sonra yenidən açılarsa — yeni günün dördlüyü
+  useEffect(() => {
+    const onVis = () => { if (!document.hidden) setDay(dayNumber()) }
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [])
+
+  const items = useMemo(() => buildDailyRead(lang, day, admin, pools, nawawi), [lang, day, admin, pools, nawawi])
+  const dhikr = items.dhikr
+  const dIdx = Number.isInteger(dhikr?.idx) ? dhikr.idx : null
+  const target = dIdx !== null ? dhikr.target : 0
+
+  useEffect(() => {
+    setCount(dIdx !== null ? sessionCount(readSession(), dIdx, target) : 0)
+  }, [dIdx, target])
+
+  const hrefOf = (type, it) => {
+    if (type === 'ayah') {
+      const r = it ? parseRef(it.source) : null
+      return r ? `${pathFor('quran', lang, r.s)}?a=${r.a}` : pathFor('quran', lang)
+    }
+    if (type === 'hadith') return it?.n ? `${pathFor('nawawi40', lang)}#h-${it.n}` : pathFor('nawawi40', lang)
+    if (type === 'dua') return pathFor('duas', lang)
+    return pathFor('dhikr', lang)
+  }
+  const go = (href) => (e) => {
+    if (!isPlainClick(e)) return
+    e.preventDefault()
+    navigate(href)
+    window.scrollTo(0, 0)
+  }
+
+  const plain = (type, it) => {
+    const src = it.source ? `— ${localizeSource(it.source, lang)}` : ''
+    return [l.kind[type], it.name, it.ar, it.text, src, `${window.location.origin}${hrefOf(type, it)}`].filter(Boolean).join('\n\n')
+  }
+  const announce = (msg) => { setStatus(''); requestAnimationFrame(() => setStatus(msg)) }
+  const copyItem = async (type, it) => {
+    try {
+      await navigator.clipboard.writeText(plain(type, it))
+      setFlash(`copy-${type}`); announce(l.copied)
+    } catch { /* bufer bağlıdır */ }
+  }
+  const shareItem = async (type, it) => {
+    const url = `${window.location.origin}${hrefOf(type, it)}`
+    try {
+      if (navigator.share) { await navigator.share({ title: l.kind[type], text: plain(type, it), url }); return }
+    } catch (e) { if (e?.name === 'AbortError') return }
+    try {
+      await navigator.clipboard.writeText(url)
+      setFlash(`share-${type}`); announce(l.shared)
+    } catch { /* bufer bağlıdır */ }
+  }
+
+  const tap = () => {
+    if (!dhikr) return
+    haptic(10)
+    bumpDhikrDay()
+    bumpTotal()
+    if (dIdx === null) { setCount((c) => c + 1); return }
+    const z = DHIKRS[dIdx]
+    if (z?.source === PALM_SOURCE) bumpPalm()
+    const entry = { id: Date.now(), name: pickUi(z, lang, 'en'), time: new Date().toLocaleTimeString(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' }) }
+    const next = nextSession(readSession(), dIdx, target, entry)
+    writeSession(next)
+    setCount(next.count)
+    if (next.count === target) { haptic(40); announce(l.done) }
+  }
+
+  const card = (type) => {
+    const it = items[type]
+    const ttlId = `hp-dr-${type}`
+    const href = hrefOf(type, it)
+    return (
+      <article className={`ui-card hp-dr__card hp-dr__card--${type}`} aria-labelledby={ttlId} data-testid={`dr-${type}`}>
+        <div className="hp-dr__top">
+          <h3 id={ttlId} className="hp-dr__kind"><Icon name={ICON[type]} size={16} /> {l.kind[type]}</h3>
+          {type === 'ayah' && it && <AyahAudio refText={it.source} className="hp-dr__listen" />}
+        </div>
+        {it ? (
+          <>
+            <div className={`hp-dr__body${type === 'dhikr' ? ' hp-dr__body--dhikr' : ''}`}>
+              {it.ar && <p className="ui-arabic hp-dr__ar" lang="ar" dir="rtl">{it.ar}</p>}
+              {(it.name || it.text) && (
+                <p className="hp-dr__tx">
+                  {it.name && <strong className="hp-dr__name">{it.name}</strong>}
+                  {it.name && it.text && <span aria-hidden="true"> · </span>}
+                  {it.text}
+                </p>
+              )}
+            </div>
+            {it.source && <p className="hp-dr__src">— {localizeSource(it.source, lang)}</p>}
+            {type === 'dhikr' && (
+              // Görünən mətn = əlçatan ad ("Saymaq üçün toxunun 3 / 33"); aria-label yoxdur (axe: label-content-name-mismatch)
+              <button type="button" className="hp-dr__tap" onClick={tap} data-testid="dr-tap">
+                <span className="hp-dr__tap-bar" aria-hidden="true" style={{ '--p': target ? Math.min(count / target, 1) : 0 }} />
+                <Icon name="dhikr" size={18} /> <span className="hp-dr__tap-tx">{l.tap}</span>{' '}
+                <b className="hp-dr__tap-n">{target ? `${count} / ${target}` : count}</b>
+              </button>
+            )}
+            <div className="hp-dr__foot">
+              <a className="ui-link hp-dr__more" href={href} onClick={go(href)}>
+                {l.more[type]} <Icon name="arrow" size={14} className="ui-link__arrow ui-flip-rtl" />
+              </a>
+              <span className="hp-dr__acts">
+                <button type="button" className="hp-dr__ib" onClick={() => copyItem(type, it)} aria-label={`${l.copy}: ${l.kind[type]}`} title={l.copy}>
+                  <Icon name={flash === `copy-${type}` ? 'check' : 'copy'} size={18} />
+                </button>
+                <button type="button" className="hp-dr__ib" onClick={() => shareItem(type, it)} aria-label={`${l.share}: ${l.kind[type]}`} title={l.share}>
+                  <Icon name={flash === `share-${type}` ? 'check' : 'share'} size={18} />
+                </button>
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="hp-dr__body" aria-busy="true">
+            <span className="ui-skeleton hp-dr__sk-ar" />
+            <span className="ui-skeleton ui-skeleton--text" style={{ '--w': '90%' }} />
+            <span className="ui-skeleton ui-skeleton--text" style={{ '--w': '70%' }} />
+          </div>
+        )}
+      </article>
+    )
+  }
+
+  return (
+    <section className={`hp-dr${isAr ? ' hp-dr--ar' : ''}`} aria-labelledby="hp-dr-ttl" data-testid="home-daily-read">
+      <div className="ui-container">
+        <div className="hp-dr__head">
+          <h2 id="hp-dr-ttl" className="hp-dr__ttl"><Icon name="sparkle" size={18} /> {l.title}</h2>
+        </div>
+        <ul className="hp-dr__track">
+          {ORDER.map((type) => <li key={type} className="hp-dr__item">{card(type)}</li>)}
+        </ul>
+        {/* Kopyala / paylaş / zikr tamamlandı — ekran oxuyucuya (role=status yox: səhifədəki status-larla toqquşmasın) */}
+        <span className="ui-sr-only" aria-live="polite" aria-atomic="true">{status}</span>
+      </div>
+    </section>
+  )
+}

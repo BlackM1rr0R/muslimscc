@@ -146,7 +146,7 @@ export default function DuaManager({ onUpdate }) {
             {items.map(d => {
               const cat = CUSTOM_DUA_CATS.find(c => c.key === d.category)
               return (
-                <li key={d.id} className="admin-item">
+                <li key={d.id} className="admin-item" data-item-id={d.id}>
                   <div className="admin-item__head">
                     <span className="ui-badge">{cat?.label[lang]}</span>
                     <div className="admin-item__actions">

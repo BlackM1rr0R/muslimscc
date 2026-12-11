@@ -129,7 +129,7 @@ export default function EventManager({ onUpdate }) {
               const type = EVENT_TYPES.find(t => t.key === ev.type) || EVENT_TYPES[0]
               const month = HIJRI_MONTHS.find(m => m.num === ev.month)
               return (
-                <li key={ev.id} className="admin-item admin-item--row">
+                <li key={ev.id} className="admin-item admin-item--row" data-item-id={ev.id}>
                   <div className="admin-date-tile">
                     <b>{ev.day}</b>
                     <span>{month?.[lang]}</span>

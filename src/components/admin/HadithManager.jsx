@@ -141,7 +141,7 @@ export default function HadithManager({ onUpdate }) {
             {items.map(h => {
               const cat = CUSTOM_HADITH_CATS.find(c => c.key === h.category)
               return (
-                <li key={h.id} className="admin-item">
+                <li key={h.id} className="admin-item" data-item-id={h.id}>
                   <div className="admin-item__head">
                     <span className="ui-badge">{cat?.label[lang]}</span>
                     <div className="admin-item__actions">

@@ -154,6 +154,7 @@ offsite() {
   rm -f "$ENC"
   [ "$HAVE" = "$WANT" ] || { log "XƏTA off-site: yüklənmiş ölçü uyğun deyil ($HAVE / $WANT)"; return 1; }
   log "off-site OK: $R/$NAME ($WANT bayt, $N açar)"
+  OFFSITE_STATE=ok
   if [ -n "$PRUNE" ]; then
     $RCL delete "$R" --min-age "${PRUNE}d" --include 'muslims-*.db.gz.age' \
       || { log "XƏTA off-site: köhnələrin silinməsi alınmadı (nüsxə yükləndi)"; return 1; }
@@ -161,9 +162,17 @@ offsite() {
   return 0
 }
 OFFSITE_RC=0
+OFFSITE_STATE=off
 set -f   # $KEYS sözlərə bölünür — "*" kimi simvollar fayl adına açılmasın
-if ! offsite; then OFFSITE_RC=2; fi
+if ! offsite; then OFFSITE_RC=2; OFFSITE_STATE=failed; fi
 set +f
+
+# Admin paneli ("Sayt sağlamlığı" → son ehtiyat nüsxə): nəticə konteynerin /data/backup-status.json faylına yazılır.
+# Alınmasa nüsxə uğurlu sayılır — yalnız log. Köhnə api image-ində --record yoxdursa ÇAĞIRILMIR (o, tam surəti stdout-a verərdi).
+if docker compose exec -T api grep -q -- '--record' scripts/backup-db.js </dev/null 2>/dev/null; then
+  docker compose exec -T api node scripts/backup-db.js --record "$(wc -c < "$OUT" | tr -d ' ')" "$OFFSITE_STATE" </dev/null >/dev/null \
+    || log "xəbərdarlıq: panel üçün vəziyyət yazılmadı"
+fi
 
 # Köhnələri sil (yalnız bizim ad formatımız)
 find "$DIR" -maxdepth 1 -type f -name 'muslims-*.db.gz' -mtime +"$KEEP_DAYS" -print -delete | while read -r f; do log "silindi: $f"; done

@@ -19,7 +19,8 @@ import DeferRender from '../components/DeferRender'
 import { useLang } from '../contexts/LangContext'
 import { BRAND, brandName, tr } from '../config/brand'
 import usePrayerTimes, { PRAYER_NAMES } from '../hooks/usePrayerTimes'
-import { DailyReminderBarSkeleton } from '../components/DailyReminderBarSkeleton'
+// «Günün oxusu» blokunun yer tutucusu — kiçik, məlumatsız (ölçülər HomePage.css → .hp-dr)
+import DailyReadSkeleton from '../components/home/DailyReadSkeleton'
 import Icon from '../components/Icon'
 import { pathFor, parsePath, uiLang } from '../seo/routes'
 import { preloadDailyPools } from '../utils/dailyPoolsStore'
@@ -55,7 +56,8 @@ const CV = {
   names: { '--cv-h': '680px' },
   cta:   { '--cv-h': '420px' },
 }
-// Günün xatırlatmaları zolağı — tənbəl yüklənir; yer tutucu (skeleton) hündürlüyü əvvəlcədən saxlayır.
+// «Günün oxusu» (günün ayəsi, hədisi, duası, zikri — 2026-12-11, əvvəlki «Günün xatırlatmaları» zolağının
+// yerinə) — tənbəl yüklənir; yer tutucu (skeleton) hündürlüyü əvvəlcədən saxlayır.
 // Hovuzlar YALNIZ cari dildə (utils/dailyPoolsStore → "daily-pools-<dil>" chunk-ı, ~15 KB gzip) —
 // zolağın chunk-ı ilə PARALEL başlayır (ardıcıl gediş-gəliş olmasın). Dil ünvandandır (LangContext kimi).
 const pageLang = () => { try { return uiLang(parsePath(window.location.pathname).lang) } catch { return 'az' } }
@@ -64,7 +66,7 @@ const withPools = (load) => () => { preloadDailyPools(pageLang()); return load()
 // asılılığı olmayan import()-u bir mikrotapşırıq gecikdirir — render içində çağırılanda sorğu ana səhifənin
 // bütün sinxron render-i bitəndən sonra gedirdi (CPU ×4-də ~230 ms, zolağın chunk-ından SONRA; ölçülüb).
 if (typeof window !== 'undefined') preloadDailyPools(pageLang())
-const DailyReminderBar = lazy(withPools(() => import('../components/DailyReminderBar')))
+const DailyRead = lazy(withPools(() => import('../components/home/DailyRead')))
 // PERFORMANS: bu 5 bölmə admin məzmununu serverdən (/api/content) çəkir və
 // ekranın ALTINDADIR — chunk-ları və sorğuları yalnız bölgəyə yaxınlaşanda
 // (DeferRender idle={false}) başlayır; əvvəl boş vaxtda (sürüşdürülməsə də)
@@ -82,12 +84,12 @@ const HeroBannerDisplay = lazy(() => import('../components/HeroBannerDisplay'))
 const TadabburCard = lazy(() => import('../components/TadabburCard'))
 // v5.8: "bir gün" sürüşmə hekayəsi — bölməyə yaxınlaşanda
 const DayStory = lazy(() => import('../components/home/DayStory'))
-// v5.9: günün ayəsi/hədisi/duası/zikri — "story" dairələri
-const DayStories = lazy(withPools(() => import('../components/home/DayStories')))
-// v3.2: "Bu gün" bento paneli (günün hədisi — Nəvəvi 40, günün ayəsi, davam et,
-// hicri tarix). Hero-nun düz altındadır — lazy, amma idle gözləmədən; yer
-// tutucu hündürlüyü saxlayır (CLS olmasın). Bax: components/home/HomeToday.jsx
-const HomeToday = lazy(withPools(() => import('../components/home/HomeToday')))
+// v5.9 "Günün hekayələri" (story dairələri) ana səhifədən çıxarıldı (2026-12-11): eyni dördlük
+// indi ən yuxarıdakı «Günün oxusu» blokundadır — səhifədə iki nüsxə olmasın.
+// v3.2: "Bu gün" bento paneli (davam et, hicri tarix; günün hədisi və ayəsi 2026-12-11-dən
+// «Günün oxusu» blokundadır) — lazy, amma idle gözləmədən; yer tutucu hündürlüyü saxlayır
+// (CLS olmasın). Bax: components/home/HomeToday.jsx
+const HomeToday = lazy(() => import('../components/home/HomeToday'))
 // 'İndi sizin üçün' — vaxta görə 1–3 təklif (mount-dan sonra; yer tutucu eyni hündürlükdədir)
 const NowForYou = lazy(() => import('../components/home/NowForYou').catch(() => ({ default: NowFallback })))
 // "Davam et" — qaldığınız yerlər (yalnız tərəqqi varsa görünür; hesabla sinxronlanır)
@@ -485,14 +487,6 @@ export default function HomePage({ setPage }) {
 
   // H1: hero-dan aşağıdakı bölmələr — istifadəçinin sırası ilə (utils/homeLayout; prerender-də susmaya görə)
   const SECTIONS = {
-    stories: (
-      <>
-      {/* ═══ GÜNÜN HEKAYƏLƏRİ — story dairələri (v5.9) ═══ */}
-      <Suspense fallback={<div style={{ minHeight: 98 }} />}>
-        <DayStories lang={lang} />
-      </Suspense>
-      </>
-    ),
     now: (
       <Suspense fallback={<NowFallback />}>
         <NowForYou />
@@ -500,7 +494,7 @@ export default function HomePage({ setPage }) {
     ),
     today: (
       <>
-      {/* ═══ BU GÜN — bento: günün hədisi, ayəsi, davam et, tarix ═══ */}
+      {/* ═══ BU GÜN — bento: davam et, tarix ═══ */}
       <Suspense fallback={<HomeTodayFallback />}>
         <HomeToday cells={visibleIds(layout.c)} />
       </Suspense>
@@ -592,14 +586,15 @@ export default function HomePage({ setPage }) {
     <div className="hp-root">
       <SimpleStart lang={lang} />
 
-      {/* Zolaq + hero + "Əsas" sırası eyni fonda */}
+      {/* «Günün oxusu» + hero eyni fonda */}
       <div className="hp-top">
 
-        {/* ═══ GÜNÜN XATIRLATMALARI — başlığın düz altında, axında (üzmür) ═══
-            Öz Suspense sərhədi var: yer tutucu hündürlüyü əvvəlcədən saxlayır.
-            Ziyarətçi bu gün bağlayıbsa həm zolaq, həm yer tutucu null qaytarır. */}
-        <Suspense fallback={<DailyReminderBarSkeleton />}>
-          <DailyReminderBar setPage={goTo} />
+        {/* ═══ GÜNÜN OXUSU — başlığın düz altında: günün ayəsi, hədisi, duası, zikri ═══
+            Sahibin istəyi (2026-12-11): «hamı hər gün oxusun» — səhifənin ən yuxarısında.
+            Öz Suspense sərhədi var: yer tutucu (prerender-də də) eyni hündürlükdədir.
+            Kartların mətni müştəridə çəkilir (gün build-dən sonra dəyişir). */}
+        <Suspense fallback={<DailyReadSkeleton />}>
+          <DailyRead />
         </Suspense>
 
         {/* ═══ HERO A (2026-11-24, sahibin seçdiyi maket) ═════════════════════

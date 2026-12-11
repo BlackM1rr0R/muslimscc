@@ -31,7 +31,8 @@ const express = require('express')
 const auth = require('./auth')
 // Admin siyahısı üçün sayt dili / xoş gəldin / imtina cədvəlləri — eyni sxem mənbəyi (miqrasiyasız)
 const { SCHEMA: WELCOME_SCHEMA } = require('./welcome')
-const { OPTOUT_SCHEMA } = require('./mailCampaigns')
+// Admin siyahısında "göndərilən məktublar" (campaign_sends) — cədvəllər mailCampaigns.js ilə eyni mənbədən (CREATE TABLE IF NOT EXISTS)
+const { OPTOUT_SCHEMA, SCHEMA: MAIL_SCHEMA } = require('./mailCampaigns')
 
 const USER_COOKIE = '__Host-mcc_user'
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000
@@ -48,15 +49,52 @@ const PAGE_SIZE = 50
 // Admin istifadəçi siyahısı — sıralama sütunları (allowlist; SQL-ə yalnız bunlar düşür)
 const ADMIN_SORT = {
   id: 'u.id', created: 'u.created_at', lastLogin: 'COALESCE(u.last_login_at, 0)', email: 'u.email COLLATE NOCASE',
-  name: 'u.display_name COLLATE NOCASE', lang: "COALESCE(up.lang, '')",
+  name: 'u.display_name COLLATE NOCASE', lang: "COALESCE(up.lang, '')", mails: 'mail_count',
 }
+// Adminin bu istifadəçiyə göndərdiyi (poçt xidmətinin qəbul etdiyi) məktubların sayı — campaign_sends (server/mailCampaigns.js)
+const MAIL_COUNT = `(SELECT COUNT(*) FROM campaign_sends cs WHERE cs.user_id = u.id AND cs.status = 'sent')`
 const ADMIN_COLS = `u.id, u.email, u.email_verified, u.display_name, u.role, u.mosque_id, u.disabled, u.created_at, u.last_login_at,
-  up.lang AS site_lang, ws.sent_at AS welcome_at, o.at AS optout_at`
+  up.lang AS site_lang, ws.sent_at AS welcome_at, o.at AS optout_at, ${MAIL_COUNT} AS mail_count`
+// Admin siyahısının dövr filtrləri (gün) — allowlist
+const ADMIN_PERIODS = { '1': 1, '7': 7, '30': 30, '90': 90, '365': 365 }
+const DAY_MS = 86400e3
 const ADMIN_FROM = `FROM users u LEFT JOIN user_prefs up ON up.user_id = u.id LEFT JOIN welcome_sent ws ON ws.user_id = u.id
   LEFT JOIN email_optout o ON o.user_id = u.id`
-const ADMIN_WHERE = `WHERE (? = '' OR u.email LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\')
-  AND (? IS NULL OR u.email_verified = ?)
-  AND (? = '' OR (? = 'none' AND up.lang IS NULL) OR up.lang = ?)`
+
+/**
+ * Admin siyahısının süzgəcləri → { where, args, key }. Hər dəyər allowlist-dən keçir; SQL-ə yalnız sabit
+ * fraqmentlər düşür, istifadəçi mətni HƏMİŞƏ parametrdir. key — hazırlanmış sorğunun keşi üçün.
+ *   q (e-poçt/ad) · verified '1'|'0' · lang (sayt dili | 'none') · role (ROLES) · joined / active (ADMIN_PERIODS gün;
+ *   active 'never' — heç daxil olmayıb, 'idle' — 90 gündən çox girməyib) · status 'blocked'|'optout'|'mailable' · mailed '1'|'0'
+ */
+function adminFilter({ q = '', verified = '', lang = '', role = '', joined = '', active = '', status = '', mailed = '' } = {}, now = Date.now()) {
+  const w = [], args = [], key = []
+  const term = typeof q === 'string' ? q.trim().slice(0, 100) : ''
+  if (term) {
+    const like = '%' + term.replace(/[\\%_]/g, (c) => '\\' + c) + '%'
+    w.push("(u.email LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\')"); args.push(like, like); key.push('q')
+  }
+  const ver = verified === '1' || verified === 1 || verified === true ? 1 : verified === '0' || verified === 0 || verified === false ? 0 : null
+  if (ver != null) { w.push('u.email_verified = ?'); args.push(ver); key.push('v') }
+  if (lang === 'none') { w.push('up.lang IS NULL'); key.push('ln') } else if (typeof lang === 'string' && /^[a-z]{2,3}$/.test(lang)) { w.push('up.lang = ?'); args.push(lang); key.push('l') }
+  if (typeof role === 'string' && ROLES.includes(role)) { w.push('u.role = ?'); args.push(role); key.push('r') }
+  if (Object.hasOwn(ADMIN_PERIODS, joined)) { w.push('u.created_at >= ?'); args.push(now - ADMIN_PERIODS[joined] * DAY_MS); key.push('j') }
+  if (active === 'never') { w.push('u.last_login_at IS NULL'); key.push('an') } else if (active === 'idle') { w.push('(u.last_login_at IS NULL OR u.last_login_at < ?)'); args.push(now - 90 * DAY_MS); key.push('ai') } else if (Object.hasOwn(ADMIN_PERIODS, active)) { w.push('u.last_login_at >= ?'); args.push(now - ADMIN_PERIODS[active] * DAY_MS); key.push('a') }
+  if (status === 'blocked') { w.push('u.disabled = 1'); key.push('sb') } else if (status === 'optout') { w.push('o.user_id IS NOT NULL'); key.push('so') } else if (status === 'mailable') {
+    // mailCampaigns.js-in ELIGIBLE qaydası ilə eyni
+    w.push("u.email_verified = 1 AND u.disabled = 0 AND u.email IS NOT NULL AND u.email <> '' AND o.user_id IS NULL"); key.push('sm')
+  }
+  if (mailed === '1') { w.push(`${MAIL_COUNT} > 0`); key.push('m1') } else if (mailed === '0') { w.push(`${MAIL_COUNT} = 0`); key.push('m0') }
+  return { where: w.length ? `WHERE ${w.join(' AND ')}` : '', args, key: key.join(',') }
+}
+/** Admin siyahısının bir sətri (ADMIN_COLS) → cavab obyekti */
+const adminRowOut = (u) => ({
+  id: u.id, email: u.email, emailVerified: u.email_verified === 1, displayName: u.display_name,
+  role: u.role, mosqueId: u.mosque_id || null, disabled: u.disabled === 1,
+  createdAt: u.created_at, lastLoginAt: u.last_login_at ?? null,
+  siteLang: u.site_lang || null, welcomeSentAt: u.welcome_at ?? null, emailOptOut: u.optout_at != null,
+  mailCount: u.mail_count || 0,
+})
 
 const ROLES = ['user', 'mosque_rep', 'editor', 'admin', 'superadmin']
 const ADMIN_PANEL_ROLES = ['editor', 'admin', 'superadmin']
@@ -189,6 +227,9 @@ function createUsersStore(db) {
   raw.exec(SCHEMA)
   raw.exec(WELCOME_SCHEMA)
   raw.exec(OPTOUT_SCHEMA)
+  raw.exec(MAIL_SCHEMA)
+  // Kampaniyanın növü (bir nəfərə / seçilmişlərə / hamıya) campaign_audit-dədir — istifadəçi kartı üçün indeks (əlavə, miqrasiyasız)
+  raw.exec('CREATE INDEX IF NOT EXISTS campaign_audit_by_campaign ON campaign_audit(campaign_id, action);')
   const tx = db.tx || ((fn) => fn())
   const p = (sql) => raw.prepare(sql)
   const st = {
@@ -247,8 +288,15 @@ function createUsersStore(db) {
     adminRole: p('SELECT role FROM admin_roles WHERE admin_id = ?'),
     setAdminRole: p('INSERT INTO admin_roles (admin_id, role) VALUES (?, ?) ON CONFLICT(admin_id) DO UPDATE SET role = excluded.role'),
     adminByEmail: p('SELECT id, email FROM admins WHERE email = ?'),
-    extras: p(`SELECT up.lang AS site_lang, ws.sent_at AS welcome_at, o.at AS optout_at ${ADMIN_FROM} WHERE u.id = ?`),
-    adminCount: p(`SELECT COUNT(*) AS n ${ADMIN_FROM} ${ADMIN_WHERE}`),
+    extras: p(`SELECT up.lang AS site_lang, ws.sent_at AS welcome_at, o.at AS optout_at, ${MAIL_COUNT} AS mail_count ${ADMIN_FROM} WHERE u.id = ?`),
+    adminRow: p(`SELECT ${ADMIN_COLS} ${ADMIN_FROM} WHERE u.id = ?`),
+    // İstifadəçiyə göndərilən admin məktubları (kampaniya sətirləri 180 gün saxlanır — mailCampaigns.js purge).
+    // Növ (bir nəfər / seçilmişlər / hamı / sistem) — kampaniyanın "create" audit sətrindən
+    mailsOf: p(`SELECT s.campaign_id, s.status, s.lang, s.attempts, s.updated_at, c.subject, c.content, c.created_at, c.recipient_count, c.status AS campaign_status,
+      (SELECT a.detail FROM campaign_audit a WHERE a.campaign_id = s.campaign_id AND a.action = 'create' ORDER BY a.id LIMIT 1) AS detail
+      FROM campaign_sends s JOIN campaigns c ON c.id = s.campaign_id WHERE s.user_id = ? ORDER BY s.campaign_id DESC LIMIT 100`),
+    sessionCount: p('SELECT COUNT(*) AS n FROM user_sessions WHERE user_id = ? AND expires_at > ?'),
+    passkeyCount: p('SELECT COUNT(*) AS n FROM user_passkeys WHERE user_id = ?'),
     facets: p(`SELECT COUNT(*) AS users, SUM(u.email_verified = 1) AS verified, COUNT(o.user_id) AS opted_out
       FROM users u LEFT JOIN email_optout o ON o.user_id = u.id`),
     langFacets: p(`SELECT up.lang AS lang, COUNT(*) AS n FROM users u LEFT JOIN user_prefs up ON up.user_id = u.id
@@ -418,38 +466,77 @@ function createUsersStore(db) {
      * Admin siyahısı: q (e-poçt/ad), verified ('1'|'0'), lang (sayt dili | 'none'), sort (ADMIN_SORT), dir ('asc'|'desc').
      * Köhnə klient yalnız q + page göndərir — nəticə əvvəlki kimidir (id DESC), əlavə sahələr artıq gəlir.
      */
-    listUsers({ q = '', page = 1, verified = '', lang = '', sort = '', dir = '' } = {}) {
-      const term = typeof q === 'string' ? q.trim().slice(0, 100) : ''
-      const like = '%' + term.replace(/[\\%_]/g, (c) => '\\' + c) + '%'
+    listUsers({ q = '', page = 1, verified = '', lang = '', sort = '', dir = '', role = '', joined = '', active = '', status = '', mailed = '' } = {}, now = Date.now()) {
       const pg = Math.max(1, Math.min(10000, Math.floor(Number(page)) || 1))
-      const ver = verified === '1' || verified === 1 || verified === true ? 1 : verified === '0' || verified === 0 || verified === false ? 0 : null
-      const lg = lang === 'none' || (typeof lang === 'string' && /^[a-z]{2,3}$/.test(lang)) ? lang : ''
       const col = Object.hasOwn(ADMIN_SORT, sort) ? sort : 'id'
       const d = dir === 'asc' ? 'ASC' : dir === 'desc' ? 'DESC' : (col === 'email' || col === 'name' || col === 'lang' ? 'ASC' : 'DESC')
-      const key = `${col}:${d}`
-      if (!listCache.has(key)) listCache.set(key, p(`SELECT ${ADMIN_COLS} ${ADMIN_FROM} ${ADMIN_WHERE} ORDER BY ${ADMIN_SORT[col]} ${d}, u.id ${d} LIMIT ? OFFSET ?`))
-      const args = [term, like, like, ver, ver, lg, lg, lg]
-      const rows = listCache.get(key).all(...args, PAGE_SIZE, (pg - 1) * PAGE_SIZE)
+      const f0 = adminFilter({ q, verified, lang, role, joined, active, status, mailed }, now)
+      const key = `${col}:${d}|${f0.key}`
+      // Süzgəc birləşmələri sonludur (allowlist), amma keş yenə də məhduddur
+      if (listCache.size > 200) listCache.clear()
+      if (!listCache.has(key)) {
+        listCache.set(key, {
+          rows: p(`SELECT ${ADMIN_COLS} ${ADMIN_FROM} ${f0.where} ORDER BY ${ADMIN_SORT[col]} ${d}, u.id ${d} LIMIT ? OFFSET ?`),
+          count: p(`SELECT COUNT(*) AS n ${ADMIN_FROM} ${f0.where}`),
+        })
+      }
+      const q2 = listCache.get(key)
+      const rows = q2.rows.all(...f0.args, PAGE_SIZE, (pg - 1) * PAGE_SIZE)
       const f = st.facets.get() || {}
       return {
-        page: pg, pageSize: PAGE_SIZE, total: st.adminCount.get(...args).n,
+        page: pg, pageSize: PAGE_SIZE, total: q2.count.get(...f0.args).n,
         sort: col, dir: d.toLowerCase(),
         facets: {
           users: f.users || 0, verified: f.verified || 0, unverified: (f.users || 0) - (f.verified || 0), optedOut: f.opted_out || 0,
           langs: st.langFacets.all().map((r) => ({ lang: r.lang || 'none', n: r.n })),
         },
-        users: rows.map((u) => ({
-          id: u.id, email: u.email, emailVerified: u.email_verified === 1, displayName: u.display_name,
-          role: u.role, mosqueId: u.mosque_id || null, disabled: u.disabled === 1,
-          createdAt: u.created_at, lastLoginAt: u.last_login_at ?? null,
-          siteLang: u.site_lang || null, welcomeSentAt: u.welcome_at ?? null, emailOptOut: u.optout_at != null,
-        })),
+        users: rows.map(adminRowOut),
       }
+    },
+    /**
+     * İstifadəçi kartı (admin paneli): siyahı sahələri + serverin onsuz da bildiyi faktlar.
+     * SİRLƏR YOXDUR (şifrə heşi, token, passkey açarı, OAuth subject); E2E şifrəli şəxsi məlumata toxunulmur.
+     */
+    adminUserDetail(id, now = Date.now()) {
+      const u = st.adminRow.get(id)
+      if (!u) return null
+      const full = st.byId.get(id) || {}
+      return {
+        ...adminRowOut(u),
+        hasPassword: Boolean(full.pass_hash),
+        providers: st.providersOf.all(id).map((r) => r.provider),
+        passkeys: st.passkeyCount.get(id).n,
+        activeSessions: st.sessionCount.get(id, now).n,
+        updatedAt: full.updated_at ?? null,
+      }
+    },
+    /**
+     * Adminin bu istifadəçiyə göndərdiyi məktublar (yeni → köhnə, ≤ 100) + xoş gəldin məktubu.
+     * kind: 'direct' (bir nəfərə) | 'selected' | 'all' | 'system' (avtomatik, məs. Ramazan xatırlatması) | 'welcome'
+     * status: 'queued' | 'sent' | 'failed' | 'skipped' | 'cancelled'. "sent" — poçt xidməti (Resend) qəbul edib;
+     * çatdırılma/açılma izlənmir (webhook yoxdur).
+     */
+    adminMailsOf(id) {
+      const out = st.mailsOf.all(id).map((r) => {
+        let detail = {}, content = null
+        try { detail = JSON.parse(r.detail || '{}') || {} } catch { detail = {} }
+        try { content = JSON.parse(r.content) } catch { content = null }
+        const v = content && content.versions && (content.versions[r.lang] || content.versions[content.fallback])
+        const kind = detail.auto ? 'system' : detail.mode === 'one' ? 'direct' : detail.mode === 'selected' ? 'selected' : detail.mode === 'all' ? 'all' : 'all'
+        const status = r.status === 'pending' || r.status === 'sending' ? 'queued' : r.status
+        return {
+          campaignId: r.campaign_id, subject: (v && v.subject) || r.subject, lang: r.lang, kind, status,
+          recipients: r.recipient_count, createdAt: r.created_at, at: r.updated_at,
+        }
+      })
+      const w = st.extras.get(id)
+      if (w && w.welcome_at) out.push({ campaignId: null, subject: null, lang: null, kind: 'welcome', status: 'sent', recipients: 1, createdAt: w.welcome_at, at: w.welcome_at })
+      return out.sort((a, b) => b.at - a.at)
     },
     /** Rol/blok dəyişəndən sonra kartdakı əlavə sahələr itməsin */
     adminExtras(id) {
       const r = st.extras.get(id) || {}
-      return { siteLang: r.site_lang || null, welcomeSentAt: r.welcome_at ?? null, emailOptOut: r.optout_at != null }
+      return { siteLang: r.site_lang || null, welcomeSentAt: r.welcome_at ?? null, emailOptOut: r.optout_at != null, mailCount: r.mail_count || 0 }
     },
     listAudit({ page = 1 } = {}) {
       const pg = Math.max(1, Math.min(10000, Math.floor(Number(page)) || 1))
@@ -702,11 +789,14 @@ function createUsersRouter(opts) {
       return err(res, 400, 'bad_request', 'Bad request')
     }
     const ik = 'l:' + ipKey(req), ek = 'l:' + emKey(email)
-    if (tooMany(res, [lim.loginIp, ik], [lim.loginEmail, ek])) return
+    // Uğursuz giriş jurnalı (server/adminSecurity.js): IP yox — yalnız duzlu heşin ilk 8 simvolu
+    const failed = (u, reason) => hook('loginFailed', req, { userId: u ? u.id : null, email, ipTag: ipKey(req).slice(0, 8), emailKey: ek, method: 'password', reason })
+    if (tooMany(res, [lim.loginIp, ik], [lim.loginEmail, ek])) { failed(store.findByEmail(email), 'blocked'); return }
     try {
       const u = store.findByEmail(email)
       const ok = await auth.verifyPassword(b.password, u && u.pass_hash ? u.pass_hash : await auth.dummyHash())
       if (!u || !u.pass_hash || !ok || u.disabled) {
+        failed(u, u && u.disabled ? 'disabled' : 'invalid')
         lim.loginIp.fail(ik); lim.loginEmail.fail(ek)
         return err(res, 401, 'invalid_credentials', 'Invalid credentials')
       }
@@ -739,6 +829,7 @@ function createUsersRouter(opts) {
     if (!sec) return err(res, 404, 'not_found', 'Not found')
     const r = sec.secondFactor('user', req.body || {})
     if (!r.ok) {
+      if (r.uid) hook('loginFailed', req, { userId: r.uid, ipTag: ipKey(req).slice(0, 8), method: '2fa', reason: r.code === 'rate_limited' ? 'blocked' : 'code' })
       if (r.retryAfter) res.set('Retry-After', String(r.retryAfter))
       return res.status(r.status).json({ error: 'Two-step verification failed', code: r.code, ...(r.attemptsLeft ? { attemptsLeft: r.attemptsLeft } : {}) })
     }
@@ -1071,10 +1162,26 @@ function createUsersRouter(opts) {
       ...store.adminExtras(u.id),
     })
 
+    // Məktub tarixçəsi və sayı — yalnız baş admin (məktub göndərmək də yalnız onundur; server/mailCampaigns.js)
+    const stripMail = (u) => { const { mailCount: _m, ...rest } = u; return rest }
     router.get('/admin/users', requireAdmin, adminRole('admin'), (req, res) => {
       const qs = req.query
       const str = (v) => (typeof v === 'string' ? v : '')
-      res.json(store.listUsers({ q: str(qs.q), page: qs.page, verified: str(qs.verified), lang: str(qs.lang), sort: str(qs.sort), dir: str(qs.dir) }))
+      const sup = req.adminRole === 'superadmin'
+      const sort = str(qs.sort)
+      const out = store.listUsers({
+        q: str(qs.q), page: qs.page, verified: str(qs.verified), lang: str(qs.lang), sort: sup || sort !== 'mails' ? sort : '', dir: str(qs.dir),
+        role: str(qs.role), joined: str(qs.joined), active: str(qs.active), status: str(qs.status), mailed: sup ? str(qs.mailed) : '',
+      }, now())
+      if (!sup) out.users = out.users.map(stripMail)
+      res.json(out)
+    })
+    router.get('/admin/users/:id', requireAdmin, adminRole('admin'), (req, res) => {
+      const id = userIdParam(req)
+      const user = id && store.adminUserDetail(id, now())
+      if (!user) return err(res, 404, 'not_found', 'Not found')
+      const sup = req.adminRole === 'superadmin'
+      res.json({ user: sup ? user : stripMail(user), mails: sup ? store.adminMailsOf(id) : null })
     })
     router.post('/admin/users/:id/role', requireAdmin, adminRole('admin'), json, (req, res) => {
       const id = userIdParam(req)
@@ -1085,7 +1192,7 @@ function createUsersRouter(opts) {
       const why = roleChangeError({ actorRole: req.adminRole, actorEmail: req.adminUser.email, target, newRole: b.role })
       if (why) return err(res, why === 'bad_role' ? 400 : 403, why, 'Forbidden')
       const u = store.setUserRole(id, b.role, b.mosqueId || null, { kind: 'admin', id: req.adminUser.id }, now())
-      res.json({ ok: true, user: adminView(u) })
+      res.json({ ok: true, user: req.adminRole === 'superadmin' ? adminView(u) : stripMail(adminView(u)) })
     })
     router.post('/admin/users/:id/disable', requireAdmin, adminRole('admin'), json, (req, res) => {
       const id = userIdParam(req)
@@ -1096,7 +1203,7 @@ function createUsersRouter(opts) {
       const why = disableError({ actorRole: req.adminRole, actorEmail: req.adminUser.email, target })
       if (why) return err(res, 403, why, 'Forbidden')
       const u = store.setDisabled(id, b.disabled, { kind: 'admin', id: req.adminUser.id }, now())
-      res.json({ ok: true, user: adminView(u) })
+      res.json({ ok: true, user: req.adminRole === 'superadmin' ? adminView(u) : stripMail(adminView(u)) })
     })
     router.get('/admin/role-audit', requireAdmin, adminRole('admin'), (req, res) => {
       res.json(store.listAudit({ page: req.query.page }))
@@ -1105,6 +1212,8 @@ function createUsersRouter(opts) {
 
   router.requireUser = requireUser
   router.store = store
+  // Yaddaşdaxili limitlər — admin panelində yalnız-oxu görüntü + "bloku aç" (server/adminSecurity.js)
+  router.limiters = lim
   return router
 }
 

@@ -1,4 +1,4 @@
-// v5.9 (1-ci partiya): səcdə anı, hicri doğum günü, günün hekayələri
+// v5.9 (1-ci partiya): səcdə anı, hicri doğum günü
 import { test, expect, settle, reach } from './fixtures.js'
 
 test('Səcdə anı: səcdə ayəsində nişan, ekranda qalanda an açılır (Hisnul-Müslim duası), bir dəfə', async ({ page }) => {
@@ -47,21 +47,5 @@ test('Hicri doğum günü: tarix → hicri tarix, yaşlar, növbəti doğum gün
   await expect(box.getByTestId('hbd-hijri')).toContainText('1410', { timeout: 10000 })
 })
 
-test('Günün hekayələri: dairələr, tam ekran baxış, növbəti, Esc, baxılmış nişanı', async ({ page }) => {
-  await page.goto('/')
-  await settle(page)
-  const row = page.getByTestId('day-stories')
-  await expect(row.locator('.dsr__bubble')).toHaveCount(4)
-  await row.locator('.dsr__bubble').first().click()
-  const v = page.getByTestId('story-viewer')
-  await expect(v).toBeVisible()
-  await expect(v.locator('.dst__count')).toHaveText('1 / 4')
-  await expect(v.locator('.dst__ar')).not.toBeEmpty()
-  await page.keyboard.press('ArrowRight')
-  await expect(v.locator('.dst__count')).toHaveText('2 / 4')
-  await page.keyboard.press('Escape')
-  await expect(v).toHaveCount(0)
-  await expect(row.locator('.dsr__bubble').first()).toHaveClass(/is-seen/)
-  await expect(row.locator('.dsr__bubble').nth(1)).toHaveClass(/is-seen/)
-  await expect(row.locator('.dsr__bubble').nth(2)).not.toHaveClass(/is-seen/)
-})
+// «Günün hekayələri» ana səhifədən çıxarıldı (2026-12-11) — eyni dördlük ən yuxarıdakı
+// «Günün oxusu» blokundadır: tests/e2e/home-daily-read.spec.js

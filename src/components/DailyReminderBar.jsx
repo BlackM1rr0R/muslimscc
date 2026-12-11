@@ -20,19 +20,18 @@ import { useLang } from '../contexts/LangContext'
 // dilin tərcüməsi ilə — "virtual:daily-pools/<dil>" (~15–17 KB gzip; əvvəl 4 dil
 // birlikdə ~38 KB, ondan da əvvəl quotes+duas ~72 KB). Yükləyici: utils/dailyPoolsStore.js.
 import { readDailyPools } from '../utils/dailyPoolsStore'
-import { DHIKRS } from '../data/dhikr'
+import { dayNumber, buildDailyItems } from '../utils/dailyItems'
 // PERFORMANS: adminContent (→ /api/content sorğuları) statik import edilmir —
 // zolaq ana səhifənin ən yuxarısındadır və onun chunk-ı ilk ekranda lazımdır;
 // admin "Günün məzmunu" abunəliyi "load"-dan sonra, boş vaxtda başlayır
 // (utils/idle.js). Zolaq o vaxta qədər repo məlumatı ilə göstərilir (əvvəlki
 // kimi — server cavabı onsuz da şəbəkədən sonra gəlir); hündürlüyü sabitdir.
 import { whenIdle } from '../utils/idle'
-import { filled, tr } from '../config/brand'
 import { localizeSource } from '../utils/sourceNames'
 import { isDailyBarHiddenToday, hideDailyBarForToday } from './DailyReminderBarSkeleton'
 import '../styles/DailyReminderBar.css'
 import { isLiteDevice } from '../utils/liteDevice'
-import { pickUi, txt } from '../utils/uiText'
+import { pickUi } from '../utils/uiText'
 
 const ROTATE_MS = 8000
 
@@ -74,88 +73,9 @@ const LABELS = {
   },
 }
 
-// ── Seçim məntiqi (saf funksiyalar — node ilə yoxlanıla bilər) ──
-
-/** Yerli təqvim günü üzrə epoxadan keçən günlərin sayı */
-export function dayNumber(d = new Date()) {
-  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000)
-}
-
-// Hovuzlar (AYAH_POOL, HADITH_POOL, DUA_POOL) build zamanı qurulur — qayda
-// (filtr, qısalıq həddi 140/100/140, data faylındakı sıra) src/utils/dailyPools.js-dədir;
-// komponentlər onları readDailyPools(lang) ilə alır (utils/dailyPoolsStore.js).
-
-const pick = (pool, day, offset = 0) =>
-  pool.length ? pool[(((day + offset) % pool.length) + pool.length) % pool.length] : null
-
-/**
- * Admin mətni cari dildə. Ərəb dilində başqa dilə düşmürük (ərəbcə orijinal
- * onsuz da göstərilir); admin "ərəbcə tərcümə"yə orijinalın özünü yazıbsa, təkrarlamırıq.
- */
-const str = (v) => (typeof v === 'string' ? v.trim() : '')
-const textFor = (obj, lang, original = '') => {
-  if (lang !== 'ar') return str(tr(obj, lang))
-  const t = str(obj?.ar)
-  return t && t !== str(original) ? t : ''
-}
-
-/**
- * Günün 4 elementi.
- * @param {string} lang
- * @param {number} day   — dayNumber()
- * @param {object|null} admin — admin "Günün məzmunu" sənədi (subscribeToDailyContent)
- * @param {{AYAH_POOL,HADITH_POOL,DUA_POOL}} pools — cari dilin hovuzları (readDailyPools(lang))
- * @returns {{type,page,ar,name,text,source}[]}
- */
-export function buildDailyItems(lang, day, admin, pools) {
-  const { AYAH_POOL = [], HADITH_POOL = [], DUA_POOL = [] } = pools || {}
-  // Tərcümə (t) build zamanı dilə görə seçilib: text[lang] || text.en (utils/dailyPools.js →
-  // localizeDailyPools). Əlavə dildə (interfeys "en") lüğət əvvəlki kimi tətbiq olunur —
-  // əvvəlki pickUi(text, lang, 'en') ilə eyni nəticə.
-  const local = (t) => (lang === 'en' ? txt(t) : t)
-  const items = []
-
-  // 1) Günün ayəsi — admin doldurubsa onu, yoxsa QUOTES (cat: 'quran').
-  //    Admin yalnız başqa dildə doldurubsa və bu dildə göstəriləcək heç nə yoxdursa — repo məlumatı.
-  const aa = admin?.ayah
-  const adminAyah = aa && (filled(aa.ar) || filled(aa.text))
-    ? { type: 'ayah', page: 'quran', ar: str(aa.ar), name: '', text: textFor(aa.text, lang, aa.ar), source: str(aa.source) }
-    : null
-  if (adminAyah && (adminAyah.ar || adminAyah.text)) {
-    items.push(adminAyah)
-  } else {
-    const q = pick(AYAH_POOL, day)
-    if (q) items.push({ type: 'ayah', page: 'quran', ar: q.ar, name: '', text: lang === 'ar' ? '' : local(q.t), source: q.source })
-  }
-
-  // 2) Günün hədisi — QUOTES (cat: 'hadith'), mənbəsi ilə
-  const h = pick(HADITH_POOL, day, 1)
-  if (h) items.push({ type: 'hadith', page: 'hadith', ar: h.ar, name: '', text: lang === 'ar' ? '' : local(h.t), source: h.source })
-
-  // 3) Günün duası — DUAS_DATA
-  const d = pick(DUA_POOL, day, 2)
-  if (d) items.push({ type: 'dua', page: 'duas', ar: d.ar, name: '', text: lang === 'ar' ? '' : local(d.t), source: d.source })
-
-  // 4) Günün zikri — admin doldurubsa onu, yoxsa DHIKRS (fəzilətin mənbəyi data/dhikr.js-dəki source sahəsidir)
-  const ad = admin?.dhikr
-  const adminDhikr = ad && (filled(ad.ar) || filled(ad.translit))
-    ? { type: 'dhikr', page: 'dhikr', ar: str(ad.ar), name: lang === 'ar' ? '' : str(ad.translit), text: textFor(ad.text, lang, ad.ar), source: '' }
-    : null
-  if (adminDhikr && (adminDhikr.ar || adminDhikr.name || adminDhikr.text)) {
-    items.push(adminDhikr)
-  } else {
-    const z = pick(DHIKRS, day, 3)
-    if (z) items.push({
-      type: 'dhikr', page: 'dhikr', ar: z.arabic,
-      // ərəb dilində ad elə ərəbcə zikrin özüdür — təkrar etmirik
-      name: lang === 'ar' ? '' : (pickUi(z, lang, 'en')),
-      text: z.virtue?.[lang] || z.virtue?.en || '',
-      source: z.source || '',
-    })
-  }
-
-  return items
-}
+// ── Seçim məntiqi — utils/dailyItems.js-ə köçürülüb (ana səhifənin «Günün oxusu» bloku,
+//    «Bu gün» paneli və hekayələr də işlədir); köhnə idxallar pozulmasın deyə yenidən ixrac olunur ──
+export { dayNumber, buildDailyItems }
 
 // ── Hook-lar ──
 

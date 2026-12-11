@@ -43,10 +43,17 @@ describe('homeLayout', () => {
     expect(HL.moveItem(l, 's', l.s.o[0], -1)).toEqual(l)
     l = HL.moveTo(l, 'c', 'date', 0)
     expect(l.c.o[0]).toBe('date')
-    l = HL.setHidden(l, 'c', 'ayah', true)
-    expect(HL.visibleIds(l.c)).toEqual(['date', 'hadith', 'cont'])
-    l = HL.setHidden(l, 'c', 'ayah', false)
+    l = HL.setHidden(l, 'c', 'cont', true)
+    expect(HL.visibleIds(l.c)).toEqual(['date'])
+    l = HL.setHidden(l, 'c', 'cont', false)
     expect(l.c.h).toEqual([])
+    // 2026-12-11: hədis/ayə kartları və «Günün hekayələri» «Günün oxusu» blokuna köçdü —
+    // köhnə saxlanmış id-lər atılır, qalan sıra pozulmur
+    const old = HL.sanitizeLayout({ v: 1, s: { o: ['stories', 'quick'], h: ['stories'] }, c: { o: ['ayah', 'date', 'hadith', 'cont'], h: ['ayah'] } })
+    expect(old.s.o).not.toContain('stories')
+    expect(old.s.o).toEqual(HL.applyOrder(['quick'], HL.HOME_SECTIONS))
+    expect(old.s.h).toEqual([])
+    expect(old.c).toEqual({ o: ['date', 'cont'], h: [] })
   })
   it('saxla / oxu: susmaya görə ilə eynidirsə açar silinir', () => {
     HL.saveLayout(HL.moveItem(HL.defaultLayout(), 's', 'names', -1), storage)

@@ -1,0 +1,159 @@
+/* ═══════════════════════════════════════════════════════
+   «Günün oxusu» kartlarının görünüşü (components/home/DailyRead.jsx)
+   Ölçülər (blokun / kartın hündürlüyü, sürüşən zolaq) HomePage.css-dədir — yer tutucu ilə eyni.
+   Yalnız token rəngləri — açıq / tünd rejim avtomatik; RTL məntiqi xassələrlə.
+   ═══════════════════════════════════════════════════════ */
+.hp-dr__ttl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-strong);
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.hp-dr__ttl svg { color: var(--accent); }
+
+.hp-dr__card {
+  --hp-dr-accent: var(--brand);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 8px;
+  overflow: hidden;
+  isolation: isolate;
+  border-top: 3px solid var(--hp-dr-accent);
+}
+.hp-dr__card--hadith { --hp-dr-accent: var(--accent); }
+.hp-dr__card--dua { --hp-dr-accent: color-mix(in srgb, var(--brand) 60%, var(--accent)); }
+.hp-dr__card--dhikr { --hp-dr-accent: color-mix(in srgb, var(--accent) 55%, var(--text-tertiary)); }
+
+.hp-dr__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; flex: none; }
+.hp-dr__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-label);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.hp-dr__kind svg { flex: none; color: var(--hp-dr-accent); }
+.hp-dr__listen { flex: none; }
+/* 44 px toxunma hədəfi (AyahAudio susmaya görə 36 px) */
+.vx-listen.hp-dr__listen { height: 44px; min-width: 44px; }
+
+/* Mətn sahəsi qalan yeri tutur və içində kəsilir — kartın hündürlüyü dəyişmir */
+.hp-dr__body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+.hp-dr__ar {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.75;
+  text-align: right;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.hp-dr__tx {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.hp-dr__name { color: var(--text-strong); font-weight: 600; }
+.hp-dr__body--dhikr .hp-dr__ar { font-size: 22px; -webkit-line-clamp: 1; line-clamp: 1; }
+.hp-dr__body--dhikr .hp-dr__tx { -webkit-line-clamp: 1; line-clamp: 1; }
+/* Ərəb dilində tərcümə yoxdur — orijinala daha çox yer */
+.hp-dr--ar .hp-dr__ar { -webkit-line-clamp: 3; line-clamp: 3; }
+.hp-dr--ar .hp-dr__body--dhikr .hp-dr__ar { -webkit-line-clamp: 2; line-clamp: 2; }
+
+.hp-dr__src {
+  flex: none;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: var(--step--2);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hp-dr__tap {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  overflow: hidden;
+  border: 1px solid var(--brand-line, var(--line));
+  border-radius: 999px;
+  background: var(--brand-soft, var(--surface-2));
+  color: var(--brand);
+  font: inherit;
+  font-size: var(--step--1);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--dur-1, 150ms) var(--ease-out, ease), background-color var(--dur-1, 150ms) ease;
+}
+.hp-dr__tap > :not(.hp-dr__tap-bar) { position: relative; }
+.hp-dr__tap-bar {
+  position: absolute;
+  inset: 0;
+  background: var(--brand-soft-2, var(--surface-3));
+  transform: scaleX(var(--p, 0));
+  transform-origin: left center;
+  transition: transform var(--dur-2, 240ms) var(--ease-out, ease);
+}
+[dir="rtl"] .hp-dr__tap-bar { transform-origin: right center; }
+.hp-dr__tap-tx { flex: 1; min-width: 0; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-dr__tap-n { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.hp-dr__tap:active { transform: scale(0.97); }
+.hp-dr__tap:focus-visible, .hp-dr__ib:focus-visible { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 2px; }
+
+.hp-dr__foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 44px; }
+.hp-dr__more { min-height: 44px; min-width: 0; font-size: var(--step--1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-dr__acts { display: inline-flex; flex: none; gap: 2px; }
+.hp-dr__ib {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color var(--dur-1, 150ms) ease, color var(--dur-1, 150ms) ease;
+}
+@media (hover: hover) {
+  .hp-dr__ib:hover { background: var(--surface-2); color: var(--text-strong); }
+  .hp-dr__tap:hover { background: var(--brand-soft-2, var(--surface-3)); }
+}
+
+.hp-dr__sk-ar { height: 56px; margin-bottom: 6px; }
+
+@media (min-width: 1100px) {
+  .hp-dr__ar { font-size: 21px; }
+  .hp-dr__tx { -webkit-line-clamp: 3; line-clamp: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-dr__tap, .hp-dr__tap-bar, .hp-dr__ib { transition: none; }
+  .hp-dr__tap:active { transform: none; }
+}

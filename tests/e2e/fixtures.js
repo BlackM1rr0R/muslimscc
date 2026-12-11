@@ -64,7 +64,7 @@ const IGNORED = [
   // Qalanı gizlədilmir: 429, 5xx və tutulmamış sorğunun 599-u konsol xətası olaraq qalır.
   //   hesab (server/users.js, security.js) · D (read-together, family, hifz-tests) · I (challenges, classes, cal-feed)
   //   · K (profile, u, dua-wall, mosque-rep, mosques, weekly) · qrup otaqları (groups)
-  /Failed to load resource: the server responded with a status of 40[0-9]\b.*\/api\/(auth\/|personal\/|admin\/(users|role-audit|2fa))/i,
+  /Failed to load resource: the server responded with a status of 40[0-9]\b.*\/api\/(auth\/|personal\/|admin\/(users|role-audit|2fa|summary))/i,
   /Failed to load resource: the server responded with a status of 40[13469]\b.*\/api\/(read-together|family|hifz-tests|challenges|classes|cal-feed|profile|u|dua-wall|mosque-rep|mosques|weekly|groups|dua-friend|hajj-journey|trust-box)(\/|\?|$)/i,
   // İcma lövhələri: gözlənilən 401 (girişsiz), 404 (köhnə gizli keçid), 409 (dolu / arxiv)
   /Failed to load resource: the server responded with a status of 40[1349]\b.*\/api\/(prayer-rooms|janaza|volunteers)(\/|\?|$)/i,
@@ -194,7 +194,8 @@ export const test = base.extend({
       if (url.pathname.startsWith('/api/singletons/')) return route.fulfill({ json: null })
       if (url.pathname === '/api/push/vapid-public-key') return route.fulfill({ status: 503, json: { error: 'Web Push not configured' } })
       if (url.pathname.startsWith('/api/push/')) return route.fulfill({ json: { ok: true } })
-      // Admin: daxil olunmayıb (adminAuth.js-dəki saxta sessiya bunu əvəz edir)
+      // Admin: daxil olunmayıb (adminAuth.js-dəki saxta sessiya bunu əvəz edir; /api/admin/summary, /api/admin/users/:id də —
+      // adminAuth.js EMPTY_SUMMARY, tests/e2e/admin-users-mail.spec.js)
       return route.fulfill({ status: 401, json: { error: 'Unauthorized' } })
     })
     // İstifadəçi hesabı (server/users.js) — susmaya görə DAXİL OLMAYIB. Passkey avtomatik doldurma
@@ -415,4 +416,158 @@ export async function reach(page, target, { timeout = 20_000 } = {}) {
   // scrollIntoViewIfNeeded "stable" gözləyir — yuxarıda bölmələr qurulduqca element sürüşür
   await loc.first().evaluate((el) => el.scrollIntoView({ block: 'center' }))
   return loc
+}
+
+/**
+ * Admin paneli → Təhlükəsizlik API-sinin saxtası (server/adminSecurity.js): /api/admin/audit, /api/admin/security/*.
+ * fakeAdminSession-dan (tests/e2e/adminAuth.js) SONRA çağırın — sonra qeydə alınan route qalib gəlir.
+ * Server qaydaları təqlid olunur: editor → 403; admin — jurnalda özü + redaktorlar, yalnız öz sessiyaları, unblock 403;
+ * cari sessiya confirmCurrent-siz → 409 confirm_current. Qaytarır: state ({ requests, bodies, sessions, blocks }).
+ */
+export async function fakeAdminSecurityApi(page, { role = 'superadmin' } = {}) {
+  const T = Date.UTC(2026, 11, 10, 9, 30)
+  const me = { id: 1, email: role === 'superadmin' ? 'owner@example.com' : 'admin@example.com' }
+  const entries = [
+    { id: 'a3', source: 'audit', at: T, actorKind: 'admin', actorId: 11, actorRole: 'superadmin', actorEmail: 'owner@example.com', actorDeleted: false, action: 'mail.campaign', category: 'mail', targetType: 'campaign', targetId: '7', targetEmail: null, summary: { subject: 'Ramazan mübarək', recipients: 'all', recipientsCount: 120 } },
+    { id: 'r9', source: 'role', at: T - 3600e3, actorKind: 'admin', actorId: 11, actorRole: 'superadmin', actorEmail: 'owner@example.com', actorDeleted: false, action: 'users.role', category: 'users', targetType: 'user', targetId: '42', targetEmail: 'zeyneb@example.com', summary: { from: 'user', to: 'editor' } },
+    { id: 'a2', source: 'audit', at: T - 7200e3, actorKind: 'admin', actorId: 12, actorRole: 'admin', actorEmail: 'admin@example.com', actorDeleted: false, action: 'content.update', category: 'content', targetType: 'hadiths', targetId: 'h1', targetEmail: null, summary: { title: 'Niyyət', fields: ['title', 'text'] } },
+    { id: 'a1', source: 'audit', at: T - 86400e3, actorKind: 'admin', actorId: 13, actorRole: 'editor', actorEmail: 'editor@example.com', actorDeleted: false, action: 'moderation.duaWall', category: 'moderation', targetType: 'dua', targetId: 'd5', targetEmail: null, summary: { action: 'hide' } },
+  ]
+  const state = {
+    requests: [], bodies: [],
+    sessions: [
+      { id: 'aaaaaaaaaaaaaaaa', userId: me.id, email: me.email, role, device: 'Chrome · Windows', createdAt: T - 5 * 86400e3, lastSeenAt: T, ipTag: 'Qx7Lm2Pa', current: true },
+      { id: 'bbbbbbbbbbbbbbbb', userId: me.id, email: me.email, role, device: 'Safari · iOS', createdAt: T - 9 * 86400e3, lastSeenAt: T - 86400e3, ipTag: null, current: false },
+      ...(role === 'superadmin' ? [{ id: 'cccccccccccccccc', userId: 2, email: 'editor@example.com', role: 'editor', device: 'Firefox · Android', createdAt: T - 2 * 86400e3, lastSeenAt: T - 3600e3, ipTag: 'Zz9Yy8Xx', current: false }] : []),
+    ],
+    blocks: [
+      { source: 'loginEmail', kind: 'account', key: 'l:abcdefghijklmnopqrstuv', attempts: 5, until: T + 600e3, label: 'z***@e***.com' },
+      { source: 'loginIp', kind: 'ip', key: 'l:Qx7Lm2PaQx7Lm2PaQx7Lm2', attempts: 20, until: T + 300e3, label: 'IP #Qx7Lm2Pa', ipTag: 'Qx7Lm2Pa' },
+    ],
+  }
+  const failures = [
+    { id: 3, at: T - 60e3, account: 'n***@e***.org', known: false, ipTag: 'Qx7Lm2Pa', device: 'Chrome · Windows', method: 'password', reason: 'invalid' },
+    { id: 2, at: T - 120e3, account: 'editor@example.com', known: true, ipTag: 'Zz9Yy8Xx', device: 'Firefox · Android', method: '2fa', reason: 'code' },
+  ]
+  await page.route((u) => u.pathname === '/api/admin/audit' || u.pathname.startsWith('/api/admin/security/'), async (route) => {
+    const req = route.request()
+    const url = new URL(req.url())
+    const method = req.method()
+    state.requests.push(`${method} ${url.pathname}${url.search}`)
+    if (method !== 'GET' && !req.headers()['x-requested-with']) return route.fulfill({ status: 403, json: { error: 'Forbidden' } })
+    if (role === 'editor') return route.fulfill({ status: 403, json: { error: 'forbidden', code: 'forbidden' } })
+    const body = method === 'GET' ? null : (req.postDataJSON() || {})
+    if (body) state.bodies.push({ path: url.pathname, body })
+    const p = url.pathname
+    if (p === '/api/admin/audit') {
+      const sp = url.searchParams
+      let list = role === 'superadmin' ? entries : entries.filter((e) => e.actorId === 12 || e.actorRole === 'editor')
+      if (sp.get('category')) list = list.filter((e) => e.category === sp.get('category'))
+      if (sp.get('actor')) list = list.filter((e) => String(e.actorId) === sp.get('actor'))
+      if (sp.get('q')) list = list.filter((e) => JSON.stringify(e).toLowerCase().includes(sp.get('q').toLowerCase()))
+      const actors = [...new Map((role === 'superadmin' ? entries : entries.filter((e) => e.actorId === 12 || e.actorRole === 'editor')).map((e) => [e.actorId, { id: String(e.actorId), kind: 'admin', role: e.actorRole, email: e.actorEmail }])).values()]
+      return route.fulfill({ json: { page: 1, pageSize: 50, total: list.length, entries: list, actors, categories: ['users', 'content', 'settings', 'mail', 'moderation', 'i18n', 'social', 'push', 'security', 'other'] } })
+    }
+    if (p === '/api/admin/security/failures') {
+      const known = url.searchParams.get('known')
+      const list = failures.filter((f) => !known || (known === '1') === f.known)
+      return route.fulfill({ json: { page: 1, pageSize: 50, total: list.length, entries: list } })
+    }
+    if (p === '/api/admin/security/blocks') return route.fulfill({ json: { blocks: state.blocks, canUnblock: role === 'superadmin' } })
+    if (p === '/api/admin/security/unblock') {
+      if (role !== 'superadmin') return route.fulfill({ status: 403, json: { error: 'superadmin_required', code: 'superadmin_required' } })
+      const i = state.blocks.findIndex((b) => b.source === body.source && b.key === body.key)
+      if (i < 0) return route.fulfill({ status: 404, json: { error: 'not_blocked', code: 'not_blocked' } })
+      state.blocks.splice(i, 1)
+      return route.fulfill({ json: { ok: true } })
+    }
+    if (p === '/api/admin/security/sessions') return route.fulfill({ json: { sessions: state.sessions, scope: role === 'superadmin' ? 'all' : 'own', canRevokeOthers: role === 'superadmin', siteAccount: true } })
+    if (p === '/api/admin/security/sessions/revoke') {
+      const s = state.sessions.find((x) => x.id === body.id && x.userId === body.userId)
+      if (!s) return route.fulfill({ status: 404, json: { error: 'not_found', code: 'not_found' } })
+      if (role !== 'superadmin' && s.userId !== me.id) return route.fulfill({ status: 403, json: { error: 'superadmin_required', code: 'superadmin_required' } })
+      if (s.current && body.confirmCurrent !== true) return route.fulfill({ status: 409, json: { error: 'confirm_current', code: 'confirm_current' } })
+      if (s.current) return route.fulfill({ status: 200, json: { ok: true, current: true } })
+      state.sessions = state.sessions.filter((x) => x !== s)
+      return route.fulfill({ json: { ok: true, current: false } })
+    }
+    if (p === '/api/admin/security/sessions/revoke-others') {
+      const n = state.sessions.filter((x) => x.userId === me.id && !x.current).length
+      state.sessions = state.sessions.filter((x) => x.userId !== me.id || x.current)
+      return route.fulfill({ json: { ok: true, revoked: n } })
+    }
+    return route.fulfill({ status: 404, json: { error: 'not_found', code: 'not_found' } })
+  })
+  return state
+}
+
+// ═══ Admin → "Sayt sağlamlığı" (server/siteHealth.js) — /api/admin/health/* saxtası ═══
+// fakeAdminSession-dan SONRA çağırılır (sonra qeyd olunan marşrut qalib gəlir). opts:
+//   speedConfigured (true) · speedPages (susmaya görə 2 səhifə) · ciState ('success') · backupState ('ok') · failStatus (false)
+// Qaytarır: state ({ requests, resolved: Map<fp, boolean> }). Real yoxlama: tests/unit/server-site-health.test.js
+export async function mockAdminHealth(page, opts = {}) {
+  const now = Date.now()
+  const ago = (ms) => new Date(now - ms).toISOString()
+  const SHA = 'abcdef1234567890abcdef1234567890abcdef12'
+  const state = { requests: [], resolved: new Map() }
+  const trend = (base, n = 10, drop = 0) => Array.from({ length: n }, (_, i) => ({
+    day: new Date(now - (n - 1 - i) * 864e5).toISOString().slice(0, 10), perf: i === n - 1 ? base - drop : base, lcp: 2000, cls: 0.02, tbt: 150,
+  }))
+  const pages = opts.speedPages || [
+    { url: '/en/quran/36-yaseen', latest: { day: '2026-12-10', perf: 0.62, lcp: 3100, cls: 0.14, tbt: 640 }, trend: trend(0.9, 10, 0.28), regression: 28 },
+    { url: '/', latest: { day: '2026-12-10', perf: 0.95, lcp: 1500, cls: 0.01, tbt: 80 }, trend: trend(0.95), regression: 0 },
+  ]
+  const groups = () => [
+    { fp: '0123456789abcdef', kind: 'error', message: "Cannot read properties of null (reading 'useRef')", normalized: "Cannot read properties of null (reading 'useRef')", frame: '/assets/QuranReader-*.js', source: '/assets/QuranReader-AbC12_x9.js', line: 3,
+      stack: 'TypeError: x\n    at Xe (/assets/QuranReader-AbC12_x9.js:3:9)', count: 12, first: ago(3 * 3600e3), last: ago(60e3),
+      pages: [{ path: '/quran/36', count: 9 }, { path: '/quran/2', count: 3 }], browsers: [{ name: 'Safari', count: 10 }, { name: 'Chrome', count: 2 }], status: 'open', resolvedAt: null, sinceResolved: 0 },
+    { fp: 'fedcba9876543210', kind: 'rejection', message: 'Failed to fetch', normalized: 'Failed to fetch', frame: '', source: '', line: 0, stack: '', count: 4, first: ago(2 * 864e5), last: ago(600e3),
+      pages: [{ path: '/prayer', count: 4 }], browsers: [{ name: 'Firefox', count: 4 }], status: 'reopened', resolvedAt: ago(864e5), sinceResolved: 2 },
+  ].map((g) => (state.resolved.has(g.fp) ? { ...g, status: state.resolved.get(g.fp) ? 'resolved' : 'open', resolvedAt: state.resolved.get(g.fp) ? ago(0) : null } : g))
+  await page.route((u) => u.pathname.startsWith('/api/admin/health/'), async (route) => {
+    const req = route.request()
+    const url = new URL(req.url())
+    const p = url.pathname
+    state.requests.push(`${req.method()} ${p}${url.search}`)
+    if (req.method() !== 'GET' && !req.headers()['x-requested-with']) return route.fulfill({ status: 403, json: { error: 'Forbidden' } })
+    if (p === '/api/admin/health/status') {
+      if (opts.failStatus) return route.fulfill({ status: 500, json: { error: 'Request failed', code: 'status_failed' } })
+      return route.fulfill({ json: {
+        now: ago(0),
+        api: { sha: SHA, builtAt: ago(2 * 3600e3), repo: 'owner/repo', startedAt: ago(26 * 3600e3), uptimeSec: 26 * 3600 + 120, node: 'v22.12.0', memory: { rss: 120 * 1048576, heapUsed: 40 * 1048576, heapTotal: 64 * 1048576 } },
+        db: { size: 52 * 1048576, wal: 4 * 1048576, shm: 32768, total: 56 * 1048576 + 32768, tables: [{ name: 'users', rows: 1520 }, { name: 'docs', rows: 380 }], tableCount: 96 },
+        disk: { free: 18 * 1073741824, total: 40 * 1073741824 },
+        backup: opts.backupState === 'bad'
+          ? { state: 'bad', ageHours: 60, expectedHours: 24, at: ago(60 * 3600e3), size: 9 * 1048576, offsite: 'off', snapshotAt: ago(60 * 3600e3), snapshotBytes: 50 * 1048576, source: 'host' }
+          : { state: 'ok', ageHours: 5, expectedHours: 24, at: ago(5 * 3600e3), size: 9 * 1048576, offsite: 'ok', snapshotAt: ago(5 * 3600e3), snapshotBytes: 50 * 1048576, source: 'host' },
+      } })
+    }
+    if (p === '/api/admin/health/ci') {
+      const st = opts.ciState || 'success'
+      return route.fulfill({ json: {
+        sha: url.searchParams.get('sha'), repo: 'owner/repo', state: st, reason: null,
+        runs: [{ name: 'CI/CD', status: 'completed', conclusion: st === 'failure' ? 'failure' : 'success', event: 'push', url: 'https://github.com/owner/repo/actions/runs/1', createdAt: ago(3 * 3600e3) }],
+        uptime: { open: 0, incidents: [{ number: 7, state: 'closed', createdAt: ago(5 * 864e5), closedAt: ago(5 * 864e5 - 1200e3), url: 'https://github.com/owner/repo/issues/7' }] },
+      } })
+    }
+    if (p === '/api/admin/health/errors') {
+      const want = url.searchParams.get('status') || 'open'
+      const all = groups()
+      const counts = { open: all.filter((g) => g.status === 'open').length, resolved: all.filter((g) => g.status === 'resolved').length, reopened: all.filter((g) => g.status === 'reopened').length }
+      const list = all.filter((g) => want === 'all' || (want === 'open' ? g.status !== 'resolved' : g.status === 'resolved'))
+      return route.fulfill({ json: { since: ago(26 * 3600e3), total: 16, dropped: 0, status: want, period: url.searchParams.get('period') || '7d', counts, groups: list } })
+    }
+    const m = /^\/api\/admin\/health\/errors\/([0-9a-f]{16})\/resolve$/.exec(p)
+    if (m && req.method() === 'POST') {
+      const body = req.postDataJSON() || {}
+      state.resolved.set(m[1], body.resolved === true)
+      return route.fulfill({ json: { ok: true, fp: m[1], status: body.resolved ? 'resolved' : 'open' } })
+    }
+    if (p === '/api/admin/health/speed') {
+      const configured = opts.speedConfigured !== false
+      return route.fulfill({ json: { configured, lastRunAt: configured ? ago(10 * 3600e3) : null, thresholds: { lcpMs: 2500, cls: 0.1, tbtMs: 600, perf: 0.9 }, pages: configured ? pages : [] } })
+    }
+    return route.fulfill({ status: 404, json: { error: 'Request failed', code: 'not_found' } })
+  })
+  return state
 }

@@ -48,13 +48,28 @@ jobs:
     name: Lighthouse CI (canlı, mobil)
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Admin paneli → "Sayt sağlamlığı" → "Sürət": xülasə (URL üzrə bal, LCP, CLS, TBT) /api/lh-ingest-ə göndərilir.
+    # İstəyə bağlı sirr LH_INGEST_TOKEN (serverdə api.env-də EYNİ dəyər); yoxdursa addım ötürülür.
+    # Sirr YALNIZ göndərmə addımının env-indədir — npx @lhci/cli (kənar paket + asılılıqları) onu görmür.
+    env:
+      HAS_LH_INGEST_TOKEN: ${{ secrets.LH_INGEST_TOKEN != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: { sparse-checkout: .lighthouserc.json, sparse-checkout-cone-mode: false }
+        with:
+          sparse-checkout: |
+            .lighthouserc.json
+            scripts/lh-ingest.mjs
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '${{ env.NODE_VERSION }}' }
       - name: Lighthouse CI
         run: npx --yes @lhci/cli@0.14.0 autorun --config=.lighthouserc.json
+      # Büdcə yıxılsa da (məs. CLS) nəticə panelə düşsün — always(); sirr yoxdursa ötürülür. Göndərmə alınmasa iş yıxılmır.
+      - name: Xülasəni admin panelinə göndər
+        if: always() && env.HAS_LH_INGEST_TOKEN == 'true'
+        env:
+          LH_INGEST_TOKEN: ${{ secrets.LH_INGEST_TOKEN }}
+        run: node scripts/lh-ingest.mjs .lighthouseci https://muslims.cc/api/lh-ingest
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         # include-hidden-files: v4.4+ nöqtəli qovluqları susmaya görə atır — hesabat heç yüklənmirdi

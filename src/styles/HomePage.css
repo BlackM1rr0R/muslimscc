@@ -998,9 +998,52 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
   .hp-twp-content { animation: none !important; }
 }
 
-/* v3.2: "Bu gün" bento panelinin yer tutucusu (HomeToday lazy yüklənənə qədər) */
-.hp-td-skel { height: 640px; border-radius: var(--radius-lg); }
-@media (min-width: 1100px) { .hp-td-skel { height: 520px; } }
+/* v3.2: "Bu gün" bento panelinin yer tutucusu (HomeToday lazy yüklənənə qədər).
+   2026-12-11: hədis və ayə kartları «Günün oxusu»na köçdü — panel yalnız «Davam et» + tarix */
+.hp-td-skel { height: 440px; border-radius: var(--radius-lg); }
+@media (min-width: 700px) { .hp-td-skel { height: 260px; } }
+
+/* ═══ «Günün oxusu» — ana səhifənin ən yuxarısı (components/home/DailyRead.jsx) ═══
+   ÖLÇÜLƏR BURADADIR (HomePage.css ilk ekranla gəlir; kartın görünüşü — DailyRead.css):
+   prerender yer tutucusu (scripts/seo-body.mjs → homeBody), React yer tutucusu
+   (DailyReadSkeleton) və blok eyni hündürlükdədir — məzmun gələndə heç nə sıçramır (CLS 0).
+   Telefon / planşet: kartlar üfüqi sürüşür (scroll-snap), növbəti kart kənardan görünür;
+   ≥1100px: 4 sütun. Kartın hündürlüyü sabitdir — mətn içində kəsilir. */
+.hp-dr { --hp-dr-card-h: 268px; padding-block: 12px 14px; }
+.hp-dr__head { display: flex; align-items: center; gap: 12px; height: 32px; margin-bottom: 8px; }
+.hp-dr__sk-ttl { width: 168px; height: 22px; }
+.hp-dr__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 86%;
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 2px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.hp-dr__track::-webkit-scrollbar { display: none; }
+/* Siçanla (toxunuş yoxdur) — nazik zolaq görünür ki, 3-cü/4-cü kartlara çatmaq olsun */
+@media (hover: hover) and (pointer: fine) {
+  .hp-dr__track { scrollbar-width: thin; padding-bottom: 8px; }
+  .hp-dr__track::-webkit-scrollbar { display: block; height: 6px; }
+  .hp-dr__track::-webkit-scrollbar-thumb { background: var(--line-strong, var(--line)); border-radius: 3px; }
+}
+.hp-dr__item { min-width: 0; scroll-snap-align: start; }
+.hp-dr__card { box-sizing: border-box; height: var(--hp-dr-card-h); border-radius: var(--radius-lg); }
+/* Yer tutucu kartı: display burada (kritik CSS-də) — .ui-skeleton-un display:block-u əsas CSS-dədir və
+   HTML təhlil olunarkən hələ gəlməmiş ola bilər; onsuz kart sətir elementi kimi 0 px idi (blok 68 px) */
+.hp-dr__card--sk { display: block; }
+@media (min-width: 640px) {
+  .hp-dr__track { grid-auto-columns: calc((100% - 12px) / 2); }
+}
+@media (min-width: 1100px) {
+  .hp-dr { --hp-dr-card-h: 288px; padding-block: 16px 18px; }
+  .hp-dr__track { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; overflow: visible; }
+}
 
 /* ═══════════════════════════════════════════════════════════════════════
    v4 "VAU-nun VAU-su" — ana səhifə vitrini

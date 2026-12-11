@@ -29,7 +29,7 @@ for (const m of ['./auth', './users', './security', './syncKeys', './mailer', '.
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './adminSso',
   './prayerRooms', './janaza', './volunteers',
   './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok',
-  './i18nSuggest', './i18nCheck', './i18nKeys']) require(m)
+  './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity']) require(m)
 // Paket asılılıqları da (server/package.json → npm ci) — image-də yoxdursa bazadan ƏVVƏL çöksün
 for (const m of ['@simplewebauthn/server']) require(m)
 // sharp (Instagram kartları, server/instagramCard.js) yalnız YOXLANIR (require.resolve) — libvips IG sönülüdürsə yüklənmir;
@@ -92,7 +92,10 @@ const authLib = require('./auth')
 const authStore = authLib.createAuthStore(db)
 // Sayt hesabı ilə panel (SSO, server/adminSso.js): panel rolu + TOTP 2FA olan istifadəçi sessiyası da keçir.
 // adminSso aşağıda (usersStore + security-dən sonra) yaradılır — sorğu anında hazırdır.
-const siteSso = { resolve: (req, res) => adminSso.resolve(req, res), audit: (req, r) => adminSso.audit(req, r) }
+const siteSso = { resolve: (req, res) => adminSso.resolve(req, res), audit: (req, r) => { adminSso.audit(req, r); adminSecurity.seen(req, r) } }
+// Admin fəaliyyət jurnalı (server/adminSecurity.js): BÜTÜN marşrutlardan ƏVVƏL — requireAdmin-dən keçən hər vəziyyət dəyişən
+// /api/* sorğusu (2xx/3xx) res.end anında yazılır. adminSecurity aşağıda (usersRouter-dən sonra) yaradılır — sorğu anında hazırdır.
+app.use((req, res, next) => adminSecurity.auditMiddleware(req, res, next))
 // Panel YALNIZ saytın hesabı ilə (SSO). Ayrıca admin hesabının girişi (/api/admin/login, /api/admin/2fa) və köhnə
 // __Host-mcc_admin sessiyaları SÖNÜLÜDÜR — yalnız break-glass: api.env-də ADMIN_LEGACY_LOGIN=1 (docs/ADMIN-SECURITY.md → "Təcili giriş")
 const ADMIN_LEGACY_LOGIN = process.env.ADMIN_LEGACY_LOGIN === '1'
@@ -128,11 +131,12 @@ const welcome = require('./welcome').createWelcome({ db, mailer, publicOrigin: P
 const usersRouter = usersLib.createUsersRouter({
   db, store: usersStore, requireAdmin, allowedOrigins: ALLOWED,
   hooks: {
-    beforeDeleteUser: (id) => { syncKeysStore.deleteUserData(id); readTogetherRouter.closeOwnerRooms(id); adminSso.deleteUserData(id) },
+    beforeDeleteUser: (id) => { syncKeysStore.deleteUserData(id); readTogetherRouter.closeOwnerRooms(id); adminSso.deleteUserData(id); adminSecurity.deleteUserData(id) },
     passkeyRemoved: (userId, credId) => syncKeysStore.remove(userId, 'prf', credId),
     passwordReset: (userId) => syncKeysStore.remove(userId, 'password', ''),
     emailVerified: (userId, lang) => welcome.onVerified(userId, lang),
     seenLang: (userId, lang) => welcome.onSeenLang(userId, lang),
+    loginFailed: (req, f) => adminSecurity.recordFailure(req, f),
   },
   mailer,
   security,
@@ -141,6 +145,19 @@ const usersRouter = usersLib.createUsersRouter({
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
 })
 app.use('/api', usersRouter)
+// Admin paneli → Təhlükəsizlik (server/adminSecurity.js): fəaliyyət jurnalı (admin_audit ∪ role_audit), uğursuz girişlər,
+// bloklananlar (yaddaşdaxili limitlərin görüntüsü), panel sessiyaları. Cədvəllər miqrasiyasız; saxlanma 180 / 30 gün.
+const adminSecurity = require('./adminSecurity').createAdminSecurity({
+  db, usersStore, adminRoleOf: usersStore.adminRole,
+  limiters: () => ({
+    loginIp: { limiter: usersRouter.limiters.loginIp, kind: 'ip' }, loginEmail: { limiter: usersRouter.limiters.loginEmail, kind: 'account' },
+    google: { limiter: usersRouter.limiters.google, kind: 'ip' }, passkey: { limiter: usersRouter.limiters.passkeyFail, kind: 'ip' },
+    twoFactor: { limiter: security.limiters.codeFails, kind: 'account' },
+  }),
+})
+app.use(/^\/api\/admin\/security\/(unblock|sessions\/)/, limit(60000, 20))
+app.use('/api', adminSecurity.router({ requireAdmin }))
+setInterval(() => adminSecurity.purge(), 3600e3).unref()
 // 2FA idarəsi, təhlükəsizlik fəaliyyəti, "Bu mən deyildim" (/api/security — girişsiz, öz limiti), məlumat xülasəsi + ixrac
 app.use('/api/security', limit(60000, 30))
 app.use('/api', require('./security').createSecurityRouter({
@@ -148,7 +165,7 @@ app.use('/api', require('./security').createSecurityRouter({
   sources: { personal: () => personalRouter.store, family: () => familyRouter, hifzTests: () => hifzTestRouter, sync: syncKeysStore, readTogether: () => readTogetherRouter, globalKhatm: () => khatmRouter,
     challenges: () => challengesRouter, classes: () => classesRouter, familyRamadan: () => familyRamadanRouter, calFeed: () => calFeedRouter,
     publicProfile: () => publicProfileRouter, familyDuas: () => familyDuaRouter, duaWall: () => duaWallRouter, mosqueRep: () => mosqueRepRouter, weekly: () => weeklyRouter,
-    duaFriend: () => duaFriendRouter, hajjJourney: () => hajjJourneyRouter, welcome, mailCampaigns: () => mailCampaignsRouter, adminPanel: adminSso,
+    duaFriend: () => duaFriendRouter, hajjJourney: () => hajjJourneyRouter, welcome, mailCampaigns: () => mailCampaignsRouter, adminPanel: adminSso, adminSecurity,
     trustBox: () => trustBoxRouter,
     prayerRooms: () => prayerRoomsRouter, janaza: () => janazaRouter, volunteers: () => volunteersRouter },
 }))
@@ -346,7 +363,24 @@ app.use('/api', require('./csp').createCspRouter({ requireAdmin }))
 
 // ─── Brauzer xətaları (server/clientErrors.js) — monitorinq; yaddaşda birləşdirilir ──
 app.use('/api/client-error', limit(60000, 30))
-app.use('/api', require('./clientErrors').createClientErrorRouter({ requireAdmin }))
+// Yaddaş anbarı ayrıca: admin xülasəsi (server/adminSummary.js) xəta növlərinin sayını buradan oxuyur
+const clientErrorStore = require('./clientErrors').createStore()
+app.use('/api', require('./clientErrors').createClientErrorRouter({ requireAdmin, store: clientErrorStore }))
+// Admin paneli: "Diqqət tələb edir" + menyu nişanları (server/adminSummary.js) — panelin hər rolu, sahələr rola görə; ümumi /api/admin limiti
+app.use('/api', require('./adminSummary').createAdminSummaryRouter({
+  db, requireAdmin, adminRoleOf: usersStore.adminRole,
+  sources: { errors: () => clientErrorStore.snapshot().items.length },
+}))
+
+// ─── Sayt sağlamlığı (server/siteHealth.js) — admin paneli: versiya, baza, ehtiyat nüsxə, xəta qrupları, Lighthouse ──
+// /api/admin/health/* — admin+ (ümumi /api/admin limiti); /api/lh-ingest — gecəlik iş, LH_INGEST_TOKEN yoxdursa 404
+app.use('/api/lh-ingest', limit(60000, 10))
+const siteHealthRouter = require('./siteHealth').createSiteHealth({
+  db, dbPath: DB_PATH, requireAdmin, adminRoleOf: usersStore.adminRole, errorStore: clientErrorStore,
+  startedAt: Date.now() - Math.round(process.uptime() * 1000), publicOrigin: PUBLIC_ORIGIN,
+})
+app.use('/api', siteHealthRouter)
+setInterval(() => { try { siteHealthRouter.purge() } catch (e) { console.error('site health purge:', e && e.message) } }, 3600e3).unref()
 
 // ─── Namaz vaxtları — təqvim abunəliyi (server/ics.js) ──
 // Google/Apple serverləri çox istifadəçi üçün eyni IP-dən gəlir — limit genişdir

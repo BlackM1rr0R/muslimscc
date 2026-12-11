@@ -147,3 +147,7 @@
 
 /* H1: kartlar istifadəçinin sırası ilə — gizlənən / yeri dəyişən kart boşluq buraxmasın */
 .hp-td-grid { grid-auto-flow: dense; }
+/* 2026-12-11: hədis və ayə «Günün oxusu»na köçdü — iki kart (Davam et + tarix) bir sırada */
+@media (min-width: 700px) {
+  .ui-bento.hp-td-grid--pair { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}

@@ -151,7 +151,7 @@ export default function AnnouncementManager({ onUpdate }) {
               const type = ANNOUNCEMENT_TYPES.find(t => t.key === a.type) || ANNOUNCEMENT_TYPES[0]
               const tone = ANN_TONE[type.key] || ANN_TONE.info
               return (
-                <li key={a.id} className={`admin-item${a.active ? '' : ' is-muted'}`}>
+                <li key={a.id} className={`admin-item${a.active ? '' : ' is-muted'}`} data-item-id={a.id}>
                   <div className="admin-item__head">
                     <div className="admin-item__tags">
                       <span className={`ui-badge admin-tone admin-tone--${tone.tone}`}><Icon name={tone.icon} /> {type.label[lang]}</span>

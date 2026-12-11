@@ -500,7 +500,8 @@ function createSecurity(opts) {
     const e = tickets.get(h)
     if (!e || e.scope !== s || e.exp <= now()) { tickets.delete(h); return { ok: false, status: 401, code: 'invalid_ticket' } }
     const k = `${s}:${e.id}`
-    if (codeFails.blocked(k)) return { ok: false, status: 429, code: 'rate_limited', retryAfter: codeFails.retryAfterSec(k) }
+    // uid — yalnız serverdaxili (uğursuz giriş jurnalı, server/adminSecurity.js); cavaba qoyulmur
+    if (codeFails.blocked(k)) return { ok: false, status: 429, code: 'rate_limited', retryAfter: codeFails.retryAfterSec(k), uid: e.id }
     let via = null
     if (body.code != null && store.totpVerify(s, e.id, body.code, now())) via = 'totp'
     else if (body.backupCode != null && store.useBackupCode(s, e.id, body.backupCode, now())) via = 'backup'
@@ -510,9 +511,9 @@ function createSecurity(opts) {
       if (e.attempts >= TICKET_ATTEMPTS) {
         tickets.delete(h)
         if (s === 'user') safeEvent(e.id, { kind: 'twofa_failed', method: e.meta.method || '' })
-        return { ok: false, status: 401, code: 'invalid_ticket' }
+        return { ok: false, status: 401, code: 'invalid_ticket', uid: e.id }
       }
-      return { ok: false, status: 401, code: 'invalid_code', attemptsLeft: TICKET_ATTEMPTS - e.attempts }
+      return { ok: false, status: 401, code: 'invalid_code', attemptsLeft: TICKET_ATTEMPTS - e.attempts, uid: e.id }
     }
     tickets.delete(h)
     codeFails.reset(k)
@@ -567,6 +568,8 @@ function createSecurity(opts) {
   return {
     store, DEVICE_COOKIE,
     issueTicket, secondFactor, checkCode,
+    // Yaddaşdaxili limitlər — admin panelində yalnız-oxu görüntü + "bloku aç" (server/adminSecurity.js)
+    limiters: { codeFails },
     twoFactorEnabled: (s, id) => store.totpEnabled(s, id),
     onHold: (userId) => store.holdSince(userId) != null,
     clearHold: (userId) => store.clearHold(userId),

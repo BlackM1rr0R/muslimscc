@@ -159,6 +159,14 @@ müvəqqəti açır, canlı api image-i ilə (şəbəkəsiz, read-only konteyner
 tətbiqin öz `openDb`-si ilə yoxlayır, sonra surəti silir. Canlı bazaya və konteynerlərə toxunmur.
 2026-11-25: 25.11 və 10.11 arxivləri bu yolla yoxlanıb — ikisi də sağlam.
 
+**Admin paneli → Sayt sağlamlığı → Sistem vəziyyəti** son nüsxənin yaşını göstərir: `backup-db.js` surətdən sonra `/data/backup-status.json`-a
+vaxt + ölçü yazır; yenilənmiş `backup.sh` (`scp infra/backup.sh …`) arxiv saxlanandan sonra `backup-db.js --record <bayt> <ok|off|failed>` ilə arxiv ölçüsünü
+və off-site vəziyyətini əlavə edir. 26 saatdan köhnə — «Gecikir», 48 saatdan köhnə — «Çox köhnədir».
+
+**Gecəlik Lighthouse → paneldə «Sürət» (istəyə bağlı):** GitHub sirri `LH_INGEST_TOKEN` (≥ 32 simvol, məs. `openssl rand -hex 32`) və `api.env`-də
+eyni dəyərlə `LH_INGEST_TOKEN=…`. Sirr yoxdursa `seo-nightly.yml`-in göndərmə addımı ötürülür, `/api/lh-ingest` → 404. `api.env` yalnız yeni api
+konteyneri yaradılanda oxunur (docs/TIKTOK.md → kəsintisiz yenidən yaratma).
+
 **Diqqət:** yerli nüsxələr serverlə EYNİ diskdədir — disk / server itsə, nüsxələr də itir. Aşağıdakı off-site surəti qurun.
 
 ### Serverdən kənar nüsxə (off-site, şifrəli) — sahib açır

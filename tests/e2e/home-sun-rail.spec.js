@@ -17,13 +17,18 @@ async function serious(page, include) {
     .flatMap(v => v.nodes.map(n => `${v.impact} · ${v.id} · ${n.target.join(' ')} — ${n.html.slice(0, 120)}`))
 }
 
-// Dayanacağın (display: contents slotunun) ilk görünən elementinə sürüşdür
+// Dayanacağın (display: contents slotunun) ilk görünən elementinə sürüşdür. Fazanın id-li ilk slotu boş
+// ola bilər (vird yoxdursa «Mənim virdim» heç nə çəkmir) — onda eyni fazanın növbəti slotu (HomeSunRail → boxOf
+// ilə eyni qayda). Əvvəl boş slotda display:contents elementin 0 qutusu götürülürdü → sürüşmə təsadüfi idi.
 async function scrollToStop(page, k) {
-  await page.evaluate((key) => {
-    const el = document.getElementById(`hs-${key}`)
-    const box = [...el.children].find(c => c.getBoundingClientRect().height > 0) || el
+  await expect.poll(() => page.evaluate((key) => {
+    const inSlot = (el) => [...el.children].find(c => c.getBoundingClientRect().height > 0)
+    let box = null
+    for (let s = document.getElementById(`hs-${key}`), first = true; s && !box && (first || (s.classList.contains('hp-slot') && !s.id)); s = s.nextElementSibling, first = false) box = inSlot(s)
+    if (!box) return false
     window.scrollTo(0, box.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3)
-  }, k)
+    return true
+  }, k), { timeout: 10_000 }).toBe(true)
 }
 
 test('başlıq: şüşəsiz bərk fon, üfüq xətti və günəş (bəzək)', async ({ page }) => {
@@ -68,9 +73,15 @@ test.describe('kompüter', () => {
     await page.keyboard.press('Enter')
     await expect(rail.locator('a[aria-current="step"]')).toHaveText('Məğrib')
     // Bölmə yer tutucudursa, yüklənəndən sonra fokuslanır
+    // Fazanın ilk slotu boşdursa (məs. virdi olmayan istifadəçidə), rels eyni fazanın növbəti
+    // slotuna fokuslanır (HomeSunRail boxOf) — fokus Məğrib fazasının slotlarından birində olmalıdır
     await expect.poll(() => page.evaluate(() => {
-      const el = document.getElementById('hs-maghrib')
-      return el.contains(document.activeElement)
+      const act = document.activeElement
+      for (let s = document.getElementById('hs-maghrib'); s; s = s.nextElementSibling) {
+        if (s !== document.getElementById('hs-maghrib') && s.id && s.id.startsWith('hs-')) break
+        if (s.contains(act)) return true
+      }
+      return false
     }), { timeout: 8000 }).toBe(true)
 
     // Sona qədər — İşa, rels dolu
@@ -81,7 +92,7 @@ test.describe('kompüter', () => {
 
   test('şəxsi sıra: bölmələr tərsinə — dayanacaqlar yenə Sübhdən İşaya artan qaydada', async ({ page }) => {
     await page.addInitScript(() => {
-      const o = ['names', 'tawheed', 'feats', 'start', 'daystory', 'quick', 'wird', 'myday', 'today', 'now', 'stories']
+      const o = ['names', 'tawheed', 'feats', 'start', 'daystory', 'quick', 'wird', 'myday', 'today', 'now']
       try { localStorage.setItem('home_layout_v1', JSON.stringify({ v: 1, s: { o, h: [] }, c: { o: [], h: [] } })) } catch { /* */ }
     })
     await page.goto('/')

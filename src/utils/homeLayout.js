@@ -21,11 +21,14 @@ export const LAYOUT_EVENT = 'mcc-homelayout'
 // 'tawheed' ən yuxarıda (2026-11-29, sahibin qərarı): sayta yeni girən ilk Tövhidi görsün;
 // öz sırasını saxlamış istifadəçilərdə sıra dəyişmir (applyOrder)
 // 'now' — "İndi sizin üçün" (components/home/NowForYou): günün vaxtına uyğun təkliflər
-export const HOME_SECTIONS = ['tawheed', 'stories', 'now', 'today', 'myday', 'wird', 'quick', 'daystory', 'start', 'feats', 'names']
+// 'stories' (Günün hekayələri) çıxarıldı (2026-12-11): eyni dördlük ən yuxarıdakı «Günün oxusu» blokundadır
+// (components/home/DailyRead); köhnə saxlanmış sıradakı 'stories' id-si sanitizeLayout-da atılır
+export const HOME_SECTIONS = ['tawheed', 'now', 'today', 'myday', 'wird', 'quick', 'daystory', 'start', 'feats', 'names']
 // B «Günəş yolu relsi»: ana səhifənin dayanacaqları (hero — Sübh; bölmələr görünən sıraya görə qalanlara bölünür)
 export const SUN_STOPS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
-// "Bu gün" panelinin kartları
-export const TODAY_CELLS = ['hadith', 'ayah', 'cont', 'date']
+// "Bu gün" panelinin kartları. 'hadith' və 'ayah' (2026-12-11) «Günün oxusu» blokuna köçdü —
+// səhifədə günün hədisinin / ayəsinin iki nüsxəsi olmasın; köhnə saxlanmış id-lər atılır
+export const TODAY_CELLS = ['cont', 'date']
 
 const uniq = (a) => [...new Set(a)]
 const known = (list, all) => uniq((Array.isArray(list) ? list : []).filter((x) => typeof x === 'string' && all.includes(x)))

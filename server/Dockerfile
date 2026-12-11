@@ -31,6 +31,13 @@ RUN mkdir -p /data && chown node:node /data && chmod 700 /data
 USER node
 EXPOSE 3001
 
+# Build məlumatı (admin paneli → "Sayt sağlamlığı", server/siteHealth.js): CI build-args verir
+# (commit SHA, build vaxtı, owner/repo). Yalnız metadata (ENV) — əvvəlki qatların keşi pozulmur. Sirr deyil.
+ARG BUILD_SHA=""
+ARG BUILD_TIME=""
+ARG BUILD_REPO=""
+ENV MCC_BUILD_SHA=$BUILD_SHA MCC_BUILD_TIME=$BUILD_TIME MCC_BUILD_REPO=$BUILD_REPO
+
 # /api/health bazanı da yoxlayır (SELECT 1) — DB açılmırsa konteyner unhealthy
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD wget -qO- http://127.0.0.1:3001/api/health >/dev/null || exit 1
