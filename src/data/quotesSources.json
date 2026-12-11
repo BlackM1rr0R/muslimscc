@@ -437,7 +437,8 @@
    "c": "bukhari",
    "n": 6026,
    "h": 6026,
-   "m": 217
+   "m": 217,
+   "end": 1
   },
   {
    "cat": "hadith",
@@ -509,6 +510,10 @@
   {
    "cat": "hadith",
    "id": 14
+  },
+  {
+   "cat": "hadith",
+   "id": 937
   },
   {
    "cat": "hadith",
@@ -824,7 +829,7 @@
    ]
   },
   {
-   "cat": "dua",
+   "cat": "hadith",
    "id": 549
   },
   {
@@ -850,21 +855,7 @@
   },
   {
    "cat": "dua",
-   "hisn": [
-    10,
-    1
-   ]
-  },
-  {
-   "cat": "dua",
    "q": "23:118"
-  },
-  {
-   "cat": "dua",
-   "hisn": [
-    130,
-    2
-   ]
   },
   {
    "cat": "dua",
@@ -914,6 +905,22 @@
    "he": "5488"
   },
   {
+   "cat": "hadith",
+   "id": 111
+  },
+  {
+   "cat": "quran",
+   "q": "2:197"
+  },
+  {
+   "cat": "hadith",
+   "id": 76
+  },
+  {
+   "cat": "hadith",
+   "id": 884
+  },
+  {
    "cat": "quran",
    "q": "4:100"
   },
@@ -956,6 +963,10 @@
   {
    "cat": "hadith",
    "id": 1423
+  },
+  {
+   "cat": "hadith",
+   "id": 18
   },
   {
    "cat": "hadith",
@@ -1040,7 +1051,7 @@
    "id": 97
   },
   {
-   "cat": "dua",
+   "cat": "hadith",
    "c": "bukhari",
    "n": 6351,
    "h": 6351,
@@ -1092,7 +1103,7 @@
    "cat": "hadith",
    "source": "Muslim 2699",
    "ar": "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ طَرِيقًا إِلَى الْجَنَّةِ",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 752, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
+   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 744, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
   },
   {
    "i": 119,
@@ -1123,13 +1134,6 @@
    "why": "mənbə hadith-api-də yoxdur (Əhməd / Təbərani / Beyhəqi) — hərfi mətn tapılmadı"
   },
   {
-   "i": 131,
-   "cat": "hadith",
-   "source": "Tirmizi 1899",
-   "ar": "رِضَا اللَّهِ فِي رِضَا الْوَالِدَيْنِ",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 799, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
-  },
-  {
    "i": 132,
    "cat": "hadith",
    "source": "Nəsai 3104",
@@ -1155,7 +1159,7 @@
    "cat": "hadith",
    "source": "Muslim 2699",
    "ar": "مَنْ نَفَّسَ عَنْ مُؤْمِنٍ كُرْبَةً مِنْ كُرَبِ الدُّنْيَا نَفَّسَ اللَّهُ عَنْهُ كُرْبَةً مِنْ كُرَبِ يَوْمِ الْقِيَامَةِ",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 752, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
+   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 744, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
   },
   {
    "i": 153,
@@ -1232,7 +1236,21 @@
    "cat": "dua",
    "source": "Buxari 6317",
    "ar": "اللَّهُمَّ لَكَ أَسْلَمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 653, tərcümə 1322 simvol) — hərfi mətn qısaldılmır"
+   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 646, tərcümə 1322 simvol) — hərfi mətn qısaldılmır"
+  },
+  {
+   "i": 214,
+   "cat": "dua",
+   "source": "Tirmizi 55",
+   "ar": "اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ",
+   "why": "Hisnul-Müslim bəndi rəvayət çərçivəlidir («وزاد الترمذي بعد ذكر الشهادتين…») — dua kimi göstərilmir"
+  },
+  {
+   "i": 216,
+   "cat": "dua",
+   "source": "Əbu Davud 1517",
+   "ar": "أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+   "why": "Hisnul-Müslim bəndi rəvayət çərçivəlidir («وقال صلى الله عيه وسلم…») — dua kimi göstərilmir"
   },
   {
    "i": 218,
@@ -1253,7 +1271,7 @@
    "cat": "dua",
    "source": "Tirmizi 3235",
    "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ وَحُبَّ مَنْ يُحِبُّكَ",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 3082, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
+   "why": "sitatın sözləri göstərilən matnda yoxdur (örtük 0.14) — matn şərh / ikinci isnaddan əvvəl kəsilir"
   },
   {
    "i": 229,
@@ -1288,13 +1306,6 @@
    "cat": "wisdom",
    "source": "Həsən əl-Bəsri",
    "ar": "مَا عَلَيْكَ أَلَّا يَحْمَدَكَ النَّاسُ وَيَحْمَدُكَ اللَّهُ",
-   "why": "hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir"
-  },
-  {
-   "i": 234,
-   "cat": "wisdom",
-   "source": "Buxari 6416",
-   "ar": "كُنْ فِي الدُّنْيَا كَأَنَّكَ غَرِيبٌ أَوْ عَابِرُ سَبِيلٍ",
    "why": "hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir"
   },
   {
@@ -1375,18 +1386,11 @@
    "why": "hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir"
   },
   {
-   "i": 246,
-   "cat": "wisdom",
-   "source": "Quran 2:197",
-   "ar": "خَيْرُ الزَّادِ التَّقْوَى",
-   "why": "hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir"
-  },
-  {
    "i": 247,
-   "cat": "wisdom",
+   "cat": "hadith",
    "source": "Əbu Davud 4699",
    "ar": "مَا فَاتَكَ لَمْ يَكُنْ لِيُصِيبَكَ وَمَا أَصَابَكَ لَمْ يَكُنْ لِيَفُوتَكَ",
-   "why": "hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir"
+   "why": "Əbu Davud 4699 mətni sitatla tutuşmur (örtük 0.7) — nömrə təxmin edilmir"
   },
   {
    "i": 248,
@@ -1414,13 +1418,6 @@
    "cat": "wisdom",
    "source": "İmam Şafii",
    "ar": "مَنْ لَمْ يَصْبِرْ عَلَى ذُلِّ التَّعَلُّمِ سَاعَةً بَقِيَ فِي ذُلِّ الْجَهْلِ أَبَدًا",
-   "why": "hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir"
-  },
-  {
-   "i": 252,
-   "cat": "wisdom",
-   "source": "Buxari 6021",
-   "ar": "كُلُّ مَعْرُوفٍ صَدَقَةٌ",
    "why": "hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir"
   },
   {
@@ -1470,13 +1467,6 @@
    "cat": "wisdom",
    "source": "Həsən əl-Bəsri",
    "ar": "خَالِطِ النَّاسَ بِمَا يُحِبُّونَ وَخَالِفْهُمْ فِيمَا يَكْرَهُ اللَّهُ",
-   "why": "hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir"
-  },
-  {
-   "i": 260,
-   "cat": "wisdom",
-   "source": "Əbu Davud 4918",
-   "ar": "الْمُؤْمِنُ مِرْآةُ الْمُؤْمِنِ",
    "why": "hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir"
   },
   {
@@ -1739,13 +1729,6 @@
    "why": "Muslim 5 mətni sitatla tutuşmur (örtük 0) — nömrə təxmin edilmir"
   },
   {
-   "i": 309,
-   "cat": "hadith",
-   "source": "Tirmizi 2018",
-   "ar": "إِنَّ مِنْ أَحَبِّكُمْ إِلَيَّ وَأَقْرَبِكُمْ مِنِّي مَجْلِسًا يَوْمَ الْقِيَامَةِ أَحَاسِنَكُمْ أَخْلَاقًا",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 869, tərcümə 595 simvol) — hərfi mətn qısaldılmır"
-  },
-  {
    "i": 310,
    "cat": "hadith",
    "source": "Buxari 2442",
@@ -1792,7 +1775,7 @@
    "cat": "hadith",
    "source": "Tirmizi 2616",
    "ar": "الصَّدَقَةُ تُطْفِئُ الْخَطِيئَةَ كَمَا يُطْفِئُ الْمَاءُ النَّارَ",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 1219, tərcümə 1874 simvol) — hərfi mətn qısaldılmır"
+   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 1072, tərcümə 1874 simvol) — hərfi mətn qısaldılmır"
   },
   {
    "i": 333,
@@ -1806,7 +1789,7 @@
    "cat": "hadith",
    "source": "Buxari 6507",
    "ar": "مَنْ أَحَبَّ لِقَاءَ اللَّهِ أَحَبَّ اللَّهُ لِقَاءَهُ",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 756, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
+   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 731, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
   },
   {
    "i": 337,
@@ -1848,7 +1831,7 @@
    "cat": "dua",
    "source": "Əbu Davud 5090",
    "ar": "اللَّهُمَّ أَصْلِحْ لِي شَأْنِي كُلَّهُ",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 847, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
+   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 824, tərcümə 0 simvol) — hərfi mətn qısaldılmır"
   },
   {
    "i": 344,
@@ -1932,7 +1915,7 @@
    "cat": "hadith",
    "source": "Muslim 8",
    "ar": "الْإِحْسَانُ أَنْ تَعْبُدَ اللَّهَ كَأَنَّكَ تَرَاهُ",
-   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 1145, tərcümə 2561 simvol) — hərfi mətn qısaldılmır"
+   "why": "mətn sitat kartı üçün çox uzundur (ərəbcə 1046, tərcümə 2561 simvol) — hərfi mətn qısaldılmır"
   }
  ]
 }

@@ -14,6 +14,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { ROOT, BASE_TR, fawazBook, loadHeLang, nearestHe, hePairBoth, coverage, genHeader } from './he-csv-lib.mjs'
 import { matnOffset } from './build-hadith-sources.mjs'
+import { cutMatn } from '../src/utils/hadithMatn.js'
 
 const OUT = path.join(ROOT, 'src/data/asrHadith.js')
 const MAIN = { c: 'abudawud', n: 393, source: 'Əbu Davud 393', frag: 'أمني جبريل' }
@@ -26,7 +27,8 @@ const one = async ({ c, n }) => {
 }
 const main = await one(MAIN)
 const m = matnOffset(main.text, MAIN.frag)
-const ar = main.text.slice(m).replace(/^[\s"«‏]+/, '').trim()
+// matnın sonu: şərh / ikinci isnaddan əvvəl kəsilir, hadith-api dırnaq işarələri atılır (cutMatn) — mətn dəyişmir
+const ar = cutMatn(main.text.slice(m).replace(/^[\s"«‏]+/, '').trim())
 // ikinci mənbədə eyni hədis (matnın ≥60%-i — rəvayət sözləri bir az fərqlidir)
 const also = await one(ALSO)
 const alsoCov = coverage(ar, also.text)
@@ -48,7 +50,7 @@ for (const l of BASE_TR) {
 }
 
 fs.writeFileSync(OUT, `${genHeader('build-asr-hadith.mjs')}// Cəbrail hədisi — əsr vaxtı (components/prayer/AsrShadow.jsx).
-// ar — fawazahmed0/hadith-api «ara-abudawud» ${MAIN.n}: matn OLDUĞU KİMİ (isnad atılıb, mətn dəyişməyib).
+// ar — fawazahmed0/hadith-api «ara-abudawud» ${MAIN.n}: matn OLDUĞU KİMİ (isnad və sondakı dırnaq işarələri atılıb, mətn dəyişməyib).
 // grade — həmin qeydin hadith-api-dəki əl-Albani hökmü. also — eyni hədisin ikinci mənbəsi (mətnin orada olduğu yoxlanıb).
 // text — yalnız HadeethEnc.com tərcüməsi (he — id); HadeethEnc-də tutuşan qeyd yoxdursa boşdur: ərəbcə + "tərcümə yoxdur".
 // src/data-dadır: dini mətn UI lüğətinə düşmür (əlavə dillər süni tərcümə görmür).

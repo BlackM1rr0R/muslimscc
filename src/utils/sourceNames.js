@@ -62,7 +62,7 @@ const NAMES = [
   ['Muvatta', { en: "al-Muwatta'", ru: 'аль-Муватта', tr: 'Muvatta', ar: 'الموطأ' }],
   // 2026-12-11: hadith-api nəşrlərinin adları (scripts/build-hadith-sources.mjs → "Malik, Muvatta 5", "Nəvəvi, Ərbəin 19")
   ['Malik', { en: 'Malik', ru: 'Малик', tr: 'Mâlik', ar: 'مالك' }],
-  // 2026-12-11: sitatlardakı dualar (scripts/build-quotes.mjs → "Hisnul-Müslim 28" — fəsil nömrəsi)
+  // 2026-12-11: sitatlardakı dualar (scripts/build-quotes.mjs → "Hisnul-Müslim, fəsil 28")
   ['Hisnul-Müslim', { en: 'Hisn al-Muslim', ru: 'Хисн аль-Муслим', tr: "Hısnü'l-Müslim", ar: 'حصن المسلم' }],
   ['Nəvəvi, Ərbəin', { en: "an-Nawawi, al-Arba'in", ru: 'ан-Навави, «Сорок хадисов»', tr: 'Nevevî, Erbaîn', ar: 'الأربعون النووية' }],
   // Hədis toplusunda olmayan məşhur sözlər (hadiths.js)
@@ -104,6 +104,8 @@ const CHAPTERS = [
   ['Fəzlu Leylətil-Qadr', { en: 'Fadl Laylat al-Qadr', ru: 'Фадль Лейлят аль-Кадр', tr: "Fazlu Leyleti'l-Kadr", ar: 'فضل ليلة القدر' }],
   ['Səhihul-Cami', { en: 'Sahih al-Jami', ru: 'Сахих аль-Джами', tr: "Sahîhu'l-Câmi'", ar: 'صحيح الجامع' }],
   ['əl-Əfrad', { en: 'al-Afrad', ru: 'аль-Афрад', tr: 'el-Efrâd', ar: 'الأفراد' }],
+  // Hisnul-Müslim fəsli (scripts/build-quotes.mjs → "Hisnul-Müslim, fəsil 28")
+  ['fəsil', { en: 'ch.', ru: 'гл.', tr: 'bölüm', ar: 'الباب' }],
   ['Müqəddimə', { en: 'Introduction', ru: 'Введение', tr: 'Mukaddime', ar: 'المقدمة' }],
   ['Kəffaratül-Əyman', { en: 'Kaffarat al-Ayman', ru: 'Каффарат аль-Айман', tr: "Keffârâtü'l-Eymân", ar: 'كفارات الأيمان' }],
   ['Bədül-Xalq', { en: "Bad' al-Khalq", ru: 'Бад аль-Халк', tr: "Bed'ü'l-Halk", ar: 'بدء الخلق' }],

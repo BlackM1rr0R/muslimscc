@@ -18,7 +18,7 @@ const AYAH_REFS = [
   '21:107', '13:11', '2:155', '2:152', '65:3', '2:183', '2:186', '2:286', '3:110', '3:139',
   '4:1', '16:90', '20:114', '33:56', '49:12', '49:13', '50:16', '55:13', '98:7', '54:17',
   '3:185', '2:216', '3:200', '40:60', '12:87', '49:10', '2:83', '41:33', '36:1-2', '36:82',
-  '3:103', '4:100', '5:1', '5:2', '5:32', '6:162', '17:37', '17:24', '18:46',
+  '3:103', '2:197', '4:100', '5:1', '5:2', '5:32', '6:162', '17:37', '17:24', '18:46',
 ]
 
 // Hər surədəki ayə sayı (cəmi 6236) — istinadların yoxlanması üçün
@@ -63,7 +63,7 @@ const TITLE_PREFIX = {
 const HOURS = [7, 8, 9, 20]
 const DEFAULT_HOUR = 8
 const BODY_MAX = 150
-// Addım siyahı uzunluğu (99) ilə qarşılıqlı sadədir → 99 gündə hər ayə düz bir dəfə,
+// Addım siyahı uzunluğu (100) ilə qarşılıqlı sadədir → 100 gündə hər ayə düz bir dəfə,
 // qonşu günlərdə isə siyahıdakı qonşu (oxşar) ayələr ardıcıl düşmür.
 const STEP = 37
 

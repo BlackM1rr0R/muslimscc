@@ -376,7 +376,9 @@ ${Object.entries(grades).map(([id, g]) => `  ${id}: ${q(g)},`).join('\n')}
 
   // ── src/data/hadithSnippets.js — kiçik vidjetlər üçün (böyük hədis faylını yükləməsinlər) ──
   // Köhnə id → saxlanılan id (birləşmə). Hər qeyd hadiths.js-in OLDUĞU KİMİ surətidir (ar — matn, text — HadeethEnc).
-  const { matnOf } = await import(pathToFileURL(path.join(ROOT, 'src/utils/hadithMatn.js')).href)
+  // ar — matn, sonu şərh / ikinci isnaddan əvvəl kəsilir və hadith-api dırnaq işarələri atılır (cutMatn; HE ərəb mətni
+  // yalnız sonun yerini göstərir) — content-review 2026-12-11
+  const { matnOf, cutMatn } = await import(pathToFileURL(path.join(ROOT, 'src/utils/hadithMatn.js')).href)
   const { gradeOf } = await import(pathToFileURL(path.join(ROOT, 'src/utils/hadithGrade.js')).href)
   const snippets = {}
   for (const [use, oldId] of SNIPPETS) {
@@ -385,7 +387,7 @@ ${Object.entries(grades).map(([id, g]) => `  ${id}: ${q(g)},`).join('\n')}
     if (!r) throw new Error(`snippet ${use}: hədis ${oldId} göstərilmir (gizlədilib)`)
     const source = `${BOOK_AZ[r.c]} ${r.n}`
     const text = Object.fromEntries(BASE.filter(l => r.t[l]).map(l => [l, r.t[l]]))
-    snippets[fin] = { id: fin, source, ar: matnOf(r), ...(r.he && Object.keys(text).length ? { he: r.he } : {}), text, g: gradeOf({ id: fin, source }, grades) }
+    snippets[fin] = { id: fin, source, ar: cutMatn(matnOf(r), r.he ? heArOf(r.he) : ''), ...(r.he && Object.keys(text).length ? { he: r.he } : {}), text, g: gradeOf({ id: fin, source }, grades) }
   }
   fs.writeFileSync(path.join(ROOT, 'src/data/hadithSnippets.js'), `// AVTOMATİK YARADILIB — scripts/build-hadith-sources.mjs (əl ilə dəyişməyin)
 // Kiçik vidjetlərin hədisləri — src/data/hadiths.js qeydinin OLDUĞU KİMİ surəti (1 MB-lıq faylı yükləməsinlər deyə):

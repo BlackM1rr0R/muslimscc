@@ -10,9 +10,11 @@
 //   { cat: 'hadith' | 'dua', id }                          → saytın hədisi (src/data/hadiths.js): ərəbcə matn (hadith-api),
 //       tərcümə yalnız HadeethEnc (he); həmin dildə yoxdursa — açar yazılmır (ərəbcə + istinad)
 //   { cat: 'hadith' | 'dua', c, n, h, m, he? }             → saytda olmayan hədis: hadith-api «ara-<c>» (h — hadithnumber,
-//       m — matnın başlanğıcı); he — yalnız HE ərəb mətni bizimki ilə tutuşursa (he-csv-lib.mjs → hePairBoth)
+//       m — matnın başlanğıcı); he — yalnız HE ərəb mətni bizimki ilə tutuşursa (he-csv-lib.mjs → hePairBoth);
+//       end — matnın sonu əl ilə (yalnız ilk N danışıq). Hədisin SONU: src/utils/hadithMatn.js → cutMatn (şərh / ikinci
+//       isnaddan əvvəl kəsilir, hadith-api dırnaq işarələri atılır; HE ərəb mətni yalnız sonun yerini göstərir)
 //   { cat: 'dua', hisn: [fəsil id, bənd indeksi] }         → public/data/hisn/{ar,az,en,ru,tr}.json (Hisnul-Müslim
-//       nəşrləri, scripts/check-hisn-sources.mjs) — bənd OLDUĞU KİMİ
+//       nəşrləri, scripts/check-hisn-sources.mjs) — bənd OLDUĞU KİMİ; mənbə "Hisnul-Müslim, fəsil N"
 // "dropped" — çıxarılanlar səbəbi ilə (hikmət sözləri: ərəb mətninin çap mənbəyi yoxdur; Əhməd / Təbərani / Beyhəqi:
 //   hərfi mənbəmiz yoxdur; nömrə mətnlə tutuşmur — nömrə TƏXMİN EDİLMİR).
 // Çıxış: src/data/quotes.js (avtomatik). Testlər: tests/unit/quotes-verbatim.test.js
@@ -33,6 +35,7 @@ const BOOK_AZ = { bukhari: 'Buxari', muslim: 'Muslim', tirmidhi: 'Tirmizi', abud
 /** Boşluqsuz samit skeleti (yalnız Quran istinadının yoxlanması üçün) */
 const skelStr = (s) => norm(s).replace(/[اويىءهئؤ\s]/g, '').replace(/(.)\1+/g, '$1') // Osmani: ٱلَّيْلِ (bir lam)
 const MIN_QUOTE_COV = 0.8
+const MIN_CUT_COV = 0.5
 const MAX_AR = 720, MAX_TR = 1000 // sitat kartının həddi (simvol) // köhnə sitatın sözlərinin bu hissəsi mənbə mətnində olmalıdır (eyni hədis / dua)
 
 // ── Quran ──
@@ -60,13 +63,13 @@ function quranItem(q, cat) {
 
 // ── Saytın hədisləri ──
 const { HADITHS } = await import(pathToFileURL(path.join(ROOT, 'src/data/hadiths.js')).href)
-const { matnOf } = await import(pathToFileURL(path.join(ROOT, 'src/utils/hadithMatn.js')).href)
+const { matnOf, cutMatn } = await import(pathToFileURL(path.join(ROOT, 'src/utils/hadithMatn.js')).href)
 const siteById = new Map(HADITHS.en.map(h => [h.id, h]))
 const siteTr = Object.fromEntries(BASE_TR.map(l => [l, new Map(HADITHS[l].map(h => [h.id, h]))]))
-function siteItem(id, cat) {
+async function siteItem(id, cat, end) {
   const h = siteById.get(id)
   if (!h) throw new Error(`saytda hədis yoxdur: ${id}`)
-  const ar = matnOf(h)
+  const ar = cutMatn(matnOf(h), await heAr(h.he), end)
   const text = {}
   for (const l of BASE_TR) {
     const x = siteTr[l].get(id)
@@ -84,10 +87,18 @@ async function heBase() {
   for (const l of BASE_TR) { const d = await loadHeLang(l); if (d) HE[l] = d.map }
   return HE
 }
+/** HadeethEnc ərəb mətni — yalnız matnın SONUNU tapmaq üçün bələdçi (göstərilmir) */
+async function heAr(id) {
+  if (!id) return ''
+  const he = await heBase()
+  for (const l of BASE_TR) { const a = he[l]?.get(id)?.ar; if (a) return a }
+  return ''
+}
 async function fawazItem(d, cat) {
   const sub = ((await fawazBook(d.c)).get(d.n) || []).find(x => x.h === d.h)
   if (!sub) throw new Error(`hadith-api-də yoxdur: ${d.c} ${d.n} (${d.h})`)
-  const ar = sub.text.slice(d.m).replace(/^[\s"«‏]+/, '').trim()
+  // matn: başlanğıc — m, son — şərh / ikinci isnaddan əvvəl (cutMatn; HE ərəb mətni yalnız bələdçidir)
+  const ar = cutMatn(sub.text.slice(d.m).replace(/^[\s"«‏]+/, '').trim(), await heAr(d.he), d.end)
   const text = {}
   if (d.he) {
     const he = await heBase()
@@ -106,10 +117,20 @@ function hisnItem([ch, i], cat) {
   if (!it) throw new Error(`Hisn ${ch}:${i} yoxdur`)
   const text = {}
   for (const l of BASE_TR) { const t = String(hisn[l][k].items[i]?.text || '').trim(); if (t) text[l] = t }
-  return { ar: it.ar.trim(), text, source: `Hisnul-Müslim ${ch}`, cat }
+  return { ar: it.ar.trim(), text, source: `Hisnul-Müslim, fəsil ${ch}`, cat }
 }
 
 // ═══════════ --init: köhnə sitatlardan qərarlar ═══════════
+// content-review (2026-12-11) düzəlişləri — köhnə sitatın mənbə sətri üzrə:
+// səhvən "hikmət" sayılmış, əslində Quran / hədis olanlar — adi hərfi yol ilə (Quran — tam ayə; hədis — hadith-api)
+const RESTORE = { 'Quran 2:197': 'quran', 'Buxari 6021': 'hadith', 'Buxari 6416': 'hadith', 'Əbu Davud 4699': 'hadith', 'Əbu Davud 4918': 'hadith' }
+// dua deyil, hədisdir (zikrin fəziləti / ölüm arzusu qadağası)
+const RECAT = { 'Buxari 6351': 'hadith', 'Buxari 6406': 'hadith' }
+// Hisnul-Müslim bəndi rəvayət çərçivəsindədir («وزاد الترمذي …», «وقال صلى الله عليه وسلم …») — dua kimi göstərilmir
+const HISN_DROP = { '10:1': 'Hisnul-Müslim bəndi rəvayət çərçivəlidir («وزاد الترمذي بعد ذكر الشهادتين…») — dua kimi göstərilmir',
+  '130:2': 'Hisnul-Müslim bəndi rəvayət çərçivəlidir («وقال صلى الله عيه وسلم…») — dua kimi göstərilmir' }
+// Matnın sonu əl ilə (cutMatn end): yalnız ilk N danışıq — sonrakı ayrı hədisdir
+const END = { 'Buxari 6026': 1 }
 async function init(oldFile) {
   const { QUOTES: OLD } = await import(pathToFileURL(path.resolve(oldFile)).href)
   const items = [], dropped = [], seen = new Map()
@@ -120,6 +141,10 @@ async function init(oldFile) {
     const o = await itemOf(d)
     const trMax = Math.max(0, ...Object.values(o.text).map(t => t.length))
     if (o.ar.length > MAX_AR || trMax > MAX_TR) return drop(q, i, `mətn sitat kartı üçün çox uzundur (ərəbcə ${o.ar.length}, tərcümə ${trMax} simvol) — hərfi mətn qısaldılmır`)
+    // Hədis: matn sonunda kəsildikdən sonra sitatın sözlərinin yarısı göstərilən mətndə qalmalıdır (dua ikinci rəvayətdədirsə
+    // — Tirmizi 3235 — matn başqa sözdür). Sitat sözləri sərbəst ola bilər (Tirmizi 1899: «رضا الله في رضا الوالدين» → 0.6).
+    const cov = d.q || d.hisn ? 1 : skelCoverage(q.ar, o.ar)
+    if (cov < MIN_CUT_COV) return drop(q, i, `sitatın sözləri göstərilən matnda yoxdur (örtük ${Math.round(cov * 100) / 100}) — matn şərh / ikinci isnaddan əvvəl kəsilir`)
     seen.set(key, `#${i}`); items.push(d)
   }
   const siteByCN = new Map()
@@ -144,8 +169,10 @@ async function init(oldFile) {
     return { dec: { c, n, h: best.x.h, m, ...(cand ? { he: cand.id } : {}) }, key: `${c}:${n}:${best.x.h}` }
   }
 
-  for (const [i, q] of OLD.entries()) {
+  for (let [i, q] of OLD.entries()) {
     const src = String(q.source || '').trim()
+    if (q.cat === 'wisdom' && RESTORE[src]) q = { ...q, cat: RESTORE[src] }
+    if (RECAT[src]) q = { ...q, cat: RECAT[src] }
     if (q.cat === 'wisdom') { drop(q, i, 'hikmət sözü: ərəb mətninin çap mənbəyi yoxdur, tərcümə bizimdir'); continue }
     const qm = /^Quran (\d+:\d+(?:-\d+)?)$/.exec(src)
     if (qm) {
@@ -165,10 +192,11 @@ async function init(oldFile) {
       const hb = hisnFlat.map(x => ({ x, cov: skelSequence(q.ar, x.ar), rev: skelCoverage(x.ar, q.ar) }))
         .filter(r => r.cov >= 0.85 && r.rev >= 0.4)
         .sort((a, b) => (b.cov - a.cov) || (a.x.ar.length - b.x.ar.length))[0]
+      if (hb && HISN_DROP[`${hb.x.ch}:${hb.x.i}`]) { drop(q, i, HISN_DROP[`${hb.x.ch}:${hb.x.i}`]); continue }
       if (hb) { await add(q, i, { cat: 'dua', hisn: [hb.x.ch, hb.x.i] }, `hisn:${hb.x.ch}:${hb.x.i}`); continue }
     }
     const r = await hadithDec(q)
-    if (r.dec) await add(q, i, { cat: q.cat, ...r.dec }, r.key)
+    if (r.dec) await add(q, i, { cat: q.cat, ...r.dec, ...(END[src] ? { end: END[src] } : {}) }, r.key)
     else drop(q, i, r.why)
   }
   fs.writeFileSync(DEC, JSON.stringify({ items, dropped }, null, 1) + '\n')
@@ -187,7 +215,7 @@ async function init(oldFile) {
 async function itemOf(d) {
   if (d.q) return quranItem(d.q, d.cat)
   if (d.hisn) return hisnItem(d.hisn, d.cat)
-  if (d.id) return siteItem(d.id, d.cat)
+  if (d.id) return siteItem(d.id, d.cat, d.end)
   return fawazItem(d, d.cat)
 }
 
@@ -199,7 +227,7 @@ async function build() {
   const lines = out.map(o => '  ' + JSON.stringify(o))
   fs.writeFileSync(OUT, `${genHeader('build-quotes.mjs', '// Qərarlar (yalnız istinadlar): src/data/quotesSources.json')}// Sitatlar — YALNIZ hərfi mənbə (sahibin qərarı, 2026-12-11), mətn dəyişdirilmir:
 //   quran — seo-data/quran (api.alquran.cloud): quran-uthmani + az.mammadaliyev / en.asad / ru.kuliev / tr.diyanet, tam ayə;
-//   hadith — ərəbcə hadith-api (Unlicense) matnı; tərcümə yalnız HadeethEnc.com (he — id; göstərəndə istinad), yoxdursa açar yoxdur;
+//   hadith — ərəbcə hadith-api (Unlicense) matnı (sonu şərh / ikinci isnaddan əvvəl kəsilib, dırnaq işarələri atılıb); tərcümə yalnız HadeethEnc.com (he — id; göstərəndə istinad), yoxdursa açar yoxdur;
 //   dua — Hisnul-Müslim (public/data/hisn) bəndi olduğu kimi, ya Quran ayəsi, ya hədis (yuxarıdakı kimi).
 // hid — saytın hədis id-si (/hadith/<id>). Hikmət (sahabə / alim sözləri) kateqoriyası çıxarılıb: çap mənbəli ərəb mətni yoxdur.
 export const QUOTES = [
