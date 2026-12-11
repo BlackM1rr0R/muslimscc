@@ -38,6 +38,7 @@ import { bumpPalm, PALM_SOURCE } from '../../utils/palms'
 import { DHIKRS } from '../../data/dhikr'
 import { readSession, sessionCount, nextSession, writeSession } from '../../utils/dhikrSession'
 import { haptic } from '../../hooks/useHaptic'
+import { HeCredit, HeNone } from '../HeCredit'
 import '../../styles/DailyRead.css'
 
 // Nəvəvi hədisləri — dil üzrə kiçik chunk (HomeToday-dakı kimi; ~8 KB gzip)
@@ -255,6 +256,10 @@ export default function DailyRead() {
               )}
             </div>
             {it.source && <p className="hp-dr__src">— {localizeSource(it.source, lang)}</p>}
+            {/* Nəvəvi hədisinin tərcüməsi HadeethEnc.com-dandır — istinad; bu dildə yoxdursa qeyd */}
+            {type === 'hadith' && lang !== 'ar' && it.he && (it.text
+              ? <HeCredit lang={lang} trLang={NAWAWI_HOME[lang] ? lang : 'en'} id={it.he} className="hp-dr__credit" />
+              : <HeNone lang={lang} className="hp-dr__credit" />)}
             {type === 'dhikr' && (
               // Görünən mətn = əlçatan ad ("Saymaq üçün toxunun 3 / 33"); aria-label yoxdur (axe: label-content-name-mismatch)
               <button type="button" className="hp-dr__tap" onClick={tap} data-testid="dr-tap">

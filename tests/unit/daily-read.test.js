@@ -15,9 +15,10 @@ import { sessionCount, nextSession, readSession, writeSession, SESSION_KEY } fro
 
 const FULL = buildDailyPools(QUOTES, DUAS_DATA)
 // vite.config.js → nawawiHomePlugin ilə eyni forma (kartın sahələri, bir dil)
+// Tərcümə/başlıq HadeethEnc-dəndir: dildə yoxdursa ingiliscəyə düşülmür (başlıq — ərəbcə)
 const nawawiHome = (lang) => NAWAWI_40.map((h) => {
-  const pickL = (o) => (o ? (o[lang] ?? o.en) : undefined)
-  return { n: h.n, ar: h.ar, title: pickL(h.title), text: lang === 'ar' ? undefined : pickL(h.text), src: pickL(h.src) }
+  const own = (o) => (o ? o[lang] : undefined)
+  return { n: h.n, he: h.he, ar: h.ar, title: own(h.title) || h.title?.ar, text: lang === 'ar' ? undefined : own(h.text), src: h.src?.[lang] ?? h.src?.en }
 })
 const DAY = dayNumber(new Date(2026, 11, 11))
 
@@ -56,7 +57,8 @@ describe('buildDailyRead — mənbələr', () => {
         expect(r.hadith.n).toBe(h.n)
         expect(r.hadith.ar).toBe(h.ar)
         expect(r.hadith.source).toBe(h.src[lang] ?? h.src.en)
-        expect(r.hadith.text).toBe(lang === 'ar' ? '' : (h.text[lang] ?? h.text.en))
+        expect(r.hadith.text).toBe(lang === 'ar' ? '' : (h.text[lang] || ''))
+        expect(r.hadith.he).toBe(h.he)
         // zikr — DHIKRS, indeks və hədəf ilə (sayğac üçün)
         const zi = dailyIndex(DHIKRS.length, d, 3)
         expect(r.dhikr.idx).toBe(zi)

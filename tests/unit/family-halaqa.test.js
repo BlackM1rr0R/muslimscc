@@ -105,12 +105,13 @@ describe('dəst — deterministik', () => {
 })
 
 describe('məzmun hovuzları saytın məlumatına istinad edir', () => {
-  it('hədislər: Nəvəvinin 40 hədisindən, yalnız Səhih Buxari / Səhih Müslim, dərəcə qeydi olmayanlar', () => {
+  it('hədislər: Nəvəvinin 40 hədisindən, yalnız Səhih Buxari / Səhih Müslim (HadeethEnc dərəcəsi: səhih)', () => {
     for (const n of HALAQA_HADITH_NS) {
       const hd = NAWAWI_40.find((x) => x.n === n)
       expect(hd, `#${n}`).toBeTruthy()
       expect(hd.src.en, `#${n}`).toMatch(/^(al-Bukhari \d+(, Muslim \d+)?|Muslim \d+)( \(with this wording\))?$/)
-      expect(hd.grade, `#${n}`).toBeUndefined()
+      // dərəcə — HadeethEnc-dən (nawawi40.js): səhih
+      expect(hd.grade?.ar, `#${n}`).toBe('صحيح')
       for (const l of LANGS) expect(hd.src[l], `#${n} ${l}`).toBeTruthy()
     }
     expect(new Set(HALAQA_HADITH_NS).size).toBe(HALAQA_HADITH_NS.length)

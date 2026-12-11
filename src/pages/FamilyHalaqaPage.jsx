@@ -23,6 +23,7 @@ import { navGroupLabel, navGroupOf } from '../data/navigation'
 import { pathFor } from '../seo/routes'
 import { pickUi } from '../utils/uiText'
 import { dayLabel } from '../utils/dayLabel'
+import { HeCredit, HeNone } from '../components/HeCredit'
 import {
   isoWeek, kitFor, readParams, shareUrl, shiftWeek, weekRange, readHalaqa,
   setHalaqaDone, setHalaqaVariant, cleanVariant, VARIANT_MAX, HALAQA_KEY, HALAQA_EVENT,
@@ -380,7 +381,10 @@ export default function FamilyHalaqaPage({ setPage }) {
                   <section className="ui-card hq-card" aria-labelledby="hq-hadith-h" data-testid="hq-hadith">
                     <h3 className="hq-card__title" id="hq-hadith-h"><Icon name="hadith" size={18} /> {t.hadith}: {hadith.title}</h3>
                     <p className="hq-ar ui-arabic" lang="ar" dir="rtl">{hadith.ar}</p>
-                    {lang !== 'ar' && hadith.text && <p className="hq-tr">{hadith.text}</p>}
+                    {/* Tərcümə HadeethEnc.com-dandır (istinadla); bu dildə yoxdursa — qeyd */}
+                    {lang !== 'ar' && (hadith.text
+                      ? <><p className="hq-tr">{hadith.text}</p>{hadith.he && <HeCredit lang={lang} trLang={['az', 'en', 'ru', 'tr'].includes(lang) ? lang : 'en'} id={hadith.he} />}</>
+                      : <HeNone lang={lang} />)}
                     <p className="hq-src"><cite dir="auto">{hadith.src}</cite> · <span className="ui-badge ui-badge--brand">{t.gradeSahih}</span></p>
                     <p className="hq-more hq-noprint">
                       <SpaLink className="ui-link" href={`${pathFor('nawawi40', pl)}#h-${hadith.n}`}>{t.openHadith}</SpaLink>

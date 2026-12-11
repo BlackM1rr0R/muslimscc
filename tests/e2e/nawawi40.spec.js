@@ -42,7 +42,9 @@ test('40 hədis: #h-12 keçidi dialoqu açır, süzgəc və «Öyrəndim»', asy
   await settle(page)
   const dlg = page.getByRole('dialog')
   await expect(dlg).toBeVisible()
-  await expect(dlg.locator('#nw-reader-title')).toHaveText('Boş işləri tərk etmək')
+  await expect(dlg.locator('#nw-reader-title')).toHaveText('Kişinin, özünə aid olmayan şeyi tərk etməsi, onun İslamının gözəlliyindəndir')
+  // tərcümə HadeethEnc.com-dandır — istinad (versiya ilə) görünür
+  await expect(dlg.getByTestId('he-credit')).toHaveAttribute('data-he', '65255')
   await dlg.getByRole('button', { name: 'Öyrəndim', exact: true }).click()
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nawawi40_learned_v1')))).toEqual([12])
   await page.keyboard.press('Escape')

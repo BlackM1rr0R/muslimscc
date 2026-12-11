@@ -439,9 +439,11 @@ const LANG_ALIASES = {
 }
 // "missing" yoxlanmayan fayllar: az → digər dillər tərcümə cədvəlləri (az açarı yoxdur)
 const SKIP_MISSING = ['src/utils/sourceNames.js']
-// Yoxlanmayan fayllar: üçüncü tərəfin mətni OLDUĞU KİMİ (scripts/build-hadith-sources.mjs yaradır) — HadeethEnc.com
-// tərcüməsi dəyişdirilmir (lisenziya), olmayan dil boş qalır; dil təmizliyi orada bizim seçimimiz deyil.
-const VERBATIM_FILES = ['src/data/hadiths.js', 'src/data/hadithSnippets.js', 'src/data/hadithFull.js']
+// Yoxlanmayan fayllar: üçüncü tərəfin mətni OLDUĞU KİMİ (scripts/build-hadith-sources.mjs, build-nawawi40.mjs,
+// build-quotes.mjs yaradır) — HadeethEnc.com / Quran nəşrləri / Hisnul-Müslim tərcüməsi dəyişdirilmir (lisenziya),
+// olmayan dil boş qalır; dil təmizliyi orada bizim seçimimiz deyil.
+const VERBATIM_FILES = ['src/data/hadiths.js', 'src/data/hadithSnippets.js', 'src/data/hadithFull.js', 'src/data/nawawi40.js',
+  'src/data/quotes.js', 'src/data/asrHadith.js']
 const LANG_ID = new Set(['lang', 'language', 'l', 'lng', 'locale', 'currentLang', 'curLang'])
 
 function analyze(rel) {

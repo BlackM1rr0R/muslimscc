@@ -126,10 +126,12 @@ function nawawiHomePlugin() {
       const lang = id.slice(1 + NAWAWI_PREFIX.length, -3)
       this.addWatchFile(file)
       const { NAWAWI_40 } = await import(pathToFileURL(file).href + '?t=' + Date.now())
-      const pickL = (o) => (o ? (o[lang] ?? o.en) : undefined)
+      // Tərcümə, başlıq, fayda — HadeethEnc (nawawi40.js): dildə yoxdursa İNGİLİSCƏYƏ DÜŞÜLMÜR (yalnız ərəbcə + "tərcümə
+      // yoxdur"); başlıq yoxdursa ərəbcə başlıq. he — HadeethEnc id (kartda HeCredit). Mənbə sətri bizimdir (5 dil).
+      const own = (o) => (o ? o[lang] : undefined)
       const list = NAWAWI_40.map(h => {
-        const b = pickL(h.benefits)
-        return { n: h.n, ar: h.ar, title: pickL(h.title), text: lang === 'ar' ? undefined : pickL(h.text), src: pickL(h.src), benefit: Array.isArray(b) ? b[0] : undefined }
+        const b = own(h.benefits)
+        return { n: h.n, he: h.he, ar: h.ar, title: own(h.title) || h.title?.ar, text: lang === 'ar' ? undefined : own(h.text), src: h.src?.[lang] ?? h.src?.en, benefit: Array.isArray(b) ? b[0] : undefined }
       })
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(list))})`
     },

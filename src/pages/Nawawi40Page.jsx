@@ -11,6 +11,7 @@ import ReaderDialog from '../components/reader/ReaderDialog'
 import MemorizeText from '../components/reader/MemorizeText'
 import { copyText, dayIndex, readJSON, shareOrCopy, writeJSON } from '../components/reader/share'
 import { NAWAWI_40, NAWAWI_INTRO, NAWAWI_SOURCES } from '../data/nawawi40'
+import { HeCredit, HeNone } from '../components/HeCredit'
 import '../styles/Nawawi40Page.css'
 // Dizayn v6 (src/motion): kart → oxu pəncərəsi morph (layoutId), grid növbə ilə,
 // hero rəqəmləri sayğacla, günün hədisinin başlığı söz-söz.
@@ -113,6 +114,12 @@ const LABELS = {
 }
 
 const pick = (o, lang) => (o && (pickUi(o, lang, 'en'))) || ''
+// HadeethEnc mətni (başlıq, tərcümə, faydalar, dərəcə): 4 əsas dildə yalnız ÖZ dili — yoxdursa ingiliscəyə
+// düşülmür (yalnız ərəbcə + "lisenziyalı tərcümə yoxdur"); əlavə dillər ingiliscə HadeethEnc mətnini görür.
+const HE_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
+const heLang = (lang) => (HE_LANGS.includes(lang) ? lang : 'en')
+const heOf = (o, lang) => (o && o[heLang(lang)]) || ''
+const titleOf = (h, lang) => heOf(h.title, lang) || h.title?.ar || ''
 const HARAKAT = /[ً-ْٰـ]/g
 const norm = (s, lang) => String(s || '').replace(HARAKAT, '').toLocaleLowerCase(lang)
 
@@ -150,7 +157,8 @@ const CITES = Object.entries(citeCounts(NAWAWI_40.map(h => String(h.src?.en || '
 // ravi zəncirini keçib oradan göstər (mətn dəyişmir, yalnız kəsilir)
 function previewText(h, lang) {
   if (lang === 'ar') return h.ar
-  const t = pick(h.text, lang)
+  const t = heOf(h.text, lang)
+  if (!t) return h.ar
   const i = t.indexOf('“')
   return i > 0 && i < t.length * 0.6 ? t.slice(i) : t
 }
@@ -222,7 +230,7 @@ export default function Nawawi40Page() {
   const searched = useMemo(() => {
     const s = norm(q.trim(), lang)
     if (!s) return NAWAWI_40
-    return NAWAWI_40.filter(h => String(h.n) === s || [pick(h.title, lang), h.ar, pick(h.text, lang), pick(h.src, lang)].some(v => norm(v, lang).includes(s)))
+    return NAWAWI_40.filter(h => String(h.n) === s || [titleOf(h, lang), h.ar, heOf(h.text, lang), pick(h.src, lang)].some(v => norm(v, lang).includes(s)))
   }, [q, lang])
   const matches = useCallback((h, f) => {
     if (f === 'all') return true
@@ -253,11 +261,11 @@ export default function Nawawi40Page() {
   const shareUrl = h ? `${window.location.origin}${window.location.pathname}#h-${h.n}` : ''
   const copy = async () => {
     if (!h) return
-    if (await copyText([h.ar, !isAr && pick(h.text, lang), `— ${pick(h.src, lang)}`, shareUrl].filter(Boolean).join('\n\n'))) flash('text')
+    if (await copyText([h.ar, !isAr && heOf(h.text, lang), `— ${pick(h.src, lang)}`, shareUrl].filter(Boolean).join('\n\n'))) flash('text')
   }
   const share = async () => {
     if (!h) return
-    const r = await shareOrCopy({ title: `${L.title} — ${h.n}. ${pick(h.title, lang)}`, text: `${pick(h.title, lang)}\n\n${h.ar}`, url: shareUrl })
+    const r = await shareOrCopy({ title: `${L.title} — ${h.n}. ${titleOf(h, lang)}`, text: `${titleOf(h, lang)}\n\n${h.ar}`, url: shareUrl })
     if (r === 'copied') flash('share')
   }
   const setFont = (d) => setFs(v => { const n = Math.min(FS_STEPS.length - 1, Math.max(0, v + d)); writeJSON(FS_KEY, n); return n })
@@ -318,7 +326,7 @@ export default function Nawawi40Page() {
               <span className="ui-badge ui-badge--accent"><Icon name="sun" size={13} /> {L.today}</span>
               <span className="nw-today__n ui-num">№ {today.n}</span>
             </div>
-            <TextEffect as="h2" id="nw-today-h" className="nw-today__title" preset="blur">{pick(today.title, lang)}</TextEffect>
+            <TextEffect as="h2" id="nw-today-h" className="nw-today__title" preset="blur">{titleOf(today, lang)}</TextEffect>
             <p className="nw-today__ar ui-arabic" lang="ar" dir="rtl">{today.ar}</p>
             <button type="button" className="ui-btn ui-btn--primary ui-btn--sm nw-today__btn" onClick={() => setCur(today.n)}>
               {L.read} <Icon name="chevron" className="ui-btn__icon ui-flip-rtl" />
@@ -371,18 +379,18 @@ export default function Nawawi40Page() {
                       <span className="nw-card__n ui-num" aria-hidden="true">{x.n}</span>
                       <span className={`ui-badge nw-src nw-src--${g}`} title={pick(x.src, lang)}>{groupLabel(x)}</span>
                       <button type="button" className={`nw-card__learn${isLearned ? ' is-on' : ''}`} aria-pressed={isLearned}
-                        onClick={() => toggleLearned(x.n)} aria-label={`${L.markLearned}: ${x.n}. ${pick(x.title, lang)}`} title={isLearned ? L.learned : L.markLearned}>
+                        onClick={() => toggleLearned(x.n)} aria-label={`${L.markLearned}: ${x.n}. ${titleOf(x, lang)}`} title={isLearned ? L.learned : L.markLearned}>
                         <Icon name="check" size={16} />
                       </button>
                     </div>
                     <h3 className="nw-card__title">
                       <button type="button" className="nw-card__open" onClick={() => openCard(x.n)}>
-                        <span className="ui-sr-only">{x.n}. </span>{pick(x.title, lang)}
+                        <span className="ui-sr-only">{x.n}. </span>{titleOf(x, lang)}
                       </button>
                     </h3>
                     <p className={`nw-card__preview${isAr ? ' ui-arabic' : ''}`} lang={isAr ? 'ar' : undefined} dir={isAr ? 'rtl' : undefined}>{previewText(x, lang)}</p>
                     <div className="nw-card__foot">
-                      {x.grade && <span className="ui-badge ui-badge--accent nw-card__grade"><Icon name="info" size={12} /> {L.gradeNote}</span>}
+                      {x.grade?.ar && x.grade.ar !== 'صحيح' && <span className="ui-badge ui-badge--accent nw-card__grade"><Icon name="info" size={12} /> {L.gradeNote}</span>}
                       {isLearned && <span className="ui-badge ui-badge--brand"><Icon name="check" size={12} /> {L.learned}</span>}
                       <span className="nw-card__read" aria-hidden="true">{L.read} <Icon name="chevron" size={14} className="ui-flip-rtl" /></span>
                     </div>
@@ -414,8 +422,8 @@ export default function Nawawi40Page() {
                 {NAWAWI_40.map((x, i) => (
                   <li key={x.n} style={{ '--i': i }}>
                     <button type="button" className={`nw-map__cell ui-num${learnedSet.has(x.n) ? ' is-learned' : ''}`}
-                      onClick={() => setCur(x.n)} title={pick(x.title, lang)}
-                      aria-label={`${x.n}. ${pick(x.title, lang)}${learnedSet.has(x.n) ? ` — ${L.learned}` : ''}`}>
+                      onClick={() => setCur(x.n)} title={titleOf(x, lang)}
+                      aria-label={`${x.n}. ${titleOf(x, lang)}${learnedSet.has(x.n) ? ` — ${L.learned}` : ''}`}>
                       {x.n}
                     </button>
                   </li>
@@ -489,7 +497,7 @@ export default function Nawawi40Page() {
       >
         {h && (
           <div className="nw-read" style={{ '--nw-fs': FS_STEPS[fs] }}>
-            <h2 id="nw-reader-title" className="nw-read__title">{pick(h.title, lang)}</h2>
+            <h2 id="nw-reader-title" className="nw-read__title">{titleOf(h, lang)}</h2>
             <div className="nw-read__tools">
               <button type="button" className={`ui-chip nw-read__memo`} aria-pressed={memo} onClick={() => setMemo(m => !m)}>
                 <Icon name="eye" size={15} /> {L.memorize}
@@ -515,16 +523,19 @@ export default function Nawawi40Page() {
             {memo && (isAr || memoTarget === 'ar')
               ? <MemorizeText text={h.ar} lang="ar" dir="rtl" className="nw-read__ar ui-arabic" labels={{ next: L.memoNext, all: L.memoAll, hide: L.memoHide }} />
               : <p className="nw-read__ar ui-arabic" lang="ar" dir="rtl">{h.ar}</p>}
-            {!isAr && (memo && memoTarget === 'tr'
-              ? <MemorizeText text={pick(h.text, lang)} className="nw-read__text" labels={{ next: L.memoNext, all: L.memoAll, hide: L.memoHide }} />
-              : <p className="nw-read__text">{pick(h.text, lang)}</p>)}
+            {!isAr && (memo && memoTarget === 'tr' && heOf(h.text, lang)
+              ? <MemorizeText text={heOf(h.text, lang)} className="nw-read__text" labels={{ next: L.memoNext, all: L.memoAll, hide: L.memoHide }} />
+              : heOf(h.text, lang) && <p className="nw-read__text">{heOf(h.text, lang)}</p>)}
+            {!isAr && (heOf(h.text, lang)
+              ? <HeCredit lang={lang} trLang={heLang(lang)} id={h.he} className="nw-read__credit" />
+              : <HeNone lang={lang} className="nw-read__credit" />)}
 
             <p className="nw-read__src"><Icon name="books" size={15} /> <span><strong>{L.source}:</strong> <cite>{pick(h.src, lang)}</cite></span></p>
-            {h.grade && <p className="nw-read__grade"><Icon name="info" size={15} /> <span><strong>{L.grade}:</strong> {pick(h.grade, lang)}</span></p>}
-            {(h.benefits?.[lang] || h.benefits?.en)?.length > 0 && (
+            {heOf(h.grade, lang) && <p className="nw-read__grade"><Icon name="info" size={15} /> <span><strong>{L.grade}:</strong> {heOf(h.grade, lang)}</span></p>}
+            {heOf(h.benefits, lang).length > 0 && (
               <div className="nw-read__benefits">
                 <h3 className="nw-read__btitle"><Icon name="bulb" size={15} /> {L.benefits}</h3>
-                <ul>{(pickUi(h.benefits, lang, 'en')).map((b, i) => <li key={i}>{b}</li>)}</ul>
+                <ul>{heOf(h.benefits, lang).map((b, i) => <li key={i}>{b}</li>)}</ul>
               </div>
             )}
             <div className="nw-read__actions">

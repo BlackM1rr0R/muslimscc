@@ -1,2414 +1,2602 @@
-// ═══════════════════════════════════════════════════════
-// İMAM NƏVƏVİNİN QIRX HƏDİSİ (əl-Ərbəun ən-Nəvəviyyə) — 42 hədis
-// Ərəb mətni: fawazahmed0/hadith-api «ara-nawawi» (yalnız mənbə/qiymət
-// hissəsi ayrılıb, kodlaşma xətaları düzəldilib). Mənbə nömrələri Buxari,
-// Müslim, Tirmizi, Əbu Davud, Nəsai, İbn Macə nəşrləri ilə yoxlanılıb.
-// grade — isnadı barədə alimlərin (İbn Rəcəb, Albani) qeydi olan hədislər.
-// ═══════════════════════════════════════════════════════
+// Avtomatik yaradılır: node scripts/build-nawawi40.mjs — əl ilə redaktə etmə
+// Nəvəvinin 40 hədisi: əsas (ərəb mətni, mənbə, HadeethEnc id) — nawawi40Base.js; tərcümə, başlıq, faydalar,
+// dərəcə — HadeethEnc.com rəsmi CSV-sindən OLDUĞU KİMİ (şərtlər: dəyişməmək, mənbə + versiya; səhifədə HeCredit).
+// Dildə HadeethEnc tərcüməsi yoxdursa açar yazılmır: səhifə yalnız ərəbcəni + "lisenziyalı tərcümə yoxdur" göstərir.
+import { NAWAWI_BASE } from './nawawi40Base.js'
 
-export const NAWAWI_INTRO = {
-  az: "İmam Yəhya ibn Şərəf ən-Nəvəvi (631–676 h.) bu kiçik toplunu dinin əsas qaydalarını özündə cəmləyən qırx iki hədisdən tərtib etmişdir; alimlər onların hər birini İslamın böyük əsaslarından biri sayırlar. Hədislərin çoxu Buxari və Müslimin «Səhih»lərindəndir, qalanlarının dərəcəsi isə hər hədisin altında göstərilir. Faydalar İbn Dəqiq əl-İd, İbn Rəcəb («Cəmiul-ülum vəl-hikəm») və İbn Useyminin şərhlərinə əsaslanır.",
-  en: "Imam Yahya ibn Sharaf an-Nawawi (631–676 AH) compiled this short collection of forty-two hadith, each of which the scholars regard as one of the great foundations of the religion. Most of them are from the Sahihs of al-Bukhari and Muslim; the grading of the rest is noted under each hadith. The benefits are drawn from the explanations of Ibn Daqiq al-Id, Ibn Rajab (Jami’ al-Ulum wal-Hikam) and Ibn Uthaymin.",
-  ru: "Имам Яхья ибн Шараф ан-Навави (631–676 г. х.) составил этот небольшой сборник из сорока двух хадисов, каждый из которых учёные считают одной из великих основ религии. Большинство из них — из «Сахихов» аль-Бухари и Муслима, а степень достоверности остальных указана под каждым хадисом. Польза извлечена из разъяснений Ибн Дакик аль-Ида, Ибн Раджаба («Джами‘ аль-‘улюм ва-ль-хикам») и Ибн ‘Усаймина.",
-  ar: "جمع الإمام يحيى بن شرف النووي (631–676هـ) هذا المتن المختصر من اثنين وأربعين حديثًا، كلُّ حديث منها قاعدة عظيمة من قواعد الدين. وأكثرها في صحيحي البخاري ومسلم، وبُيِّنت درجة غيرها تحت كل حديث. والفوائد مستخرجة من شروح ابن دقيق العيد وابن رجب (جامع العلوم والحكم) وابن عثيمين.",
-  tr: "İmam Yahya b. Şeref en-Nevevi (631–676 h.) bu kısa eseri, her biri âlimlerce dinin büyük temellerinden sayılan kırk iki hadisten derlemiştir. Hadislerin çoğu Buhari ve Müslim’in «Sahih»lerindendir; diğerlerinin derecesi her hadisin altında belirtilmiştir. Faydalar İbn Dakikü’l-İd, İbn Receb («Camiu’l-Ulum ve’l-Hikem») ve İbn Useymin’in şerhlerinden alınmıştır.",
+export { NAWAWI_INTRO, NAWAWI_SOURCES } from './nawawi40Base.js'
+
+/** HadeethEnc CSV versiyası (dil → versiya) */
+export const NAWAWI_HE_VERSION = {"az":"1.31.0","en":"1.25.0","ru":"2.25.0","tr":"1.71.0"}
+
+const HE = {
+ "1": {
+  "title": {
+   "ar": "إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى",
+   "az": "Əməllər niyyətlərə görədir. Hər kəsə yalnız niyyət etdiyi şey vardır",
+   "en": "Verily, the reward of deeds depends on intentions, and each person will be rewarded according to what he intended",
+   "ru": "“Поистине, все дела [оцениваются] только по намерениям, и, поистине, каждому человеку [достанется] лишь то, что он намеревался [обрести]",
+   "tr": "Ameller ancak niyetlere göredir. Herkes için ancak niyet ettiği şey vardır"
+  },
+  "text": {
+   "az": "Möminlərin əmiri Əbu Hafs Ömər bin Xattab (Allah ondan razı olsun) demişdir: Mən Allah Rəsulunun (salləllahu aleyhi va səlləm) belə dediyini eşitdim: \"Əməllər niyyətlərə görədir. Hər kəsə yalnız niyyət etdiyi şey vardır. Kimin hicrəti Allah və Onun Rəsulu üçün olarsa, onun hicrəti, Allah və Onun Rəsulu üçün olar. Kimin də hicrəti, əldə edəcəyi dünya malına və ya evlənəcəyi qadına görə olarsa, onun hicrəti hicrət etdiyi şey üçün olar\".",
+   "en": "The Commander of the Believers, Abu Hafs ‘Umar ibn al-Khattāb (may Allah be pleased with him) reported: I heard the Messenger of Allah (ﷺ) say: \"Verily, the reward of deeds depends on intentions, and each person will be rewarded according to what he intended. So, he whose emigration is for the sake of Allah and His Messenger, his emigration will be for the sake of Allah and His Messenger, and he whose emigration is to achieve some worldly gain or take some woman in marriage, his migration will be for what he has migrated for.\"",
+   "ru": "Повелитель правоверных Абу Хафс ‘Умар ибн аль-Хаттаб, да будет доволен им Аллах, передал: «Я слышал, как Посланник Аллаха, да благословит его Аллах и приветствует, сказал: “Поистине, все дела [оцениваются] только по намерениям, и, поистине, каждому человеку [достанется] лишь то, что он намеревался [обрести]. Тот, чье переселение было к Аллаху и Его Посланнику, переселится к Аллаху и Его Посланнику, а тот, чье переселение было ради обретения мирских благ или ради женитьбы на женщине, переселится [лишь] к тому, к чему он переселялся”»",
+   "tr": "Müminlerin Emiri Ebû Hafs Ömer İbnu'l-Hattâb -radıyallahu anh-'dan rivayet edildiğine göre, o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem-'i şöyle buyururken işittim: «Ameller ancak niyetlere göredir. Herkes için ancak niyet ettiği şey vardır.  Kimin hicreti Allah'a ve Rasûlüne ise, onun hicreti Allah'a ve Rasûlünedir. Kim de elde edeceği bir dünyalığa veya evleneceği bir kadına kavuşmak için hicret etmişse, onun hicreti de hicret ettiği şeyedir.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الحث على الإخلاص، فإن الله لا يقبل من العمل إلا ما ابتُغي به وجهه.",
+    "الأعمال التي يُتَقَرَّبُ بها إلى الله عز وجل إذا فعلها المكلف على سبيل العادة ليس له ثواب عليها، حتى يقصِدَ بها التقرب إلى الله.",
+    "النية يفرق بها بين العبادات بعضها عن بعض وأيضًا العبادات عن العادات."
+   ],
+   "az": [
+    "İxlasa təşviq, çünki Allah yalnız Onun razılığı üçün edilmiş əməli qəbul edir.",
+    "İzzət və cəlal sahibi olan Allaha yaxınlaşdıran əməlləri mükəlləf olan insan adət olaraq edərsə, bunları Allah üçün etmədikcə, savab əldə etməz.",
+    "Niyyət ibadətləri bir-birindən, həmçinin ibadətlərlə adətləri bir-birindən ayırır."
+   ],
+   "en": [
+    "The Hadīth urges us to be sincere, for Allah only accepts the deeds that are intended for His sake.",
+    "If a legally accountable person performs the deeds that are to be done to gain Allah's pleasure by way of habit, he will only be rewarded for them if he intends to draw close to Allah Almighty by doing them.",
+    "The intention serves to distinguish between acts of worship themselves and also separates acts of worship from habits."
+   ],
+   "ru": [
+    "Побуждение к искренности, ведь Аллах принимает только те дела, которые совершены ради Его лика.",
+    "Если дееспособный человек совершает деяния, посредством которых приближаются к Всемогущему и Великому Аллаху, но делает их по привычке, то он не получит за них вознаграждения до тех пор, пока не вознамерится совершать их с целью приближения к Аллаху.",
+    "Именно посредством намерения можно отличить одни виды поклонения от других, а также отделить поклонение от обычных действий."
+   ],
+   "tr": [
+    "İhlaslı olmak teşvik edilmiştir. Zira Allah Teâlâ rızası için yapılan amelden başkasını kabul etmez.",
+    "Allah -Azze ve Celle-'ye yaklaştıran amelleri âdet olarak yapan kimse, Allah'a yakınlaşmayı kastetmedikçe kendisine bir sevap verilmez.",
+    "Niyet, ibadetlerin birbirinden ayırt edilmesini sağladığı gibi, ibadetlerle âdetlerin birbirinden ayrılmasını da sağlar."
+   ]
+  }
+ },
+ "2": {
+  "title": {
+   "ar": "الإسلام أن تشهد أن لا إله إلا الله، وأن محمدا رسول الله، وتقيم الصلاة، وتؤتي الزكاة، وتصوم رمضان، وتحج البيت إن استطعت إليه سبيلا",
+   "az": "İslam, Allahdan başqa ibadətə layiq ilah olmadığına, Muhəmmədin Allahın elçisi olduğuna şəhadət etməyin, namaz qılmağın, zəkat verməyin, Ramazan ayının orucunu tutmağın və imkanın olduğu təqdirdə Allahın evini (Kəbəni) həcc etməyindir",
+   "en": "Islam is to testify that there is no god but Allah and that Muhammad is the Messenger of Allah, to establish prayer, to pay Zakah, to fast Ramadan, and to perform Hajj to the House if you are able to find a way thereto",
+   "ru": "Суть ислама заключается в том, чтобы ты засвидетельствовал, что нет божества достойного поклонения, кроме Аллаха, и что Мухаммад — Посланник Аллаха, совершал молитвы, давал закят, соблюдал пост во время рамадана и совершил хадж к Дому (Каабе), если у тебя будет такая возможность",
+   "tr": "İslâm, Allah’tan başka hak ilah olmadığına ve Muhammed’in Allah’ın rasûlü olduğuna şahitlik etmen, namazı dosdoğru kılman, zekâtı (tastamam) vermen, ramazan orucunu (eksiksiz) tutman, yoluna güç yetirebilirsen Kâbe’yi hac etmendir"
+  },
+  "text": {
+   "az": "Ömər bin Əl Xattabdan (Allah ondan razı olsun) rəvayət edildiyinə görə o belə dedi: Bir gün biz Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) ətrafında oturduğumuz zaman qəflətən içəriyə dümağ paltarlı, zil qara saçlı, üzərində səfərdən əsər-əlamət olmayan və  heç birimizin  tanımıdığı bir adam daxil oldu. O Peyğəmbərin (Allahın salavatı və salamı onun üzərinə olsun)  önündə oturub, dizlərini onun dizlərinə söykədi. Sonra əllərini dizləri üzərinə qoyub belə dedi:\n\"Ey Muhəmməd, mənə islam haqqında xəbər ver!\"\nAllah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun) buyurdu: \"İslam, Allahdan başqa ibadətə layiq ilah olmadığına, Muhəmmədin Allahın elçisi olduğuna şəhadət etməyin, namaz qılmağın, zəkat verməyin, Ramazan ayının orucunu tutmağın və imkanın olduğu təqdirdə Allahın evini (Kəbəni) həcc etməyindir.\" \nSual verən şəxs: \"doğru söylədin\" - dedi. \n\"Biz buna təəccübləndik, o həm soruşur, həm də təsdiqləyirdi.\"\nSonra o dedi: \"Ey Muhəmməd, mənə iman haqqında xəbər ver!\". Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun) dedi: \"İman: Allaha, Onun mələklərinə, peyğəmbərlərinə, kitablarına, axirət gününə və qədərə - xeyrinə və şərinə - inanmağındır.\"\nSual sahibi: \"Doğru söylədin.\" dedi. Sonra: \"Ey Muhamməd! Mənə İhsan haqqında söylə\" deyə buyurdu. Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun):\n\"İhsan odur ki, Allaha ibadəti  sanki Onu görürmüşsən kimi edirsən, əgər bunu bacarmasan, O səni görürmüş kimi ibadət et.\" deyə cavab verdi. \nSual sahibi (bu dəfə): \"Qiyamət nə vaxt qopacaq?\" deyə soruşdu. Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun):\n\"Soruşulan bu xüsusda  soruşandan daha məlumatlı deyildir.\" - deyə cavab verdi. Həmin adam təkrar sual verdi: \"O halda, Qiyamətin əlamətləri nədir?\". Peyğəmbər (Allahın salavatı və salamı onun üzərinə olsun) buyurdu:\n\"Cariyənin öz ağasını dünyaya gətirməsi, həmçinin yalın ayaq, çılpaq, yoxsul çobanların (yəni bədəvilərin), yüksək binalar tikməkdə bir birilərilə yarışdıqlarını görməyindir.\" \nSonra həmin şəxs çıxıb getdi.\n(Ömər dedi): Bir müddət dayandım, sonra Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun) mənə:\n\"Ey Ömər! O sualları soruşan şəxsin kim olduğunu bilirsənmi?\" deyərək soruşdu. Dedim: \"Allah və Rəsulu doğrusunu bilir.\" Peyəmbər (Allahın salavatı və salamı onun üzərinə olsun) buyurdu: \"O, Cəbrayıl idir. Sizə dininizi öyrətmək üçün gəlmişdi.\"",
+   "en": "‘Umar ibn al-Khattāb (may Allah be pleased with him) reported: One day, we were sitting with the Messenger of Allah (may Allah's peace and blessings be upon him) when there appeared before us a man dressed in extremely white clothes and had very black hair. No traces of travel were visible on him, and none of us knew him. He came in and sat down opposite the Prophet (may Allah's peace and blessings be upon him), rested his knees against his, and placed the palms of his hands on his (the Prophet's) thighs. He said: \"O Muhammad, tell me about Islam.\" The Messenger of Allah (may Allah's peace and blessings be upon him) said: \"Islam is to testify that there is no god but Allah and that Muhammad is the Messenger of Allah, to establish prayer, to pay Zakah, to fast Ramadan, and to perform Hajj to the House if you are able to find a way thereto.\" He said: \"You have spoken the truth.\" We wondered how he asked him and affirmed his truthfulness. Then, he said: \"Tell me about Imān (faith).\" He said: \"It is to believe in Allah, His angels, His books, His messengers, and the Last Day, and believe in the divine decree, the pleasant and unpleasant aspects thereof.\" Then, he said: \"You have spoken the truth.\" Then, he said: \"Tell me about ihsān.\" He said: \"It is to worship Allah as if you see Him, for if you do not see Him, He sees you.\" He said: \"Tell me about the Hour.\" He said: \"The one questioned about it knows no more than the questioner.\" He said: \"Then, tell me about its signs.\" He said: \"The slave girl will give birth to her mistress, and you will see the barefoot, naked, and destitute herdsmen competing in constructing lofty buildings.\" Then, he departed. I stayed for a while, and then he said to me: \"O 'Umar, do you know who the questioner was?\" I said: \"Allah and His Messenger know best.\" He said: \"He was Jibrīl (Gabriel). He came to teach you your religion.\"",
+   "ru": "Передаётся, что ‘Умар ибн аль-Хаттаб (да будет доволен им Аллах) сказал: «Однажды, когда мы находились в обществе Посланника Аллаха (да благословит его Аллах и приветствует), к нам неожиданно подошел какой-то человек в ослепительно белых одеждах с иссиня-черными волосами, по виду которого нельзя было сказать, что он находится в пути, и которого никто из нас не знал. Он сел напротив Пророка (да благословит его Аллах и приветствует) так, что колени их соприкоснулись, положил свои ладони себе на бедра и сказал: “О Мухаммад, поведай мне об исламе”. Посланник Аллаха (да благословит его Аллах и приветствует) сказал: “Суть ислама заключается в том, чтобы ты засвидетельствовал, что нет божества достойного поклонения, кроме Аллаха, и что Мухаммад — Посланник Аллаха, совершал молитвы, давал закят, соблюдал пост во время рамадана и совершил хадж к Дому (Каабе), если у тебя будет такая возможность”. Этот человек сказал: “Ты сказал правду”, — а мы подивились тому, что он задает Пророку (да благословит его Аллах и приветствует) вопросы и подтверждает правдивость его слов. Потом он сказал: “А теперь поведай мне о вере”. Посланник Аллаха (да благословит его Аллах и приветствует) сказал: “Суть веры заключается в том, чтобы ты уверовал в Аллаха, и в Его ангелов, и в Его Писания, и в Его посланников и в Последний день, а также в том, чтобы уверовал ты в предопределенность как хорошего, так и дурного”, — и этот человек снова сказал: “Ты сказал правду”. Потом он сказал: “Поведай мне о чистосердечии (ихсан)”. Посланник Аллаха (да благословит его Аллах и приветствует) сказал: “Суть чистосердечия в том, чтобы ты поклонялся Аллаху так, будто видишь Его, а если ты Его не видишь, то помня о том, что Он, поистине, видит тебя”. Потом он сказал: “А теперь поведай мне об этом Часе”. Посланник Аллаха (да благословит его Аллах и приветствует) сказал: “Тот, кого спрашивают о нем, знает не больше задающего вопрос”. Он сказал: “Тогда поведай мне о его признаках”. Посланник Аллаха (да благословит его Аллах и приветствует) сказал: “Признаком приближения этого Часа станет то, что рабыня породит свою госпожу, и то, что ты увидишь, как босые, нагие и неимущие пастухи овец будут стараться превзойти друг друга в высоте своих жилищ”. А потом этот человек ушел. Когда же прошло некоторое время, Посланник Аллаха (да благословит его Аллах и приветствует) спросил: “О ‘Умар, известно ли тебе, кто задавал эти вопросы?” Я сказал: “Аллах и Посланник Его знают об этом лучше”. Тогда он сказал: “Поистине это — Джибриль, явившийся к вам, чтобы научить вас вашей религии”».",
+   "tr": "Ömer b. el-Hattâb -radıyallahu anh-'dan rivayet edildiğine göre şöyle demiştir: Bir gün Rasûlullah -sallallahu aleyhi ve sellem-’in yanında bulunduğumuz sırada, elbisesi beyaz mı beyaz, saçları siyah mı siyah, yoldan gelmiş bir hali olmayan ve içimizden kimsenin tanımadığı bir adam çıkageldi. Nebi -sallallahu aleyhi ve sellem-’in önüne oturdu, dizlerini Peygamber Efendimiz ’in dizlerine dayadı, ellerini (kendi) dizlerinin üstüne koydu ve: \"Ey Muhammed, bana İslam’ı anlat!\" dedi. Rasûlullah -sallallahu aleyhi ve sellem-: «İslâm, Allah’tan başka hak ilah olmadığına ve Muhammed’in Allah’ın rasûlü olduğuna şahitlik etmen, namazı dosdoğru kılman, zekâtı (tastamam) vermen, ramazan orucunu (eksiksiz) tutman, yoluna güç yetirebilirsen Kâbe’yi hac etmendir.» diye buyurdu. Adam: \"Doğru söyledin\" dedi. Onun hem sorup hem de tasdik etmesine şaşırdık. Adam: \"Şimdi de imanı anlat bana\" dedi. Rasûlullah sallallahu aleyhi ve sellem: «Allah’a, meleklerine, kitaplarına, peygamberlerine, ahiret gününe iman etmendir. Yine hayrı ve şerri ile kadere iman etmendir.» diye buyurdu. Adam tekrar: \"Doğru söyledin\", diye tasdik etti ve: \"Peki ihsan nedir, onu da anlat\", dedi. Rasûlullah -sallallahu aleyhi ve sellem-: «İhsan, Allah’a O'nu görüyor gibi ibadet etmendir. Sen, O'nu görmüyorsan da O seni mutlaka görür.» diye buyurdu. Adam yine: \"Doğru söyledin\" dedi, sonra da: \"Kıyamet ne zaman kopacak?\" diye sordu. Nebi -sallallahu aleyhi ve sellem-: «Kendisine soru yöneltilen, bu konuda sorandan daha bilgili değildir.» cevabını verdi. Adam: \"O halde alametlerini  söyle\", dedi. Rasûlullah -sallallahu aleyhi ve sellem-: «Annelerin, kendilerine cariye muamelesi yapacak çocuklar doğurması, yalın ayak, çıplak koyun çobanlarının, yüksek binalar yapmakta birbirleriyle yarışmalarıdır.» buyurdu. Adam kalkıp gitti. Ben bir süre öylece kalakaldım. Daha sonra Peygamber Efendimiz -sallallahu aleyhi ve sellem-: « Ey Ömer! Soru soran kişi kimdi, biliyor musun?» diye buyurdu. Ben: \"Allah ve Rasûlü daha iyi bilir\", dedim. Rasûlullah -sallallahu aleyhi ve sellem-: « O Cebrâil’di, size dininizi öğretmeye geldi.» diye buyurdu."
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "حُسْن خُلُقِ النبي صلى الله عليه وسلم، وأنه يجلس مع أصحابه ويجلسون إليه.",
+    "مشروعية الرفق بالسائل وتقريبه، ليتمكن من السؤال غير مُنْقَبِضٍ ولا خائف.",
+    "الأدب مع المعلِّم كما فعل جبريل عليه السلام، حيث جلس أمام النبي صلى الله عليه وسلم جِلْسَة المتأدِّب ليأخذ منه.",
+    "أركان الإسلام خمسة، وأصولَ الإيمان ستة.",
+    "عند اجتماع الإسلام والإيمان يُفسَّر الإسلام بالأمور الظاهرة، والإيمان بالأمور الباطنة.",
+    "بيان أن الدين درجات متفاوتة، فالدرجة الأولى :الإسلام، والثانية :الإيمان، والثالثة: الإحسان، وهو أعلاها.",
+    "الأصل في السائل عدم العلم، والجهل هو الباعث على السؤال، لذلك عَجِب الصحابةُ من سؤالِه وتصديقِه.",
+    "البدء بالأهمِّ فالأهمِّ؛ لأنَّه بُدىء بالشهادَتين في تفسير الإسلام، وبُدىء بالإيمان بالله في تفسير الإيمان.",
+    "سؤال أهل العلم ما لا يجهله السائل، ليعلم غيره.",
+    "علم الساعة مِمَّا استأثر الله بعلمه."
+   ],
+   "az": [
+    "Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) sahabələrlə birgə oturması və səhabələrin də onun ətrafında toplanması, onun gözəl əxlaqının göstəricisindəndir.",
+    "Soruşan kəsin qorxmadan və sıxınmadan sual verə bilməsi üçün ona qarşı yumşaq olmaq və yaxınlaşmasına icazə vermək.",
+    "Müəllimə qarşı ədəb. Cəbrayıl (Allahın salamı üzərinə olsun) Peyğəmbərin (Allahın salavatı və salamı onun üzərinə olsun) önündə öyrənmək istəyən ədəbli bir tələbə  kimi əyləşir.",
+    "İslamın rükunları beşdir, imanın əsasları altıdır.",
+    "İslam və iman bir yerdə qeyd edilkdə, İslam zahiri əməllər, iman isə daxili əməllər olaraq şərh edilir.",
+    "Dinin dərəcələrinin ardıcıllıqla fərqliliyi bəyan edilmişdir, ilk dərəcə İslamdır, ikinci iman, üçüncü isə ihsandır ki, o da ən yüksək dərəcədir.",
+    "Adətən sual verən kəs bilmədiyi şeyi soruşar, bilmədiyi üçün sual verər. Ona görə sahabələr verilən suala və onun təsdiqinə təəccüb etdilər.",
+    "Məsələlər ən önəmli olanlarla başlanır. Buna görə də İslamın izahında birinci olaraq şəhadət kəliməsi ilə, imanın izahında isə Allaha imanla başlanılmışdır.",
+    "Sual verən kəsin bildiyi bir şeyi başqalarının öyrənməsi üçün elm əhlindən soruşması.",
+    "Qiyamətin qopacaq vaxtının bilgisi yalnız Allaha məxsusdur."
+   ],
+   "en": [
+    "The Hadīth shows the Prophet’s good manners and that he would sit with his Companions, and they would attend to him.",
+    "A questioner should be treated in a gentle and friendly manner so that he can pose the question without reservation or fear.",
+    "A teacher should be treated in a polite manner, as Jibrīl (peace be upon him) sat down before the Prophet (may Allah’s peace and blessings be upon him) in a polite way to learn from him.",
+    "The pillars of Islam are five and the fundamentals of faith are six.",
+    "When Islam and faith are mentioned together, Islam is taken to refer to the outward aspects, whereas faith is taken to refer to the inward ones.",
+    "Religion has varying levels. The first level is Islam, the second is Imān (faith), and the third is ihsān, which is the highest one.",
+    "A questioner typically lacks knowledge, and it is his ignorance that drives him to ask. Therefore, the Companions wondered that he posed the question and affirmed the soundness of the answer.",
+    "First things first. He began with the two testimonies of faith when defining Islam and began with belief in Allah when defining faith.",
+    "A scholar may be asked about something the questioner already knows so that others can learn it.",
+    "Knowledge about the Hour is part of the knowledge Allah kept to Himself alone."
+   ],
+   "ru": [
+    "Этот хадис описывает прекрасный нрав Пророка (да благословит его Аллах и приветствует) и то, что он сидел со своими сподвижниками (да будет доволен ими Аллах) и они сидели в его обществе.",
+    "Узаконенность шариатом проявления доброты к вопрошающему и сближение с ним, дабы он мог обращаться без смущения и страха.",
+    "Вежливость по отношению к учителю, подобно тому, как поступил Джибриль (мир ему), когда он сел перед Пророком (да благословит его Аллах и приветствует) порядочным образом, чтобы перенять у него знания.",
+    "Ислам имеет пять столпов, а иман (вера) имеет шесть основ.",
+    "Когда ислам и иман (вера) объединяются и используются в одном контексте, ислам интерпретируется как внешние дела, а иман (вера) - как внутренние.",
+    "Разъяснение того, что религия имеет различные степени. Первая — это Ислам, вторая — это Иман (вера) и третья — это Аль-Ихсан (чистосердечие), которая является самой наивысшей среди них.",
+    "Обычно у задающего вопрос отсутствует знание, а невежество побуждает к тому, чтобы задавать вопрос. Поэтому сподвижники удивились тому, что он задавал вопрос и сам же подтверждал правоту ответа.",
+    "Начинать следует с самого важного, ведь объяснение Ислама было начато с двух свидетельств, а объяснение веры (имана) - с веры в Аллаха.",
+    "Задавать вопрос обладающим знанием относительно того, о чём сам спрашивающий осведомлён с целью того, чтобы об этом узнали и другие.",
+    "Знание о Судном Часе — это то, что известно исключительно Аллаху."
+   ],
+   "tr": [
+    "Nebi -sallallahu aleyhi ve sellem-'in güzel ahlakı ifade edilmiştir. Ashabı ile oturması ve onların etrafında toplanmaları bunun bir örneğidir.",
+    "Soru soran kişiye karşı nazik olmak, sıkılıp korkmadan soru sorabilmesi için yakınına gelmesine izin verilmesinin meşru oluşu ifade edilmiştir.",
+    "Cebrâil -aleyhisselam-'ın Nebi -sallallahu aleyhi ve sellem-'in önüne oturduğunda yaptığı gibi hocaya karşı edepli olmak gerekir. Cebrâil -aleyhisselam- öğrenmek isteyen edepli bir öğrenci şeklinde oturmuştur.",
+    "İslam'ın şartı beş, imanın şartı ise altıdır.",
+    "İslam ile iman bir arada zikredildiğinde İslam zahiri ameller, iman ise batini ameller olarak tefsir edilir.",
+    "Dinin farklı mertebeleri olduğu açıklanmıştır. Birincisi İslam, ikincisi iman, üçüncüsü ihsandır ve bu mertebeler arasında en üstünü budur.",
+    "Soru soran kişi asılda bilgisi olmayan şeyi sorar. Bilgisizliği onu soru sormaya yöneltir. Bundan dolayı sahabeler bu adamın hem sorup hem de cevabı doğrulamasına şaşırmıştır.",
+    "Öncelik sırasına göre en önemli olandan başlanır. İslam'ın şartlarında kelime-i şahadet ile, imanın şartlarında ise Allah'a iman ile başlanmıştır.",
+    "Soru soran kişinin bildiği bir şeyi, başkaları da öğrensin diye âlimlere sorması caizdir.",
+    "Kıyametin ne zaman kopacağı yalnızca Yüce Allah'ın bildiği bir husustur."
+   ]
+  }
+ },
+ "3": {
+  "title": {
+   "ar": "بني الإسلام على خمس",
+   "az": "İslam beş təməl üzərində qurulub",
+   "en": "Islam is built on five",
+   "ru": "Ислам построен на пяти",
+   "tr": "İslam dini beş esas üzerine bina edilmiştir"
+  },
+  "text": {
+   "az": "Əbu Abdurrahman Abdullah bin Ömər bin Xattab (Allah ondan razı olsun) demişdir: Mən Allah Rəsulunun (salləllahu aleyhi va səlləm) belə dediyini eşitdim: \"İslam beş təməl üzərində qurulub: Allahdan başqa ibadətə layiq haqq məbud olmadığına, Muhəmmədin Onun qulu və rəsulu olduğuna şəhadət etmək, namaz qılmaq, zəkat vermək, Allahın evini həcc etmək və Ramazan orucunu tutmaq\".",
+   "en": "Abu ‘Abdur-Rahmān ‘Abdullah ibn ‘Umar ibn al-Khattāb (may Allah be pleased with him) reported: I heard the Messenger of Allah (ﷺ) say: \"Islam is built on five: testifying that there is no god but Allah and that Muhammad is His slave and Messenger, establishing prayer, giving Zakah, performing Hajj to the (Sacred) House, and fasting Ramadān.\"",
+   "ru": "Абу ‘Абд-ар-Рахман ‘Абдаллах ибн ‘Умар ибн аль-Хаттаб, да будет доволен Аллах им и его отцом, передал: «Я слышал, как Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Ислам построен на пяти - на свидетельстве, что нет божества кроме Аллаха, и что Мухаммад посланник Аллаха, на выстаивании молитвы, на выплате закята, на совершении паломничества и на посте в месяц рамадан».",
+   "tr": "Ebû Abdurrahman Abdullah b. Ömer İbnu'l-Hattâb -radıyallahu anh-'dan rivayet edildiğine göre, o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem-'i şöyle buyururken işittim: «İslam dini beş esas üzerine bina edilmiştir: Allah'tan başka hak ilah olmadığına ve Muhammed'in Allah'ın kulu ve rasûlü olduğuna şehadet etmek, namaz kılmak, zekât vermek, hacca gitmek ve Ramazan orucunu tutmak.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "تلازم الشهادتين، فلا تصح أحدهما إلا بالأخرى؛ لذا جعلهما ركنًا واحدًا.",
+    "الشهادتان هما أساس الدين، فلا يُقبل قولٌ ولا عملٌ إلا بهما."
+   ],
+   "az": [
+    "İki şəhadətin bir-birindən ayrılmazlığı, ona görə də onlardan biri digəri olmadan etibarlı deyil. Buna görə də, şəriət onları birlikdə - bir sütun edib.",
+    "İki şəhadətin dinin əsası olması, bu iki şəhadətsiz nə söz, nə də əməl qəbul deyildir."
+   ],
+   "en": [
+    "The two testimonies of faith are inseparable, i.e., none of them is valid without the other; hence, he considered them one pillar.",
+    "The two testimonies of faith are the core of the religion; hence, they are essential for the validity of any saying or deed."
+   ],
+   "ru": [
+    "Неотделимость двух свидетельств: одно из них не действительно без другого, и именно поэтому они объединены в один столп.",
+    "Два свидетельства единобожия — это основа религии, и никакие слова или деяния не принимаются без них."
+   ],
+   "tr": [
+    "İslam'ın ilk şartındaki kelime-i tevhide şahitlik etmenin iki kısmı birbirinden ayrılmaz. Dolayısıyla biri olmadan diğeri geçerli değildir. Bundan dolayı bir şart olarak belirlenmiştir.",
+    "Kelime-i tevhide şahitlik etmek dinin temelidir ve bunlar olmadan hiçbir söz ve amel kabul edilmez."
+   ]
+  }
+ },
+ "4": {
+  "title": {
+   "ar": "إن أحدكم يجمع خلقه في بطن أمه أربعين يوما",
+   "az": "Sizlərdən birinizin yaradılışı (embrion) anasının bətnində qırx gündə cəm edilir",
+   "en": "The creation of each one of you is brought together in his mother's womb for forty days",
+   "ru": "“Поистине, каждый из вас формируется во чреве своей матери в течение сорока дней в виде капли,",
+   "tr": "Sizden birinizin yaratılışı annesinin karnında kırk gün boyunca nutfe (sperm) olarak toplanır"
+  },
+  "text": {
+   "az": "Əbu Abdurrahman Abdullah bin Məsud (Allah ondan razı olsun) belə demişdir: Doğru söz sahibi və doğruluğu təsdiqlənmiş Allah Rəsulu (salləllahu aleyhi va səlləm) bizə belə buyurdu: \"Sizlərdən birinizin yaradılışı (embrion) anasının bətnində qırx gündə cəm edilir, sonra həmin müddətdə laxtalanmış qana çevrilir, sonra növbəti qırx gündə ət parçasına çevrilir, sonra ona mələk göndərilir və mələk ona ruh üfürür. Ona dörd şeyi: ruzisini, əcəlini, əməlini, bədbəxt və ya xoşbəxt olacağını - yazmaq əmr edilir. Özündən başqa heç bir ilah olmayana and olsun ki, sizlərdən biriniz Cənnət əhlinin əməlini edər, onun Cənnətə daxil olmasına bir qarış qalmış, ana bətnində yazılmış qədəri onu qabaqlayar və o, Cəhənnəm əhlinin əməlini edərək Cəhənnəmə daxil olar. Sizlərdən biriniz Cəhənnəm əhlinin əməlini edər, onun Cəhənnəmə düşməsinə bir qarış qalmış, ana bətnində yazılmış qədəri onu qabaqlayar və o, Cənnət əhlinin əməlini edərək cənnətə daxil olar\".",
+   "en": "Abu ‘Abdur-Rahmān ‘Abdullah ibn Mas‘ūd (may Allah be pleased with him) reported: The Messenger of Allah (ﷺ) related to us, and he is the truthful and the trusted one; he said: \"The creation of each one of you is brought together in his mother's womb for forty days. Then, he becomes a clinging clot for a similar period, then a lump (of flesh) for a similar period. Then, the angel is sent to him, who breathes life into him and is commanded to write down four things: his provision, lifespan, deeds, and whether miserable or happy. By the One other than Whom there is no god, one of you would do the deeds of the people of Paradise until he is only an arm's length away from it, but the predestination overtakes him, causing him to do the deed of the people of Hellfire, and he enters it; and one of you would do the deeds of the people of Hellfire until he is only an arm's length away from it, but the predestination overtakes him, causing him to do the deed of the people of Paradise, and he enters it.\"",
+   "ru": "Абу ‘Абд-ар-Рахман ‘Абдаллах ибн Мас‘уд, да будет доволен им Аллах, передал: «Посланник Аллаха, да благословит его Аллах и приветствует, который был правдив и который получал лишь правдивые известия, нам рассказал: “Поистине, каждый из вас формируется во чреве своей матери в течение сорока дней в виде капли, затем он столько же пребывает [там] в виде сгустка крови, затем ещё столько же — в виде кусочка мяса, а затем к нему посылается ангел, который вдувает в него дух. И он получает веление записать четыре вещи: удел [человека], срок его [жизни], его дела, а также то, счастливым он будет или несчастным. Клянусь Аллахом, помимо Которого нет истинного бога, любой из вас может совершать дела обитателей Рая, пока не останется между ним и Раем [расстояния всего лишь] одного локтя, после чего настигнет его предписанное, и он станет совершать дела обитателей Ада и войдёт туда. И, поистине, любой из вас может совершать дела обитателей Ада, пока не останется между ним и Адом [расстояния всего лишь] одного локтя, после чего настигнет его предписанное, и он станет совершать дела обитателей Рая и войдёт туда”»",
+   "tr": "Ebû Abdurrahman Abdullah b. Mes'ûd -radıyallahu anh-'dan rivayet edildiğine göre, o şöyle demiştir: Bize, doğru söyleyen, doğruluğu tasdik edilmiş ve kabul görmüş olan Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurdu: «Sizden birinizin yaratılışı annesinin karnında kırk gün boyunca nutfe (sperm) olarak toplanır. Sonra aynı süreyle alaka (kan pıhtısı) olur. Sonra yine aynı süreyle mudğa (bir çiğnem et parçası) olur. Sonra Allah bir meleği gönderir, ona ruh üfler. Bu melek dört şeyle; anne rahmindeki canlının rızkını, ecelini, amelini, iyi biri mi, yoksa kötü biri mi olacağını yazmakla emrolunur. Kendisinden başka hak ilah olmayana yemin ederim ki, sizden biriniz Cennet ehlinin ameliyle amel eder; Cennetle arasında bir arşın mesafe kalır, fakat yazısı (kaderi) öne geçer, Cehennem ehlinin ameliyle amel eder ve oraya girer. Sizden biriniz Cehennem ehlinin ameliyle amel eder; Cehennemle arasında bir arşın mesafe kalır, fakat yazısı (kaderi) öne geçer, Cennet ehlinin ameliyle amel eder ve oraya girer."
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "بيان مراحل خلق الإنسان.",
+    "الإيمان بالقضاء والقدر.",
+    "الخوف من سوء العاقبة، والحث على سؤال الله الثبات إلى الممات.",
+    "التحذير من الاغترار بصور الأعمال؛ فإنما الأعمال بالخواتيم.",
+    "هذا الحديث في حق من لا يعمل إخلاصًا وإيمانًا، بل يعمل بعمل أهل الجنة فيما يبدو للناس فقط، أما من يعمل بعمل أهل الجنة حقيقة، إخلاصًا وإيمانًا، فالله تعالى أعدل وأكرم وأرحم من أن يخذله في نهاية عمره، قال تعالى: {يُثَبِّتُ اللَّهُ الَّذِينَ آمَنُوا بِالْقَوْلِ الثَّابِتِ فِي الْحَيَاةِ الدُّنْيَا وَفِي الْآخِرَةِ وَيُضِلُّ اللَّهُ الظَّالِمِينَ وَيَفْعَلُ اللَّهُ مَا يَشَاءُ}."
+   ],
+   "az": [
+    "İnsanın yaradılış mərhələlərinin bəyanı.",
+    "Qəza və qədərə iman.",
+    "Hər bir məsələ sonda qədərdə yazıldığı kimi olur və təqdir edilən reallaşır.",
+    "\"Əməllərə güvənib aldanmamaq\" - xəbərdarlığı, çünki əməllər sonuna görə dəyərləndirilir."
+   ],
+   "en": [
+    "It demonstrates the phases of human's creation.",
+    "Belief in the divine decree and predestination.",
+    "The outcome of things goes in the course determined by divine decree and predestination.",
+    "The Hadīth warns us of getting deceived by the appearance of deeds, for deeds are only judged by their endings."
+   ],
+   "ru": [
+    "Разъяснение этапов создания человека.",
+    "Вера в судьбу и предопределение",
+    "Участью дел впоследствии является то, что им предопределено и предначертано.",
+    "Предостережение от того, чтобы быть обманутым внешним состоянием деяний, ибо в делах важно то, как они будут завершены."
+   ],
+   "tr": [
+    "İnsanın yaratılış aşamaları anlatılmaktadır.",
+    "Kaza ve kadere iman edilmesinin gerekliliği ifade edilmiştir.",
+    "Sonuç olarak işler kaza ve kaderde yazıldığı gibi olur ve takdir edilen gerçekleşir.",
+    "Amellerin zahirine aldanmak sakındırılmıştır. Çünkü ameller sonlarına göre değerlendirilir."
+   ]
+  }
+ },
+ "5": {
+  "title": {
+   "ar": "من أحدث في أمرنا هذا ما ليس منه فهو رد",
+   "az": "Kim bizim bu işimizdə (dinimizdə) onda olmayan bir yenilik edərsə o, rədd olunar",
+   "en": "Whoever introduces something into this matter of ours that is not part of it will have it rejected",
+   "ru": "“[Если] кто внесёт в это наше дело то, что к нему не относится, это будет отвергнуто",
+   "tr": "Kim bizim bu işimizde (dinimizde) ondan olmayan bir şeyi ihdas ederse o merduttur"
+  },
+  "text": {
+   "az": "Möminlərin anası Ummu Abdullah Aişə (Allah ondan razı olsun) rəvayət edir ki, Allah Rəsulu (salləllahu aleyhi va səlləm) belə buyurmuşdur: \"Kim bizim bu işimizdə (dinimizdə) onda olmayan bir yenilik edərsə o, rədd olunar\". Müslimin rəvayətinə isə: “Kim bizim əməlimizə uyğun olmayan bir əməl işləyərsə, o rədd olunar”.",
+   "en": "The Mother of the Believers, ’Umm ‘Abdullah ‘Ā’ishah (may Allah be pleased with her) reported: The Messenger of Allah (ﷺ) said: \"Whoever introduces something into this matter of ours that is not part of it will have it rejected.\" A version by Muslim reads: \"Whoever does an action that is not part of this matter of ours will have it rejected.\"",
+   "ru": "Мать правоверных Умм ‘Абдуллах ‘Аиша, да будет доволен ею Аллах, передала: «Посланник Аллаха, да благословит его Аллах и приветствует, сказал: “[Если] кто внесёт в это наше дело то, что к нему не относится, это будет отвергнуто”» А в другой версии хадиса, которую привёл Муслим, сказано: «[Если] кто совершит деяние, на которое нет нашего указания, оно будет отвергнуто».",
+   "tr": "Müminlerin annesi Ümmü Abdullah Âişe -radıyallahu anha-'dan rivayet edildiğine göre o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Kim bizim bu işimizde (dinimizde) ondan olmayan bir şeyi ihdas ederse o merduttur.» Müslim'in rivayetinde: «Kim bizim dinimizde olmayan bir şey yaparsa o merduttur, makbul değildir.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "العبادات مبناها على ما جاء في الكتاب والسنة، فلا نعبد الله تعالى إلا بما شَرَعَ لا بالبدع والمُحْدَثات.",
+    "الدين ليس بالرأي والاستحسان، وإنما بالاتباع للرسول صلى الله عليه وسلم.",
+    "هذا الحديث دليلٌ على كمال الدين.",
+    "البدعة هي كل ما أُحْدِثَ في الدين ولم يَكنْ على عهدِ النبي صلى الله عليه وسلم وأصحابه من عقيدةٍ أو قولٍ أو عملٍ.",
+    "هذا الحديث أصلٌ من أصول الإسلام، وهو كالميزان للأعمال، فكما أنَّ كلَّ عَمَلٍ لا يُراد به وجه الله تعالى، فليس لعامله فيه ثواب، فكذلك كلُّ عمل لا يكون وِفْقَ ما جاء به رسول الله صلى الله عليه وسلم فهو مردود على عامله.",
+    "الحديث قاعدة في رد البدع المحدثات والمنكرات الواقعات.",
+    "المُحْدَثات المنهي عنها ما كان من أمور الدين وليس الدنيا."
+   ],
+   "az": [
+    "İbadətlər Quran və sünnədə gələn dəlillərə əsaslanır, ona görə də biz uca Allaha dinə artırılmış yeniliklər və ya sonradan uydurulmuş bidətlərlə deyil, Onun əmr etdiyi qayda-qanunlara tam uyğun olaraq ibadət edirik.",
+    "Din hər hansı bir kəsin fikri və xoşuna gəldiyi tərzdə deyil, Allah Rəsuluna (Allahın salavatı və salamı onun üzərinə olsun) tabe olmaqla gerçəkləşir.",
+    "Bu hədis dinin kamilliyinə dəlildir.",
+    "Bidət, Peyğəmbərin (Allahın salavatı və salamı onun üzərinə olsun) və onun səhabələrinin dövründə öz əksini və təsdiqini tapmayan əqidədə, eləcə də söz və əməldə sonradan əlavə edilən yeniliklərdir.",
+    "Bu hədis İslamın əsaslarından biridir və əməllər üçün tərəzi misalındadır. Necə ki, uca Allahın razılığı umulmayan hər bir işin savabı olmadığı kimi, Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) buyurduğu şəriətə uyğun olmayan əməl də onu edən üçün faydasız olar.",
+    "Hədis, sonradan yaranan bidətləri və ortaya çıxan münkərləri rədd edən bir qaydadır.",
+    "Qadağan olunan yeniliklər dini məsələləri əhatə edir, dünya işlərindəki yeniliklərə aid deyildir."
+   ],
+   "en": [
+    "Acts of worship are based on what is prescribed in the Qur’an and Sunnah. We worship Allah Almighty only in accordance with what He has prescribed and not in accordance with religious innovations and heresies.",
+    "Religion is not based on reason or juristic discretion; rather, it is based on following the Messenger of Allah (may Allah's peace and blessings be upon him).",
+    "This Hadīth is proof of the perfection of the religion.",
+    "\"Bid‘ah\" (religious innovation): It is every belief, saying, or act that is newly introduced in the religion, which neither existed during the time of the Prophet (may Allah's peace and blessings be upon him) nor during the time of his Companions.",
+    "This Hadīth represents one of the fundamentals of Islam. It acts as a criterion for deeds. Every deed that is not exclusively devoted to Allah Almighty, its doer will not be rewarded for it and the same rule applies to every deed that does not conform with the Prophet's Sunnah will be rejected upon its doer.",
+    "The Hadīth constitutes a rule for rejecting religious innovations and evil acts that may arise.",
+    "The prohibited innovations are those related to religion and not those related to worldly affairs."
+   ],
+   "ru": [
+    "Акты поклонения должны основываются исключительно на том, что установлено в Коране и Сунне. Мы поклоняемся Всевышнему Аллаху только тем способом, который Он узаконил, избегая любых нововведений и выдуманных обрядов.",
+    "Религия не основывается на личных мнениях и предпочтениях, а на следовании Посланнику (да благословит его Аллах и приветствует).",
+    "Этот хадис свидетельствует о совершенстве религии.",
+    "Нововведение (бид'а) — это всё, что было привнесено в религию и не существовало во времена Пророка (да благословит его Аллах и приветствует) и его сподвижников, будь то убеждения, слова или действия.",
+    "Этот хадис является одним из основополагающих принципов ислама и служит своего рода мерилом для деяний. Подобно тому, как любое дело, которое не совершается ради Лика Аллаха Всевышнего, не приносит совершающему его вознаграждения, точно так же любое деяние, не соответствующее тому, с чем был послан Посланник Аллаха (да благословит его Аллах и приветствует), будет отвергнуто тому, кто его совершил.",
+    "Этот хадис — основа в осуждении религиозных нововведений и происходящих порицаемых явлений.",
+    "Запрещённые нововведения — это те, которые касаются религиозных дел, а не мирских."
+   ],
+   "tr": [
+    "İbadetler Kur'an ve sünnette belirtilenlere göre yapılır. Biz, Allah Teâlâ'ya bidat ve uydurulan şeyler ile değil, O'nun din olarak belirlediği şeyler ile ibadet ederiz.",
+    "Din; görüş ve güzel görülen şeyler ile değil, Rasûlullah -sallallahu aleyhi ve sellem-'e tabi olmak ile yaşanır.",
+    "Bu hadis dinin mükemmelliğine delildir.",
+    "Bidat, Peygamber Efendimiz -sallallahu aleyhi ve sellem- ve ashabının yaşadığı zamanda akide, söz ve amellerden olmayan din adına uydurulan her şeydir.",
+    "Bu hadis İslam'ın asıllarından birisidir. Amellerin terazisi hükmündedir. Nasıl ki Allah Teâlâ'nın rızası gözetilmeyen ameli işleyen kimse bir ecir alamıyorsa, aynı şekilde Rasûlullah -sallallahu aleyhi ve sellem-'in sünnetine uygun olmayan amel de sahibinden kabul edilmez.",
+    "Hadis, ortaya çıkan yeni bidatleri ve toplumda meydana gelen yanlışlıkları düzeltmek ve reddetmek için konulan bir kural hükmündedir.",
+    "Yasaklanan bidatler dünyevi olan meseleler ile alakalı değil, din ile alakalı olanlardır."
+   ]
+  }
+ },
+ "6": {
+  "title": {
+   "ar": "إن الحلال بين، وإن الحرام بين",
+   "az": "Şübhəsiz ki, halal olan şeylər bəllidir, haram olan şeylər bəllidir",
+   "en": "Verily, the lawful is clear, and the unlawful is clear",
+   "ru": "Поистине, дозволенное очевидно, и запретное очевидно",
+   "tr": "Helal olan şeyler belli, haram olan şeyler de bellidir"
+  },
+  "text": {
+   "az": "Əbu Abdullah Numən bin Bəşir (Allah ondan razı olsun) demişdir: Mən Allah Rəsulunun (salləllahu aleyhi va səlləm) belə dediyini eşitdim: \"Şübhəsiz ki, halal olan şeylər bəllidir, haram olan şeylər bəllidir, onların arasında əksər insanların bilmədiyi şübhəli məsələlər var. Kim şübhələrdən çəkinərsə, dinini və şərəfini qorumuş olar. Lakin kim şübhələrə uyarsa, harama düşmüş olar. (Onun misalı) Qoruğun ətrafında sürüsünü otaran çobanın misalı kimidir, onun sürüsü sanki qadağan edilən qoruğa daxil olmaq istəyir. Bilin ki, hər hökmdarın öz qoruğu vardır. Allahın qoruğu da, onun haramlarıdır. Agah olun ki, bədəndə bir ət parçası vardır ki, o sağlam olarsa bütün bədən sağlam olar, o pozularsa, bədənin bütün əzaları pozular. Bilin ki, bu qəlbdir\".",
+   "en": "Abu ‘Abdullah an-Nu‘mān ibn Bashīr (may Allah be pleased with him) reported: I heard the Messenger of Allah (ﷺ) say: \"Verily, the lawful is clear, and the unlawful is clear, and between them are doubtful matters many people do not know. Whoever avoids doubtful matters clears his liability regarding his religion and his honor, and whoever falls into doubtful matters will fall into the unlawful, just like the shepherd who grazes his animals in the vicinity of a prohibited pasture and is thus likely to graze therein. Verily, every king has a protected area, and the protected area of Allah is His prohibitions. Verily, in the body, there is a piece of flesh; if it is sound, the entire body will be sound, and if it is corrupt, the entire body will be corrupt; verily, that is the heart.\"",
+   "ru": "Абу ‘Абдуллах ан-Ну‘ман ибн Башир, да будет доволен ими обоими Аллах, передал: «Я слышал, как Посланник Аллаха , да благословит его Аллах и приветствует, говорил: «Поистине, дозволенное очевидно, и запретное очевидно, а между тем и другим находится сомнительное, о котором многие люди не знают. Остерегающийся сомнительного очищает свою религию и свою честь, а тот, кто занимается сомнительным, подобен пастуху, который пасёт (своё стадо) около заповедного места и вот-вот окажется там. Поистине, у каждого владыки есть своё заповедное место, и, поистине, заповедным местом Аллаха является то, что запрещено Им. Поистине, есть в теле кусочек плоти, который, будучи хорошим, делает хорошим и всё тело, а когда приходит в негодность, то портит и всё тело, и, поистине, это − сердце”».",
+   "tr": "Ebû Abdullah Nu'mân b. Beşîr -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir: Ben Rasûlullah -sallallahu aleyhi ve sellem-'i şöyle buyururken işittim: «Helal olan şeyler belli, haram olan şeyler de bellidir. Bu ikisinin arasında, halkın birçoğunun helal mi, haram mı olduğunu bilmediği şüpheli konular vardır. Şüpheli konulardan sakınanlar, dinini ve ırzını korumuş olur. Şüpheli konulardan sakınmayanlar ise gitgide harama dalar. Tıpkı sürüsünü başkasına ait bir arazinin etrafında otlatan çoban gibi ki, onun bu araziye girme tehlikesi vardır. Dikkat edin! Her hükümdarın girilmesi yasak bir arazisi vardır. Unutmayın ki, Allah’ın yasak arazisi de haram kıldığı şeylerdir. Şunu iyi bilin ki, insan vücudunda küçücük bir et parçası vardır. Eğer bu et parçası iyi olursa, bütün vücut iyi olur. Eğer o bozulursa, bütün vücut bozulur. İşte bu et parçası kalptir.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الحديث قاعدة في اتقاء الشبهات.",
+    "الترغيب في ترك المشتبِه، الذي لم يَتبيّن حكمُه."
+   ],
+   "az": [
+    "Bu hədis şübhəli şeylərdən uzaq durmaqda qaydadır.",
+    "Hökmü bəlli olmayan şübhəli məsələni tərk etməyə rəğbətləndirmək."
+   ],
+   "en": [
+    "The Hadīth represents a rule for avoiding suspicious matters.",
+    "The Hadīth urges us to avoid suspicious matters with unclear rulings."
+   ],
+   "ru": [
+    "Этот хадис является основополагающим в вопросе избегания сомнительного.",
+    "Побуждение к оставлению сомнительного, относительно которого неизвестно постановление шариата."
+   ],
+   "tr": [
+    "Hadis, şüpheden uzak durmak için bir esas hükmündedir.",
+    "Hükmü belli olmayan şüpheli şeyleri terk etmek teşvik edilmiştir."
+   ]
+  }
+ },
+ "7": {
+  "title": {
+   "ar": "الدين النصيحة",
+   "az": "Din nəsihətdir",
+   "en": "Religion is sincerity",
+   "ru": "Религия есть проявление искренности",
+   "tr": "Din samimiyettir"
+  },
+  "text": {
+   "az": "Əbu Ruqayya Təmim bin Ovs əd-Dəri (Allah ondan razı olsun) rəvayət edir ki, Peyğəmbər (sallallahu aleyhi va səlləm) belə demişdir: \"Din nəsihətdir\". Biz dedik: Kimə? Peyğəmərimiz (Allahın salavatı və salamı onun üzərinə olsun): \"Allaha, kitabına, rəsuluna, müsəlmanların rəhbərlərinə və bütün müsəmanlara\" - deyə buyurdu.",
+   "en": "Abu Ruqayyah Tamīm ibn Aws ad-Dāri (may Allah be pleased with him) reported that the Prophet (ﷺ) said: \"Religion is sincerity.\" We said: \"To whom?\" He said: \"To Allah, to His Book, to His Messenger, to the Muslim leaders and their common folk.\"",
+   "ru": "Абу Рукайя Тамим ибн Аус ад-Дари, да будет доволен им Аллах, передал, что Пророк, да благословит его Аллах и приветствует, сказал: «Религия есть проявление искренности». Мы спросили: «По отношению к кому?» Он сказал: «(По отношению) к Аллаху, и к Его Книге, и к Его Посланнику, и к руководителям мусульман и ко всем мусульманам вообще».",
+   "tr": "Ebû Rukayye Temîm b. Evs ed-Dârî -radıyallahu anh-'dan rivayet edildiğine göre Nebî -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Din samimiyettir.» Biz kendisine: Kime karşı? diye sorduk. Peygamber Efendimiz: «Allah'a, kitabına, Rasûlüne, Müminlerin yöneticileri ve tüm Müslümanlara.» diye buyurdu."
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الأمر بالنصيحة للجميع.",
+    "عِظَم منزلة النصيحة من الدين.",
+    "اشتمال الدين على الاعتقادات والأقوال والأعمال.",
+    "من النصيحة تصفية النفس من الغش للمنصوح له وإرادة الخير له.",
+    "حسن تعليم الرسول صلى الله عليه وسلم حيث يذكر الشيء مُجملًا ثم يُفصّله.",
+    "البداءة بالأهم فالأهم، حيث بدأ النبي صلى الله عليه وسلم بالنصيحة لله، ثم لكتابه، ثم لرسوله صلى الله عليه وسلم ثم لأئمة المسلمين، ثم عامتهم."
+   ],
+   "az": [
+    "Hər kəs üçün nəsihət əmr edilmişdir.",
+    "Dində nəsihətin məqamının ucalığı.",
+    "Din, etiqad, söz və əməllləri əhatə edir.",
+    "İnsanın nəsihət olunan üçün qəlbini ona qarşı saxtakarlıqdan təmizləməsi və ona xeyir istəməsi nəsihətdən sayılır.",
+    "Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) gözəl təlimi, belə ki, o, bir məsələni ümumi olaraq qeyd edir, sonra onun təfsilatını açıqlayır.",
+    "Ən önəmli olandan başlamaq. Belə ki, Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun) ilk olaraq Allah üçün, sonra kitabı üçün, sonra rəsulu üçün, sonra müsəlmanların rəhbərlərinə, daha sonra isə bütün müsəlmanlar üçün olan nəsihəti qeyd etmişdir."
+   ],
+   "en": [
+    "The Hadīth commands us to be sincere to everyone.",
+    "Sincerity occupies great status in the religion.",
+    "The religion comprises beliefs, words, and deeds.",
+    "An aspect of sincerity is to rid oneself of deception toward the one to whom sincerity is addressed and to wish good for him.",
+    "The Hadīth highlights the Prophet's good approach to teaching, as he would briefly mention something and then explain it in detail.",
+    "First things first. The Prophet (may Allah's peace and blessings be upon him) began with sincerity to Allah, then to His Book, then to His Messenger (may Allah's peace and blessings be upon him), then to the leaders of the Muslims, and then to the common Muslims."
+   ],
+   "ru": [
+    "Приказ проявлять искренность по отношению ко всем.",
+    "Высокое положение искренности в Исламской религии.",
+    "Религия включает в себя убеждения, слова и дела.",
+    "К проявлению искренности относится очищение души от обмана по отношению к тому, кому будет дан совет и наставление, а также желание для него добра.",
+    "Прекрасная манера обучения Пророка (да благословит его Аллах и приветствует), когда он сначала упоминает тему в общем виде, а затем разъясняет её в деталях.",
+    "Следует начинать с самого важного, Пророк (да благословит его Аллах и приветствует) сначала повелел проявлять искренность к Аллаху, затем — Его Книге, потом — Его Посланнику (да благословит его Аллах и приветствует), затем — руководителям мусульман, а потом — ко всем мусульманам."
+   ],
+   "tr": [
+    "Herkese karşı samimiyet emredilmiştir.",
+    "Dinde samimiyetin yeri ifade edilmiştir.",
+    "Din; itikat, söz ve ameli kapsar.",
+    "Nasihat edilecek kişiyi aldatmayı terk etmek ve onun hayrını istemek samimiyettir.",
+    "Rasûlullah -sallallahu aleyhi ve sellem-'in öğretim metodunun güzelliği ifade edilmiştir. Bir şeyden genel olarak bahsetmiş sonra da onu detaylandırmıştır.",
+    "Öncelik sırasına göre başlamak gerekir. Bundan dolayı Nebi -sallallahu aleyhi ve sellem- önce Allah'a karşı samimiyeti sonra kitabına karşı samimiyeti sonra Rasûlüne karşı samimiyeti sonra Müslümanların yöneticilerine karşı samimiyeti son olarak bütün Müslümanlara karşı olan samimiyeti zikretmiştir."
+   ]
+  }
+ },
+ "8": {
+  "title": {
+   "ar": "أمرت أن أقاتل الناس حتى يشهدوا أن لا إله إلا الله، وأن محمدا رسول الله، ويقيموا الصلاة، ويؤتوا الزكاة",
+   "az": "İnsanlar Allahdan başqa ibadətə layiq haqq məbudun olmadığına və Muhəmmədin də Allahın Rəsulu olduğuna şahidlik edənə, namaz qılana və zəkat verənə qədər onlarla vuruşmaqla əmr olundum",
+   "en": "I have been commanded to fight people until they testify that there is no god but Allah and that Muhammad is the Messenger of Allah, establish prayer, and pay Zakah",
+   "ru": "Мне было велено сражаться с людьми, пока они не засвидетельствуют, что нет бога, кроме Аллаха, и что Мухаммад — Посланник Аллаха, и не станут выстаивать молитву и выплачивать закят",
+   "tr": "Ben, Allah’tan başka hak ilah bulunmadığına, Muhammed’in Allah’ın Rasûlü olduğuna şehadet edip, namazı dosdoğru kılıncaya ve zekâtı hakkıyla verinceye kadar insanlarla savaşmakla emrolundum"
+  },
+  "text": {
+   "az": "İbn Ömərdən (Allah hər ikisindən razı olsun) Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) belə dediyi rəvayət edilir: \"İnsanlar Allahdan başqa ibadətə layiq haqq məbudun olmadığına və Muhəmmədin də Allahın Rəsulu olduğuna şahidlik edənə, namaz qılana və zəkat verənə qədər onlarla vuruşmaqla əmr olundum. Əgər bunları edərlərsə, İslamın haqqı (icazəli etdiyi hallar) istisna olmaqla, qanlarını və mallarını məndən qorumuş olarlar, haqq-hesab çəkmək isə  Allaha aiddir\"",
+   "en": "Ibn ‘Umar (may Allah be pleased with him and his father) reported that the Messenger of Allah (may Allah's peace and blessings be upon him) said: \"I have been commanded to fight people until they testify that there is no god but Allah and that Muhammad is the Messenger of Allah, establish prayer, and pay Zakah; if they do so, they protect their blood and properties from me, except through the right of Islam; and their reckoning is with Allah.\"",
+   "ru": "Ибн ‘Умар (да будет доволен Аллах им и его отцом) передаёт, что Посланник Аллаха (мир ему и благословение Аллаха) сказал: Мне было велено сражаться с людьми, пока они не засвидетельствуют, что нет бога, кроме Аллаха, и что Мухаммад — Посланник Аллаха, и не станут выстаивать молитву и выплачивать закят. Если же они сделают это, то их кровь и имущество станут неприкосновенными для меня, и не могут быть отняты у них иначе как по праву ислама, а их расчет будет у Аллаха».",
+   "tr": "İbn Ömer -radıyallahu anhuma-'dan rivayet edildiğine göre, Rasûlullah –sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Ben, Allah’tan başka hak ilah bulunmadığına, Muhammed’in Allah’ın Rasûlü olduğuna şehadet edip, namazı dosdoğru kılıncaya ve zekâtı hakkıyla verinceye kadar insanlarla savaşmakla emrolundum.  Bunları yaptıkları takdirde, kanlarını ve mallarını benden korumuş olurlar. İslâm’ın gerektirdiği haklar ise bunların dışındadır. Onların gizli hallerinin hesabı Allah’a aittir.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الأحكام إنما تَجْرِي على الظواهر، والله يتولَّى السرائر.",
+    "أهمية الدعوة إلى التوحيد وأنه أول ما يُبدأ به في الدعوة.",
+    "لا يعني هذا الحديث إكراه المشركين على الدخول في الإسلام، بل هم مُخَيَّرون بين الدخول في الإسلام أو دفع الجزية؛ فإنْ أبوا إلا مَنع الدعوة إلى الإسلام، فليس إلا المقاتلة بموجب أحكام الإسلام."
+   ],
+   "az": [
+    "Hökmlər yalnız zahirə görə tətbiq olunar və xəlvəti isə Allaha aiddir.",
+    "Tövhidə dəvət etməyin əhəmiyyəti və dəvətdə ilk başlanılan məsələ də odur.",
+    "Bu hədis, müşriklərin İslam dinini qəbul etməyə məcbur edildiyi mənasına gəlmir, əksinə onların İslamı qəbul etmək və ya cizyə- (kiçik miqdar vergi) vermək seçimləri vardır. Əgər bu seçimlərdən birini qəbul etməyib və İslam dəvətinə də mane olarlarsa, bu zaman İslamın hökmlərinə əsasən onlarla vuruşulur."
+   ],
+   "en": [
+    "External aspects are what count in rulings, whereas the intentions are judged by Allah.",
+    "The importance of calling to Tawhīd (monotheism) and the fact that it is the first thing to start with in Da‘wah (calling to Allah).",
+    "This Hadīth does not imply forcing the polytheists to embrace Islam; rather, they have the choice either to enter Islam or pay Jizyah (protection tax). However, if they insist on preventing the call to Islam, then, the only option is to fight them in compliance with the rulings of Islam."
+   ],
+   "ru": [
+    "Нормы шариата применяют, исходя из явного положения людей, а за сокрытое с них спросит Всевышний.",
+    "Важность призыва к единобожию, и именно с него надлежит начинать призыв.",
+    "Этот хадис не означает, что многобожников надлежит принуждать к принятию ислама. Им предоставляется выбор между принятием ислама и выплатой подати [джизьи]. Если же они упорно препятствуют призыву, то не остаётся другого выбора, кроме как сражаться с ними, согласно предписаниям ислама."
+   ],
+   "tr": [
+    "Hükümler sadece zahire göre uygulanır ve gizli olanların hesabını görmeyi Yüce Allah üstlenmiştir.",
+    "Tevhide davetin önemi vurgulanmıştır. Şüphesiz tevhit, davette ilk başlanılması gereken husustur.",
+    "Bu hadis, müşriklerin İslam'a girmeye zorlandığı anlamına gelmemektedir. Aksine onlara İslam'a girmek veya vergi ödemek arasında bir seçim hakkı tanındığı anlamına gelmektedir. Bunu kabul etmezler ve eğer İslam'a davete engel olurlarsa, ancak o zaman İslam'ın hükümlerine göre onlarla savaşılabilir."
+   ]
+  }
+ },
+ "9": {
+  "title": {
+   "ar": "ما نهيتكم عنه فاجتنبوه، وما أمرتكم به فافعلوا منه ما استطعتم",
+   "az": "Mən sizə nəyi qadağan edirəmsə, ondan çəkinin, nəyi də sizə əmr edirəmsə, onu bacardığınız qədər yerinə yetirin",
+   "en": "Avoid what I have forbidden you from, and do as much as you can of what I have ordered you",
+   "ru": "“Избегайте того, что я вам запретил, а из того, что я вам повелел, делайте то, что сможете!",
+   "tr": "Size herhangi bir şeyi yasakladığım zaman ondan kesinlikle sakının, bir şeyi emrettiğimde de onu, gücünüz yettiği ölçüde yerine getirin"
+  },
+  "text": {
+   "az": "Əbu Hureyra Abdurrahmən bin Saxr (Allah ondan razı olsun) demişdir: Mən Allah Rəsulunun (salləllahu aleyhi va səlləm) belə dediyini eşitdim: \"Mən sizə nəyi qadağan edirəmsə, ondan çəkinin, nəyi də sizə əmr edirəmsə, onu bacardığınız qədər yerinə yetirin. Həqiqətən, sizdən əvvəlki ümmətləri, çoxlu sual verməkləri və öz peyğəmbərlərinə müxalif olmaqları həlak etmişdir\".",
+   "en": "Abu Hurayrah ‘Abdur-Rahmān ibn Sakhr (may Allah be pleased with him) reported: I heard the Messenger of Allah (ﷺ) say: \"Avoid what I have forbidden you from, and do as much as you can of what I have ordered you. Indeed, those before you were ruined because of their excessive questioning and disagreeing with their prophets.\"",
+   "ru": "Абу Хурайра ‘Абд-ар-Рахман ибн Сахр, да будет доволен им Аллах, передал: «Я слышал, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: “Избегайте того, что я вам запретил, а из того, что я вам повелел, делайте то, что сможете! Поистине, тех, кто жил до вас, погубило множество задаваемых ими вопросов и их разногласия со своими пророками”»",
+   "tr": "Ebû Hureyre Abdurrahman b. Sahr -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir: Ben, Rasûlullah -sallallahu aleyhi ve sellem-'i şöyle buyururken işittim: «Size herhangi bir şeyi yasakladığım zaman ondan kesinlikle sakının, bir şeyi emrettiğimde de onu, gücünüz yettiği ölçüde yerine getirin Sizden önceki ümmetleri çok soru sormaları ve peygamberlerine muhalefet etmeleri helak etti.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الحديث قاعدة في بيان الواجب في إتيان المأمور واجتناب المحظور.",
+    "النهي لم يرخص في ارتكاب شيء منه، والأمر قيد بالاستطاعة؛ لأن الترك مقدور والفعل يحتاج إلى قدرة على إيجاد الفعل المأمور به.",
+    "النهي عن كثرة السؤال، قد قسم العلماء السؤال إلى قسمين: أحدهما: ما كان على وجه التعليم لما يحتاج إليه من أمر الدين، فهذا مأمور به ومن هذا النوع أسئلة الصحابة. والثاني: ما كان على وجه التعنت والتكلف وهذا هو المنهي عنه.",
+    "تحذير هذه الأمة من مخالفة نبيها، كما وقع في الأمم التي قبلها.",
+    "المنهي عنه يشمل القليل والكثير؛ لأنه لا يتأتّى اجتنابه إلا باجتناب قليله وكثيره، فمثلًا: نهانا عن الرِّبا فيشمل قليله وكثيره.",
+    "ترك الأسباب المفضية إلى المحرم؛ لأن ذلك من معنى الاجتناب.",
+    "لا ينبغي للإنسان إذا سمع أمر الرسول صلى الله عليه وسلم أن يقول: هل هو واجب أم مستحبّ، بل عليه بالمبادرة إلى الفعل؛ لقوله: «فَأْتُوا مِنْهُ مَا استَطَعْتُمْ».",
+    "كثرة المسائل سبب للهلاك ولا سيّما في الأمور التي لا يمكن الوصول إليها مثل المسائل الغيبية، وكيفية أحوال يوم القيامة، لا تكثر السؤال فيها فتهلك، وتكون متنطّعًا متعمّقًا."
+   ],
+   "az": [
+    "Bu hədis, əmr edilənləri yerinə yetirmək və qadağan olunanlardan çəkinməkdə vacib olanı izah edən bir qaydadır.",
+    "Qadağalardan heç birini işləmək icazəli deyil, əmr edilənlər isə insanın gücü çatan qədər yerinə yetirilməlidir. Çünki bir şeyi tərk etmək daima mümkündür, lakin əmr olunan bir işi yerinə yetirmək üçün isə güc və qüdrət lazımdır.",
+    "Çox sual verməyin qadağan edilməsi. Alimlər sualı iki qismə bölmüşdür: Onlardan biri: Din məsələsində ehtiyac duyulan şeyləri öyrənmək üçün  olandır ki, bunun özü əmr edilmişdir. Səhabələrin sualları da bu növdəndir.  İkincisi: İnadkarlıq və çətinləşdirmə şəklində olan suallar və bu növ qadağan olunandır.",
+    "Bu ümmət, öncəki ümmətlərin etdiyi kimi edib peyğəmbərinə müxalif olmaqdan qadağan edilmişdir.",
+    "Qadağan olunan şey azı da, çoxu da əhatə edir. Çünki qadağan olunan şeydən çəkinmək yalnız onun azından və çoxundan çəkinməklə mümkündür. Məsələn: Allah bizə sələmi (faizi) qadağan etmişdir ki, bu sələmin həm azını, həm də çoxunu əhatə edir.",
+    "Haram olan şeyə aparan səbəbləri tərk etmək lazımdır. Çünki bu da \"çəkinmək\" anlayışına daxildir.",
+    "İnsan, Peyğəmbərin (sallallahu əleyhi va səlləm) əmrini eşitdikdə, \"Bu vacibdirmi yoxsa müstəhəbdirmi?\" – deməməlidir. Əksinə, o, dərhal buna əməl etməyə tələsməlidir. Çünki Peyğəmbər (sallallahu əleyhi va səlləm) belə buyurmuşdur: \"Onu bacardığınız qədər yerinə yetirin\".",
+    "Çoxlu sual vermək — xüsusilə də qeybə aid məsələlər və Qiyamət gününün necə baş verəcəyi kimi bilinməsi mümkün olmayan mövzularda — insanı həlaka aparan bir səbəbdir. Bu kimi mövzularda çoxlu sual vermə, yoxsa həlak olar, həddi aşan və ifrata varan kimsələrdən olarsan."
+   ],
+   "en": [
+    "This Hadīth represents a rule that demonstrates the duty of doing what is commanded and avoiding what is prohibited.",
+    "We are not permitted to do any of the prohibitions. With regard to the commands, however, we are required to comply according to our abilities. This is because the abandonment of something is within one's capacity, whereas doing something requires ability.",
+    "Forbidding the act of asking too many questions. Scholars divided questions into two categories: First: Questions that are meant for learning what one needs of the religion, and this kind of question is required, and an example of this is the Companions' questions. Second: Questions that are asked by way of obstinacy and affectation, and this is the kind of forbidden question.",
+    "Warning this Ummah of disobeying their Prophet as what occurred in the previous nations.",
+    "When something is prohibited, this applies to any part of it, great or small, for avoiding it requires avoidance of the action altogether. For example, we are prohibited from usury, and this applies to any amount of it, big or small.",
+    "We are required to shun the means conducive to something prohibited, for this falls under the meaning of avoidance.",
+    "When a person hears a command from the Prophet (ﷺ), he should not ask whether it is obligatory or recommended; rather, he must hasten to act upon it, for he said: \"Do it as much as you can.\"",
+    "Asking too many questions leads to ruin, especially about matters that cannot be grasped, like issues related to the unseen and the detailed description of the conditions of the Day of Judgment. A person should not ask a lot about such matters lest he be ruined and become pretentious and pedantic."
+   ],
+   "ru": [
+    "Этот хадис является разъясняющей основой обязательного в вопросе исполнения повелений и избегания запретного.",
+    "От того, что запрещено, следует полностью воздержаться без каких-либо исключений, а при выполнении повелений учитываются возможности, потому что отказаться от чего-то человек способен всегда, а вот сделать нечто возможно при наличии силы и способности для выполнения приказа.",
+    "Запрет задавать множество вопросов: учёные разделили вопросы на две категории. Первая: вопросы, задаваемые с целью получения необходимых религиозных знаний. Это велено делать, и именно к этой категории относились вопросы сподвижников. Вторая: вопросы, задаваемые без практической цели, из упрямства. Такие вопросы запрещено было задавать.",
+    "Предостережение этой общины от противоречия Пророку (мир ему и благословение Аллаха), как это имело место у других общин в отношении их пророков.",
+    "Запрет охватывает как малое, так и большое количество, поскольку полное избегание возможно лишь при воздержании от малого и большого. Например, запрет на ростовщичество (риба) касается как малого, так и большого количества лихвы.",
+    "Следует избегать не только запретного, но и всего, что к нему приводит. Ибо это также входит в понятие \"отстранение и оставление запрещённого\".",
+    "Когда человек слышит повеление Пророка, да благословит его Аллах и приветствует, он не должен уточнять, является ли это обязательным или желательным, а должен поспешить к исполнению, опираясь на слова: «Делайте то, что сможете из него!»",
+    "Многочисленные вопросы — причина гибели, особенно в том, что недоступно пониманию. Например, вопросы о сокровенном или подробности Судного дня. Не стоит задаваться ими, чтобы не погибнуть и не оказаться из числа привередливых и щепетильных."
+   ],
+   "tr": [
+    "Hadis, emredilenleri yapmanın, yasaklananlardan da kaçınmanın farz olduğunu açıklayan bir esastır.",
+    "Yasak konusunda, ondan herhangi bir şeyin işlenmesine ruhsat verilmemiştir. Emir ise, güç yetirebilme şartına bağlanmıştır; çünkü terk etmek insanın elindedir, fakat emredilen fiili yapmak, o fiili gerçekleştirecek bir kudrete sahip olmayı gerektirir.",
+    "Çok soru sormak yasaklanmıştır. Âlimler soru sormayı iki kısma ayırmışlardır: Biri; bir kimsenin emrolunduğu üzere din konusunda ihtiyaç duyulan şeyin öğrenme yönüyle olması. Bu amaçla soru sormak yapılması emredilen işlerdendir. Sahabelerin sorduğu da bu türden sorulardır. İkincisi ise; inat ve yapması gerekli olmayan bir şeyi kendi kendine gerekli kılma niyetiyle sorulan sorular olup, bu tür sorular yasaklanmıştır.",
+    "Bu ümmet, kendisinden önceki ümmetlerde olduğu gibi, peygamberine itaatsizlikten sakındırılmıştır.",
+    "Yasaklanan şey, azını da çoğunu da kapsar; çünkü ondan sakınmak, ancak azından da çoğundan da sakınmakla mümkün olur. Örneğin; Yüce Allah, bize faizi haram kılmıştır. Bu yasak faizin azını da çoğunu da kapsamaktadır.",
+    "Harama götüren sebepleri terk etmek gerekir; çünkü bu da kaçınmak anlamına gelmektedir.",
+    "Bir kimse, Rasûlullah -sallallahu aleyhi ve sellem-'in bir emrini duyduğunda, farz mıdır, müstehap mıdır diye sormamalıdır. Aksine Rasûlullah -sallallahu aleyhi ve sellem-'in «O halde gücünüz yettiği kadarını yapın.» sözüne binaen hemen o işi yapmalıdır.",
+    "Özellikle de bilgisine ulaşılması kolay olmayan —gaybî meseleler, kıyamet gününün halleri gibi— konularda çok fazla soru sormak helak olma sebebidir. Bu konularda çok soru sormayın ki helak olmayasınız ve kendinizi gereksiz derinliklere kaptırmayasınız."
+   ]
+  }
+ },
+ "10": {
+  "title": {
+   "ar": "إن الله طيب لا يقبل إلا طيبا، وإن الله أمر المؤمنين بما أمر به المرسلين",
+   "az": "“Ey insanlar, həqiqətən, Uca Allah pakdır və yalnız pak olanları qəbul edər. Allah peyğəmbərlərə əmr etdiyini möminlərə də  əmr etmişdir",
+   "en": "O people, indeed, Allah is good and does not accept except what is good. Indeed, Allah has commanded the believers with what he commanded the messengers",
+   "ru": "О люди! Поистине, Всевышний Аллах — Благой, и Он не принимает ничего, кроме благого. И, поистине, Аллах повелел верующим то же, что повелел посланникам",
+   "tr": "Allah Teâlâ temizdir ve ancak temiz olanı kabul eder. Allah Teâlâ peygamberlere emrettiğini Müminlere de emretti"
+  },
+  "text": {
+   "az": "Əbu Hureyradan (Allah ondan razı olsun) rəvayət edilir ki, Allahın Rəsulu (sallallahu aleyhi və səlləm) belə demişdir: \"Həqiqətən, Uca Allah Pakdır və yalnız Pak olanları qəbul edər. Həqiqətən, Allah peyğəmbərlərə əmr etdiyini möminlərə də əmr etmişdir. Uca Allah buyurur: (Ey Peyğəmbərlər, təmiz və halal nemətlərdən yeyin və yaxşı işlər görün!). O, həmçinin, buyurur: (Ey iman gətirənlər! Sizə ruzi olaraq verdiyimiz təmiz və halal nemətlərdən yeyin). Sonra Peyğəmbər (sallallahu əleyhi va səlləm) uzun müddətli səfərə çıxmış, saçları dağınıq, üst-başı da toz-torpaq içində olan və bu halda əllərini göyə qaldırıb: “Ya Rəbb, ya Rəbb!” – deyə yalvaran birisini xatırlatdı. Peyğəmbər (sallallahu əleyhi va səlləm) davam edib belə dedi: Onun yediyi, haram, içdiyi haram, geydiyi haram və haramla qidalanmışdır. Beləsinin duası necə qəbul ola bilər?!\".",
+   "en": "Abu Hurayrah (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said: \"Indeed, Allah is Good and accepts only what is good, and indeed Allah has ordered the believers with what He ordered the messengers; He Almighty says: {O messengers, eat from the lawful things and act righteously.} He Almighty also says: {O you who believe, eat of the good things We have provided for you.} Then, he mentioned a man who travels far away, with disheveled hair, covered with dust, and stretches his hands toward the sky (saying): 'O Lord, O Lord,' while his food is unlawful, his drink is unlawful, his clothing is unlawful, and he has been nourished by the unlawful. So, how could that be answered?\"",
+   "ru": "От Абу Хурайры, да будет доволен им Аллах, передаётся, что посланник Аллаха, да благословит его Аллах и приветствует, сказал: “Поистине, Аллах — Благой, и Он не принимает ничего, кроме благого. И, поистине, Аллах повелел верующим то же, что Он велел посланникам. Так, Он сказал: \"О посланники! Вкушайте благое и совершайте праведные дела!\" (сура 23 «Верующие», аят 51). Он также сказал: \"О те, кто уверовал! Вкушайте дозволенные блага, которыми Мы наделили вас\" (сура 2 «Корова», аят 172). Затем Пророк, да благословит его Аллах и приветствует, упомянул о покрытом пылью человеке с растрёпанными волосами, который уже долго находится в пути и протягивает свои руки к небу, повторяя: “О Господь, о Господь!” — однако он ест запретное, и пьёт запретное, и одежду носит запретную, и вскормлен он был запретным, так как же может быть дан ему ответ [на мольбу]?!»",
+   "tr": "Ebû Hureyre -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Şüphesiz Allah Teâlâ temizdir, ancak temiz olanı kabul eder. Allah Teâlâ  Rasûllere emrettiğini Müminlere de emretti. Nitekim  Allah Teâlâ şöyle buyurdu: (Ey Rasûller! Helâl ve güzel olan şeylerden yiyin ve salih amel işleyin.\" (Müminûn Suresi: 51)» Yine buyurdu ki: (Ey iman edenler! Size verdiğimiz rızıkların temiz olanlarından yiyin.) (Bakara Suresi: 172) Sonra Rasûlullah -sallallahu aleyhi ve sellem-: Uzun bir yolculuğa çıkmış, saçı başı dağınık, toza toprağa bulanmış bir adamdan bahsetti. Bu kimse ellerini semaya kaldırarak: ‘Ey Rabbim! Ey Rabbim!’ diye dua eder. Halbuki yediği haram, içtiği haram, giydiği haram ve haramla beslenmiş; o halde bunun duası nasıl kabul edilsin?»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "كمال الله عزّ وجل في ذاته، وصفاته، وأفعاله، وأحكامه.",
+    "الأمر بإخلاص العمل لله عز وجل، والمتابعة للنبي صلى الله عليه وسلم.",
+    "استعمال ما يُشجِّع على العمل، حيث قال النبي صلى الله عليه وسلم: \"إِنَّ الله أَمَرَ المُؤمنينَ بِمَا أَمَرَ بِهِ المُرسَلِيْنَ\"، فإذا علم المؤمن أن هذا من مأمورات المرسلين فإنه يتقوَّى ويتشجّع على الامتثال.",
+    "من موانع استجابة الدعاء أكل الحرام.",
+    "من أسباب إجابة الدعاء خمسة أشياء: أحدها: إطالة السفر لما فيه من الانكسار الذي هو من أعظم أسباب الإجابة، الثاني: حالة الإضطرار، الثالث: مَدُّ اليدين إلى السماء، الرابع: الإلحاح على الله بتكرير ذكر ربوبيته، وهو من أعظم ما يُطلَب به إجابة الدعاء، الخامس: إطابة المأكل والمشرب.",
+    "أكل الحلال الطيِّب من الأسباب المُعينة للعمل الصالح.",
+    "قال القاضي: الطيب ضد الخبيث، فإذا وصف به تعالى أريد به أنه مُنزَّه عن النقائص مُقدَّس عن الآفات، وإذا وُصِف به العبد مطلقًا أريد به أنه المُتعرِّي عن رذائل الأخلاق وقبائح الأعمال والمتحلي بأضداد ذلك، وإذا وُصف به الأموال أريد به كونه حلالًا من خيار الأموال."
+   ],
+   "az": [
+    "Uca Allahın zatında, sifətlərində, feillərində və hökmlərində kamilliyi.",
+    "Əməlin ixlasla, yalnız Allah üçün və Peyğəmbərin (sallallahu aleyhi və səlləm) sünnəsinə müvafiq şəkildə edilməsinin əmr olunması.",
+    "Dəvət edərkən Peyğəmbərin (sallallahu aleyhi və səlləm) hədisdə: \"Allah peyğəmbərlərə əmr etdiyini möminlərə də əmr etmişdir\" buyurduğu kimi, əmələ təşviq edən üslubdan istifadə etmək. Əgər mömin bunun peyğəmbərlərə əmr edilmiş şeylərdən biri olduğunu bilərsə, bu zaman o, əməl etməyə özündə qüvvət toplayar və tabe olmağa həvəslənər.",
+    "Duanın qəbul olunmasına mane olan səbəblərdən biri də haram yeməkdir.",
+    "Duanın qəbul olunması səbəbləri arasında beş şey vardır ki, onlardan birincisi: uzun müddətli məşəqqətli bir səfər səbəbi ilə yaranan, duanın qəbul edilməsinin ən əzəmətli səbəblərindən biri olan nəfsin sınmağı. İkincisi: zərurət halı. Üçüncüsü: İki əli səmaya qaldırmaq. Dördüncüsü: Uca Allahın rübubiyyətini təkrar-təkrar zikr edərək Ona israrla dua etmək. Bu, duaya cavab verilməsinin ən əzəmətli səbəblərindən biridir. Beşincisi: Halal olan şeylərdən yemək və içmək.",
+    "Yemək-içməyin halal, təmiz olması saleh əməl işləməyə yardım edən səbəblərdən biridir.",
+    "Qadi belə demişdir: Yaxşı sözü xəbis sözünün ziddidir. Əgər Uca Allah \"Yaxşı\" sözü ilə vəsf edilərsə bu, Onun nöqsanlardan və eyib sifətlərdən pak və uzaq olduğu anlamındadır. Əgər bir qul ümumilikdə \"Yaxşı\" sözü ilə vəsf olunarsa, bu, onun pis əxlaqlardan və çirkin əməllərdən uzaq olduğunu və bu xüsusiyyətlərin əksinə, gözəl əxlaq və yaxşı əməllərə sahib olduğu anlamındadır. Əgər mal-dövlət \"Yaxşı\" sözü ilə vəsf edilərsə bu, o mal-dövlətin halal və ən xeyirli mal-dövlət olduğu anlamındadır."
+   ],
+   "en": [
+    "Allah Almighty is perfect in His essence, attributes, actions, and rulings.",
+    "We are commanded to sincerely devote our deeds to Allah Almighty and to follow the Prophet (may Allah's peace and blessings be upon him).",
+    "Using encouraging methods, as the Prophet (may Allah's peace and blessings be upon him) said: \"Indeed, Allah has commanded the believers with what he commanded the messengers.\" So, when the believer realizes that the messengers were commanded to do such things, he becomes motivated and encouraged to comply.",
+    "Consuming what is unlawful is one of the reasons for not answering supplications.",
+    "The means of answering supplications include five things: 1. Going on long journeys, given the state of despondency, which is one of the major reasons for having a supplication answered. 2. The state of dire need. 3. Stretching the hands toward the sky. 4. Invoking Allah persistently by mentioning His Lordship repeatedly, as it is one of the greatest means of seeking a response for supplications. 5. Eating and drinking what is lawful.",
+    "Consuming that which is good and lawful is among the means that help one perform righteous deeds.",
+    "Al-Qādi said: Good is the opposite of evil. When \"good\" is used to describe Allah Almighty, it means that He is exalted and extolled far above deficiencies and shortcomings. However, when \"good\" is used as a general description of the slave, it means that he is free of vices and evil deeds and possesses the opposite of that. When \"good,\" on the other hand, is used to describe properties, it means that such properties are lawful and of the best type."
+   ],
+   "ru": [
+    "Совершенство Всемогущего и Великого Аллаха заключается в Его сущности, качествах, деяниях и предписаниях.",
+    "Повеление совершать деяния искренне ради Всемогущего и Великого Аллаха и следовать примеру Пророка, да благословит его Аллах и приветствует.",
+    "Использование того, что побуждает к действию: Пророк, да благословит его Аллах и приветствует, сказал: \"Воистину, Аллах повелел верующим то же, что повелел посланникам\". И когда верующий осознаёт, что это относится к числу повелений, обращённых к посланникам, он тем самым укрепляется и обретает решимость в исполнении (предписаний).",
+    "Одним из препятствий для принятия мольбы является потребление запретного (харам).",
+    "Причинами принятия мольбы являются пять вещей: Первая — продолжительное путешествие, ибо оно сопровождается смирением, что относится к величайшим причинам принятия мольбы. Вторая — состояние крайней нужды и необходимости. Третья — поднятие рук к небу. Четвёртая — настойчивое обращение к Аллаху с повторяющимся упоминанием Его господства, что является одним из величайших средств для принятия мольбы. Пятая — употребление дозволенной пищи и питья.",
+    "Потребление дозволенного и чистого является одним из факторов, способствующих совершению праведных деяний.",
+    "Аль-Кади [‘Ияд] сказал: «Слово «благой» (الطيب) противоположно слову «скверный» (الخبيث). Если этот эпитет относится ко Всевышнему, то он означает, что Аллах свободен и пречист от всяких недостатков и пороков. Если он в общем описывает человека, то указывает на его удалённость от дурных нравов и скверных поступков, а также украшенность противоположными качествами. Если же он описывает имущество, то имеется в виду его дозволенность и отборность»."
+   ],
+   "tr": [
+    "Allah -Azze ve Celle- zatında, sıfatlarında, fiillerinde ve hükümlerinde kamildir.",
+    "Amelin samimi bir şekilde Allah -Azze ve Celle-'nin rızasını kazanmak ve Peygamber -sallallahu aleyhi ve sellem-'e uymak için yapılması emredilmiştir.",
+    "İbadet ve salih amelleri teşvik eden şeylerin kullanılması: Peygamber -sallallahu aleyhi ve sellem- şöyle buyurmuştur: Yüce Allah, peygamberlerine emrettiği şeyleri Müminlere de emretmiştir. Eğer bir Mümin bunun peygamberlere emredilen şeylerden olduğunu bilirse, emirleri yerine getirip, onlara uyma hususunda kendinde güç bulur ve cesaretlenir.",
+    "Duanın kabulüne engel olan şeylerden biri de haram yemektir.",
+    "Duanın kabul edilmesinin beş sebebi vardır: Birincisi: Uzun yolculuk yapılması; çünkü bu, kulda tevazu ve kırılganlık hâli meydana getirir ve duanın kabulü için en büyük vesilelerden biridir. İkincisi: Zaruret hâli (muhtaç ve çaresiz durumda olmak). Üçüncüsü: Ellerinin semaya kaldırılması. Dördüncüsü: Allah’a ısrarla dua etmek ve O’nun rububiyetini sürekli zikredilmesi; bu, duanın kabulü için en önemli yollardan biridir. Beşincisi: Yiyeceğin ve içeceğin helal olması.",
+    "Helal ve temiz yemek, salih amel işlemeye yardımcı olan vesilelerden biridir.",
+    "Kâdî şöyle demiştir: ‘Et-Tayyib’ (temiz, iyi) kelimesi, kötü ve pis olanın zıddıdır. Allah Teâlâ için bu kullanılırsa; O’nun eksikliklerden münezzeh ve kendisine herhangi bir şeyin zarar vermesinden uzak olduğu kastedilir. Eğer bir kul bu sıfatla nitelendirilirse, bununla kastedilen, ahlaki kusurlardan ve kötü işlerden arınmış, bunların zıddı olan güzelliklerle donanmış olmasıdır. Eğer mal ve mülk bu sıfatla nitelendirilirse, bununla kastedilen helâl ve en iyi mallardan olmasıdır."
+   ]
+  }
+ },
+ "11": {
+  "title": {
+   "ar": "دع ما يريبك إلى ما لا يريبك",
+   "az": "Sənə şübhə verən şeyi, şübhə verməyən şeylə dəyiş",
+   "en": "Leave what you doubt for what you do not doubt",
+   "ru": "Оставь то, что внушает тебе сомнения, и обратись к тому, что сомнений у тебя не вызывает",
+   "tr": "Sana şüphe veren şeyi bırak, şüphe vermeyene bak"
+  },
+  "text": {
+   "az": "Rəsulullahın (sallallahu aleyhi və səlləm) reyhan qoxulu nəvəsi Əbu Muhəmməd Həsən ibn Əli ibn Əbu Talib (Allah onların hər ikisindən razı olsun) demişdir: Mən Rəsulullahın (sallallahu aleyhi və səlləm) belə buyurduğunu yadda saxlamışam: \"Sənə şübhə verən şeyi, şübhə verməyən şeylə dəyiş\".",
+   "en": "Abu Muhammad al-Hasan ibn ‘Ali ibn Abi Tālib—the grandson of the Messenger of Allah (ﷺ) and his beloved— reported: I memorized from the words of the Messenger of Allah (ﷺ): \"Leave what you doubt for what you do not doubt.\"",
+   "ru": "Абу Мухаммад аль-Хасан ибн ‘Али ибн Абу Талиб, да будет доволен Аллах им и его отцом, внук Посланника Аллаха, да благословит его Аллах и приветствует, и его благоуханный цветок (базилик), передал: «Я запомнил, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Оставь то, что внушает тебе сомнения, и обратись к тому, что сомнений у тебя не вызывает».",
+   "tr": "Ebû Muhammed el-Hasen b. Ali b. Ebî Tâlib Rasûlullah -sallallahu aleyhi ve sellem-'in çok sevdiği torunu şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem-'den şöyle buyurduğunu ezberledim: «Sana şüphe veren şeyi bırak, şüphe vermeyene bak.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "على المسلم بناء أموره على اليقين وترك المشكوك فيه، وأن يكون في دينه على بصيرة.",
+    "النهي عن الوقوع في الشبهات.",
+    "إذا أردتَ الطمأنينةَ والاستراحة فاترك المشكوك فيه واطرحه جانبًا.",
+    "رحمة الله بعباده إذ أمرَهم بما فيه راحة النفس والبال ونهاهم عمّا فيه قَلَقٌ وحَيْرة."
+   ],
+   "az": [
+    "Müsəlman öz işlərini yəqinlik üzərində qurmalı, şübhəli olan şeyləri tərk etməli və dinində bəsirətli olmalıdır.",
+    "Şübhəli şeylərə düşməyin qadağan olunması.",
+    "Əgər arxayınlıq və rahatlıq istəyirsənsə, şübhə etdiyin şeyi tərk et və onu bir kənara qoy.",
+    "Allahın qullarına olan rəhməti. Belə ki, Uca Allah onlara nəfsə və ağıla rahatlıq gətirən işləri əmr etmiş, onları narahatlıq və çaşqınlıqa salan şeylərdən isə çəkindirmişdir."
+   ],
+   "en": [
+    "A Muslim should set up his affairs upon certainty and leave whatever is doubtful and should be insightful regarding his religion.",
+    "The prohibition of falling into suspicious matters.",
+    "If you are seeking tranquility and comfort, then abandon what is doubtful and leave it aside.",
+    "Allah is Merciful to His slaves, as He has commanded them with what brings comfort to the soul and mind and has forbidden them from what causes anxiety and confusion."
+   ],
+   "ru": [
+    "Мусульманину надлежит основывать свои дела на уверенности и оставлять то, что вызывает сомнения, стремясь к ясности и осознанности в своей религии.",
+    "Запрет на совершение деяний, вызывающих сомнения (шубухат).",
+    "Если ты хочешь обрести спокойствие и умиротворение, оставь всё сомнительное и отбрось его в сторону.",
+    "Милость Аллаха по отношению к Своим рабам проявляется в том, что Он повелел им то, что приносит душевный покой и умиротворение, и запретил им то, что вызывает тревогу и смятение."
+   ],
+   "tr": [
+    "Müslüman, işlerini yakîn (kesin bilgi) üzerine kurmalı, şüpheli olanı terk etmeli ve dininde basiret sahibi olmalıdır.",
+    "Şüpheli şeylere düşmek sakındırılmıştır.",
+    "Eğer huzur ve gönül rahatlığı istiyorsan, şüpheli olanı bırak ve onu bir kenara at.",
+    "Allah'ın kullarına rahmeti, onlara gönül ve akıl huzuru veren şeyleri emretmesi ve onları kaygı ve şaşkınlık veren şeyleri yapmaktan nehyetmesidir."
+   ]
+  }
+ },
+ "12": {
+  "title": {
+   "ar": "من حسن إسلام المرء تركه ما لا يعنيه",
+   "az": "Kişinin, özünə aid olmayan şeyi tərk etməsi, onun İslamının gözəlliyindəndir",
+   "en": "Part of a person's excellence in Islam is his leaving what does not concern him",
+   "ru": "“Признак хорошего исповедания Ислама человеком — оставление им того, что его не касается”",
+   "tr": "Kişinin kendisini ilgilendirmeyen şeyleri terk etmesi iyi bir Müslüman olmasının alametlerindendir"
+  },
+  "text": {
+   "az": "Əbu Hureyra (Allah ondan razı olsun) rəvayət edir ki, Allah Rəsulu (sallallahu əleyhi va səlləm) belə demişdir: \"Kişinin, özünə aid olmayan şeyi tərk etməsi, onun İslamının gözəlliyindəndir\".",
+   "en": "Abu Hurayrah (may Allah be pleased with him) reported: The Messenger of Allah (ﷺ) said: \"Part of a person's excellence in Islam is his leaving what does not concern him.\"",
+   "ru": "Абу Хурайра, да будет доволен им Аллах, передал: «Посланник Аллаха, да благословит его Аллах и приветствует, сказал: “Признак хорошего исповедания Ислама человеком — оставление им того, что его не касается”»",
+   "tr": "Ebû Hureyre -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Kişinin kendisini ilgilendirmeyen şeyleri terk etmesi iyi bir Müslüman olmasının alametlerindendir.»"
+  },
+  "grade": {
+   "ar": "قال النووي: حديث حسن",
+   "az": "[قال النووي: حديث حسن]",
+   "en": "[An-Nawawi said: It is a Hasan (sound) Hadīth]",
+   "ru": "[Ан-Навави сказал: «Это — хороший хадис»]",
+   "tr": "[Nevevî şöyle demiştir: Hasen bir hadistir]"
+  },
+  "benefits": {
+   "ar": [
+    "الناس يتفاوتون في الإسلام، وأنه يزداد حسنًا ببعض الأعمال.",
+    "ترك اللغو والفضول من الأقول والأفعال دليل على كمال إسلام المرء.",
+    "الحث على الاشتغال فيما يعني المرءَ من شؤون دِينه ودنياه، فإذا كان مِن حُسن إسلام المرء تركه ما لا يعنيه، فمِن حُسنه إذًا اشتغالُه فيما يعنيه.",
+    "قال ابن القيم رحمه الله : وقد جمع النبي صلى الله عليه وسلم الورع كله في كلمة واحدة، فقال: «من حسن إسلام المرء: تركُه ما لا يعنيه»، فهذا يعم الترك لما لا يعني: من الكلام، والنظر، والاستماع، والبطش، والمشي، والفكر، وسائر الحركات الظاهرة والباطنة، فهذه كلمة شافية في الورع.",
+    "قال ابن رجب: هذا الحديث أصل من أصول الأدب.",
+    "الحث على طلب العلم؛ لأن به بعرف الإنسان ما يعنيه مما لا يعنيه.",
+    "الأمر بالمعروف والنهي عن المنكر والنصيحة مما تعني الإنسان؛ لأنه مأمور بها.",
+    "يدخل في عموم معنى الحديث: الابتعاد عما لا يعني مما حرم الله عزوجل وما كرهه النبي صلى الله عليه وسلم، وكذلك ما لا يحتاج إليه من أمور أخروية كحقائق الغيب وتفاصيل الحكم في الخلق والأمر، ومنها السؤال والبحث عن مسائل مقدرة ومفترضة لم تقع، أو لا تكاد تقع، أو لا يتصور وقوعها."
+   ],
+   "az": [
+    "İnsanlar İslamda fərqli səviyyələrdədirlər və o bəzi əməllərlə daha da gözəlləşir.",
+    "Lağlağı və artıq söz və hərəkətlərdən uzaq durmaq, insanın İslamının kamilliyinin göstəricisidir.",
+    "İnsanı, dininə və dünyasına aid olan işlərlə məşğul olmasına  təşviq etmək. Əgər insanın İslamının gözəlliyindən biri, ona aid olmayan şeyləri tərk etməsidirsə, deməli onun İslamının gözəlliyindən biri də, ona aidiyyəti olan şeylərlə məşğul olmasıdır.",
+    "İbn Qayyim (Allah ona rəhmət etsin) belə demişdir: “Peyğəmbər (sallallahu əleyhi va səlləm) bütün təqva anlayışını bir cümlədə cəmləmişdir və bu cür demişdir: \"Kişinin, özünə aid olmayan şeyləri tərk etməsi, onun İslamının gözəlliyindəndir\". Bu ifadə, insana aidiyyəti olmayan hər şeyin: istər söz, baxış, dinləmə, toxunma, yerimə, düşüncə, istərsə də digər zahiri və batini hərəkətlərin tərkini əhatə edir. Bu, təqva haqqında kifayət edən bir kəlamdır”.",
+    "İbn Rəcəb belə demişdir: Bu hədis ədəb qaydalarının əsaslarından bir əsasdır.",
+    "Elm öyrənməyə təşviq etmək. Çünki insan məhz elm vasitəsilə, nəyin ona aid olduğunu və nəyin ona aid olmadığını ayırd edə bilir.",
+    "Yaxşılığı əmr etmək, pislikdən çəkindirmək və nəsihət vermək insana aid olan işlərdəndir. Çünki o, bu şeylərlə əmr olunmuşdur.",
+    "Hədisin ümumi mənasına aşağıdakılar da daxildir: Uca Allahın haram buyurduğu və Peyğəmbərin (sallallahu əleyhi va səlləm) bəyənmədiyi — insana aid olmayan — işlərdən uzaq durmaq. Həmçinin insanın ehtiyac duymadığı axirət məsələləri, məsələn: qeyb aləminin həqiqətləri və yaradılışda və ilahi hökmdəki təfərrüatlar kimi şeylər də bu qəbildəndir. Eləcə də hələ baş verməmiş, çox nadir hallarda baş verə biləcək və ya heç vaxt baş verməsi mümkün olmayan ehtimal və fərziyyəvi məsələləri soruşmaq və müzakirə etmək bu hədisin əhatə dairəsinə daxildir."
+   ],
+   "en": [
+    "People are of varying degrees in terms of their Islam, and it grows more excellent through some deeds.",
+    "Abandonment of idle and intrusive talk and action is a sign of the excellence of a person's Islam.",
+    "We are urged to preoccupy ourselves with religious and worldly matters that concern us. If it is part of the excellence of a person's Islam that he leaves what does not concern him, it is also part of its excellence that he gets preoccupied with what concerns him.",
+    "Ibn al-Qayyim (may Allah have mercy upon him) said: The Prophet (ﷺ) summarized Wara‘ (piety/caution) in one sentence, saying: \"Part of a person’s excellence in Islam is his leaving what does not concern him.\" This includes abandonment of what does not concern a person, like certain speech, looking, listening, striking, walking, thinking, and other movements, inward and outward. This is a sufficient and adequate statement on Wara‘.",
+    "Ibn Rajab said: This Hadīth is a fundamental principle of good manners.",
+    "We are urged to seek knowledge, for this is the means by which a person knows what concerns him and what does not.",
+    "Enjoining good and forbidding evil and rendering advice are among the things that should concern a person, for he is required to do them.",
+    "It falls under the general meaning of this Hadīth that we should keep away from what does not concern us among the things prohibited by Allah Almighty and disliked by the Prophet (ﷺ), and also those needless matters related to the Hereafter, like the facts of the unseen, and the details of the judgment among the creation; this also includes asking and searching about supposed issues that have not occurred, are unlikely to occur, or their occurrence is inconceivable."
+   ],
+   "ru": [
+    "Люди различаются по степени своего ислама, и их исповедание ислама улучшается за счёт некоторых благих дел.",
+    "Оставление пустых и излишних слов и действий — признак совершенства исповедания ислама человеком.",
+    "В этом хадисе содержится побуждение заниматься тем, что действительно касается человека — как в религиозных, так и в мирских делах. Если к хорошему исповеданию ислама человеком относится отказ от того, что его не касается, то верно и противоположное: к хорошему исповеданию ислама относится занятие тем, что непосредственно касается человека.",
+    "Ибн аль-Кайим, да помилует его Аллах, сказал: «Пророк, да благословит его Аллах и приветствует, собрал всю благочестивую осмотрительность (аль-уара'а) в одной фразе: “Признак хорошего исповедания ислама человеком — оставление им того, что его не касается”. Это охватывает оставление всего, что не касается человека: слов, мнений (или - взглядов т.е. лицезрения - Прим. Ред.), слушания, хватания руками, хождения, размышлений и всех остальных внешних и внутренних движений. Это исчерпывающая формулировка сути благочестивой осмотрительности».",
+    "Ибн Раджаб сказал: «Этот хадис — один из важнейших принципов, лежащих в основе благопристойности (аль-адаб)».",
+    "В хадисе содержится побуждение к поиску и изучению религиозных знаний, так как с их помощью человек отличает то, что его касается, от того, что его не касается.",
+    "Побуждение к одобряемому и запрещение порицаемого, а также наставление на путь истины (чистосердечное отношение), входят в число того, что касается человека, потому что это возложено на него.",
+    "В общий смысл данного хадиса также входит: избегать того, что не касается человека из числа запрещённого Аллахом, Свят Он и Велик, и порицаемого пророком, мир ему и благословение Аллаха, а также излишних вопросов [не приносящих пользы] особенно касающихся Последней жизни: как истинная суть сокровенного (аль-'гайб), подробностей мудрости в устройстве мироздания и [в Божьих] приказах, а также вопрос и поиск гипотетических ситуаций, которые не произошли, едва ли произойдут или вообще невозможны."
+   ],
+   "tr": [
+    "İslam'da insanlar dereceleri bakımından farklılık arz ederler, bazı amellerle imanında güzel bir artış olur.",
+    "Gereksiz boş söz ve davranışları terk etmek, kişinin İslamının kemâline delildir.",
+    "Kişinin din ve dünya işlerinden kendisini ilgilendiren şeylerle meşgul olması teşvik edilmiştir. Bir kimsenin kendisini ilgilendirmeyen şeyleri terk etmesi iyi bir Müslüman olduğunun göstergesi ise, kendisini ilgilendiren şeylerle meşgul olması da iyiliğindendir.",
+    "İbnü'l Kayyim -rahimehullah- şöyle demiştir: Nebî -sallallahu aleyhi ve sellem- takvanın bütününü tek bir sözle özetlemiştir: «Kişinin kendisini ilgilendirmeyen şeyleri terk etmesi iyi bir Müslüman olmasının alametlerindendir.» Bu, kendisini ilgilendirmeyen hususlarda; konuşmak, bakmak, dinlemek, vurmak, yürümek, düşünmek ve diğer gizli ve açık tüm davranışları terk etmeyi de kapsar. Bu, takva hakkında kapsamlı bir ifadedir.",
+    "İbn Recep şöyle demiştir: Bu hadis, güzel ahlakın temel bir ilkesidir.",
+    "İnsanın kendisini ilgilendiren ile ilgilendirmeyeni ayırt etmesi ilimle mümkün olduğundan, ilim talebine teşvik edilmiştir.",
+    "İyiliği emretmek, kötülükten sakındırmak, nasihatte bulunmak insanları ilgilendiren şeylerdir; çünkü insan bunları yapmakla emrolunmuştur.",
+    "Allah -Azze ve Celle-’nin haram kıldığı ve Nebî -sallallahu aleyhi ve sellem-'in hoş görmediği şeylerden uzak durmak da hadisin  genel kapsamına girmektedir. Aynı şekilde âhiretle ilgili olup ihtiyaç duyulmayan konular da buna girmektedir; gaybın hakikatleri, yaratılış ve emir hususlarındaki tafsilatlar gibi. Buna ayrıca, gerçekleşmemiş veya gerçekleşmesi muhtemel olmayan yahut gerçekleşmesi tasavvur edilemeyecek farazî meseleler hakkında soru sormak ve araştırmak da dâhildir."
+   ]
+  }
+ },
+ "13": {
+  "title": {
+   "ar": "لا يؤمن أحدكم، حتى يحب لأخيه ما يحب لنفسه",
+   "az": "Sizlərdən biriniz özü üçün istədiyini qardaşına istəmədikcə (kamil) iman gətirmiş olmaz",
+   "en": "None of you believes until he loves for his brother what he loves for himself",
+   "ru": "Не уверует никто из вас [по-настоящему], пока не станет желать своему брату [по вере] того же, чего желает он самому себе",
+   "tr": "Sizden biriniz kendisi için istediği şeyi din kardeşi için de istemedikçe (kâmil manada) iman etmiş olmaz"
+  },
+  "text": {
+   "az": "Rəsulullahın (salləllahu aleyhi va səlləm) xidmətçisi olan Əbu Həmzə Ənəs ibn Malik (Allah ondan razı olsun) rəvayət edir ki, Peyğəmbər (salləllahu aleyhi va səlləm) belə buyurmuşdur: \"Sizlərdən biriniz özü üçün istədiyini qardaşına istəmədikcə (kamil) iman gətirmiş olmaz\".",
+   "en": "Abu Hamzah Anas ibn Mālik (may Allah be pleased with him)—the servant of the Messenger of Allah (ﷺ)—reported that the Prophet (ﷺ) said: \"None of you believes until he loves for his brother what he loves for himself.\"",
+   "ru": "Слуга Посланника Аллаха, да благословит его Аллах и приветствует, Абу Хамза Анас ибн Малик, да будет доволен им Аллах, передал, что Пророк, да благословит его Аллах и приветствует, сказал: «Не уверует никто из вас [по-настоящему], пока не станет желать своему брату [по вере] того же, чего желает он самому себе».",
+   "tr": "Rasûlullah -sallallahu aleyhi ve sellem-'in hizmetçisi Ebû Hamza Enes b. Mâlik -radıyallahu anh-'dan rivayet edildiğine göre, Nebî -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Sizden biriniz kendisi için istediği şeyi din kardeşi için de istemedikçe (kâmil manada) iman etmiş olmaz.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "وجوب محبة المرء لأخيه ما يحبُّ لنفسه؛ لأن نفي الإيمان عمن لا يحب لأخيه ما يحب لنفسه يدل على وجوب ذلك.",
+    "الأُخوّة في الله فوق أخوّة النسب، فحقُّها أوجب.",
+    "تحريم كل ما ينافي هذه المحبة من الأقوال والأفعال كالغش والغيبة والحسد والعدوان على نفس المسلم أو ماله أو عرضه.",
+    "استخدام بعض الألفاظ المحفِّزة على الفعل؛ لقوله \"لأخيه\".",
+    "قال الكِرْماني رحمه الله: ومن الإيمان أيضًا أنْ يُبغِضَ لأخيه ما يبغض لنفسه من الشر، ولم يذكره؛ لأنَّ حب الشيء مستلزم لبغض نقيضه، فترك التنصيص عليه اكتفاء."
+   ],
+   "az": [
+    "İnsanın özü üçün sevdiyini qardaşı üçün də sevməsinin vacibliyi. Çünki özü üçün sevdiyini qardaşı üçün sevməyən bir kəsdən imanın inkar olunması bunun vacibliyinə dəlalət edir.",
+    "Allah üçün olan qardaşlıq nəsil (qan) qardaşlığından üstündür, ona görə də onun haqqı daha vacibdir.",
+    "Aldatma, qeybət, həsəd, müsəlmanın özünə, malına və namusuna təcavüz kimi sevgiyə zidd olan bütün söz və hərəkətlərin haram olması.",
+    "(İnsanı) həvəsləndirəcək - \"Qardaşına” sözü kimi bəzi sözlərdən istifadə etmək.",
+    "Əl-Kirmani - rahiməhullah - demişdir: “Özünün sevmədiyi şərri qardaşı üçün də sevməməyi imandandır və o, bunu qeyd etməmişdir. Çünki bir şeyi sevmək onun əksinə nifrət etməyi zəruri edir, ona görə də (qeyd olunanlarla) kifayətlənərək bunu deməmişdir\"."
+   ],
+   "en": [
+    "It is obligatory for a person to love for his brother what he loves for himself, as the negation of Imān from someone who does not love for his brother what he loves for himself indicates the obligation of doing that.",
+    "The bond of brotherhood for the sake of Allah is superior to biological brotherhood, and so its right is more worthy of fulfillment.",
+    "Anything that contradicts this love is prohibited, including words and deeds like cheating, backbiting, envy, and transgression against the life, property, or honor of a Muslim.",
+    "We should use some words of motivation, as he said: \"for his brother\".",
+    "Al-Kirmāni (may Allah have mercy upon him) said: It is also part of Imān that a person should dislike bad things for his brother as he dislikes them for himself. He did not mention it because the love of something entails dislike for its opposite. So, this was needless to say."
+   ],
+   "ru": [
+    "Обязанность человека желать своему брату по вере того же, чего он желает самому себе, поскольку упоминание об отсутствии веры у того, кто не желает брату по вере того же, чего желает себе, указывает на обязательность этого.",
+    "Братство по вере важнее кровного братства, и обязанности, которые оно налагает на человека, весомее.",
+    "Запрет всего, что противоречит этому пожеланию единоверцу того же, чего желаешь себе, будь то слова, или действия (например обман, злословие, зависть, покушение на жизнь, имущество и честь мусульманина).",
+    "Использование некоторых фраз, побуждающих к действию, в частности слова: «своему брату».",
+    "Аль-Кирмани (да помилует его Аллах) сказал: «К проявлениям веры относится также то, что он должен не желать брату своему того же, чего он не желает самому себе. Об этом не упоминается потому, что желание чего-то и так подразумевает нежелание противоположного ему, поэтому об этом не говорится отдельно, ибо тут достаточно сказанного»."
+   ],
+   "tr": [
+    "Bir kimsenin, kendisi için sevdiği şeyi kardeşi için de sevmesinin farz oluşu ifade edilmiştir. Çünkü kardeşi için sevmediğinde imanın nefyedilmesi, bunun farz olduğuna delalet eder.",
+    "Allah için kardeşlik, soy kardeşliğinden daha üstündür. Bundan dolayı bu kardeşliğin hakkı daha önce gelir.",
+    "Hile yapmak, gıybet etmek, haset etmek; Müslümanın canına, malına, namusuna düşmanca göz dikmek gibi bu sevgiye aykırı her türlü söz ve eylem haramdır.",
+    "Sevgiyi fiile dökmeyi teşvik eden \"Kardeşi için\" gibi bazı kelimeler kullanılmıştır.",
+    "Kirmânî -rahimehullah- şöyle demiştir: “Kişinin, kendisi için hoşlanmadığı bir kötülüğü kardeşi için de istememesi imanın bir parçasıdır. Ancak bunu açıkça belirtmemiştir; çünkü bir şeyi sevmek, onun zıddını sevmemeyi gerektirir. Bu nedenle, bunu açıkça ifade etmeye gerek duymamıştır.”"
+   ]
+  }
+ },
+ "14": {
+  "title": {
+   "ar": "لا يحل دم امرئ مسلم إلا بإحدى ثلاث",
+   "en": "The blood of a Muslim is inviolable except by one of three",
+   "ru": "Кровь мусульманина является недозволенной, кроме как в трёх случаях",
+   "tr": "Bir Müslümanın kanı ancak üç sebepten biriyle helâl olur"
+  },
+  "text": {
+   "en": "Ibn Mas‘ūd (may Allah be pleased with him) reported: The Messenger of Allah (ﷺ) said: \"The blood of a Muslim is inviolable except by one of three: adultery of a married person, a life for a life (homicide), and abandoning Islam and separating from the Islamic body.''",
+   "ru": "От Ибн Мас‘уда, да будет доволен им Аллах, передается, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Кровь мусульманина является недозволенной, кроме как в трёх случаях: наказание прелюбодея, совершившего это, будучи женатым или состоявшим в браке; убийство за убийство; и казнь вероотступника, оставившего свою религию и покинувшего мусульманскую общину».",
+   "tr": "İbni Mes'ûd -radıyallahu anh-'dan rivayet edildiğine göre, o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Bir Müslümanın kanı ancak üç sebepten biriyle helâl olur: Zina eden evli bir insan, cana karşılık can (kısas) ve dinini terk edip cemaatten ayrılan kimse.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "تحريم فعل هذه الخصال الثلاث، وأن من فعل واحدة منها استحق عقوبة القتل: إما كفرًا، وهو المرتد عن الإسلام، وإما حدًّا، وهما: الثيب الزاني، والقاتل عمدًا.",
+    "وجوب حفظ الأعراض ونقائها.",
+    "وجوب احترام المسلم، وأنه معصوم الدم.",
+    "الحث على التزام جماعة المسلمين وعدم مفارقتهم.",
+    "حسن تعليم النبي صلى الله عليه وسلم حيث يَرِدُ كلامُه أحيانًا بالتقسيم؛ لأن التقسيم يحصر المسائل ويجمعها وهو أسرع حفظًا.",
+    "شرع الله الحدودَ؛ لردع الجناة، ولحماية المجتمع ووقايتِه من الجرائم.",
+    "تطبيق هذه الحدود هو من اختصاص ولي الأمر.",
+    "أسباب القتل أكثر من ثلاثة، ولكنها لا تخرج عنها، قال ابن العربي المالكي: ولا تخرج عن هذه الثلاثة بحال، فإنَّ مَن سَحَرَ أو سب نبيَّ الله كفر، فهو داخل في التارك لدينه."
+   ],
+   "en": [
+    "It is prohibited to do any of these three things. He who commits any of them deserves the death penalty, either for Kufr (disbelief), which applies to apostates from Islam, or as a legal punishment, which applies in the cases of a married adulterer and an intentional murderer.",
+    "It is obligatory to safeguard our honor and keep it untainted.",
+    "The Hadīth indicates that it is obligatory to respect Muslims and that their blood is inviolable.",
+    "We are urged to stick to the Muslim community and not to separate from it.",
+    "The excellence of the Prophet's method of teaching (ﷺ) as his speech is sometimes divided into points, such that the issues are listed and combined. This is quicker to memorize.",
+    "Allah legislated legal punishments to deter criminals, protect society, and preserve it from crimes.",
+    "Implementation of the legal punishments lies within the authority of the ruler.",
+    "The causes that warrant killing are more than three, but they do not fall outside these categories. Ibn al-‘Arabi al-Māliki said: They never go beyond these three under any circumstance; for whoever practices sorcery or insults a Prophet of Allah has committed disbelief, and thus falls under the category of the one who has abandoned his religion."
+   ],
+   "ru": [
+    "Запрет на совершение этих трёх деяний, и тот, кто совершит одно из них, заслуживает наказания в виде казни: либо за неверие — как вероотступник, оставивший ислам, либо в качестве установленного шариатом наказания — как женатый прелюбодей или тот, кто умышленно лишил жизни другого человека.",
+    "Обязанность оберегать и очищать свою честь.",
+    "Обязанность почитать мусульманина, и пояснение того, что его кровь неприкосновенна.",
+    "Побуждение придерживаться общины мусульман и не отделяться от неё.",
+    "Прекрасный метод наставления Пророка, да благословит его Аллах и приветствует, заключается в том, что его слова нередко излагаются в форме классификации и разграничения, ведь такой способ охватывает и упорядочивает темы, а также способствует их более быстрому запоминанию.",
+    "Аллах установил наказания, дабы удерживать преступников от злодеяний и оберегать общество, защищая его от преступлений и порока.",
+    "Приведение этих наказаний в исполнение относится к исключительной компетенции правителя.",
+    "Причин для применения смертной казни больше трёх, однако все они сводятся к этим трём. Ибн аль-Араби аль-Малики сказал: «Они ни при каких обстоятельствах не выходят за пределы этих трёх, ведь тот, кто занимается колдовством или поносит пророка Аллаха, становится неверным, а значит, входит в число оставивших свою религию»."
+   ],
+   "tr": [
+    "Bu üç fiilin haram kılındığı ve bunlardan herhangi birini işleyen kimsenin öldürülme cezasını hak ettiği açıklanmıştır: Bu ceza ya küfür sebebiyledir ki bu, İslâm’dan dönen (mürted) kimse için söz konusudur; ya da had cezası sebebiyledir ki bunlar da iki kişidir: Evli olduğu hâlde zina eden kimse ve kasten adam öldüren kimsedir.",
+    "Namusun korunup temiz kalmasının gerekli olduğu ifade edilmiştir.",
+    "Müslümana ihtiram etmek farzdır ve canı korunmuştur.",
+    "Müslüman topluluğuna bağlılık ve ondan ayrılmamak teşvik edilmiştir.",
+    "Nebi -sallallahu aleyhi ve sellem-'in güzel ve etkili öğretim yöntemi: Zira onun sözleri bazen bölümlere ayırma şeklinde gelir. Çünkü bu, meseleleri sınırlar ve bir araya toplar; ayrıca ezberlenmesi daha kolaydır.",
+    "Allah Teâlâ, suçluları caydırmak ve toplumu koruyup suçlardan muhafaza etmek için had cezalarını meşru kılmıştır.",
+    "Bu had cezalarının uygulanması yöneticinin sorumluluğundadır.",
+    "Öldürmeyi gerektiren sebepler üçten fazladır; ancak sonuçta bu üç başlığın dışına çıkmaz. İbnu'l-Arabî el-Mâlikî şöyle demiştir: Hiçbir hâlde bu üç durumun dışına çıkmaz. Çünkü kim sihir yapar ya da Allah’ın bir peygamberine söverse küfre girmiş olur; dolayısıyla dinini terk eden kimse kapsamına girer."
+   ]
+  }
+ },
+ "15": {
+  "title": {
+   "ar": "من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت",
+   "az": "Allaha və axirət gününə iman gətirən, ya xeyir söyləsin, ya da sussun",
+   "en": "Whoever believes in Allah and the Last Day should say what is good or keep silent",
+   "ru": "Тот, кто верует в Аллаха и в Последний День, пусть говорит благое или молчит",
+   "tr": "Allah’a ve ahiret gününe iman eden kişi ya hayır söylesin ya da sussun"
+  },
+  "text": {
+   "az": "Əbu Hureyradan (Allah ondan razı olsun) Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) belə dediyi rəvayət edilir: \"Allaha və axirət gününə iman gətirən, ya xeyir söyləsin, ya da sussun, Allaha və axirət gününə iman gətirən qonşusuna yaxşılıq etsin, kim Allaha və axirət gününə iman gətirirsə, qonağına qarşı səxavətli və əliaçıq olsun\".",
+   "en": "Abu Hurayrah (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said: \"Whoever believes in Allah and the Last Day should say what is good or keep silent. Whoever believes in Allah and the Last Day should honor his neighbor. Whoever believes in Allah and the Last Day should honor his guest.\"",
+   "ru": "От Абу Хурайры (да будет доволен им Аллах) передаётся, что Посланник Аллаха (да благословит его Аллах и приветствует) сказал: «Тот, кто верует в Аллаха и в Последний День, пусть говорит благое или молчит! Тот, кто верует в Аллаха и в Последний День, пусть проявляет почтение к своему соседу! Тот, кто верует в Аллаха и в Последний День, пусть проявляет почтение к своему гостю!».",
+   "tr": "Ebû Hureyre -radıyallahu anh-'dan rivayet edildiğine göre, Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Allah’a ve ahiret gününe iman eden kişi ya hayır söylesin ya da sussun. Allah’a ve ahiret gününe iman eden kişi komşusuna ikramda bulunsun. Allah’a ve ahiret gününe iman eden kişi misafirine ikramda bulunsun.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الإيمان بالله واليوم الآخر أَصْلٌ لكلِّ خير، ويَبعث على فعل الخير.",
+    "التحذير من آفات اللسان.",
+    "دين الإسلام دين الأُلفة والكرم.",
+    "هذه الخصال من شُعَب الإيمان ومن الآداب المحمودة.",
+    "كثرة الكلام قد تَجُرُّ إلى المكروه أو المحرَّم، والسلامة في عدم الكلام إلا في الخير."
+   ],
+   "az": [
+    "Allaha və axirət gününə iman etmək bütün xeyirlərin əsasıdir, iman xeyir işlər görməyə həvəsləndirir.",
+    "Dilin bəlalarından çəkindirmək.",
+    "İslam dini ülfət, birlik və səxavət dinidir.",
+    "Bu xüsusiyyətlər imanın şaxələrindən və tərifəlayiq ədəblərdəndir.",
+    "Çox danışmaq bəzən bəyənilməyənə və ya haram sözə gətirib çıxara bilər, salamatlıq yalnız xeyir söyləməkdədir."
+   ],
+   "en": [
+    "Belief in Allah and the Last Day is the basis of all goodness, prompting people to do good.",
+    "The Hadīth warns against the bad use of the tongue.",
+    "Islam is a religion of cordiality and generosity.",
+    "These traits fall under the branches of faith and belong to sublime ethics.",
+    "Speaking a lot may lead one to what is disliked or prohibited. Safety lies in keeping silent unless one says something good."
+   ],
+   "ru": [
+    "Вера в Аллаха и Судный день - основа всякого блага и побуждение к совершению благодеяний.",
+    "Предостережение от бед, к которым приводит язык.",
+    "Религия Ислам - это религия доброты и щедрости.",
+    "Эти качества являются ответвлениями веры и относятся к числу похвальных нравов.",
+    "Многословие может привести к нежелательным или запретным последствиям, а благополучие заключается в отсутствии речи, кроме как о благом."
+   ],
+   "tr": [
+    "Allah'a ve ahiret gününe iman etmek bütün hayırların aslıdır ve insanı hayırlar işlemeye teşvik eder.",
+    "Dilin başa bela olmasından sakındırılmıştır.",
+    "İslam dini, dostluk ve cömertlik dinidir.",
+    "Bu özellikler imanın şubelerinden ve güzel ahlaktandır.",
+    "Aşırı konuşmak, mekruh ya da haram olan şeylere sevk edebilir. Bundan kurtulmanın yolu da sadece hayır olan şeylerde konuşmaktır."
+   ]
+  }
+ },
+ "16": {
+  "title": {
+   "ar": "لا تغضب",
+   "az": "Qəzəblənmə",
+   "en": "Do not get angry",
+   "ru": "Не гневайся",
+   "tr": "Kızma/öfkelenme!"
+  },
+  "text": {
+   "az": "Əbu Hureyradan (Allah ondan razı olsun) belə dediyi rəvayət edilir: Bir kişi Allah Rəsuluna (Allahın salavatı və salamı onun üzərinə olsun) dedi: Mənə nəsihət et. Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun) ona buyurdu:\" Qəzəblənmə\". Kişi istədiyini bir neçə dəfə təkrarladı, Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun) yenə: \"Qəzəblənmə\" - dedi.",
+   "en": "Abu Hurayrah (may Allah be pleased with him) reported: A man came to the Prophet (may Allah's peace and blessings be upon him) and said: \"Advise me.\" He said: \"Do not get angry.\" He repeated that several times, and every time, he would say: \"Do not get angry.\"",
+   "ru": "От Абу Хурайры (да будет доволен им Аллах) передаётся, что один человек попросил Пророка (да благословит его Аллах и приветствует): «Дай мне наставление». Он сказал: «Не гневайся». Тот человек несколько раз повторил свою просьбу, но каждый раз [Пророк (да благословит его Аллах и приветствует)] говорил: «Не гневайся».",
+   "tr": "Ebu Hureyre -radıyallahu anh-'dan rivayet edildiğine göre, şöyle demiştir: Bir adam, Nebi -sallallahu aleyhi ve sellem-’e gelip bana tavsiyede (nasihatte) bulun dedi. Nebi -sallallahu aleyhi ve sellem-: «Kızma/öfkelenme!» dedi. Adam, isteğini tekrarladı. Nebi -sallallahu aleyhi ve sellem-: «Kızma/öfkelenme!» diye buyurdu."
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "التحذير من الغضب وأسبابه، فإنه جِماعُ الشر، والتحرُّزُ منه جماعُ الخير.",
+    "الغضب لله كالغضب عند انتهاك محارم الله من الغضب المحمود.",
+    "تَكرار الكلام عند الحاجة حتى يَعِيَه السامعُ ويُدرك أهميتَه.",
+    "فضيلة طلب الوصية من العالِم."
+   ],
+   "az": [
+    "Qəzəbdən və səbəblərindən çəkindirmə, çünki o şərin birləşməsidir, ondan uzaqlaşmaq isə xeyirlərin cəmidir.",
+    "Allahın haramları baş verəndə qəzəblənmək kimi olan Allah üçün olan qəzəb, dində öyülən, təriflənən qəzəbdir.",
+    "Dinləyənin məsələnin mahiyyətinə varması və əhəmiyyətini dərk etməsi üçün lazm gəldikdə sözlərin təkrarlanması.",
+    "Alimdən nəsihət istəməyin fəziləti."
+   ],
+   "en": [
+    "The Hadīth warns against anger and its causes, for it combines all evil, and avoiding it leads to all goodness.",
+    "Anger for the sake of Allah, like getting angry when Allah's prohibitions are violated, is commendable.",
+    "If needed, one may repeat the speech so that the addressed person can understand it and realize its significance.",
+    "It shows the merit of seeking advice from a knowledgeable person."
+   ],
+   "ru": [
+    "Предостережение от гнева и причин ведущих к нему, так как гнев — совокупность зла, а избегание его — совокупность блага.",
+    "Гнев ради Аллаха, как, например, гнев при несоблюдении запретов Аллаха, относится к числу похвального гнева.",
+    "Повторение слов при необходимости, пока слушатель не поймет их и не осознает их важность.",
+    "Достоинство обращения к ученому за советом."
+   ],
+   "tr": [
+    "Kızıp öfkelenmek ve buna sebep olan şeyler hakkında uyarıda bulunulmuştur. Çünkü kızmak kötülükleri bir araya toplar. Kızmaktan kaçınmak ise hayırlı olan şeyleri bir araya toplar.",
+    "Yüce Allah'ın haramları işlendiğindeki kızma, Allah için olan bir öfkedir ve övülmüştür.",
+    "Dinleyici farkında olana ve önemini anlayana kadar gerektiğinde konuşma tekrarlanabilir.",
+    "Âlimden nasihat istemenin fazileti ifade edilmiştir."
+   ]
+  }
+ },
+ "17": {
+  "title": {
+   "ar": "إن الله كتب الإحسان على كل شيء",
+   "az": "Allah hər bir şeylə gözəl davranmağı əmr etmişdir",
+   "en": "Indeed, Allah has enjoined Ihsān (kindness/excellence) in all things",
+   "ru": "Поистине, Аллах предписал всё делать хорошо",
+   "tr": "Yüce Allah her şeyde ihsanı (güzel davranmayı) emretmiştir"
+  },
+  "text": {
+   "az": "Əbu Yə'lə Şəddəd bin Ovs (Allah ondan razı olsun) rəvayət edir ki, Rəsulullah (sallallahu aleyhi va səlləm) belə buyurmuşdur: \"Allah hər bir şeylə gözəl davranmağı əmr etmişdir. Elə isə (haqlı olaraq) birisini öldürdükdə, onu gözəl tərzdə öldürün. Habelə, heyvan kəsdikdə, onu gözəl tərzdə kəsin. Sizdən biriniz bıçağını itiləsin və kəsəcəyi heyvanı rahatlasın\".",
+   "en": "Abu Ya‘la Shaddād ibn Aws (may Allah be pleased with him) reported that the Messenger of Allah (ﷺ) said: \"Indeed, Allah has enjoined Ihsān (kindness/excellence) in all things. So, when you kill, kill with kindness; and when you slaughter, slaughter with kindness. Let one of you sharpen his blade and spare the animal he slaughters suffering.\"",
+   "ru": "Абу Я‘ля Шаддад ибн Аус, да будет доволен им Аллах, передал, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Поистине, Аллах предписал всё делать хорошо: если вам [придётся] убивать, то делайте это наилучшим образом, и если вы будете резать животное, то делайте это наилучшим образом! И пусть каждый из вас [как следует] наточит свой нож и пусть избавит животное от мучений!»",
+   "tr": "Ebû Ya'lâ Şeddâd b. Evs -radıyallahu anh-'dan rivayet edildiğine göre, Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Yüce Allah her şeyde ihsanı (güzel davranmayı) emretmiştir. Öldürürken (dahi) güzel bir şekilde öldürün! Hayvanı keserken de güzel bir şekilde kesin! Biriniz (hayvan keseceğinde) bıçağını bilesin ve hayvanını rahatlatsın!»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "رحمة الله عزّ وجل ولطفه بالخلق.",
+    "إحسان القتل والذبح بأن يكون على الوجه المشروع.",
+    "كمال الشريعة واشتمالها على كل خير، ومن ذلك رحمة الحيوان والرفق به.",
+    "النهي عن المُثْلة بالإنسان بعد قتله.",
+    "تحريم كل ما فيه تعذيب للحيوان."
+   ],
+   "az": [
+    "İzzət və Cəlal sahibi Allahın qullarına lütfü və rəhməti.",
+    "Qətl və heyvan kəsimində ihsan, şəriətə uyğun olmasıdır.",
+    "Şəriətin kamiliyyi və bütün xeyirləri əhatə etməsi. Heyvana rəhmət və şəfqət də buna misaldır.",
+    "Bir insanın öldürüldükdən sonra orqanlarını kəsməyin (eybəcərləşdirməyin) qadağan edilməsi.",
+    "Heyvana əziyyət verən hər bir şeyin haramlığı."
+   ],
+   "en": [
+    "The Hadīth shows Allah's mercy and kindness toward His creation.",
+    "Ihsān in killing and slaughtering is to do it in the manner prescribed by the Shariah.",
+    "The Shariah is perfect and comprises all forms of goodness, one of which is mercy and kindness toward animals.",
+    "It is prohibited to mutilate a person after killing him.",
+    "Anything that causes suffering to animals is prohibited."
+   ],
+   "ru": [
+    "Милость и доброта Всемогущего и Великого Аллаха по отношению к творениям.",
+    "Совершение убийства и забоя с проявлением милосердия заключается в том, чтобы это совершалось в соответствии с предписаниями шариата.",
+    "Совершенство шариата и его охват всего благого, включая в себя доброту по отношению к животным и заботу о них.",
+    "Запрещено уродовать (расчленять) человека после его убийства.",
+    "Запрет на всё то, что содержит в себе причинение мучений животным."
+   ],
+   "tr": [
+    "Allah -Azze ve Celle-'nin yaratmış olduğu mahlukatına lütfu ve rahmeti ifade edilmiştir.",
+    "Öldürmede ve hayvan kesmedeki ihsan, bunun meşru ve uygun şekilde yapılmasıdır.",
+    "İslam dininin mükemmelliği ve her türlü hayrı içermesi ifade edilmiştir. Hayvanlara olan rahmet ve şefkat bunun bir örneğidir.",
+    "Bir insan öldürüldükten sonra organlarını kesmek yasaklanmıştır.",
+    "Hayvanlara eziyet veren her şey yasaklanmıştır."
+   ]
+  }
+ },
+ "18": {
+  "title": {
+   "ar": "اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن",
+   "en": "Fear Allah wherever you are; follow a bad deed with a good deed and it will erase it; and treat people with good morals",
+   "ru": "Бойся Аллаха, где бы ты ни был! Вслед за дурным деянием соверши благое, которое его сотрёт. И придерживайся благонравия в отношениях с людьми!",
+   "tr": "Nerede olursan ol, Allah’a karşı gelmekten sakın! Yaptığın kötülüğün arkasından bir iyilik yap ki, bu onu yok etsin. İnsanlara karşı güzel ahlakın gereğine göre davran"
+  },
+  "text": {
+   "en": "Abu Dharr, Jundub ibn Junādah, and Abu ‘Abdur-Rahmān, Mu‘ādh ibn Jabal (may Allah be pleased with both of them) reported that the Messenger of Allah (ﷺ) said: \"Fear Allah wherever you are; follow a bad deed with a good deed and it will erase it; and treat people with good morals.\"",
+   "ru": "От Абу Зарра Джундуба ибн Джунады и Абу ‘Абдуррахмана Му‘аза ибн Джабаля, да будет доволен ими Аллах, передаётся, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Бойся Аллаха, где бы ты ни был! Вслед за дурным деянием соверши благое, которое его сотрёт. И придерживайся благонравия в отношениях с людьми!».",
+   "tr": "Ebû Zer, Cündüp b. Cünâde ve Ebû Abdurrahman, Muâz b. Cebel -radıyallahu anhuma-’nın Rasûlullah -sallallahu aleyhi ve sellem-'den rivayet ettikleri hadiste o, şöyle buyurmuştur: «Nerede olursan ol, Allah’a karşı gelmekten sakın! Yaptığın kötülüğün arkasından bir iyilik yap ki, bu onu yok etsin. İnsanlara karşı güzel ahlakın gereğine göre davran.»"
+  },
+  "grade": {
+   "ar": "قال الترمذي: حديث حسن",
+   "en": "[At-Tirmidhi said: It is a Hasan (sound) Hadīth]",
+   "ru": "[Ат-Тирмизи сказал: \"Хороший хадис\"]",
+   "tr": "[Tirmizî şöyle demiştir: Hasen bir hadistir]"
+  },
+  "benefits": {
+   "ar": [
+    "فضل الله عزّ وجل على العباد في رحمته ومغفرته وعفوه.",
+    "اشتمل الحديث على الحقوق الثالثة: حق الله بالتقوى، وحق النفس بفعل الحسنات بعد السيئات، وحق الناس بالمعاملة بالأخلاق الحسنة.",
+    "الترغيب في فعل الحسنات بعد السيئات، وحسن الخلق من خصال التقوى، وإنما أفرد بالذكر للحاجة إلى بيانها."
+   ],
+   "en": [
+    "The Hadīth shows Allah's grace toward His servants through His mercy, forgiveness, and pardon.",
+    "The Hadīth comprises three rights: the right of Allah, which is to fear Him; the right of oneself, which is to perform good deeds after bad ones; and the right of people, which is to treat them with noble manners.",
+    "The Hadīth encourages us to do good deeds after bad ones and to possess good morals. These two are among the traits of piety, and he singled them out to clarify them."
+   ],
+   "ru": [
+    "Благоволение Всемогущего и Великого Аллаха по отношению к Своим рабам проявляется в Его милости, прощении и снисхождении.",
+    "Хадис охватывает в себе три права: право Аллаха — в проявлении богобоязненности, право души — в совершении благого дела после дурного поступка, и право людей — в проявлении доброго обращения и благонравия.",
+    "Побуждение к совершению благих дел после дурных поступков и проявление доброго нрава относятся к качествам богобоязненности, однако их отдельное упоминание обусловлено необходимостью разъяснения их смысла."
+   ],
+   "tr": [
+    "Allah -Azze ve Celle-'nin kullarına olan lütfu, rahmeti, mağfireti ve bağışlaması ifade edilmiştir.",
+    "Bu hadis üç hakkıda ihtiva eder: Takvâ ile Allah’ın hakkı, günahlardan sonra iyilikler yapmak suretiyle nefsin hakkı ve insanlarla güzel ahlâk üzere muamele etmekle insanların hakkı.",
+    "Günahlardan sonra iyilikler yapmaya teşvik edilmiştir. Güzel ahlâk ise takvânın özelliklerindendir. Ancak, açıklanmasına duyulan ihtiyaç sebebiyle ayrıca zikredilmiştir."
+   ]
+  }
+ },
+ "19": {
+  "title": {
+   "ar": "يا غلام إني أعلمك كلمات: احفظ الله يحفظك، احفظ الله تجده تجاهك، إذا سألت فاسأل الله، وإذا استعنت فاستعن بالله",
+   "az": "“Ey oğul! Mən sənə bir neçə kəlmə öyrədəcəm: Allahı qoru ki, (yəni günahlardan çəkin, yalnız ona ibadət et) Allah da səni qorusun. Allahı qoru ki, Onu öz qarşında görəsən. Bir şey istədikdə, Allahdan istə. Kömək istədikdə, yenə də Allahdan kömək istə",
+   "en": "Hey boy, I shall teach you some words: Be mindful of Allah, and Allah will protect you. Be mindful of Allah, and you will find Him at your side. If you ask, ask Allah; if you seek help, seek help from Allah",
+   "ru": "“О мальчик! Я научу тебя нескольким словам: храни [память об] Аллахе — и Он будет хранить тебя; храни [память об] Аллахе — и ты обнаружишь Его перед собой. Если просишь [о чём-то], проси Аллаха, а если обращаешься за помощью, обращайся за ней к Аллаху!",
+   "tr": "Ey çocuk! Sana birkaç kelime öğreteceğim. Sen Allah’ı (dinini) koru ki, Allah da seni korusun; sen Allah’ı (dinini) koru ki, Allah’ı yanında bulursun. İstediğin zaman Allah’tan iste, yardım dilediğin zaman Allah’tan yardım dile"
+  },
+  "text": {
+   "az": "Əbul-Abbas Abdullah bin Abbas (Allah onların hər ikisindən razı olsun) demişdir: Bir gün mən minik üzərində Rəsulullahın (sallallahu aleyhi və səlləm) arxa tərəfində idim, o, belə buyurdu: “Ey oğul! Mən sənə bir neçə kəlmə öyrədəcəm: Allahı qoru ki, (yəni günahlardan çəkin, yalnız ona ibadət et) Allah da səni qorusun. Allahı qoru ki, Onu öz qarşında görəsən. Bir şey istədikdə, Allahdan istə. Kömək istədikdə, yenə də Allahdan kömək istə. Bil ki, əgər bütün insanlar sənə xeyir vermək üçün bir yerə yığışsalar belə, Allahın (sənin qədərinə) yazdığından başqa sənə heç bir xeyir verə bilməzlər. Əgər sənə zərər vermək üçün bir yerə yığışsalar, yenə də Allahın (sənin qədərinə) yazdığından başqa sənə heç bir zərər verə bilməzlər. (Artıq) qələmlər qaldırılmış, səhifələr qurumuşdur”. Tirmizidən başqa bir rəvayətdə belə buyurulur:\n\"Allahı qoru ki, Onu qarşında görəsən. Xoş gündə Allahı tanı ki, dar gündə, O, səni tanısın. Bil ki, səndən yan keçən bir şey, heç vaxt sənin başına gələ bilməzdi. Sənin başına gələn şey isə heç vaxt səndən yan keçə bilməzdi. Bil ki, qələbə səbirlə, çıxış yolu isə sıxıntı ilə birlikdədir və hər bir çətinliklə birlikdə asanlıq vardır”.",
+   "en": "Abu al-‘Abbās, ‘Abdullah ibn ‘Abbās (may Allah be pleased with him and his father) reported: I was riding behind the Messenger of Allah (ﷺ) one day and he said: \"Hey boy, I shall teach you some words: Be mindful of Allah, and Allah will protect you. Be mindful of Allah, and you will find Him at your side. If you ask, ask Allah; if you seek help, seek help from Allah. And know that if the whole people gathered to benefit you with something, they would not benefit you except with what Allah has decreed for you, and if they gathered to harm you with something, they would not harm you except with what Allah has decreed against you. The pens have been lifted, and the scrolls have dried.\" In another version by other than At-Tirmidhi, it reads: \"Be mindful of Allah, you will find Him before you. Recognize Allah at the time of prosperity, and He will recognize you at the time of adversity. And know that what had missed you was not going to befall you, and what had befallen you was not going to miss you. And know that victory comes with patience, relief comes with distress, and ease comes with hardship.\"",
+   "ru": "Абу аль-'Аббас ‘Абдуллах ибн ‘Аббас, да будет доволен Аллах им и его отцом, передал: «Однажды, когда я был позади Посланника Аллаха, да благословит его Аллах и приветствует, он сказал: “О мальчик! Я научу тебя нескольким словам: храни [память об] Аллахе — и Он будет хранить тебя; храни [память об] Аллахе — и ты обнаружишь Его перед собой. Если просишь [о чём-то], проси Аллаха, а если обращаешься за помощью, обращайся за ней к Аллаху! И знай, что, если все творения соберутся вместе, чтобы сделать для тебя что-нибудь полезное, они принесут тебе пользу лишь в том, что тебе уже предначертал Аллах, и если соберутся они вместе, чтобы нанести тебе вред, они повредят тебе лишь в том, что тебе предначертал Аллах, ибо перья уже подняты, а страницы высохли”» В другой версии этого хадиса, которую не привёл ат-Тирмизи, сказано: «Храни [память об] Аллахе — и ты обнаружишь Его перед собой; стремись к познанию Аллаха в благоденствии — и Он узнает тебя в беде; знай, что обошедшее тебя стороной не должно было постичь тебя, а постигшее тебя не должно было обойти тебя стороной; и знай, что победа [приходит] с терпением, радость [сменяет] скорбь, а облегчение [наступает после] тягости».",
+   "tr": "Ebu'l-Abbas Abdullah b. Abbas -radıyallahu anhuma-'dan rivayet edildiğine göre o şöyle demiştir: Ben, bir gün Rasûlullah -sallallahu aleyhi ve sellem-'in (bineğinin) arkasındaydım ve o, şöyle buyurdu: «Ey çocuk! Sana birkaç kelime öğreteceğim. Sen Allah’ı (dinini) koru ki, Allah da seni korusun; sen Allah’ı (dinini) koru ki, Allah’ı yanında bulursun. İstediğin zaman Allah’tan iste, yardım dilediğin zaman Allah’tan yardım dile. Bil ki, bütün insanlar eğer sana bir şeyle fayda vermek üzere toplansa, sana ancak Allah’ın senin lehine yazdığı şey ile fayda verebilirler ve eğer sana bir şey ile zarar vermek üzere toplansa ancak Allah’ın senin aleyhine yazdığı şeyle sana zarar verebilirler. Kalemler kaldırıldı ve sahifeler kurudu.» Tirmizî'deki rivayetin dışında başka bir rivayette: «Allah’ın emir ve yasaklarını gözet ki; O’nun yardım ve desteğini daima önünde bulasın. Bolluk zamanlarında Allah’ın emirlerine bağlı kalmakla O’nu tanı ki; O da darlığa düşünce seni kurtarmak suretiyle seni tanısın. Bil ki, (senin için takdir edilmemiş) musibet sana isabet edecek değildir. Başına gelecek musibet ise (muhakkak sana dokunarak sıkıntı verecektir) hata yapmaz. Şunu da iyi bil ki; yardım sabırla birlikte gelir, sıkıntıyla beraber ferahlık vardır; her bir zorlukla beraber kolaylık vardır.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "أهمية تعليم الصغار والأطفال أمورَ الدين من التوحيد والآداب وغير ذلك.",
+    "الجزاء من جنس العمل.",
+    "الأمر بالاعتماد على الله، والتوكل عليه دون غيره، وهو نعم الوكيل.",
+    "الإيمان بالقضاء والقدر والرضا به، وأن الله قدر كل شيء.",
+    "من أضاع أمر الله فإن الله يُضَيِّعُه ولا يَحفظُه.",
+    "البشارة العظيمة أن الإنسان إذا أصابه العسر فلينتظر اليسر.",
+    "تسلية العبد عند حصول المصيبة، وفوات المحبوب في قوله: «وَاعْلَم أن مَا أَصَابَكَ لَمْ يَكُن لِيُخطِئكَ، وَمَا أخطأَكَ لَمْ يَكُن لِيصيبَك» فالجملة الأولى تسلية في حصول المكروه، والثانية تسلية في فوات المحبوب."
+   ],
+   "az": [
+    "Azyaşlılara və uşaqlara tövhid (Allahın təkliyi), ədəb və digər dini məsələlərinin öyrədilməsinin əhəmiyyəti.",
+    "Əməlin mükafatı yaxud cəzası, onun növündəndir.",
+    "Yalnız Allaha təvəkkül edib, ona etimad etmək əmr edilmişdir. O nə gözəl qoruyandır.",
+    "Qəza və qədərə iman edib, ondan razı qalmaq, (bilmək lazımdır ki) həqiqətən Allah hər şeyi təqdir etmişdir.",
+    "Kim Allahın əmrinə riayət etməzsə, Allah da onu qoruyub, mühafizə etməz.",
+    "Ən böyük sevindirici xəbər budur ki, insan çətinliyə düşərsə, ardından gələcək rahatlığı gözləməlidir.",
+    "Qula müsibət baş verdikdə və sevdiyi bir şeyi itirdikdə təsəlli verici söz, Peyğəmbərin (sallallahu aleyhi va səlləm) bu kəlamındadır: \"Bil ki, sənin başına gələn şey - heç vaxt səndən yan keçə bilməzdi. Və səndən yan keçən bir şey isə, heç vaxt sənin başına gələ bilməzdi\". Birinci cümlə xoşagəlməz bir hadisə baş verdikdə təsəllidir. İkinci cümlə isə sevilən bir şey əldən çıxdıqda təsəllidir."
+   ],
+   "en": [
+    "The Hadīth shows the significance of teaching children the religious matters of monotheism, ethics, and so on.",
+    "Recompense is of the same type as one's deed.",
+    "We are required to trust and rely upon Allah Almighty alone. He is the best Disposer of affairs.",
+    "We are required to believe in and be content with the divine decree and predestination and that Allah has predestined everything.",
+    "Whoever neglects the commands of Allah, Allah will abandon him and will not protect him.",
+    "It gives great news that when a person is tested with a hardship, ease is soon to come.",
+    "It contains solace and comfort to whoever is afflicted by a disaster or the loss of something dear, as suggested by his words: \"And know that what had befallen you was not going to miss you, and what had missed you was not going to befall you.\" The first sentence provides comfort in case of the occurrence of something unpleasant, while the second addresses the loss of something dear."
+   ],
+   "ru": [
+    "Важность обучения детей религии. Например, единобожию, этике и другим вопросам религии.",
+    "Воздаяние соответствует деянию.",
+    "Повеление уповать на Аллаха и полагаться только на Него, и Он прекрасный Попечитель!",
+    "Вера в судьбу и предопределение и принятие этого, а также того, что Аллах всё предопределил.",
+    "Кто пренебрегает повелением Аллаха, того Аллах оставит без защиты и не будет беречь.",
+    "Великая радость: если человека постигла трудность, пусть он ожидает облегчения.",
+    "Утешение для раба Аллаха в случае бедствия или утраты желаемого — в словах: «Знай: то, что постигло тебя, не могло миновать тебя, а то, что миновало тебя, не могло постичь тебя». Первая часть — утешение при наступлении нежеланного, а вторая часть — утешение при утрате желаемого."
+   ],
+   "tr": [
+    "Küçük çocuklara tevhit ve edep kuralları gibi dini meseleleri öğretmenin önemi ifade edilmiştir.",
+    "Karşılık, yapılan amelin türündendir.",
+    "Yalnızca Allah'a itimat edip tevekkül etmek emredilmiştir. O ne güzel vekildir.",
+    "Kaza ve kadere iman edip bundan razı olmak ifade edilmiştir. Şüphesiz Allah Teâlâ her şeyi takdir etmiştir.",
+    "Kim Allah'ın emrini ihmal ederse, Allah Teâlâ da o kulunu koruyup muhafaza etmez.",
+    "Müjdeli haber şudur ki, bir kimse sıkıntıya düştüğünde kolaylığı beklemelidir.",
+    "Kulun başına bir musibet geldiğinde ve sevdiğini bir şeyi kaybettiğinde duyduğu teselli, O'nun şu sözündedir: «Bil ki, (senin için takdir edilmemiş) musibet sana isabet edecek değildir. Başına gelecek musibet ise (muhakkak sana dokunarak sıkıntı verecektir) hata yapmaz.» Birinci cümle hoşlanılmayan şeyin gelmesinden dolayı bir teselli, ikinci cümle ise sevilen bir şeyin kaybedilmesinden dolayı bir tesellidir."
+   ]
+  }
+ },
+ "20": {
+  "title": {
+   "ar": "إن مما أدرك الناس من كلام النبوة الأولى: إذا لم تستحي فاصنع ما شئت",
+   "az": "İnsanların ilkin peyğəmbəlik kəlamından bildikləri sözlərdən biri: Utanmırsansa, istədiyini et\" - sözüdür",
+   "en": "Verily, some of what reached people from the speech of the early prophets: If you feel no shame, then do whatever you wish",
+   "ru": "Воистину, из того, что дошло до людей из слов первого пророчества: если ты не испытываешь стыда, поступай так, как пожелаешь",
+   "tr": "İnsanların ilk nübüvvetten beri (bütün peygamberlerden) duyduğu sözlerden biri; utanmazsan dilediğini yap.» sözüdür"
+  },
+  "text": {
+   "az": "Əbu Məs'ud 'Uqbə bin 'Amr əl-Ənsari əl-Bədri (Allah ondan razı olsun) rəvayət edir ki, Rəsulullah (sallallahu aleyhi va səlləm) belə demişdir: \"İnsanların ilkin peyğəmbəlik kəlamından bildikləri sözlərdən biri: Utanmırsansa, istədiyini et\" - sözüdür.",
+   "en": "Abu Mas‘ūd ‘Uqbah ibn ‘Amr al-Ansāri al-Badri (may Allah be pleased with him) reported: \"Verily, some of what reached people from the speech of the early prophets: If you feel no shame, then do whatever you wish.\"",
+   "ru": "Абу Мас‘уд ‘Укба ибн ‘Амр аль-Ансари аль-Бадри, да будет доволен им Аллах, передал, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Воистину, из того, что дошло до людей из слов первого пророчества: если ты не испытываешь стыда, поступай так, как пожелаешь».",
+   "tr": "Ebû Mesûd Ukbe b. Amr el-Ensârî el-Bedrî -radıyallahu anh-’dan rivayet edildiğine göre o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «İnsanların ilk nübüvvetten beri (bütün peygamberlerden) duyduğu sözlerden biri; utanmazsan dilediğini yap.» sözüdür."
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الحياء أصل الأخلاق الكريمة.",
+    "الحياء صفة من صفات الأنبياء عليهم السلام، وهو من المأثور عنهم.",
+    "الحياء هو الذي يجعل المرء المسلم يفعل ما يُجَمِّلُ ويَزِيْن، ويَترك ما يُدّنِّس ويَشَيْن.",
+    "قال النووي: الأمر فيه للإباحة، أي: إذا أردت فعل شيء فإن كان مما لا تستحي إذا فعلتَه من الله ولا من الناس فافعله، وإلا فلا، وعلى هذا مدار الإسلام، وتوجيه ذلك أنَّ المأمورَ به الواجب والمندوب يُستحيَى مِن تَرْكِه، والمنهي عنه الحرام والمكروه يُستحيى من فعله، وأما المباح فالحياء من فعله جائز، وكذا مِن تركه، فتضمن الحديث الأحكام الخمسة، وقيل: هو أمرُ تهديد، ومعناه: إذا نُزِع مِنك الحياء فافعل ما شئت؛ فإنّ الله مجازيك عليه، وقيل: هو أمرٌ بمعنى الخبر، أي: مَن لا يَستحيي يَصنع ما أراد."
+   ],
+   "az": [
+    "Həya, gözəl əxlaqın əsasıdır.",
+    "Həya, Peyğəmbərlərin (əleyhimu-ssələm) xüsusiyyətlərindəndir və onlardan bizə gəlib çatan şeylərdəndir.",
+    "Həya, müsəlmanı şərəfli və gözəl işlər görməyə, pis və çirkin işlərdən əl çəkməyə vadar edir.",
+    "ən-Nəvəvi demişdir: \"Hədisdəki əmr, bunun caiz olduğunu bildirir. Yəni: Bir işi görmək istədikdə, əgər o iş, Allahdan və ya insanlardan utanmayacağın bir işdirsə, onu et, əks halda etmə. İslamın əsası da bunun üzərindədır. Bunun əsas səbəbi odur ki, əmr edilən vacib və ya müstəhəb olanı tərk etməkdən, qadağan edilən haram və məkruh olanı isə etməkdən - utanmaq lazımdır. Amma mübah olan bir şeyə gəldikdə isə onu etməkdən və ya etməməkdən utanmaq caizdir. Hədisdə beş hökm vardır. Bəziləri bunun: hədə-qorxu şəklində bir əmr olduğunu deyib. Bunun mənası belədir: Əgər həya səndən uzaqlaşdırılarsa, o zaman nə istəyirsən et. Allah sənə bunun əvəzini verəcəkdir. Bəziləri isə bunun: xəbər mənasında bir əmr olduğunu deyib. Yəni: Utanmayan kimsə istədiyini edər."
+   ],
+   "en": [
+    "Modesty is the core of noble morals.",
+    "Modesty is from the prophets' traits and it has been reported from them.",
+    "Modesty is what makes a Muslim engage in whatever brings beauty and adornment and abandon whatever causes defilement and disgrace.",
+    "An-Nawawi said: The command here indicates permissibility, i.e., if you want to do something, then do it if it does not cause you to feel ashamed before Allah and people; otherwise, do not do it. This is the keystone of Islam. This means that one should feel ashamed of abandoning what is commanded, namely the obligatory and the recommended, and should feel ashamed of doing what is prohibited, namely the unlawful and the disliked. As for what is permissible, one is allowed to feel ashamed of doing or abandoning it. The Hadīth, thus, includes the five rulings. It is said: The command here is meant as a threat, meaning: If modesty is taken from you, then do whatever you want, and Allah will recompense you for it. It is said: It is an order meant to be a statement, i.e., whoever does not feel shame does whatever he wants."
+   ],
+   "ru": [
+    "Стыдливость — основа благородных нравов.",
+    "Стыдливость — одно из качеств пророков, мир им, и передаётся, что они обладали этим качеством.",
+    "Стыдливость — это то, что побуждает мусульманина совершать поступки, которые украшают и облагораживают его, и удерживает от того, что порочит и унижает.",
+    "Имам ан-Навави сказал: «Повеление в этом хадисе указывает на дозволенность. То есть: если ты намерен совершить какое-либо действие и оно не вызывает у тебя стыда перед Аллахом и людьми — совершай его; если же вызывает, то оставь. На этом и строится основа ислама. В таком понимании обязательные и рекомендуемые деяния вызывают стыд при их оставлении, а запретные и порицаемые поступки вызывают стыд при их совершении. Что же касается дозволенного, то допустимо испытывать стыдливость как при его совершении, так и при его оставлении. Следовательно, хадис охватывает все пять категорий предписаний. Также ученые считали, что это повеление имеет значение угрозы: если у тебя исчезнет стыд — делай, что хочешь, ведь Аллах воздаст тебе за это. А согласно другому мнению, это повеление носит характер сообщения, то есть тот, кто не стыдится, делает всё, что пожелает»."
+   ],
+   "tr": [
+    "Hayâ, güzel ahlâkın aslıdır.",
+    "Hayâ, peygamberler -aleyhimessalâtu vesselâm-'ın özelliklerinden ve bu onlardan aktarılan şeylerdendir.",
+    "Hayâ, Müslümanı güzelleştiren ve süsleyen şeyleri yaptıran, çirkin ve rezil olan şeyleri terk ettiren duygudur.",
+    "Nevevî şöyle demiştir: “Buradaki emir kipi, mübahlık ifade eder. Yani bir şey yapmak istediğinde, eğer onu yaptığında Allah’tan ve insanlardan utanmayacağın bir şey ise onu yap, değilse yapma. İslam’ın temeli de bunun üzerine kuruludur. Bunun izahı şudur: Emredilen şeyler, yani farz ve menduplar terk edilince utanılır; yasaklanan şeyler, yani haram ve mekruhlar ise yapıldığında utanılır. Mübah olan şeylerde ise hem yapmakta hem de terk etmekte hayâ edilmesi câizdir. Dolayısıyla hadis beş hükmü (farz, haram, mendup, mekruh, mübah) kapsamaktadır. Bir başka görüşe göre ise bu emir, tehdit anlamındadır. Yani Senden hayâ kaldırılmışsa dilediğini yap; çünkü Allah seni onun karşılığında hesaba çekecektir. Bir diğer görüşe göre ise emir, haber anlamındadır: Kimde hayâ yoksa dilediğini yapar."
+   ]
+  }
+ },
+ "21": {
+  "title": {
+   "ar": "قل لي في الإسلام قولا لا أسأل عنه أحدا غيرك، قال: قل: آمنت بالله، ثم استقم",
+   "az": "mənə İslamda elə bir şey söylə ki, onu səndən başqa heç kimdən soruşmayım. Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun) buyurdu: De ki: \"Allaha iman gətirdim, ardınca da doğru yolu tut",
+   "en": "tell me something about Islam regarding which I can ask none but you. He (may Allah's peace and blessings be upon him) said: \"Say: I believe in Allah, then remain steadfast",
+   "ru": "О посланник Аллаха, скажи мне об исламе такие слова, чтобы после этого я уже не спрашивал о нём никого другого после тебя”. Он сказал: «Говори: “Я уверовал в Аллаха”, — а потом придерживайся прямого пути",
+   "tr": "Bana İslam hakkında öyle bir söz söyle ki, bu hususta senden başkasına bir şey sormaya gerek duymayayım. Rasûlullah şöyle buyurdu: «Allah’a iman ettim, de. Sonra dosdoğru ol"
+  },
+  "text": {
+   "az": "Əbu Amr – yaxud Əbu Amra – Sufyan bin Abdullah (Allah ondan razı olsun) belə demişdir: Dedim: “Ey Allahın Rəsulu, mənə İslamda elə bir şey söylə ki, onu səndən başqa heç kimdən soruşmayım. Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun) buyurdu: De ki: \"Allaha iman gətirdim, ardınca da doğru yolu tut\".",
+   "en": "Abu ‘Amr—and it was said: Abu ‘Amrah—Sufyān ibn ‘Abdullah (may Allah be pleased with him) reported: I said: O Messenger of Allah, tell me something about Islam regarding which I can ask none but you. He (may Allah's peace and blessings be upon him) said: \"Say: I believe in Allah, then remain steadfast.\"",
+   "ru": "Абу ‘Амр (или Абу ‘Амра) Суфьян ибн ‘Абдаллах [ас-Сакафи], да будет доволен им Аллах, передал: «(Однажды) я попросил: “О посланник Аллаха, скажи мне об исламе такие слова, чтобы после этого я уже не спрашивал о нём никого другого после тебя”. Он сказал: «Говори: “Я уверовал в Аллаха”, — а потом придерживайся прямого пути».",
+   "tr": "Ebû Amr -Ebû Amra- da denilmiştir, Süfyân b. Abdullah -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir: Ey Allah'ın Rasûlü! Bana İslam hakkında öyle bir söz söyle ki, bu hususta senden başkasına bir şey sormaya gerek duymayayım. Rasûlullah şöyle buyurdu: «Allah’a iman ettim, de. Sonra dosdoğru ol.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "أصلُ الدين هو الإيمان بالله بروبيته وألوهيته وأسمائه وصفاته.",
+    "أهمية الاستقامة بعد الإيمان، والاستمرار في العبادة، والثبات على ذلك.",
+    "الإيمان شرط لقبول الأعمال .",
+    "الإيمان بالله، يشمل ما يجب اعتقادُه من عقائد الإيمان وأصوله، وما يتبع ذلك من أعمال القلوب، والانقياد والاستسلام لله باطنًا وظاهرًا.",
+    "الاستقامةُ مُلازَمَةُ الطريق، بفعل الواجبات وترك المنهيات."
+   ],
+   "az": [
+    "Dinin əsası Allahın rububiyyətinə, uluhiyyətinə, isim və sifətlərinə iman gətirməkdir.",
+    "İman gətirdikdən sonra doğru yola riayət etməyin, ibadətlərdə davamlı olmağın və bunun üzərində sabit qalmağın əhəmiyyəti.",
+    "İman əməlin qəbul olunması üçün şərtdir.",
+    "Allaha iman özündə, əqidə ilə etiqad edilən imanı və onun əsaslarını, bundan irəli gələn qəlblərin əməllərini, daxilən və zahirən Allaha təslim olub və Ona boyun əyməyi ehtiva edir.",
+    "Doğru yol - vaciblərə əməl edib, qadağaları tərk etməklə  bu yolda davamlı olmaqdır."
+   ],
+   "en": [
+    "The essence of the religion is to believe in Allah, His Lordship, His Worship, and His Names and Attributes.",
+    "The importance of being upright after Imān (faith), persistence in worship, and steadfastness.",
+    "Imān is a condition for the acceptance of deeds.",
+    "Belief in Allah includes the beliefs and basic principles of Imān that must be adopted and the subsequent acts of the heart along with compliance and submission to Allah inwardly and outwardly.",
+    "Uprightness is adherence to the straight path by carrying out the duties and avoiding the prohibitions."
+   ],
+   "ru": [
+    "Основой религии является вера в Аллаха, в Его Господство, Божественность, а также в Его имена и качества.",
+    "Важность постоянства и проявления стойкости после веры, продолжение в поклонении и твёрдость на этом пути.",
+    "Вера — условие принятия деяний.",
+    "Вера в Аллаха включает в себя всё, во что необходимо верить из основ вероубеждений и её принципов, а также во всё то, что следует за этим, а именно деяния сердца, покорность и полное подчинение Аллаху как внутренне (на уровне убеждений), так и внешне (на уровне слов и деяний).",
+    "Стойкость — это следование прямому пути посредством выполнения обязательств и отказа от запретного."
+   ],
+   "tr": [
+    "Dinin aslı Yüce Allah'ın rububiyetine, uluhiyetine, isim ve sıfatlarına iman etmektir.",
+    "İman ettikten sonra istikamet üzere olmanın, ibadete devam etmenin ve bunda sebat etmenin önemi ifade edilmiştir.",
+    "İman, amellerin kabul şartıdır.",
+    "Allah'a iman; inanılması gereken iman esas ve itikatlarını, buna tabi olan kalp amellerini, gizli ve açık olarak Yüce Allah'a teslim olup boyun eğmeyi içerir.",
+    "İstikamet üzere olmak, emirleri yerine getirip yasaklardan kaçınarak doğru yolda ilerlemektir."
+   ]
+  }
+ },
+ "22": {
+  "title": {
+   "ar": "أرأيت إذا صليت المكتوبات، وصمت رمضان، وأحللت الحلال، وحرمت الحرام",
+   "az": "Əgər mən gündəlik fərz namazlarını qılıb, Ramazan orucunu tutsam, Allahın halalını halal, haramını haram saysam",
+   "en": "If I were to pray the obligatory prayers, fast Ramadan, adopt the lawful, as lawful and adopt the unlawful as unlawful",
+   "ru": "Как ты полагаешь, если я буду совершать предписанные молитвы, поститься во время рамадана и считать дозволенное дозволенным, а запретное запретным",
+   "tr": "Farz namazları kılsam, Ramazan orucunu tutsam, helalleri helal, haramları haram kabul etsem"
+  },
+  "text": {
+   "az": "Əbu Abdullah Cabir bin Abdullah əl-Ənsari (Allah onların hər ikisindən razı olsun) belə demişdir: Bir kişi Allah Rəsulundan (sallallahu aleyhi va səlləm) soruşaraq belə dedi: Əgər mən gündəlik fərz namazlarını qılıb, Ramazan orucunu tutsam, Allahın halalını halal, haramını haram saysam və bunlara başqa heç bir əməl əlavə etməsəm, Cənnətə daxil olarammı? Allah Rəsulu (sallallahu aleyhi va səlləm) ona: \"Bəli\" – deyərək cavab verdi.",
+   "en": "Abu ‘Abdullah Jābir ibn ‘Abdullah al-Ansāri (may Allah be pleased with him and his father) reported: A man asked the Messenger of Allah (ﷺ) and said: If I were to pray the obligatory prayers, fast Ramadan, adopt the lawful, as lawful and adopt the unlawful as unlawful, and do not do anything else beyond that, will I enter Paradise? He said: \"Yes.\"",
+   "ru": "Абу ‘Абдуллах Джабир ибн ‘Абдуллах аль-Ансари, да будет доволен Аллах им и его отцом, передал, что один человек обратился к Посланнику Аллаха, да благословит его Аллах и приветствует, с вопросом, сказав: «Как ты полагаешь, если я буду совершать предписанные молитвы, поститься во время рамадана и считать дозволенное дозволенным, а запретное запретным, ничего не добавляя к этому, войду ли я в Рай?» — и тот ответил: «Да».",
+   "tr": "Ebû Abdullah Câbir b. Abdullah el-Ensârî -radıyallahu anhuma-'dan rivayet edildiğine göre: Bir adam, Rasûlullah -sallallahu aleyhi ve sellem-’e şöyle sordu:  Farz namazları kılsam, Ramazan orucunu tutsam, helalleri helal, haramları haram kabul etsem ve bundan fazla bir şey yapmasam Cennet'e girer miyim? Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurdu: «Evet!»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "حرص المسلم على فعل الفرائض وترك المحرمات، وأن تكون غايته دخول الجنة.",
+    "أهمية فعل الحلال واعتقاد حِلَّه، وتحريم الحرام واعتقاد حرمته.",
+    "فعل الواجبات وترك المحرمات سبب لدخول الجنة."
+   ],
+   "az": [
+    "Müsəlman, fərzləri yerinə yetirməyə və haramları tərk etməyə həris olmalı və əsas qayəsi də Cənnətə daxil olmaq olmalıdır.",
+    "Hədisdə, halalı halal olaraq etiqad edib, onu etməyin və haramı da haram olaraq etiqad edib, ondan çəkinməyin əhəmiyyəti vurğulanmışdır.",
+    "Vacibləri yerinə yetirmək və haramlardan çəkinmək Cənnətə daxil olmaq üçün səbəbidir."
+   ],
+   "en": [
+    "A Muslim should be keen on performing obligations and avoiding prohibited things, and his goal should be entering Paradise.",
+    "The Hadīth highlights the significance of doing what is lawful and regarding it as lawful and avoiding what is unlawful and regarding it as unlawful.",
+    "Fulfilling obligations and avoiding the prohibitions is a means leading to Paradise."
+   ],
+   "ru": [
+    "Стремление мусульманина выполнять обязательные предписания и избегать запретные, а целью его должно быть попадание в Рай.",
+    "Важность совершения дозволенного и иметь убеждение его дозволенности, а также сторониться запретного и иметь убеждение его запретности.",
+    "Совершение дозволенного и оставление запретного — причина попадания в Рай."
+   ],
+   "tr": [
+    "Müslüman, farzları yapmada ve haramları terk etmede hırslıdır ve amacı Cennet'e girmektir.",
+    "Helal olan şeylerin yapılması ve bunların helal olduğuna iman edilmesinin, haram olan şeylerden uzak durulması ve bunların haram olduğuna iman edilmesinin önemi vurgulanmıştır.",
+    "Farzları yerine getirmek ve haramlardan kaçınmak Cennet'e girmek için bir vesiledir."
+   ]
+  }
+ },
+ "23": {
+  "title": {
+   "ar": "الطهور شطر الإيمان، والحمد لله تملأ الميزان، وسبحان الله والحمد لله تملآن أو تملأ ما بين السماء والأرض",
+   "az": "Təmizlik imanın yarısıdır. Əlhəmdulilləh zikri tərəzini doldurur. Subhənallah və Əlhəmdulilləh sözləri isə göylə yer arasını doldurur",
+   "en": "Purity is half of faith, al-hamdulillāh (praise be to Allah) fills the Scale, and subhānallāh wa al-hamdulillāh (glory and praise be to Allah) fills what is between the heavens and the earth",
+   "ru": "Очищение — половина веры, (слова) “Хвала Аллаху” /Аль-хамду ли-Лляхи/ заполнят собой Весы, (слова) “Пречист Аллах и хвала Аллаху” /Субхана-Ллахи ва-ль-хамду ли-Лляхи/ заполнят собой (пространство) между небесами и землёй",
+   "tr": "Temizlik imanın yarısıdır. \"Elhamdülillah\" mizanı doldurur, “Subhânallâhi velhamdulillâh\" bu iki söz -ya da söz- ise yer ile gökler arasını doldurur"
+  },
+  "text": {
+   "az": "Əbu Malik əl-Həris bin Asim əl-Əşari (Allah ondan razı olsun) rəvayət edir ki, Allah Rəsulu (sallallahu aleyhi va səlləm) belə demişdir: \"Təmizlik imanın yarısıdır. Əlhəmdulilləh zikri tərəzini doldurur. Subhənallah və Əlhəmdulilləh sözləri isə göylə yer arasını doldurur. Namaz nurdur. Sədəqə burhandır (dəlildir). Səbr işıqdır (parıltıdır). Quran isə sənin ya lehinə ya da əleyhinə hüccətdir. Hər kəs sabahlayaraq öz nəfsini satar, kimisi (Allaha itaət etməklə Cəhənnəm əzabından) onu azad edər, kimisi isə (şeytana tabe olmaqla) onu həlak edər\".",
+   "en": "Abu Mālik al-Hārith ibn ‘Āsim al-Ash‘ari (may Allah be pleased with him) reported: The Messenger of Allah (ﷺ) said: \"Purity is half of faith, al-hamdulillāh (praise be to Allah) fills the Scale, and subhānallāh wa al-hamdulillāh (glory and praise be to Allah) fills what is between the heavens and the earth. Prayer is light, charity is proof, patience is radiance, and the Qur’an is an argument either for you or against you. Every person goes out in the morning and sells his soul; he either saves it from doom or throws it into destruction.\"",
+   "ru": "Абу Малик аль-Харис ибн ‘Асым аль-Аш‘ари, да будет доволен им Аллах, передал, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Очищение — половина веры, (слова) “Хвала Аллаху” /Аль-хамду ли-Лляхи/ заполнят собой Весы, (слова) “Пречист Аллах и хвала Аллаху” /Субхана-Ллахи ва-ль-хамду ли-Лляхи/ заполнят собой (пространство) между небесами и землёй, молитва — свет, милостыня /садакъа/ — доказательство, терпение — сияние, а Коран — аргумент за тебя или против тебя. Все люди отправляются утром (по своим делам), и продающий душу свою либо освобождает её, либо губит».",
+   "tr": "Ebû Mâlik el-Hâris b. Âsım el-Eş'arî -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Temizlik imanın yarısıdır. \"Elhamdülillah\" mizanı doldurur, “Subhânallâhi velhamdulillâh\" bu iki söz -ya da söz- ise yer ile gökler arasını doldurur.  Namaz nurdur, sadaka burhandır, sabır aydınlıktır. Kur’an senin ya lehinde ya da aleyhinde delildir. Her insan sabaha çıkar; kimi nefsini azat eder (kurtarır), kimi de onu helake sürükler.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الطهارة طهارتان: طهارة الظاهر تكون بالوضوء والغسل، وطهارة الباطن تكون بالتوحيد والإيمان والعمل الصالح.",
+    "أهمية المحافظة على الصلاة فهي نور للعبد في الدنيا ويوم القيامة.",
+    "الصدقة دليل على صدق الإيمان.",
+    "أهمية العمل بالقرآن وتصديقه ليكون حجة لك لا عليك.",
+    "النفس إن لم تشغلها بالطاعة شغلتك بالمعصية.",
+    "كل إنسان لا بد أن يعمل؛ فإما أن يعتق نفسه بالطاعة، أو يوبقها بالمعصية.",
+    "الصبر يحتاج إلى تَحَمُّلٍ واحتسابٍ وفيه مشقة."
+   ],
+   "az": [
+    "Təmizlik iki növdür: Zahiri təmizlik və bu, dəstəmaz və qüslla baş verir. Daxili təmizlik - bu isə iman, tövhid və saleh əməllərlə hasil olur.",
+    "Namazlara diqqət edib, vaxtında qılmağın əhəmiyyəti və onun bu dünyada da, qiyamət günündə də, insan üçün nur olması.",
+    "Sədəqə imanın səmimiliyinə dəlildir.",
+    "Quranın hökmlərinə əməl etməyin əhəmiyyəti və onun sənin əleyhinə yox, leyhinə dəlil olması üçün təsdiq etməyin önəmi.",
+    "Nəfsi itaətlə məşğul etməsən, səni günahlarla məşğul edər.",
+    "Hər bir insanın müəyyən əməllər etməsi qaçılmazdır, o ya itaətlə özünü cəhənnəmdən xilas edər, ya da asiliklə özünü cəhənnəmə atar.",
+    "Səbr dözümlülüyü və qarşılığını Allahdan gözləməyi tələb edir və bunda da çətinlik var."
+   ],
+   "en": [
+    "Purity is of two kinds: outward purity, which is attained by ablution and washing up, and inward purity, which is attained by Tawhīd (monotheism), faith, and righteous deeds.",
+    "It points out the significance of observing the prayer, as it is light for people in this world and on the Day of Judgment.",
+    "Charity is evidence of the sincerity of faith.",
+    "It is important for a person to act upon the Qur’an and believe in it, so that it will be proof for him, not against him.",
+    "If a person does not preoccupy himself with worship, he will preoccupy it with sin.",
+    "Everyone must work, and one either saves his soul with obedience to Allah or destroys it with sins.",
+    "Patience needs endurance and the pursuit of Allah's reward, and it involves hardship."
+   ],
+   "ru": [
+    "Очищение бывает двух видов. Внешнее очищение, такие как малое и большое омовение. И внутреннее очищение, к которому относятся единобожие, вера и совершение праведных деяний.",
+    "Важность оберегания соблюдения молитвы, поскольку она является светом для раба в этом мире и в Судный день.",
+    "Милостыня - признак искренности веры.",
+    "Важность совершения деяний в соответствии с Кораном и подтверждения его правдивости, дабы он стал аргументом за тебя, а не против тебя.",
+    "Если ты не займешь душу поклонением Аллаху, то она займет тебя совершением греха.",
+    "Каждый человек непременно совершает деяния. Либо он спасет себя, совершая повиновение Аллаху, либо погубит, совершая ослушание.",
+    "Терпение требует проявления выдержки и довольства. В его проявлении содержится трудность."
+   ],
+   "tr": [
+    "Temizlik iki çeşittir: Dış temizlik abdest ve gusül ile, iç temizlik ise tevhit, iman ve salih amel ile olur.",
+    "Bu dünyada ve kıyamet gününde kul için bir nur olduğu için namazı kılmanın önemi vurgulanmıştır.",
+    "Sadaka vermek imanın samimiyetine delildir.",
+    "Kur'an'ı tasdik edip onunla amel etmek çok önemlidir. Çünkü ya lehine ya da aleyhine hüccet olacaktır.",
+    "Nefis  itaatler ile meşgul edilmezse, o seni günahlarla meşgul eder.",
+    "Her insan çalışmak zorundadır. Ya itaatler ile kendini özgür bırakır ya da itaatsizlik ederek kendini helak eder.",
+    "Sabır, tahammül ve ecrini Allah'tan beklemeyi gerektirir ve sabırda meşakkat vardır."
+   ]
+  }
+ },
+ "24": {
+  "title": {
+   "ar": "يا عبادي إني حرمت الظلم على نفسي، وجعلته بينكم محرما، فلا تظالموا",
+   "az": "Ey qullarım, Mən zülmü Özümə haram etdim və sizin də aranızda  onu haram buyurdum, elə isə bir-birinizə zülm etməyin",
+   "en": "O My slaves, I have made oppression forbidden for Myself, and I have made it forbidden amongst you, so do not oppress one another",
+   "ru": "О рабы Мои, поистине, Я запретил несправедливость Себе и сделал её запретной меж вами, так не притесняйте же друг друга!",
+   "tr": "Ey Kullarım! Ben zulmü nefsime haram kıldım ve sizin aranızda da haram kıldım, - birbirinize zulmetmeyin"
+  },
+  "text": {
+   "az": "Əbu Zərrdən (Allah odan razı olsun) belə ediyi rəvayət edilir: Allah Rəsulu (Allahın salavatı və salamı onun üzərinə olsun) Uca Allahdan belə rəvayət  etmişdir: \"Ey qullarım, Mən zülmü Özümə haram etdim və sizin də aranızda  onu haram buyurdum, elə isə bir-birinizə zülm etməyin. Ey qullarım! Hidayət verdiyim kəslərdən başqa hamınız zəlalətdəsiniz, elə isə Məndən hidayət diləyin, sizi doğru yola yönəldim. Ey qullarım! Mənim yedirdiyim kəslərdən başqa hamınız acsınız, elə isə Məndən yemək istəyin, sizi yedirdim. Ey qullarım! Mənim geyindirdiyim kəslərdən başqa hamınız çıplaqsınız! Elə isə Məndən geyim istəyin, sizi geyindirim. Ey qullarım! Siz gecə-gündüz günah işlər görürsünüz. Mən isə bu günahların hamısını bağışlayıram. Elə isə Mən­dən bağışlanma diləyin, Mən də sizi bağış­la­yım. Ey qullarım! Siz heç vaxt Mənə zərər verə bilməzsiniz və siz heç vaxt Mənə fayda verə bilməzsiniz. Ey qullarım! Əgər sizdən əvvəlkilər və sonrakılar, insan­larınız və cinləriniz bütövlüklə, aranızda Allahdan ən çox qorxan adamın qəlbinə sahib olsalar belə, bu, Mənim mülkümdə  bir şeyi belə artırmaz. Ey qullarım! Sizdən əvvəlkilər və sonrakılar, insan­larınız və cinləriniz bütövlüklə, aranızdakı ən günahkar adamın qəlbinə sahib olsalar belə, bu, Mənim mülkümdən heç nəyi əskiltməz. Ey qullarım! Sizdən əvvəlkilər və sonrakılar, insan­larınız və cinləriniz bir yerə toplanıb Məndən istəsələr və Mən onların hər birinin istə­diyini versəm, bu, sanki nəhəng dənizə iynəni batırıb çıxaran zaman dəniz suyunun əskilmədiyi kimi, Mənim də mülkümdən heçnə əskilməz. Ey qullarım, bu sizin əməllərinizdir. Onları sizin üçün hesaba alıram, sonra əvəzini verəcəm. Odur ki, kim xeyir tapsa, Allaha həmd etsin, əks halda qoy kimsə özündən başqa heç kəsi qınamasın”.",
+   "en": "Abu Dharr (may Allah be pleased with him) reported: The Prophet (may Allah's peace and blessings be upon him), as part of what he narrated from his Lord, said that Allah Almighty said: \"O My slaves, I have made oppression forbidden for Myself, and I have made it forbidden amongst you, so do not oppress one another. O My slaves, all of you are misguided except those whom I guide, so seek guidance from Me, and I shall guide you. O My slaves, all of you are hungry except those whom I feed, so ask Me for food, and I shall feed you. O My slaves, all of you are naked except those whom I clothe, so ask Me for clothes, and I shall clothe you. O My slaves, you commit sins by night and day, and I forgive all sins, so ask Me for forgiveness, and I shall forgive you. O, My slaves, you can neither do Me harm nor do Me any good. O My slaves, if the first and the last amongst you and all humans and jinn were all as pious as the most pious heart of any man amongst you, that would add nothing to My dominion. O My slaves, if the first and the last amongst you and all humans and jinn were all as wicked as the most wicked heart of any man amongst you, this would cause no loss to My dominion. O My slaves, if the first and the last amongst you and all humans and jinn were all to stand together in one place and ask of Me, and I were to give everyone what he asked for, that would not decrease what I possess, except what is decreased of the sea when a needle is dipped into it. O, My slaves, it is only your deeds that I record for, and I shall recompense you for them. So, whoever finds good should praise Allah, and whoever finds other than that should blame no one but himself.\"",
+   "ru": "От Абу Зарра (да будет доволен им Аллах) передаётся, что Пророк (да благословит его Аллах и приветствует) передал, что его Всеблагой и Всевышний Господь сказал:\n«О рабы Мои, поистине, Я запретил несправедливость Себе и сделал её запретной меж вами, так не притесняйте же друг друга! О рабы Мои, все вы (были) заблудшими, кроме тех, кому указал Я правильный путь, так просите же Меня направить вас на правильный путь и Я направлю вас! О рабы Мои, все вы останетесь голодными, кроме тех, кого накормлю Я, так просите же Меня накормить вас, и Я накормлю вас! О рабы Мои, все вы останетесь нагими, кроме тех, кого Я одену, так просите же Меня одеть вас, и Я одену вас! О рабы Мои, поистине, грешите вы ночью и днём, а Я прощаю все грехи, так просите же Меня о прощении, и Я прощу вас! О рабы Мои, поистине, никогда не сможете вы ни причинить Мне вред, ни принести пользу! О рабы Мои, если бы первые и последние из вас, люди и джинны, были такими же благочестивыми, как и сердце благочестивейшего человека из вас, это ничего не добавило бы к тому, чем Я владею! О рабы Мои, если бы первые и последние из вас, люди и джинны, были такими же нечестивыми, как и сердце самого нечестивого из вас, это никак не уменьшило бы того, чем Я владею! О рабы Мои, если бы первые и последние из вас, люди и джинны, встали на одном месте и попросили Меня (о чём-нибудь), а Я дал бы каждому то, о чём он просил, это уменьшило бы то, что у Меня есть, настолько же, насколько игла, опущенная в море, уменьшает (количество его воды)! О рабы Мои, поистине, это — только ваши дела, которые Я исчислю для вас, а потом сполна воздам вам за них, и тогда пусть тот, кто обретёт благо, воздаст хвалу Аллаху, а кто обретёт нечто иное, пусть не пеняет ни на кого, кроме самого себя!».",
+   "tr": "Ebû Zer -radıyallahu anh-'dan rivayet edildiğine göre; Nebi -sallallahu aleyhi ve sellem-’in Allah Teâlâ'dan rivayet ettiği hadiste Allah Teâlâ şöyle buyurmuştur: «Ey Kullarım! Ben zulmü nefsime haram kıldım ve sizin aranızda da haram kıldım, - birbirinize zulmetmeyin. Ey kullarım! Hepiniz dalalettesiniz. Ancak benim hidayet ettiğim müstesna. Benden hidayet isteyin, size hidayet edeyim. Ey kullarım! Hepiniz açsınız, ancak benim yedirdiğim müstesna. Benden yemek isteyin, sizi yedireyim. Ey kullarım! Hepiniz çıplaksınız, ancak benim giydirdiğim müstesna. Benden elbise giydirmemi isteyin, sizi giydireyim. Ey kullarım! Siz gece gündüz hata ediyorsunuz ve ben günahların hepsini bağışlıyorum. Benden bağışlanma isteyin, sizi bağışlayayım. Ey kullarım! Siz bana zarar veremezsiniz ve bana fayda da veremezsiniz. Ey kullarım! Eğer sizden evvelkiler, son olarak gelenleriniz, insanlarınız, cinleriniz içinizdeki en takva sahibi bir adamın kalbi üzere olsa bu benim mülküme hiç bir şey ilave etmez. Ey kullarım! Eğer sizden evvelkiler, son olarak gelenleriniz, insanlarınız, cinleriniz içinizden en fasık bir adamın kalbi üzere olsanız benim mülkümden bir şeyi eksiltmez. Ey kullarım! Eğer sizden evvelkiler, son olarak gelenleriniz, insanlarınız, cinleriniz bir yerde toplanıp benden istese, herkese istediğini veririm de bu benim katımdakilerden ancak, iğnenin denize daldırıldığı zaman denizden eksilttiği kadar eksiltir. Ey kullarım! Yaptıklarınız ancak sizin amellerinizdir, ben onları yazıyorum, sonra size tam karşılığını vereceğim. Kim bir hayır bulursa Allah’a hamt etsin. Kim bundan başka bir şey bulursa, nefsinden başkasını kınamasın.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "هذا الحديث مما يرويه النبي صلى الله عليه وسلم عن ربه، ويسمى بالحديث القدسي أو الإلهي، وهو الذي لفظه ومعناه من الله، غير أنه ليست فيه خصائص القرآن التي امتاز بها عما سواه ، من التعبد بتلاوته والطهارة له والتحدي والإعجاز وغير ذلك.",
+    "ما يحصل للعباد من علم أو اهتداء، فبهداية الله وتعليمه.",
+    "ما أصاب العبد من خير فمن فضل الله تعالى، وما أصابه من شر فمن نفسه وهواه.",
+    "من أحسن فبتوفيق الله، وجزاؤه فضل من الله فله الحمد، ومن أساء فلا يلومن إلا نفسه."
+   ],
+   "az": [
+    "Bu hədis Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) Rəbbindən rəvayət etdiyi hədislərdən biridir. Bu hədislər Qüdsü və ya İlahi hədis adlanır ki, ləfzi və mənası Allahdandır. Lakin bu hədislərdə Quran oxumaq savabı kimi, ona dəstəmazlı toxunmaq kimi, Quranın əhkamlarına əməl etmək kimi, bəlağəti və ecazkarlığı kimi fərqli xüsusiyyətləri yoxdur.",
+    "Qulun əldə etdiyi elm və hidayət, Allahın hidayəti və təlimi ilə baş verir.",
+    "Qulun xeyirə nail olması uca Allahın lütfündən, başına gələn  şər isə öz nəfsindən və nəfsinin tamahındandır.",
+    "Kim xeyir iş görərsə, bu Allahın onu müvəffəq etməsinə görədir,  mükafatı Onun lütfüdür və həmd Ona məxsusdur. Kim də pis əməl sahibidirsə, özündən başqa heç kimi qınamasın."
+   ],
+   "en": [
+    "This is one of the Hadīths the Prophet (may Allah's peace and blessings be upon him) narrated about his Lord. It is called a Qudsi or divine Hadīth, and its wording and meaning are attributed to Allah. However, Qudsi Hadīths do not possess the traits of the Qur'an, which is distinguished from anything else, such as reciting it as a form of worship, getting purified for it, presenting it as a challenge, its miraculousness, etc.",
+    "Any knowledge or guidance that people possess comes from Allah’s guidance and teaching.",
+    "Any good that happens to a person comes from Allah's grace, and any evil that afflicts him stems from his soul and vain desire.",
+    "Whoever acts rightly is due to guidance from his Lord, and the good recompense he gets is a favour from Allah, to Whom all praise is due. And whoever does wrong should not blame anyone but himself."
+   ],
+   "ru": [
+    "Этот хадис является одним из тех, которые Пророк (да благословит его Аллах и приветствует) передал от своего Господа. Подобные хадисы называются аль-кудсий (священный) или аль-иляхий (божественный). Это означает, что его слова и смысл принадлежат Аллаху, но он не обладает такими же характеристиками, как Коран, которые отличают его от любых других преданий. К этим отличительным качествам Корана относится осуществление поклонения его чтением, необходимость находиться в состоянии ритуальной чистоты для его чтения, его феноменальность и невозможность его повторить, неподражаемость и чудо его аятов и другие особенности.",
+    "Всё знание и верное руководство, которое обретают рабы Аллаха, происходит по наставлению Аллаха на это верное руководство и обучению Аллахом раба этим знаниям.",
+    "Всякое благо, выпадающее на долю раба, происходит по милости Всевышнего Аллаха, а всякое зло, постигающее раба, происходит по вине его самого и его страстей.",
+    "Тот, кто совершает добро, делает это с помощью Аллаха, и наградой ему будет милость от Аллаха, и вся хвала Ему. А тот, кто совершает зло, пусть не винит никого, кроме себя."
+   ],
+   "tr": [
+    "Bu hadis, Nebi -sallallahu aleyhi ve sellem-'in Rabbinden rivayet ettiği bir hadistir. Kutsi ya da ilahi hadis olarak isimlendirilir. Lafzı ve manası Yüce Allah'a aittir. Ancak Kur'an-ı Kerim'i diğerlerinden ayıran; okunduğunda sevap kazanılan, taharet üzere dokunulması gereken, insanların benzerini getiremeyecekleri hususunda meydan okunan mucizevi bir kitap olmasıdır.",
+    "Kulların elde ettikleri hidayet ve ilim, Yüce Allah'ın hidayeti ve öğretmesindendir.",
+    "Kulun elde ettiği her hayır Allah Teâlâ'nın lütfudur. Kula isabet eden her şer de nefsi ve hevasından dolayıdır.",
+    "Kime iyilikte bulunulursa Allah'ın muvaffak kılmasıyladır ve verilen mükâfat Allah'ın lütfudur ve kulun Allah'a hamt etmesi gerekir. Kim de yaptığı amellere karşılık kötülük bulursa kendisinden başka kimseyi suçlamasın."
+   ]
+  }
+ },
+ "25": {
+  "title": {
+   "ar": "أوليس قد جعل الله لكم ما تصدقون؟ إن بكل تسبيحة صدقة، وكل تكبيرة صدقة، وكل تحميدة صدقة، وكل تهليلة صدقة، وأمر بالمعروف صدقة، ونهي عن منكر صدقة، وفي بضع أحدكم صدقة",
+   "az": "Məgər Allah sizə sədəqə edəcək şey verməmişdirmi?! Həqiqətən, hər bir təsbih (sübhənallah kəlməsi) sədəqədir, hər bir təkbir (Allahu Əkbər kəlməsi) sədəqədir, hər bir təhmid (Əlhəmdulilləh kəlməsi) sədəqədir, hər bir təhlil (\"Lə iləhə illəllah\" kəlməsi) sədəqədir, yaxşılığı əmr etmək sədəqədir, pis işlərdən çəkindirmək sədəqədir, habelə, sizdən birinizin (öz zövcəsi ilə) yaxınlıq etməsi də sədəqədir",
+   "en": "Has Allah not provided for you that which you can give as charity? Every Tasbīh (saying: Glory be to Allah) is charity; every Takbīr (saying: Allah is the Greatest) is charity; every Tahmīd (saying: Praise be to Allah) is charity; and every Tahlīl (saying: There is no God but Allah) is charity. Enjoining good is charity, forbidding evil is charity, and even in fulfilling the sexual desire of one of you there is charity",
+   "ru": "“А разве Аллах не дал вам то, посредством чего вы можете подавать милостыню? Поистине, каждое произнесение слов ‹Пречист Аллах› — милостыня, и каждое произнесение слов ‹Аллах Велик› — милостыня, и каждое произнесение слов ‹хвала Аллаху› — милостыня, и каждое произнесение слов ‹нет бога, кроме Аллаха› — милостыня, и побуждение к одобряемому — милостыня, и удержание от порицаемого — милостыня, и даже близость [с женой] записывается любому из вас как поданная милостыня”",
+   "tr": "Allah sizin için sadaka verilecek şeyleri zaten belirlemedi mi? Her tesbih bir sadaka, her tekbir bir sadaka, her hamd bir sadaka, her tehlil (Lâ ilahe illallah) bir sadaka, iyiliği emretmek bir sadaka, kötülükten sakındırmak bir sadakadır. Sizden birinizin cinsi münasebetinde bile sadaka vardır."
+  },
+  "text": {
+   "az": "Əbu Zər (Allah ondan razı olsun) belə demişdir: Peyğəmbərin (sallallahu aleyhi va səlləm) səhabələrindən bir dəstə adam ona bele dedi: “Ey Allahın Rəsulu, var-dövlət sahibləri bizdən çox savab qazanırlar. Onlar bizim kimi namaz qılır, bizim kimi oruc tutur və üstəlik mallarının artığını sədəqə verirlər”. Peyğəmbər (sallallahu aleyhi va səlləm) dedi: \"Məgər Allah sizə sədəqə edəcək şey verməmişdirmi?! Həqiqətən, hər bir təsbih (sübhənallah kəlməsi) sədəqədir, hər bir təkbir (Allahu Əkbər kəlməsi) sədəqədir, hər bir təhmid (Əlhəmdulilləh kəlməsi) sədəqədir, hər bir təhlil (\"Lə iləhə illəllah\" kəlməsi) sədəqədir, yaxşılığı əmr etmək sədəqədir, pis işlərdən çəkindirmək sədəqədir, habelə, sizdən birinizin (öz zövcəsi ilə) yaxınlıq etməsi də sədəqədir\". Səhabələr soruşdular: “Ey Allahın Rəsulu! Birimiz (öz zövcəsi ilə) yaxınlıq edir və buna görə savabmı qazanır?” Peyğəmbər (sallallahu aleyhi va səlləm) belə dedi: \"Məgər haram yolla yaxınlıq etdikdə, buna görə günah qazanmır?! Eləcə də, halalı ilə yaxınlıq etdikdə, savab qazanır\".",
+   "en": "Abu Dharr (may Allah be pleased with him) reported: Some of the Companions of the Prophet (may Allah's peace and blessings be upon him) said to the Prophet (may Allah's peace and blessings be upon him): O Messenger of Allah, the wealthy have taken all the rewards. They pray as we pray, fast as we fast, and give charity from their surplus wealth. He said: \"Has Allah not provided for you that which you can give as charity? Every Tasbīh (saying: Glory be to Allah) is charity; every Takbīr (saying: Allah is the Greatest) is charity; every Tahmīd (saying: Praise be to Allah) is charity; and every Tahlīl (saying: There is no God but Allah) is charity. Enjoining good is charity, forbidding evil is charity, and even in fulfilling the sexual desire of one of you there is charity.\" They said: O Messenger of Allah, does one of us fulfill his desire and get rewarded for it? He said: \"Do you not see that if he were to fulfill it in a forbidden way, would he incur a sin? Similarly, if he fulfills it lawfully, he will have a reward.\"",
+   "ru": "Абу Зарр (да будет доволен им Аллах) передаёт: «Люди из числа сподвижников Пророка (мир ему и благословение Аллаха) сказали Пророку (мир ему и благословение Аллаха): “О Посланник Аллаха! Состоятельным достанется вся награда, ведь они молятся, как молимся мы, и постятся, как постимся мы, но при этом они ещё и отдают в качестве милостыни излишки своего имущества!” Он сказал: “А разве Аллах не дал вам то, посредством чего вы можете подавать милостыню? Поистине, каждое произнесение слов ‹Пречист Аллах› — милостыня, и каждое произнесение слов ‹Аллах Велик› — милостыня, и каждое произнесение слов ‹хвала Аллаху› — милостыня, и каждое произнесение слов ‹нет бога, кроме Аллаха› — милостыня, и побуждение к одобряемому — милостыня, и удержание от порицаемого — милостыня, и даже близость [с женой] записывается любому из вас как поданная милостыня”. Его спросили: “О Посланник Аллаха! Неужели удовлетворение страсти может быть записано любому из нас как поданная милостыня?” Он ответил: “Если бы он удовлетворил её запретным образом, разве ему не записался бы грех? Так же и когда он удовлетворяет страсть дозволенным образом, ему полагается награда”».",
+   "tr": "Ebû Zer -radıyallahu anh-'dan rivayet edildiğine göre; Nebî -sallallahu aleyhi ve sellem-’in ashabından bazı kişiler, Nebî -sallallahu aleyhi ve sellem-’e şöyle dediler: \"Ya Rasûlallah! Zenginler sevapları alıp götürdüler. Zira bizim kıldığımız gibi namaz kılıyor, bizim gibi oruç tutuyor ve fazladan sahip oldukları malları sadaka olarak veriyorlar.\" Nebî -sallallahu aleyhi ve sellem- cevaben onlara şöyle buyurdu: « Allah sizin için sadaka verilecek şeyleri zaten belirlemedi mi? Her tesbih bir sadaka, her tekbir bir sadaka, her hamd bir sadaka, her tehlil (Lâ ilahe illallah) bir sadaka, iyiliği emretmek bir sadaka, kötülükten sakındırmak bir sadakadır. Sizden birinizin cinsi münasebetinde bile sadaka vardır. » Sahabeler: \"Ya Rasûlallah! Birimiz şehvetini giderdiğinde, onda da ecir varmı? diye sordu. Nebî -sallallahu aleyhi ve sellem- şöyle buyurdu: «Ne dersiniz? Bir kimse şehvetini haram işleyerek (zina ederek)  giderirse, o kimse günaha girer mi? İşte aynı şekilde şehvetini helalde giderdiği zaman da o kimseye ecir verilir.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "تنافُس الصحابة على فعل الخيرات، وحرصهم في نيل عظيم الأجر والفضل من عند الله تعالى.",
+    "كثرة وجوه أعمال الخير، وأنها تشمل كلَّ عمل يقوم به المسلم بنية صالحة وقَصْد حَسَن.",
+    "يسر الإسلام وسهولته، فكل مسلم يجد ما يَعمله ليطيع الله به.",
+    "قال النووي: وفي هذا دليل على أنَّ المباحات تصير طاعات بالنيات الصادقات، فالجماع يكون عبادة إذا نَوَى به قضاء حقّ الزوجة ومعاشرتها بالمعروف الذي أمر الله تعالى به، أو طلب ولد صالح، أو إعفاف نفسه أو إعفاف الزوجة ومنعهما جميعًا من النظر إلى حرام، أو الفكر فيه، أو الهم به، أو غير ذلك من المقاصد الصالحة.",
+    "ضرب المثل والقياس؛ ليكون أوضح وأوقع في نفس السامع."
+   ],
+   "az": [
+    "Səhabələrin xeyir işlərdə bir-birləri ilə yarışması və Uca Allahın böyük mükafatını və lütfünü qazanmağa həris olmaları.",
+    "Xeyir işlərin çoxluğu və onların, müsəlmanın saleh niyyət və gözəl məqsədlə etdiyi hər bir əməli əhatə etməsi.",
+    "İslamın asanlığı və rahatlığı. Belə ki, hər bir müsəlman Allaha itaət etmək üçün edə biləcək əməl tapa bilər.",
+    "ən-Nəvəvi belə demişdir: Bu hədisdə mübah işlərin ixlaslı niyyətlərlə ibadətə çevrilməsinə dair dəlil vardır. Belə ki, insan, zövcəsi ilə yaxınlıq edərkən, əgər bunu zövcənin haqqını ödəmək və onunla Allahın əmri olan \"gözəl şəkildə\" davranmaq, saleh övlad istəmək, özünü və həyat yoldaşını günahdan qorumaq, harama baxmaqdan, haram düşüncələrdən, istəklərdən çəkinmək və ya digər bunun kimi saleh məqsədlərlə edərsə, o zaman bu, ibadət sayılır.",
+    "Dinləyənə daha aydın və qəlbinə daha təsirli olması üçün misal və qiyasdan istifadə edilməsi."
+   ],
+   "en": [
+    "The Companions competed with one another in doing good deeds and were keen on attaining great rewards and favor from Allah Almighty.",
+    "The abundance of the fields of goodness and the fact that they include every act that a Muslim does with a righteous intention and for a good purpose.",
+    "The ease and simplicity of Islam, for every Muslim can find something to do in obedience to Allah.",
+    "An-Nawawi said: This is evidence that permissible actions can become acts of obedience through sincere intentions. Sexual intercourse with one's spouse becomes an act of worship if the person intends to fulfill the rights of the wife, treat her kindly as Allah Almighty has commanded, seek a righteous child, maintain one's or the wife's chastity, or prevent both from looking at the forbidden, thinking about it, or desiring it, or for any other righteous purpose.",
+    "Giving examples and using analogies to make the topic clearer and of a stronger impact on the listener."
+   ],
+   "ru": [
+    "Сподвижники состязались в благих делах и стремились получить огромную награду и снискать милость Всевышнего Аллаха.",
+    "Множество разновидностей благих деяний: к ним относится всякое деяние, которое мусульманин совершает с благим и правильным намерением.",
+    "Лёгкость ислама, так что каждый мусульманин найдёт для себя проявления покорности Аллаху, которые соответствуют его положению.",
+    "Ан-Навави сказал: «В хадисе содержится доказательство того, что разрешённые действия становятся поклонением благодаря правильным намерениям. И даже половое сношение может засчитаться человеку как поклонение, если он совершает его с намерением соблюсти право жены и проявить хорошее отношение к ней, которое повелевает Всевышний Аллах, или в надежде получить праведное потомство или помочь в соблюдении целомудрия себе или жене и удержать таким образом её и себя от того, чтобы смотреть на запретное, думать о нём или стремиться совершить его, или с иной благой целью».",
+    "Приведение примеров и проведение аналогий, дабы слушатели лучше поняли сказанное и оно произвело на них более сильное впечатление."
+   ],
+   "tr": [
+    "Sahabeler hayır işlerinde yarışıyorlar, Allah Teâlâ katındaki büyük sevabı ve lütfu kazanmak için can atıyorlardı.",
+    "İyiliğin pek çok çeşidi vardır ve bunlar bir Müslümanın iyi niyet ve güzel bir amaçla yaptığı her eylemi kapsar.",
+    "İslam; kolay ve müsamahakâr bir dindir, bu yüzden her Müslüman Allah'a itaat etmek için kolayına gelen bir amel bulur.",
+    "Nevevî şöyle demiştir: Bu (hadis), mübah olan şeylerin, samimi niyetlerle yapıldığında ibadet hâline geldiğine delildir. Örneğin, cinsel ilişki, eğer niyeti eşin hakkını yerine getirmek ve onunla Allah’ın emrettiği şekilde geçinmek, hayırlı bir evlat istemek, kendi nefsi veya eşini korumak ve her ikisini de harama bakmaktan men etmek, haramı düşünmekten veya arzulamaktan alıkoymak ya da başka hayırlı maksatlar için olursa ibadet sayılır.",
+    "Dinleyici üzerinde daha net ve etkili bir izlenim bırakması amacıyla örnekleme ve benzetme yapılmıştır."
+   ]
+  }
+ },
+ "26": {
+  "title": {
+   "ar": "كل سلامى من الناس عليه صدقة",
+   "az": "İnsandakı hər bir oynaq sümüyünə görə sədəqə vermək lazımdır",
+   "en": "There is a charity to be given for each joint of the human body",
+   "ru": "На каждом суставе людей лежит обязанность подавать милостыню",
+   "tr": "İnsanın her bir eklemi adına sadaka vermesi gerekir"
+  },
+  "text": {
+   "az": "Əbu Hureyradan (Allah ondan razı olsun) Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) belə söylədiyi rəvayət edilir: \"İnsanın oynaqlarından hər biri üçün bir sədəqə vardır. Günəşin doğduğu hər gün iki insanın arasında ədalətlə hökm verməyin sədəqədir. Bir kişiyə öz miniyinə minməkdə yardım etməyin və ya onun əşyasını qaldırıb miniyinin üzərinə qoymağın sədəqədir. Gözəl söz sədəqədir. Namaz qılmağa getdikdə atdığın hər bir addım sədəqədir. Yoldan insanlara əziyyət verən şeyi kənarlaşdırmağın sədəqədir\".",
+   "en": "Abu Hurayrah (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said: \"Charity is due upon every joint in a person's body each day the sun rises: to judge justly between two people is a charity. To help a man with his mount, lifting him onto it or hoisting up his belongings onto it, is a charity. Saying a good word is a charity. Every step that you take towards the prayer is a charity, and removing a harmful object from the road is a charity.\"",
+   "ru": "Абу Хурайра (мир ему и благословение Аллаха) передаёт, что Посланник Аллаха (мир ему и благословение Аллаха) сказал: «Каждый день, когда восходит солнце, следует давать милостыню за столько суставов, сколько их [имеется в телах] людей: [если] ты проявишь справедливость между двумя [людьми, это будет] милостыня, и [если] ты поможешь человеку сесть на верховое животное или погрузишь на [животное] его поклажу, [это будет] милостыня, и доброе слово — милостыня, и за каждый шаг, который ты делаешь на пути к молитве, [тебе записывается] милостыня, и когда ты убираешь с пути то, что причиняет людям вред, [тебе тоже записывается] милостыня»",
+   "tr": "Ebû Hureyre -radıyallahu anh-'dan rivayet edildiğine göre Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «İnsanın her bir eklemi için sadaka gerekir:  Güneşin doğduğu her gün iki kişinin arasını bulman, (haklarında adaletle hükmetmen) bir sadakadır. Bir kimseye bineğine binerken yardımcı olman veya yükünü hayvanına yüklemesine yardım etmen bir sadakadır. Güzel bir söz söylemek sadakadır. Namaza giderken attığın her adıma bir sadaka sevabı vardır. Gelip geçenleri rahatsız eden bir şeyi yoldan alıp kaldırman bir sadakadır.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "تركيب عظام الآدمي وسلامتها من أعظم نعم الله تعالى عليه، فيحتاج كل عظم منها إلى تصدق عنه بخصوصه ليتم شكر تلك النعمة.",
+    "الترغيب في تجديد الشكر كل يوم لدوام تلك النعم.",
+    "الترغيب في المداومة على النوافل والصدقات كل يوم.",
+    "فضل الإصلاح بين الناس.",
+    "الحث على معونة الرجل أخاه؛ لأن معونته إياه صدقة.",
+    "الحث على حضور الجماعات والمشي إليها، وعمارة المساجد بذلك.",
+    "وجوب احترام طرق المسلمين بتجنب ما يؤذيهم أو يضر بهم."
+   ],
+   "az": [
+    "İnsan sümüklərinin quruluşu və sağlamlığı Uca Allahın ona verdiyi ən böyük nemətlərdən biridir. Bu nemətə  tam şükür etmək üçün hər bir sümüyə görə xüsusi olaraq bir sədəqə verməyə ehtiyac vardır.",
+    "Bu nemətlərin davamlı olduğuna görə hər gün şükürü təzələməyə təşviq etmək.",
+    "Hər gün nafilə ibadətlər etmək və sədəqə verməkdə davamlı olmağa təşviq etmək.",
+    "İnsanların arasını islah etməyin fəziləti.",
+    "İnsanı, qardaşına kömək etməyə təşviq etmək; çünki, ona kömək etməyi sədəqədir.",
+    "İnsanları camaat namazlarında iştirak etməyə və ona tərəf getməyə və bununla məscidləri abadlaşdırmağa təşviq etmək.",
+    "Müsəlmanlara əziyyət və ya zərər verən hər şeydən uzaq durmaqla, onların (üzərində gəzdiyi) yollarına hörmət etməyin vacibliyi."
+   ],
+   "en": [
+    "The structure of the bones of human beings and their soundness are among the greatest blessings of Allah Almighty upon them. Hence, each bone needs charity to be given on its behalf to show due gratitude for such a blessing.",
+    "Encouraging the act of renewing gratitude daily to maintain such blessings.",
+    "Encouraging the constant observance of voluntary acts of worship and charity on a daily basis.",
+    "The merit of reconciling between people.",
+    "Encouraging a Muslim to help his fellow Muslim as this counts as a charity.",
+    "Encouraging the attendance of the congregational prayers and walking thereto and maintaining mosques.",
+    "It is obligatory to respect the Muslims' roads by avoiding what hurts or harms them."
+   ],
+   "ru": [
+    "Строение человеческих костей и их здоровье относятся к величайшим милостям Аллаха, и каждая кость нуждается в том, чтобы за неё подавалась милостыня в качестве благодарности за эту милость.",
+    "Побуждение к ежедневному обновлению благодарности, дабы обеспечить постоянство этой милости.",
+    "Побуждение к каждодневному совершению дополнительного поклонения и милостыни.",
+    "Достоинство примирения людей.",
+    "Побуждение человека к оказанию помощи своему брату по вере, потому что помощь эта записывается ему как поданная милостыня.",
+    "Побуждение к посещению коллективных молитв, приходу на них пешком и оживлению мечетей посредством них.",
+    "Обязанность уважительно относиться к дорогам мусульман, избегая на них всего того, что может причинить людям беспокойство или нанести им вред."
+   ],
+   "tr": [
+    "İnsan kemiklerinin yapısı ve bütünlüğü, Allah Teâlâ'nın insana bahşettiği en büyük nimetlerinden biridir. Dolayısıyla bu nimetin şükrünü yerine getirmek adına her bir kemik için sadaka verilmesi gerekir.",
+    "Bu nimetlerin devamlılığı için her gün şükür etmeyi yenilemek teşvik edilmiştir.",
+    "Her gün nafile ibadetlere ve sadaka vermeye devam etmek teşvik edilmiştir.",
+    "İnsanlar arasını ıslah etmenin fazileti ifade edilmiştir.",
+    "Bir adamın din kardeşine yardım etmesi teşvik edilmiştir. Çünkü kardeşine yaptığı yardım sadakadır.",
+    "Cemaatle kılınan namazlara katılmak, camiye yürüyerek gitmek ve bu şekilde camileri canlı tutmak teşvik edilmiştir.",
+    "Müslümanların yollarına zarar verecek veya onlara eziyet edecek şeylerden kaçınarak yollarına saygı göstermek gerekir."
+   ]
+  }
+ },
+ "27": {
+  "title": {
+   "ar": "البر: حسن الخلق، والإثم ما حاك في صدرك، وكرهت أن يطلع عليه الناس",
+   "az": "Yaxşılıq: gözəl əxlaqdır. Günah isə qəlbini narahat edən və insanların bilməsini istəmədiyin şeydir",
+   "en": "Righteousness is good character, and sin is what wavers in your heart, and you dislike that people know about it",
+   "ru": "Праведность — это благонравие, а греховное — это то, что теребит твою душу, и ты не желаешь, чтобы об этом узнали люди",
+   "tr": "Birr: Güzel ahlaktır. Günah, nefsinde tereddüt yaşayıp, sıkıldığın ve insanların bilmesinden hoşlanmadığın şeydir"
+  },
+  "text": {
+   "az": "Nəvvas bin Siman (Allah ondan razı olsun) rəvayət edir ki, Peyğəmbər (salləllahu aleyhi va səlləm) belə demişdir: \"Yaxşılıq: gözəl əxlaqdır. Günah isə qəlbini narahat edən və insanların bilməsini istəmədiyin şeydir\". Vabisə bin Mə'bəd (Allah ondan razı olsun) belə demişdir: Bir gün mən Rəsulullahın (salləllahu aleyhi va səlləm) yanına gəldim və O, məndən soruşdu: \"Sən yaxşılıq və günah barəsində soruşmağa gəlmisən?\". Mən: “Bəli!” – deyə cavab verdikdə, Rəsulullah (salləllahu aleyhi va səlləm) belə buyurdu: \"(Bunu) Qəlbindən soruş! Yaxşılıq, insanın nəfsinin rahatlıq tapdığı və qəlbinin arxayın olduğu şeydir. Günah isə, nəfsində tərəddüd doğuran və sinəndə narahatlıq yaradan şeydir, hətta insanlar sənə (onun doğru olduğunu) təkrar-təkrar desələr də belə\".",
+   "en": "An-Nawwās ibn Sim‘ān (may Allah be pleased with him) reported that the Prophet (ﷺ) said: \"Righteousness is good character, and sin is what wavers in your heart, and you dislike that people know about it.\" Wābisah ibn Ma‘bad (may Allah be pleased with him) reported: I went to the Messenger of Allah (ﷺ) and he said: \"You have come to inquire about righteousness and sin.\" I said: Yes. He said: \"Ask your heart. Righteousness is that which the soul feels at ease with and the heart feels tranquil about. And sin is that which wavers in your soul and causes uneasiness in your chest, even if people give you legal opinions and give you more opinions (in its favor).\"",
+   "ru": "Ан-Наввас ибн Сим‘ан, да будет доволен им Аллах, передал, что Пророк, да благословит его Аллах и приветствует, сказал: «Праведность — это благонравие, а греховное — это то, что теребит твою душу, и ты не желаешь, чтобы об этом узнали люди» Вабиса ибн Ма‘бад, да будет доволен им Аллах, передал: «Однажды я пришёл к Посланнику Аллаха, да благословит его Аллах и приветствует, и он сказал: “Ты пришёл, чтобы спросить о благочестии и греховном?” Я ответил: “Да”. Он сказал: “Обратись за суждением к своему сердцу и своей душе”, — [повторив эти слова трижды], — “ибо благочестие есть то, в чём находит умиротворение душа и обретает спокойствие сердце, а греховное — это то, что теребит душу и волнует грудь, даже если люди неоднократно сочтут тебя правым”»",
+   "tr": "Nevvâs b. Sem'ân el-Ensârî -radıyallahu anh-'dan rivayet edildiğine göre Nebî -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Birr: Güzel ahlaktır. Günah, nefsinde tereddüt yaşayıp, sıkıldığın ve insanların bilmesinden hoşlanmadığın şeydir.» Vâbisa b. Ma'bed -radıyallahu anh-’dan şöyle dediği rivayet edilmiştir: Rasûlullah –sallallahu aleyhi ve sellem-’e geldim, bana «İyilik ve günah hakkında soru sormak için mi geldin?» diye buyurdu. “Evet” dedim. Bunun üzerine şöyle buyurdu: «Kalbine sor. Birr: İyilik, nefsinin ve kalbinin huzur bulduğu şeydir. Günah ise, nefsinde tereddüt yaşayıp, sıkıldığın şeydir; insanlar sana fetva verse veya seni onaylasa bile.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الحثُّ على مكارم الأخلاق؛ لأنّ حسن الخلق من أعظم خصال البر.",
+    "الحق والباطل لا يلتبس أمرُهما على المؤمن، بل يعرف الحق بالنور الذي في قلبه، وينفر عن الباطل فينكره.",
+    "من علامات الإثم قلق القلب واضطرابه، وكراهة اطلاع الناس عليه.",
+    "قال السندي: هذا في المشتبهات من الأمور التي لا يعلم الناس فيها بتعيين أحد الطرفين؛ وإلا فالمأمور به في الشرع من غير ظهور دليل فيه على خلاف ذلك من البر، والمنهي عنه كذلك من الإثم، ولا حاجة فيهما إلى استفتاء القلب وطمأنينته.",
+    "المخاطَب في الحديث أصحاب الفطرة السليمة، لا أصحاب القلوب المنكوسة التي لا تعرف معروفًا ولا تنكر منكرًا إلا ما أُشرِبتْ من هواها.",
+    "قال الطيبي: قيل فُسِّرَ البر في الحديث بمعان شتى، ففسَّره في موضع بما اطمأنت إليه النفس واطمأن إليه القلب، وفسره في موضع بالإيمان، وفي موضع بما يقربك إلى الله، وهنا بحسن الخلق، وفسر حسن الخلق: باحتمال الأذى وقلة الغضب وبسط الوجه وطيب الكلام، وكلها متقاربة في المعنى."
+   ],
+   "az": [
+    "Gözəl əxlaqa təşviq etmək. Çünki gözəl əxlaq, yaxşılığın ən böyük göstəricilərindən biridir.",
+    "Haqq ilə batil möminə qarışıq gəlməz. Əksinə, o, haqqı qəlbindəki nur ilə tanıyar, batildən isə uzaq durar və onu inkar edər.",
+    "Günahın əlamətləridən biri də: qəlbin narahatlığı, təlaşı və insanların bunu bilməsini xoşlamamasıdır.",
+    "əs-Sindi belə demişdir: Bu, insanların hansı tərəfin doğru olduğunu dəqiq bilmədiyi şübhəli işlər haqqındadır. Əks təqdirdə, şəriətdə əmr olunan və ona zidd heç bir dəlil olmadan şey, yaxşılıq hesab edilir. Eləcə də, qadağan edilən şey günahdır. Belə halda nə qəlbə müraciət etməyə, nə də onun rahatlıq tapmasına ehtiyac yoxdur.‏",
+    "Hədisdə xitab olunan insanlar, sağlam fitrətə sahib olan insanlardır. Heç də qəlbi tərsinə dönmüş, yalnız nəfsinin istəklərinə uyğun olanı qəbul edən, yaxşılığı tanımayan və pisliyi inkar etməyən insanlar deyildir. ‏",
+    "ət-Tibi belə demişdir: Hədisdəki (yaxşılıq) ləfzinin müxtəlif mənalarda izah edildiyi deyilmişdir. Belə ki, Peyğəmbər (sallallahu aleyhi və səlləm) (yaxşılıq) ləfzini bir yerdə \"nəfsin və qəlbin rahatlıq tapdığı şey olaraq\" - izah etmişdir. Bir yerdə imanla izah etmişdir. Digər bir yerdə insanı Allaha yaxınlaşdıran əməl ilə izah etmişdir. Bu hədisdə isə ‏(yaxşılıq) ləfzini gözəl əxlaq ilə izah etmişdir. Gözəl əxlaq isə insanlardan gələn əziyyətlərə səbr etmək, az qəzəblənmək, insalara təbəssüm etmək (mehriban üz ifadəsi), gözəl sözlər danışmaq və s. bu kimi gözəl xüsusiyyətlərlə izah edilmişdir. Bunların hamısı bir-birinə yaxın olan mənalardır."
+   ],
+   "en": [
+    "Encouraging the act of adopting noble morals because good morals are among the greatest aspects of righteousness.",
+    "The believer does not feel confused about the truth and falsehood; rather, he knows the truth through the light in his heart and turns away from falsehood and disapproves of it.",
+    "Anxiety and uneasiness of the heart along with disliking the idea of making it known to people are among the signs of sinfulness.",
+    "As-Sindi said: This applies to suspicious matters when people are not aware of the right choice. Otherwise, what is enjoined in the Shariah, without the existence of a relevant proof, falls under righteousness, and what is prohibited falls under sinfulness, and there is no need to refer to the heart and its tranquility in both cases.",
+    "The Hadīth addresses those who possess a sound natural disposition, not those with reversed hearts that do not recognize what is good or reject what is evil except what is engraved therein of their whims.",
+    "At-Tībi said: It was said that righteousness in the Hadīth was interpreted in various ways. He interpreted it in one position as what the soul and the heart feel at ease about. In another position, he interpreted it as faith, and in a different position as what brings you close to Allah, and here as good morals, and he defined good morals as the endurance of harm, the avoidance of anger, having a cheerful face, and speaking good words, which are all close in meaning."
+   ],
+   "ru": [
+    "Побуждение к благим нравственным проявлениям, ибо благонравие относится к величайшим проявлениям благочестия.",
+    "Для верующего истинное и ложное не смешивается, он знает истину благодаря свету в своём сердце, и он питает отвращение к ложному и осуждает.",
+    "К признакам греха относится беспокойство и тревожность сердца и нежелание, чтобы люди знали об этом поступке.",
+    "Ас-Синди сказал: «Это касается сомнительных дел, о которых людям точно неизвестно, греховны они или нет. В противном же случае, то, что предписано шариатом и в отношении чего не имеется доказательств обратного, относится к благочестию. А запрещённое в шариате относится к греховному. И в отношении этих двух категорий нет потребности слушать своё сердце и смотреть, спокойно ли оно в отношении данного действия».",
+    "В хадисе содержится обращение к обладателям нормальной естественной природы, а не к обладателям извращённых сердец, которые не одобряют одобряемое религией и не порицают порицаемое религией, и вообще признают лишь то, что соответствует их страстям.",
+    "Ат-Тыби сказал: «Учёные сказали, что упомянутому в хадисе благочестию дано несколько толкований. Согласно одному из толкований, это то, в отношении чего спокойны душа и сердце. Согласно другому, подразумевается вера. Согласно ещё одному толкованию, это то, что приближает тебя к Аллаху. Здесь же сказано, что это благонравие. А благонравие толкуется как терпеливое перенесение обид, сдерживание гнева, приветливое выражение лица и произнесение благих слов, а все эти понятия близки по смыслу»."
+   ],
+   "tr": [
+    "Hadis, güzel ahlakı teşvik etmiştir. Çünkü güzel ahlak, iyiliğin en önemli özelliklerinden biridir.",
+    "Hak ve batıl, Mümin için karışmaz; hakkı, kalbindeki nurla tanır ve batıldan uzak durur, onu reddeder.",
+    "Günahın alametlerinden biri, kalbin huzursuz ve çalkantılı olması, ayrıca insanların bunu görmesini istememektir.",
+    "Sindî şöyle demiştir: \"Bu (hadis), insanların hangi tarafın doğru olduğu hususunda kesin bilgiye sahip olmadıkları şüpheli konularla ilgilidir. Aksi takdirde şeriatta bir şey emredilmiş aksini gösteren bir delil açıkça bulunmuyorsa bu iyilik kapsamına girer. Yasaklanan şey de aynı böyledir, o da günah/kötülük kapsamına girer. Bu gibi durumlarda kalbe danışmaya veya onun huzur bulmasına gerek yoktur.\"",
+    "Hadiste bahsedilen kimseler, temiz bir fıtrat üzere olan kimselerdir; yoksa, hevâ sahibi, marufu tanımayan, münkerden sakındırmayan kalbi altüst olmuş kimseler değildir.",
+    "Et-Tîbî şöyle demiştir: Denilmiştir ki; hadiste geçen ‘birr’ (iyilik) çeşitli anlamlarla açıklanmıştır. Bir yerde, nefse huzur veren ve kalbin yatıştığı şey olarak tefsir edilmiştir; başka bir yerde iman olarak; başka bir yerde seni Allah’a yaklaştıran şey olarak; burada ise güzel ahlâk olarak açıklanmıştır. Güzel ahlâk ise; eziyete katlanmak, öfkeye hakim olmak, güler yüzlü ve sözlü olmak şeklinde tarif edilmiştir. Bütün bu anlamlar, birbirine yakın anlamlardır."
+   ]
+  }
+ },
+ "28": {
+  "title": {
+   "ar": "أوصيكم بتقوى الله، والسمع والطاعة، وإن تأمر عليكم عبد، فإنه من يعش منكم بعدي فسيرى اختلافا كثيرا، فعليكم بسنتي وسنة الخلفاء الراشدين المهديين",
+   "az": "“Sizə Allahdan qorxmağı, əmiriniz bir kölə olsa belə, ona tabe olub, itaət etməyi tövsiyyə edirəm. Məndən sonra sizdən kim yaşasa çoxlu ixtilaflar görəcəkdir. Belə olduğu təqdirdə siz mənim və doğru yolda olan raşidi xəlifələrin yoluna tabe olun",
+   "en": "I advise you to fear Allah, and to listen and obey even if a slave is appointed as your leader. Whosoever among you shall live after me will see much discord. So hold fast to my Sunnah and the Sunnah of the Rightly-Guided Caliphs",
+   "ru": "“Я завещаю вам бояться Великого и Всемогущего Аллаха, слушаться и повиноваться, даже если повелевать вами будет раб! Поистине, тот из вас, кто проживёт [долго] после меня, увидит много раздоров, и поэтому вам следует придерживаться моей сунны и сунны праведных халифов, ведомых правильным путём,",
+   "tr": "Size; Allah’a karşı takvalı olmanızı, başınıza bir köle bile yönetici olsa, onu dinleyip itaat etmenizi tavsiye ederim. Benden sonra pek çok ihtilaf göreceksiniz. O zaman sizin üzerinize gerekli olan, benim sünnetime ve doğru yolda olan Hulefâ-i Râşidîn'in sünnetine sarılmanızdır"
+  },
+  "text": {
+   "az": "Əbu Nəcih İrbəd bin Səriyə (Allah ondan razı olsun) demişdir: Rəsulullah (sallallahu aleyhi va səlləm) bizə elə təsirli bir moizə etdi ki, bundan qəlblər titrədi və gözlər yaşla doldu. Biz: “Ey Allahın elçisi, sanki bu, vidalaşan birinin moizəsidir. Elə isə bizə tövsiyə et!” – dedik. Rəsulullah (sallallahu aleyhi va səlləm) belə dedi: “Sizə Allahdan qorxmağı, əmiriniz bir kölə olsa belə, ona tabe olub, itaət etməyi tövsiyyə edirəm. Məndən sonra sizdən kim yaşasa çoxlu ixtilaflar görəcəkdir. Belə olduğu təqdirdə siz mənim və doğru yolda olan raşidi xəlifələrin yoluna tabe olun. Bundan azı dişlərinizlə yapışın. Dinə əlavə edilmiş yeniliklərdən çəkinin, çünki hər bir yenilik zəlalətdir”.",
+   "en": "Abu Najīh al-‘Irbād ibn Sāriyah (may Allah be pleased with him) reported: The Messenger of Allah (ﷺ) gave us an exhortation at which hearts trembled and eyes shed tears. So we said: O Messenger of Allah, it is as though this is the exhortation of one bidding farewell; so advise us. He said: \"I advise you to fear Allah, and to listen and obey even if a slave is appointed as your leader. Whosoever among you shall live after me will see much discord. So hold fast to my Sunnah and the Sunnah of the Rightly-Guided Caliphs, and cling to them firmly. Beware of new things (in religion) because every religious innovation is a misguidance.\"",
+   "ru": "Абу Наджих аль-‘Ирбад ибн Сарийа, да будет доволен им Аллах, передал: «[Однажды] Посланник Аллаха, да благословит его Аллах и приветствует, обратился к нам с увещеванием, от которого сердца наши испытали страх, а из глаз потекли слёзы, и мы сказали: “О Посланник Аллаха, это похоже на увещевание прощающегося, так дай же нам наставление!” Он сказал: “Я завещаю вам бояться Великого и Всемогущего Аллаха, слушаться и повиноваться, даже если повелевать вами будет раб! Поистине, тот из вас, кто проживёт [долго] после меня, увидит много раздоров, и поэтому вам следует придерживаться моей сунны и сунны праведных халифов, ведомых правильным путём, вцепившись в неё коренными зубами. И тщательно избегайте новшеств в делах [религии], [ибо каждое новшество — это ересь], и каждая ересь — это заблуждение”»",
+   "tr": "Ebû Necîh İrbâd b. Sâriye -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- bize etkileyici bir hutbe verdi, kalpler ürperdi, gözlerimiz yaşla doldu. Biz de; \"Ey Allah'ın Rasûlü! Bu veda eden birisinin hutbesine benziyor dedik. Bize nasihat et.\" O da şöyle buyurdu: «Size; Allah’a karşı takvalı olmanızı, başınıza bir köle bile yönetici olsa, onu dinleyip itaat etmenizi tavsiye ederim. Benden sonra pek çok ihtilaf göreceksiniz. O zaman sizin üzerinize gerekli olan, benim sünnetime ve doğru yolda olan Hulefâ-i Râşidîn'in sünnetine sarılmanızdır. Bu sünnetlere azı dişlerinizle sımsıkı sarılın. Sonradan ortaya çıkarılmış şeylerden (bidatlerden) şiddetle kaçının. Sonradan çıkarılmış (din adına) her şey bidattir. Her bidat de sapıklıktır.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "أهمية التَّمَسُّكِ بالسُّنّة واتباعها.",
+    "العناية بالمواعظ وترقيق القلوب.",
+    "الأمر باتباع الخُلَفاء الراشدين المهديين الأربعة مِن بعده، وهم أبو بكر وعمر وعثمان وعلي رضي الله عنهم.",
+    "النهيُ عن الابتداع في الدِّين، وأنّ كل البدع ضلالة.",
+    "السمع والطاعة لمَن تولَّى أمر المؤمنين في غير معصية.",
+    "أهمية تقوى الله عز وجل في كل الأوقات والأحوال.",
+    "الاختلاف واقع في هذه الأمة، وعند حدوثِهِ يلزم الرجوعُ إلى سُنّة رسول الله صلى الله عليه وسلم والخلفاء الراشدين."
+   ],
+   "az": [
+    "Sünnəyə sarılmaq və ona tabe olmağın əhəmiyyəti.",
+    "Moizələrə və qəlblərin yumşalmasına verilən önəm.",
+    "Ondan sonra gələn raşidi xəlifələrinə - Əbu Bəkr əs-Siddiq, Ömər bin Əl-Xəttab, Osman bin Əffan və Əli bin Əbi Talibə (Allah onların hamısından razı olsun) tabe olmağın əmr edilməsi.",
+    "Dində yeniliyin qadağan edilməsi və dindəki hər yeniliyin zəlalət olması.",
+    "Möminlərə rəhbərlik edən şəxsə -günahlardan başqa- digər məsələlərdə tabe olub, itaət etməyin əmr edilməsi.",
+    "Bütün zaman və hallarda izzət və cəlal sahibi olan Allahdan qorxmağın əhəmiyyəti.",
+    "Bu ümmətdə ixtilaflar baş verəcək, bu baş verdikdə Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) və raşidi xəlifələrinin yoluna müraciət etməyin vacibliyi."
+   ],
+   "en": [
+    "The importance of following and adhering to the Sunnah.",
+    "Attention should be given to admonitions and softening of hearts.",
+    "The commandment to follow the four rightly guided Caliphs, namely Abu Bakr, ‘Umar, ‘Uthmān, and ‘Ali (may Allah be pleased with them all), after the Prophet.",
+    "The prohibition of introducing new things into the religion, and the fact that all religious innovations are misguidance.",
+    "Hearing and obeying whoever is in charge of the believers without disobeying Allah.",
+    "The importance of fearing Allah Almighty at all times and in all situations.",
+    "Discord will inevitably occur in this Ummah and when it occurs, Muslims must refer and adhere to the Sunnah of the Prophet (may Allah's peace and blessings be upon him) and to that of the rightly guided Caliphs."
+   ],
+   "ru": [
+    "Важность твёрдо держаться за Сунну и следовать ей.",
+    "Особое внимание выделяется наставлениям и смягчению сердец.",
+    "Повеление следовать праведным халифам, ведомым прямым путём, после Пророка (да благословит его Аллах и приветствует), а именно Абу Бакру, Умару, Усману и Али (да будет доволен ими Аллах).",
+    "Запрет на нововведения в религии и утверждение того, что всякое нововведение — это заблуждение.",
+    "Повиновение и послушание тому, кто назначен правителем верующих в том, что не является греховным.",
+    "Важность богобоязненности перед Всемогущим и Великим Аллахом всегда и при любых обстоятельствах.",
+    "В этой Умме происходят разногласия, и при их возникновении следует обращаться к Сунне Посланника Аллаха (да благословит его Аллах и приветствует) и праведных халифов."
+   ],
+   "tr": [
+    "Sünnete sımsıkı sarılıp tabi olmanın önemi ifade edilmiştir.",
+    "Vaaz vermeye ve kalpleri yumuşatmaya özen gösterilmelidir.",
+    "Rasûlullah -sallallahu aleyhi ve sellem-'den sonra gelen hidayet üzere olan dört Raşid Halife'nin sünnetine tabi olmak emredilmiştir. Onlar Ebû Bekir, Ömer, Osman ve Ali -radıyallahu anhum-'dur.",
+    "Dinde bidat çıkarmak yasaklanmıştır. Çünkü her bidat sapıklıktır.",
+    "Günah olmayan hususlarda Müminlerin yönetimini üstlenen yöneticileri dinleyip itaat etmek gerekir.",
+    "Her durum ve zamanda Allah -Azze ve Celle-'ye karşı takvalı olmanın önemi ifade edilmiştir.",
+    "Bu ümmette ihtilaf gerçekleşecektir. Bu gerçekleştiğinde Rasûlullah -sallallahu aleyhi ve sellem-'in ve Raşit Halifelerin sünnetine dönmek gerekir."
+   ]
+  }
+ },
+ "29": {
+  "title": {
+   "ar": "لقد سألت عن عظيم، وإنه ليسير على من يسره الله عليه",
+   "az": "Sən məndən əzəmətli bir şey barədə soruşdun. Həqiqətən o Allahın asanlaşdırdığı kimsələr üçün asandır",
+   "en": "You have asked about something grave, but it is easy for whomever Allah makes it easy for",
+   "ru": "“Ты спросил о великом [деле], но, поистине, оно будет лёгким для того, кому Аллах облегчит его",
+   "tr": "Bana gerçekten büyük bir şey hakkında sordun. Ancak Allah’ın kolaylaştırdığı kimse için bu elbette kolaydır"
+  },
+  "text": {
+   "az": "Muaz bin Cəbəl (Allah ondan razı olsun) demişdir: Mən Peyğəmbərə (sallallahu aleyhi və səlləm) dedim: “Ey Allahın elçisi, məni Cənnətə daxil edəcək və Cəhənnəmdən uzaqlaşdıracaq əməl barədə mənə xəbər ver!”. Peyğəmbər (sallallahu aleyhi və səlləm) belə buyurdu: \"Sən məndən əzəmətli bir şey barədə soruşdun. Həqiqətən o Allahın asanlaşdırdığı kimsələr üçün asandır: Allaha ibadət et və Ona heç bir şeyi şərik qoşma, namaz qıl, zəkat ver, Ramazan orucunu tut və Beytullahı (Kəbəni) həcc et”. Sonra Peyğəmbər (sallallahu aleyhi va səlləm) dedi: “Səni xeyir qapılarına yönəldimmi? Oruc qalxandır. Sədəqə, suyun odu söndürdüyü kimi günahları söndürür (silir). Kişinin gecənin ortasında qıldığı namazı da, habelə”. Sonra Peyğəmbər (sallallahu aleyhi va səlləm) bu ayəni oxudu: “Onlar gecə namazını qılmaq üçün böyürlərini yataqdan qaldırır, qorxu və ümid içində öz Rəbbinə yalvarır və onlara verdiyimiz ruzilərdən Allah yolunda xərcləyirlər. Etdikləri əməllərin mükafatı olaraq onlar üçün gözlərinə sevinc gətirəcək nələr saxlandığını heç kəs bilmir”. Sonra Peyğəmbər (sallallahu aleyhi va səlləm) dedi: “Sənə dinin başı, onun dirəyi və ən uca zirvəsi barədə xəbər verimmi?”. Mən: “Bəli, Ey Allahın Rəsulu!” – dedim. O, buyurdu: “Dinin başı İslam, dirəyi namaz, ən uca zirvəsi isə cihaddır”. Sonra Peyğəmbər (sallallahu aleyhi va səlləm) dedi: “Sənə bunların hamısını özündə cəm edən xislət barədə xəbər verimmi?”. Mən: “Əlbəttə, Ey Allahın Rəsulu” – dedim. O, əli ilə öz dilini tutub dedi: “Bunu, saxla!”. Mən: “Ey Allahın Peyğəmbəri! Məgər biz, danışdığımız sözlərə görə hesaba çəkiləcəyik?!” – dedim. Peyğəmbər (sallallahu aleyhi va səlləm) dedi: “Anan səni itirsin ey Muaz! Məgər insanları üzüstə yaxud burunları üzərində Cəhənnəmə sürükləyən yalnız dilləri ilə biçdikləri (dilləri ilə etdikləri) günahlar deyilmi?!”.",
+   "en": "Mu‘ādh ibn Jabal (may Allah be pleased with him) reported: I said: O Messenger of Allah, tell me of an action that lets me enter Paradise and keep me away from Hellfire. He said: \"You have asked about something grave, but it is easy for whomever Allah makes it easy for. Worship Allah, without associating anything with Him, offer the prayer, pay Zakah, fast Ramadan, and perform Hajj. Then, he said: Shall I not guide you to the gates of goodness? Fasting is a shield, charity extinguishes sins as water extinguishes fire, and a man's prayer in the middle of night. Then, he recited: {Their sides forsake their beds} until he reached {what they used to do.} Then he added: Shall I tell you of the essence of the matter, its pillar, and its peak? I replied: Yes, O Messenger of Allah. He said: The essence of this matter is Islam, its pillar is the prayer, and its peak is Jihad. Then he said: Shall I tell you of what holds all these things? I said: Yes, O Messenger of Allah. He took hold of his tongue and said: Keep this under control. I asked: O Prophet of Allah, shall we be held accountable for what we say? He replied: May your mother lose you! What else can cast people on their faces—or on their noses—except the harvest of their tongues?!\"",
+   "ru": "Му‘аз ибн Джабаль, да будет доволен им Аллах, передал: «[Однажды] я сказал: “О Посланник Аллаха, сообщи мне о таком деле, которое позволит мне войти в Рай и удалит меня от Огня!” Он сказал: “Ты спросил о великом [деле], но, поистине, оно будет лёгким для того, кому Аллах облегчит его: поклоняйся Аллаху и не придавай Ему ни в чём сотоварища, совершай молитву, выплачивай закят, постись во время рамадана и соверши хадж к Дому”. Потом он сказал: “Не указать ли тебе на врата блага? [Это] пост, [который является] щитом, и милостыня, которая тушит прегрешения подобно тому, как вода тушит огонь, и молитва человека глубокой ночью”, — после чего прочитал: “Они отрывают свои бока от постелей, взывая к своему Господу со страхом и надеждой, и расходуют из того, чем Мы их наделили. Ни один человек не знает, какие услады для глаз сокрыты для них в воздаяние за то, что они совершали” (сура 32 «Земной поклон», аяты 16–17). Потом он сказал: “Не поведать ли тебе о самом главном деле, его столпе и его вершине?” Я ответил: “Конечно, о Посланник Аллаха”. Он сказал: “Самое главное — это ислам, опора его — молитва, а вершина его — джихад”. Потом он сказал: “Не поведать ли тебе о наиважнейшем из всего этого?” Я сказал: “Да, о Посланник Аллаха”. Тогда он взялся за свой язык и сказал: “Придерживай его!” Я сказал: “О Пророк Аллаха, разве с нас спросится за то, что мы говорим?” Он сказал: “Да лишится тебя твоя мать [о Му‘аз!] А разве будут ввергать людей лицами [в другой версии: носами] в Огонь за что-либо, кроме греховных речей?!”»",
+   "tr": "Muâz b. Cebel -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir: Ya Rasûlullah! Beni Cennet'e sokacak, Cehennem'den uzaklaştıracak bir ameli haber verir misin?\" dedim. O da şöyle buyurdu: «Bana gerçekten büyük bir şey hakkında sordun. Ancak Allah’ın kolaylaştırdığı kimse için bu elbette kolaydır: Allah'a ibadet edersin. O'na hiçbir şeyi ortak koşmazsın, namazı dosdoğru kılarsın, zekâtı verirsin, Ramazan orucunu tutarsın, Beyti (Kâbe'yi) haccedersin.» Sonra şöyle buyurdu: «Sana hayır kapılarını göstereyim mi? Oruç kalkandır, sadaka suyun ateşi söndürdüğü gibi günahı söndürür, bir de insanın gecenin ortasında kıldığı namaz vardır.» Sonra {Onların yanları yataklardan uzaklaşır...} (Secde, 16) ayetini {...yaparlardı} kısmına kadar okudu. Sonra şöyle dedi: «Sana işin başını, direğini ve zirvesini haber vereyim mi?» Ben: “Evet, Ya Rasûlullah!” dedim. O da şöyle dedi: «İşin başı İslam, direği namaz, zirvesi cihattır.» Sonra şöyle buyurdu: «Bütün bunların da özünü sana haber vereyim mi?» Ben, evet Ya Rasûlullah! dedim. Dilini (eliyle) tuttu ve «İşte bunu koru» buyurdu. Ben de: Ey Allah'ın Peygamberi! Biz söylediğimiz sözlerden dolayı hesaba mı çekileceğiz? dedim. O da şöyle buyurdu: «Annen seni kaybetsin ey Muâz! İnsanları yüzükoyun Cehennem'e sürükleyen şey, dillerinin ekip biçtiğidir.»!"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "حرص الصحابة رضي الله عنهم على العِلْم، ولهذا يَكثُرُ منهم سؤال النبي صلى الله عليه وسلم عنه.",
+    "فقه الصحابة رضي الله عنهم لعلمهم أنَّ الأعمال سبب لدخول الجنة.",
+    "السؤال الذي صَدَر من معاذ رضي الله عنه سؤال عظيم؛ لأنه في الحقيقة هو سِرُّ الحياة والوجود، فكل موجود في هذه الدنيا من بني آدم أو من الجنّ غايته إما الجنة وإما النار، فلذلك كان هذا السؤال عظيمًا.",
+    "ترتُّب دخوله الجنة على الإتيان بأركان الإسلام الخمسة، وهي: الشهادتان والصلاة والزكاة والصيام والحج.",
+    "رأس الدين وأغلى المُهمّات وأعلى الواجبات توحيد الله، بعبادته وحده لا شريك له.",
+    "رحمة الله بعباده أنْ فتح لهم أبواب الخير ليتزوَّدوا من أسباب الأجر ومغفرة الذنوب.",
+    "فضل التقرب بالنوافل بعد أداء الفرائض.",
+    "الصلاة من الإسلام بمنزلة العمود الذي تقوم عليه الخَيْمَة، يَذهب الإسلام بذهابها، كما تسقط الخيمة بسقوط عمودها.",
+    "وجوب حفظ اللسان عما يضر الإنسان في دينه.",
+    "كَفُّ اللسان وضبطُه وحَبسُه هو أصل الخير كله."
+   ],
+   "az": [
+    "Səhabələrin (Allah onlardan razı olsun) elmə olan hərisliyi. Buna görə də onlar Peyğəmbərə (sallallahu aleyhi və səlləm) çoxlu suallar verərdilər.",
+    "Səhabələrin (Allah onlardan razı olsun) əməllərin Cənnətə daxil olmaq üçün səbəb olduğunu bilmələri onların dini bilgilərindən qaynaqlanırdı.",
+    "Muazın (Allah ondan razı olsun) verdiyi sual əzəmətli sualdır. Çünki əslində bu sual, həyatın və varlığın sirridir. İstər insan, istərsə də cin olmasından aslı olmayaraq dünyada mövcud olan varlığın sonu ya Cənnətdir va da Cəhənnəm. Ona görə də bu sual əzəmətli sual idi.",
+    "Cənnətə daxil olmaq İslamın beş şərtinə əməl etməkdən asılıdır. Bunlar: İki şəhadət kəlməsini (mənasını anlayaraq) tələffüz etmək, namaz qılmaq, oruc tutmaq, zəkat vermək və Həccə getməkdir.",
+    "Dinin başı, işlərin ən qiymətlisi və vacibərin ən üstünü heç bir şəriki olmayan Tək Uca Allahı ibadətdə təkləşdirməkdir.",
+    "Uca Allah öz qullarına xeyir qapılarını açmaqla onlara rəhm edir ki, onlar savab qazanmaq və günahlarının bağışlanması üçün vasitələr əldə etsinlər.",
+    "Fərz ibadətləri yerinə yetirdikdən sonra nafilə ibadətlərlə Uca Allaha yaxınlaşmağın fəziləti.",
+    "İslamda namaz, çadırın üzərində dayandığı dirəyinə (sütununa) bənzəyir. Dirək yıxıldıqda çadır da yıxıldığı kimi, namaz da olmasa İslam yox olub gedər.",
+    "Dili, insana dinində zərər verən şeylərdən qorumaq vacibdir.",
+    "Dili cilovlamaq, ona nəzarət etmək və qoruyub-saxlamaq hər bir xeyirin əsasıdır."
+   ],
+   "en": [
+    "The Companions' keenness on acquiring knowledge; hence, they used to ask the Prophet (may Allah's peace and blessings be upon him) frequently about it.",
+    "The Companions' good understanding of the religion, as they knew that deeds are a means of entering Paradise.",
+    "The question posed by Mu‘ādh (may Allah be pleased with him) is of great significance because it is in reality the secret of life and existence. The goal of every existent being in this world from mankind or the jinn is either Paradise or Hellfire, and this is the reason why such a question has great significance.",
+    "Admittance to Paradise is contingent on fulfilling the five pillars of Islam, which are: the two testimonies of faith, prayer, Zakah, fasting, and Hajj.",
+    "The head of the religion, the most precious mission, and the most important duty is belief in the oneness of Allah by worshiping Him alone with no partner.",
+    "As a token of Allah's mercy towards His slaves, He opened for them the gates of goodness to take provision from the causes leading to rewards and forgiveness of sins.",
+    "The merit of drawing closer to Allah by performing voluntary acts of worship after performing the obligatory ones.",
+    "Prayer, in relation to Islam, is like the pillar upon which a tent is set up, and without prayer, there is no Islam just as a tent collapses with the collapse of its pillar.",
+    "It is obligatory to restrain the tongue from whatever negatively affects man's religion.",
+    "Restraining, controlling, and curbing the tongue is the basis of all goodness."
+   ],
+   "ru": [
+    "Стремление сподвижников, да будет доволен ими Аллах, к знаниям было велико, и именно поэтому они часто обращались к пророку, мир ему и благословение Аллаха, с вопросами.",
+    "Глубокое понимание религиозных вопросов сподвижниками, да будет доволен ими Аллах, заключалось в их осознании того, что благие деяния являются причиной вхождения в Рай.",
+    "Вопрос, заданный Му'азом, да будет доволен им Аллах, является великим, поскольку, по сути, он затрагивает самую суть жизни и существования. Ведь цель каждого существа в этом мире, будь то человек или джинн, заключается в том, чтобы обрести либо Рай, либо Ад. Поэтому данный вопрос имеет столь великое значение.",
+    "Вхождение в Рай зависит от выполнения пяти столпов ислама, а именно: два свидетельства веры, молитва, закят, пост и хадж.",
+    "Главной основой религии, наивысшей задачей и важнейшей из всех обязанностей является единобожие — поклонение одному Аллаху, не придавая Ему сотоварищей.",
+    "Милость Аллаха к Его рабам проявляется в том, что Он открыл перед ними врата блага, чтобы они могли запастись средствами для обретения награды и прощения грехов.",
+    "Достоинство приближения к Аллаху посредством дополнительных деяний после выполнения обязательных предписаний.",
+    "Молитва в исламе занимает такое же положение, как опора для шатра: с исчезновением молитвы исчезает и ислам, так же и шатёр рушится с падением его опоры.",
+    "Обязанность оберегать язык от того, что может навредить религии человека.",
+    "Сдерживание языка, контроль над ним и удержание его являются основой всех благ."
+   ],
+   "tr": [
+    "Sahabeler -radıyallahu anhum- ilme son derece önem verirdi. Bu sebeple, Rasûlullah -sallallahu aleyhi ve sellem-'e bu konuda çokça soru sorarlardı.",
+    "Sahabenin -radıyallahu anhum- derin anlayışlarının sebebi, amellerin Cennet'e girmeye vesile olduğunu bilmeleriydi.",
+    "Muâz -radıyallahu anh-'tan gelen soru çok büyük bir sorudur. Çünkü gerçekte hayatın ve varoluşun sırrı budur. Bu dünyada var olan her şey, ister insanlardan olsun ister cinlerden, varacağı yer ya Cennet ya da Cehennem'dir. Bu sebeple, bu soru büyük bir öneme sahiptir.",
+    "Cennet'e girmek İslâm’ın beş şartını yerine getirmeye bağlıdır: İki şehadet, namaz, zekât, oruç ve hac.",
+    "Dinin başı, en değerli görevi ve farzların en yücesi, hiçbir ortağı olmaksızın yalnızca Yüce Allah'a kulluk ederek O'nu birlemektir.",
+    "Allah'ın kullarına olan merhameti, onlara iyilik kapılarını açması, böylece sevap ve günahların bağışlanmasına vesile olmasıdır.",
+    "Farzları eda ettikten sonra nafile ibadetlerle Allah’a yaklaşmanın fazileti.",
+    "Namaz, İslâm’da, bir çadırı ayakta tutan direk gibidir; direk yıkılırsa çadır yıkılır. Aynı şekilde namaz insanın hayatında olmazsa İslâm da ortadan kalkar.",
+    "İnsanın dinine zarar verecek sözlerden dilini koruması gerekir.",
+    "Dile hakim olmak, kontrol etmek ve dizginlemek her türlü iyiliğin temelidir."
+   ]
+  }
+ },
+ "30": {
+  "title": {
+   "ar": "إن الله فرض فرائض فلا تضيعوها، وحد حدودا فلا تعتدوها، وحرم أشياء فلا تنتهكوها، وسكت عن أشياء رحمة لكم غير نسيان فلا تبحثوا عنها",
+   "az": "Uca Allah bəzi əməlləri fərz etmişdir, onları zay etməyin. Bəzi hüdudlar qoymuşdur, onları aşmayın. Bəzi şeyləri isə haram buyurmuşdur, onları etməyin. Bəzi işlər barədə unutqanlıqdan deyil də, lakin sizə mərhəmət olaraq susmuşdur, elə isə onları araşdırmayın",
+   "en": "Indeed, Allah Almighty has enjoined obligations, so do not violate them; He has set limits, so do not transgress them; He has forbidden things, so do not commit them; and He has kept silent about things out of mercy for you, not out of forgetfulness, so do not search for them",
+   "ru": "Поистине, Всевышний Аллах возложил обязанности, так не пренебрегайте же ими, и установил границы, так не преступайте же их, и запретил [определённые] вещи, так не нарушайте же [эти запреты], и умолчал [о некоторых] вещах по милости к вам, а не по забывчивости, так не доискивайтесь же их!",
+   "tr": "Muhakkak yüce Allah birtakım farzları farz kılmıştır, onları zayi etmeyin. Birtakım hadler de tespit etmiştir, onları da aşmayın. Bazı şeyleri haram kılmıştır, onları çiğnemeyin. Bazı şeyler hakkında da unutmaktan dolayı değil de sizin için rahmet olsun diye susmuştur. Onları araştırıp durmayın"
+  },
+  "text": {
+   "az": "Əbu Sələbə əl-Xuşəni Cursum bin Nəşir (Allah ondan razı olsun)  Rəsulullahın (sallallahu aleyhi və səlləm) belə dediyini rəvayət edir: \"Uca Allah bəzi əməlləri fərz etmişdir, onları zay etməyin. Bəzi hüdudlar qoymuşdur, onları aşmayın. Bəzi şeyləri isə haram buyurmuşdur, onları etməyin. Bəzi işlər barədə unutqanlıqdan deyil də, lakin sizə mərhəmət olaraq susmuşdur, elə isə onları araşdırmayın\".",
+   "en": "Abu Tha‘labah al-Khushani Jurthūm ibn Nāshir (may Allah be pleased with him) reported that the Messenger of Allah (ﷺ) said: \"Indeed, Allah Almighty has enjoined obligations, so do not violate them; He has set limits, so do not transgress them; He has forbidden things, so do not commit them; and He has kept silent about things out of mercy for you, not out of forgetfulness, so do not search for them.\"",
+   "ru": "Абу Са‘ляба аль-Хушани Джурсум ибн Нашир, да будет доволен им Аллах, передал, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Поистине, Всевышний Аллах возложил обязанности, так не пренебрегайте же ими, и установил границы, так не преступайте же их, и запретил [определённые] вещи, так не нарушайте же [эти запреты], и умолчал [о некоторых] вещах по милости к вам, а не по забывчивости, так не доискивайтесь же их!»",
+   "tr": "Ebû Sa’lebe el-Huşanî Cürsûm b. Nâşir -radıyallahu anh-'dan rivayet edildiğine göre, Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Muhakkak yüce Allah birtakım farzları farz kılmıştır, onları zayi etmeyin. Birtakım hadler de tespit etmiştir, onları da aşmayın. Bazı şeyleri haram kılmıştır, onları çiğnemeyin. Bazı şeyler hakkında da unutmaktan dolayı değil de sizin için rahmet olsun diye susmuştur. Onları araştırıp durmayın.»"
+  },
+  "grade": {
+   "ar": "قال النووي: حديث حسن",
+   "az": "[قال النووي: حديث حسن]",
+   "en": "[An-Nawawi said: It is a Hasan (sound) Hadīth]",
+   "ru": "[Ан-Навави сказал: «Это — хороший хадис»]",
+   "tr": "[Nevevî şöyle demiştir: Hasen bir hadistir]"
+  },
+  "benefits": {
+   "ar": [
+    "الحديث دليل على أن الله هو المشرع فالأمر بيده سبحانه.",
+    "تضمن الحديث قواعد الشرع حكمًا وإباحةً؛ إذ الحكم الشرعي إمَّا مسكوتٌ عنه أو متكلَّم به، وهو إما: مأمورٌ به وجوبًا أو ندبًا، أو منهيٌّ عنه تحريمًا أو كراهةً، أو مباحٌ.",
+    "أن ما سكت الله عنه فلم يفرضه، ولم يحده، ولم ينه عنه فهو الحلال.",
+    "حسن بيان النبي صلى الله عليه وسلم حيث ساق الحديث بهذا التقسيم الواضح البين .",
+    "وجوب المحافظة على فرائض الله تعالى.",
+    "تحريم التعدي على حدود الله تعالى."
+   ],
+   "az": [
+    "Bu hədis, Allahın hökm verən (şəriət qoyan) olduğuna dəlildir. Əmr yalnız Onun Əlindədir.",
+    "Bu hədis şəri qaydaları – hökm və icazəni – əhatə etmişdir. Çünki şəri hökmlər ya haqqında susulmuş, ya da barəsində bir açıqlama verilmişdir. Bu (şəri hökm) ya vacib və ya da müstəhəb olaraq əmr olunmuşdur, yaxud haram və ya məkruh olaraq qadağan edilmişdir yaxud da mübah (icazə verilmiş) sayılır.",
+    "Allahın, barəsində susduğu, nə vacib etmədiyi, nə sərhədlər təyin etmədiyi, nə də qadağan etmədiyi şey, halaldır.",
+    "Peyğəmbərin (sallallahu aleyhi va səlləm) gözəl bəyanı ondadır ki, hədisi çox aydın və başa düşülən şəkildə bölərək izah etmişdir.",
+    "Uca Allahın fərz buyurduğu şeyləri qorumağın (yerinə yetirməyin) vacib olması.",
+    "Uca Allahın qoyduğu hədləri aşmaq haramdır."
+   ],
+   "en": [
+    "The Hadīth is a proof that Allah is the Lawgiver, as all command lies in His Hand, Exalted be He.",
+    "The Hadīth comprises the Shar‘i (legal) rules regarding rulings and permissibility. A Shar‘i ruling is either subject to silence or spoken about. It either pertains to something enjoined by way of obligation or desirability or prohibited by way of prohibition or undesirability, or it is permissible.",
+    "What Allah remained silent about—as He has neither enjoined it, set a limit for it, nor forbidden it—is then lawful.",
+    "The Prophet's (ﷺ) eloquence is evident in the way he presented the Hadīth with such clear and distinct division.",
+    "It is a duty to observe the obligations enjoined by Allah Almighty.",
+    "It is prohibited to transgress the limits set by Allah Almighty."
+   ],
+   "ru": [
+    "Хадис указывает на то, что законодатель — это только Аллах, и решение принадлежит исключительно Ему, Свят Он и Велик.",
+    "В хадисе изложены основные принципы шариата — постановления и дозволенности. Шариатское постановление либо оставлено без упоминания, либо явно озвучено. Явно озвученное шариатское постановление делится на - повеление в виде обязательного или желательного, либо запретное в виде строго запрещённого или порицаемого, либо дозволенное.",
+    "Всё, о чём Аллах умолчал, не сделав это обязательным, не установив границ и не запретив — дозволено.",
+    "Прекрасная ясность изложения Пророка, да благословит его Аллах и приветствует, проявившаяся структурированном и чётком разделении тем данного хадиса.",
+    "Необходимость строго соблюдать установленные Всевышним Аллахом предписания.",
+    "Запрещено преступать установленные Всевышним Аллахом границы."
+   ],
+   "tr": [
+    "Hadis, Allah'ın kanun koyucu olduğunu, dolayısıyla işlerin bütün noksanlıklardan münezzeh olan Allah'ın elinde olduğunu göstermektedir.",
+    "Hadis, şer‘î hükümlerin gerek bağlayıcılık gerekse mübah oluşla ilgili kaidelerini kapsamaktadır. Çünkü şer‘î hüküm ya hakkında sükût edilmiş ya da hakkında konuşulmuş (açık hüküm bildirilmiş) bir şeydir. Açık hüküm ise ya vacip veya mendup olan bir emir, yahut haram veya mekruh olan bir nehiy ya da mübah (serbest bırakılmış) bir şeydir.",
+    "Yüce Allah'ın hakkında sükût ettiği; ne farz kıldığı, ne sınır çizdiği, ne de yasakladığı şey helaldir.",
+    "Nebî -sallallahu aleyhi ve sellem- sözlerini güzel bir üslupla açık ve net bir şekilde beyan etmiştir.",
+    "Allah Teâlâ''nın farz kıldıklarını yerine getirmenin gerekliliği ifade edilmiştir.",
+    "Allah Teâlâ'nın koyduğu sınırları aşmanın haram olduğu beyan edilmiştir."
+   ]
+  }
+ },
+ "31": {
+  "title": {
+   "ar": "ازهد في الدنيا يحبك الله، وازهد فيما عند الناس يحبك الناس",
+   "az": "“Dünyada zahid ol, Allah səni sevsin, insanların əlindəkinə də göz dikmə, insanlar səni sevsin”",
+   "en": "Be indifferent to worldly life; Allah will love you, and be indifferent to what people have; people will love you",
+   "ru": "“Проявляй воздержанность и аскетизм (зухд) в том, что касается этого мира, и тебя полюбит Аллах! И проявляй воздержанность в том, что есть у людей, и тебя будут любить люди!”",
+   "tr": "Dünyaya karşı zâhid ol (ondan yüz çevir), Allah seni sever. İnsanların elindekine karşı zâhid ol (göz dikme), insanlar da seni sever"
+  },
+  "text": {
+   "az": "Əbul-Abbas Səhl bin Sə'd əs-Səidi (Allah ondan razı olsun) demişdir: Bir kişi Peyğəmbərin (sallallahu aleyhi va səlləm) yanına gəlib dedi: “Ey Allahın elçisi! Mənə elə bir əməl öyrət ki, mən onu edəndə, məni həm Allah, həm də insanlar sevsin”. Peyğəmbər (sallallahu aleyhi va səlləm) belə buyurdu: “Dünyada zahid ol, Allah səni sevsin, insanların əlindəkinə də göz dikmə, insanlar səni sevsin”.",
+   "en": "Abu al-‘Abbās Sahl ibn Sa‘d as-Sā‘idi (may Allah be pleased with him) reported: A man came to the Prophet (ﷺ) and said: O Messenger of Allah, guide me to a deed which, if I do it, Allah will love me and people will love me. He said: \"Be indifferent to worldly life; Allah will love you, and be indifferent to what people have; people will love you.\"",
+   "ru": "Абу аль-‘Аббас Сахль ибн Са‘д ас-Са‘иди, да будет доволен им Аллах, передал: «[Однажды] к Пророку, да благословит его Аллах и приветствует, пришёл какой-то человек и попросил: “О Посланник Аллаха, укажи мне на такое дело, за совершение которого меня полюбит Аллах и будут любить люди”. [В ответ] он сказал: “Проявляй воздержанность и аскетизм (зухд) в том, что касается этого мира, и тебя полюбит Аллах! И проявляй воздержанность в том, что есть у людей, и тебя будут любить люди!”»",
+   "tr": "Ebu'l-Abbas Sehl b. Sa'd es-Sâidî -radıyallahu anh-'dan rivayet edildiğine göre bir adam Nebî –sallallahu aleyhi ve sellem-’e gelip şöyle demiştir: Ey Allah'ın Rasûlü! Bana öyle bir amel göster ki, onu yaptığım takdirde Allah da beni sevsin, insanlar da beni sevsin. Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Dünyaya karşı zâhid ol (ondan yüz çevir), Allah seni sever. İnsanların elindekine karşı zâhid ol (göz dikme), insanlar da seni sever.»"
+  },
+  "grade": {
+   "ar": "قال النووي: حديث حسن",
+   "az": "[قال النووي: حديث حسن]",
+   "en": "[An-Nawawi said: It is a Hasan (sound) Hadīth]",
+   "ru": "[Ан-Навави сказал: «Это — хороший хадис»]",
+   "tr": "[Nevevî şöyle demiştir: Hasen bir hadistir]"
+  },
+  "benefits": {
+   "ar": [
+    "فضيلة الزهد في الدنيا، وهو: أن يترك ما لا ينفع في الآخرة.",
+    "الزهد مرتبته أعلى من الورع؛ لأن الورع ترك ما قد يضر، والزهد ترك ما لا ينفع في الآخرة.",
+    "قال السندي: إن الدنيا محبوبة عند الناس فمن يزاحمهم فيها يصير مبغوضًا عندهم بقدر ذلك، ومن تركهم ومحبوبهم يكون محبوبًا في قلوبهم بقدر ذلك."
+   ],
+   "az": [
+    "Dünyada zahid olmağın fəziləti, insanın axirətdə ona faydası olmayan şeyləri tərk etməsidir.",
+    "Zahidlik, \"vər'a-dan\" (Allah qorxusu ilə haramı tərk etməkdən) daha yüksək mərtəbədir. Çünki vəra, zərər verə biləcək şeyləri tərk etməkdir. Zahidlik isə, axirətdə faydası olmayan şeyləri tərk etməkdir.",
+    "əs-Sindi demişdir: \"Dünya insanlar üçün sevimlidir. Kim onlarla bu dünya malı uğrunda rəqabət apararsa, bir o qədər onların nifrətini qazanar. Kim isə onları sevdikləri (yəni dünya) ilə baş-başa buraxarsa, bir o qədər də onların qəlbində sevilər\"."
+   ],
+   "en": [
+    "The Hadīth highlights the merit of asceticism, which is to renounce what is not beneficial in the Hereafter.",
+    "Asceticism is a rank higher than Wara‘ (piety/restraint), since Wara‘ is giving up what may be harmful for one's religion, while asceticism is to leave what is of no benefit in the Hereafter.",
+    "As-Sindi said: Worldly life is loved by people. So, if anyone competes with them over it, he becomes as hateful to them as he does that, and if anyone leaves them and their loved thing, he becomes beloved in their hearts to that degree."
+   ],
+   "ru": [
+    "Добродетель равнодушия к мирским благам — это отказ от всего, что не принесёт пользы в Последней жизни.",
+    "Степень равнодушия к мирским благам (аз-зухд) выше, чем степень благочестивой осмотрительности (аль-уара‘). Дело в том, что благочестивая осмотрительность — это отказ от того, что может навредить, тогда как равнодушие к мирским благам — это отказ от того, что не принесёт пользы в Последней жизни.",
+    "Ас-Синди сказал: «Мирское любимо людьми, и если кто-либо соперничает с ними в этом, они начинают его ненавидеть настолько, насколько он соперничает с ними. А если он оставляет им то, что они любят, то становится любим в их сердцах настолько, насколько он оставил им это»."
+   ],
+   "tr": [
+    "Dünyada zühdün fazileti; yani, âhirette fayda vermeyecek olanı terk etmektir.",
+    "Zühdün mertebesi, takvadan daha yüksektir; çünkü takva, zararlı olabilecek şeylerden sakınmayı kapsar, züht ise âhirette fayda vermeyecek olanı terk etmektir.",
+    "Sindî şöyle demiştir: Dünya, insanlar arasında sevilen bir şeydir; kim onlarla bu konuda yarışırsa, onların gözünde o ölçüde sevilmez olur. Kim onlara sevdiklerini bırakırsa, bıraktıkları ölçüde kalpleri onları sever."
+   ]
+  }
+ },
+ "32": {
+  "title": {
+   "ar": "لا ضرر ولا ضرار",
+   "az": "Dində (başqasına) zərər vermək və zərəri zərər ilə qarşılamaq da olmaz",
+   "en": "There should be no harm or reciprocal harm",
+   "ru": "Нельзя причинять вред изначально, и нельзя причинять вред в ответ",
+   "tr": "Zarar vermek yoktur, zarara zararla karşılık vermek de yoktur"
+  },
+  "text": {
+   "az": "Əbu Səid Səd bin Malik bin Sinan əl-Xudri (Allah ondan razı olsun) rəvayət edir ki, Rəsulullah (sallallahu aleyhi və səlləm) belə demişdir: \"Dində (başqasına) zərər vermək və zərəri zərər ilə qarşılamaq da olmaz\".",
+   "en": "Abu Sa‘īd Sa‘d ibn Mālik ibn Sinān al-Khudri (may Allah be pleased with him) reported that the Messenger of Allah (ﷺ) said: \"There should be no harm or reciprocal harm.\"",
+   "ru": "Абу Саид Са‘д ибн Малик ибн Синан аль-Худри, да будет доволен им Аллах, передал, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Нельзя причинять вред изначально, и нельзя причинять вред в ответ».",
+   "tr": "Ebû Saîd Sa'd b. Mâlik b. Sinân el-Hudrî -radıyallahu anh-'dan rivayet edildiğine göre Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Zarar vermek yoktur, zarara zararla karşılık vermek de yoktur.»"
+  },
+  "grade": {
+   "ar": "حسن",
+   "az": "[Həsən]",
+   "en": "[Hasan]",
+   "ru": "[Хороший хадис]",
+   "tr": "[Hasen hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "النهي عن المجازاة بأكثر من المِثْل.",
+    "لم يأمر اللهُ عبادَه بشيء يضرُّهم.",
+    "الحديث قاعدة في تحريم الضرر، والضرار بالقول أو بالفعل أو بالترك.",
+    "من قواعد الشريعة: أن \"الضرر يُزال\"، فالشريعة لا تُقِرُّ الضرر، وتنكر الإضرار."
+   ],
+   "az": [
+    "Günahın mislindən artıq cəza verilməsinin qadağan edilməsi.",
+    "Allah qullarına, onlara zərər verəcək şeyi əmr etməz.",
+    "Bu hədis sözlə, əməllə və ya səhlənkarlıqla (tərk etməklə) zərər verməyin haram olduğunu bildirən fiqhi qaydadır.",
+    "Şəriətin qaydalarından biri də: \"Zərər aradan qalxmalıdır\" qaydasıdır və şəriət zərəri qəbul etmir və başqalarına zərər verməyi də inkar edir."
+   ],
+   "en": [
+    "It is prohibited to respond to harm with more than its equivalent.",
+    "Allah did not enjoin upon His servants anything harmful to them.",
+    "The Hadīth represents a rule on the prohibition of harm and reciprocal harm by words, deeds, or lack of action.",
+    "One of the Sha‘i rules is that \"harm should be removed\", for the Shariah disapproves of harming and condemns harming."
+   ],
+   "ru": [
+    "Запрет на возмездие, превышающее причинённый вред.",
+    "Аллах не повелел Своим рабам то, что причиняет им вред.",
+    "Этот хадис — основа запрета на причинение вреда в общем или в ответ, будь то словом, делом или бездействием.",
+    "Из установленных правил шариата: \"Вред должен быть устранен\". Таким образом шариат не одобряет вред и порицает его причинение другим."
+   ],
+   "tr": [
+    "Benzerinden daha fazlası ile karşılık vermek yasaklanmıştır.",
+    "Allah Teâlâ, kendilerine zarar verecek hiçbir şeyi kullarına emretmemiştir.",
+    "Hadis; sözle, fiille veya terk ederek zarar vermeyi yasaklayan bir esas hükmündedir.",
+    "Dini kural ve kaidelere göre zarar ortadan kaldırılır. Din, zarara uğramayı kabul etmez ve başkalarına zarar vermeyi de reddeder."
+   ]
+  }
+ },
+ "33": {
+  "title": {
+   "ar": "لو يعطى الناس بدعواهم لادعى رجال أموال قوم ودماءهم، لكن البينة على المدعى، واليمين على من أنكر",
+   "az": "“İnsanlara iddialarına görə istədikləri verilsəydi, insanlar başqalarının malını və qanını tələb edərdilər, lakin dəlil iddia edənin, and isə inkar edənin üzərinə vacibdir”",
+   "en": "Were people to be given everything they claimed, some men would claim the properties and blood of (other) people. However, the onus of proof is on the plaintiff and the oath is upon the one who denies the claim (defendant)",
+   "ru": "Если бы людям давали [то, на что они претендуют] просто на основе их утверждений, то одни люди [ложно] заявили бы свои права на имущество и жизнь других… Но истец обязан привести доказательства, а ответчику на [предъявленное ему необоснованное обвинение] достаточно поклясться [в своей невиновности]",
+   "tr": "Eğer insanlar yalnızca iddialarıyla (delilsiz) haklı kabul edilselerdi, bazı kimseler başkalarının mallarını ve kanlarını (canlarını) talep ederdi. Ancak, delil getirmek iddia sahibine, yemin etmek ise inkâr eden kişiye aittir"
+  },
+  "text": {
+   "az": "İbn Abbasdan  (Allah ondan və atasından razı olsun) Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) belə buyurduğu  rəvayət edilir: “Əgər insanların istədikləri onlara iddialarına görə verilmiş olsaydı, o zaman onların bir qismi digərlərinin qanını və malını iddia etmiş olardı. Lakin iddia edən şəxs dəlil-sübut gətirməli, bu iddianı inkar edən şəxs isə and içməlidir”.",
+   "en": "Ibn ‘Abbās (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said: \"Were people to be given everything they claimed, some men would claim the properties and blood of other people. However, the onus of proof is on the plaintiff, and the oath is upon the one who denies the claim (defendant).\"",
+   "ru": "Ибн ‘Аббас (да будет доволен Аллах им и его отцом) передаёт, что Посланник Аллаха (мир ему и благословение Аллаха) сказал: «Если людям будут давать [то, что они требуют], только на основании их (необоснованных) притязаний, то они непременно станут покушаться на имущество и жизнь других. Поэтому притязающему следует представить доказательство, а отрицающему — принести клятву».",
+   "tr": "İbn Abbâs -radıyallahu anhumâ-'dan rivayet edildiğine göre, Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Eğer insanlara sadece iddialarıyla (istedikleri) verilseydi, bazı kimseler başkalarının mallarını ve canlarını (haksız yere) talep ederlerdi. Ancak; delil getirmek iddia sahibine, yemin etmek ise inkâr eden kişiye aittir.»"
+  },
+  "grade": {
+   "ar": "حسن",
+   "az": "[Həsən]",
+   "en": "[Hasan]",
+   "ru": "[Хороший хадис]",
+   "tr": "[Hasen hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "قال ابن دقيق العيد: وهذا الحديث أصل من أصول الأحكام، وأعظم مرجع عند التنازع والخصام.",
+    "الشريعة جاءت لحماية أموال الناس ودمائهم عن التلاعب.",
+    "القاضي لا يَحكم بعلمه وإنما يَرجع إلى البينات.",
+    "كل من ادّعى دعوى خالية عن برهان فهي مردودة، وسواء كانت في الحقوق والمعاملات أو في مسائل الإيمان والعلم."
+   ],
+   "az": [
+    "İbn Dəqiq Əl-İd (Allah ona rəhmət etsin) demişdir: Bu hədis şəriət hökmlərinin əsaslarından bir əsasdır, ixtilaf və mübahisə zamanı ən böyük qayıdış yeridir.",
+    "Şəriət insanların malını və qanını manipulyasiyadan qorumaq üçün gəlmişdir.",
+    "Hakim öz biliyinə əsaslanaraq hökm çıxarmır, yalnız sübutlara əsaslanır.",
+    "İstər insanların hüquq və münasibətləri, istərsə də iman və elm məsələlərində olsun, dəlillərə əsaslanmayan bütün iddialar rədd olunur."
+   ],
+   "en": [
+    "Ibn Daqīq al-Eid said: This Hadīth constitutes one of the fundamentals of rulings and the best reference when dispute and conflict occurs.",
+    "The Shariah came to protect people’s property and blood from manipulation.",
+    "A judge should not rule according to his knowledge, but he should refer to clear evidence.",
+    "If anyone claims without evidence, it shall be rejected, whether it pertains to rights and transactions or the issues of Imān and knowledge."
+   ],
+   "ru": [
+    "Ибн Дакык аль-‘Ид сказал: «Этот хадис является одной из основ шариатских норм и одним из величайших источников, к которым обращаются при возникновении разногласий».",
+    "К целям шариата относится оберегание имущества и крови людей от различных манипуляций.",
+    "Судья выносит решение не на основе своего знания, а обращается к доказательствам.",
+    "Утверждения и притязания, не подкреплённые доказательствами, отклоняются, и это касается как прав и взаимоотношений людей, так и вопросов веры и знания."
+   ],
+   "tr": [
+    "İbn Dakîki'l-Îd şöyle demiştir: “Bu hadis, hükümlerin temel ilkelerinden biridir ve anlaşmazlık ve davalarda en önemli başvuru kaynağıdır.”",
+    "Şeriat, insanların mallarını ve canlarını haksızlıktan korumak için gelmiştir.",
+    "Hakim, bilgisine göre karar vermez, delillere dayanır.",
+    "Delilden yoksun her iddia reddedilir; bu, haklar ve muameleler konularında olduğu gibi iman ve ilim meselelerinde de geçerlidir."
+   ]
+  }
+ },
+ "34": {
+  "title": {
+   "ar": "من رأى منكم منكرا فليغيره بيده، فإن لم يستطع فبلسانه، فإن لم يستطع فبقلبه، وذلك أضعف الإيمان",
+   "az": "Sizlərdən biriniz bir münkər gördükdə, onu əli ilə dəyişsin, əgər bacarmırsa, dili ilə dəyişsin, əgər onu da bacarmırsa, qəlbi ilə dəyişsin, bu isə imanın ən zəif dərəcəsidir",
+   "en": "Whoever of you sees something evil, let him change it with his hand; and if he is not able, then with his tongue; and if he is not able, then with his heart, and that is the weakest of faith",
+   "ru": "Пусть тот из вас, кто увидит порицаемое, изменит его собственноручно. Если он не сможет сделать это, пусть изменит порицаемое своим языком, а если не сможет и этого, то пусть осудит это своим сердцем, и это будет наиболее слабым проявлением веры”",
+   "tr": "‌Kim bir kötülük görürse, onu eliyle değiştirsin. Şayet eliyle değiştirmeye gücü yetmezse, diliyle değiştirsin. Diliyle değiştirmeye de gücü yetmezse, kalbiyle buğzetsin, bu imanın en zayıf derecesidir"
+  },
+  "text": {
+   "az": "Əbu Səid əl-Xudridən (Allah ondan razı olsun) rəvayətə görə o belə demişdir: Mən, Allah Rəsulunun (Allahın salamı və salavatı onun üzərinə olsun) belə dediyini eşitdim: \"Sizlərdən biriniz bir münkər gördükdə, onu əli ilə dəyişsin, əgər bacarmırsa, dili ilə dəyişsin, əgər onu da bacarmırsa, qəlbi ilə dəyişsin, bu isə imanın ən zəif dərəcəsidir\".",
+   "en": "Abu Sa‘īd al-Khudri (may Allah be pleased with him) reported: I heard the Messenger of Allah (may Allah's peace and blessings be upon him) say: \"Whoever of you sees something evil, let him change it with his hand; and if he is not able, then with his tongue; and if he is not able, then with his heart, and that is the weakest of faith.\"",
+   "ru": "От Абу Са’ида Аль-Худри (да будет доволен им Аллах) передаётся, что он сказал: \"Я слышал, как Посланник Аллаха (да благословит его Аллах и приветствует) говорил: «Пусть тот из вас, кто увидит порицаемое, изменит его собственноручно. Если он не сможет сделать это, пусть изменит порицаемое своим языком, а если не сможет и этого, то пусть осудит это своим сердцем, и это будет наиболее слабым проявлением веры”».",
+   "tr": "Ebû Saîd el-Hudrî -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir. Rasûlullah -sallallahu aleyhi ve sellem-'in şöyle söylediğini işittim: «‌Kim bir kötülük görürse, onu eliyle değiştirsin. Şayet eliyle değiştirmeye gücü yetmezse, diliyle değiştirsin. Diliyle değiştirmeye de gücü yetmezse, kalbiyle buğzetsin, bu imanın en zayıf derecesidir.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الحديث أصل في بيان مراتب تغيير المنكر.",
+    "الأمر بالتَّدَرُّج في النهي عن المنكر، كلٌّ بحسب استطاعته وقدراته.",
+    "النهي عن المنكر باب عظيم في الدين ولا يسقط عن أحد، ويُكَلَّف به كل مسلم بحسب استطاعته.",
+    "الأمر بالمعروف والنهي عن المنكر من خصال الإيمان، والإيمان يزيد وينقص.",
+    "يشترط في النهي عن المنكر: العلم بكون ذلك الفعل منكرًا.",
+    "يشترط في تغيير المنكر: أن لا يترتب عليه منكر أعظم منه.",
+    "للنهي عن المنكر آداب وشروط ينبغي على المسلم أن يتعلمها.",
+    "إنكار المنكر يحتاج إلى سياسة شرعية، وإلى علم وبصيرة.",
+    "عدم الإنكار بالقلب يدل على ضعف الإيمان."
+   ],
+   "az": [
+    "Bu hədis, münkərin dəyişdirilmə mərtəbələrini izah edən əsas hədisdir.",
+    "Münkəri qadağan etməkdə mərhələlər və hər kəsin bacarığı və qüdrəti daxilində olmasının əmr ediməsi.",
+    "Münkərdən çəkindirmək, dində hər bir müsəlmana vacib olan əzəmətli mövzudur və hər bir müsəlman da bacardığı qədər bununla mükəlləfdir.",
+    "Yaxşılığı əmr edib, münkərdən çəkindirmək imanın xüsusiyyətlərindəndir. İman artır və azalır.",
+    "Edilən bir felin münkər olduğunu bilmək, münkərdən çəkindirməkdə şərtdir.",
+    "Həmçinin münkəri dəyişdirdikdə, ondan da daha böyük bir münkərin ortaya çıxmaması, münkəri dəyişdirməkdə olan şərtlərdən biridir.",
+    "Münkərdən çəkindirmənin ədəb və şərtləri vardır ki, müsəlmanın onları öyrənməsi lazımdır.",
+    "Münkəri inkar etmək, şəri siyasəti bilməyi və həmçinin elm və bəsirət sahibi olmağı tələb edir.",
+    "Münkəri qəlb ilə də olsa inkar etməmək, imanın zəif olduğuna dəlalət edir."
+   ],
+   "en": [
+    "This Hadīth is a key source in outlining the levels of changing evil deeds.",
+    "We are enjoined to adopt gradation in forbidding evil deeds, each according to his capacity and ability.",
+    "Forbidding evil deeds is a fundamental element in religion, and it does not cease to be due upon everyone. Rather, every Muslim is obligated in accordance with his ability.",
+    "Enjoining what is right and forbidding what is evil is one of the characteristics of faith, and faith increases and decreases.",
+    "For forbidding evil, it is required to know that the act in question is evil.",
+    "For changing something evil, it is required that this does not lead to greater evil.",
+    "Forbidding evil has certain etiquettes and requirements that should be learned by Muslims.",
+    "Forbidding evil needs a Shar‘i policy, knowledge, and insight.",
+    "The lack of disapproval of something evil within the heart is an indication of weak faith."
+   ],
+   "ru": [
+    "Этот хадис является основой в разъяснении ступеней изменения порицаемого.",
+    "Повеление соблюдать постепенность в удержании от совершения порицаемого. Каждый должен это делать в соответствии со своими возможностями и способностями.",
+    "Запрет совершения порицаемого — это великий раздел в религии, обязанность которого не спадает ни с кого, и каждый мусульманин обязан соблюдать эту обязанность в соответствии со своими возможностями.",
+    "Призыв к одобряемому и запрещение порицаемого — это одна из характерных особенностей веры, а вера в свою очередь увеличивается и уменьшается.",
+    "Запрещение порицаемого обусловлено наличием знания о том, что данное действие является порицаемым.",
+    "Изменение порицаемого обусловлено тем, чтобы оно не повлекло за собой нечто более порицаемое.",
+    "Запрещение порицаемого имеет свои этикеты и условия, которые должен изучить мусульманин.",
+    "Для осуждения порицаемого необходимо понимание шариатской политики, а также знаний и проницательности.",
+    "Отсутствие осуждения порицаемого сердцем указывает на слабость веры."
+   ],
+   "tr": [
+    "Bu hadis, kötülüğü değiştirme mertebelerinin açıklanmasındaki asılları ifade etmektedir.",
+    "Kötülüğü yasaklamak kademeli olarak emredilmiştir. Herkes gücü ve kudreti ölçüsünde değiştirmeye çalışır.",
+    "Kötülükten sakındırmak, dinde sorumluluğu hiç kimseden düşmeyen büyük bir husustur ve her Müslüman, gücüne göre onunla sorumlu tutulur.",
+    "İyiliği emredip kötülükten sakındırmak imanın özelliklerindendir ve iman artar ve eksilir.",
+    "Kötülüğü yasaklarken yapılan bu işin kötü olduğu ilmine sahip olma şartı vardır.",
+    "Kötülüğü inkâr ederken kendisinden daha büyük bir kötülükle sonuçlanmama şartı vardır.",
+    "Kötülükten sakındırma hususunda bir Müslümanın öğrenmesi gereken adabı ve şartları vardır.",
+    "Kötülüğü inkâr ederken şeri siyaset, ilim ve basirete ihtiyaç vardır.",
+    "Kalp ile bu kötülüğü inkâr etmemek imanın zayıflığına işaret eder."
+   ]
+  }
+ },
+ "35": {
+  "title": {
+   "ar": "لا تحاسدوا، ولا تناجشوا، ولا تباغضوا، ولا تدابروا، ولا يبع بعضكم على بيع بعض، وكونوا عباد الله إخوانا",
+   "az": "Bir-birinizə həsəd etməyin, bir-birinizi aldadaraq qiyməti qaldırmayın, bir-birinizə nifrət bəsləməyin, bir-birinizə arxa çevirməyin, biriniz digərinizin satışı üzərinə satış etməsin. Ey Allahın qulları, qardaş olun!",
+   "en": "Do not envy one another, do not raise prices by overbidding against one another, do not hate one another, do not turn your backs on one another, and do not undercut one another in trade; and be, O slaves of Allah, our brothers",
+   "ru": "Не завидуйте друг другу, не набивайте цены, откажитесь от взаимной ненависти, не поворачивайтесь друг к другу спиной, и пусть одни из вас не перебивают торговлю другим. И будьте, о рабы Аллаха, братьями",
+   "tr": "Birbirinize haset etmeyin, aldatmak için fiyat yükseltmeyin, birbirinize buğz etmeyin, birbirinize sırt çevirmeyin. Biriniz, kardeşinin satışı üzerine satış yapmasın. Allah’ın kulları kardeşler olun!"
+  },
+  "text": {
+   "az": "Əbu Hureyra (Allah ondan razı olsun) rəvayət edir ki, Allahın Rəsulu (sallallahu aleyhi va səlləm) belə demişdir: \"Bir-birinizə həsəd etməyin, bir-birinizi aldadaraq qiyməti qaldırmayın, bir-birinizə nifrət bəsləməyin, bir-birinizə arxa çevirməyin, biriniz digərinizin satışı üzərinə satış etməsin. Ey Allahın qulları, qardaş olun!. Müsəlman müsəlmanın qardaşıdır, ona zülm etməz, onu köməksiz qoymaz və onu alçatmaz\". Peyğəmbər (sallallahu aleyhi va səlləm) sinəsinə işarə edərək üç dəfə: \"Təqva buradadır\" – deyə təkrar etdi. \"Kişiyə müsəlman qardaşını alçaltması şər olaraq kifayət edər. Hər bir müsəlman üçün digər bir müsəlmanın qanı, malı və namusu haramdır\".",
+   "en": "Abu Hurayrah (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said: \"Do not envy one another, do not raise prices by overbidding against one another, do not hate one another, do not turn your backs on one another, and do not undercut one another in trade; and be, O slaves of Allah, our brothers. A Muslim is the brother of a Muslim; he does not wrong him, he does not fail him, and he does not despise him. Piety lies here,\" and he pointed to his chest three times. \"It is enough evil for a person to look down upon his Muslim brother. All of a Muslim is inviolable to another Muslim: his blood, his property, and his honor.\"",
+   "ru": "Абу Хурайра (да будет доволен им Аллах) передаёт, что Посланник Аллаха (мир ему и благословение Аллаха) сказал: «Не завидуйте друг другу, не набивайте цены, откажитесь от взаимной ненависти, не поворачивайтесь друг к другу спиной, и пусть одни из вас не перебивают торговлю другим. И будьте, о рабы Аллаха, братьями. Мусульманин мусульманину брат, и он не притесняет его, не оставляет его без поддержки и не презирает его. А богобоязненность — вот здесь! (при этом он показывал себе на грудь, повторяя эти слова трижды). Достаточно зла совершает человек, презирающий своего брата-мусульманина. Для каждого мусульманина неприкосновенны кровь, имущество и честь другого мусульманина».",
+   "tr": "Ebû Hureyre -radıyallahu anh-'dan rivayet edildiğine göre, o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Birbirinize haset etmeyin, aldatmak için fiyat yükseltmeyin, birbirinize buğz etmeyin, birbirinize sırt çevirmeyin. Biriniz, kardeşinin satışı üzerine satış yapmasın. Allah’ın kulları kardeşler olun!  Müslüman, Müslümanın kardeşidir; ona zulmetmez, onu yüzüstü bırakmaz, onu küçük görmez. Takva işte buradadır.» Rasûlullah üç kere göğsünü işaret etti. «Kişiye Müslüman kardeşini hakir görmesi şer olarak yeter. Müslümanın, Müslümana kanı, malı ve ırzı haramdır.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "الأمر بكلِّ ما تقتضيه الأخوة الإيمانية، والنهي عن ما يضادها من الأقوال والأعمال.",
+    "عمدة التقوى ما في القلب من معرفة الله، وخشيته ومراقبته، وهذه التقوى ينتج عنها الأعمال الصالحة.",
+    "الانحراف الظاهر يدلُّ على ضعف تقوى القلب.",
+    "النهي عن أذية المسلم بأي وجه من الوجوه من قول أو فعل.",
+    "ليس من الحسد أن يتمنى المسلم أن يكون مثل غيره، دون تمني زوالها عن الآخر، وهذا يسمى غبطة؛ وهي جائزة تعين على المسابقة إلى الخيرات.",
+    "الإنسان بطبعه يكره أن يفوقَه أحد في شيء من الفضائل، فإن أحب زوالها عن الآخر فهو الحسد المذموم، وإن أحب المسابقة فهي الغبطة الجائزة.",
+    "ليس من بيع المسلم عَلَى بَيْعِ أخيه أن يبيّن للمشتري أنه خدع في شرائه خداعًا فاحشًا؛ فهذا من مقتضيات النصيحة، بشرط أن تكون نيته نصح أخيه المشتري لا الإضرار بالبائع، والأعمال بالنيات.",
+    "ليس من بيع المسلم عَلَى بَيْعِ أخيه  إذا كان البائعان لم يتراضيا ولم يستقر الثمن.",
+    "ليس من التباغض المنهي عنه في الحديث: البغض في الله، فهو واجب، ومِن أوثق عرى الإيمان."
+   ],
+   "az": [
+    "İman qardaşlığının tələb etdiyi hər bir şey əmr edilmiş və ona zidd olan söz və əməllər isə qadağan olunmuşdur.",
+    "Təqvanın təməli qəlbdə Allahı tanımaq, Ondan qorxmaq və Onun nəzarətini hiss etməkdir. Bu təqva nəticəsində, saleh əməllər meydana gəlir.",
+    "Zahiri azğınlıq, qəlbdə təqvanın zəifliyinə dəlalət edir.",
+    "Müsəlmana hər hansı bir şəkildə, istər sözlə, istərsə də əməllə əziyyət vermək qadağandır.",
+    "Bir müsəlmanın başqasının sahib olduğu nemətlərin ondan getməsini istəmədən, onda olan nemətlərə sahib olmağı istəməsi həsəd sayılmaz, buna \"qibtə\" deyilir. Qibtə icazlidir və insana xeyir işlərdə yarışmağa yardım edir.",
+    "İnsan təbiəti etibarı ilə istəmir ki, kimsə fəzilət baxımından hər hansısa bir şeydə onu üstələsin. Əgər o, başqasının sahib olduğu nemətlərin ondan getməsini arzulayırsa, bu, məzəmmət olunan \"həsəd\"-dir. Amma xeyir işlərdə onunla yarışmağı istəyərsə, bu, icazəli olan \"qibtə\"-dir.",
+    "Bir müsəlmanın, müştəriyə aldığı malda çox aldadıldığını başa salması, \"müsəlman qardaşın satışı üzərinə satış etməkdən\" deyil. Bu, müsəlman qardaşına nəsihət verməyin tələblərindəndir. Lakin bu, müştəri qardaşına nəsihət etmək niyyəti ilə olmalıdır, heç də satıcıya zərər vermək niyyəti ilə deyil. Çünki əməllər niyyətlərə görədir.",
+    "Əgər alıcı və satıcı razılaşmayıbsa və qiymət hələ müəyyən edilməyibsə, (başqa bir satıcının müştəriyə öz malını təklif etməsi) müsəlman qardaşının satışı üzərinə satış etməkdən sayılmaz.",
+    "\"Allah üçün nifrət etmək\" hədisdə qadağan olunan nifrətdən deyil. Çünki bu, vacibdir və imanın ən möhkəm bağlarından biridir."
+   ],
+   "en": [
+    "The Hadīth commands all that is entailed by faith-oriented brotherliness and prohibits all words and deeds that contradict it.",
+    "The essence of piety is the knowledge of Allah and the fear and heedfulness of Him that lie in the heart. This piety leads to the performance of righteous deeds.",
+    "Outward deviation indicates weakness of piety in the heart.",
+    "Harming a Muslim in any way, by word or action, is prohibited.",
+    "It is not part of envy that a Muslim wishes to be like someone else without hoping for the removal of the blessing from him. This is called \"Ghibtah\", and it is permissible and it prompts people to compete for good things.",
+    "By nature, man dislikes being surpassed by others in any virtue. If he wishes for the removal of that virtue from another, it is the blameworthy envy. However, if he desires to compete for it, it is the permissible Ghibtah.",
+    "A Muslim is not regarded to be undercutting his fellow Muslim in trade if he alerts the buyer that he has been grossly deceived in a certain transaction. In fact, this falls under sincere advice, provided that his intention is to advise his brother, the buyer, not to harm the seller, and actions depend on the intentions.",
+    "A Muslim is not regarded to be undercutting his fellow Muslim in trade if the buyer and seller have not agreed and settled over a price.",
+    "Hatred for the sake of Allah does not fall under the hatred prohibited in the Hadīth; rather, it is a duty and one of the firmest handholds of faith."
+   ],
+   "ru": [
+    "Веление делать всё, что предполагает братство по вере, и запрет всех слов и действий, противоречащих этому братству.",
+    "Опорой богобоязненности является то, что в сердце (знание об Аллахе, страх перед Ним, осознание своей ответственности перед Ним) и следствием этой богобоязненности становятся благие деяния.",
+    "Явные отклонения от прямого пути свидетельствуют о слабой богобоязненности в сердце.",
+    "Запрет обижать мусульманина любым образом, хоть словом, хоть делом.",
+    "К запретной зависти не относится тот случай, когда мусульманин желает иметь нечто подобное тому, что есть у другого, но не желает, чтобы тот, у кого есть это благо, лишился его. Это называется «белой завистью». Она является дозволенной и способствует состязанию в благом.",
+    "Человек по природе своей не желает, чтобы кто-то превосходил его в чём-либо из достоинств и достижений, и если он желает, чтобы другой лишился своих благ, то это порицаемая зависть, а если он просто хочет иметь подобное, то это уже дозволенная «белая зависть».",
+    "К перебиванию торговли другому не относится тот случай, когда человек разъясняет покупателю, что его значительно обманули в торговле (например, продали ему товар по очень завышенной цене), ибо этого требует чистосердечное отношение к брату по вере, при условии, что он делает это именно с намерением дать благой совет брату по вере, а не навредить продавцу, поскольку дела оцениваются по намерениям.",
+    "К перебиванию торговли не относится и тот случай, когда продавец и покупатель ещё не договорились и цена не была утверждена.",
+    "К запретной взаимной ненависти, упомянутой в данном хадисе, не относится ненависть ради Аллаха. Она является обязательной и относится к главным опорам веры."
+   ],
+   "tr": [
+    "İman kardeşliğinin gerektirdiği her şeyin emredilmesi ve ona aykırı olan söz ve davranışların yasaklanması ifade edilmiştir.",
+    "Takvanın özü, kalpte Allah’ı tanıma, O’ndan korkma ve O’nun murakabesini (gözetimini) hissetmedir. Bu takvadan da salih ameller doğar.",
+    "Açık (gözle görülür) sapma, kalpteki takvanın zayıflığına delalet eder.",
+    "Bir Müslümana sözle veya fiille eziyet vermek yasaklanmıştır.",
+    "Bir Müslümanın, başkasındaki nimetin yok olmasını istemeksizin, onun gibi olmayı arzu etmesi haset değildir. Buna gıpta denir; bu da caizdir ve hayırlarda yarışmaya teşvik eder.",
+    "İnsan, tabiatı gereği, herhangi bir fazilet bakımından kendisinden üstün olan birinden hoşlanmaz. nefret eder. Eğer başkasındaki üstünlüğün yok olmasını isterse bu, kötü hasettir; eğer onunla yarışmayı isterse, bu ise caiz olan gıptadır.",
+    "Bir Müslümanın, kardeşinin alışverişinde ona, satın aldığı şeyde büyük bir aldatılma olduğunu göstermesi onun alışverişine müdahale etmek sayılmaz; çünkü bu, kardeşine nasihat etmenin gereğidir. Ancak niyeti, satıcıya zarar vermek değil, alıcı kardeşini uyarmak olmalıdır. Ameller niyetlere göredir.",
+    "Eğer alıcı ve satıcı anlaşmamış ve fiyat üzerinde uzlaşmamışlarsa, Müslümanın, kardeşinin satışı tamamlanmadan bu satışa dahil olması caiz değildir.",
+    "Hadiste yasaklanan düşmanlık; Allah yolunda olan düşmanlık değildir. Bu düşmanlık farzdır ve imanın en sağlam bağlarından biridir."
+   ]
+  }
+ },
+ "36": {
+  "title": {
+   "ar": "من نفس عن مؤمن كربة من كرب الدنيا نفس الله عنه كربة من كرب يوم القيامة",
+   "az": "Kim bir mömini dünya sıxıntılarının birindən qurtararsa, Allah da onu Qiyamət gününün sıxıntılarının birindən qurtarar",
+   "en": "Whoever relieves a believer from one of the hardships of this world, Allah will relieve him from one of the hardships of the Day of Judgment",
+   "ru": "Того, кто избавит верующего от одной из печалей мира этого, Аллах избавит от одной из печалей Дня воскресения",
+   "tr": "Kim bir Müminin dünyevi sıkıntılarından birini giderirse, Allah da onun kıyamet günü sıkıntılarından birini giderir"
+  },
+  "text": {
+   "az": "Əbu Hureyra (Allah ondan razı olsun) rəvayət edir ki, Allahın Rəsulu (salləllahu aleyhi va səlləm) belə demişdir: \"Kim bir mömini dünya sıxıntılarının birindən qurtararsa, Allah da onu Qiyamət gününün sıxıntılarının birindən qurtarar. Kim borcunu qaytara bilməyən bir kimsənin işini asanlaşdırarsa, Allah da onun dünya və axirətdəki işlərini asanlaşdırar. Kim bir müsəlmanın eyblərini örtərsə, Allah da onun həm bu dünyada, həm də axirətdə eyblərini örtər. Kişi mömin qardaşına kömək etdiyi müddətdə, Allah da ona kömək edər. Kim elm öyrənmək üçün yola çıxarsa, Allah bununla onun Cənnətə gedən yolunu asanlaşdırar. Əgər bir toplum Allahın evlərindən hər hansı birində yığışıb Allahın Kitabını oxuyarsa və onu bir-birinə öyrədərsə, onların üzərinə sükunət nazil olar, rəhmət onları bürüyər, mələklər onları əhatə edər və Allah onları Öz yanında olanlar arasında yad edər. Kimin əməli onu geriyə çəkərsə, nəsəbi onu irəliyə apara bilməz\".",
+   "en": "Abu Hurayrah (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said: \"Whoever relieves a believer from one of the hardships of this world, Allah will relieve him from one of the hardships of the Day of Judgment. Whoever makes things easy for someone in difficulty, Allah will make things easy for him in this world and the Hereafter. Whoever covers a Muslim, Allah will cover him in this world and the Hereafter. Allah is in the aid of the slave as long as the slave is in the aid of his brother. Whoever treads a path seeking knowledge, Allah will make easy for him a path to Paradise. No group of people gather in one of the houses of Allah, reciting the Book of Allah and studying it among themselves, except that tranquility descends upon them, mercy envelops them, the angels surround them, and Allah mentions them to those near Him. And whoever is slowed down by his deeds will not be hastened forward by his lineage.\"",
+   "ru": "Абу Хурайра (да будет доволен им Аллах) передаёт, что Посланник Аллаха (мир ему и благословение Аллаха) сказал: «Того, кто избавит верующего от одной из печалей мира этого, Аллах избавит от одной из печалей Дня воскресения. Тому, кто облегчит положение несостоятельного должника, Аллах облегчит положение его и в мире этом, и в мире вечном. А того, кто покроет мусульманина, Аллах покроет и в мире этом, и в мире вечном. Аллах будет помогать [Своему] рабу до тех пор, пока сам он помогает своему брату по вере. И тому, кто отправляется в путь ради получения знаний, Аллах облегчит за это путь в Рай. А когда люди собираются в одном из домов Аллаха, где они вместе читают и изучают Книгу Аллаха, на них обязательно нисходит спокойствие, и их покрывает милость, и их окружают ангелы, и Аллах поминает их среди тех, кто у Него. И кого задержали деяния его, тому не поможет продвинуться вперёд происхождение его».",
+   "tr": "Ebû Hureyre -radıyallahu anh-'dan rivayet edildiğine göre, o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Kim bir Müminin dünyevi sıkıntılarından birini giderirse, Allah da onun kıyamet günü sıkıntılarından birini giderir. Kim darda kalana kolaylık gösterirse, Allah da o kimsenin dünya ve ahiretteki işlerini kolaylaştırır. Kim bir Müslümanın ayıbını örterse, Allah da onun dünya ve ahirette ayıbını örter. Kişi kardeşine yardım ettiği müddetçe, Allah da onun yardımındadır. Kim ilim talep etmek için bir yola girerse, Allah onun için Cennet'e  giden yolu kolaylaştırır. Bir grup, Allah'ın kitabını okumak ve aralarında onu müzakare etmek üzere Allah'ın evlerinden birinde toplanırsa, üzerlerine mutlaka sekinet iner ve onları rahmet kaplar, melekler etraflarını kuşatır ve sarar. Allah da onları kendi katında bulunanların arasında anar. Bir kimseyi ameli yavaşlatırsa, nesebi ileri götüremez.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "قال ابن دقيق العيد: هذا حديث عظيم، جامع لأنواع من العلوم والقواعد والآداب، فيه فضل قضاء حوائج المسلمين ونفعهم بما يتيسر، مِن علم، أو مال، أو معاونة، أو إشارة بمصلحة، أو نصيحة، أو غير ذلك.",
+    "الترغيب في التيسير على المعسر.",
+    "الحث على عون العبد المسلم، وأن الله تعالى يُعين المعين حسب إعانته لأخيه.",
+    "مِن سِتْر المسلم: عدمُ تتبُّع عوراته، وقد رُوي عن بعض السلف أنه قال: أدركت قومًا لم يكن لهم عيوب، فذكروا عيوبَ الناس، فَذَكَر الناسُ لهم عيوبًا، وأدركت قومًا كانت لهم عيوب، فَكَفُّوا عن عيوب الناس، فنُسِيت عيوبُهم.",
+    "ليس من لوازم الستر على الناس ترك المنكر وعدم تغييره، بل يُغَيِّر ويَسْتُر، وهذا في حقِّ مَن لا يُعرَف بالفساد والتَّمَادِيْ في الطغيان، وأما من عُرِف بذلك فإنه لا يُستحب الستر عليه، بل يرفع أمره إلى مَن له الولاية، إذا لم يخَفْ مِن ذلك مفسدة؛ وذلك لأن الستر عليه يُغْرِيْهِ على الفساد، ويُجَرِّئهُ على أذية العباد، ويُجرّئ غيره من أهل الشر والعناد.",
+    "الحث على طلب العلم وتلاوة القرآن وتدارسه.",
+    "قال النووي: في هذا دليل لفضل الاجتماع على تلاوة القرآن في المسجد... ويلحق بالمسجد في تحصيل هذه الفضيلة الاجتماع في مدرسة ورباط ونحوهما إن شاء الله تعالى.",
+    "الجزاء إنما رتَّبَه الله على الأعمال لا على الأنساب."
+   ],
+   "az": [
+    "İbn Dəqiq əl-İd belə demişdir: \"Bu, əzəmətli bir hədisdir, özündə müxtəlif elm növlərini, qaydaları və ədəbləri cəm edir. Bu hədisdə müsəlmanların ehtiyaclarını mümkün qədər ödəməyin və onlara elm, mal, fiziki yardım, məsləhət, nəsihət və digər yollarla fayda verməyin fəziləti qeyd olunur\".",
+    "Çətin vəziyyətdə olana (borcu qaytara bilməyənə) asanlıq göstərməyə təşviq etmək.",
+    "Müsəlman qula kömək etməyə təşviq etmək. Çünki Uca Allah da qardaşına kömək edən kimsəyə, köməyi qədərində yardım edər.",
+    "Bir müsəlmanı örtmək: onun eyiblərini axtarmamaq anlamındadır. Bəzi sələflərin belə dediyi rəvayət olunur: \"Elə bir qövmə rast gəldim ki, onların eyibləri yox idi. Lakin başqalarının eyiblərini danışdılar və nəticədə - insanlar da onların eyiblərini aşkara çıxartdı. Elə bir qövmə də rast gəldim ki, onların eyibləri var idi. Lakin başqalarının eyiblərini ört-basdır etdilər və nəticədə onların eyibləri də unuduldu\".",
+    "İnsanların eyiblərini örtmək, heç də pisliyi görməməzlikdən gəlmək və onu dəyişdirməmək anlamına gəlmir. Əksinə, pislik aradan qaldırılmalı və eyib örtülməlidir. Bu, xüsusən fəsad törətməklə tanınmayan və azğınlıqda israrlı olmayan kəslər üçün tətbiq edilir. Amma bu cür tanınan şəxsə gəldikdə isə, onun eyibini örtmək bəyənilmir. Əksinə, əgər fitnə-fəsadın çıxması qorxusu olmasa, onun işi səlahiyyətli şəxslərə çatdırılmalıdır. Çünki onun eyibini örtmək, onu fəsadda daha da cəsarətləndirər, insanlara zərər verməyə təşviq edər və digər pis niyyətli, inadkar insanları da bu yolda davam etməyə sövq edər.",
+    "Elm öyrənməyə, Quran oxumağa və öyrətməyə təşviq etmək.",
+    "Nəvəvi belə demişdir: \"Bu hədisdə məsciddə Quran oxumaq üçün bir araya gəlməyin fəzilətinə dəlil vardır... Məscidlə yanaşı, bu fəziləti əldə etmək üçün məktəb, qarnizon və ya buna bənzər yerlərdə bir araya gəlmək də bura daxildir\". ‏",
+    "Allah yalnız əməllərə görə mükafat verir, nəsil-nəcabətə görə deyil.‏"
+   ],
+   "en": [
+    "Ibn Daqīq al-‘Īd said: This is a great Hadīth, comprising various types of knowledge, rules, and etiquettes. It highlights the merit of fulfilling the needs of Muslims and benefiting them in whatever way is possible, whether through knowledge, wealth, assistance, offering useful advice, giving counsel, or other means.",
+    "Encouraging the act of making things easy for the one in difficulty.",
+    "A Muslim is encouraged to help other Muslims, as Allah Almighty helps the one who helps his brother in proportion to his help.",
+    "Among the ways of concealing a Muslim’s faults is: to refrain from seeking out his shortcomings. One of the predecessors is reported to have said: I met people who had no faults, yet they spoke about the faults of others, so people started mentioning their faults. And I met people who had faults but refrained from mentioning the faults of others, so their faults were forgotten.",
+    "It is not a requirement of concealing the faults of others to neglect the prohibition of evil and not to change it. Rather, it should be changed and concealed at the same time, and this applies to those who are not known for corruption or persistence in transgression. As for one who is known for such behavior, it is not recommended to conceal his faults; instead, his affair should be referred to those in authority, provided that this does not lead to greater harm. This is because concealing his faults encourages him in his corruption and emboldens him to harm others, as well as emboldening others from among the wicked and stubborn.",
+    "Encouraging the act of seeking knowledge, reciting, and studying the Qur’an.",
+    "An-Nawawi said: This is evidence of the merit of gathering to recite the Quran in the mosque... and similar gatherings in a school, a garrison, or the like also attain this merit, Allah willing.",
+    "Allah has made the recompense contingent upon deeds, not upon lineages."
+   ],
+   "ru": [
+    "Ибн Дакык аль-'Ид сказал: «Это великий хадис, вобравший в себя все виды знаний, правил и этикета. В нём содержится указание на достоинство удовлетворения потребностей мусульман и принесения им пользы в соответствии с нашими возможностями, будь то знание, имущество, физическая помощь, указание на что-то полезное, благой совет и так далее».",
+    "Побуждение облегчать положение несостоятельного должника.",
+    "Побуждение помогать мусульманину, ибо Аллах помогает человеку в соответствии с тем, как тот помогает брату своему.",
+    "Покрытие мусульманина предполагает, в том числе, и отказ от выслеживания его и выискивания в нём недостатков. От одного из наших праведных предшественников передают такую историю: «Я застал людей, у которых не было пороков, однако они стали говорить о пороках других, и люди стали приписывать им пороки. И я застал людей, у которых были пороки, однако они не говорили о пороках других, и их собственные пороки были преданы забвению».",
+    "Покрывать людей — не значит в обязательном порядке оставлять порицаемое как есть и не пытаться изменить его. Нет, надлежит изменять порицаемое и при этом покрывать совершившего его. Это относится к тому, кто не имеет репутации нечестивца и не снискал дурной славы заядлого грешника. Что же касается широко известного своей нечестивостью, то покрывать такого не является желательным действием. Наоборот, о его действиях сообщают представителям власти, если нет риска скверных последствий, потому что покрытие его лишь соблазняет его упорствовать в своём нечестии и заставляет его осмелеть и обижать рабов Аллаха, а также поощряет других злодеев и упорствующих в грехах.",
+    "Побуждение приобретать знание, читать и изучать Коран.",
+    "Ан-Навави сказал: «В хадисе содержится доказательство достоинства собрания для чтения Корана в мечети... К мечети в достоинстве этого деяния приравнивается и собрание в медресе, гарнизоне и так далее, с позволения Всевышнего Аллаха».",
+    "Награду Аллах дарует за деяния, а не за происхождение."
+   ],
+   "tr": [
+    "İbn Dakîki'l-Îd şöyle demiştir: Bu, ilimlerin, kaidelerin ve adap kurallarının pek çok çeşidini içine alan büyük bir hadistir. Müslümanların ihtiyaçlarını gidermenin ve onlara ister ilimle, ister mal ile, ister yardımlaşma ile, ister bir maslahat hususunda yol göstermekle, ister nasihat ile yahut başka yollarla faydalı olmanın faziletini ihtiva eder.",
+    "Zor durumda olana kolaylık göstermek teşvik edilmiştir.",
+    "Hadiste Müslüman kardeşine yardım etmek teşvik edilmiştir. Şüphesiz Allah Teâlâ da kuluna, kardeşine yaptığı yardıma göre yardım eder.",
+    "Bir Müslümanın kusurlarını örtmenin bir yolu da onun kusurlarını araştırmamaktır. Nitekim bazı selef alimlerinden şöyle rivayet edilmiştir: Öyle bir topluluğa yetiştim ki, onların herhangi bir kusurları yoktu; fakat insanların kusurlarını dile getirdiler, bunun üzerine insanlar da onlara kusurlar nispet ettiler. Yine öyle bir topluluğa yetiştim ki, onların kusurları vardı; fakat insanların kusurlarını söylemekten sakındılar, bu sebeple de kendi kusurları unutuldu.",
+    "İnsanların ayıplarını örtmek, kötülüğü görmezden gelmek ve onu değiştirmemek anlamına gelmez. Bilakis kötülük ortadan kaldırılır ve (failin) ayıbı örtülür. Bu ise, fesat ve azgınlıkta ısrar etmediği bilinen kimseler hakkında geçerlidir. Fakat fesadıyla tanınan kimse hakkında hatasını örtmek müstehap değildir; aksine, bir fitne ve zarar doğurmayacaksa durumu yetki sahibine bildirilir. Çünkü bozguncunun ayıbının örtülmesi, onu fesat çıkarmaya, insanlara zarar vermeye teşvik eder ve diğer kötü niyetlileri de aynı şekilde cesaretlendirir.",
+    "İlim talep etmek, Kur’ân okumak ve onu müzakere etmek teşvik edilmiştir.",
+    "Nevevî şöyle demiştir: Bu hadiste, mescitte Kur’ân okumak için toplanmanın faziletine delil vardır… Allah'ın izniyle, bu fazileti elde etme hususunda, medrese, ribât ve benzeri yerlerde toplanmak da mescide kıyas edilir.",
+    "Allah Teâlâ, mükâfatı soylara göre değil, amele göre takdir etmiştir."
+   ]
+  }
+ },
+ "37": {
+  "title": {
+   "ar": "إن الله كتب الحسنات والسيئات، ثم بين ذلك",
+   "az": "“Allah yaxşı və pis əməlləri yazmış, sonra da bunları bəyan etmişdir",
+   "en": "Allah has written the good deeds and bad deeds, then clarified that",
+   "ru": "Поистине, Аллах записал добрые и дурные дела, после чего разъяснил это",
+   "tr": "Allah Teâlâ, iyilik ve kötülükleri takdir edip yazdıktan sonra bunların iyi ve kötü oluşunu şöyle açıkladı"
+  },
+  "text": {
+   "az": "İbn Abbas (Allah onların hər ikisindən razı olsun) rəvayət edir ki, Rəsulullah (sallallahu aleyhi va səlləm) Mübarək və Uca olan Rəbbindən belə rəvayət etmişdir: “Allah yaxşı və pis əməlləri yazmış, sonra da bunları bəyan etmişdir. Kim bir yaxşı iş görməyə niyyət edərsə, sonra bunu etməzsə, Allah onu Öz dərgahında tam bir savab olaraq yazar. Əgər o yaxşı iş görməyə niyyət edərsə, sonra bunu edərsə, Allah onu Öz dərgahında on savabdan yeddi yüzədək, hətta bundan qat-qat artıq savab olaraq yazar. Kim bir pis iş görməyə niyyət edərsə, sonra bunu etməzsə, Allah onu Öz dərgahında tam bir savab olaraq yazar. Əgər o, pis iş görməyə niyyət edərsə və bunu edərsə, Allah onu yalnız bir günah olaraq yazar”.",
+   "en": "Ibn ‘Abbās (may Allah be pleased with him and his father) reported that the Messenger of Allah (ﷺ) said, reporting from his Almighty Lord: \"Allah has written the good deeds and bad deeds, then clarified that. If someone intends to do a good deed but does not do it, Allah writes it as a complete good deed for him, and if he does it, Allah writes it as ten good deeds, multiplied up to seven-hundred times and plenty more times. If someone intends to do a sin but does not do it, Allah writes it as a complete good deed. If he intends to do a sin and does it, Allah writes it as one sin.\"",
+   "ru": "Ибн ‘Аббас, да будет доволен Аллах им и его отцом, сообщил, что Посланник Аллаха, да благословит его Аллах и приветствует, передававший слова своего Всеблагого и Всевышнего Господа, сказал: «Поистине, Аллах записал добрые и дурные дела, после чего разъяснил это: “За тем, кто решит совершить доброе дело, но не совершит его, Аллах запишет у Себя совершённое полное доброе дело. Если он решит [совершить доброе дело] и совершит его, Аллах запишет у Себя [совершение] от десяти до семисот добрых дел, или даже больше. Если он решит совершить дурное дело, но не совершит его, Аллах запишет [за ним] у Себя совершённое полное доброе дело. А если он решит [совершить дурное дело] и совершит его, то Аллах запишет [за ним, лишь] одно дурное дело”»",
+   "tr": "İbni Abbas -radıyallahu anhuma-’dan rivayet edildiğine göre, Rasûlullah -sallallahu aleyhi ve sellem- Rabbi -Tebâreke ve Teâlâ-'dan rivayet ettiği bir hadiste şöyle buyurmuştur: «Allah Teâlâ, iyilik ve kötülükleri takdir edip yazdıktan sonra bunların iyi ve kötü oluşunu şöyle açıkladı: Kim bir iyilik yapmak ister de yapamazsa, Allah bunu yapılmış tam bir iyilik olarak yazar. Şayet bir kimse iyilik yapmak ister sonra da onu yaparsa, Allah o iyiliği on mislinden başlayıp yedi yüz misliyle, hatta kat kat fazlasıyla yazar. Şayet insan bir kötülük yapmak ister de onu yapmadan vazgeçerse, Allah bunu ona tam bir sevap olarak yazar. Eğer bu kötülüğü yapmak ister ve bu kötülüğü yaparsa, Allah; o kötülüğe sadece bir günah olarak yazar.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "هذا الحديث مما يرويه النبي صلى الله عليه وسلم عن ربه، ويسمى بالحديث القدسي أو الإلهي، وهو الذي لفظه ومعناه من الله، غير أنه ليست فيه خصائص القرآن التي امتاز بها عما سواه ، من التعبد بتلاوته والطهارة له والتحدي والإعجاز وغير ذلك.",
+    "إثبات كتابة الله تعالى الحسنات والسيئات، ثم بيانه ذلك لعباده حتى يعلموا ذلك، ويكونوا على بصيرة من أمرهم، فيمتثلوا أمره ويجتنبوا نهيه على هدى من ربّهم.",
+    "بيانُ فضل الله تعالى العظيم على هذه الأمة في كتابة الحسنات ومضاعفتها، وعدم كتابة السيئات إلا بعد فعلها وكتابتها سيئة واحدة.",
+    "الزيادة في مضاعفة الحسنات بحسب ما في القلب من الإخلاص وتَعَدِّي النَّفْع ونحو ذلك، فيضاعفها الله برحمته وفضله.",
+    "بيان الفضل الذي يترتب للعبد على ترك السيئة وهِجران لذته، وترك شهوته من أجل ربه عز وجل رغبةً في ثوابه، ورهبةً من عقابه.",
+    "من لطف الله تعالى بالأمة أن ضاعف لها حسناتها ولم يضاعف سيئاتها.",
+    "كتابة الملائكة لجميع الأعمال من أعمال القلوب والجوارح."
+   ],
+   "az": [
+    "Xeyir əməlin savabının qat-qat artması, bunun Allah dərgahında yazılması və pis əməllərin sadəcə misliylə əvəzinin verilməsi, Allahın bu ümmətə olan böyük lütfüdür.",
+    "Əməllərdə niyyətin əhəmiyyəti və onlara təsiri.",
+    "İzzət və cəlal sahibi olan Allahın lütfü, şəfqəti və rəhmətidir ki, kim bir xeyir əmələ niyyət edərsə, lakin ona müvəffəq olmazsa, Allah həmin niyyəti xeyir əməl olaraq yazar."
+   ],
+   "en": [
+    "The Hadīth highlights Allah's great favor upon this Ummah as He multiplies their good deeds and writes them down with Himself and does not multiply their bad deeds.",
+    "It shows the significance of intention in terms of deeds and their effect.",
+    "It demonstrates Allah's grace, kindness, and benevolence, for if a person intends to do a good deed yet does not perform it, Allah writes it down as a good deed."
+   ],
+   "ru": [
+    "Хадис содержит в себе указание на великую милость Аллаха по отношению к этой умме (общине мусульман), которая состоит в том, что благие дела записываются пред Аллахом приумножаясь, а плохие поступки - без приумножения.",
+    "Значимость и влияние намерения при совершении дел.",
+    "Щедрость, доброта и милость Всемогущего и Великого Аллаха. Намеревающемуся совершить благодеяние, но не совершившему его, Аллах записывает как одно совершенное благое дело."
+   ],
+   "tr": [
+    "İşlenen hayırların karşılığının kat kat verilmesi ve Yüce Allah'ın katında bunların yazılması, işlenen günahın sadece karşılığının verilmesi ile Allah'ın bu ümmet üzerindeki büyük lütfu beyan edilmiştir.",
+    "Amellerde niyetin önemi ve tesiri ifade edilmiştir.",
+    "İyiliği yapmak isteyip yapamayan kimseye tam bir sevap verilmesi Allah -Azze ve Celle-'nin lütfu, ihsanı ve cömertliğidir."
+   ]
+  }
+ },
+ "38": {
+  "title": {
+   "ar": "إن الله تعالى قال: من عادى لي وليا فقد آذنته بالحرب، وما تقرب إلي عبدي بشيء أحب إلي مما افترضت عليه",
+   "az": "Uca Allah belə demişdir: Kim mənim bir vəlimə (dostuma, yaxın quluma) düşmənçilik edərsə, mən ona müharibə elan edərəm. Qulum Mənə, ona fərz etdiyim ibadətlərdən daha sevimli başqa bir şeylə yaxınlaşa bilməz",
+   "en": "Allah Almighty says: I will declare war against one who shows hostility to a close ally of Mine. And the most beloved thing with which My slave comes nearer to Me is what I have enjoined upon him",
+   "ru": "Поистине, Всевышний Аллах сказал: “Тому, кто враждует с Моим приближённым, Я объявил войну! Любимейшее из всего, что [делает] раб Мой в стремлении приблизиться ко Мне, для Меня то, что Я вменил ему в обязанность",
+   "tr": "Allah Teâlâ şöyle buyurmuştur: Her kim beni tanıyan ve ihlâs ile bana ibadet eden bir kuluma düşmanlık ederse, ben de ona savaş ilan ederim. Kulum bana, kendisine farz kıldığım şeylerden daha sevgili olan bir şeyle yaklaşamaz"
+  },
+  "text": {
+   "az": "Əbu Hureyra (Allah ondan razı olsun) rəvayət edir ki, Rəsulullah (sallallahu aleyhi va səlləm) belə buyurmuşdur: \"Uca Allah belə demişdir: Kim mənim bir vəlimə (dostuma, yaxın quluma) düşmənçilik edərsə, mən ona müharibə elan edərəm. Qulum Mənə, ona fərz etdiyim ibadətlərdən daha sevimli başqa bir şeylə yaxınlaşa bilməz. Qulum mənə nafilə ibadətlərlə o qədər yaxınlaşar ki, Mən onu sevərəm. Mən onu sevdikdə, onun eşidən qulağı, görən gözü, tutan əli və yeriyən ayağı olaram. Məndən bir şey istəsə, ona verərəm, Mənə sığınsa, onu qoruyaram\".",
+   "en": "Abu Hurayrah (may Allah be pleased with him) reported: The Messenger of Allah (ﷺ) said: \"Allah Almighty says: I will declare war against one who shows hostility to a close ally of Mine. And the most beloved thing with which My slave comes nearer to Me is what I have enjoined upon him; and My slave keeps on coming closer to Me through performing supererogatory acts of worship till I love him. When I love him, I become his hearing with which he hears, his sight with which he sees, his hand with which he seizes, and his leg with which he walks; and if he asks (something) from Me, I will surely give it to him, and if he asks My Protection (refuge), I will surely protect him.\"",
+   "ru": "Абу Хурайра, да будет доволен им Аллах, передал, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Поистине, Всевышний Аллах сказал: “Тому, кто враждует с Моим приближённым, Я объявил войну! Любимейшее из всего, что [делает] раб Мой в стремлении приблизиться ко Мне, для Меня то, что Я вменил ему в обязанность. И не перестаёт раб Мой приближаться ко Мне, совершая дополнительные дела [поклонения], пока Я не полюблю его. Когда же Я полюблю его, то стану его слухом, посредством которого он будет слышать, и его зрением, посредством которого он будет видеть, и его рукой, которой он будет хватать, и его ногой, с помощью которой он будет ходить. И если он попросит Меня [о чём-нибудь], Я обязательно дарую ему [это], а если обратится ко Мне за защитой, Я обязательно защищу его”»",
+   "tr": "Ebû Hureyre -radıyallahu anh-'dan rivayet edildiğine göre o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Allah Teâlâ şöyle buyurmuştur: Her kim beni tanıyan ve ihlâs ile bana ibadet eden bir kuluma düşmanlık ederse, ben de ona savaş ilan ederim. Kulum bana, kendisine farz kıldığım şeylerden daha sevgili olan bir şeyle yaklaşamaz. Kulum bana nafile ibadetlerle yaklaşmaya devam eder; nihayet ben onu severim. Onu sevdiğim zaman, artık onun işiten kulağı, gören gözü, tutan eli ve yürüyen ayağı olurum. Benden bir şey isterse mutlaka ona veririm. Benden sığınma dilerse, mutlaka onu korurum.»"
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "هذا الحديث ممّا يَرويه النبيُّ صلى الله عليه وسلم عن ربه، ويُسمّى بالحديث القُدْسِي أو الإلهي، وهو الذي لَفْظُه ومعناه مِن الله، غير أنه ليست فيه خصائصُ القرآن التي امتاز بها عما سواه، من التعبُّدِ بتلاوتِه والطهارة له والتَّحَدِّي والإعجاز، وغير ذلك.",
+    "النهي عن إيذاء أولياء الله والترغيب في حُبِّهم، والاعتراف بفضلهم.",
+    "الأمر بمعاداة أعداء الله وتحريم موالاتهم.",
+    "مَن ادَّعَى ولايةَ اللهِ بدون اتّباع شرعِه فهو كاذبٌ في دعواه.",
+    "تُنالُ ولايةُ الله بفعل الواجبات وترك المحرمات.",
+    "مِن أسباب محبة الله للعبد وإجابة دعوته فِعْلُ النوافل بعد القيام بالواجبات وترك المحرمات.",
+    "الدلالة على شرف الأولياء ورفعة منزلتهم."
+   ],
+   "az": [
+    "Bu hədis Peyğəmbərin (Allahın salavatı və salamı onun üzərinə olsun) öz Rəbbindən rəvayət etdiyi hədislərdən biridir, Qüdsi və ya ilahi hədis adlanır. Bu, mənası və sözləri Allah tərəfindən olan hədisdir. Lakin bu hədislərdə, Qurana xas olan və Quranı başqalarından fərqlənirən xüsusiyyətlər yoxdur. Məsələn, onu oxumaqla ibadət etmək, onun üçün pak olmaq, onunla meydan oxumaq, möcüzəvi olması və s. (bu xüsusiyyətlər yalnız Qurana xasdır, qüdsi hədisdə yoxdur).",
+    "Allahın dostlarına əziyyət verməyin qadağan edilməsi, onları sevmək və fəzilətlərini etiraf etməyə isə təşviq etmək.",
+    "Allahın düşmənləri ilə düşmənçilik etməyin əmr olunması və onlarla dostluq etməyin qadağan olunması.",
+    "Hər kim Allahın şəriətinə tabe olmadan Onun dostu olduğunu iddia edərsə, o, iddiasında yalançıdır.",
+    "Allahın dostluğu vacibləri yerinə yetirmək və haramları tərk etməklə əldə edilir.",
+    "Allahın qulu sevməsinin və onun duasına cavab verməsinin səbəblərindən biri də, vacibləri yerinə yetirib, haramları tərk etdikdən sonra nafilə (vacib olmayan əlavə) ibadətlər etməkdir.",
+    "Allah dostlarının şərəfinə və onların Allah qatında yüksək məqama sahib olmalarına işarə."
+   ],
+   "en": [
+    "This Hadīth is part of what the Prophet (may Allah's peace and blessings be upon him) narrates from his Lord, and it is called a Qudsi or Divine Hadīth. Its wording and meaning are from Allah; however, it does not have the unique characteristics of the Qur'an that include reciting it as a form of worship, getting purified for it, presenting it as a challenge, its miraculousness, etc.",
+    "It is prohibited to harm the pious worshippers of Allah, but loving them and acknowledging their merits are encouraged.",
+    "It is commanded to show enmity towards the enemies of Allah and it is prohibited to take them as allies.",
+    "Whoever claims to be a pious worshipper of Allah without following His Shariah is a liar in his claim.",
+    "Being a pious worshipper of Allah can be attained by carrying out religious duties and refraining from prohibitions.",
+    "Among the means that lead one to attain the love of Allah and to have his supplication answered is performing supererogatory deeds after carrying out the duties and refraining from the prohibitions.",
+    "Indicating the honor and high status of the pious worshippers."
+   ],
+   "ru": [
+    "Этот хадис относится к тому, что Пророк (мир ему и благословение Аллаха) передаёт от Господа своего. Такие хадисы получили название кудси (священный) или иляхи (божественный). Фразы и смысл таких хадисов исходят от Аллаха, однако они не обладают особенностями, которые отличают Коран от всего остального: мусульмане поклоняются Аллаху посредством чтения Корана, входят в состояние ритуальной чистоты для его чтения, людям брошен вызов попытаться придумать нечто подобное Корану, и Коран абсолютно уникален и неповторим. Имеются в виду эти и другие особенности Корана.",
+    "Запрет обижать приближённых Аллаха и побуждение любить их, а также признание их достоинств.",
+    "Веление враждовать с врагами Аллаха и запрет лояльности по отношению к ним.",
+    "Кто объявляет себя приближённым Аллаха и при этом не следует шариату, тот лжёт в своём утверждении.",
+    "Приближёнными Аллаха люди становятся посредством исполнения Его велений и соблюдения Его запретов.",
+    "К причинам любви Аллаха к Его рабу и ответа на его мольбы относится совершение дополнительного поклонения после совершения обязательного и отдаления от запретного.",
+    "Указание на достоинства приближённых Аллаха и высокое положение, отведённое им."
+   ],
+   "tr": [
+    "Bu hadis Peygamber Efendimiz -sallallahu aleyhi ve sellem-'in Rabbinden rivayet ettiği bir hadistir. Kutsi hadis veya ilahî hadis olarak isimlendirilir, lafzı ve manası Allah'tandır. Fakat Kur'an'ı diğer şeylerden ayıran, tilavetiyle ibadet yapılıyor olması, Kur'an okumak için abdest alma, mucize oluşu ve diğer özellikleri kutsi hadiste bulunmaz.",
+    "Allah veli kullarına zarar vermek yasaklanmış ve onları sevmek ve faziletlerini kabul etmek teşvik edilmiştir.",
+    "Allah'ın düşmanlarına karşı düşmanlık yapmak emredilmiş, Allah'ın düşmanlarına dost olmak haram kılınmıştır.",
+    "Her kim Allah'ın dinine uymadan O'nun dostluğunu iddia ederse, iddiasında yalan söylüyordur.",
+    "Allah'ın dostluğu, farzları yerine getirmek ve haramları terk etmekle olur.",
+    "Allah'ın kulunu sevmesinin ve duasına icabet etmesinin sebeplerinden biri de, farzları eda ettikten ve haramları terk ettikten sonra nafile ibadetleri yapmasıdır.",
+    "Bu hadis veli kulların saygınlık ve yüksek makamlara sahip olduklarını gösterir."
+   ]
+  }
+ },
+ "39": {
+  "title": {
+   "ar": "إن الله تجاوز لي عن أمتي الخطأ والنسيان وما استكرهوا عليه",
+   "az": "Həqiqətən Allah mənim xətrimə ümmətimin xətadan, unutqanlıq üzündən və məcburiyyət qarşısında qalıb etdiyi günahlarından keçmişdir",
+   "en": "Allah has pardoned for me the mistakes and forgetfulness of my Ummah, and what they were coerced into doing",
+   "ru": "Поистине, Аллах простит моей общине ради меня то, что совершено по ошибке, по забывчивости или по принуждению",
+   "tr": "Şüphesiz Allah, ümmetim hakkında hatalarını, unutmalarını ve zorla yapmaya mecbur kaldıklarını bağışlamıştır"
+  },
+  "text": {
+   "az": "İbn Abbas (Allah ondan və atasından razı olsun) rəvayət edir ki, Allah Rəsulu (sallallahu aleyhi va səlləm) belə demişdir: \"Həqiqətən Allah mənim xətrimə ümmətimin xətadan, unutqanlıq üzündən və məcburiyyət qarşısında qalıb etdiyi günahlarından keçmişdir\".",
+   "en": "Ibn ‘Abbās (may Allah be pleased with him and his father) reported that the Messenger of Allah (ﷺ) said: \"Allah has pardoned for me the mistakes and forgetfulness of my Ummah, and what they were coerced into doing.\"",
+   "ru": "Ибн ‘Аббас, да будет доволен Аллах им и его отцом, передал, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Поистине, Аллах простит моей общине ради меня то, что совершено по ошибке, по забывчивости или по принуждению»",
+   "tr": "İbn Abbâs -radıyallahu anhuma-'dan rivayet edildiğine göre, Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Şüphesiz Allah, ümmetim hakkında hatalarını, unutmalarını ve zorla yapmaya mecbur kaldıklarını bağışlamıştır.»"
+  },
+  "grade": {
+   "ar": "قال النووي: حديث حسن",
+   "az": "[قال النووي: حديث حسن]",
+   "en": "[An-Nawawi said: It is a Hasan (sound) Hadīth]",
+   "ru": "[Ан-Навави сказал: «Это — хороший хадис»]",
+   "tr": "[Nevevî şöyle demiştir: Hasen bir hadistir]"
+  },
+  "benefits": {
+   "ar": [
+    "سعة رحمة الله -عزّ وجل- ولطفه بعباده حيث رفع عنهم الإثم إذا صدرت منهم المعصية على هذه الأحوال الثلاثة.",
+    "فضل الله على النبي محمد صلى الله عليه وسلم وأمته.",
+    "رفعُ الإثم لا يعني رفع الحكم أو الضمان، فمثلًا من نسي الوضوء، وصلى ظانًّا أنه متطهر، فلا إثم عليه بذلك، ولكن عليه الوضوء وإعادة الصلاة.",
+    "لا بد في رفع الإثم بالإكراه من توفر الشروط، مثل أن يكون المكِره قادرًا على تنفيذ ما هدد به."
+   ],
+   "az": [
+    "Uca Allahın qullarına olan geniş mərhəməti və lütfü. Belə ki, O, qullarının bu üç halda etdikləri günahları bağışlamışdır.",
+    "Uca Allahın Muhəmməd peyğəmbərə (sallallahu əleyhi va səlləm) və onun ümmətinə olan neməti.",
+    "Günahın götürülməsi (bağışlanması) hökmün və ya məsuliyyətin aradan qalxması anlamında deyil. Məsələn: Bir kəs dəstəmaz almağı unudaraq təharətli olduğunu zənn edib namaz qılarsa, buna görə ona günah yazılmaz. Lakin o, yenidən dəstəmaz almalı və namazı təkrar qılmalıdır.",
+    "Məcburiyyət halında günahın götürülməsi üçün bəzi şərtlərin mövcud olması vacibdir. Onlardan biri də budur ki, məcbur edən şəxs, etdiyi təhdidi həyata keçirməyə həqiqətən qadir olmalıdır."
+   ],
+   "en": [
+    "It demonstrates Allah's vast mercy and kindness toward His servants, as He places no sin on them if they do anything wrong under these three conditions.",
+    "It indicates the favor Allah Almighty bestowed upon Prophet Muhammad (ﷺ) and his Ummah.",
+    "Removal of sin does not mean removal of the relevant ruling or compensation. For example, if a person forgets to perform ablution and offers prayer thinking that he is in a state of ritual purity, he incurs no sin, but he is required to make ablution and repeat the prayer.",
+    "For the removal of sin in the case of coercion, certain requirements should be met, such as the case that the coercive person can implement his threat."
+   ],
+   "ru": [
+    "Безграничная милость Великого и Всемогущего Аллаха и Его забота о Своих рабах, заключающаяся в снятии с них греха в этих трёх ситуациях.",
+    "Проявление милости Аллаха к Пророку Мухаммаду, да благословит его Аллах и приветствует, и его общине.",
+    "Снятие греха не означает отмену шариатского предписания или ответственности. Например, если человек забыл, что у него нет ритуального омовения, и совершил молитву полагая что он в состоянии очищения, то за это греха на нём нет, но он обязан совершить омовение и повторить молитву.",
+    "Для снятия греха по причине принуждения (икрах) необходимо наличие условий, например, чтобы угрожающий действительно мог осуществить свою угрозу."
+   ],
+   "tr": [
+    "Allah -Azze ve Celle-'nin rahmetinin genişliği ve kullarına olan lütfu, bu üç hâl üzere kendilerinden günah meydana geldiğinde onlardan sorumluluğu kaldırmış olmasıdır.",
+    "Allah'ın, Peygamberi Muhammed -sallallahu aleyhi ve sellem- ve ümmetinin üzerine olan lütfu ifade edilmiştir.",
+    "Günahın kaldırılması, hükmün veya tazminin kaldırılması anlamına gelmez. Mesela abdest almayı unutan ve abdestli olduğunu zannederek namaz kılan kimse bu sebeple günaha girmez; fakat ona düşen abdest alıp namazı yeniden kılmaktır.",
+    "Zorlama sebebiyle günahın düşmesi için bazı şartların bulunması gerekir. Mesela, zorlayan kimsenin tehdidini yerine getirebilecek güçte olması gibi."
+   ]
+  }
+ },
+ "40": {
+  "title": {
+   "ar": "كن في الدنيا كأنك غريب أو عابر سبيل",
+   "az": "Dünyada bir qərib və ya bir müsafir kimi ol!",
+   "en": "Be in this world as if you are a stranger or a wayfarer",
+   "ru": "Будь в этом мире словно чужестранец или путник",
+   "tr": "Dünyada bir garip gibi veya bir yolcu gibi ol"
+  },
+  "text": {
+   "az": "Abdullah bin Ömərdən (Allah onların hər ikisindən razı olsun) rəvayət edilir ki, o, demişdir: Peyğəmbər (sallallahu aleyhi və səlləm) mənim çiynimdən tutub dedi: \"Dünyada bir qərib və ya bir müsafir kimi ol!\". İbn Ömər (bu hədisi danışandan sonra) deyərdi: Axşama çıxdığın zaman səhəri, səhərə çıxdığın zaman da axşamı gözləmə! Xəstəliyin üçün sağlamlığında, ölümün üçün həyatında hazırlıq gör.",
+   "en": "‘Abdullah ibn ‘Umar (may Allah be pleased with him and his father) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) took me by the shoulder and said: \"Be in this world as if you are a stranger or a wayfarer.\" Ibn ‘Umar used to say: If you reach the evening, do not wait for the morning, and if you reach the morning, do not wait for the evening. Take from your health for your sickness and from your life for your death.",
+   "ru": "От ‘Абдуллах ибн ‘Умар, да будет доволен Аллах им и его отцом, передаётся, что он сказал: «Однажды Посланник Аллаха (да благословит его Аллах и приветствует) взял меня за плечо и сказал: «Будь в этом мире словно чужестранец или путник».\nА Ибн Умар, да будет доволен Аллах им и его отцом, говорил: «Когда настанет вечер — не ожидай утра, а когда наступит утро — не ожидай вечера. Пользуйся своим здоровьем до наступления болезни и своей жизнью до наступления смерти».",
+   "tr": "Abdullah b. Ömer -radıyallahu anhuma-'dan rivayet edildiğine göre o şöyle demiştir: Rasûlullah –sallallahu aleyhi ve sellem- omzumdan tutup bana şöyle buyurdu: «Dünyada bir garip gibi veya bir yolcu gibi ol.» İbn Ömer -radıyallahu anhuma- şöyle diyordu: \"Akşama erdin mi sabahı bekleme, sabaha erdin mi akşamı bekleme. Sağlıklı olduğun sırada hastalık hali için hazırlık yap. Hayatta iken de ölümün için hazırlık yap.\""
+  },
+  "grade": {
+   "ar": "صحيح",
+   "az": "[Səhih]",
+   "en": "[Authentic]",
+   "ru": "[Достоверный хадис]",
+   "tr": "[Sahih Hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "وضع المُعلّم كفَّه على كتف المتعلم عند التعليم للتأنيس والتنبيه.",
+    "الابتداء بالنصيحة والإرشاد لمن لم يطلب ذلك.",
+    "حسن تعليم النبي صلى الله عليه وسلم بضرب الأمثال المُقْنِعَة، بقوله: \"كُنْ فِي الدُّنْيَا كَأَنَّكَ غَريْبٌ أَوْ عَابِرُ سَبِيْلٍ\".",
+    "اختلاف الناس في سيْرهم إلى الآخرة؛ فعابر السبيل، منزلة أعلى في الزهد من منزلة الغريب.",
+    "بيان قِصَر الأمل، والاستعداد للموت.",
+    "الحديث لا يدل على ترك الرزق وتحريم ملذات الدنيا؛ ولكن يدل على الترغيب في الزهد فيها، والتَّقَلُّل منها.",
+    "المسارعة إلى الأعمال الصالحة قبل أن لا يقدر عليها، ويحول مرض أو موت.",
+    "فضيلة عبد الله بن عمر رضي الله عنهما حيث تأثّر بهذه الموعظة من رسول الله صلى الله عليه وسلم.",
+    "وطن المؤمنين هي الجنة فهو غريب على الدنيا، وهو مسافر للدار الآخرة، فلا يُعلِّق قلبه بشيء من بلد الغربة، بل قلبه متعلق بوطنه الذي يرجع إليه، وإقامته في الدنيا ليقضي حاجته وجهازه للرجوع إلى وطنه."
+   ],
+   "az": [
+    "Öyrədərkən ​​ünsiyyət qurmaq və diqqəti cəlb etmək üçün müəllimin əlini tələbənin çiyninə qoyması.",
+    "Nəsihət istəməyən kimsəyə nəsihət və doğru yol göstərməklə başlamaq.",
+    "Peyğəmbərin (sallallahu aleyhi və səlləm) qaneedici misallar çəkməklə gözəl bir üsulda elm öyrətməsi. Buna misal Peyğəmbərin (sallallahu aleyhi və səlləm): \"Dünyada bir qərib yaxud bir müsafir kimi ol!\" - hədisidir.",
+    "İnsanların axirətə gedən yolda müxtəlif olmaları. Yoldan keçən yolçu zahidlikdə qəribdən daha yüksək dərəcəyə malikdir.",
+    "Ümidin qısa olması və ölümə hazırlaşmanın bəyan edilməsi.",
+    "Hədis ruzini tərk etməyə və dünya ləzzətlərini qadağan etməyə dəlalət etmir, lakin hədis, dünyada zahid olmağa və az ilə kifayətlənməyə dəlalət edir.",
+    "Saleh əməllərə, xəstəlik və ya ölüm onların qarşısını alıb insanı aciz buraxmadan əvvəl tələsmək.",
+    "Abdullah bin Ömərin (Allah onların hər ikisindən razı olsun) fəziləti. Belə ki o, Peyğəmbərin (sallallahu aleyhi və səlləm) bu nəsihətindən təsirlənmişdir.",
+    "Möminlərin vətəni Cənnətdir. O, bu dünyaya, axirət yolçuluğuna səfərə çıxmış qərib bir kimsədir. Buna görə də o, qəlbini qürbət yurdunda heç bir şeyə bağlamır. Əksinə, onun qəlbi, qayıdacağı vətəninə bağlıdır. Onun bu dünyada qalması, ehtiyacını ödəmək və vətəninə (Cənnətə) qayıtmağa hazırlaşması üçündür."
+   ],
+   "en": [
+    "A teacher may put his hand on his student's shoulder as he instructs him as an expression of cordiality and to attract his attention.",
+    "One may offer advice and guidance to those who do not ask for it.",
+    "The Prophet's excellent approach in teaching by making convincing comparisons, as he said: \"Be in this world as if you are a stranger or a wayfarer.\"",
+    "People vary in their advance towards the Hereafter, bearing in mind that the status of the wayfarer is higher than that of the stranger in terms of asceticism.",
+    "One should have simple ambitions in this world and should be prepared for death.",
+    "The Hadīth does not denote the renunciation of sustenance or the prohibition of worldly pleasures; rather, it denotes asceticism in such things and consuming less thereof.",
+    "Hastening to righteous deeds before one is unable to perform them due to sickness or death.",
+    "The merit of ‘Abdullah ibn ‘Umar (may Allah be pleased with him and his father) as he was influenced by this advice from the Messenger of Allah (may Allah's peace and blessings be upon him).",
+    "Paradise is the believer's homeland; hence, he is a stranger in this world and a traveler to the Hereafter. He does not allow his heart to be attached to anything of this foreign land; rather, his heart is attached to his homeland, to which he will return. His stay in this world is to fulfill his needs and get prepared to return to his homeland."
+   ],
+   "ru": [
+    "Учитель кладёт свою руку на плечо ученика во время обучения для создания дружеской атмосферы и привлечения его внимания.",
+    "Начинать с предоставления совета и наставления тем, кто сам об этом не просил.",
+    "Прекрасный способ обучения Пророка, да благословит его Аллах и приветствует, заключается в использовании убедительных примеров, как в его словах: «Будь в этом мире, словно чужестранец или путник».",
+    "Люди различаются в своём пути к вечной жизни: путник занимает более высокое положение в аскетизме, чем чужестранец.",
+    "Разъяснение краткости земных надежд и настоятельная необходимость постоянной готовности к смерти.",
+    "Хадис не говорит о полном отказе от средств к существованию или запрете мирских удовольствий, но побуждает к сдержанности и ограничению в их использовании.",
+    "Поспешность в совершении праведных дел до того, как болезнь или смерть лишат такой возможности.",
+    "Достоинство Абдуллаха ибн Умара, да будет доволен Аллах ими обоими, заключается в том, что он глубоко проникся этим наставлением от Посланника Аллаха, да благословит его Аллах и приветствует.",
+    "Родина верующих — это Рай, поэтому они являются чужестранцами в этом мире. Они путники, направляющиеся к вечной обители, и потому не привязывают сердца ни к чему в этой временной жизни. Их сердце связано с родиной, к которой они стремятся вернуться. Пребывание в этом мире для них лишь временное, чтобы выполнить свои нужды и подготовиться к возвращению на истинную родину."
+   ],
+   "tr": [
+    "Öğretmenin, eğitim-öğretimde öğrencinin omzuna elini koyması, yakınlık ve dikkatini çekmek içindir.",
+    "Bir kimse talep etmemiş olsa bile ona nasihat ve rehberlik edilir.",
+    "Peygamber -sallallahu aleyhi ve sellem-’in, “Dünyada kendini bir garip veya bir yolcu gibi kabul et.” sözüyle ikna edici misaller vererek yaptığı eğitimin güzelliği ifade edilmiştir.",
+    "İnsanların ahirete yolculukları farklılık gösterir. Yolcunun zahitlik derecesi, gurbette yaşayandan daha yüksektir.",
+    "Uzun emellerden sakınmak ve ölüme hazırlıklı olmak ifade edilmiştir.",
+    "Hadis, rızkı terk etmeye veya dünyanın helâl nimetlerini haram kılmaya delalet etmez; bilakis dünyaya karşı zühde teşvik eder ve ondan mümkün olduğunca az ile yetinmeye yönlendirir.",
+    "Salih amelleri işlemede, hastalık veya ölüm engel olmadan önce acele etmek gerekir.",
+    "Rasûlullah -sallallahu aleyhi ve sellem-'in bu öğüdünden etkilenmesi, Abdullah b. Ömer -radıyallahu anhuma-'nın faziletini ifade eder.",
+    "Müminlerin vatanı Cennet'tir. O, dünyaya yabancıdır ve ahirete yolculuk etmektedir. Kalbini gurbetteki hiçbir şeye bağlamaz; kalbi, döneceği asıl yurduna bağlıdır. Bu dünyada bulunmasının amacı; ihtiyaçlarını karşılamak ve vatanına dönüş için hazırlık yapmaktır."
+   ]
+  }
+ },
+ "41": {
+  "title": {
+   "ar": "لا يؤمن أحدكم حتى يكون هواه تبعا لما جئت به",
+   "az": "“Sizin heç biriniz nəfsi istəkləri mənim gətirdiyimə tabe olmadıqca, iman etmiş olmaz”",
+   "en": "None of you (truly) believes until his personal desire complies with what I have come with",
+   "ru": "Никто из вас не уверует до тех пор, пока его страсть - не последует за тем, с чем я пришёл",
+   "tr": "Sizden hiçbiriniz, arzusu benim getirdiğime tâbi olmadıkça gerçek iman etmiş olamaz"
+  },
+  "text": {
+   "az": "Əbu Muhəmməd Abdullah bin Amr bin əl-As (Allah onların hər ikisindən razı olsun) rəvayət edir ki, Rəsulullah (sallallahu aleyhi va səlləm) belə demişdir: “Sizin heç biriniz nəfsi istəkləri mənim gətirdiyimə tabe olmadıqca, iman etmiş olmaz”.",
+   "en": "Abu Muhammad ‘Abdullah ibn ‘Amr ibn al-‘Ās (may Allah be pleased with him and his father) reported: The Messenger of Allah (ﷺ) said: \"None of you (truly) believes until his personal desire complies with what I have come with.\"",
+   "ru": "Передают со слов Абу Мухаммада ‘Абдаллаха ибн ‘Амра ибн аль-‘Аса, да будет доволен Аллах им и его отцом, что Посланник Аллаха, да благословит его Аллах и приветствует, сказал: «Никто из вас не уверует до тех пор, пока его страсть - не последует за тем, с чем я пришёл».",
+   "tr": "Ebû Muhammed Abdullah b. Amr b. el-Âs -radıyallahu anhuma-'dan rivayet edildiğine göre o şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Sizden hiçbiriniz, arzusu benim getirdiğime tâbi olmadıkça gerçek iman etmiş olamaz.»"
+  },
+  "grade": {
+   "ar": "قال النووي: حديث صحيح",
+   "az": "[قال النووي: حديث صحيح]",
+   "en": "[An-Nawawi said: This is an authentic Hadīth]",
+   "ru": "[Ан-Навави сказал: \"Это — достоверный хадис\"]",
+   "tr": "[Nevevî şöyle demiştir: Sahih bir hadistir]"
+  },
+  "benefits": {
+   "ar": [
+    "الحديث قاعدة في التسليم للشرع والانقياد له.",
+    "تحذير الإنسان من أن من يحكم العقل أو العادة ويقدمه على ما جاء به الرسول صلى الله عليه وسلم، ففاعل ذلك قد نُفي الإيمان عنه.",
+    "وجوب تحكيم الشريعة في كل شيء، لقوله: «لِمَا جِئتُ به».",
+    "أن الإيمان يزيد بالطاعة وينقص بالمعصية."
+   ],
+   "az": [
+    "Bu hədis, şəriətə təslim olmaq və ona boyun əymək mövzusunda bir qaydadır.",
+    "İnsan, ağıla və ya adət-ənənəyə üstünlük verərək bunu Peyğəmbərin (sallallahu əleyhi va səlləm) gətirdiklərindən üstün tutmasından çəkindirilmişdir. Çünki şəriət bunu edən şəxsdən imanı inkar etmişdir.",
+    "Peyğəmbərin (sallallahu əleyhi va səlləm) \"Mənim gətirdiyimə tabe olmadıqca\" sözünə əsasən şəriətin hər sahədə hakim tutulması vacibdir.",
+    "İman itaətlə artır və asiliklə azalır."
+   ],
+   "en": [
+    "The Hadīth represents a rule of yielding to the Shariah and submitting to it.",
+    "It warns us not to refer to our minds or habits for judgment and give them precedence over what the Messenger (ﷺ) came with. Imān (faith) is negated from those who act like that.",
+    "It is obligatory to refer for judgment to the Shariah in all matters, based on his statement: \"with what I have come with.\"",
+    "Imān increases by good deeds and decreases by sins."
+   ],
+   "ru": [
+    "Этот хадис является основой в вопросе покорности шариату и полного подчинения ему.",
+    "В нём содержится предостережение человеку от того, чтобы руководствоваться (обращаясь за решением к) разуму или привычке или ставить их выше того, с чем пришёл Пророк, да благословит его Аллах и приветствует, — ведь в отношении того, кто так поступает, приводится отрицание веры.",
+    "Обязанность подчинять все дела шариату, ведь в его словах сказано: «за тем, с чем пришёл я».",
+    "Из этого следует, что вера увеличивается через повиновение [Аллаху] и уменьшается из-за ослушания [Аллаха]."
+   ],
+   "tr": [
+    "Hadis, şeriata teslimiyet ve itaat hususunda bir esastır.",
+    "İnsana şu uyarı yapılmaktadır: Kim akıl veya örf ile hükmeder ve Rasûlullah -sallallahu aleyhi ve sellem-'in getirdiğinin önüne geçirerek aklı ve örfü üstün tutarsa, işte bunu yapan kimsenin imanı gitmiş olur.",
+    "\"Benim getirdiğime\" ifadesinden dolayı, her konuda şeriatı hakem kılmak (ölçü edinmek) vaciptir.",
+    "İman itaatler ile artar, günahlar ile azalır."
+   ]
+  }
+ },
+ "42": {
+  "title": {
+   "ar": "يا ابن آدم إنك ما دعوتني ورجوتني غفرت لك على ما كان فيك ولا أبالي",
+   "az": "Ey Adəm oğlu, nə qədər ki, Mənə dua edib ümid bəsləyirsən, sənin etdiyin günahları bağışlayaram və onlara əhəmiyyət vermərəm",
+   "en": "O son of Adam, so long as you call upon Me and ask of Me, I shall forgive you for what you have done, and I shall not mind. O son of Adam, were your sins to reach the clouds of the sky and were you then to ask forgiveness of Me, I shall forgive you",
+   "ru": "‘О сын Адама, поистине, Я непременно буду прощать тебя, не обращая внимания на то, какие грехи ты совершил, до тех пор, пока ты не перестанешь взывать ко Мне и надеяться на Меня!",
+   "tr": "Ey âdemoğlu! Sen bana dua edip, (affımı) ümit ettikçe, ben senden her ne sadır olsa aldırmam, seni affederim"
+  },
+  "text": {
+   "az": "Ənəs bin Malikdən (Allah ondan razı olsun) belə dediyi rəvayət edilir: Allah Rəsulunun (Allahın salavatı və salamı onun üzərinə olsun) belə söylədiyini eşitdim: \"Uca  Allah buyurdu: Ey Adəm oğlu, nə qədər ki, Mənə dua edib ümid bəsləyirsən, sənin etdiyin günahları bağışlayaram və onlara əhəmiyyət vermərəm. Ey Adəm oğlu, əgər sənin günahların göydəki buludlara çatsa, sonra Məndən bağışlanma diləsən, Mən səni bağışlayaram və onlara əhəmiyyət vermərəm, ey Adəm oğlu, əgər sən Mənə yer dolusu günahla gəlsən və Mənə heç bir şeyi şərik qoşmadan mənimlə qarşılaşsan, Mən səni yer dolusu bağışlanmayla qarşılayaram\".",
+   "en": "Anas ibn Mālik (may Allah be pleased with him) reported: I heard the Messenger of Allah (may Allah's peace and blessings be upon him) say: \"Allah Almighty said: 'O son of Adam, so long as you call upon Me and ask of Me, I shall forgive you for what you have done, and I shall not mind. O son of Adam, were your sins to reach the clouds of the sky and were you then to ask forgiveness of Me, I shall forgive you. O son of Adam, were you to come to Me with sins nearly as great as the earth and were you then to meet Me, ascribing no partner to Me, I shall bring you forgiveness nearly as great as it is.'\"",
+   "ru": "Анас ибн Малик (да будет доволен им Аллах) передаёт: «Я слышал, как Посланник Аллаха (мир ему и благословение Аллаха) сказал: \"Всеблагой и Всевышний Аллах сказал: ‘О сын Адама, поистине, Я непременно буду прощать тебя, не обращая внимания на то, какие грехи ты совершил, до тех пор, пока ты не перестанешь взывать ко Мне и надеяться на Меня! О сын Адама, если ты [совершишь столько] грехов, что они достигнут туч небесных, а потом попросишь у Меня прощения, то Я непременно прощу тебя, несмотря на них! О сын Адама, поистине, если ты придёшь ко Мне с грехами величиной с землю, но встретишь Меня, не поклоняясь наряду со Мной ничему иному, то Я обязательно дарую тебе прощение, которое охватит все эти грехи!’\"»",
+   "tr": "Enes b. Mâlik -radıyallahu anh- şöyle demiştir: Rasûlullah -sallallahu aleyhi ve sellem-'i şöyle derken işittim: «Allah -Tebâreke ve Teâlâ- diyor ki: \"Ey âdemoğlu! Sen bana dua edip, (affımı) ümit ettikçe, ben senden her ne sadır olsa aldırmam, seni affederim. Ey âdemoğlu! Senin günahların gökyüzüne kadar ulaşmış olsa da sen bağışlama dilesen, seni bağışlarım ve günahlarına aldırmam. Ey âdemoğlu! Sen bana yeryüzünü dolduracak kadar günahla gelsen ve bana ortak koşmamış halde huzuruma çıksan, ben seni aynı miktarda bağışlama ile karşılarım.»"
+  },
+  "grade": {
+   "ar": "حسن",
+   "az": "[Həsən]",
+   "en": "[Hasan]",
+   "ru": "[Хороший хадис]",
+   "tr": "[Hasen hadis]"
+  },
+  "benefits": {
+   "ar": [
+    "سعة رحمة الله تعالى ومغفرته وفضله.",
+    "فضل التوحيد، وأنَّ الله يغفر للموحدين الذنوب والمعاصي.",
+    "خطر الشرك وأن الله لا يغفر للمشركين.",
+    "قال ابن رجب: وقد تضمَّن هذا الحديث الأسباب الثلاثة التي تحصل بها مغفرة الذنوب: الأول: الدعاء مع الرجاء، الثاني: الاستغفار وطلب التوبة، الثالث: الموت على التوحيد.",
+    "هذا الحديث مما يرويه النبي صلى الله عليه وسلم عن ربه، ويسمى بالحديث القدسي أو الإلهي، وهو الذي لفظه ومعناه من الله، غير أنه ليست فيه خصائص القرآن التي امتاز بها عما سواه، من التعبد بتلاوته والطهارة له والتحدي والإعجاز وغير ذلك.",
+    "الذنوب ثلاثة أنواع: الأول: الشرك بالله؛ وهذا لا يغفره الله، قال الله عز وجل: {إنه من يشرك بالله فقد حرم الله عليه الجنة}، الثاني: ظلم العبد نفسه فيما بينه وبين ربه من ذنوب ومعاصي؛ فإن الله عز وجل يغفر ذلك، ويتجاوز إن شاء، الثالث: ذنوب لا يترك الله منها شيئًا؛ وهي ظلم العباد بعضهم بعضًا، فلا بد من القصاص."
+   ],
+   "az": [
+    "Uca Allahın rəhmətinin, bağışlamasının və lütfünün genişliyi.",
+    "Tövhidin fəziləti və Allahın muvahhidlərin (Allaha, heç bir şeyi şərik qoşmadan ibadət edən kəslərin) günah və asiliklərini bağışlaması.",
+    "Şirkin təhlükəsi və Allahın müşrikləri bağışlamaması.",
+    "İbn Rəcəb demişdir: \"Bu hədis özündə, günahların bağışlanmasının hasil olduğu üç səbəbi əhatə etmişdir: Birincisi: ümid edərək dua etmək, ikincisi: istiğfar - Allahdan bağışlanma diləmək və tövbə etmək, üçüncüsü: tövhid üzərində ölmək\".",
+    "Bu hədis Peyğəmbərin (Allahın salavatı və salamı onun üzərinə olsun) öz Rəbbindən nəql etdiyi hədisdir və o qüdsü və ya ilahi hədis adlanır və onun ləfzi və mənası Allahdandır, lakin Quranın hər şeydən fərqləndiyi, qiraəti ilə ibadət etmək, onun üçün təmiz olmaq, onunla (kafirlərə) meydan oxumaq və onları aciz buraxmaq və digər özünəməxsus xüsusiyyətləri onda yoxdur.",
+    "Günahlar üç növdür: Birincisi: Allaha şərik qoşmaq; və bunu Allah bağışlamır, İzzət və Cəlal sahibi olan Allah buyurur: \"Həqiqətən, kim Allaha şərik qoşarsa, Allah ona Cənnəti haram etmişdir\" [Maidə 5 surəsi, ayə 72]. İkincisi: Qulun Rəbbi ilə öz arasında olan günah və asiliklərlə özünə zülm etməsi: İzzət və cəlal sahibi olan Allah istəsə bunu bağışlayar və üzərindən keçər. Üçüncüsü. Allahın heç birini (cəzasız) buraxmadığı günahlardır ki, bu da, qulların bir-birinə zülm etməsidir, onlara görə də (quldan) qisas alınacaqdır."
+   ],
+   "en": [
+    "The Hadīth shows Allah's vast mercy, forgiveness, and bounty.",
+    "It highlights the merit of Tawhīd and that Allah forgives the sins and misdeeds of the monotheists.",
+    "It demonstrates the danger of Shirk and that Allah does not forgive the polytheists.",
+    "Ibn Rajab said: This Hadīth comprises the three means whereby forgiveness of sins can be attained: First: supplication along with hope. Second: asking for forgiveness and repentance. Third: dying upon Tawhīd.",
+    "This Hadīth is part of what the Prophet (may Allah's peace and blessings be upon him) narrated from his Lord, and it is called a Qudsi or divine Hadīth. Its wording and meaning are from Allah; however, it does not have the unique characteristics of the Qur'an that include reciting it as a form of worship, getting purified for it, presenting it as a challenge, its miraculousness, etc.",
+    "Sins are of three types: First: Associating partners with Allah; Allah does not forgive that. Allah Almighty says: {Whoever associates any partners with Allah, Allah has forbidden Paradise for him.} Second: A person doing wrong to himself through the sins and misdeeds committed between him and his Lord. Allah Almighty pardons and forgives that, if He so wills. Third: Sins of which Allah leaves nothing, and that is people's oppression to one another; in this regard, legal retribution is necessary."
+   ],
+   "ru": [
+    "Обширность милости, прощения и благоволения Всевышнего Аллаха.",
+    "Достоинства единобожия и то, что Аллах прощает приверженцам единобожия грехи.",
+    "Опасность придавания Аллаху сотоварищей (ширк) и то, что Аллах не прощает тем, кто придаёт Ему сотоварищей.",
+    "Ибн Раджаб сказал: «Этот хадис содержит три причины прощения грехов. Первая: мольба, сопровождаемая надеждой. Вторая: испрашивание прощения и раскаяние. Третья: приверженность единобожию на момент смерти».",
+    "Этот хадис относится к тому, что Пророк (мир ему и благословение Аллаха) передаёт от Господа своего. Такие хадисы получили название кудси (священный) или иляхи (божественный). Фразы и смысл таких хадисов исходят от Аллаха, однако они не обладают особенностями, которые отличают Коран от всего остального: мусульмане поклоняются Аллаху посредством чтения Корана, входят в состояние ритуальной чистоты для его чтения, людям брошен вызов попытаться придумать нечто подобное Корану, и Коран абсолютно уникален и неповторим. Имеются в виду эти и другие особенности Корана.",
+    "Грехи бывают трёх видов. Первый: придавание Аллаху сотоварищей (ширк). Его Аллах не прощает. Всемогущий и Великий Аллах сказал: «Поистине, кто придаёт Аллаху сотоварищей, для того Аллах сделал запретным Рай». Второй: притеснение рабом Аллаха самого себя в том, что между ним и Господом (то есть несоблюдение некоторых прав Аллаха, неисполнение некоторых обязанностей перед Ним). Всемогущий и Великий Аллах прощает эти грехи, если пожелает. Третий: грехи, которые Аллах не оставит без наказания. Это несправедливость людей по отношению друг к другу. За неё им непременно будет возмездие."
+   ],
+   "tr": [
+    "Yüce Allah'ın rahmeti, bağışlaması ve mağfiretinin çokluğu ifade edilmiştir.",
+    "Tevhidin fazileti ve Yüce Allah'ın tevhit ehlinin günah ve masiyetlerini affedeceği ifade edilmiştir.",
+    "Şirkin tehlikesi ve Yüce Allah'ın müşrikleri affetmeyeceği ifade edilmiştir.",
+    "İbn Recep -rahimehullah- şöyle demiştir: Bu hadis, günahların affedilmesinin üç sebebini içermektedir: Birincisi: Umutla beraber dua etmek, ikincisi: İstiğfar ve tövbe talebinde bulunmak, üçüncüsü: Tevhit üzere ölmektir.",
+    "Bu hadis, Peygamber Efendimiz -sallallahu aleyhi ve sellem-'in Rabbinden rivayet ettiği hadislerdendir. Kutsî hadis ya da ilahi hadis olarak isimlendirilir. Lafzı ve manası Yüce Allah'a aittir. Ancak Kur'an-ı Kerim'i diğerlerinden ayıran; okunmasının ibadet olması, okumadan önce abdest alınması, Kur'an'daki meydan okuma, mucizelik vb. özellikler kutsî hadiste yoktur.",
+    "Günahlar üç türlüdür: Birincisi: Allah'a şirk koşmak; Allah bunu kesinlikle bağışlanmaz. Allah -Azze ve Celle- şöyle buyurmuştur: {Şüphesiz kim Allah'a ortak koşarsa, Allah ona Cennet'i haram kılmıştır}. İkincisi: Kulun kendi nefsiyle ilgili günahları: Bunlar, Allah ile kul arasındaki günahlar ve isyanlardır. Yüce Allah, dilerse bunları bağışlar ve affeder. Üçüncüsü: Kulların birbirine zulmetmesi gibi bu tür günahları Allah bırakmaz. Bu konuda mutlaka adalet sağlanır ve herkes hakkını alır."
+   ]
+  }
+ }
 }
 
-export const NAWAWI_SOURCES = [
-  { label: "Arabic text: fawazahmed0/hadith-api — ara-nawawi", url: "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nawawi.json" },
-  { label: "English reference: fawazahmed0/hadith-api — eng-nawawi", url: "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-nawawi.json" },
-  { label: "Sunnah.com — Forty Hadith of an-Nawawi", url: "https://sunnah.com/nawawi40" },
-  { label: "Ibn Uthaymin — official website (Sharh al-Arba’in an-Nawawiyyah)", url: "https://binothaimeen.net" },
-  { label: "Hadith numbers checked against: fawazahmed0/hadith-api (Bukhari, Muslim, Tirmidhi, Abu Dawud, Nasa’i, Ibn Majah)", url: "https://github.com/fawazahmed0/hadith-api" },
-]
-
-export const NAWAWI_40 = [
-  {
-    n: 1,
-    title: {
-      az: "Əməllər niyyətlərə görədir",
-      en: "Actions are by intentions",
-      ru: "Дела — по намерениям",
-      ar: "إنما الأعمال بالنيات",
-      tr: "Ameller niyetlere göredir",
-    },
-    ar: "عَنْ أَمِيرِ الْمُؤْمِنِينَ أَبِي حَفْصٍ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللهُ عَنْهُ قَالَ: سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ: إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إلَى اللَّهِ وَرَسُولِهِ، وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوْ امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إلَى مَا هَاجَرَ إلَيْهِ.",
-    text: {
-      az: "Möminlərin əmiri Əbu Həfs Ömər ibn əl-Xəttab (Allah ondan razı olsun) dedi: «Allahın Rəsulunun (ﷺ) belə dediyini eşitdim: “Əməllər ancaq niyyətlərə görədir və hər kəsə yalnız niyyət etdiyi şey vardır. Kimin hicrəti Allaha və Rəsuluna olarsa, onun hicrəti Allaha və Rəsulunadır. Kimin hicrəti əldə edəcəyi bir dünya malına və ya evlənəcəyi bir qadına olarsa, onun hicrəti də hicrət etdiyi şeyədir”».",
-      en: "From the Commander of the Believers, Abu Hafs Umar ibn al-Khattab (may Allah be pleased with him), who said: I heard the Messenger of Allah (ﷺ) say: “Actions are only by intentions, and every person shall have only what he intended. So whoever’s emigration was to Allah and His Messenger, his emigration is to Allah and His Messenger; and whoever’s emigration was for some worldly gain he would acquire, or a woman he would marry, his emigration is to that for which he emigrated.”",
-      ru: "Передаётся от повелителя верующих Абу Хафса ‘Умара ибн аль-Хаттаба (да будет доволен им Аллах), который сказал: «Я слышал, как Посланник Аллаха (ﷺ) говорил: “Поистине, дела — только по намерениям, и каждому человеку достанется лишь то, что он намеревался. Так, у того, чьё переселение было к Аллаху и Его Посланнику, переселение — к Аллаху и Его Посланнику; а у того, чьё переселение было ради мирского, которое он хотел обрести, или ради женщины, на которой хотел жениться, переселение — к тому, ради чего он переселился”».",
-      tr: "Müminlerin emiri Ebu Hafs Ömer b. Hattab (Allah ondan razı olsun) şöyle dedi: «Allah Resulü’nün (ﷺ) şöyle buyurduğunu işittim: “Ameller ancak niyetlere göredir ve herkese ancak niyet ettiği şey vardır. Kimin hicreti Allah’a ve Resulü’ne ise, onun hicreti Allah’a ve Resulü’nedir. Kimin hicreti de elde edeceği bir dünyalığa yahut evleneceği bir kadına ise, onun hicreti de hicret ettiği şeyedir”».",
-    },
-    src: {
-      az: "Buxari 1, Müslim 1907",
-      en: "al-Bukhari 1, Muslim 1907",
-      ru: "аль-Бухари 1, Муслим 1907",
-      ar: "البخاري 1، مسلم 1907",
-      tr: "Buhari 1, Müslim 1907",
-    },
-    benefits: {
-      az: [
-        "Bu hədis dinin əsas qaydalarından biridir: əməlin qəbulu niyyətin Allah üçün xalis olmasından asılıdır.",
-        "İbadətlər niyyətlə bir-birindən və adətlərdən ayrılır; adi işlər də yaxşı niyyətlə savaba çevrilə bilər.",
-        "Zahirdə eyni olan iki əməl niyyətə görə savabda və ya günahda fərqlənir.",
-        "Riya və dünyanı məqsəd tutmaq əməlin savabını aparır; insan əməlinin sonunu Allah rizasına bağlamalıdır.",
-      ],
-      en: [
-        "This hadith is one of the foundations of the religion: a deed is accepted only when the intention is sincerely for Allah.",
-        "Intention distinguishes one act of worship from another and worship from mere habit; ordinary deeds can become rewarded through a good intention.",
-        "Two outwardly identical deeds may differ completely in reward or sin because of their intentions.",
-        "Showing off and seeking only worldly gain remove a deed’s reward; one should aim every deed at Allah’s pleasure.",
-      ],
-      ru: [
-        "Этот хадис — одна из основ религии: дело принимается, только если намерение искренне ради Аллаха.",
-        "Намерение отличает одни виды поклонения от других и поклонение — от привычки; обычные дела благодаря доброму намерению становятся награждаемыми.",
-        "Два внешне одинаковых дела могут полностью различаться в награде или грехе из-за намерения.",
-        "Показуха и стремление лишь к мирскому лишают дело награды; каждое дело следует совершать ради довольства Аллаха.",
-      ],
-      ar: [
-        "هذا الحديث أصل من أصول الدين، فلا يُقبل العمل إلا إذا كانت النية خالصة لله.",
-        "النية تميّز العبادات بعضها عن بعض، وتميّز العبادة عن العادة، والمباحات تصير قربات بالنية الصالحة.",
-        "العملان المتماثلان في الظاهر يختلفان في الثواب والإثم باختلاف النية.",
-        "الرياء وإرادة الدنيا وحدها تُحبط ثواب العمل، فينبغي أن يقصد العبد بعمله وجه الله.",
-      ],
-      tr: [
-        "Bu hadis dinin temellerinden biridir: amel ancak niyet Allah için halis olursa kabul edilir.",
-        "Niyet, ibadetleri birbirinden ve ibadeti âdetten ayırır; mubah işler de güzel niyetle sevaba dönüşür.",
-        "Görünüşte aynı olan iki amel, niyete göre sevapta veya günahta tamamen farklılaşabilir.",
-        "Riya ve sadece dünyayı gözetmek amelin sevabını giderir; kul her amelinde Allah’ın rızasını gözetmelidir.",
-      ],
-    },
-  },
-  {
-    n: 2,
-    title: {
-      az: "Cəbrayıl hədisi: İslam, iman və ehsan",
-      en: "The hadith of Jibril: Islam, iman and ihsan",
-      ru: "Хадис Джибриля: ислам, иман и ихсан",
-      ar: "حديث جبريل: الإسلام والإيمان والإحسان",
-      tr: "Cebrail hadisi: İslam, iman ve ihsan",
-    },
-    ar: "عَنْ عُمَرَ رَضِيَ اللهُ عَنْهُ أَيْضًا قَالَ: بَيْنَمَا نَحْنُ جُلُوسٌ عِنْدَ رَسُولِ اللَّهِ صلى الله عليه وسلم ذَاتَ يَوْمٍ، إذْ طَلَعَ عَلَيْنَا رَجُلٌ شَدِيدُ بَيَاضِ الثِّيَابِ، شَدِيدُ سَوَادِ الشَّعْرِ، لَا يُرَى عَلَيْهِ أَثَرُ السَّفَرِ، وَلَا يَعْرِفُهُ مِنَّا أَحَدٌ. حَتَّى جَلَسَ إلَى النَّبِيِّ صلى الله عليه وسلم. فَأَسْنَدَ رُكْبَتَيْهِ إلَى رُكْبَتَيْهِ، وَوَضَعَ كَفَّيْهِ عَلَى فَخِذَيْهِ، وَقَالَ: يَا مُحَمَّدُ أَخْبِرْنِي عَنْ الْإِسْلَامِ. فَقَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم الْإِسْلَامُ أَنْ تَشْهَدَ أَنْ لَا إلَهَ إلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَتُقِيمَ الصَّلَاةَ، وَتُؤْتِيَ الزَّكَاةَ، وَتَصُومَ رَمَضَانَ، وَتَحُجَّ الْبَيْتَ إنْ اسْتَطَعْت إلَيْهِ سَبِيلًا. قَالَ: صَدَقْت. فَعَجِبْنَا لَهُ يَسْأَلُهُ وَيُصَدِّقُهُ! قَالَ: فَأَخْبِرْنِي عَنْ الْإِيمَانِ. قَالَ: أَنْ تُؤْمِنَ بِاَللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ وَالْيَوْمِ الْآخِرِ، وَتُؤْمِنَ بِالْقَدَرِ خَيْرِهِ وَشَرِّهِ. قَالَ: صَدَقْت. قَالَ: فَأَخْبِرْنِي عَنْ الْإِحْسَانِ. قَالَ: أَنْ تَعْبُدَ اللَّهَ كَأَنَّك تَرَاهُ، فَإِنْ لَمْ تَكُنْ تَرَاهُ فَإِنَّهُ يَرَاك. قَالَ: فَأَخْبِرْنِي عَنْ السَّاعَةِ. قَالَ: مَا الْمَسْئُولُ عَنْهَا بِأَعْلَمَ مِنْ السَّائِلِ. قَالَ: فَأَخْبِرْنِي عَنْ أَمَارَاتِهَا؟ قَالَ: أَنْ تَلِدَ الْأَمَةُ رَبَّتَهَا، وَأَنْ تَرَى الْحُفَاةَ الْعُرَاةَ الْعَالَةَ رِعَاءَ الشَّاءِ يَتَطَاوَلُونَ فِي الْبُنْيَانِ. ثُمَّ انْطَلَقَ، فَلَبِثْتُ مَلِيًّا، ثُمَّ قَالَ: يَا عُمَرُ أَتَدْرِي مَنْ السَّائِلُ؟. قُلْتُ: اللَّهُ وَرَسُولُهُ أَعْلَمُ. قَالَ: فَإِنَّهُ جِبْرِيلُ أَتَاكُمْ يُعَلِّمُكُمْ دِينَكُمْ.",
-    text: {
-      az: "Yenə Ömərdən (Allah ondan razı olsun) rəvayət olunur ki, o dedi: «Bir gün biz Allahın Rəsulunun (ﷺ) yanında oturmuşduq. Birdən yanımıza paltarı çox ağ, saçı çox qara bir kişi gəldi. Onda səfər əlaməti görünmürdü və heç birimiz onu tanımırdı. O, Peyğəmbərin (ﷺ) yanında oturdu, dizlərini onun dizlərinə dayadı, ovuclarını budlarının üstünə qoydu və dedi: “Ey Muhamməd, mənə İslam barədə xəbər ver”. Allahın Rəsulu (ﷺ) dedi: “İslam — Allahdan başqa haqq məbud olmadığına və Muhammədin Allahın Rəsulu olduğuna şəhadət gətirməyin, namazı qılmağın, zəkatı verməyin, Ramazan orucunu tutmağın və gücün çatarsa, Beyti həcc etməyindir”. O dedi: “Doğru dedin”. Biz təəccübləndik: həm soruşur, həm də təsdiqləyir! O dedi: “Mənə iman barədə xəbər ver”. Buyurdu: “Allaha, mələklərinə, kitablarına, peyğəmbərlərinə, Axirət gününə iman gətirməyin, qədərə — onun xeyrinə və şərinə iman gətirməyindir”. O dedi: “Doğru dedin. Mənə ehsan barədə xəbər ver”. Buyurdu: “Allaha Onu görürmüş kimi ibadət etməyindir; sən Onu görmürsənsə, şübhəsiz, O səni görür”. O dedi: “Mənə Qiyamət barədə xəbər ver”. Buyurdu: “Bu barədə soruşulan soruşandan çox bilmir”. O dedi: “Onun əlamətlərindən xəbər ver”. Buyurdu: “Kənizin öz ağasını doğması, ayaqyalın, çılpaq, yoxsul qoyun çobanlarının hündür binalar tikməkdə yarışmalarıdır”. Sonra o getdi. Mən bir müddət gözlədim. Sonra Peyğəmbər (ﷺ) dedi: “Ey Ömər, soruşanın kim olduğunu bilirsənmi?” Dedim: “Allah və Rəsulu daha yaxşı bilir”. Buyurdu: “O, Cəbrayıl idi, sizə dininizi öyrətməyə gəlmişdi”».",
-      en: "Also from Umar (may Allah be pleased with him), who said: One day, while we were sitting with the Messenger of Allah (ﷺ), there appeared before us a man whose clothes were exceedingly white and whose hair was exceedingly black; no sign of travel could be seen on him, and none of us knew him. He came and sat down by the Prophet (ﷺ), rested his knees against his knees, placed his palms on his thighs and said: “O Muhammad, tell me about Islam.” The Messenger of Allah (ﷺ) said: “Islam is that you testify that there is no god worthy of worship but Allah and that Muhammad is the Messenger of Allah, that you establish the prayer, pay the zakah, fast Ramadan, and perform the pilgrimage to the House if you are able to find a way to it.” He said: “You have spoken truly.” We were amazed at him asking him and then confirming what he said. He said: “Tell me about iman (faith).” He said: “It is that you believe in Allah, His angels, His Books, His Messengers and the Last Day, and that you believe in the decree, its good and its evil.” He said: “You have spoken truly. Tell me about ihsan.” He said: “It is that you worship Allah as though you see Him, and if you do not see Him, then indeed He sees you.” He said: “Tell me about the Hour.” He said: “The one asked about it knows no more than the one asking.” He said: “Then tell me about its signs.” He said: “That the slave-woman gives birth to her mistress, and that you see the barefoot, naked, destitute shepherds competing in constructing tall buildings.” Then he left, and I stayed for a while. Then he said: “O Umar, do you know who the questioner was?” I said: “Allah and His Messenger know best.” He said: “That was Jibril, who came to teach you your religion.”",
-      ru: "Также передаётся, что ‘Умар (да будет доволен им Аллах) сказал: «Однажды, когда мы сидели у Посланника Аллаха (ﷺ), к нам вышел человек в ослепительно белой одежде, с иссиня-чёрными волосами. На нём не было видно следов путешествия, и никто из нас его не знал. Он сел перед Пророком (ﷺ), прислонил свои колени к его коленям, положил ладони себе на бёдра и сказал: “О Мухаммад, расскажи мне об исламе”. Посланник Аллаха (ﷺ) сказал: “Ислам — это чтобы ты свидетельствовал, что нет бога, достойного поклонения, кроме Аллаха, и что Мухаммад — Посланник Аллаха, выстаивал молитву, выплачивал закят, постился в Рамадан и совершал хадж к Дому, если сможешь проделать этот путь”. Тот сказал: “Ты сказал правду”. Мы удивились: он спрашивает его и сам же подтверждает его правоту! Он сказал: “Расскажи мне об имане”. Он сказал: “Это чтобы ты верил в Аллаха, Его ангелов, Его Писания, Его посланников, в Последний день и верил в предопределение — в его добро и зло”. Тот сказал: “Ты сказал правду. Расскажи мне об ихсане”. Он сказал: “Это чтобы ты поклонялся Аллаху так, будто видишь Его; и если ты Его не видишь, то Он, поистине, видит тебя”. Тот сказал: “Расскажи мне о Часе”. Он сказал: “Спрашиваемый знает о нём не больше спрашивающего”. Тот сказал: “Тогда расскажи мне о его признаках”. Он сказал: “Когда невольница родит свою госпожу и когда увидишь, как босые, нагие, бедные пастухи овец состязаются в возведении высоких строений”. Затем он ушёл, а я пробыл некоторое время. Потом Пророк сказал: “О ‘Умар, знаешь ли ты, кто был спрашивающий?” Я сказал: “Аллах и Его Посланник знают лучше”. Он сказал: “Это был Джибриль, он пришёл научить вас вашей религии”».",
-      tr: "Yine Ömer’den (Allah ondan razı olsun) rivayet edildiğine göre şöyle dedi: «Bir gün Allah Resulü’nün (ﷺ) yanında otururken, elbisesi bembeyaz, saçları simsiyah bir adam çıkageldi. Üzerinde yolculuk izi görünmüyordu ve hiçbirimiz onu tanımıyorduk. Peygamber’in (ﷺ) yanına oturdu, dizlerini onun dizlerine dayadı, avuçlarını uyluklarının üzerine koydu ve: “Ey Muhammed, bana İslam’ı haber ver” dedi. Allah Resulü (ﷺ): “İslam, Allah’tan başka hak ilah olmadığına ve Muhammed’in Allah’ın Resulü olduğuna şahitlik etmen, namazı kılman, zekâtı vermen, Ramazan orucunu tutman ve gücün yeterse Beyt’i haccetmendir” buyurdu. Adam: “Doğru söyledin” dedi. Hem sorup hem de tasdik etmesine şaştık. Adam: “Bana imanı haber ver” dedi. “Allah’a, meleklerine, kitaplarına, peygamberlerine, ahiret gününe iman etmen; kadere, hayrına ve şerrine iman etmendir” buyurdu. Adam: “Doğru söyledin. Bana ihsanı haber ver” dedi. “Allah’a, O’nu görüyormuş gibi ibadet etmendir; sen O’nu görmesen de O seni görür” buyurdu. Adam: “Bana kıyameti haber ver” dedi. “Bu konuda kendisine sorulan, sorandan daha bilgili değildir” buyurdu. Adam: “Bana alametlerini haber ver” dedi. “Cariyenin efendisini doğurması, yalın ayak, çıplak, fakir koyun çobanlarının yüksek binalar yapmakta yarıştıklarını görmendir” buyurdu. Sonra adam gitti. Ben bir süre bekledim. Sonra Peygamber: “Ey Ömer, soran kimdi, biliyor musun?” dedi. “Allah ve Resulü daha iyi bilir” dedim. “O Cebrail’di; size dininizi öğretmeye geldi” buyurdu.»",
-    },
-    src: {
-      az: "Müslim 8",
-      en: "Muslim 8",
-      ru: "Муслим 8",
-      ar: "مسلم 8",
-      tr: "Müslim 8",
-    },
-    benefits: {
-      az: [
-        "Din üç dərəcədir: İslam, iman və ehsan; hər biri əvvəlkindən daha yüksəkdir.",
-        "İmanın altı rüknü vardır, onların biri də qədərin xeyrinə və şərinə imandır.",
-        "Ehsan — Allahın hər an gördüyünü bilərək ibadəti gözəl etməkdir.",
-        "Qiyamətin vaxtını Allahdan başqa heç kəs bilmir; bilməyən «Allah daha yaxşı bilir» deməlidir.",
-        "Elm məclisinin ədəbi: təmiz geyim, alimə yaxın oturmaq və faydalı sual vermək.",
-      ],
-      en: [
-        "The religion has three levels: Islam, iman and ihsan, each higher than the one before.",
-        "Faith has six pillars, among them belief in the decree, its good and its evil.",
-        "Ihsan is perfecting worship with the awareness that Allah sees you at every moment.",
-        "No one but Allah knows when the Hour will come; whoever does not know should say “Allah knows best”.",
-        "Manners of seeking knowledge: clean clothing, sitting close to the teacher and asking beneficial questions.",
-      ],
-      ru: [
-        "Религия имеет три степени: ислам, иман и ихсан, и каждая выше предыдущей.",
-        "У веры шесть столпов, и среди них — вера в предопределение, его добро и зло.",
-        "Ихсан — совершенствование поклонения с осознанием того, что Аллах видит тебя в каждый миг.",
-        "Время наступления Часа не знает никто, кроме Аллаха; кто не знает, пусть скажет: «Аллах знает лучше».",
-        "Этикет обучения: опрятная одежда, близость к учителю и полезные вопросы.",
-      ],
-      ar: [
-        "الدين ثلاث مراتب: الإسلام، ثم الإيمان، ثم الإحسان، وكل مرتبة أعلى مما قبلها.",
-        "أركان الإيمان ستة، ومنها الإيمان بالقدر خيره وشره.",
-        "الإحسان إتقان العبادة مع استحضار أن الله يراك في كل حين.",
-        "علم الساعة مما استأثر الله به، ومن لا يعلم فليقل: الله أعلم.",
-        "من آداب طلب العلم: حسن الهيئة، والقرب من المعلم، وحسن السؤال.",
-      ],
-      tr: [
-        "Din üç mertebedir: İslam, iman ve ihsan; her biri öncekinden daha yüksektir.",
-        "İmanın altı rüknü vardır; bunlardan biri de kadere, hayrına ve şerrine imandır.",
-        "İhsan, Allah’ın her an gördüğünün bilinciyle ibadeti güzel yapmaktır.",
-        "Kıyametin vaktini Allah’tan başkası bilmez; bilmeyen «Allah daha iyi bilir» demelidir.",
-        "İlim meclisinin edebi: temiz kıyafet, âlime yakın oturmak ve faydalı soru sormak.",
-      ],
-    },
-  },
-  {
-    n: 3,
-    title: {
-      az: "İslamın beş rüknü",
-      en: "The five pillars of Islam",
-      ru: "Пять столпов ислама",
-      ar: "أركان الإسلام الخمسة",
-      tr: "İslam’ın beş şartı",
-    },
-    ar: "عَنْ أَبِي عَبْدِ الرَّحْمَنِ عَبْدِ اللَّهِ بْنِ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُمَا قَالَ: سَمِعْت رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ: بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لَا إلَهَ إلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلَاةِ، وَإِيتَاءِ الزَّكَاةِ، وَحَجِّ الْبَيْتِ، وَصَوْمِ رَمَضَانَ.",
-    text: {
-      az: "Əbu Əbdürrəhman Abdullah ibn Ömər ibn əl-Xəttab (Allah onlardan razı olsun) dedi: «Allahın Rəsulunun (ﷺ) belə dediyini eşitdim: “İslam beş şey üzərində qurulmuşdur: Allahdan başqa haqq məbud olmadığına və Muhammədin Allahın Rəsulu olduğuna şəhadət gətirmək, namazı qılmaq, zəkatı vermək, Beyti həcc etmək və Ramazan orucunu tutmaq”».",
-      en: "From Abu Abd ar-Rahman Abdullah, the son of Umar ibn al-Khattab (may Allah be pleased with them both), who said: I heard the Messenger of Allah (ﷺ) say: “Islam is built upon five: testifying that there is no god worthy of worship but Allah and that Muhammad is the Messenger of Allah, establishing the prayer, paying the zakah, making the pilgrimage to the House, and fasting Ramadan.”",
-      ru: "Передаётся, что Абу ‘Абд ар-Рахман ‘Абдуллах, сын ‘Умара ибн аль-Хаттаба (да будет доволен Аллах ими обоими), сказал: «Я слышал, как Посланник Аллаха (ﷺ) говорил: “Ислам построен на пяти: свидетельстве, что нет бога, достойного поклонения, кроме Аллаха, и что Мухаммад — Посланник Аллаха, выстаивании молитвы, выплате закята, хадже к Дому и посте в Рамадан”».",
-      tr: "Ebu Abdurrahman Abdullah b. Ömer b. Hattab (Allah ikisinden de razı olsun) şöyle dedi: «Allah Resulü’nün (ﷺ) şöyle buyurduğunu işittim: “İslam beş şey üzerine bina edilmiştir: Allah’tan başka hak ilah olmadığına ve Muhammed’in Allah’ın Resulü olduğuna şahitlik etmek, namazı kılmak, zekâtı vermek, Beyt’i haccetmek ve Ramazan orucunu tutmak”».",
-    },
-    src: {
-      az: "Buxari 8, Müslim 16",
-      en: "al-Bukhari 8, Muslim 16",
-      ru: "аль-Бухари 8, Муслим 16",
-      ar: "البخاري 8، مسلم 16",
-      tr: "Buhari 8, Müslim 16",
-    },
-    benefits: {
-      az: [
-        "İslam bir bina kimidir; onun dayaqları bu beş rükndür və binanın qalan hissəsi onların üzərində durur.",
-        "Şəhadət hamısından əvvəl gəlir: tövhid və Peyğəmbərə (ﷺ) itaət olmadan heç bir əməl qəbul olunmur.",
-        "Namaz şəhadətdən sonra ən böyük rükndür; onu tərk etmək ən ağır məsələlərdəndir.",
-        "Müsəlman bu rükləri yerinə yetirməklə kifayətlənməməli, binanı nafilə əməllərlə tamamlamalıdır.",
-      ],
-      en: [
-        "Islam is like a building whose supporting pillars are these five; the rest of the structure rests on them.",
-        "The testimony comes first: without tawhid and following the Prophet (ﷺ) no deed is accepted.",
-        "Prayer is the greatest pillar after the testimony; abandoning it is among the gravest matters.",
-        "A Muslim should not stop at the pillars but complete the building with voluntary good deeds.",
-      ],
-      ru: [
-        "Ислам подобен зданию, опорами которого являются эти пять столпов; на них держится всё остальное.",
-        "Свидетельство стоит первым: без единобожия и следования Пророку (ﷺ) не принимается ни одно дело.",
-        "Молитва — величайший столп после свидетельства; оставление её — одно из тягчайших дел.",
-        "Мусульманину не следует ограничиваться столпами, а нужно достраивать здание добровольными делами.",
-      ],
-      ar: [
-        "الإسلام كالبناء، وهذه الخمس دعائمه التي يقوم عليها سائره.",
-        "الشهادتان أولًا، فلا يُقبل عمل إلا بالتوحيد ومتابعة النبي ﷺ.",
-        "الصلاة أعظم الأركان بعد الشهادتين، وتركها من أعظم الأمور.",
-        "لا يقتصر المسلم على الأركان، بل يكمّل البناء بالنوافل والطاعات.",
-      ],
-      tr: [
-        "İslam bir bina gibidir; bu beş şey onun direkleridir ve binanın geri kalanı bunlar üzerinde durur.",
-        "Şehadet önce gelir: tevhid ve Peygamber’e (ﷺ) uymak olmadan hiçbir amel kabul edilmez.",
-        "Namaz, şehadetten sonra en büyük rükündür; onu terk etmek en ağır meselelerdendir.",
-        "Müslüman bu rükünlerle yetinmemeli, binayı nafile amellerle tamamlamalıdır.",
-      ],
-    },
-  },
-  {
-    n: 4,
-    title: {
-      az: "İnsanın yaradılışı və qədər",
-      en: "The creation of man and the decree",
-      ru: "Сотворение человека и предопределение",
-      ar: "خلق الإنسان والقدر",
-      tr: "İnsanın yaratılışı ve kader",
-    },
-    ar: "عَنْ أَبِي عَبْدِ الرَّحْمَنِ عَبْدِ اللَّهِ بْنِ مَسْعُودٍ رَضِيَ اللهُ عَنْهُ قَالَ: حَدَّثَنَا رَسُولُ اللَّهِ صلى الله عليه وسلم -وَهُوَ الصَّادِقُ الْمَصْدُوقُ-: إنَّ أَحَدَكُمْ يُجْمَعُ خَلْقُهُ فِي بَطْنِ أُمِّهِ أَرْبَعِينَ يَوْمًا نُطْفَةً، ثُمَّ يَكُونُ عَلَقَةً مِثْلَ ذَلِكَ، ثُمَّ يَكُونُ مُضْغَةً مِثْلَ ذَلِكَ، ثُمَّ يُرْسَلُ إلَيْهِ الْمَلَكُ فَيَنْفُخُ فِيهِ الرُّوحَ، وَيُؤْمَرُ بِأَرْبَعِ كَلِمَاتٍ: بِكَتْبِ رِزْقِهِ، وَأَجَلِهِ، وَعَمَلِهِ، وَشَقِيٍّ أَمْ سَعِيدٍ؛ فَوَاَللَّهِ الَّذِي لَا إلَهَ غَيْرُهُ إنَّ أَحَدَكُمْ لَيَعْمَلُ بِعَمَلِ أَهْلِ الْجَنَّةِ حَتَّى مَا يَكُونُ بَيْنَهُ وَبَيْنَهَا إلَّا ذِرَاعٌ فَيَسْبِقُ عَلَيْهِ الْكِتَابُ فَيَعْمَلُ بِعَمَلِ أَهْلِ النَّارِ فَيَدْخُلُهَا. وَإِنَّ أَحَدَكُمْ لَيَعْمَلُ بِعَمَلِ أَهْلِ النَّارِ حَتَّى مَا يَكُونُ بَيْنَهُ وَبَيْنَهَا إلَّا ذِرَاعٌ فَيَسْبِقُ عَلَيْهِ الْكِتَابُ فَيَعْمَلُ بِعَمَلِ أَهْلِ الْجَنَّةِ فَيَدْخُلُهَا.",
-    text: {
-      az: "Əbu Əbdürrəhman Abdullah ibn Məsud (Allah ondan razı olsun) dedi: «Doğru danışan və sözü təsdiqlənən Allahın Rəsulu (ﷺ) bizə danışdı: “Sizdən hər birinizin yaradılışı anasının bətnində qırx gün nütfə olaraq toplanır, sonra o qədər müddət ələqə (laxta), sonra o qədər müddət müdğə (bir tikə ət) olur. Sonra ona mələk göndərilir, ona ruh üfürür və dörd şeyi yazmaq əmr olunur: ruzisini, əcəlini, əməlini və bədbəxt və ya xoşbəxt olacağını. Ondan başqa haqq məbud olmayan Allaha and olsun ki, sizdən biri Cənnət əhlinin əməlini edir, hətta onunla Cənnət arasında bir arşın qalır, lakin yazı onu qabaqlayır, o, Cəhənnəm əhlinin əməlini edir və ora daxil olur. Sizdən biri də Cəhənnəm əhlinin əməlini edir, hətta onunla Cəhənnəm arasında bir arşın qalır, lakin yazı onu qabaqlayır, o, Cənnət əhlinin əməlini edir və ora daxil olur”».",
-      en: "From Abu Abd ar-Rahman Abdullah ibn Mas’ud (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ), the truthful and the one whose truth is confirmed, told us: “The creation of each one of you is gathered in his mother’s womb for forty days as a drop (nutfah), then he becomes a clinging clot (alaqah) for a like period, then a lump of flesh (mudghah) for a like period. Then the angel is sent to him and breathes the soul into him, and he is commanded with four matters: to write down his provision, his lifespan, his deeds, and whether he will be wretched or happy. By Allah, besides whom there is no god, one of you may do the deeds of the people of Paradise until there is only a forearm’s length between him and it, then what has been written overtakes him, and he does the deeds of the people of the Fire and enters it. And one of you may do the deeds of the people of the Fire until there is only a forearm’s length between him and it, then what has been written overtakes him, and he does the deeds of the people of Paradise and enters it.”",
-      ru: "Передаётся, что Абу ‘Абд ар-Рахман ‘Абдуллах ибн Мас‘уд (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) — правдивый, правдивость которого подтверждена, — рассказал нам: “Поистине, творение каждого из вас собирается в утробе его матери сорок дней в виде капли, затем столько же он бывает сгустком, затем столько же — кусочком плоти. Затем к нему посылается ангел, который вдувает в него дух, и ему велят записать четыре вещи: его удел, срок его жизни, его дела и то, будет ли он несчастным или счастливым. Клянусь Аллахом, помимо которого нет бога, поистине, кто-то из вас совершает дела обитателей Рая, пока между ним и Раем не остаётся лишь локоть, но тут его опережает Писание, и он совершает дела обитателей Огня и входит в него. И кто-то из вас совершает дела обитателей Огня, пока между ним и Огнём не остаётся лишь локоть, но тут его опережает Писание, и он совершает дела обитателей Рая и входит в него”».",
-      tr: "Ebu Abdurrahman Abdullah b. Mesud (Allah ondan razı olsun) şöyle dedi: «Doğru sözlü ve doğruluğu tasdik edilmiş olan Allah Resulü (ﷺ) bize şöyle anlattı: “Sizden birinizin yaratılışı annesinin karnında kırk gün nutfe olarak toplanır, sonra o kadar süre alaka (kan pıhtısı), sonra o kadar süre mudga (bir çiğnem et) olur. Sonra ona melek gönderilir, ona ruhu üfler ve dört şeyi yazmakla emrolunur: rızkını, ecelini, amelini ve bedbaht mı yoksa mutlu mu olacağını. Kendisinden başka hak ilah olmayan Allah’a yemin olsun ki, sizden biri cennet ehlinin amelini işler, öyle ki onunla cennet arasında bir arşın kalır; fakat yazı onu geçer, cehennem ehlinin amelini işler ve oraya girer. Sizden biri de cehennem ehlinin amelini işler, öyle ki onunla cehennem arasında bir arşın kalır; fakat yazı onu geçer, cennet ehlinin amelini işler ve oraya girer”».",
-    },
-    src: {
-      az: "Buxari 3208, Müslim 2643",
-      en: "al-Bukhari 3208, Muslim 2643",
-      ru: "аль-Бухари 3208, Муслим 2643",
-      ar: "البخاري 3208، مسلم 2643",
-      tr: "Buhari 3208, Müslim 2643",
-    },
-    benefits: {
-      az: [
-        "Bu hədis qədərə imanı təsdiqləyir: ruzi, əcəl, əməl və aqibət Allahın elmində və yazısındadır.",
-        "Qədər insanın iradəsini əlindən almır: o, öz seçimi ilə əməl edir və əməlinə görə hesaba çəkilir.",
-        "Pis aqibət zahiri yaxşı, batini isə fasid olan kəs üçündür; buna görə qəlbin səmimiyyəti vacibdir.",
-        "Mömin əməlinə aldanmamalı, sabitqədəmlik və gözəl aqibət üçün daim dua etməlidir.",
-      ],
-      en: [
-        "This hadith affirms belief in the decree: provision, lifespan, deeds and final outcome are in Allah’s knowledge and writing.",
-        "The decree does not remove a person’s will: he acts by his own choice and is held to account for his deeds.",
-        "A bad ending befalls one whose outward deeds looked good while his inner state was corrupt, so sincerity of heart is essential.",
-        "A believer should not be deceived by his deeds, and should constantly ask Allah for steadfastness and a good ending.",
-      ],
-      ru: [
-        "Хадис утверждает веру в предопределение: удел, срок жизни, дела и исход — в знании и записи Аллаха.",
-        "Предопределение не лишает человека воли: он действует по своему выбору и несёт ответственность за свои дела.",
-        "Дурной конец постигает того, чьи внешние дела казались благими, а внутреннее было испорчено, поэтому искренность сердца крайне важна.",
-        "Верующему не следует обольщаться своими делами; он постоянно просит Аллаха о стойкости и благом конце.",
-      ],
-      ar: [
-        "في الحديث إثبات القدر، وأن الرزق والأجل والعمل والشقاوة والسعادة مكتوبة في علم الله.",
-        "القدر لا يسلب العبد مشيئته، فهو يعمل باختياره ويُحاسب على عمله.",
-        "سوء الخاتمة يكون لمن صلح ظاهره وفسد باطنه، فإصلاح القلب وإخلاصه من أعظم المهمات.",
-        "لا يغترّ المؤمن بعمله، بل يسأل الله الثبات وحسن الخاتمة دائمًا.",
-      ],
-      tr: [
-        "Bu hadis kadere imanı ispat eder: rızık, ecel, amel ve akıbet Allah’ın ilminde ve yazısındadır.",
-        "Kader insanın iradesini ortadan kaldırmaz; o kendi seçimiyle amel eder ve amelinden sorumludur.",
-        "Kötü son, dışı iyi görünüp içi bozuk olan kimse içindir; bu sebeple kalbin ihlası çok önemlidir.",
-        "Mümin ameline aldanmamalı, sebat ve güzel bir son için sürekli dua etmelidir.",
-      ],
-    },
-  },
-  {
-    n: 5,
-    title: {
-      az: "Dində bidətin rədd edilməsi",
-      en: "Rejection of innovations in religion",
-      ru: "Отвержение нововведений в религии",
-      ar: "رد البدع والمحدثات",
-      tr: "Dinde bid’atin reddi",
-    },
-    ar: "عَنْ أُمِّ الْمُؤْمِنِينَ أُمِّ عَبْدِ اللَّهِ عَائِشَةَ رَضِيَ اللَّهُ عَنْهَا، قَالَتْ: قَالَ: رَسُولُ اللَّهِ صلى الله عليه وسلم مَنْ أَحْدَثَ فِي أَمْرِنَا هَذَا مَا لَيْسَ مِنْهُ فَهُوَ رَدٌّ. وَفِي رِوَايَةٍ لِمُسْلِمٍ: مَنْ عَمِلَ عَمَلًا لَيْسَ عَلَيْهِ أَمْرُنَا فَهُوَ رَدٌّ.",
-    text: {
-      az: "Möminlərin anası Ümmü Abdullah Aişə (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) buyurdu: “Kim bu işimizdə (dinimizdə) ondan olmayan bir şey icad edərsə, o, rədd olunur”». Müslimin rəvayətində isə belədir: «Kim bizim işimizə uyğun olmayan bir əməl edərsə, o, rədd olunur».",
-      en: "From the Mother of the Believers, Umm Abdullah Aishah (may Allah be pleased with her), who said: The Messenger of Allah (ﷺ) said: “Whoever introduces into this matter of ours (the religion) something that is not part of it, it is rejected.” And in a narration of Muslim: “Whoever does a deed that is not in accordance with our matter, it is rejected.”",
-      ru: "Передаётся, что мать верующих Умм ‘Абдуллах ‘Аиша (да будет доволен ею Аллах) сказала: «Посланник Аллаха (ﷺ) сказал: “Кто внесёт в это наше дело (религию) то, что к нему не относится, — это будет отвергнуто”». А в версии Муслима: «Кто совершит дело, на которое нет нашего повеления, — оно будет отвергнуто».",
-      tr: "Müminlerin annesi Ümmü Abdullah Aişe (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “Kim bu işimizde (dinimizde) ondan olmayan bir şey ihdas ederse, o reddedilir”». Müslim’in rivayetinde ise: «Kim bizim işimize uygun olmayan bir amel işlerse, o reddedilir».",
-    },
-    src: {
-      az: "Buxari 2697, Müslim 1718",
-      en: "al-Bukhari 2697, Muslim 1718",
-      ru: "аль-Бухари 2697, Муслим 1718",
-      ar: "البخاري 2697، مسلم 1718",
-      tr: "Buhari 2697, Müslim 1718",
-    },
-    benefits: {
-      az: [
-        "Bu hədis əməllərin zahiri ölçüsüdür: birinci hədis niyyəti, bu isə əməlin Sünnəyə uyğunluğunu ölçür.",
-        "Dində Quran və Sünnədə əsli olmayan hər bir yenilik bidətdir və qəbul olunmur.",
-        "İbadətlərdə əsl qadağadır: dəlil olmadan heç bir ibadət, vaxt, say və ya forma təyin edilə bilməz.",
-        "Dünya işlərində (texnika, adətlər) yeniliklər bu hədisin altına düşmür, əgər şəriətə zidd deyilsə.",
-      ],
-      en: [
-        "This hadith is the outward measure of deeds: the first hadith measures intention, this one measures conformity to the Sunnah.",
-        "Every innovation in the religion that has no basis in the Quran and Sunnah is bid’ah and is rejected.",
-        "In acts of worship the default is prohibition: no worship, time, number or form may be set without evidence.",
-        "New things in worldly matters (technology, customs) do not fall under this hadith, as long as they do not oppose the Shariah.",
-      ],
-      ru: [
-        "Этот хадис — внешнее мерило дел: первый хадис оценивает намерение, а этот — соответствие Сунне.",
-        "Всякое нововведение в религии, не имеющее основы в Коране и Сунне, — бид‘а, и оно отвергается.",
-        "В поклонении исходное положение — запрет: нельзя устанавливать обряд, время, число или форму без довода.",
-        "Новшества в мирских делах (техника, обычаи) не подпадают под этот хадис, если не противоречат шариату.",
-      ],
-      ar: [
-        "هذا الحديث ميزان الأعمال في ظاهرها، كما أن حديث النية ميزانها في باطنها.",
-        "كل محدثة في الدين ليس لها أصل في الكتاب والسنة فهي بدعة مردودة.",
-        "الأصل في العبادات المنع، فلا يُشرع تعبّد ولا تخصيص زمان أو عدد أو هيئة إلا بدليل.",
-        "المحدثات في أمور الدنيا كالصناعات والعادات لا تدخل في هذا الحديث ما لم تخالف الشرع.",
-      ],
-      tr: [
-        "Bu hadis amellerin dış ölçüsüdür: ilk hadis niyeti, bu ise amelin Sünnet’e uygunluğunu ölçer.",
-        "Dinde Kur’an ve Sünnet’te aslı olmayan her yenilik bid’attir ve reddedilir.",
-        "İbadetlerde asıl olan yasaktır: delil olmadan hiçbir ibadet, vakit, sayı veya şekil belirlenemez.",
-        "Dünya işlerindeki yenilikler (teknik, âdetler) şeriata aykırı olmadıkça bu hadise girmez.",
-      ],
-    },
-  },
-  {
-    n: 6,
-    title: {
-      az: "Halal açıqdır, haram açıqdır",
-      en: "The lawful is clear and the unlawful is clear",
-      ru: "Дозволенное ясно и запретное ясно",
-      ar: "الحلال بيّن والحرام بيّن",
-      tr: "Helal de haram da açıktır",
-    },
-    ar: "عَنْ أَبِي عَبْدِ اللَّهِ النُّعْمَانِ بْنِ بَشِيرٍ رَضِيَ اللَّهُ عَنْهُمَا، قَالَ: سَمِعْت رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ: إنَّ الْحَلَالَ بَيِّنٌ، وَإِنَّ الْحَرَامَ بَيِّنٌ، وَبَيْنَهُمَا أُمُورٌ مُشْتَبِهَاتٌ لَا يَعْلَمُهُنَّ كَثِيرٌ مِنْ النَّاسِ، فَمَنْ اتَّقَى الشُّبُهَاتِ فَقَدْ اسْتَبْرَأَ لِدِينِهِ وَعِرْضِهِ، وَمَنْ وَقَعَ فِي الشُّبُهَاتِ وَقَعَ فِي الْحَرَامِ، كَالرَّاعِي يَرْعَى حَوْلَ الْحِمَى يُوشِكُ أَنْ يَرْتَعَ فِيهِ، أَلَا وَإِنَّ لِكُلِّ مَلِكٍ حِمًى، أَلَا وَإِنَّ حِمَى اللَّهِ مَحَارِمُهُ، أَلَا وَإِنَّ فِي الْجَسَدِ مُضْغَةً إذَا صَلَحَتْ صَلَحَ الْجَسَدُ كُلُّهُ، وَإذَا فَسَدَتْ فَسَدَ الْجَسَدُ كُلُّهُ، أَلَا وَهِيَ الْقَلْبُ.",
-    text: {
-      az: "Əbu Abdullah Numan ibn Bəşir (Allah onlardan razı olsun) dedi: «Allahın Rəsulunun (ﷺ) belə dediyini eşitdim: “Şübhəsiz, halal açıqdır, haram da açıqdır. Onların arasında isə insanların çoxunun bilmədiyi şübhəli işlər vardır. Kim şübhəli şeylərdən çəkinsə, dinini və namusunu qorumuş olar. Kim şübhəli şeylərə düşsə, harama düşər; qoruğun ətrafında heyvan otaran çoban kimi ki, az qalır qoruğa girib otarsın. Bilin ki, hər hökmdarın bir qoruğu var. Bilin ki, Allahın qoruğu Onun haram etdikləridir. Bilin ki, bədəndə bir tikə ət var: o düzgün olsa, bütün bədən düzgün olar, o pozulsa, bütün bədən pozular. Bilin ki, o, qəlbdir”».",
-      en: "From Abu Abdullah an-Nu’man ibn Bashir (may Allah be pleased with them both), who said: I heard the Messenger of Allah (ﷺ) say: “The lawful is clear and the unlawful is clear, and between them are doubtful matters which many people do not know. Whoever guards against the doubtful matters has kept his religion and his honour free from blame, and whoever falls into the doubtful matters falls into the unlawful, like a shepherd grazing around a sanctuary, about to graze within it. Indeed, every king has a sanctuary, and indeed the sanctuary of Allah is what He has made unlawful. Indeed, in the body there is a morsel of flesh which, if it is sound, the whole body is sound, and if it is corrupt, the whole body is corrupt. Indeed, it is the heart.”",
-      ru: "Передаётся, что Абу ‘Абдуллах ан-Ну‘ман ибн Башир (да будет доволен Аллах ими обоими) сказал: «Я слышал, как Посланник Аллаха (ﷺ) говорил: “Поистине, дозволенное ясно и запретное ясно, а между ними — сомнительное, о котором не знают многие люди. Кто остерегается сомнительного, тот очищает свою религию и свою честь, а кто впадает в сомнительное, тот впадает в запретное, подобно пастуху, который пасёт скот вокруг заповедного угодья и вот-вот зайдёт в него. Поистине, у каждого царя есть заповедное угодье, и, поистине, заповедное угодье Аллаха — то, что Он запретил. Поистине, в теле есть кусочек плоти: если он хорош, хорошо и всё тело, а если он испорчен, испорчено и всё тело. Поистине, это — сердце”».",
-      tr: "Ebu Abdullah Numan b. Beşir (Allah ikisinden de razı olsun) şöyle dedi: «Allah Resulü’nün (ﷺ) şöyle buyurduğunu işittim: “Helal açıktır, haram da açıktır. İkisinin arasında ise insanların çoğunun bilmediği şüpheli şeyler vardır. Kim şüpheli şeylerden sakınırsa dinini ve ırzını korumuş olur. Kim şüpheli şeylere düşerse harama düşer; tıpkı korunun etrafında hayvan otlatan ve neredeyse koruya girecek olan çoban gibi. Dikkat edin, her hükümdarın bir korusu vardır. Dikkat edin, Allah’ın korusu da haram kıldıklarıdır. Dikkat edin, bedende bir et parçası vardır; o düzgün olursa bütün beden düzgün olur, o bozulursa bütün beden bozulur. Dikkat edin, o kalptir”».",
-    },
-    src: {
-      az: "Buxari 52, Müslim 1599",
-      en: "al-Bukhari 52, Muslim 1599",
-      ru: "аль-Бухари 52, Муслим 1599",
-      ar: "البخاري 52، مسلم 1599",
-      tr: "Buhari 52, Müslim 1599",
-    },
-    benefits: {
-      az: [
-        "Şəriətdə hökmlər üç növdür: açıq halal, açıq haram və hökmü çoxlarına gizli qalan şübhəli işlər.",
-        "Şübhəli şeylərdən çəkinmək dini və namusu qoruyur; onlara düşmək tədricən harama aparır.",
-        "Harama aparan yolları bağlamaq (səddüz-zəraye) şəriətin qaydalarındandır.",
-        "Qəlbin düzgünlüyü bədənin əməllərinin düzgünlüyünə səbəbdir; zahiri əməllərin pozulması qəlbin pozulmasındandır.",
-      ],
-      en: [
-        "Rulings are of three kinds: the clearly lawful, the clearly unlawful, and doubtful matters whose ruling is hidden from many.",
-        "Avoiding doubtful matters protects one’s religion and honour; indulging in them leads gradually into the unlawful.",
-        "Blocking the means that lead to the forbidden is one of the principles of the Shariah.",
-        "The soundness of the heart brings about the soundness of the body’s deeds; corrupt outward deeds stem from a corrupt heart.",
-      ],
-      ru: [
-        "Положения шариата трёх видов: явно дозволенное, явно запретное и сомнительное, решение о котором скрыто от многих.",
-        "Остережение от сомнительного оберегает религию и честь, а увлечение им постепенно приводит к запретному.",
-        "Пресечение путей, ведущих к запретному, — одно из правил шариата.",
-        "Благость сердца ведёт к благости дел тела, а испорченность внешних дел исходит из испорченного сердца.",
-      ],
-      ar: [
-        "الأحكام ثلاثة: حلال بيّن، وحرام بيّن، ومشتبهات يخفى حكمها على كثير من الناس.",
-        "اتقاء الشبهات حفظ للدين والعرض، والوقوع فيها ذريعة إلى الحرام.",
-        "سدّ الذرائع المفضية إلى المحرمات من قواعد الشريعة.",
-        "صلاح القلب سبب صلاح عمل الجوارح، وفساد الظاهر دليل على فساد الباطن.",
-      ],
-      tr: [
-        "Şer’i hükümler üç kısımdır: açık helal, açık haram ve hükmü birçok kimseye gizli kalan şüpheli şeyler.",
-        "Şüpheli şeylerden sakınmak dini ve ırzı korur; onlara dalmak yavaş yavaş harama götürür.",
-        "Harama götüren yolları kapatmak (sedd-i zerai) şeriatın kaidelerindendir.",
-        "Kalbin salahı, azaların amellerinin salahına sebeptir; dış amellerin bozukluğu kalbin bozukluğundandır.",
-      ],
-    },
-  },
-  {
-    n: 7,
-    title: {
-      az: "Din nəsihətdir",
-      en: "The religion is sincere advice",
-      ru: "Религия — это искренность",
-      ar: "الدين النصيحة",
-      tr: "Din nasihattir",
-    },
-    ar: "عَنْ أَبِي رُقَيَّةَ تَمِيمِ بْنِ أَوْسٍ الدَّارِيِّ رَضِيَ اللهُ عَنْهُ أَنَّ النَّبِيَّ صلى الله عليه وسلم قَالَ: الدِّينُ النَّصِيحَةُ. قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ، وَلِكِتَابِهِ، وَلِرَسُولِهِ، وَلِأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ.",
-    text: {
-      az: "Əbu Ruqəyyə Təmim ibn Əvs əd-Dari (Allah ondan razı olsun) rəvayət edir ki, Peyğəmbər (ﷺ) buyurdu: «Din nəsihətdir (səmimiyyətdir)». Dedik: «Kimə?» Buyurdu: «Allaha, Onun Kitabına, Rəsuluna, müsəlmanların imamlarına və onların ümumisinə».",
-      en: "From Abu Ruqayyah Tamim ibn Aws ad-Dari (may Allah be pleased with him) that the Prophet (ﷺ) said: “The religion is sincere advice (nasihah).” We said: “To whom?” He said: “To Allah, to His Book, to His Messenger, to the leaders of the Muslims and to their common people.”",
-      ru: "Передаётся от Абу Рукайи Тамима ибн Ауса ад-Дари (да будет доволен им Аллах), что Пророк (ﷺ) сказал: «Религия — это искренность (насыха)». Мы спросили: «По отношению к кому?» Он сказал: «К Аллаху, к Его Книге, к Его Посланнику, к предводителям мусульман и ко всем мусульманам».",
-      tr: "Ebu Rukayye Temim b. Evs ed-Dari’den (Allah ondan razı olsun) rivayet edildiğine göre Peygamber (ﷺ): «Din nasihattir (samimiyettir)» buyurdu. «Kime?» dedik. «Allah’a, Kitabı’na, Resulü’ne, Müslümanların önderlerine ve bütün Müslümanlara» buyurdu.",
-    },
-    src: {
-      az: "Müslim 55",
-      en: "Muslim 55",
-      ru: "Муслим 55",
-      ar: "مسلم 55",
-      tr: "Müslim 55",
-    },
-    benefits: {
-      az: [
-        "Nəsihət — hər bir haqqı səmimiyyətlə yerinə yetirməkdir; bütün din bu sözdə cəmlənir.",
-        "Allaha nəsihət: Onu tək tanımaq, Ona şərik qoşmamaq, əmrlərinə itaət etmək; Kitaba nəsihət: onu oxumaq, anlamaq və onunla əməl etmək.",
-        "Rəsula nəsihət: ona iman, məhəbbət, itaət və Sünnəsini dirçəltmək.",
-        "Rəhbərlərə nəsihət: haqda onlara itaət, onlara gizlində yumşaqlıqla öyüd və onlara qarşı üsyan etməmək; müsəlmanlara nəsihət: onlara xeyir istəmək.",
-      ],
-      en: [
-        "Nasihah means fulfilling every right sincerely; the whole religion is summed up in this word.",
-        "Sincerity to Allah: affirming His oneness, not associating partners with Him and obeying Him; to His Book: reciting, understanding and acting upon it.",
-        "Sincerity to the Messenger: believing in him, loving and obeying him, and reviving his Sunnah.",
-        "Sincerity to the leaders: obeying them in what is right, advising them gently and privately, and not rebelling against them; to the Muslims in general: wishing good for them.",
-      ],
-      ru: [
-        "Насыха — это искреннее исполнение каждого права; вся религия заключена в этом слове.",
-        "Искренность к Аллаху — единобожие, непридание Ему сотоварищей и покорность Ему; к Его Книге — чтение, понимание и следование ей.",
-        "Искренность к Посланнику — вера в него, любовь, повиновение и оживление его Сунны.",
-        "Искренность к правителям — повиновение им в благом, мягкое увещевание наедине и отказ от бунта против них; ко всем мусульманам — желать им блага.",
-      ],
-      ar: [
-        "النصيحة: القيام بالحقوق بإخلاص، وقد جُمع الدين كله في هذه الكلمة.",
-        "النصيحة لله: توحيده وترك الشرك به وطاعته، ولكتابه: تلاوته وفهمه والعمل به.",
-        "النصيحة لرسوله: الإيمان به ومحبته وطاعته وإحياء سنته.",
-        "النصيحة لأئمة المسلمين: طاعتهم في المعروف ومناصحتهم سرًّا برفق وترك الخروج عليهم، ولعامتهم: محبة الخير لهم.",
-      ],
-      tr: [
-        "Nasihat, her hakkı samimiyetle yerine getirmektir; bütün din bu kelimede toplanmıştır.",
-        "Allah’a nasihat: O’nu birlemek, O’na şirk koşmamak ve O’na itaat etmek; Kitabı’na nasihat: onu okumak, anlamak ve onunla amel etmek.",
-        "Resul’e nasihat: ona iman etmek, onu sevmek, ona itaat etmek ve Sünnetini ihya etmek.",
-        "Yöneticilere nasihat: maruf olanda onlara itaat, onlara gizlice ve yumuşaklıkla öğüt vermek ve onlara isyan etmemek; Müslümanlara nasihat: onlar için hayır istemek.",
-      ],
-    },
-  },
-  {
-    n: 8,
-    title: {
-      az: "Müsəlmanın qanının və malının toxunulmazlığı",
-      en: "The sanctity of a Muslim’s blood and wealth",
-      ru: "Неприкосновенность крови и имущества мусульманина",
-      ar: "حرمة دم المسلم وماله",
-      tr: "Müslümanın kanının ve malının dokunulmazlığı",
-    },
-    ar: "عَنْ ابْنِ عُمَرَ رَضِيَ اللَّهُ عَنْهُمَا، أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ: أُمِرْتُ أَنْ أُقَاتِلَ النَّاسَ حَتَّى يَشْهَدُوا أَنْ لَا إلَهَ إلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَيُقِيمُوا الصَّلَاةَ، وَيُؤْتُوا الزَّكَاةَ؛ فَإِذَا فَعَلُوا ذَلِكَ عَصَمُوا مِنِّي دِمَاءَهُمْ وَأَمْوَالَهُمْ إلَّا بِحَقِّ الْإِسْلَامِ، وَحِسَابُهُمْ عَلَى اللَّهِ تَعَالَى.",
-    text: {
-      az: "İbn Ömərdən (Allah onlardan razı olsun) rəvayət olunur ki, Allahın Rəsulu (ﷺ) buyurdu: «Mənə insanlarla, Allahdan başqa haqq məbud olmadığına və Muhammədin Allahın Rəsulu olduğuna şəhadət gətirənə, namazı qılana və zəkatı verənə qədər vuruşmaq əmr olundu. Bunu etdikdə, İslamın haqqı istisna olmaqla, qanlarını və mallarını məndən qorumuş olarlar, hesabları isə uca Allaha aiddir».",
-      en: "From Ibn Umar (may Allah be pleased with them both) that the Messenger of Allah (ﷺ) said: “I have been commanded to fight the people until they testify that there is no god worthy of worship but Allah and that Muhammad is the Messenger of Allah, establish the prayer and pay the zakah. If they do that, they have protected their blood and their wealth from me, except by the right of Islam, and their reckoning is with Allah the Exalted.”",
-      ru: "Передаётся от Ибн ‘Умара (да будет доволен Аллах ими обоими), что Посланник Аллаха (ﷺ) сказал: «Мне велено сражаться с людьми, пока они не засвидетельствуют, что нет бога, достойного поклонения, кроме Аллаха, и что Мухаммад — Посланник Аллаха, не станут выстаивать молитву и выплачивать закят. Если они сделают это, то оградят от меня свою кровь и своё имущество, кроме как по праву ислама, а их расчёт — у Всевышнего Аллаха».",
-      tr: "İbn Ömer’den (Allah ikisinden de razı olsun) rivayet edildiğine göre Allah Resulü (ﷺ) şöyle buyurdu: «Allah’tan başka hak ilah olmadığına ve Muhammed’in Allah’ın Resulü olduğuna şahitlik edinceye, namazı kılıp zekâtı verinceye kadar insanlarla savaşmakla emrolundum. Bunu yaptıklarında, İslam’ın hakkı hariç, kanlarını ve mallarını benden korumuş olurlar; hesapları ise yüce Allah’a aittir».",
-    },
-    src: {
-      az: "Buxari 25, Müslim 22",
-      en: "al-Bukhari 25, Muslim 22",
-      ru: "аль-Бухари 25, Муслим 22",
-      ar: "البخاري 25، مسلم 22",
-      tr: "Buhari 25, Müslim 22",
-    },
-    benefits: {
-      az: [
-        "Kim şəhadət gətirib İslamın zahiri əlamətlərini yerinə yetirərsə, onun qanı və malı toxunulmazdır.",
-        "İnsanlarla zahirlərinə görə rəftar edilir, qəlblərindəki isə Allaha həvalə olunur.",
-        "Namaz və zəkat şəhadətin haqqlarındandır; Əbu Bəkr (Allah ondan razı olsun) zəkatı verməyənlərə qarşı bu hədisə əsaslandı.",
-        "Cihad və cəzaların icrası şəri hakimiyyətə aiddir; fərdlərin özbaşına qan tökməsi bu hədisdən çıxarılmır.",
-      ],
-      en: [
-        "Whoever testifies and practises the outward signs of Islam, his blood and wealth are inviolable.",
-        "People are dealt with according to their outward state, and what is in their hearts is left to Allah.",
-        "Prayer and zakah are among the rights of the testimony; Abu Bakr (may Allah be pleased with him) relied on this hadith against those who withheld zakah.",
-        "Jihad and the carrying out of penalties belong to the legitimate Muslim authority; individuals taking lives on their own is not derived from this hadith.",
-      ],
-      ru: [
-        "Кто произнёс свидетельство и выполняет внешние признаки ислама, кровь и имущество того неприкосновенны.",
-        "С людьми обходятся по их внешнему, а то, что в их сердцах, предоставляется Аллаху.",
-        "Молитва и закят — из прав свидетельства; Абу Бакр (да будет доволен им Аллах) опирался на этот хадис против отказавшихся платить закят.",
-        "Джихад и исполнение наказаний — дело законной власти мусульман; самовольное пролитие крови отдельными людьми из этого хадиса не выводится.",
-      ],
-      ar: [
-        "من شهد الشهادتين وأقام شعائر الإسلام الظاهرة عُصم دمه وماله.",
-        "يُعامل الناس بظواهرهم، وتوكل سرائرهم إلى الله.",
-        "الصلاة والزكاة من حق الشهادتين، وبهذا احتجّ أبو بكر رضي الله عنه على مانعي الزكاة.",
-        "الجهاد وإقامة الحدود إلى ولي الأمر، ولا يُستفاد من الحديث افتيات الأفراد في الدماء.",
-      ],
-      tr: [
-        "Şehadet getirip İslam’ın zahiri şiarlarını yerine getirenin kanı ve malı dokunulmazdır.",
-        "İnsanlara zahirlerine göre muamele edilir; kalplerindeki ise Allah’a havale edilir.",
-        "Namaz ve zekât şehadetin haklarındandır; Ebu Bekir (Allah ondan razı olsun) zekât vermeyenlere karşı bu hadise dayanmıştır.",
-        "Cihat ve cezaların uygulanması meşru yönetime aittir; fertlerin kendi başlarına kan dökmesi bu hadisten çıkarılamaz.",
-      ],
-    },
-  },
-  {
-    n: 9,
-    title: {
-      az: "Qadağandan çəkin, əmri gücün çatdıqca et",
-      en: "Avoid what is forbidden, do what is commanded as you are able",
-      ru: "Избегайте запретного, исполняйте веленное по мере сил",
-      ar: "ما نهيتكم عنه فاجتنبوه",
-      tr: "Yasaklananı terk et, emredileni gücün yettiğince yap",
-    },
-    ar: "عَنْ أَبِي هُرَيْرَةَ عَبْدِ الرَّحْمَنِ بْنِ صَخْرٍ رَضِيَ اللهُ عَنْهُ قَالَ: سَمِعْت رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ: مَا نَهَيْتُكُمْ عَنْهُ فَاجْتَنِبُوهُ، وَمَا أَمَرْتُكُمْ بِهِ فَأْتُوا مِنْهُ مَا اسْتَطَعْتُمْ، فَإِنَّمَا أَهْلَكَ الَّذِينَ مِنْ قَبْلِكُمْ كَثْرَةُ مَسَائِلِهِمْ وَاخْتِلَافُهُمْ عَلَى أَنْبِيَائِهِمْ.",
-    text: {
-      az: "Əbu Hureyrə Əbdürrəhman ibn Saxr (Allah ondan razı olsun) dedi: «Allahın Rəsulunun (ﷺ) belə dediyini eşitdim: “Sizə qadağan etdiyim şeydən çəkinin, sizə əmr etdiyim şeyi isə gücünüz çatdığı qədər yerinə yetirin. Sizdən əvvəlkiləri ancaq çox sual vermələri və peyğəmbərləri ilə ixtilafa düşmələri məhv etdi”».",
-      en: "From Abu Hurayrah Abd ar-Rahman ibn Sakhr (may Allah be pleased with him), who said: I heard the Messenger of Allah (ﷺ) say: “What I have forbidden you, avoid it; and what I have commanded you, do of it as much as you are able. For what destroyed those before you was only their excessive questioning and their disagreement with their prophets.”",
-      ru: "Передаётся, что Абу Хурайра ‘Абд ар-Рахман ибн Сахр (да будет доволен им Аллах) сказал: «Я слышал, как Посланник Аллаха (ﷺ) говорил: “То, что я вам запретил, избегайте, а то, что я вам велел, исполняйте, насколько сможете. Поистине, тех, кто был до вас, погубили лишь их многочисленные вопросы и разногласия с их пророками”».",
-      tr: "Ebu Hureyre Abdurrahman b. Sahr (Allah ondan razı olsun) şöyle dedi: «Allah Resulü’nün (ﷺ) şöyle buyurduğunu işittim: “Size yasakladığım şeyden kaçının; size emrettiğim şeyi de gücünüz yettiğince yapın. Sizden öncekileri ancak çok soru sormaları ve peygamberlerine muhalefet etmeleri helak etti”».",
-    },
-    src: {
-      az: "Buxari 7288, Müslim 1337",
-      en: "al-Bukhari 7288, Muslim 1337",
-      ru: "аль-Бухари 7288, Муслим 1337",
-      ar: "البخاري 7288، مسلم 1337",
-      tr: "Buhari 7288, Müslim 1337",
-    },
-    benefits: {
-      az: [
-        "Qadağalardan tamamilə çəkinmək lazımdır, çünki tərk etmək hər kəsin gücü daxilindədir.",
-        "Əmrlər gücə görədir: bütövünü edə bilməyən, bacardığı qədərini edir (məsələn, ayaqda qıla bilməyən oturaq qılır).",
-        "Lazımsız, mürəkkəb və vaxtı çatmamış suallar qınanmışdır; faydalı və ehtiyac olan sual isə elmin açarıdır.",
-        "Peyğəmbərə (ﷺ) müxalif olmaq və onun hökmünə etiraz ümmətlərin həlak səbəblərindəndir.",
-      ],
-      en: [
-        "Prohibitions must be avoided completely, since leaving something is within everyone’s ability.",
-        "Commands are according to ability: whoever cannot do all, does what he can (e.g. praying seated if unable to stand).",
-        "Needless, convoluted and hypothetical questions are blameworthy, while beneficial questions about real needs are the key to knowledge.",
-        "Opposing the Prophet (ﷺ) and objecting to his rulings were among the causes of the destruction of earlier nations.",
-      ],
-      ru: [
-        "Запретного следует избегать полностью, ведь оставить что-либо по силам каждому.",
-        "Веленное исполняется по возможности: кто не может всего, делает то, что может (например, молится сидя, если не может стоя).",
-        "Порицаются ненужные, надуманные вопросы о том, чего не случилось; полезный вопрос о насущном — ключ к знанию.",
-        "Противоречие Пророку (ﷺ) и возражение против его решений были среди причин гибели прежних народов.",
-      ],
-      ar: [
-        "المنهيات تُجتنب كلها، لأن الترك مقدور لكل أحد.",
-        "المأمورات بحسب الاستطاعة، فمن عجز عن الكل أتى بما يقدر عليه، كمن عجز عن القيام صلّى قاعدًا.",
-        "ذمّ كثرة المسائل التي لا حاجة إليها والتنطع فيها، والسؤال النافع عما يُحتاج إليه مفتاح العلم.",
-        "مخالفة الأنبياء والاعتراض على أحكامهم من أسباب هلاك الأمم.",
-      ],
-      tr: [
-        "Yasaklardan tamamen kaçınılmalıdır; çünkü terk etmek herkesin gücü dahilindedir.",
-        "Emirler güce göredir: tamamını yapamayan gücü yettiğini yapar (ayakta kılamayanın oturarak kılması gibi).",
-        "Gereksiz, zorlama ve henüz olmamış şeyler hakkındaki sorular yerilmiştir; ihtiyaç duyulan faydalı soru ise ilmin anahtarıdır.",
-        "Peygamber’e (ﷺ) muhalefet etmek ve hükmüne itiraz etmek, önceki ümmetlerin helak sebeplerindendir.",
-      ],
-    },
-  },
-  {
-    n: 10,
-    title: {
-      az: "Allah pakdır, yalnız pak olanı qəbul edir",
-      en: "Allah is good and accepts only what is good",
-      ru: "Аллах благ и принимает лишь благое",
-      ar: "إن الله طيب لا يقبل إلا طيبًا",
-      tr: "Allah temizdir, ancak temiz olanı kabul eder",
-    },
-    ar: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم إنَّ اللَّهَ طَيِّبٌ لَا يَقْبَلُ إلَّا طَيِّبًا، وَإِنَّ اللَّهَ أَمَرَ الْمُؤْمِنِينَ بِمَا أَمَرَ بِهِ الْمُرْسَلِينَ فَقَالَ تَعَالَى: ﴿يَا أَيُّهَا الرُّسُلُ كُلُوا مِنَ الطَّيِّبَاتِ وَاعْمَلُوا صَالِحًا﴾، وَقَالَ تَعَالَى: ﴿يَا أَيُّهَا الَّذِينَ آمَنُوا كُلُوا مِنْ طَيِّبَاتِ مَا رَزَقْنَاكُمْ﴾ ثُمَّ ذَكَرَ الرَّجُلَ يُطِيلُ السَّفَرَ أَشْعَثَ أَغْبَرَ يَمُدُّ يَدَيْهِ إلَى السَّمَاءِ: يَا رَبِّ! يَا رَبِّ! وَمَطْعَمُهُ حَرَامٌ، وَمَشْرَبُهُ حَرَامٌ، وَمَلْبَسُهُ حَرَامٌ، وَغُذِّيَ بِالْحَرَامِ، فَأَنَّى يُسْتَجَابُ لَهُ؟",
-    text: {
-      az: "Əbu Hureyrə (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) buyurdu: “Şübhəsiz, Allah pakdır və yalnız pak olanı qəbul edir. Allah möminlərə də peyğəmbərlərə əmr etdiyini əmr etmişdir. Uca Allah buyurur: «Ey peyğəmbərlər, pak nemətlərdən yeyin və saleh əməl edin» (Muminun, 23:51); həmçinin buyurur: «Ey iman gətirənlər, sizə ruzi olaraq verdiyimiz pak nemətlərdən yeyin» (Bəqərə, 2:172)”. Sonra o, uzun səfərdə olan, saçı dağınıq, toz-torpağa bulanmış, əllərini göyə qaldırıb: “Ya Rəbbim! Ya Rəbbim!” deyən bir kişini xatırlatdı; halbuki onun yeməyi haram, içkisi haram, geyimi haramdır və haramla qidalanmışdır. Belə olduqda ona necə cavab verilsin?»",
-      en: "From Abu Hurayrah (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ) said: “Allah is good and accepts only what is good. Allah has commanded the believers with what He commanded the messengers, for He the Exalted said: ‘O messengers, eat from the good things and do righteous deeds’ (al-Mu’minun 23:51), and He the Exalted said: ‘O you who believe, eat from the good things We have provided you’ (al-Baqarah 2:172).” Then he mentioned a man who travels far, dishevelled and dusty, stretching his hands to the sky: “O Lord! O Lord!” while his food is unlawful, his drink is unlawful, his clothing is unlawful, and he has been nourished with the unlawful — so how can he be answered?",
-      ru: "Передаётся, что Абу Хурайра (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) сказал: “Поистине, Аллах благ и принимает лишь благое. Поистине, Аллах велел верующим то же, что велел посланникам, и Всевышний сказал: «О посланники! Вкушайте блага и совершайте праведные деяния» (аль-Муминун, 23:51), и Всевышний сказал: «О те, которые уверовали! Вкушайте блага, которыми Мы вас наделили» (аль-Бакара, 2:172)”. Затем он упомянул человека, который долго путешествует, растрёпанный и покрытый пылью, простирает руки к небу: “О Господь! О Господь!”, — тогда как его еда запретна, его питьё запретно, его одежда запретна и он вскормлен запретным. Как же может быть дан ему ответ?»",
-      tr: "Ebu Hureyre (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “Şüphesiz Allah temizdir ve ancak temiz olanı kabul eder. Allah, peygamberlere emrettiğini müminlere de emretmiştir. Yüce Allah şöyle buyurur: «Ey peygamberler, temiz şeylerden yiyin ve salih amel işleyin» (Müminun 23:51); yine buyurur: «Ey iman edenler, size rızık olarak verdiğimiz temiz şeylerden yiyin» (Bakara 2:172)”. Sonra uzun yolculuk yapan, saçı başı dağınık, toz toprak içinde, ellerini semaya kaldırıp “Ya Rabbi! Ya Rabbi!” diyen bir adamı zikretti; oysa yediği haram, içtiği haram, giydiği haramdır ve haramla beslenmiştir. Böyle birinin duası nasıl kabul edilir?»",
-    },
-    src: {
-      az: "Müslim 1015",
-      en: "Muslim 1015",
-      ru: "Муслим 1015",
-      ar: "مسلم 1015",
-      tr: "Müslim 1015",
-    },
-    benefits: {
-      az: [
-        "Allah Öz zatında, sifətlərində və əməllərində pakdır; yalnız pak əməli, malı və sözü qəbul edir.",
-        "Halal qazanc əməlin və duanın qəbuluna səbəbdir; haram isə duanın qəbuluna maneədir.",
-        "Duanın qəbul səbəbləri: səfər, ehtiyac və zəlillik halı, əlləri qaldırmaq və Allahı «Rəbb» adı ilə çağırmaq.",
-        "Müsəlman yeməyinin, içkisinin və geyiminin halal olmasına diqqət etməlidir.",
-      ],
-      en: [
-        "Allah is good in His essence, attributes and actions; He accepts only good deeds, wealth and words.",
-        "Lawful earnings are a cause of deeds and supplications being accepted, while the unlawful prevents the answer to supplication.",
-        "Among the causes of a supplication being answered: travel, humility and need, raising the hands and calling on Allah by the name “Lord”.",
-        "A Muslim must take care that his food, drink and clothing are lawful.",
-      ],
-      ru: [
-        "Аллах благ в Своей сущности, атрибутах и действиях; Он принимает лишь благие дела, имущество и слова.",
-        "Дозволенный заработок — причина принятия дел и мольбы, а запретное препятствует ответу на мольбу.",
-        "Среди причин ответа на мольбу: путешествие, смирение и нужда, поднятие рук и обращение к Аллаху словом «Господь».",
-        "Мусульманину следует заботиться о том, чтобы его еда, питьё и одежда были дозволенными.",
-      ],
-      ar: [
-        "الله طيب في ذاته وصفاته وأفعاله، ولا يقبل من الأعمال والأموال والأقوال إلا الطيب.",
-        "أكل الحلال من أسباب قبول العمل وإجابة الدعاء، وأكل الحرام من موانع الإجابة.",
-        "من أسباب إجابة الدعاء: السفر، والتذلل وإظهار الحاجة، ورفع اليدين، والتوسل باسم الرب.",
-        "على المسلم أن يتحرّى الحلال في مطعمه ومشربه وملبسه.",
-      ],
-      tr: [
-        "Allah zatında, sıfatlarında ve fiillerinde temizdir; amel, mal ve sözden ancak temiz olanı kabul eder.",
-        "Helal kazanç amelin ve duanın kabulüne sebeptir; haram ise duanın kabulüne engeldir.",
-        "Duanın kabul sebeplerinden: yolculuk, tevazu ve muhtaçlık hali, elleri kaldırmak ve Allah’a «Rab» ismiyle yalvarmak.",
-        "Müslüman yiyeceğinin, içeceğinin ve giyeceğinin helal olmasına dikkat etmelidir.",
-      ],
-    },
-  },
-  {
-    n: 11,
-    title: {
-      az: "Şübhəlini tərk et",
-      en: "Leave what makes you doubt",
-      ru: "Оставь то, что вызывает сомнение",
-      ar: "دع ما يريبك",
-      tr: "Şüphelendiğini bırak",
-    },
-    ar: "عَنْ أَبِي مُحَمَّدٍ الْحَسَنِ بْنِ عَلِيِّ بْنِ أَبِي طَالِبٍ سِبْطِ رَسُولِ اللَّهِ صلى الله عليه وسلم وَرَيْحَانَتِهِ رَضِيَ اللَّهُ عَنْهُمَا، قَالَ: حَفِظْت مِنْ رَسُولِ اللَّهِ صلى الله عليه وسلم دَعْ مَا يُرِيبُك إلَى مَا لَا يُرِيبُك.",
-    text: {
-      az: "Allahın Rəsulunun (ﷺ) nəvəsi və «reyhanı» Əbu Muhamməd Həsən ibn Əli ibn Əbu Talib (Allah onlardan razı olsun) dedi: «Allahın Rəsulundan (ﷺ) bunu əzbərlədim: “Səni şübhəyə salanı, səni şübhəyə salmayana tərk et”».",
-      en: "From Abu Muhammad al-Hasan ibn Ali ibn Abi Talib, the grandson of the Messenger of Allah (ﷺ) and his “sweet basil” (may Allah be pleased with them both), who said: I memorised from the Messenger of Allah (ﷺ): “Leave what makes you doubt for what does not make you doubt.”",
-      ru: "Передаётся, что Абу Мухаммад аль-Хасан ибн ‘Али ибн Абу Талиб, внук Посланника Аллаха (ﷺ) и его «благоуханный цветок» (да будет доволен Аллах ими обоими), сказал: «Я запомнил от Посланника Аллаха (ﷺ): “Оставь то, что вызывает у тебя сомнение, ради того, что не вызывает у тебя сомнения”».",
-      tr: "Allah Resulü’nün (ﷺ) torunu ve «reyhanı» Ebu Muhammed Hasan b. Ali b. Ebi Talib (Allah ikisinden de razı olsun) şöyle dedi: «Allah Resulü’nden (ﷺ) şunu ezberledim: “Seni şüpheye düşüreni bırak, şüpheye düşürmeyene yönel”».",
-    },
-    src: {
-      az: "Tirmizi 2518, Nəsai 5711; Tirmizi: «həsən səhih»",
-      en: "at-Tirmidhi 2518, an-Nasa’i 5711; at-Tirmidhi: “hasan sahih”",
-      ru: "ат-Тирмизи 2518, ан-Насаи 5711; ат-Тирмизи: «хасан сахих»",
-      ar: "الترمذي 2518، النسائي 5711؛ وقال الترمذي: حسن صحيح",
-      tr: "Tirmizi 2518, Nesai 5711; Tirmizi: «hasen sahih»",
-    },
-    benefits: {
-      az: [
-        "Bu hədis vərəin (ehtiyatın) əsasıdır: halal olduğu aydın olmayanı tərk etmək qəlbə rahatlıq verir.",
-        "Doğruluq qəlbə sükunət, şübhə isə narahatlıq gətirir.",
-        "Lakin əsassız vəsvəsələrə uymaq vərə deyil; şübhə yalnız əsaslı dəlil olduqda nəzərə alınır.",
-      ],
-      en: [
-        "This hadith is a basis of scrupulousness (wara’): leaving what is not clearly lawful brings peace to the heart.",
-        "Truth brings tranquillity to the heart, while doubt brings unease.",
-        "But following baseless whisperings is not scrupulousness; doubt counts only when there is a real reason for it.",
-      ],
-      ru: [
-        "Этот хадис — основа богобоязненной осторожности (вара‘): отказ от того, дозволенность чего неясна, приносит покой сердцу.",
-        "Правдивость даёт сердцу спокойствие, а сомнение — тревогу.",
-        "Однако следование беспочвенным наущениям — не осторожность; сомнение учитывается, лишь когда для него есть реальная причина.",
-      ],
-      ar: [
-        "هذا الحديث أصل في الورع، وترك ما لم يتبيّن حلّه يورث القلب طمأنينة.",
-        "الصدق طمأنينة، والريبة قلق واضطراب.",
-        "وليس من الورع اتباع الوساوس، وإنما تُعتبر الريبة إذا كان لها سبب معتبر.",
-      ],
-      tr: [
-        "Bu hadis vera’ın (takvalı sakınmanın) temelidir: helal olduğu açık olmayanı bırakmak kalbe huzur verir.",
-        "Doğruluk kalbe sükûnet, şüphe ise huzursuzluk verir.",
-        "Ancak asılsız vesveselere uymak vera değildir; şüphe ancak gerçek bir sebebi olduğunda dikkate alınır.",
-      ],
-    },
-  },
-  {
-    n: 12,
-    title: {
-      az: "Boş işləri tərk etmək",
-      en: "Leaving what does not concern you",
-      ru: "Оставление того, что не касается",
-      ar: "ترك ما لا يعني",
-      tr: "Faydasız şeyi terk etmek",
-    },
-    ar: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم مِنْ حُسْنِ إسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيهِ.",
-    text: {
-      az: "Əbu Hureyrə (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) buyurdu: “İnsanın İslamının gözəlliyindən biri də onu maraqlandırmayan şeyi tərk etməsidir”».",
-      en: "From Abu Hurayrah (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ) said: “Part of the excellence of a person’s Islam is his leaving what does not concern him.”",
-      ru: "Передаётся, что Абу Хурайра (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) сказал: “Из совершенства ислама человека — оставление им того, что его не касается”».",
-      tr: "Ebu Hureyre (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “Kişinin İslam’ının güzelliğinden biri de kendisini ilgilendirmeyen şeyi terk etmesidir”».",
-    },
-    src: {
-      az: "Tirmizi 2317, İbn Macə 3976; Nəvəvi: «həsən»",
-      en: "at-Tirmidhi 2317, Ibn Majah 3976; an-Nawawi: “hasan”",
-      ru: "ат-Тирмизи 2317, Ибн Маджа 3976; ан-Навави: «хасан»",
-      ar: "الترمذي 2317، ابن ماجه 3976؛ قال النووي: حديث حسن",
-      tr: "Tirmizi 2317, İbn Mace 3976; Nevevi: «hasen»",
-    },
-    grade: {
-      az: "İbn Rəcəb qeyd edir ki, Əhməd, Buxari və başqa imamlar bu hədisin Əli ibn Hüseyndən mürsəl rəvayətini daha doğru saymışlar; Albani hədisi səhih saymışdır («Səhih İbn Macə»).",
-      en: "Ibn Rajab notes that Ahmad, al-Bukhari and other imams judged the mursal version from Ali ibn al-Husayn to be more correct; al-Albani graded the hadith sahih (Sahih Ibn Majah).",
-      ru: "Ибн Раджаб отмечает, что Ахмад, аль-Бухари и другие имамы считали более верной версию мурсаль от Али ибн аль-Хусейна; аль-Албани признал хадис достоверным («Сахих Ибн Маджа»).",
-      ar: "ذكر ابن رجب أن أحمد والبخاري وغيرهما من الأئمة رجّحوا رواية المرسل عن علي بن الحسين، وصحّحه الألباني (صحيح ابن ماجه).",
-      tr: "İbn Receb, Ahmed, Buhari ve diğer imamların bu hadisin Ali b. Hüseyin’den mürsel rivayetini daha doğru gördüklerini belirtir; Elbani hadisi sahih saymıştır («Sahih İbn Mace»).",
-    },
-    benefits: {
-      az: [
-        "İslam dərəcə-dərəcədir; onun gözəlliyi insanın dini və dünyası üçün faydasız olanı buraxmasındadır.",
-        "«Maraqlandırmayan» şeyin ölçüsü nəfsin istəyi deyil, şəriətdir.",
-        "Bu, xüsusən dilə aiddir: başqalarının işlərinə qarışmaq və boş söz insanın vaxtını və dinini zay edir.",
-      ],
-      en: [
-        "Islam has levels; its excellence lies in leaving what brings no benefit to one’s religion or worldly life.",
-        "What “does not concern” a person is measured by the Shariah, not by personal desire.",
-        "This applies especially to the tongue: meddling in others’ affairs and idle talk waste one’s time and religion.",
-      ],
-      ru: [
-        "Ислам имеет степени; его совершенство — в оставлении того, что не приносит пользы ни в религии, ни в мирской жизни.",
-        "Мерило того, что «не касается» человека, — шариат, а не прихоть.",
-        "Особенно это относится к языку: вмешательство в чужие дела и пустословие губят время и религию.",
-      ],
-      ar: [
-        "الإسلام يتفاضل، ومن حسنه ترك ما لا ينفع العبد في دينه ودنياه.",
-        "المعتبر في معرفة ما لا يعني هو الشرع لا الهوى.",
-        "وأكثر ما يدخل في ذلك حفظ اللسان، فالتدخل في شؤون الناس والفضول يضيّع الوقت والدين.",
-      ],
-      tr: [
-        "İslam derece derecedir; güzelliği, kişinin dinine ve dünyasına faydası olmayanı bırakmasındadır.",
-        "Kişiyi «ilgilendirmeyen» şeyin ölçüsü heva değil, şeriattır.",
-        "Bu özellikle dil içindir: başkalarının işlerine karışmak ve boş söz, vakti ve dini zayi eder.",
-      ],
-    },
-  },
-  {
-    n: 13,
-    title: {
-      az: "Qardaşın üçün özün üçün istədiyini istə",
-      en: "Love for your brother what you love for yourself",
-      ru: "Желай брату того же, что и себе",
-      ar: "يحب لأخيه ما يحب لنفسه",
-      tr: "Kardeşin için kendin için istediğini iste",
-    },
-    ar: "عَنْ أَبِي حَمْزَةَ أَنَسِ بْنِ مَالِكٍ رَضِيَ اللهُ عَنْهُ خَادِمِ رَسُولِ اللَّهِ صلى الله عليه وسلم عَنْ النَّبِيِّ صلى الله عليه وسلم قَالَ: لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ.",
-    text: {
-      az: "Allahın Rəsulunun (ﷺ) xidmətçisi Əbu Həmzə Ənəs ibn Malik (Allah ondan razı olsun) Peyğəmbərdən (ﷺ) rəvayət edir ki, o buyurdu: «Sizdən biriniz özü üçün istədiyini qardaşı üçün də istəməyincə (tam) iman gətirmiş olmaz».",
-      en: "From Abu Hamzah Anas ibn Malik (may Allah be pleased with him), the servant of the Messenger of Allah (ﷺ), that the Prophet (ﷺ) said: “None of you (truly) believes until he loves for his brother what he loves for himself.”",
-      ru: "Передаётся от Абу Хамзы Анаса ибн Малика (да будет доволен им Аллах), слуги Посланника Аллаха (ﷺ), что Пророк (ﷺ) сказал: «Не уверует (истинно) никто из вас, пока не станет желать своему брату того же, чего желает себе».",
-      tr: "Allah Resulü’nün (ﷺ) hizmetçisi Ebu Hamza Enes b. Malik’ten (Allah ondan razı olsun) rivayet edildiğine göre Peygamber (ﷺ) şöyle buyurdu: «Sizden biriniz kendisi için istediğini kardeşi için de istemedikçe (gerçek anlamda) iman etmiş olmaz».",
-    },
-    src: {
-      az: "Buxari 13, Müslim 45",
-      en: "al-Bukhari 13, Muslim 45",
-      ru: "аль-Бухари 13, Муслим 45",
-      ar: "البخاري 13، مسلم 45",
-      tr: "Buhari 13, Müslim 45",
-    },
-    benefits: {
-      az: [
-        "Burada nəfy imanın əslinin deyil, vacib kamilliyinin nəfyidir.",
-        "Qardaşına xeyir istəmək qəlbin həsəddən və kin-küdurətdən təmizliyinin əlamətidir.",
-        "Özün üçün istəmədiyini başqası üçün də istəməmək bu hədisin tələbidir.",
-        "Bu, müsəlmanlar arasında məhəbbəti və birliyi qoruyur.",
-      ],
-      en: [
-        "The negation here is of the obligatory completeness of faith, not of faith itself.",
-        "Wishing good for one’s brother is a sign that the heart is free of envy and rancour.",
-        "Likewise, one should dislike for others what one dislikes for oneself.",
-        "This preserves love and unity among the Muslims.",
-      ],
-      ru: [
-        "Здесь отрицается обязательное совершенство веры, а не сама вера.",
-        "Желание блага брату — признак того, что сердце свободно от зависти и злобы.",
-        "Точно так же следует не желать другим того, чего не желаешь себе.",
-        "Это сохраняет любовь и единство между мусульманами.",
-      ],
-      ar: [
-        "النفي هنا لكمال الإيمان الواجب لا لأصله.",
-        "محبة الخير للمسلمين علامة على سلامة القلب من الحسد والغل.",
-        "ومن لازمه أن يكره لأخيه ما يكره لنفسه.",
-        "في ذلك حفظ المحبة والألفة بين المسلمين.",
-      ],
-      tr: [
-        "Buradaki olumsuzluk imanın aslının değil, vacip olan kemalinin olumsuzluğudur.",
-        "Kardeşi için hayır istemek, kalbin hasetten ve kinden temiz olduğunun alametidir.",
-        "Aynı şekilde kendisi için istemediğini başkası için de istememelidir.",
-        "Bu, Müslümanlar arasındaki sevgiyi ve birliği korur.",
-      ],
-    },
-  },
-  {
-    n: 14,
-    title: {
-      az: "Müsəlmanın qanının haram olması",
-      en: "When a Muslim’s blood becomes lawful",
-      ru: "Когда дозволена кровь мусульманина",
-      ar: "حرمة دم المسلم إلا بإحدى ثلاث",
-      tr: "Müslümanın kanının haram oluşu",
-    },
-    ar: "عَنْ ابْنِ مَسْعُودٍ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم لَا يَحِلُّ دَمُ امْرِئٍ مُسْلِمٍ إلَّا بِإِحْدَى ثَلَاثٍ: الثَّيِّبُ الزَّانِي، وَالنَّفْسُ بِالنَّفْسِ، وَالتَّارِكُ لِدِينِهِ الْمُفَارِقُ لِلْجَمَاعَةِ.",
-    text: {
-      az: "İbn Məsud (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) buyurdu: “Müsəlman insanın qanı yalnız üç haldan biri ilə halal olur: evli zinakar, cana qarşı can və dinini tərk edib camaatdan ayrılan”».",
-      en: "From Ibn Mas’ud (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ) said: “The blood of a Muslim is not lawful except in one of three cases: the married adulterer, a life for a life, and the one who abandons his religion and separates from the community.”",
-      ru: "Передаётся, что Ибн Мас‘уд (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) сказал: “Не дозволена кровь мусульманина, кроме как в одном из трёх случаев: состоящий в браке прелюбодей, жизнь за жизнь и оставивший свою религию, отделившийся от общины”».",
-      tr: "İbn Mesud (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “Müslüman bir kişinin kanı ancak üç şeyden biriyle helal olur: evli olan zina eden, cana karşı can ve dinini terk edip cemaatten ayrılan”».",
-    },
-    src: {
-      az: "Buxari 6878, Müslim 1676",
-      en: "al-Bukhari 6878, Muslim 1676",
-      ru: "аль-Бухари 6878, Муслим 1676",
-      ar: "البخاري 6878، مسلم 1676",
-      tr: "Buhari 6878, Müslim 1676",
-    },
-    benefits: {
-      az: [
-        "Müsəlmanın qanı əsl etibarilə toxunulmazdır və yalnız şəri səbəblə halal ola bilər.",
-        "Bu cəzaları yalnız şəri hakim, sübut və məhkəmə ilə icra edir; fərdlərin özbaşına icrası haramdır.",
-        "Qisas hökmü cəmiyyətdə canların qorunmasına xidmət edir.",
-        "Dindən dönmək ən böyük cinayətlərdəndir, çünki o, dinin özünə qarşı çıxışdır.",
-      ],
-      en: [
-        "A Muslim’s blood is inviolable by default and becomes lawful only for a legal reason.",
-        "These penalties are carried out only by the legitimate authority after proof and judgement; individuals doing so on their own is forbidden.",
-        "The law of retribution (qisas) serves to protect lives in society.",
-        "Apostasy is among the gravest crimes, since it is a revolt against the religion itself.",
-      ],
-      ru: [
-        "Кровь мусульманина изначально неприкосновенна и дозволяется лишь по законной причине.",
-        "Эти наказания исполняет только законная власть после доказательства и суда; самовольное исполнение отдельными людьми запрещено.",
-        "Закон возмездия (кысас) служит защите жизней в обществе.",
-        "Вероотступничество — одно из тягчайших преступлений, ведь это выступление против самой религии.",
-      ],
-      ar: [
-        "الأصل في دم المسلم العصمة، ولا يحل إلا بسبب شرعي.",
-        "إقامة هذه الحدود إلى الإمام أو نائبه بعد الثبوت والقضاء، ولا يجوز للأفراد الافتيات في ذلك.",
-        "في القصاص حياة للناس وحفظ للنفوس.",
-        "الردة من أعظم الجرائم لأنها خروج على الدين نفسه.",
-      ],
-      tr: [
-        "Müslümanın kanı aslında dokunulmazdır ve ancak şer’i bir sebeple helal olur.",
-        "Bu cezaları ancak meşru yönetici, ispat ve yargıdan sonra uygular; fertlerin kendi başlarına uygulaması haramdır.",
-        "Kısas hükmü toplumda canların korunmasına hizmet eder.",
-        "Dinden dönmek en büyük suçlardandır; çünkü o, dinin kendisine karşı bir başkaldırıdır.",
-      ],
-    },
-  },
-  {
-    n: 15,
-    title: {
-      az: "Xeyir danış, qonşuya və qonağa hörmət et",
-      en: "Speak good, honour your neighbour and guest",
-      ru: "Говори благое, почитай соседа и гостя",
-      ar: "فليقل خيرًا أو ليصمت",
-      tr: "Hayır söyle, komşuya ve misafire ikram et",
-    },
-    ar: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ: مَنْ كَانَ يُؤْمِنُ بِاَللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ، وَمَنْ كَانَ يُؤْمِنُ بِاَللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيُكْرِمْ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاَللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيُكْرِمْ ضَيْفَهُ.",
-    text: {
-      az: "Əbu Hureyrədən (Allah ondan razı olsun) rəvayət olunur ki, Allahın Rəsulu (ﷺ) buyurdu: «Kim Allaha və Axirət gününə iman gətirirsə, ya xeyir danışsın, ya da sussun. Kim Allaha və Axirət gününə iman gətirirsə, qonşusuna hörmət etsin. Kim Allaha və Axirət gününə iman gətirirsə, qonağına hörmət etsin».",
-      en: "From Abu Hurayrah (may Allah be pleased with him) that the Messenger of Allah (ﷺ) said: “Whoever believes in Allah and the Last Day, let him speak good or keep silent. Whoever believes in Allah and the Last Day, let him honour his neighbour. Whoever believes in Allah and the Last Day, let him honour his guest.”",
-      ru: "Передаётся от Абу Хурайры (да будет доволен им Аллах), что Посланник Аллаха (ﷺ) сказал: «Кто верует в Аллаха и в Последний день, пусть говорит благое или молчит. Кто верует в Аллаха и в Последний день, пусть почитает своего соседа. Кто верует в Аллаха и в Последний день, пусть почитает своего гостя».",
-      tr: "Ebu Hureyre’den (Allah ondan razı olsun) rivayet edildiğine göre Allah Resulü (ﷺ) şöyle buyurdu: «Allah’a ve ahiret gününe iman eden ya hayır söylesin ya da sussun. Allah’a ve ahiret gününe iman eden komşusuna ikram etsin. Allah’a ve ahiret gününe iman eden misafirine ikram etsin».",
-    },
-    src: {
-      az: "Buxari 6018, Müslim 47",
-      en: "al-Bukhari 6018, Muslim 47",
-      ru: "аль-Бухари 6018, Муслим 47",
-      ar: "البخاري 6018، مسلم 47",
-      tr: "Buhari 6018, Müslim 47",
-    },
-    benefits: {
-      az: [
-        "Bu üç xislət imanın tələblərindəndir; onları tərk etmək imanın naqisliyinə dəlalət edir.",
-        "Danışmazdan əvvəl düşünmək lazımdır: söz xeyirdirsə, deyilir, deyilsə, susmaq daha xeyirlidir.",
-        "Qonşunun haqqı böyükdür: ona yaxşılıq etmək və əziyyət verməmək vacibdir.",
-        "Qonağa hörmət İslam əxlaqındandır və peyğəmbərlərin, xüsusən İbrahimin (ə) sünnəsidir.",
-      ],
-      en: [
-        "These three traits are requirements of faith; neglecting them indicates a deficiency in faith.",
-        "One should think before speaking: if the word is good, say it; otherwise silence is better.",
-        "The neighbour’s right is great: doing good to him and not harming him is obligatory.",
-        "Honouring the guest is part of Islamic character and the way of the prophets, especially Ibrahim (peace be upon him).",
-      ],
-      ru: [
-        "Эти три качества — требования веры; пренебрежение ими указывает на её недостаток.",
-        "Прежде чем говорить, следует подумать: если слово благое — сказать его, иначе молчание лучше.",
-        "Право соседа велико: обязательно делать ему добро и не причинять вреда.",
-        "Почитание гостя — часть исламского нрава и путь пророков, особенно Ибрахима (мир ему).",
-      ],
-      ar: [
-        "هذه الخصال الثلاث من مقتضيات الإيمان، وتركها دليل على نقصه.",
-        "على المرء أن يتفكّر قبل الكلام، فإن كان خيرًا تكلّم، وإلا فالصمت خير.",
-        "حق الجار عظيم، فيجب الإحسان إليه وكفّ الأذى عنه.",
-        "إكرام الضيف من أخلاق الإسلام ومن سنن الأنبياء، ولا سيما إبراهيم عليه السلام.",
-      ],
-      tr: [
-        "Bu üç haslet imanın gereklerindendir; onları terk etmek imanın eksikliğine delalet eder.",
-        "Konuşmadan önce düşünmelidir: söz hayırsa söylenir, değilse susmak daha hayırlıdır.",
-        "Komşunun hakkı büyüktür: ona iyilik etmek ve eziyet etmemek vaciptir.",
-        "Misafire ikram İslam ahlakındandır ve peygamberlerin, özellikle İbrahim’in (a.s.) sünnetidir.",
-      ],
-    },
-  },
-  {
-    n: 16,
-    title: {
-      az: "Qəzəblənmə",
-      en: "Do not become angry",
-      ru: "Не гневайся",
-      ar: "لا تغضب",
-      tr: "Öfkelenme",
-    },
-    ar: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ أَنَّ رَجُلًا قَالَ لِلنَّبِيِّ صلى الله عليه وسلم أَوْصِنِي. قَالَ: لَا تَغْضَبْ، فَرَدَّدَ مِرَارًا، قَالَ: لَا تَغْضَبْ.",
-    text: {
-      az: "Əbu Hureyrədən (Allah ondan razı olsun) rəvayət olunur ki, bir kişi Peyğəmbərə (ﷺ) dedi: «Mənə nəsihət et». O buyurdu: «Qəzəblənmə». Kişi bunu bir neçə dəfə təkrarladı, o isə hər dəfə: «Qəzəblənmə» – dedi.",
-      en: "From Abu Hurayrah (may Allah be pleased with him) that a man said to the Prophet (ﷺ): “Advise me.” He said: “Do not become angry.” The man repeated his request several times, and each time he said: “Do not become angry.”",
-      ru: "Передаётся от Абу Хурайры (да будет доволен им Аллах), что один человек сказал Пророку (ﷺ): «Дай мне наставление». Он сказал: «Не гневайся». Тот повторил просьбу несколько раз, и каждый раз он отвечал: «Не гневайся».",
-      tr: "Ebu Hureyre’den (Allah ondan razı olsun) rivayet edildiğine göre bir adam Peygamber’e (ﷺ): «Bana öğüt ver» dedi. O: «Öfkelenme» buyurdu. Adam isteğini birkaç kez tekrarladı; o her defasında: «Öfkelenme» buyurdu.",
-    },
-    src: {
-      az: "Buxari 6116",
-      en: "al-Bukhari 6116",
-      ru: "аль-Бухари 6116",
-      ar: "البخاري 6116",
-      tr: "Buhari 6116",
-    },
-    benefits: {
-      az: [
-        "Qəzəb bir çox pisliyin açarıdır; ondan çəkinmək bir çox xeyrin açarıdır.",
-        "Hədisin mənası: qəzəb doğuran səbəblərdən uzaq dur və qəzəbləndikdə ona uyma.",
-        "Qəzəbi söndürən vasitələrdən: şeytandan Allaha sığınmaq, susmaq, vəziyyəti dəyişmək və dəstəmaz almaq.",
-        "Allah üçün haqqın tapdanmasına qəzəblənmək isə tərifəlayiqdir, şəxsi intiqam üçün deyil.",
-      ],
-      en: [
-        "Anger is the key to much evil, and restraining it is the key to much good.",
-        "The meaning: avoid the causes of anger, and when angry, do not act upon it.",
-        "Means of extinguishing anger include seeking refuge in Allah from Satan, keeping silent, changing one’s position and making wudu.",
-        "Anger for Allah’s sake when His limits are violated is praiseworthy, but not anger for personal revenge.",
-      ],
-      ru: [
-        "Гнев — ключ ко многим бедам, а его сдерживание — ключ ко многому благу.",
-        "Смысл: избегай причин гнева, а разгневавшись, не действуй по его велению.",
-        "Средства, гасящие гнев: просить у Аллаха защиты от шайтана, молчать, менять положение тела, совершать омовение.",
-        "Гнев ради Аллаха при нарушении Его границ похвален, но не гнев ради личной мести.",
-      ],
-      ar: [
-        "الغضب مفتاح كثير من الشر، والتحرّز منه مفتاح كثير من الخير.",
-        "معنى الحديث: اجتنب أسباب الغضب، وإذا غضبت فلا تعمل بمقتضاه.",
-        "من أسباب تسكين الغضب: الاستعاذة بالله من الشيطان، والسكوت، وتغيير الهيئة، والوضوء.",
-        "الغضب لله إذا انتُهكت محارمه محمود، بخلاف الغضب للانتقام للنفس.",
-      ],
-      tr: [
-        "Öfke birçok kötülüğün anahtarıdır; ondan sakınmak birçok hayrın anahtarıdır.",
-        "Hadisin anlamı: öfkeye yol açan sebeplerden uzak dur ve öfkelendiğinde onun gereğiyle hareket etme.",
-        "Öfkeyi söndüren yollardan: şeytandan Allah’a sığınmak, susmak, duruşu değiştirmek ve abdest almak.",
-        "Allah’ın haramları çiğnendiğinde Allah için öfkelenmek övülmüştür; kişisel intikam için öfkelenmek değil.",
-      ],
-    },
-  },
-  {
-    n: 17,
-    title: {
-      az: "Hər işdə ehsan",
-      en: "Excellence in everything",
-      ru: "Ихсан во всём",
-      ar: "إن الله كتب الإحسان على كل شيء",
-      tr: "Her şeyde ihsan",
-    },
-    ar: "عَنْ أَبِي يَعْلَى شَدَّادِ بْنِ أَوْسٍ رَضِيَ اللهُ عَنْهُ عَنْ رَسُولِ اللَّهِ صلى الله عليه وسلم قَالَ: إنَّ اللَّهَ كَتَبَ الْإِحْسَانَ عَلَى كُلِّ شَيْءٍ، فَإِذَا قَتَلْتُمْ فَأَحْسِنُوا الْقِتْلَةَ، وَإِذَا ذَبَحْتُمْ فَأَحْسِنُوا الذِّبْحَةَ، وَلْيُحِدَّ أَحَدُكُمْ شَفْرَتَهُ، وَلْيُرِحْ ذَبِيحَتَهُ.",
-    text: {
-      az: "Əbu Yəla Şəddad ibn Əvs (Allah ondan razı olsun) Allahın Rəsulundan (ﷺ) rəvayət edir ki, o buyurdu: «Şübhəsiz, Allah hər şeydə ehsanı (gözəl etməyi) yazmışdır. Öldürdüyünüz zaman öldürməyi gözəl edin, kəsdiyiniz zaman kəsməyi gözəl edin. Sizdən biri bıçağını itiləsin və kəsdiyi heyvanı rahat etsin».",
-      en: "From Abu Ya’la Shaddad ibn Aws (may Allah be pleased with him) that the Messenger of Allah (ﷺ) said: “Allah has prescribed excellence (ihsan) in everything. So when you kill, kill well; and when you slaughter, slaughter well. Let each of you sharpen his blade and spare suffering to the animal he slaughters.”",
-      ru: "Передаётся от Абу Я‘ли Шаддада ибн Ауса (да будет доволен им Аллах), что Посланник Аллаха (ﷺ) сказал: «Поистине, Аллах предписал ихсан (совершенство) во всём. Поэтому, если убиваете, убивайте наилучшим образом, и если режете животное, режьте наилучшим образом. Пусть каждый из вас наточит свой нож и облегчит страдания животного».",
-      tr: "Ebu Ya’la Şeddad b. Evs’ten (Allah ondan razı olsun) rivayet edildiğine göre Allah Resulü (ﷺ) şöyle buyurdu: «Şüphesiz Allah her şeyde ihsanı (güzel yapmayı) farz kılmıştır. Öldürdüğünüzde güzel öldürün, kestiğinizde güzel kesin. Sizden biri bıçağını bilesin ve kestiği hayvanı rahatlatsın».",
-    },
-    src: {
-      az: "Müslim 1955",
-      en: "Muslim 1955",
-      ru: "Муслим 1955",
-      ar: "مسلم 1955",
-      tr: "Müslim 1955",
-    },
-    benefits: {
-      az: [
-        "Ehsan yalnız ibadətdə deyil, insanlarla və heyvanlarla rəftar daxil olmaqla hər işdə tələb olunur.",
-        "Qisas və ya şəri cəza icra edilərkən belə əziyyət verməmək və eybəcərlik etməmək lazımdır.",
-        "Heyvanı kəsərkən bıçağı itiləmək, ona əziyyət verməmək İslamın mərhəmətindəndir.",
-      ],
-      en: [
-        "Excellence is required not only in worship but in everything, including dealings with people and animals.",
-        "Even when carrying out retribution or a legal penalty, needless suffering and mutilation are forbidden.",
-        "Sharpening the blade and sparing the animal suffering when slaughtering shows the mercy of Islam.",
-      ],
-      ru: [
-        "Совершенство требуется не только в поклонении, но и во всём, включая обращение с людьми и животными.",
-        "Даже при исполнении возмездия или законного наказания запрещены лишние мучения и обезображивание.",
-        "Заточить нож и не мучить животное при забое — проявление милосердия ислама.",
-      ],
-      ar: [
-        "الإحسان مطلوب في كل شيء، لا في العبادة فقط، بل في معاملة الناس والحيوان.",
-        "حتى في القصاص وإقامة الحد لا يجوز التعذيب ولا التمثيل.",
-        "إحداد الشفرة وإراحة الذبيحة من رحمة الإسلام بالحيوان.",
-      ],
-      tr: [
-        "İhsan sadece ibadette değil, insanlara ve hayvanlara muamele dahil her şeyde istenir.",
-        "Kısas veya şer’i ceza uygulanırken bile gereksiz eziyet ve müsle (organ kesme) yasaktır.",
-        "Keserken bıçağı bilemek ve hayvana eziyet etmemek İslam’ın merhametindendir.",
-      ],
-    },
-  },
-  {
-    n: 18,
-    title: {
-      az: "Harada olsan Allahdan qorx",
-      en: "Fear Allah wherever you are",
-      ru: "Бойся Аллаха, где бы ты ни был",
-      ar: "اتق الله حيثما كنت",
-      tr: "Nerede olursan ol Allah’tan kork",
-    },
-    ar: "عَنْ أَبِي ذَرٍّ جُنْدَبِ بْنِ جُنَادَةَ، وَأَبِي عَبْدِ الرَّحْمَنِ مُعَاذِ بْنِ جَبَلٍ رَضِيَ اللَّهُ عَنْهُمَا، عَنْ رَسُولِ اللَّهِ صلى الله عليه وسلم قَالَ: اتَّقِ اللَّهَ حَيْثُمَا كُنْت، وَأَتْبِعْ السَّيِّئَةَ الْحَسَنَةَ تَمْحُهَا، وَخَالِقْ النَّاسَ بِخُلُقٍ حَسَنٍ.",
-    text: {
-      az: "Əbu Zərr Cündəb ibn Cünadə və Əbu Əbdürrəhman Muaz ibn Cəbəl (Allah onlardan razı olsun) Allahın Rəsulundan (ﷺ) rəvayət edirlər ki, o buyurdu: «Harada olursansa, Allahdan qorx; pisliyin ardınca yaxşılıq et ki, onu silsin; insanlarla gözəl əxlaqla rəftar et».",
-      en: "From Abu Dharr Jundub ibn Junadah and Abu Abd ar-Rahman Mu’adh ibn Jabal (may Allah be pleased with them both) that the Messenger of Allah (ﷺ) said: “Fear Allah wherever you are; follow a bad deed with a good deed and it will wipe it out; and treat people with good character.”",
-      ru: "Передаётся от Абу Зарра Джундуба ибн Джунады и Абу ‘Абд ар-Рахмана Му‘аза ибн Джабаля (да будет доволен Аллах ими обоими), что Посланник Аллаха (ﷺ) сказал: «Бойся Аллаха, где бы ты ни был; вслед за дурным поступком соверши добрый — он сотрёт его; и обходись с людьми благонравно».",
-      tr: "Ebu Zer Cündeb b. Cünade ve Ebu Abdurrahman Muaz b. Cebel’den (Allah ikisinden de razı olsun) rivayet edildiğine göre Allah Resulü (ﷺ) şöyle buyurdu: «Nerede olursan ol Allah’tan kork; kötülüğün ardından iyilik yap ki onu silsin; insanlara güzel ahlakla davran».",
-    },
-    src: {
-      az: "Tirmizi 1987; o dedi: «həsən», bəzi nüsxələrdə «həsən səhih»",
-      en: "at-Tirmidhi 1987; he said “hasan”, and in some copies “hasan sahih”",
-      ru: "ат-Тирмизи 1987; он сказал: «хасан», а в некоторых списках — «хасан сахих»",
-      ar: "الترمذي 1987، وقال: حديث حسن، وفي بعض النسخ: حسن صحيح",
-      tr: "Tirmizi 1987; «hasen» dedi, bazı nüshalarda «hasen sahih»",
-    },
-    benefits: {
-      az: [
-        "Təqva gizlində də, aşkarda da tələb olunur: Allahın əmrlərini yerinə yetirmək, qadağalarından çəkinmək.",
-        "Yaxşı əməllər, xüsusən tövbə ilə birlikdə, kiçik günahları silir.",
-        "Hədis Allahın haqqını (təqva) və insanların haqqını (gözəl əxlaq) birləşdirir.",
-      ],
-      en: [
-        "Taqwa is required in private and in public: doing what Allah commands and avoiding what He forbids.",
-        "Good deeds, especially together with repentance, wipe out minor sins.",
-        "The hadith combines the right of Allah (taqwa) and the rights of people (good character).",
-      ],
-      ru: [
-        "Богобоязненность требуется и втайне, и явно: исполнять веления Аллаха и избегать Его запретов.",
-        "Благие дела, особенно вместе с покаянием, стирают малые грехи.",
-        "Хадис объединяет право Аллаха (богобоязненность) и права людей (благой нрав).",
-      ],
-      ar: [
-        "التقوى مطلوبة في السر والعلانية: بفعل أوامر الله واجتناب نواهيه.",
-        "الحسنات ولا سيما مع التوبة تمحو الصغائر.",
-        "جمع الحديث بين حق الله بالتقوى وحق الناس بحسن الخلق.",
-      ],
-      tr: [
-        "Takva gizlide de açıkta da istenir: Allah’ın emirlerini yapmak ve yasaklarından kaçınmak.",
-        "İyilikler, özellikle tövbe ile birlikte, küçük günahları siler.",
-        "Hadis, Allah’ın hakkını (takva) ve insanların hakkını (güzel ahlak) bir araya getirir.",
-      ],
-    },
-  },
-  {
-    n: 19,
-    title: {
-      az: "Allahı qoru ki, O da səni qorusun",
-      en: "Be mindful of Allah and He will protect you",
-      ru: "Храни Аллаха — и Он сохранит тебя",
-      ar: "احفظ الله يحفظك",
-      tr: "Allah’ı gözet ki O da seni korusun",
-    },
-    ar: "عَنْ عَبْدِ اللَّهِ بْنِ عَبَّاسٍ رَضِيَ اللَّهُ عَنْهُمَا قَالَ: كُنْت خَلْفَ رَسُولِ اللَّهِ صلى الله عليه وسلم يَوْمًا، فَقَالَ: يَا غُلَامِ! إنِّي أُعَلِّمُك كَلِمَاتٍ: احْفَظْ اللَّهَ يَحْفَظْك، احْفَظْ اللَّهَ تَجِدْهُ تُجَاهَك، إذَا سَأَلْت فَاسْأَلْ اللَّهَ، وَإِذَا اسْتَعَنْت فَاسْتَعِنْ بِاَللَّهِ، وَاعْلَمْ أَنَّ الْأُمَّةَ لَوْ اجْتَمَعَتْ عَلَى أَنْ يَنْفَعُوك بِشَيْءٍ لَمْ يَنْفَعُوك إلَّا بِشَيْءٍ قَدْ كَتَبَهُ اللَّهُ لَك، وَإِنْ اجْتَمَعُوا عَلَى أَنْ يَضُرُّوك بِشَيْءٍ لَمْ يَضُرُّوك إلَّا بِشَيْءٍ قَدْ كَتَبَهُ اللَّهُ عَلَيْك؛ رُفِعَتْ الْأَقْلَامُ، وَجَفَّتْ الصُّحُفُ. وَفِي رِوَايَةِ غَيْرِ التِّرْمِذِيِّ: «احْفَظْ اللَّهَ تَجِدْهُ أَمَامَك، تَعَرَّفْ إلَى اللَّهِ فِي الرَّخَاءِ يَعْرِفُك فِي الشِّدَّةِ، وَاعْلَمْ أَنَّ مَا أَخْطَأَك لَمْ يَكُنْ لِيُصِيبَك، وَمَا أَصَابَك لَمْ يَكُنْ لِيُخْطِئَك، وَاعْلَمْ أَنَّ النَّصْرَ مَعَ الصَّبْرِ، وَأَنْ الْفَرَجَ مَعَ الْكَرْبِ، وَأَنَّ مَعَ الْعُسْرِ يُسْرًا»",
-    text: {
-      az: "Abdullah ibn Abbas (Allah onlardan razı olsun) dedi: «Bir gün Allahın Rəsulunun (ﷺ) arxasında idim. O buyurdu: “Ey oğlan, sənə bir neçə kəlmə öyrədirəm: Allahı (Onun hədlərini) qoru ki, O da səni qorusun. Allahı qoru ki, Onu qarşında tapasan. İstədikdə Allahdan istə, kömək dilədikdə Allahdan kömək dilə. Bil ki, bütün ümmət sənə bir fayda vermək üçün toplaşsa, sənə Allahın sənin üçün yazdığından başqa heç bir fayda verə bilməz. Sənə bir zərər vermək üçün toplaşsalar, sənə Allahın sənin əleyhinə yazdığından başqa heç bir zərər verə bilməzlər. Qələmlər qaldırılmış, səhifələr qurumuşdur”». Tirmizidən başqasının rəvayətində isə: «Allahı qoru ki, Onu önündə tapasan. Rahatlıqda Allahı tanı ki, O da səni çətinlikdə tanısın. Bil ki, sənə dəyməyən şey sənə dəyəsi deyildi, sənə dəyən şey isə səndən yan keçəsi deyildi. Bil ki, zəfər səbrlə, qurtuluş sıxıntı ilə, çətinliklə birlikdə isə asanlıq vardır».",
-      en: "From Abdullah ibn Abbas (may Allah be pleased with them both), who said: One day I was behind the Messenger of Allah (ﷺ), and he said: “O boy, I will teach you some words: Be mindful of Allah and He will protect you. Be mindful of Allah and you will find Him before you. When you ask, ask Allah; and when you seek help, seek help from Allah. Know that if the whole nation gathered to benefit you with something, they would not benefit you except with what Allah has already written for you; and if they gathered to harm you with something, they would not harm you except with what Allah has already written against you. The pens have been lifted and the pages have dried.” In a narration other than at-Tirmidhi’s: “Be mindful of Allah and you will find Him in front of you. Get to know Allah in prosperity and He will know you in hardship. Know that what missed you was never going to befall you, and what befell you was never going to miss you. Know that victory comes with patience, relief comes with distress, and with hardship comes ease.”",
-      ru: "Передаётся, что ‘Абдуллах ибн ‘Аббас (да будет доволен Аллах ими обоими) сказал: «Однажды я сидел позади Посланника Аллаха (ﷺ), и он сказал: “О юноша, я научу тебя словам: храни Аллаха — и Он сохранит тебя; храни Аллаха — и найдёшь Его перед собой. Если просишь — проси Аллаха, а если ищешь помощи — ищи её у Аллаха. Знай, что если вся община соберётся, чтобы принести тебе пользу, она принесёт тебе пользу лишь в том, что Аллах уже предписал тебе; а если соберутся, чтобы навредить тебе, то навредят тебе лишь тем, что Аллах уже предписал против тебя. Перья подняты, а свитки высохли”». В версии, переданной не ат-Тирмизи: «Храни Аллаха — и найдёшь Его впереди себя. Знай Аллаха в благополучии — и Он узнает тебя в беде. Знай, что то, что миновало тебя, не должно было тебя постичь, а то, что постигло тебя, не должно было тебя миновать. Знай, что победа — с терпением, облегчение — со скорбью, а с тягостью — лёгкость».",
-      tr: "Abdullah b. Abbas (Allah ikisinden de razı olsun) şöyle dedi: «Bir gün Allah Resulü’nün (ﷺ) arkasındaydım. Bana şöyle buyurdu: “Ey çocuk, sana birkaç söz öğreteyim: Allah’ı (O’nun sınırlarını) gözet ki O da seni korusun. Allah’ı gözet ki O’nu karşında bulasın. İstediğinde Allah’tan iste, yardım dilediğinde Allah’tan yardım dile. Bil ki bütün ümmet sana bir fayda vermek için toplansa, Allah’ın senin için yazdığından başka bir fayda veremezler. Sana bir zarar vermek için toplansalar, Allah’ın senin aleyhine yazdığından başka bir zarar veremezler. Kalemler kaldırılmış, sayfalar kurumuştur”». Tirmizi dışındakilerin rivayetinde ise: «Allah’ı gözet ki O’nu önünde bulasın. Bollukta Allah’ı tanı ki O da seni darlıkta tanısın. Bil ki sana isabet etmeyen şey zaten sana isabet edecek değildi; sana isabet eden şey de seni ıskalayacak değildi. Bil ki zafer sabırla, kurtuluş sıkıntıyla, zorlukla birlikte de kolaylık vardır».",
-    },
-    src: {
-      az: "Tirmizi 2516; o dedi: «həsən səhih». İkinci rəvayət Tirmizidən başqasınındır (Əhməd)",
-      en: "at-Tirmidhi 2516; he said “hasan sahih”. The second wording is from a narrator other than at-Tirmidhi (Ahmad)",
-      ru: "ат-Тирмизи 2516; он сказал: «хасан сахих». Вторая версия — не у ат-Тирмизи (Ахмад)",
-      ar: "الترمذي 2516، وقال: حسن صحيح. والرواية الأخرى لغير الترمذي (أحمد)",
-      tr: "Tirmizi 2516; «hasen sahih» dedi. İkinci rivayet Tirmizi dışındakilerindir (Ahmed)",
-    },
-    benefits: {
-      az: [
-        "Allahı qorumaq — Onun hədlərini, haqlarını və əmrlərini qorumaqdır; əvəzində Allah bəndəni dinində və dünyasında qoruyur.",
-        "Dua və kömək diləmək ibadətdir; yalnız Allahdan istənilməlidir — bu, tövhidin əsasıdır.",
-        "Qədərə iman qəlbə rahatlıq verir: məxluqlar Allahın yazdığından kənar fayda və ya zərər verə bilməz.",
-        "Səbir zəfərin, sıxıntı qurtuluşun, çətinlik isə asanlığın müjdəçisidir.",
-        "Uşaqlara və gənclərə əqidə əsaslarını erkən öyrətmək Peyğəmbərin (ﷺ) yoludur.",
-      ],
-      en: [
-        "Being mindful of Allah means guarding His limits, rights and commands; in return Allah protects His servant in his religion and worldly life.",
-        "Supplication and seeking help are worship and must be directed to Allah alone — this is the core of tawhid.",
-        "Belief in the decree brings peace: no creature can benefit or harm beyond what Allah has written.",
-        "Patience heralds victory, distress heralds relief, and hardship heralds ease.",
-        "Teaching children and youth the foundations of belief early is the way of the Prophet (ﷺ).",
-      ],
-      ru: [
-        "Хранить Аллаха — значит соблюдать Его границы, права и веления; взамен Аллах хранит раба в религии и мирской жизни.",
-        "Мольба и просьба о помощи — поклонение, и обращать их следует только к Аллаху — это суть единобожия.",
-        "Вера в предопределение приносит покой: никто из творений не принесёт пользы или вреда сверх предписанного Аллахом.",
-        "Терпение предвещает победу, скорбь — облегчение, а тягость — лёгкость.",
-        "Учить детей и молодёжь основам веры с ранних лет — путь Пророка (ﷺ).",
-      ],
-      ar: [
-        "حفظ الله: حفظ حدوده وحقوقه وأوامره، وجزاؤه أن يحفظ الله العبد في دينه ودنياه.",
-        "الدعاء والاستعانة عبادة لا تُصرف إلا لله، وهذا أصل التوحيد.",
-        "الإيمان بالقدر يورث الطمأنينة، فلا يملك الخلق نفعًا ولا ضرًا إلا بما كتبه الله.",
-        "الصبر طريق النصر، والكرب مقدمة الفرج، ومع العسر يسر.",
-        "تعليم الصغار أصول العقيدة مبكرًا من هدي النبي ﷺ.",
-      ],
-      tr: [
-        "Allah’ı gözetmek, O’nun sınırlarını, haklarını ve emirlerini korumaktır; karşılığında Allah kulunu dininde ve dünyasında korur.",
-        "Dua ve yardım dilemek ibadettir; yalnızca Allah’a yöneltilmelidir — bu, tevhidin özüdür.",
-        "Kadere iman kalbe huzur verir: yaratılmışlar Allah’ın yazdığının dışında fayda veya zarar veremez.",
-        "Sabır zaferin, sıkıntı kurtuluşun, zorluk da kolaylığın habercisidir.",
-        "Çocuklara ve gençlere akide esaslarını erkenden öğretmek Peygamber’in (ﷺ) yoludur.",
-      ],
-    },
-  },
-  {
-    n: 20,
-    title: {
-      az: "Həya",
-      en: "Modesty (haya)",
-      ru: "Стыдливость",
-      ar: "الحياء",
-      tr: "Hayâ",
-    },
-    ar: "عَنْ أَبِي مَسْعُودٍ عُقْبَةَ بْنِ عَمْرٍو الْأَنْصَارِيِّ الْبَدْرِيِّ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم إنَّ مِمَّا أَدْرَكَ النَّاسُ مِنْ كَلَامِ النُّبُوَّةِ الْأُولَى: إذَا لَمْ تَسْتَحِ فَاصْنَعْ مَا شِئْت.",
-    text: {
-      az: "Əbu Məsud Uqbə ibn Amr əl-Ənsari əl-Bədri (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) buyurdu: “İnsanların ilk peyğəmbərlik sözlərindən əldə etdiyi şeylərdən biri də budur: Əgər həya etmirsənsə, istədiyini et”».",
-      en: "From Abu Mas’ud Uqbah ibn Amr al-Ansari al-Badri (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ) said: “Among what people have obtained from the words of the earliest prophethood is: If you feel no shame, then do as you wish.”",
-      ru: "Передаётся, что Абу Мас‘уд ‘Укба ибн ‘Амр аль-Ансари аль-Бадри (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) сказал: “Поистине, из того, что дошло до людей из слов первого пророчества: если не стыдишься, делай что хочешь”».",
-      tr: "Ebu Mesud Ukbe b. Amr el-Ensari el-Bedri (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “İnsanların ilk peygamberlik sözlerinden elde ettiği şeylerden biri de şudur: Utanmıyorsan dilediğini yap”».",
-    },
-    src: {
-      az: "Buxari 3483",
-      en: "al-Bukhari 3483",
-      ru: "аль-Бухари 3483",
-      ar: "البخاري 3483",
-      tr: "Buhari 3483",
-    },
-    benefits: {
-      az: [
-        "Həya bütün peyğəmbərlərin şəriətlərində tərif olunmuş əxlaqdır və onlardan qalan irsdir.",
-        "Hədisdə xəbərdarlıq vardır: həyası olmayan heç bir pislikdən çəkinməz.",
-        "Həmçinin mənası: etdiyin iş utanılası deyilsə, onu et.",
-        "Həqiqi həya haqqı söyləməyə və elm öyrənməyə mane olmur.",
-      ],
-      en: [
-        "Modesty is a praised trait in the laws of all prophets and part of what remains of their legacy.",
-        "The hadith carries a warning: one without modesty refrains from no evil.",
-        "It also means: if what you are doing is not shameful, then do it.",
-        "True modesty does not prevent one from speaking the truth or seeking knowledge.",
-      ],
-      ru: [
-        "Стыдливость — качество, восхваляемое в законах всех пророков, и часть оставшегося от них наследия.",
-        "В хадисе предостережение: у кого нет стыда, тот не удержится ни от какого зла.",
-        "Также смысл: если то, что ты делаешь, не постыдно, делай это.",
-        "Истинная стыдливость не мешает говорить правду и искать знание.",
-      ],
-      ar: [
-        "الحياء خلق محمود في شرائع الأنبياء كلها، وهو مما بقي من ميراث النبوة.",
-        "في الحديث تهديد: من لا حياء له لا يمتنع من شيء من الشر.",
-        "ومن معانيه: إذا كان ما تفعله لا يُستحيا منه فافعله.",
-        "الحياء الحقيقي لا يمنع من قول الحق ولا من طلب العلم.",
-      ],
-      tr: [
-        "Hayâ bütün peygamberlerin şeriatlarında övülen bir ahlaktır ve onlardan kalan mirastandır.",
-        "Hadiste bir uyarı vardır: utanmayan kimse hiçbir kötülükten çekinmez.",
-        "Bir anlamı da şudur: yaptığın şey utanılacak bir şey değilse onu yap.",
-        "Gerçek hayâ, hakkı söylemeye ve ilim öğrenmeye engel olmaz.",
-      ],
-    },
-  },
-  {
-    n: 21,
-    title: {
-      az: "«Allaha iman gətirdim» de, sonra düz ol",
-      en: "Say “I believe in Allah”, then be upright",
-      ru: "Скажи: «Уверовал я в Аллаха», а затем будь стоек",
-      ar: "قل آمنت بالله ثم استقم",
-      tr: "«Allah’a iman ettim» de, sonra dosdoğru ol",
-    },
-    ar: "عَنْ أَبِي عَمْرٍو وَقِيلَ: أَبِي عَمْرَةَ سُفْيَانَ بْنِ عَبْدِ اللَّهِ رَضِيَ اللهُ عَنْهُ قَالَ: قُلْت: يَا رَسُولَ اللَّهِ! قُلْ لِي فِي الْإِسْلَامِ قَوْلًا لَا أَسْأَلُ عَنْهُ أَحَدًا غَيْرَك؛ قَالَ: قُلْ: آمَنْت بِاَللَّهِ ثُمَّ اسْتَقِمْ.",
-    text: {
-      az: "Əbu Amr – və ya deyildiyi kimi, Əbu Amra – Süfyan ibn Abdullah (Allah ondan razı olsun) dedi: «Dedim: “Ey Allahın Rəsulu, mənə İslam barədə elə bir söz de ki, bu barədə səndən başqa heç kəsdən soruşmayım”. O buyurdu: “De: Allaha iman gətirdim, sonra düz ol”».",
-      en: "From Abu Amr — and it is also said Abu Amrah — Sufyan ibn Abdullah (may Allah be pleased with him), who said: I said: “O Messenger of Allah, tell me something about Islam that I will not need to ask anyone about besides you.” He said: “Say: I believe in Allah, and then be upright.”",
-      ru: "Передаётся, что Абу ‘Амр — а говорят, Абу ‘Амра — Суфьян ибн ‘Абдуллах (да будет доволен им Аллах) сказал: «Я сказал: “О Посланник Аллаха, скажи мне об исламе такое слово, о котором я не стану спрашивать никого, кроме тебя”. Он сказал: “Скажи: уверовал я в Аллаха, — а затем будь стоек”».",
-      tr: "Ebu Amr — ya da denildiği gibi Ebu Amra — Süfyan b. Abdullah (Allah ondan razı olsun) şöyle dedi: «“Ey Allah’ın Resulü, bana İslam hakkında öyle bir söz söyle ki, onu senden başka kimseye sormayayım” dedim. “De ki: Allah’a iman ettim; sonra dosdoğru ol” buyurdu».",
-    },
-    src: {
-      az: "Müslim 38",
-      en: "Muslim 38",
-      ru: "Муслим 38",
-      ar: "مسلم 38",
-      tr: "Müslim 38",
-    },
-    benefits: {
-      az: [
-        "Bu qısa vəsiyyət bütün dini cəmləyir: qəlbdə iman, sonra əməldə istiqamət.",
-        "İstiqamət — sağa-sola meyl etmədən vacibləri yerinə yetirmək və haramları tərk etməklə Allahın yolunda sabit qalmaqdır.",
-        "İnsan istiqamətdə qüsura yol verərsə, istiğfarla onu tamamlamalıdır.",
-      ],
-      en: [
-        "This brief counsel gathers the whole religion: faith in the heart, then uprightness in deeds.",
-        "Uprightness means staying firm on Allah’s path by fulfilling obligations and leaving prohibitions without deviating.",
-        "When one falls short in uprightness, one should make up for it by seeking forgiveness.",
-      ],
-      ru: [
-        "Это краткое наставление охватывает всю религию: вера в сердце, а затем стойкость в делах.",
-        "Стойкость — твёрдо держаться пути Аллаха, исполняя обязательное и оставляя запретное, не уклоняясь в стороны.",
-        "Если человек допускает упущения в стойкости, он восполняет их просьбой о прощении.",
-      ],
-      ar: [
-        "هذه الوصية الجامعة تجمع الدين كله: الإيمان بالقلب ثم الاستقامة بالعمل.",
-        "الاستقامة: لزوم الصراط المستقيم بفعل الواجبات وترك المحرمات من غير ميل.",
-        "ومن قصّر في الاستقامة جبر ذلك بالاستغفار.",
-      ],
-      tr: [
-        "Bu kısa öğüt bütün dini toplar: kalpte iman, sonra amelde istikamet.",
-        "İstikamet, sağa sola sapmadan farzları yerine getirip haramları terk ederek Allah’ın yolunda sebat etmektir.",
-        "İstikamette kusur eden, bunu istiğfarla telafi etmelidir.",
-      ],
-    },
-  },
-  {
-    n: 22,
-    title: {
-      az: "Fərzləri yerinə yetirən Cənnətə girər",
-      en: "Fulfilling the obligations leads to Paradise",
-      ru: "Исполнение обязательного ведёт в Рай",
-      ar: "أداء الفرائض طريق الجنة",
-      tr: "Farzları yerine getiren cennete girer",
-    },
-    ar: "عَنْ أَبِي عَبْدِ اللَّهِ جَابِرِ بْنِ عَبْدِ اللَّهِ الْأَنْصَارِيِّ رَضِيَ اللَّهُ عَنْهُمَا: أَنَّ رَجُلًا سَأَلَ رَسُولَ اللَّهِ صلى الله عليه وسلم فَقَالَ: أَرَأَيْت إذَا صَلَّيْت الْمَكْتُوبَاتِ، وَصُمْت رَمَضَانَ، وَأَحْلَلْت الْحَلَالَ، وَحَرَّمْت الْحَرَامَ، وَلَمْ أَزِدْ عَلَى ذَلِكَ شَيْئًا؛ أَأَدْخُلُ الْجَنَّةَ؟ قَالَ: نَعَمْ.",
-    text: {
-      az: "Əbu Abdullah Cabir ibn Abdullah əl-Ənsaridən (Allah onlardan razı olsun) rəvayət olunur ki, bir kişi Allahın Rəsulundan (ﷺ) soruşub dedi: «Nə deyirsən, əgər fərz namazları qılsam, Ramazan orucunu tutsam, halalı halal, haramı haram bilsəm və bunun üzərinə heç nə artırmasam, Cənnətə girərəmmi?» O buyurdu: «Bəli».",
-      en: "From Abu Abdullah Jabir ibn Abdullah al-Ansari (may Allah be pleased with them both) that a man asked the Messenger of Allah (ﷺ): “What do you think: if I pray the obligatory prayers, fast Ramadan, treat the lawful as lawful and the unlawful as unlawful, and add nothing to that, will I enter Paradise?” He said: “Yes.”",
-      ru: "Передаётся от Абу ‘Абдуллаха Джабира ибн ‘Абдуллаха аль-Ансари (да будет доволен Аллах ими обоими), что один человек спросил Посланника Аллаха (ﷺ): «Как ты думаешь, если я буду совершать обязательные молитвы, поститься в Рамадан, считать дозволенное дозволенным, а запретное запретным и ничего не добавлю к этому, войду ли я в Рай?» Он сказал: «Да».",
-      tr: "Ebu Abdullah Cabir b. Abdullah el-Ensari’den (Allah ikisinden de razı olsun) rivayet edildiğine göre bir adam Allah Resulü’ne (ﷺ) şöyle sordu: «Ne dersin, farz namazları kılsam, Ramazan orucunu tutsam, helali helal, haramı haram kabul etsem ve buna hiçbir şey eklemesem cennete girer miyim?» O: «Evet» buyurdu.",
-    },
-    src: {
-      az: "Müslim 15",
-      en: "Muslim 15",
-      ru: "Муслим 15",
-      ar: "مسلم 15",
-      tr: "Müslim 15",
-    },
-    benefits: {
-      az: [
-        "Fərzləri yerinə yetirib haramlardan çəkinən kəs Allahın fəzli ilə Cənnətə girər.",
-        "Halalı halal bilmək ona etiqad etmək, haramı haram bilmək isə ona etiqad edib ondan çəkinməkdir.",
-        "Nafilələr fərzlərdəki qüsurları tamamlayır və dərəcələri yüksəldir, buna görə onlara rəğbət göstərilməlidir.",
-        "Zəkat və həccin xatırlanmaması onların o vaxt vacib olmaması və ya sualı verənə aid olmaması ilə izah edilir.",
-      ],
-      en: [
-        "Whoever fulfils the obligations and avoids the prohibitions enters Paradise by Allah’s grace.",
-        "Treating the lawful as lawful means believing it to be so; treating the unlawful as unlawful means believing it forbidden and avoiding it.",
-        "Voluntary deeds make up for shortcomings in obligations and raise one’s rank, so they should be pursued.",
-        "Zakah and Hajj are not mentioned, either because they were not yet obligatory or did not apply to the questioner.",
-      ],
-      ru: [
-        "Тот, кто исполняет обязательное и избегает запретного, войдёт в Рай по милости Аллаха.",
-        "Считать дозволенное дозволенным — убеждение в этом, а запретное запретным — убеждение и отказ от него.",
-        "Добровольные дела восполняют недостатки в обязательном и возвышают степень, поэтому к ним стоит стремиться.",
-        "Закят и хадж не упомянуты, поскольку ещё не были обязательны или не касались спрашивавшего.",
-      ],
-      ar: [
-        "من أدّى الفرائض واجتنب المحرمات دخل الجنة بفضل الله.",
-        "تحليل الحلال اعتقاد حلّه، وتحريم الحرام اعتقاد حرمته مع اجتنابه.",
-        "النوافل تجبر نقص الفرائض وترفع الدرجات، فينبغي الحرص عليها.",
-        "لم تُذكر الزكاة والحج إما لأنهما لم يُفرضا بعد، أو لأن السائل لم يكن ممن تجب عليه.",
-      ],
-      tr: [
-        "Farzları yerine getirip haramlardan kaçınan, Allah’ın lütfuyla cennete girer.",
-        "Helali helal kabul etmek ona inanmak; haramı haram kabul etmek ise haram olduğuna inanıp ondan kaçınmaktır.",
-        "Nafileler farzlardaki eksikleri tamamlar ve dereceleri yükseltir; bu yüzden onlara özen gösterilmelidir.",
-        "Zekât ve haccın zikredilmemesi, o vakit henüz farz olmamaları veya soranı ilgilendirmemeleriyle açıklanır.",
-      ],
-    },
-  },
-  {
-    n: 23,
-    title: {
-      az: "Təharət imanın yarısıdır",
-      en: "Purity is half of faith",
-      ru: "Чистота — половина веры",
-      ar: "الطهور شطر الإيمان",
-      tr: "Temizlik imanın yarısıdır",
-    },
-    ar: "عَنْ أَبِي مَالِكٍ الْحَارِثِ بْنِ عَاصِمٍ الْأَشْعَرِيِّ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم الطَّهُورُ شَطْرُ الْإِيمَانِ، وَالْحَمْدُ لِلَّهِ تَمْلَأُ الْمِيزَانَ، وَسُبْحَانَ اللَّهِ وَالْحَمْدُ لِلَّهِ تَمْلَآنِ -أَوْ: تَمْلَأُ- مَا بَيْنَ السَّمَاءِ وَالْأَرْضِ، وَالصَّلَاةُ نُورٌ، وَالصَّدَقَةُ بُرْهَانٌ، وَالصَّبْرُ ضِيَاءٌ، وَالْقُرْآنُ حُجَّةٌ لَك أَوْ عَلَيْك، كُلُّ النَّاسِ يَغْدُو، فَبَائِعٌ نَفْسَهُ فَمُعْتِقُهَا أَوْ مُوبِقُهَا.",
-    text: {
-      az: "Əbu Malik Haris ibn Asim əl-Əşəri (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) buyurdu: “Təharət imanın yarısıdır. «Əlhəmdulillah» tərəzini doldurur. «Subhanəllah» və «Əlhəmdulillah» göylə yer arasını doldurur (və ya doldurar). Namaz nurdur, sədəqə dəlildir, səbr işıqdır, Quran isə ya sənin xeyrinə, ya da əleyhinə dəlildir. Hər kəs səhər çıxır və özünü satır: ya onu azad edir, ya da həlak edir”».",
-      en: "From Abu Malik al-Harith ibn Asim al-Ash’ari (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ) said: “Purity is half of faith. ‘Al-hamdu lillah’ fills the scale, and ‘Subhan Allah’ and ‘al-hamdu lillah’ fill — or: fills — what is between the heavens and the earth. Prayer is light, charity is proof, patience is illumination, and the Quran is an argument for you or against you. Everyone goes out in the morning and sells himself, either freeing himself or destroying himself.”",
-      ru: "Передаётся, что Абу Малик аль-Харис ибн ‘Асым аль-Аш‘ари (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) сказал: “Чистота — половина веры. «Аль-хамду лиЛлях» заполняет весы, а «Субхана-Ллах» и «аль-хамду лиЛлях» заполняют (или: заполняет) то, что между небесами и землёй. Молитва — свет, милостыня — доказательство, терпение — сияние, а Коран — довод за тебя или против тебя. Все люди выходят с утра и продают себя: один освобождает себя, а другой губит”».",
-      tr: "Ebu Malik Haris b. Asım el-Eşari (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “Temizlik imanın yarısıdır. «Elhamdülillah» mizanı doldurur. «Sübhanallah» ve «Elhamdülillah» göklerle yer arasını doldurur (veya doldurur). Namaz nurdur, sadaka delildir, sabır ışıktır, Kur’an ise ya lehine ya da aleyhine bir delildir. Herkes sabahleyin çıkar ve kendini satar: ya onu azat eder ya da helak eder”».",
-    },
-    src: {
-      az: "Müslim 223",
-      en: "Muslim 223",
-      ru: "Муслим 223",
-      ar: "مسلم 223",
-      tr: "Müslim 223",
-    },
-    benefits: {
-      az: [
-        "Təharət həm zahiri (dəstəmaz, qüsl), həm də batini (şirkdən və günahlardan təmizlənmək) təharəti əhatə edir.",
-        "Zikrin savabı böyükdür; Allahı həmd və təsbih etmək Qiyamətdə tərəzini ağırlaşdırır.",
-        "Namaz qəlbə, üzə və qəbrə nurdur; sədəqə imanın doğruluğuna dəlildir.",
-        "Quran onunla əməl edənin xeyrinə, onu tərk edənin isə əleyhinə dəlil olacaq.",
-        "İnsan hər gün özünü ya itaətlə azad edir, ya da günahla həlak edir.",
-      ],
-      en: [
-        "Purity includes outward purity (wudu, ghusl) and inner purity (cleansing from shirk and sins).",
-        "The reward of dhikr is immense; praising and glorifying Allah will weigh heavily in the scale on the Day of Judgement.",
-        "Prayer is light for the heart, face and grave; charity is proof of the truthfulness of faith.",
-        "The Quran will be an argument for whoever acts upon it and against whoever abandons it.",
-        "Every day a person either frees himself through obedience or ruins himself through sin.",
-      ],
-      ru: [
-        "Чистота включает внешнюю (омовение, купание) и внутреннюю (очищение от ширка и грехов).",
-        "Награда за поминание огромна; восхваление и прославление Аллаха утяжелят весы в Судный день.",
-        "Молитва — свет для сердца, лица и могилы; милостыня — доказательство правдивости веры.",
-        "Коран будет доводом за того, кто следует ему, и против того, кто его оставил.",
-        "Каждый день человек либо освобождает себя покорностью, либо губит себя грехом.",
-      ],
-      ar: [
-        "الطهور يشمل الطهارة الظاهرة بالوضوء والغسل، والباطنة بالتطهر من الشرك والمعاصي.",
-        "فضل الذكر عظيم، فالتحميد والتسبيح يثقلان الميزان يوم القيامة.",
-        "الصلاة نور للقلب والوجه والقبر، والصدقة برهان على صدق الإيمان.",
-        "القرآن حجة لمن عمل به، وحجة على من أعرض عنه.",
-        "كل إنسان يسعى كل يوم: فإما أن يعتق نفسه بالطاعة، وإما أن يوبقها بالمعصية.",
-      ],
-      tr: [
-        "Temizlik, hem zahiri (abdest, gusül) hem de batıni (şirkten ve günahlardan arınma) temizliği kapsar.",
-        "Zikrin sevabı büyüktür; Allah’a hamd ve tesbih kıyamet günü mizanı ağırlaştırır.",
-        "Namaz kalbe, yüze ve kabre nurdur; sadaka imanın doğruluğuna delildir.",
-        "Kur’an onunla amel edenin lehine, ondan yüz çevirenin aleyhine delil olacaktır.",
-        "İnsan her gün ya itaatle kendini azat eder ya da günahla helak eder.",
-      ],
-    },
-  },
-  {
-    n: 24,
-    title: {
-      az: "Zülmün haram olması (qüdsi hədis)",
-      en: "The prohibition of injustice (hadith qudsi)",
-      ru: "Запрет несправедливости (хадис кудси)",
-      ar: "تحريم الظلم (حديث قدسي)",
-      tr: "Zulmün haram oluşu (kudsi hadis)",
-    },
-    ar: "عَنْ أَبِي ذَرٍّ الْغِفَارِيِّ رَضِيَ اللهُ عَنْهُ عَنْ النَّبِيِّ صلى الله عليه وسلم فِيمَا يَرْوِيهِ عَنْ رَبِّهِ تَبَارَكَ وَتَعَالَى، أَنَّهُ قَالَ: يَا عِبَادِي: إنِّي حَرَّمْت الظُّلْمَ عَلَى نَفْسِي، وَجَعَلْته بَيْنَكُمْ مُحَرَّمًا؛ فَلَا تَظَالَمُوا. يَا عِبَادِي! كُلُّكُمْ ضَالٌّ إلَّا مَنْ هَدَيْته، فَاسْتَهْدُونِي أَهْدِكُمْ. يَا عِبَادِي! كُلُّكُمْ جَائِعٌ إلَّا مَنْ أَطْعَمْته، فَاسْتَطْعِمُونِي أُطْعِمْكُمْ. يَا عِبَادِي! كُلُّكُمْ عَارٍ إلَّا مَنْ كَسَوْته، فَاسْتَكْسُونِي أَكْسُكُمْ. يَا عِبَادِي! إنَّكُمْ تُخْطِئُونَ بِاللَّيْلِ وَالنَّهَارِ، وَأَنَا أَغْفِرُ الذُّنُوبَ جَمِيعًا؛ فَاسْتَغْفِرُونِي أَغْفِرْ لَكُمْ. يَا عِبَادِي! إنَّكُمْ لَنْ تَبْلُغُوا ضُرِّي فَتَضُرُّونِي، وَلَنْ تَبْلُغُوا نَفْعِي فَتَنْفَعُونِي. يَا عِبَادِي! لَوْ أَنَّ أَوَّلَكُمْ وَآخِرَكُمْ وَإِنْسَكُمْ وَجِنَّكُمْ كَانُوا عَلَى أَتْقَى قَلْبِ رَجُلٍ وَاحِدٍ مِنْكُمْ، مَا زَادَ ذَلِكَ فِي مُلْكِي شَيْئًا. يَا عِبَادِي! لَوْ أَنَّ أَوَّلَكُمْ وَآخِرَكُمْ وَإِنْسَكُمْ وَجِنَّكُمْ كَانُوا عَلَى أَفْجَرِ قَلْبِ رَجُلٍ وَاحِدٍ مِنْكُمْ، مَا نَقَصَ ذَلِكَ مِنْ مُلْكِي شَيْئًا. يَا عِبَادِي! لَوْ أَنَّ أَوَّلَكُمْ وَآخِرَكُمْ وَإِنْسَكُمْ وَجِنَّكُمْ قَامُوا فِي صَعِيدٍ وَاحِدٍ، فَسَأَلُونِي، فَأَعْطَيْت كُلَّ وَاحِدٍ مَسْأَلَته، مَا نَقَصَ ذَلِكَ مِمَّا عِنْدِي إلَّا كَمَا يَنْقُصُ الْمِخْيَطُ إذَا أُدْخِلَ الْبَحْرَ. يَا عِبَادِي! إنَّمَا هِيَ أَعْمَالُكُمْ أُحْصِيهَا لَكُمْ، ثُمَّ أُوَفِّيكُمْ إيَّاهَا؛ فَمَنْ وَجَدَ خَيْرًا فَلْيَحْمَدْ اللَّهَ، وَمَنْ وَجَدَ غَيْرَ ذَلِكَ فَلَا يَلُومَن إلَّا نَفْسَهُ.",
-    text: {
-      az: "Əbu Zərr əl-Ğifari (Allah ondan razı olsun) Peyğəmbərdən (ﷺ), onun da mübarək və uca Rəbbindən rəvayət etdiyinə görə Allah buyurur: «Ey bəndələrim! Mən zülmü Özümə haram etdim və onu sizin aranızda da haram etdim; elə isə bir-birinizə zülm etməyin. Ey bəndələrim! Mənim hidayət etdiyimdən başqa hamınız azmışsınız; Məndən hidayət istəyin ki, sizi hidayət edim. Ey bəndələrim! Mənim yedirtdiyimdən başqa hamınız acsınız; Məndən yemək istəyin ki, sizi yedirdim. Ey bəndələrim! Mənim geyindirdiyimdən başqa hamınız çılpaqsınız; Məndən geyim istəyin ki, sizi geyindirim. Ey bəndələrim! Siz gecə-gündüz xəta edirsiniz, Mən isə bütün günahları bağışlayıram; Məndən bağışlanma diləyin ki, sizi bağışlayım. Ey bəndələrim! Siz Mənə zərər verə bilməzsiniz ki, Mənə zərər verəsiniz, Mənə fayda verə bilməzsiniz ki, Mənə fayda verəsiniz. Ey bəndələrim! Əgər əvvəliniz və axırınız, insanlarınız və cinləriniz aranızdakı ən təqvalı bir kişinin qəlbi kimi olsaydı, bu, Mənim mülkümə heç nə artırmazdı. Ey bəndələrim! Əgər əvvəliniz və axırınız, insanlarınız və cinləriniz aranızdakı ən fasiq bir kişinin qəlbi kimi olsaydı, bu, Mənim mülkümdən heç nə əskiltməzdi. Ey bəndələrim! Əgər əvvəliniz və axırınız, insanlarınız və cinləriniz bir düzənlikdə durub Məndən istəsəydi və Mən hər birinə istədiyini versəydim, bu, Məndə olandan yalnız dənizə salınan iynənin əskiltdiyi qədər əskildərdi. Ey bəndələrim! Bunlar ancaq sizin əməllərinizdir, Mən onları sizin üçün sayıram, sonra onların əvəzini sizə tam verirəm. Kim xeyir taparsa, Allaha həmd etsin, kim bundan başqasını taparsa, yalnız özünü qınasın».",
-      en: "From Abu Dharr al-Ghifari (may Allah be pleased with him), from the Prophet (ﷺ), in what he narrates from his Lord, Blessed and Exalted, that He said: “O My servants, I have forbidden injustice for Myself and have made it forbidden among you, so do not wrong one another. O My servants, all of you are astray except those I guide, so seek guidance from Me and I will guide you. O My servants, all of you are hungry except those I feed, so seek food from Me and I will feed you. O My servants, all of you are naked except those I clothe, so seek clothing from Me and I will clothe you. O My servants, you err by night and by day, and I forgive all sins, so seek My forgiveness and I will forgive you. O My servants, you will never be able to harm Me so as to harm Me, nor benefit Me so as to benefit Me. O My servants, if the first of you and the last of you, your humans and your jinn, were as pious as the most pious heart of any one man among you, that would add nothing to My dominion. O My servants, if the first of you and the last of you, your humans and your jinn, were as wicked as the most wicked heart of any one man among you, that would take nothing from My dominion. O My servants, if the first of you and the last of you, your humans and your jinn, stood on one plain and asked of Me, and I gave each one what he asked, that would not diminish what I have except as a needle diminishes the sea when dipped into it. O My servants, it is only your deeds that I record for you and then repay you for in full. So whoever finds good, let him praise Allah, and whoever finds other than that, let him blame no one but himself.”",
-      ru: "Передаётся от Абу Зарра аль-Гифари (да будет доволен им Аллах) от Пророка (ﷺ) из того, что он передаёт от своего Господа, Благословенного и Всевышнего, что Он сказал: «О рабы Мои! Поистине, Я запретил несправедливость Самому Себе и сделал её запретной между вами, так не притесняйте же друг друга. О рабы Мои! Все вы заблудшие, кроме тех, кого Я наставил на прямой путь, так просите Меня о руководстве — и Я наставлю вас. О рабы Мои! Все вы голодны, кроме тех, кого Я накормил, так просите Меня о пище — и Я накормлю вас. О рабы Мои! Все вы наги, кроме тех, кого Я одел, так просите Меня об одежде — и Я одену вас. О рабы Мои! Поистине, вы грешите ночью и днём, а Я прощаю все грехи, так просите у Меня прощения — и Я прощу вас. О рабы Мои! Поистине, вы не сможете навредить Мне, чтобы причинить Мне вред, и не сможете принести Мне пользу, чтобы принести Мне пользу. О рабы Мои! Если бы первые и последние из вас, люди и джинны среди вас, были подобны самому богобоязненному сердцу одного человека из вас, это ничего не прибавило бы к Моей власти. О рабы Мои! Если бы первые и последние из вас, люди и джинны среди вас, были подобны самому нечестивому сердцу одного человека из вас, это ничего не убавило бы от Моей власти. О рабы Мои! Если бы первые и последние из вас, люди и джинны среди вас, встали на одной равнине и попросили Меня, и Я дал бы каждому то, о чём он просил, это убавило бы от того, что у Меня, не больше, чем убавляет игла, опущенная в море. О рабы Мои! Это лишь ваши дела, которые Я подсчитываю для вас, а затем сполна воздаю вам за них. Кто найдёт благо, пусть восхвалит Аллаха, а кто найдёт иное, пусть не винит никого, кроме самого себя».",
-      tr: "Ebu Zer el-Gifari’nin (Allah ondan razı olsun) Peygamber’den (ﷺ), onun da mübarek ve yüce Rabbinden rivayet ettiğine göre Allah şöyle buyurmuştur: «Ey kullarım! Ben zulmü kendime haram kıldım, onu sizin aranızda da haram kıldım; öyleyse birbirinize zulmetmeyin. Ey kullarım! Benim hidayet verdiklerim dışında hepiniz sapıksınız; benden hidayet isteyin ki size hidayet vereyim. Ey kullarım! Benim doyurduklarım dışında hepiniz açsınız; benden yiyecek isteyin ki sizi doyurayım. Ey kullarım! Benim giydirdiklerim dışında hepiniz çıplaksınız; benden giyecek isteyin ki sizi giydireyim. Ey kullarım! Siz gece gündüz hata ediyorsunuz, ben ise bütün günahları bağışlarım; benden bağışlanma dileyin ki sizi bağışlayayım. Ey kullarım! Siz bana zarar vermeye güç yetiremezsiniz ki bana zarar veresiniz; bana fayda vermeye de güç yetiremezsiniz ki bana fayda veresiniz. Ey kullarım! Sizin öncekileriniz ve sonrakileriniz, insanlarınız ve cinleriniz aranızdaki en takvalı bir adamın kalbi gibi olsaydı, bu benim mülkümde hiçbir şeyi artırmazdı. Ey kullarım! Sizin öncekileriniz ve sonrakileriniz, insanlarınız ve cinleriniz aranızdaki en günahkâr bir adamın kalbi gibi olsaydı, bu benim mülkümden hiçbir şey eksiltmezdi. Ey kullarım! Sizin öncekileriniz ve sonrakileriniz, insanlarınız ve cinleriniz bir düzlükte durup benden isteseler ve ben her birine istediğini versem, bu benim yanımdakinden ancak denize daldırılan iğnenin eksilttiği kadar eksiltir. Ey kullarım! Bunlar ancak sizin amellerinizdir; onları sizin için sayarım, sonra karşılığını size tam olarak veririm. Kim hayır bulursa Allah’a hamd etsin, kim de bundan başkasını bulursa ancak kendini kınasın».",
-    },
-    src: {
-      az: "Müslim 2577",
-      en: "Muslim 2577",
-      ru: "Муслим 2577",
-      ar: "مسلم 2577",
-      tr: "Müslim 2577",
-    },
-    benefits: {
-      az: [
-        "Allah Özünə zülmü haram etmişdir, bu, Onun tam ədalətinə dəlildir; insanlar arasında da zülm haramdır.",
-        "Hidayət, ruzi, geyim və bağışlanma yalnız Allahdandır; bəndə hər şeydə Ona möhtacdır.",
-        "Allah məxluqlardan tamamilə müstəğnidir: itaət Ona fayda vermir, günah da Ona zərər vermir.",
-        "Xeyir Allahın lütfüdür, buna görə Ona həmd edilir; şər isə bəndənin öz əməlinin nəticəsidir.",
-      ],
-      en: [
-        "Allah has forbidden injustice for Himself, which shows His perfect justice; injustice is also forbidden among people.",
-        "Guidance, provision, clothing and forgiveness come only from Allah; the servant needs Him in everything.",
-        "Allah is completely free of need of His creation: obedience does not benefit Him and sin does not harm Him.",
-        "Good is from Allah’s favour, so He is praised for it; evil is the result of the servant’s own deeds.",
-      ],
-      ru: [
-        "Аллах запретил Себе несправедливость, что указывает на Его совершенную справедливость; несправедливость запрещена и между людьми.",
-        "Руководство, пропитание, одежда и прощение — только от Аллаха; раб нуждается в Нём во всём.",
-        "Аллах совершенно не нуждается в творениях: покорность не приносит Ему пользы, а грех — вреда.",
-        "Благо — по милости Аллаха, и за него Его восхваляют; зло же — следствие дел самого раба.",
-      ],
-      ar: [
-        "حرّم الله الظلم على نفسه لكمال عدله، وحرّمه بين عباده.",
-        "الهداية والرزق والكسوة والمغفرة من الله وحده، والعبد مفتقر إليه في كل شيء.",
-        "الله غني عن خلقه، لا تنفعه طاعة الطائعين ولا تضره معصية العاصين.",
-        "الخير من فضل الله فيُحمد عليه، والشر بسبب عمل العبد فلا يلومنّ إلا نفسه.",
-      ],
-      tr: [
-        "Allah zulmü kendine haram kılmıştır; bu, O’nun mutlak adaletinin delilidir; zulüm insanlar arasında da haramdır.",
-        "Hidayet, rızık, giyecek ve bağışlanma yalnızca Allah’tandır; kul her şeyde O’na muhtaçtır.",
-        "Allah yaratılmışlardan tamamen müstağnidir: itaat O’na fayda, isyan da zarar vermez.",
-        "Hayır Allah’ın lütfundandır, bu yüzden O’na hamd edilir; şer ise kulun kendi amelinin sonucudur.",
-      ],
-    },
-  },
-  {
-    n: 25,
-    title: {
-      az: "Sədəqənin növləri çoxdur",
-      en: "The many kinds of charity",
-      ru: "Многообразие милостыни",
-      ar: "كثرة طرق الخير",
-      tr: "Sadakanın çeşitleri",
-    },
-    ar: "عَنْ أَبِي ذَرٍّ رَضِيَ اللهُ عَنْهُ أَيْضًا، أَنَّ نَاسًا مِنْ أَصْحَابِ رَسُولِ اللَّهِ صلى الله عليه وسلم قَالُوا لِلنَّبِيِّ صلى الله عليه وسلم يَا رَسُولَ اللَّهِ ذَهَبَ أَهْلُ الدُّثُورِ بِالْأُجُورِ؛ يُصَلُّونَ كَمَا نُصَلِّي، وَيَصُومُونَ كَمَا نَصُومُ، وَيَتَصَدَّقُونَ بِفُضُولِ أَمْوَالِهِمْ. قَالَ: أَوَلَيْسَ قَدْ جَعَلَ اللَّهُ لَكُمْ مَا تَصَّدَّقُونَ؟ إنَّ بِكُلِّ تَسْبِيحَةٍ صَدَقَةً، وَكُلِّ تَكْبِيرَةٍ صَدَقَةً، وَكُلِّ تَحْمِيدَةٍ صَدَقَةً، وَكُلِّ تَهْلِيلَةٍ صَدَقَةً، وَأَمْرٌ بِمَعْرُوفٍ صَدَقَةٌ، وَنَهْيٌ عَنْ مُنْكَرٍ صَدَقَةٌ، وَفِي بُضْعِ أَحَدِكُمْ صَدَقَةٌ. قَالُوا: يَا رَسُولَ اللَّهِ أَيَأْتِي أَحَدُنَا شَهْوَتَهُ وَيَكُونُ لَهُ فِيهَا أَجْرٌ؟ قَالَ: أَرَأَيْتُمْ لَوْ وَضَعَهَا فِي حَرَامٍ أَكَانَ عَلَيْهِ وِزْرٌ؟ فَكَذَلِكَ إذَا وَضَعَهَا فِي الْحَلَالِ، كَانَ لَهُ أَجْرٌ.",
-    text: {
-      az: "Yenə Əbu Zərrdən (Allah ondan razı olsun) rəvayət olunur ki, Allahın Rəsulunun (ﷺ) səhabələrindən bəziləri Peyğəmbərə (ﷺ) dedilər: «Ey Allahın Rəsulu, varlılar bütün savabları apardılar: bizim kimi namaz qılırlar, bizim kimi oruc tuturlar və artıq mallarından sədəqə verirlər». O buyurdu: «Məgər Allah sizə də sədəqə verəcəyiniz şeylər qərar verməyibmi? Hər «Subhanəllah» sədəqədir, hər «Allahu əkbər» sədəqədir, hər «Əlhəmdulillah» sədəqədir, hər «La ilahə illəllah» sədəqədir, yaxşılığı əmr etmək sədəqədir, pislikdən çəkindirmək sədəqədir və sizdən birinin (halal yolla) həyat yoldaşına yaxınlıq etməsində də sədəqə vardır». Dedilər: «Ey Allahın Rəsulu, birimiz şəhvətini təmin edir və bunda ona savab olurmu?» O buyurdu: «Nə deyirsiniz, əgər bunu haramda etsəydi, ona günah olmazdımı? Eləcə də onu halalda etdikdə ona savab olur».",
-      en: "Also from Abu Dharr (may Allah be pleased with him) that some of the Companions of the Messenger of Allah (ﷺ) said to the Prophet (ﷺ): “O Messenger of Allah, the wealthy have taken all the rewards: they pray as we pray, they fast as we fast, and they give charity from their surplus wealth.” He said: “Has Allah not given you things with which to give charity? Every ‘Subhan Allah’ is charity, every ‘Allahu akbar’ is charity, every ‘al-hamdu lillah’ is charity, every ‘la ilaha illallah’ is charity, enjoining good is charity, forbidding evil is charity, and in the intimacy of one of you (with his wife) there is charity.” They said: “O Messenger of Allah, does one of us fulfil his desire and receive a reward for it?” He said: “Do you not see that if he did it in something unlawful he would bear a sin? Likewise, if he does it in what is lawful, he will have a reward.”",
-      ru: "Также передаётся от Абу Зарра (да будет доволен им Аллах), что некоторые из сподвижников Посланника Аллаха (ﷺ) сказали Пророку (ﷺ): «О Посланник Аллаха, богачи забрали всю награду: они молятся, как молимся мы, постятся, как постимся мы, и раздают милостыню из излишков своего имущества». Он сказал: «Разве Аллах не дал и вам того, что вы можете раздавать как милостыню? Поистине, каждое «Субхана-Ллах» — милостыня, каждое «Аллаху акбар» — милостыня, каждое «аль-хамду лиЛлях» — милостыня, каждое «ля иляха илля-Ллах» — милостыня, повеление одобряемого — милостыня, удержание от порицаемого — милостыня, и даже в близости каждого из вас (с женой) есть милостыня». Они спросили: «О Посланник Аллаха, разве кто-то из нас удовлетворяет свою страсть и получает за это награду?» Он сказал: «Скажите, если бы он сделал это запретным образом, разве не было бы на нём греха? Так же и если он делает это дозволенным образом, ему будет награда».",
-      tr: "Yine Ebu Zer’den (Allah ondan razı olsun) rivayet edildiğine göre Allah Resulü’nün (ﷺ) ashabından bazıları Peygamber’e (ﷺ) şöyle dediler: «Ey Allah’ın Resulü, zenginler bütün sevapları alıp gittiler: bizim kıldığımız gibi namaz kılıyorlar, bizim tuttuğumuz gibi oruç tutuyorlar ve mallarının fazlasından sadaka veriyorlar». O şöyle buyurdu: «Allah size de sadaka vereceğiniz şeyler kılmadı mı? Her «Sübhanallah» bir sadakadır, her «Allahu ekber» bir sadakadır, her «Elhamdülillah» bir sadakadır, her «La ilahe illallah» bir sadakadır; iyiliği emretmek sadakadır, kötülükten alıkoymak sadakadır ve sizden birinin (helal yoldan) eşiyle birleşmesinde de sadaka vardır». «Ey Allah’ın Resulü, birimiz şehvetini tatmin ediyor ve bunda ona sevap mı var?» dediler. O: «Söyleyin bakalım, onu haram yolla yapsaydı ona günah olmaz mıydı? İşte aynı şekilde helal yolla yaptığında ona sevap vardır» buyurdu.",
-    },
-    src: {
-      az: "Müslim 1006",
-      en: "Muslim 1006",
-      ru: "Муслим 1006",
-      ar: "مسلم 1006",
-      tr: "Müslim 1006",
-    },
-    benefits: {
-      az: [
-        "Səhabələr xeyir işlərdə yarışırdılar; varlılara qibtə etmək (həsəd deyil) tərifəlayiqdir.",
-        "Sədəqə yalnız mal ilə deyil: zikr, yaxşılığı əmr və pislikdən çəkindirmək də sədəqədir.",
-        "Mübah işlər yaxşı niyyətlə — məsələn, özünü və ailəni haramdan qorumaq niyyəti ilə — ibadətə çevrilir.",
-        "Analogiya (qiyas) şəri dəlillərdən biridir; Peyğəmbər (ﷺ) burada onu istifadə etmişdir.",
-      ],
-      en: [
-        "The Companions competed in good deeds; wishing for the good others have (not envy) is praiseworthy.",
-        "Charity is not only with wealth: dhikr, enjoining good and forbidding evil are also charity.",
-        "Permissible acts become worship with a good intention, such as keeping oneself and one’s family from the unlawful.",
-        "Analogy (qiyas) is a valid evidence; the Prophet (ﷺ) used it here.",
-      ],
-      ru: [
-        "Сподвижники соревновались в благих делах; желать того же блага, что у других (без зависти), похвально.",
-        "Милостыня не только имуществом: поминание Аллаха, повеление одобряемого и удержание от порицаемого — тоже милостыня.",
-        "Дозволенные дела становятся поклонением при добром намерении, например уберечь себя и семью от запретного.",
-        "Аналогия (кыяс) — законный довод; Пророк (ﷺ) использовал её здесь.",
-      ],
-      ar: [
-        "كان الصحابة يتنافسون في الخير، والغبطة في أعمال البر محمودة.",
-        "الصدقة لا تختص بالمال، فالذكر والأمر بالمعروف والنهي عن المنكر صدقة.",
-        "المباحات تصير عبادات بالنية الصالحة كإعفاف النفس والأهل عن الحرام.",
-        "القياس من الأدلة الشرعية، وقد استعمله النبي ﷺ هنا.",
-      ],
-      tr: [
-        "Sahabe hayırda yarışırdı; başkalarındaki hayrı kendisi için de istemek (haset değil, gıpta) övülmüştür.",
-        "Sadaka sadece malla olmaz: zikir, iyiliği emretmek ve kötülükten alıkoymak da sadakadır.",
-        "Mubah işler güzel niyetle, örneğin kendini ve ailesini haramdan korumak niyetiyle ibadete dönüşür.",
-        "Kıyas şer’i delillerdendir; Peygamber (ﷺ) burada onu kullanmıştır.",
-      ],
-    },
-  },
-  {
-    n: 26,
-    title: {
-      az: "Hər oynağın sədəqəsi",
-      en: "Charity due on every joint",
-      ru: "Милостыня за каждый сустав",
-      ar: "على كل سلامى صدقة",
-      tr: "Her eklemin sadakası",
-    },
-    ar: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم كُلُّ سُلَامَى مِنْ النَّاسِ عَلَيْهِ صَدَقَةٌ، كُلَّ يَوْمٍ تَطْلُعُ فِيهِ الشَّمْسُ تَعْدِلُ بَيْنَ اثْنَيْنِ صَدَقَةٌ، وَتُعِينُ الرَّجُلَ فِي دَابَّتِهِ فَتَحْمِلُهُ عَلَيْهَا أَوْ تَرْفَعُ لَهُ عَلَيْهَا مَتَاعَهُ صَدَقَةٌ، وَالْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ، وَبِكُلِّ خُطْوَةٍ تَمْشِيهَا إلَى الصَّلَاةِ صَدَقَةٌ، وَتُمِيطُ الْأَذَى عَنْ الطَّرِيقِ صَدَقَةٌ.",
-    text: {
-      az: "Əbu Hureyrə (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) buyurdu: “Günəşin doğduğu hər gün insanın hər oynağına bir sədəqə düşür: iki nəfərin arasında ədalətlə barışıq yaratmağın sədəqədir, bir kişiyə minik heyvanına minməkdə kömək edib onu mindirməyin və ya yükünü onun üstünə qaldırmağın sədəqədir, xoş söz sədəqədir, namaza getdiyin hər addım sədəqədir və yoldan əziyyət verən şeyi kənarlaşdırmağın sədəqədir”».",
-      en: "From Abu Hurayrah (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ) said: “Every joint of a person owes a charity every day the sun rises: judging justly between two people is charity; helping a man with his mount, lifting him onto it or lifting his belongings onto it, is charity; a good word is charity; every step you take towards the prayer is charity; and removing something harmful from the road is charity.”",
-      ru: "Передаётся, что Абу Хурайра (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) сказал: “За каждый сустав человека полагается милостыня каждый день, когда восходит солнце: рассудить по справедливости двоих — милостыня; помочь человеку с его верховым животным, посадив его на него или подняв на него его поклажу, — милостыня; доброе слово — милостыня; каждый шаг, который ты делаешь к молитве, — милостыня; и убрать с дороги то, что причиняет вред, — милостыня”».",
-      tr: "Ebu Hureyre (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “Güneşin doğduğu her gün insanın her eklemi için bir sadaka gerekir: iki kişinin arasını adaletle bulman sadakadır; bir adama binitine binmesinde yardım edip onu bindirmen veya yükünü bindirmen sadakadır; güzel söz sadakadır; namaza gitmek için attığın her adım sadakadır; yoldan eziyet veren şeyi kaldırman sadakadır”».",
-    },
-    src: {
-      az: "Buxari 2989, Müslim 1009",
-      en: "al-Bukhari 2989, Muslim 1009",
-      ru: "аль-Бухари 2989, Муслим 1009",
-      ar: "البخاري 2989، مسلم 1009",
-      tr: "Buhari 2989, Müslim 1009",
-    },
-    benefits: {
-      az: [
-        "İnsan bədənindəki oynaqlar Allahın böyük nemətidir və hər gün onların şükrü tələb olunur.",
-        "Şükür təkcə dil ilə deyil, insanlara fayda verən əməllərlə də edilir.",
-        "Xeyir yolları çoxdur və asandır: xoş söz, kömək, insanlar arasında barışıq.",
-        "Məscidə gedən hər addım savab yazılır.",
-      ],
-      en: [
-        "The joints of the human body are a great blessing from Allah, and gratitude for them is due every day.",
-        "Gratitude is shown not only by the tongue but also by deeds that benefit people.",
-        "The paths of good are many and easy: a kind word, helping someone, reconciling people.",
-        "Every step taken towards the mosque is recorded as a reward.",
-      ],
-      ru: [
-        "Суставы человеческого тела — великая милость Аллаха, и благодарность за них положена каждый день.",
-        "Благодарность выражается не только языком, но и делами, приносящими пользу людям.",
-        "Путей добра много, и они лёгки: доброе слово, помощь, примирение людей.",
-        "Каждый шаг по пути в мечеть записывается как награда.",
-      ],
-      ar: [
-        "مفاصل الإنسان من نعم الله العظيمة، ويجب شكرها كل يوم.",
-        "الشكر لا يكون باللسان فقط، بل بالأعمال النافعة للناس.",
-        "طرق الخير كثيرة ميسّرة: الكلمة الطيبة، والإعانة، والإصلاح بين الناس.",
-        "كل خطوة إلى المسجد تُكتب صدقة.",
-      ],
-      tr: [
-        "İnsan bedenindeki eklemler Allah’ın büyük nimetidir ve her gün onların şükrü gerekir.",
-        "Şükür yalnız dille değil, insanlara faydalı amellerle de yapılır.",
-        "Hayır yolları çoktur ve kolaydır: güzel söz, yardım, insanların arasını bulmak.",
-        "Mescide atılan her adım sevap olarak yazılır.",
-      ],
-    },
-  },
-  {
-    n: 27,
-    title: {
-      az: "Yaxşılıq və günah",
-      en: "Righteousness and sin",
-      ru: "Благочестие и грех",
-      ar: "البر والإثم",
-      tr: "İyilik ve günah",
-    },
-    ar: "عَنْ النَّوَّاسِ بْنِ سَمْعَانَ رَضِيَ اللهُ عَنْهُ عَنْ النَّبِيِّ صلى الله عليه وسلم قَالَ: الْبِرُّ حُسْنُ الْخُلُقِ، وَالْإِثْمُ مَا حَاكَ فِي صَدْرِك، وَكَرِهْت أَنْ يَطَّلِعَ عَلَيْهِ النَّاسُ. وَعَنْ وَابِصَةَ بْنِ مَعْبَدٍ رَضِيَ اللهُ عَنْهُ قَالَ: أَتَيْت رَسُولَ اللَّهِ صلى الله عليه وسلم فَقَالَ: جِئْتَ تَسْأَلُ عَنْ الْبِرِّ؟ قُلْت: نَعَمْ. فَقَالَ: اسْتَفْتِ قَلْبَك، الْبِرُّ مَا اطْمَأَنَّتْ إلَيْهِ النَّفْسُ، وَاطْمَأَنَّ إلَيْهِ الْقَلْبُ، وَالْإِثْمُ مَا حَاكَ فِي النَّفْسِ وَتَرَدَّدَ فِي الصَّدْرِ، وَإِنْ أَفْتَاك النَّاسُ وَأَفْتَوْك.",
-    text: {
-      az: "Nəvvas ibn Səmandan (Allah ondan razı olsun) rəvayət olunur ki, Peyğəmbər (ﷺ) buyurdu: «Yaxşılıq gözəl əxlaqdır, günah isə köksündə tərəddüd yaradan və insanların ondan xəbər tutmasını istəmədiyin şeydir». Vabisə ibn Məbəd (Allah ondan razı olsun) dedi: «Allahın Rəsulunun (ﷺ) yanına gəldim. O buyurdu: “Yaxşılıq barədə soruşmağa gəlmisən?” Dedim: “Bəli”. Buyurdu: “Qəlbinə müraciət et. Yaxşılıq nəfsin və qəlbin rahatlıq tapdığı şeydir, günah isə nəfsdə tərəddüd yaradan və köksdə gəlib-gedən şeydir — insanlar sənə fətva versələr də, yenə fətva versələr də”».",
-      en: "From an-Nawwas ibn Sam’an (may Allah be pleased with him) that the Prophet (ﷺ) said: “Righteousness is good character, and sin is what wavers in your chest and you dislike people coming to know of it.” And from Wabisah ibn Ma’bad (may Allah be pleased with him), who said: I came to the Messenger of Allah (ﷺ) and he said: “You have come to ask about righteousness?” I said: “Yes.” He said: “Consult your heart. Righteousness is that with which the soul is at ease and the heart is at ease, and sin is what wavers in the soul and moves back and forth in the chest, even if people give you a ruling and give you a ruling again.”",
-      ru: "Передаётся от ан-Навваса ибн Сам‘ана (да будет доволен им Аллах), что Пророк (ﷺ) сказал: «Благочестие — это благой нрав, а грех — то, что вызывает смятение в твоей груди, и ты не хочешь, чтобы люди узнали об этом». И передаётся, что Вабиса ибн Ма‘бад (да будет доволен им Аллах) сказал: «Я пришёл к Посланнику Аллаха (ﷺ), и он сказал: “Ты пришёл спросить о благочестии?” Я сказал: “Да”. Он сказал: “Спроси своё сердце. Благочестие — то, в чём успокаивается душа и успокаивается сердце, а грех — то, что вызывает смятение в душе и колебание в груди, даже если люди вынесут тебе решение и вновь вынесут его”».",
-      tr: "Nevvas b. Sem’an’dan (Allah ondan razı olsun) rivayet edildiğine göre Peygamber (ﷺ) şöyle buyurdu: «İyilik güzel ahlaktır; günah ise göğsünde tereddüt uyandıran ve insanların ondan haberdar olmasını istemediğin şeydir». Vabisa b. Mabed (Allah ondan razı olsun) şöyle dedi: «Allah Resulü’nün (ﷺ) yanına geldim. “İyiliği sormaya mı geldin?” buyurdu. “Evet” dedim. Şöyle buyurdu: “Kalbine danış. İyilik, nefsin ve kalbin huzur bulduğu şeydir; günah ise insanlar sana fetva verse, tekrar tekrar fetva verse de nefsinde tereddüt uyandıran ve göğsünde gidip gelen şeydir”».",
-    },
-    src: {
-      az: "Nəvvas rəvayəti: Müslim 2553. Vabisə rəvayəti: Əhməd və Darimi «Müsnəd»lərində; Nəvəvi: «həsən»",
-      en: "An-Nawwas’s narration: Muslim 2553. Wabisah’s narration: the Musnads of Ahmad and ad-Darimi; an-Nawawi: “hasan”",
-      ru: "Версия ан-Навваса: Муслим 2553. Версия Вабисы: «Муснады» Ахмада и ад-Дарими; ан-Навави: «хасан»",
-      ar: "حديث النواس: مسلم 2553. وحديث وابصة: مسندا أحمد والدارمي، قال النووي: حديث حسن",
-      tr: "Nevvas rivayeti: Müslim 2553. Vabisa rivayeti: Ahmed ve Darimi «Müsned»leri; Nevevi: «hasen»",
-    },
-    grade: {
-      az: "Vabisə rəvayətinin isnadlarında zəiflik olduğunu İbn Rəcəb qeyd etmişdir; Albani onu «həsən li-ğayrihi» saymışdır («Səhihut-Tərğib»). Nəvvasın rəvayəti «Səhih Müslim»dədir.",
-      en: "Ibn Rajab pointed out weakness in the chains of Wabisah’s narration; al-Albani graded it hasan li-ghayrihi (Sahih at-Targhib). An-Nawwas’s wording is in Sahih Muslim.",
-      ru: "Ибн Раджаб указал на слабость иснадов версии Вабисы; аль-Албани признал её хорошей благодаря подкрепляющим путям («Сахих ат-Таргиб»). Версия ан-Навваса — в «Сахихе» Муслима.",
-      ar: "حديث وابصة في أسانيده ضعف كما بيّن ابن رجب، وحسّنه الألباني لغيره (صحيح الترغيب)، وحديث النواس في صحيح مسلم.",
-      tr: "İbn Receb, Vabisa rivayetinin senedlerinde zayıflık bulunduğunu belirtmiştir; Elbani onu «hasen li-gayrihi» saymıştır («Sahihu’t-Tergib»). Nevvas rivayeti «Sahih-i Müslim»dedir.",
-    },
-    benefits: {
-      az: [
-        "Gözəl əxlaq yaxşılığın ən böyük hissəsidir: Allaha qarşı da, insanlara qarşı da.",
-        "Saf fitrət və möminin qəlbi günahı hiss edir; onun əlaməti insanlardan gizlətmək istəyidir.",
-        "Bu, şübhəli məsələlərə aiddir; açıq dəlil olan yerdə qəlbə deyil, dəlilə tabe olunur.",
-        "Dəlilsiz fətva, qəlbdə şübhə qalarsa, insanı məsuliyyətdən azad etmir.",
-      ],
-      en: [
-        "Good character is the greatest part of righteousness, both towards Allah and towards people.",
-        "A sound nature and the believer’s heart sense sin; one of its signs is the wish to hide it from people.",
-        "This concerns doubtful matters; where there is a clear text, one follows the evidence, not one’s feelings.",
-        "A ruling without evidence does not free a person of responsibility if doubt remains in his heart.",
-      ],
-      ru: [
-        "Благой нрав — величайшая часть благочестия, и по отношению к Аллаху, и к людям.",
-        "Здоровая природа и сердце верующего чувствуют грех; его признак — желание скрыть его от людей.",
-        "Это касается сомнительного; там, где есть ясный текст, следуют доводу, а не ощущениям.",
-        "Фетва без довода не снимает ответственности, если в сердце остаётся сомнение.",
-      ],
-      ar: [
-        "حسن الخلق أعظم خصال البر، مع الله ومع الخلق.",
-        "الفطرة السليمة وقلب المؤمن يستنكران الإثم، ومن علامته كراهية اطلاع الناس عليه.",
-        "هذا في المشتبهات، أما ما جاء فيه نص بيّن فالمتّبع الدليل لا ما في النفس.",
-        "الفتوى بلا دليل لا تُبرئ صاحبها إذا بقي في نفسه ريب.",
-      ],
-      tr: [
-        "Güzel ahlak, hem Allah’a hem de insanlara karşı iyiliğin en büyük kısmıdır.",
-        "Selim fıtrat ve müminin kalbi günahı sezer; alametlerinden biri onu insanlardan gizleme isteğidir.",
-        "Bu, şüpheli meselelerle ilgilidir; açık nas bulunan yerde kalbe değil delile uyulur.",
-        "Delilsiz fetva, kalpte şüphe kaldığı sürece kişiyi sorumluluktan kurtarmaz.",
-      ],
-    },
-  },
-  {
-    n: 28,
-    title: {
-      az: "Sünnəyə sarılmaq və bidətdən çəkinmək",
-      en: "Holding to the Sunnah and avoiding innovations",
-      ru: "Придерживаться Сунны и остерегаться нововведений",
-      ar: "لزوم السنة واجتناب البدع",
-      tr: "Sünnete sarılmak ve bid’atten sakınmak",
-    },
-    ar: "عَنْ أَبِي نَجِيحٍ الْعِرْبَاضِ بْنِ سَارِيَةَ رَضِيَ اللهُ عَنْهُ قَالَ: وَعَظَنَا رَسُولُ اللَّهِ صلى الله عليه وسلم مَوْعِظَةً وَجِلَتْ مِنْهَا الْقُلُوبُ، وَذَرَفَتْ مِنْهَا الْعُيُونُ، فَقُلْنَا: يَا رَسُولَ اللَّهِ! كَأَنَّهَا مَوْعِظَةُ مُوَدِّعٍ فَأَوْصِنَا، قَالَ: أُوصِيكُمْ بِتَقْوَى اللَّهِ، وَالسَّمْعِ وَالطَّاعَةِ وَإِنْ تَأَمَّرَ عَلَيْكُمْ عَبْدٌ، فَإِنَّهُ مَنْ يَعِشْ مِنْكُمْ فَسَيَرَى اخْتِلَافًا كَثِيرًا، فَعَلَيْكُمْ بِسُنَّتِي وَسُنَّةِ الْخُلَفَاءِ الرَّاشِدِينَ الْمَهْدِيينَ، عَضُّوا عَلَيْهَا بِالنَّوَاجِذِ، وَإِيَّاكُمْ وَمُحْدَثَاتِ الْأُمُورِ؛ فَإِنَّ كُلَّ بِدْعَةٍ ضَلَالَةٌ.",
-    text: {
-      az: "Əbu Nəcih İrbad ibn Sariyə (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) bizə elə bir öyüd verdi ki, ondan qəlblər titrədi, gözlər yaşla doldu. Dedik: “Ey Allahın Rəsulu, sanki bu, vida edənin öyüdüdür, bizə vəsiyyət et”. O buyurdu: “Sizə Allahdan qorxmağı, başınıza bir qul əmir olsa belə, qulaq asıb itaət etməyi vəsiyyət edirəm. Sizdən kim yaşasa, çoxlu ixtilaf görəcək. Onda mənim sünnəmə və doğru yolda olan raşid xəlifələrin sünnəsinə sarılın, ona azı dişlərinizlə möhkəm yapışın. Sonradan çıxarılan işlərdən çəkinin, çünki hər bidət azğınlıqdır”».",
-      en: "From Abu Najih al-Irbad ibn Sariyah (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ) gave us an admonition by which our hearts trembled and our eyes shed tears. We said: “O Messenger of Allah, it is as though this is a farewell admonition, so counsel us.” He said: “I counsel you to fear Allah, and to hear and obey even if a slave is made your leader. Whoever of you lives will see much disagreement. So hold to my Sunnah and the Sunnah of the rightly guided caliphs; bite onto it with your molar teeth. And beware of newly invented matters, for every innovation is misguidance.”",
-      ru: "Передаётся, что Абу Наджих аль-‘Ирбад ибн Сария (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) обратился к нам с увещеванием, от которого затрепетали сердца и потекли слёзы из глаз. Мы сказали: “О Посланник Аллаха, это словно прощальное увещевание, так дай нам завет”. Он сказал: “Я завещаю вам бояться Аллаха, слушаться и повиноваться, даже если вашим правителем станет раб. Поистине, тот из вас, кто проживёт долго, увидит много разногласий. Держитесь же моей Сунны и Сунны праведных халифов, идущих прямым путём, вцепитесь в неё коренными зубами. И остерегайтесь новшеств, ибо, поистине, всякое нововведение — заблуждение”».",
-      tr: "Ebu Necih İrbad b. Sariye (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) bize öyle bir öğüt verdi ki, ondan kalpler ürperdi, gözler yaşardı. “Ey Allah’ın Resulü, sanki bu bir veda öğüdü, bize vasiyet et” dedik. Şöyle buyurdu: “Size Allah’tan korkmayı, başınıza bir köle emir olsa bile dinleyip itaat etmeyi vasiyet ediyorum. Sizden yaşayanlar birçok ihtilaf görecektir. O zaman benim sünnetime ve hidayete erdirilmiş raşid halifelerin sünnetine sarılın, ona azı dişlerinizle sımsıkı tutunun. Sonradan çıkarılan işlerden sakının; çünkü her bid’at sapıklıktır”».",
-    },
-    src: {
-      az: "Əbu Davud 4607, Tirmizi 2676; Tirmizi: «həsən səhih»",
-      en: "Abu Dawud 4607, at-Tirmidhi 2676; at-Tirmidhi: “hasan sahih”",
-      ru: "Абу Дауд 4607, ат-Тирмизи 2676; ат-Тирмизи: «хасан сахих»",
-      ar: "أبو داود 4607، الترمذي 2676، وقال: حسن صحيح",
-      tr: "Ebu Davud 4607, Tirmizi 2676; Tirmizi: «hasen sahih»",
-    },
-    benefits: {
-      az: [
-        "Təqva və haqda rəhbərlərə itaət ümmətin birliyinin əsasıdır; günah olmayan işlərdə onlara itaət vacibdir.",
-        "İxtilaf zamanı qurtuluş Peyğəmbərin (ﷺ) Sünnəsinə və raşid xəlifələrin yoluna sarılmaqdadır.",
-        "Dində hər bidət azğınlıqdır; ibadətdə «gözəl bidət» yoxdur.",
-        "Səhabələrin anlayışı Quran və Sünnəni düzgün anlamaq üçün ölçüdür — bu, Sələfin mənhəcidir.",
-      ],
-      en: [
-        "Taqwa and obeying leaders in what is right are the basis of the Ummah’s unity; obeying them in what is not sin is obligatory.",
-        "In times of disagreement, salvation lies in holding to the Sunnah of the Prophet (ﷺ) and the way of the rightly guided caliphs.",
-        "Every innovation in the religion is misguidance; there is no “good innovation” in worship.",
-        "The understanding of the Companions is the criterion for correctly understanding the Quran and Sunnah — this is the methodology of the Salaf.",
-      ],
-      ru: [
-        "Богобоязненность и повиновение правителям в благом — основа единства общины; повиноваться им в том, что не является грехом, обязательно.",
-        "Во времена разногласий спасение — в следовании Сунне Пророка (ﷺ) и пути праведных халифов.",
-        "Всякое нововведение в религии — заблуждение; в поклонении нет «хорошего нововведения».",
-        "Понимание сподвижников — мерило правильного понимания Корана и Сунны; таков путь праведных предшественников (саляфов).",
-      ],
-      ar: [
-        "التقوى والسمع والطاعة لولاة الأمر في المعروف أساس اجتماع الأمة، وطاعتهم في غير معصية واجبة.",
-        "النجاة عند الاختلاف في لزوم سنة النبي ﷺ وسنة الخلفاء الراشدين.",
-        "كل بدعة في الدين ضلالة، وليس في العبادات بدعة حسنة.",
-        "فهم الصحابة ميزان لفهم الكتاب والسنة، وهذا منهج السلف.",
-      ],
-      tr: [
-        "Takva ve maruf olanda yöneticilere itaat ümmetin birliğinin temelidir; günah olmayan işlerde onlara itaat vaciptir.",
-        "İhtilaf zamanında kurtuluş, Peygamber’in (ﷺ) Sünnetine ve raşid halifelerin yoluna sarılmaktadır.",
-        "Dinde her bid’at sapıklıktır; ibadette «güzel bid’at» yoktur.",
-        "Sahabenin anlayışı, Kur’an ve Sünnet’i doğru anlamanın ölçüsüdür — bu, Selef’in metodudur.",
-      ],
-    },
-  },
-  {
-    n: 29,
-    title: {
-      az: "Cənnətə aparan əməl və dilin təhlükəsi",
-      en: "The deed that leads to Paradise and the danger of the tongue",
-      ru: "Дело, ведущее в Рай, и опасность языка",
-      ar: "العمل المدخل للجنة وخطر اللسان",
-      tr: "Cennete götüren amel ve dilin tehlikesi",
-    },
-    ar: "عَنْ مُعَاذِ بْنِ جَبَلٍ رَضِيَ اللهُ عَنْهُ قَالَ: قُلْت يَا رَسُولَ اللَّهِ! أَخْبِرْنِي بِعَمَلٍ يُدْخِلُنِي الْجَنَّةَ وَيُبَاعِدْنِي مِنْ النَّارِ، قَالَ: لَقَدْ سَأَلْت عَنْ عَظِيمٍ، وَإِنَّهُ لَيَسِيرٌ عَلَى مَنْ يَسَّرَهُ اللَّهُ عَلَيْهِ: تَعْبُدُ اللَّهَ لَا تُشْرِكْ بِهِ شَيْئًا، وَتُقِيمُ الصَّلَاةَ، وَتُؤْتِي الزَّكَاةَ، وَتَصُومُ رَمَضَانَ، وَتَحُجُّ الْبَيْتَ، ثُمَّ قَالَ: أَلَا أَدُلُّك عَلَى أَبْوَابِ الْخَيْرِ؟ الصَّوْمُ جُنَّةٌ، وَالصَّدَقَةُ تُطْفِئُ الْخَطِيئَةَ كَمَا يُطْفِئُ الْمَاءُ النَّارَ، وَصَلَاةُ الرَّجُلِ فِي جَوْفِ اللَّيْلِ، ثُمَّ تَلَا: ﴿تَتَجَافَى جُنُوبُهُمْ عَنِ الْمَضَاجِعِ﴾ حَتَّى بَلَغَ ﴿يَعْمَلُونَ﴾، ثُمَّ قَالَ: أَلَا أُخْبِرُك بِرَأْسِ الْأَمْرِ وَعَمُودِهِ وَذُرْوَةِ سَنَامِهِ؟ قُلْت: بَلَى يَا رَسُولَ اللَّهِ. قَالَ: رَأْسُ الْأَمْرِ الْإِسْلَامُ، وَعَمُودُهُ الصَّلَاةُ، وَذُرْوَةُ سَنَامِهِ الْجِهَادُ، ثُمَّ قَالَ: أَلَا أُخْبِرُك بِمَلَاكِ ذَلِكَ كُلِّهِ؟ فَقُلْت: بَلَى يَا رَسُولَ اللَّهِ! فَأَخَذَ بِلِسَانِهِ وَقَالَ: كُفَّ عَلَيْك هَذَا. قُلْت: يَا نَبِيَّ اللَّهِ وَإِنَّا لَمُؤَاخَذُونَ بِمَا نَتَكَلَّمُ بِهِ؟ فَقَالَ: ثَكِلَتْك أُمُّك وَهَلْ يَكُبُّ النَّاسَ عَلَى وُجُوهِهِمْ -أَوْ قَالَ عَلَى مَنَاخِرِهِمْ- إلَّا حَصَائِدُ أَلْسِنَتِهِمْ؟!",
-    text: {
-      az: "Muaz ibn Cəbəl (Allah ondan razı olsun) dedi: «Dedim: “Ey Allahın Rəsulu, mənə elə bir əməl xəbər ver ki, məni Cənnətə daxil etsin və Cəhənnəmdən uzaqlaşdırsın”. O buyurdu: “Sən böyük bir şey soruşdun, lakin Allahın asanlaşdırdığı kəs üçün o, asandır: Allaha ibadət edərsən, Ona heç nəyi şərik qoşmazsan, namazı qılarsan, zəkatı verərsən, Ramazan orucunu tutarsan və Beyti həcc edərsən”. Sonra buyurdu: “Sənə xeyir qapılarını göstərimmi? Oruc qalxandır; su odu söndürdüyü kimi sədəqə də xətanı söndürür; insanın gecənin dərinliyində qıldığı namaz da”. Sonra bu ayəni oxudu: «Onların böyürləri yataqlardan uzaqlaşır…» — «…etdikləri əməllərin mükafatı olaraq» sözlərinə qədər (Səcdə, 32:16–17). Sonra buyurdu: “Sənə işin başını, sütununu və zirvəsini xəbər verimmi?” Dedim: “Bəli, ey Allahın Rəsulu”. Buyurdu: “İşin başı İslamdır, sütunu namazdır, zirvəsi isə cihaddır”. Sonra buyurdu: “Sənə bütün bunların dayağını xəbər verimmi?” Dedim: “Bəli, ey Allahın Rəsulu”. O, dilini tutub dedi: “Bunu saxla”. Dedim: “Ey Allahın Peyğəmbəri, məgər biz danışdığımız sözlərə görə hesaba çəkiləcəyik?” Buyurdu: “Anan səni itirsin! İnsanları Cəhənnəmə üzüstə — və ya dedi: burunları üstə — sürükləyən dillərinin biçdiyindən başqa nədir?!”».",
-      en: "From Mu’adh ibn Jabal (may Allah be pleased with him), who said: I said: “O Messenger of Allah, tell me of a deed that will admit me into Paradise and keep me away from the Fire.” He said: “You have asked about something great, yet it is easy for the one for whom Allah makes it easy: worship Allah without associating anything with Him, establish the prayer, pay the zakah, fast Ramadan and make pilgrimage to the House.” Then he said: “Shall I not guide you to the gates of goodness? Fasting is a shield; charity extinguishes sin as water extinguishes fire; and a man’s prayer in the depth of the night.” Then he recited: “Their sides forsake their beds…” until he reached “…as a reward for what they used to do” (as-Sajdah 32:16–17). Then he said: “Shall I not tell you of the head of the matter, its pillar and its peak?” I said: “Yes, O Messenger of Allah.” He said: “The head of the matter is Islam, its pillar is the prayer, and its peak is jihad.” Then he said: “Shall I not tell you of what holds all of that together?” I said: “Yes, O Messenger of Allah.” So he took hold of his tongue and said: “Restrain this.” I said: “O Prophet of Allah, will we be taken to account for what we say?” He said: “May your mother lose you! Is there anything that topples people into the Fire on their faces — or he said: on their noses — other than the harvests of their tongues?”",
-      ru: "Передаётся, что Му‘аз ибн Джабаль (да будет доволен им Аллах) сказал: «Я сказал: “О Посланник Аллаха, скажи мне о деле, которое введёт меня в Рай и отдалит от Огня”. Он сказал: “Ты спросил о великом, но это легко для того, кому облегчит Аллах: поклоняйся Аллаху, ничего не придавая Ему в сотоварищи, выстаивай молитву, выплачивай закят, постись в Рамадан и совершай хадж к Дому”. Затем он сказал: “Не указать ли тебе на врата блага? Пост — щит; милостыня гасит грех, как вода гасит огонь; и молитва человека посреди ночи”. Затем он прочитал: «Их бока отрываются от постелей…» — до слов «…в воздаяние за то, что они совершали» (ас-Саджда, 32:16–17). Затем он сказал: “Не сообщить ли тебе о главе этого дела, его опоре и его вершине?” Я сказал: “Конечно, о Посланник Аллаха”. Он сказал: “Глава дела — ислам, его опора — молитва, а его вершина — джихад”. Затем он сказал: “Не сообщить ли тебе о том, на чём держится всё это?” Я сказал: “Конечно, о Посланник Аллаха”. Он взялся за свой язык и сказал: “Удерживай это”. Я сказал: “О Пророк Аллаха, неужели мы будем наказаны за то, что говорим?” Он сказал: “Да лишит тебя мать! Разве повергает людей в Огонь на лица — или он сказал: на носы — что-либо, кроме урожая их языков?!”».",
-      tr: "Muaz b. Cebel (Allah ondan razı olsun) şöyle dedi: «“Ey Allah’ın Resulü, beni cennete sokacak ve cehennemden uzaklaştıracak bir ameli bana haber ver” dedim. Şöyle buyurdu: “Büyük bir şey sordun; ama Allah’ın kolaylaştırdığı kimseye o kolaydır: Allah’a ibadet edersin, O’na hiçbir şeyi ortak koşmazsın, namazı kılarsın, zekâtı verirsin, Ramazan orucunu tutarsın ve Beyt’i haccedersin”. Sonra şöyle buyurdu: “Sana hayır kapılarını göstereyim mi? Oruç kalkandır; suyun ateşi söndürdüğü gibi sadaka da hatayı söndürür; kişinin gecenin derinliğinde kıldığı namaz da öyledir”. Sonra şu ayeti okudu: «Yanları yataklardan uzaklaşır…» — «…yaptıklarına karşılık olarak» sözüne kadar (Secde 32:16–17). Sonra şöyle buyurdu: “Sana işin başını, direğini ve zirvesini haber vereyim mi?” “Evet, ey Allah’ın Resulü” dedim. “İşin başı İslam, direği namaz, zirvesi de cihattır” buyurdu. Sonra: “Sana bütün bunların dayanağını haber vereyim mi?” buyurdu. “Evet, ey Allah’ın Resulü” dedim. Dilini tuttu ve: “Şunu tut” buyurdu. “Ey Allah’ın Peygamberi, konuştuklarımızdan dolayı hesaba mı çekileceğiz?” dedim. Şöyle buyurdu: “Annen seni yitirsin! İnsanları cehenneme yüzüstü — veya burunları üstü — sürükleyen, dillerinin biçtiklerinden başka bir şey midir?!”».",
-    },
-    src: {
-      az: "Tirmizi 2616; o dedi: «həsən səhih»",
-      en: "at-Tirmidhi 2616; he said “hasan sahih”",
-      ru: "ат-Тирмизи 2616; он сказал: «хасан сахих»",
-      ar: "الترمذي 2616، وقال: حسن صحيح",
-      tr: "Tirmizi 2616; «hasen sahih» dedi",
-    },
-    benefits: {
-      az: [
-        "Cənnətə aparan yolun əsası tövhid və İslamın rüknləridir; bunlar Allahın asanlaşdırdığı kəsə asandır.",
-        "Nafilə oruc, sədəqə və gecə namazı xeyir qapılarındandır.",
-        "Dinin başı İslam, sütunu namaz, zirvəsi isə Allah yolunda şəri cihaddır.",
-        "Dili qorumaq bütün xeyirlərin dayağıdır; insanları Cəhənnəmə aparan günahların çoxu dildəndir.",
-      ],
-      en: [
-        "The basis of the path to Paradise is tawhid and the pillars of Islam, which are easy for whomever Allah makes them easy.",
-        "Voluntary fasting, charity and the night prayer are among the gates of goodness.",
-        "The head of the religion is Islam, its pillar is prayer, and its peak is legitimate jihad in Allah’s path.",
-        "Guarding the tongue holds all good together; most sins that lead people to the Fire come from the tongue.",
-      ],
-      ru: [
-        "Основа пути в Рай — единобожие и столпы ислама, и это легко для того, кому облегчит Аллах.",
-        "Добровольный пост, милостыня и ночная молитва — из врат блага.",
-        "Глава религии — ислам, её опора — молитва, а вершина — законный джихад на пути Аллаха.",
-        "Охрана языка — то, на чём держится всё благо; большинство грехов, ведущих в Огонь, — от языка.",
-      ],
-      ar: [
-        "أصل الطريق إلى الجنة التوحيد وأركان الإسلام، وهي يسيرة على من يسّرها الله عليه.",
-        "صوم التطوع والصدقة وقيام الليل من أبواب الخير.",
-        "رأس الأمر الإسلام، وعموده الصلاة، وذروة سنامه الجهاد في سبيل الله على وجهه الشرعي.",
-        "حفظ اللسان ملاك الخير كله، وأكثر ما يُكبّ الناس في النار حصائد ألسنتهم.",
-      ],
-      tr: [
-        "Cennete giden yolun temeli tevhid ve İslam’ın rükünleridir; bunlar Allah’ın kolaylaştırdığı kimseye kolaydır.",
-        "Nafile oruç, sadaka ve gece namazı hayır kapılarındandır.",
-        "Dinin başı İslam, direği namaz, zirvesi de Allah yolunda meşru cihattır.",
-        "Dili korumak bütün hayırların dayanağıdır; insanları cehenneme sürükleyen günahların çoğu dildendir.",
-      ],
-    },
-  },
-  {
-    n: 30,
-    title: {
-      az: "Allahın hədləri",
-      en: "The limits set by Allah",
-      ru: "Границы, установленные Аллахом",
-      ar: "حدود الله",
-      tr: "Allah’ın sınırları",
-    },
-    ar: "عَنْ أَبِي ثَعْلَبَةَ الْخُشَنِيِّ جُرْثُومِ بن نَاشِر رَضِيَ اللهُ عَنْهُ عَنْ رَسُولِ اللَّهِ صلى الله عليه وسلم قَالَ: إنَّ اللَّهَ تَعَالَى فَرَضَ فَرَائِضَ فَلَا تُضَيِّعُوهَا، وَحَدَّ حُدُودًا فَلَا تَعْتَدُوهَا، وَحَرَّمَ أَشْيَاءَ فَلَا تَنْتَهِكُوهَا، وَسَكَتَ عَنْ أَشْيَاءَ رَحْمَةً لَكُمْ غَيْرَ نِسْيَانٍ فَلَا تَبْحَثُوا عَنْهَا.",
-    text: {
-      az: "Əbu Səʼləbə əl-Xuşəni Curşum ibn Naşir (Allah ondan razı olsun) Allahın Rəsulundan (ﷺ) rəvayət edir ki, o buyurdu: «Şübhəsiz, uca Allah bir sıra fərzlər qoymuşdur, onları zay etməyin; bəzi hədlər müəyyən etmişdir, onları aşmayın; bəzi şeyləri haram etmişdir, onlara toxunmayın; bəzi şeylər barədə isə unutduğu üçün deyil, sizə rəhmət olaraq susmuşdur, onları araşdırmayın».",
-      en: "From Abu Tha’labah al-Khushani, Jurthum ibn Nashir (may Allah be pleased with him), that the Messenger of Allah (ﷺ) said: “Allah the Exalted has laid down obligations, so do not neglect them; He has set limits, so do not transgress them; He has forbidden certain things, so do not violate them; and He has remained silent about certain things out of mercy for you, not out of forgetfulness, so do not search into them.”",
-      ru: "Передаётся от Абу Са‘лябы аль-Хушани Джурсума ибн Нашира (да будет доволен им Аллах), что Посланник Аллаха (ﷺ) сказал: «Поистине, Всевышний Аллах установил обязанности — не пренебрегайте ими; установил границы — не преступайте их; запретил некоторые вещи — не нарушайте запретов; и умолчал о некоторых вещах по милости к вам, а не по забывчивости, — не допытывайтесь о них».",
-      tr: "Ebu Salebe el-Huşeni Cürsum b. Naşir’den (Allah ondan razı olsun) rivayet edildiğine göre Allah Resulü (ﷺ) şöyle buyurdu: «Şüphesiz yüce Allah bazı farzlar koymuştur, onları zayi etmeyin; bazı sınırlar belirlemiştir, onları aşmayın; bazı şeyleri haram kılmıştır, onları çiğnemeyin; bazı şeyler hakkında da unuttuğu için değil, size rahmet olarak susmuştur, onları araştırmayın».",
-    },
-    src: {
-      az: "Darəqütni «Sünən» və başqaları; Nəvəvi: «həsən»",
-      en: "ad-Daraqutni (Sunan) and others; an-Nawawi: “hasan”",
-      ru: "ад-Даракутни («Сунан») и другие; ан-Навави: «хасан»",
-      ar: "الدارقطني في سننه وغيره، قال النووي: حديث حسن",
-      tr: "Darekutni «Sünen» ve başkaları; Nevevi: «hasen»",
-    },
-    grade: {
-      az: "İbn Rəcəb iki illət göstərir: Məkhul Əbu Səʼləbədən eşitməmişdir və hədis həm Peyğəmbərin (ﷺ), həm də Əbu Səʼləbənin sözü kimi rəvayət olunmuşdur. Albani onu zəif saymışdır («Ğayətul-Məram»). Mənası isə başqa dəlillərlə təsdiqlənir (Maidə, 5:101).",
-      en: "Ibn Rajab mentions two defects: Makhul did not hear from Abu Tha’labah, and it is reported both as the Prophet’s (ﷺ) words and as Abu Tha’labah’s own. Al-Albani graded it weak (Ghayat al-Maram). Its meaning is supported by other evidence (al-Ma’idah 5:101).",
-      ru: "Ибн Раджаб указывает на два изъяна: Мак-хуль не слышал от Абу Са‘лябы, и хадис передан и как слова Пророка (ﷺ), и как слова самого Абу Са‘лябы. Аль-Албани признал его слабым («Гаят аль-Марам»). Смысл же подтверждается другими доводами (аль-Маида, 5:101).",
-      ar: "ذكر ابن رجب له علتين: أن مكحولًا لم يسمع من أبي ثعلبة، والاختلاف في رفعه ووقفه، وضعّفه الألباني (غاية المرام)، ومعناه تشهد له أدلة أخرى (المائدة: 101).",
-      tr: "İbn Receb iki illet zikreder: Mekhul, Ebu Salebe’den işitmemiştir ve hadis hem Peygamber’in (ﷺ) hem de Ebu Salebe’nin sözü olarak rivayet edilmiştir. Elbani onu zayıf saymıştır («Gayetü’l-Meram»). Manası ise başka delillerle desteklenir (Maide 5:101).",
-    },
-    benefits: {
-      az: [
-        "Şəri hökmlər dörd qismdir: fərzlər, hədlər, haramlar və barəsində susulan (əfv edilən) işlər.",
-        "Allah heç nəyi unutmur; şəriətin bəzi məsələlərdə susması bəndələrə rəhmət və genişlikdir.",
-        "Susulan işlərdə əsl icazədir; dində özünə çətinlik yaratmaq və lazımsız suallar qınanmışdır.",
-      ],
-      en: [
-        "Legal rulings are of four kinds: obligations, limits, prohibitions, and matters left unaddressed (pardoned).",
-        "Allah forgets nothing; the Shariah’s silence on some matters is a mercy and ease for His servants.",
-        "In matters left unaddressed the default is permissibility; making things hard for oneself and needless questioning are blameworthy.",
-      ],
-      ru: [
-        "Положения шариата четырёх видов: обязанности, границы, запреты и то, о чём умолчано (прощено).",
-        "Аллах ничего не забывает; умолчание шариата о некоторых вещах — милость и облегчение для рабов.",
-        "В том, о чём умолчано, исходно — дозволенность; усложнение религии для себя и лишние вопросы порицаются.",
-      ],
-      ar: [
-        "الأحكام الشرعية أربعة أقسام: فرائض، وحدود، ومحرمات، ومسكوت عنه معفو عنه.",
-        "الله لا ينسى، وسكوت الشرع عن أشياء رحمة بالعباد وتوسعة عليهم.",
-        "الأصل فيما سُكت عنه الإباحة، والتنطع وكثرة السؤال عما لا حاجة إليه مذموم.",
-      ],
-      tr: [
-        "Şer’i hükümler dört kısımdır: farzlar, sınırlar, haramlar ve hakkında susulan (affedilen) şeyler.",
-        "Allah hiçbir şeyi unutmaz; şeriatın bazı konularda susması kullara rahmet ve genişliktir.",
-        "Hakkında susulan şeylerde asıl olan mubahlıktır; dinde zorlama ve gereksiz soru sormak yerilmiştir.",
-      ],
-    },
-  },
-  {
-    n: 31,
-    title: {
-      az: "Zöhd: Allahın və insanların məhəbbəti",
-      en: "Zuhd: the love of Allah and of people",
-      ru: "Аскетизм: любовь Аллаха и людей",
-      ar: "الزهد سبب محبة الله والناس",
-      tr: "Zühd: Allah’ın ve insanların sevgisi",
-    },
-    ar: "عَنْ أَبِي الْعَبَّاسِ سَهْلِ بْنِ سَعْدٍ السَّاعِدِيّ رَضِيَ اللهُ عَنْهُ قَالَ: جَاءَ رَجُلٌ إلَى النَّبِيِّ صلى الله عليه وسلم فَقَالَ: يَا رَسُولَ اللهِ! دُلَّنِي عَلَى عَمَلٍ إذَا عَمِلْتُهُ أَحَبَّنِي اللهُ وَأَحَبَّنِي النَّاسُ؛ فَقَالَ: ازْهَدْ فِي الدُّنْيَا يُحِبَّك اللهُ، وَازْهَدْ فِيمَا عِنْدَ النَّاسِ يُحِبَّك النَّاسُ.",
-    text: {
-      az: "Əbul-Abbas Səhl ibn Səd əs-Saidi (Allah ondan razı olsun) dedi: «Bir kişi Peyğəmbərin (ﷺ) yanına gəlib dedi: “Ey Allahın Rəsulu, mənə elə bir əməl göstər ki, onu etdikdə Allah da məni sevsin, insanlar da”. O buyurdu: “Dünyaya qarşı zahid ol ki, Allah səni sevsin; insanların əlində olana qarşı zahid ol ki, insanlar səni sevsin”».",
-      en: "From Abu al-Abbas Sahl ibn Sa’d as-Sa’idi (may Allah be pleased with him), who said: A man came to the Prophet (ﷺ) and said: “O Messenger of Allah, direct me to a deed which, if I do it, Allah will love me and people will love me.” He said: “Renounce the world and Allah will love you; renounce what people possess and people will love you.”",
-      ru: "Передаётся, что Абу аль-‘Аббас Сахль ибн Са‘д ас-Са‘иди (да будет доволен им Аллах) сказал: «К Пророку (ﷺ) пришёл человек и сказал: “О Посланник Аллаха, укажи мне на дело, совершая которое я буду любим Аллахом и любим людьми”. Он сказал: “Будь воздержан в отношении мирского — и тебя полюбит Аллах; будь воздержан в отношении того, что у людей, — и тебя полюбят люди”».",
-      tr: "Ebu’l-Abbas Sehl b. Sad es-Saidi (Allah ondan razı olsun) şöyle dedi: «Bir adam Peygamber’e (ﷺ) gelip: “Ey Allah’ın Resulü, bana öyle bir amel göster ki onu yaptığımda Allah da beni sevsin, insanlar da” dedi. O şöyle buyurdu: “Dünyaya karşı zahit ol ki Allah seni sevsin; insanların elindekine karşı zahit ol ki insanlar seni sevsin”».",
-    },
-    src: {
-      az: "İbn Macə 4102 və başqaları; Nəvəvi: «həsən»",
-      en: "Ibn Majah 4102 and others; an-Nawawi: “hasan”",
-      ru: "Ибн Маджа 4102 и другие; ан-Навави: «хасан»",
-      ar: "ابن ماجه 4102 وغيره، قال النووي: حديث حسن",
-      tr: "İbn Mace 4102 ve başkaları; Nevevi: «hasen»",
-    },
-    grade: {
-      az: "İsnadında ciddi tənqid olunmuş Xalid ibn Amr əl-Qurəşi vardır (İbn Rəcəb); Albani isə onu başqa yollarla səhih saymışdır («Silsilətus-Səhihə», 944).",
-      en: "Its chain contains Khalid ibn Amr al-Qurashi, who was severely criticised (Ibn Rajab); al-Albani graded it sahih through supporting chains (as-Silsilah as-Sahihah 944).",
-      ru: "В его иснаде есть Халид ибн Амр аль-Кураши, которого строго критиковали (Ибн Раджаб); аль-Албани признал хадис достоверным благодаря подкрепляющим путям («ас-Сильсиля ас-сахиха», 944).",
-      ar: "في إسناده خالد بن عمرو القرشي وهو شديد الضعف كما ذكر ابن رجب، وصحّحه الألباني بطرقه (السلسلة الصحيحة 944).",
-      tr: "Senedinde şiddetle tenkit edilmiş Halid b. Amr el-Kureşi vardır (İbn Receb); Elbani ise onu destekleyici yollarla sahih saymıştır («Silsiletü’s-Sahiha», 944).",
-    },
-    benefits: {
-      az: [
-        "Zöhd — Axirətdə fayda verməyəni tərk etməkdir; halalı haram etmək və ya malı zay etmək deyil.",
-        "Zöhd qəlbin dünyaya bağlanmamasıdır; mal əldə olsa da, qəlbdə olmamalıdır.",
-        "İnsanların malına göz dikməmək onların məhəbbətini qazandırır, onlardan istəmək isə ağırlıq gətirir.",
-        "Allahın məhəbbətini qazanmağa çalışmaq ən uca məqsəddir.",
-      ],
-      en: [
-        "Zuhd is leaving what does not benefit in the Hereafter; it is not forbidding the lawful or wasting wealth.",
-        "Zuhd means the heart is not attached to the world; wealth may be in one’s hand but not in one’s heart.",
-        "Not coveting what people own earns their love, while asking from them burdens them.",
-        "Striving to earn Allah’s love is the loftiest goal.",
-      ],
-      ru: [
-        "Аскетизм — оставить то, что не принесёт пользы в Последней жизни, а не запрещать дозволенное и не расточать имущество.",
-        "Аскетизм — непривязанность сердца к миру: богатство может быть в руке, но не в сердце.",
-        "Не зариться на чужое имущество — значит обрести любовь людей, а просить у них — обременять их.",
-        "Стремление обрести любовь Аллаха — высочайшая цель.",
-      ],
-      ar: [
-        "الزهد ترك ما لا ينفع في الآخرة، وليس بتحريم الحلال ولا إضاعة المال.",
-        "الزهد ألا يتعلق القلب بالدنيا، فتكون في يده لا في قلبه.",
-        "ترك التطلع إلى ما في أيدي الناس يورث محبتهم، وسؤالهم يثقل عليهم.",
-        "السعي في تحصيل محبة الله أعلى المطالب.",
-      ],
-      tr: [
-        "Zühd, ahirette fayda vermeyeni terk etmektir; helali haram kılmak veya malı zayi etmek değildir.",
-        "Zühd kalbin dünyaya bağlanmamasıdır; mal elde olabilir ama kalpte olmamalıdır.",
-        "İnsanların elindekine göz dikmemek onların sevgisini kazandırır; onlardan istemek ise onlara ağır gelir.",
-        "Allah’ın sevgisini kazanmaya çalışmak en yüce hedeftir.",
-      ],
-    },
-  },
-  {
-    n: 32,
-    title: {
-      az: "Zərər vermək də, zərərə zərərlə cavab vermək də yoxdur",
-      en: "No harm and no reciprocating harm",
-      ru: "Нельзя ни причинять вред, ни отвечать вредом на вред",
-      ar: "لا ضرر ولا ضرار",
-      tr: "Zarar vermek de zarara zararla karşılık vermek de yoktur",
-    },
-    ar: "عَنْ أَبِي سَعِيدٍ سَعْدِ بْنِ مَالِكِ بْنِ سِنَانٍ الْخُدْرِيّ رَضِيَ اللهُ عَنْهُ أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ: لَا ضَرَرَ وَلَا ضِرَارَ.",
-    text: {
-      az: "Əbu Səid Səd ibn Malik ibn Sinan əl-Xudridən (Allah ondan razı olsun) rəvayət olunur ki, Allahın Rəsulu (ﷺ) buyurdu: «Nə zərər vermək olar, nə də zərərə zərərlə cavab vermək».",
-      en: "From Abu Sa’id Sa’d ibn Malik ibn Sinan al-Khudri (may Allah be pleased with him) that the Messenger of Allah (ﷺ) said: “There should be neither harming nor reciprocating harm.”",
-      ru: "Передаётся от Абу Са‘ида Са‘да ибн Малика ибн Синана аль-Худри (да будет доволен им Аллах), что Посланник Аллаха (ﷺ) сказал: «Нельзя ни причинять вред, ни отвечать вредом на вред».",
-      tr: "Ebu Said Sad b. Malik b. Sinan el-Hudri’den (Allah ondan razı olsun) rivayet edildiğine göre Allah Resulü (ﷺ) şöyle buyurdu: «Zarar vermek de yoktur, zarara zararla karşılık vermek de».",
-    },
-    src: {
-      az: "İbn Macə 2341, Darəqütni və başqaları (müsnəd); Malik «Müvəttə»də mürsəl; Nəvəvi: «həsən»",
-      en: "Ibn Majah 2341, ad-Daraqutni and others (connected); Malik in al-Muwatta (mursal); an-Nawawi: “hasan”",
-      ru: "Ибн Маджа 2341, ад-Даракутни и другие (с полным иснадом); Малик в «аль-Муватта» (мурсаль); ан-Навави: «хасан»",
-      ar: "ابن ماجه 2341 والدارقطني وغيرهما مسندًا، ومالك في الموطأ مرسلًا، قال النووي: حديث حسن",
-      tr: "İbn Mace 2341, Darekutni ve başkaları (müsned); Malik «Muvatta»da mürsel; Nevevi: «hasen»",
-    },
-    grade: {
-      az: "Nəvəvinin dediyi kimi, yolları bir-birini gücləndirir; Albani onu səhih saymışdır («İrvaul-Ğəlil», 896).",
-      en: "As an-Nawawi said, its chains strengthen one another; al-Albani graded it sahih (Irwa’ al-Ghalil 896).",
-      ru: "Как сказал ан-Навави, его пути подкрепляют друг друга; аль-Албани признал его достоверным («Ирва аль-галиль», 896).",
-      ar: "طرقه يقوّي بعضها بعضًا كما قال النووي، وصحّحه الألباني (إرواء الغليل 896).",
-      tr: "Nevevi’nin dediği gibi yolları birbirini güçlendirir; Elbani onu sahih saymıştır («İrvaü’l-Galil», 896).",
-    },
-    benefits: {
-      az: [
-        "Bu hədis fiqhin böyük qaydalarındandır: «Zərər aradan qaldırılır».",
-        "Başqasına haqsız zərər vermək, istər qəsdən, istərsə də qarşılıq olaraq həddi aşmaqla, haramdır.",
-        "Şəriətin hökmləri insanlara zərər deyil, fayda gətirmək üçündür.",
-        "Qonşuluq, ticarət, vəsiyyət və ailə münasibətlərində bu qayda geniş tətbiq olunur.",
-      ],
-      en: [
-        "This hadith is one of the great maxims of fiqh: “Harm is to be removed.”",
-        "Harming others unjustly, whether intentionally or by exceeding limits in retaliation, is forbidden.",
-        "The rulings of the Shariah are meant to bring benefit to people, not harm.",
-        "This principle applies widely in neighbourly relations, trade, bequests and family matters.",
-      ],
-      ru: [
-        "Этот хадис — одно из великих правил фикха: «Вред подлежит устранению».",
-        "Причинять другим несправедливый вред — умышленно или превышая меру в ответ — запрещено.",
-        "Положения шариата направлены на пользу людям, а не во вред.",
-        "Это правило широко применяется в соседских отношениях, торговле, завещаниях и семейных делах.",
-      ],
-      ar: [
-        "هذا الحديث قاعدة فقهية كبرى: الضرر يُزال.",
-        "يحرم الإضرار بالغير بغير حق، ابتداءً أو مجاوزةً في المقابلة.",
-        "أحكام الشريعة جاءت لجلب المصالح ودفع المضار عن الناس.",
-        "تدخل هذه القاعدة في أحكام الجوار والمعاملات والوصايا والأسرة.",
-      ],
-      tr: [
-        "Bu hadis fıkhın büyük kaidelerindendir: «Zarar giderilir».",
-        "Başkasına haksız yere zarar vermek, ister kasten ister karşılık verirken haddi aşarak olsun, haramdır.",
-        "Şeriatın hükümleri insanlara zarar değil, fayda getirmek içindir.",
-        "Bu kaide komşuluk, ticaret, vasiyet ve aile ilişkilerinde geniş biçimde uygulanır.",
-      ],
-    },
-  },
-  {
-    n: 33,
-    title: {
-      az: "Sübut iddiaçıya, and inkar edənə düşür",
-      en: "Proof is upon the claimant, the oath upon the denier",
-      ru: "Доказательство — на истце, клятва — на отрицающем",
-      ar: "البينة على المدعي واليمين على من أنكر",
-      tr: "Delil iddia edene, yemin inkâr edene düşer",
-    },
-    ar: "عَنْ ابْنِ عَبَّاسٍ رَضِيَ اللَّهُ عَنْهُمَا أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ: لَوْ يُعْطَى النَّاسُ بِدَعْوَاهُمْ لَادَّعَى رِجَالٌ أَمْوَالَ قَوْمٍ وَدِمَاءَهُمْ، لَكِنَّ الْبَيِّنَةَ عَلَى الْمُدَّعِي، وَالْيَمِينَ عَلَى مَنْ أَنْكَرَ.",
-    text: {
-      az: "İbn Abbasdan (Allah onlardan razı olsun) rəvayət olunur ki, Allahın Rəsulu (ﷺ) buyurdu: «Əgər insanlara iddialarına görə verilsəydi, bəzi adamlar başqalarının mallarını və qanlarını iddia edərdilər. Lakin sübut iddia edənin, and isə inkar edənin üzərinədir».",
-      en: "From Ibn Abbas (may Allah be pleased with them both) that the Messenger of Allah (ﷺ) said: “If people were given according to their claims, some men would claim the wealth and blood of others. But the burden of proof is upon the claimant, and the oath is upon the one who denies.”",
-      ru: "Передаётся от Ибн ‘Аббаса (да будет доволен Аллах ими обоими), что Посланник Аллаха (ﷺ) сказал: «Если бы людям давали по их притязаниям, то одни стали бы притязать на имущество и кровь других. Однако доказательство — на истце, а клятва — на том, кто отрицает».",
-      tr: "İbn Abbas’tan (Allah ikisinden de razı olsun) rivayet edildiğine göre Allah Resulü (ﷺ) şöyle buyurdu: «İnsanlara iddialarına göre verilseydi, bazı kimseler başkalarının mallarını ve kanlarını iddia ederlerdi. Fakat delil getirmek iddia edene, yemin ise inkâr edene düşer».",
-    },
-    src: {
-      az: "Beyhəqi «Sünən» və başqaları; bir hissəsi Buxari (4552) və Müslimdədir (1711); Nəvəvi: «həsən»",
-      en: "al-Bayhaqi (as-Sunan) and others; part of it is in al-Bukhari (4552) and Muslim (1711); an-Nawawi: “hasan”",
-      ru: "аль-Байхаки («Сунан») и другие; часть — у аль-Бухари (4552) и Муслима (1711); ан-Навави: «хасан»",
-      ar: "البيهقي في السنن وغيره، وبعضه في الصحيحين (البخاري 4552، مسلم 1711)، قال النووي: حديث حسن",
-      tr: "Beyhaki «Sünen» ve başkaları; bir kısmı Buhari (4552) ve Müslim’dedir (1711); Nevevi: «hasen»",
-    },
-    benefits: {
-      az: [
-        "Bu hədis məhkəmə işlərinin əsas qaydasıdır: iddia sübutsuz qəbul olunmur.",
-        "İnsanların malları və qanları əsl etibarilə toxunulmazdır və yalnız dəlillə alına bilər.",
-        "Sübut olmadıqda inkar edən and içir və onunla iddiadan azad olur.",
-        "Yalan andla başqasının haqqını almaq böyük günahlardandır.",
-      ],
-      en: [
-        "This hadith is the basic rule of judicial procedure: a claim is not accepted without proof.",
-        "People’s wealth and lives are inviolable by default and can only be taken with evidence.",
-        "When there is no proof, the denier takes an oath and is thereby cleared of the claim.",
-        "Taking another’s right through a false oath is among the major sins.",
-      ],
-      ru: [
-        "Этот хадис — основное правило судопроизводства: притязание не принимается без доказательства.",
-        "Имущество и жизнь людей изначально неприкосновенны, и их можно отнять лишь по доводу.",
-        "При отсутствии доказательства отрицающий даёт клятву и тем освобождается от иска.",
-        "Присвоить чужое право ложной клятвой — один из великих грехов.",
-      ],
-      ar: [
-        "هذا الحديث أصل في القضاء، فلا تُقبل الدعوى إلا ببينة.",
-        "الأصل في أموال الناس ودمائهم العصمة، فلا تُستحق إلا بحجة.",
-        "إذا عُدمت البينة حلف المنكر وبرئ من الدعوى.",
-        "اقتطاع حق امرئ بيمين كاذبة من كبائر الذنوب.",
-      ],
-      tr: [
-        "Bu hadis yargının temel kuralıdır: iddia delilsiz kabul edilmez.",
-        "İnsanların malları ve canları aslında dokunulmazdır ve ancak delille alınabilir.",
-        "Delil olmadığında inkâr eden yemin eder ve bununla iddiadan kurtulur.",
-        "Yalan yeminle başkasının hakkını almak büyük günahlardandır.",
-      ],
-    },
-  },
-  {
-    n: 34,
-    title: {
-      az: "Münkəri dəyişdirmək",
-      en: "Changing the evil",
-      ru: "Изменение порицаемого",
-      ar: "تغيير المنكر",
-      tr: "Kötülüğü değiştirmek",
-    },
-    ar: "عَنْ أَبِي سَعِيدٍ الْخُدْرِيّ رَضِيَ اللهُ عَنْهُ قَالَ سَمِعْت رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ: مَنْ رَأَى مِنْكُمْ مُنْكَرًا فَلْيُغَيِّرْهُ بِيَدِهِ، فَإِنْ لَمْ يَسْتَطِعْ فَبِلِسَانِهِ، فَإِنْ لَمْ يَسْتَطِعْ فَبِقَلْبِهِ، وَذَلِكَ أَضْعَفُ الْإِيمَانِ.",
-    text: {
-      az: "Əbu Səid əl-Xudri (Allah ondan razı olsun) dedi: «Allahın Rəsulunun (ﷺ) belə dediyini eşitdim: “Sizdən kim bir münkər (pislik) görsə, onu əli ilə dəyişdirsin; buna gücü çatmasa, dili ilə; buna da gücü çatmasa, qəlbi ilə (ona nifrət etsin) — bu isə imanın ən zəifidir”».",
-      en: "From Abu Sa’id al-Khudri (may Allah be pleased with him), who said: I heard the Messenger of Allah (ﷺ) say: “Whoever of you sees an evil, let him change it with his hand; if he is unable, then with his tongue; and if he is unable, then with his heart — and that is the weakest of faith.”",
-      ru: "Передаётся, что Абу Са‘ид аль-Худри (да будет доволен им Аллах) сказал: «Я слышал, как Посланник Аллаха (ﷺ) говорил: “Кто из вас увидит порицаемое, пусть изменит его своей рукой; если не сможет — то языком; а если не сможет и этого — то сердцем, и это — самая слабая степень веры”».",
-      tr: "Ebu Said el-Hudri (Allah ondan razı olsun) şöyle dedi: «Allah Resulü’nün (ﷺ) şöyle buyurduğunu işittim: “Sizden kim bir kötülük görürse onu eliyle değiştirsin; buna gücü yetmezse diliyle; buna da gücü yetmezse kalbiyle (ona buğzetsin) — bu da imanın en zayıfıdır”».",
-    },
-    src: {
-      az: "Müslim 49",
-      en: "Muslim 49",
-      ru: "Муслим 49",
-      ar: "مسلم 49",
-      tr: "Müslim 49",
-    },
-    benefits: {
-      az: [
-        "Pisliyə qarşı durmaq hər müsəlmanın gücünə görə vəzifəsidir; qəlbən nifrət isə heç kəsdən düşmür.",
-        "Əl ilə dəyişdirmək səlahiyyəti olanlara (hakim, ailə başçısı) aiddir və daha böyük fitnəyə səbəb olmamalıdır.",
-        "Münkəri dəyişdirərkən elm, yumşaqlıq və hikmət şərtdir.",
-        "Rəhbərlərin səhvlərinə qarşı üsyan və silahla çıxış bu hədisdən çıxarılmır; Sələf bunu gizli nəsihətlə edərdi.",
-      ],
-      en: [
-        "Opposing evil is every Muslim’s duty according to his ability; hating it in the heart is never waived.",
-        "Changing by hand belongs to those with authority (rulers, heads of household) and must not lead to a greater harm.",
-        "Knowledge, gentleness and wisdom are conditions when changing an evil.",
-        "Revolt or armed uprising against rulers’ wrongdoings is not derived from this hadith; the Salaf advised rulers privately.",
-      ],
-      ru: [
-        "Противостоять злу — обязанность каждого мусульманина по мере сил; ненависть к нему в сердце не снимается ни с кого.",
-        "Изменение рукой — для обладающих властью (правители, главы семей) и не должно вести к большему злу.",
-        "Знание, мягкость и мудрость — условия изменения порицаемого.",
-        "Бунт и вооружённое выступление против правителей из-за их ошибок не выводятся из этого хадиса; саляфы наставляли правителей наедине.",
-      ],
-      ar: [
-        "إنكار المنكر واجب على كل مسلم بحسب استطاعته، والإنكار بالقلب لا يسقط عن أحد.",
-        "التغيير باليد لمن له ولاية كالحاكم ورب الأسرة، بشرط ألا يؤدي إلى منكر أكبر.",
-        "يُشترط في إنكار المنكر العلم والرفق والحكمة.",
-        "لا يُستدل بالحديث على الخروج على الولاة، وكان السلف يناصحونهم سرًّا.",
-      ],
-      tr: [
-        "Kötülüğe karşı çıkmak her Müslümanın gücüne göre görevidir; kalben buğzetmek ise kimseden düşmez.",
-        "Elle değiştirmek yetki sahiplerine (yönetici, aile reisi) aittir ve daha büyük bir kötülüğe yol açmamalıdır.",
-        "Kötülüğü değiştirirken ilim, yumuşaklık ve hikmet şarttır.",
-        "Yöneticilerin hatalarına karşı isyan ve silahlı ayaklanma bu hadisten çıkarılamaz; Selef onlara gizlice nasihat ederdi.",
-      ],
-    },
-  },
-  {
-    n: 35,
-    title: {
-      az: "Müsəlman müsəlmanın qardaşıdır",
-      en: "The Muslim is the brother of the Muslim",
-      ru: "Мусульманин — брат мусульманину",
-      ar: "المسلم أخو المسلم",
-      tr: "Müslüman Müslümanın kardeşidir",
-    },
-    ar: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم لَا تَحَاسَدُوا، وَلَا تَنَاجَشُوا، وَلَا تَبَاغَضُوا، وَلَا تَدَابَرُوا، وَلَا يَبِعْ بَعْضُكُمْ عَلَى بَيْعِ بَعْضٍ، وَكُونُوا عِبَادَ اللَّهِ إخْوَانًا، الْمُسْلِمُ أَخُو الْمُسْلِمِ، لَا يَظْلِمُهُ، وَلَا يَخْذُلُهُ، وَلَا يَكْذِبُهُ، وَلَا يَحْقِرُهُ، التَّقْوَى هَاهُنَا، وَيُشِيرُ إلَى صَدْرِهِ ثَلَاثَ مَرَّاتٍ، بِحَسْبِ امْرِئٍ مِنْ الشَّرِّ أَنْ يَحْقِرَ أَخَاهُ الْمُسْلِمَ، كُلُّ الْمُسْلِمِ عَلَى الْمُسْلِمِ حَرَامٌ: دَمُهُ وَمَالُهُ وَعِرْضُهُ.",
-    text: {
-      az: "Əbu Hureyrə (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) buyurdu: “Bir-birinizə həsəd aparmayın, (alış-verişdə) qiyməti süni şişirtməyin, bir-birinizə nifrət etməyin, bir-birinizdən üz döndərməyin, biriniz digərinin alış-verişi üzərinə alış-veriş etməsin. Ey Allahın bəndələri, qardaş olun. Müsəlman müsəlmanın qardaşıdır: ona zülm etməz, onu köməksiz qoymaz, ona yalan danışmaz və onu təhqir etməz. Təqva buradadır” — və üç dəfə sinəsinə işarə etdi. — “İnsana pislik olaraq müsəlman qardaşını təhqir etməsi kifayətdir. Müsəlmanın hər şeyi müsəlmana haramdır: qanı, malı və namusu”».",
-      en: "From Abu Hurayrah (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ) said: “Do not envy one another, do not inflate prices against one another, do not hate one another, do not turn your backs on one another, and do not undercut one another in trade. Be, O servants of Allah, brothers. The Muslim is the brother of the Muslim: he does not wrong him, does not forsake him, does not lie to him and does not hold him in contempt. Taqwa is here” — and he pointed to his chest three times. “It is enough evil for a person to hold his Muslim brother in contempt. All of a Muslim is sacred to another Muslim: his blood, his wealth and his honour.”",
-      ru: "Передаётся, что Абу Хурайра (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) сказал: “Не завидуйте друг другу, не взвинчивайте цены друг против друга, не питайте ненависти друг к другу, не отворачивайтесь друг от друга и не перебивайте торговлю друг друга. Будьте, о рабы Аллаха, братьями. Мусульманин — брат мусульманину: он не притесняет его, не оставляет без помощи, не лжёт ему и не презирает его. Богобоязненность — здесь”, — и он трижды указал на свою грудь. — “Достаточно человеку зла в том, чтобы презирать своего брата-мусульманина. Для мусульманина запретно в другом мусульманине всё: его кровь, его имущество и его честь”».",
-      tr: "Ebu Hureyre (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “Birbirinize haset etmeyin, (alışverişte) birbirinize karşı fiyatı kızıştırmayın, birbirinize buğzetmeyin, birbirinize sırt çevirmeyin ve biriniz diğerinin alışverişi üzerine alışveriş yapmasın. Ey Allah’ın kulları, kardeş olun. Müslüman Müslümanın kardeşidir: ona zulmetmez, onu yardımsız bırakmaz, ona yalan söylemez ve onu hor görmez. Takva buradadır” — ve üç kez göğsünü işaret etti. — “Kişiye kötülük olarak Müslüman kardeşini hor görmesi yeter. Müslümanın her şeyi Müslümana haramdır: kanı, malı ve ırzı”».",
-    },
-    src: {
-      az: "Müslim 2564",
-      en: "Muslim 2564",
-      ru: "Муслим 2564",
-      ar: "مسلم 2564",
-      tr: "Müslim 2564",
-    },
-    benefits: {
-      az: [
-        "Həsəd, nifrət və küsülülük müsəlmanlar arasında qardaşlığı pozan xəstəliklərdir.",
-        "Ticarətdə aldatma (nəcş) və başqasının alış-verişinə müdaxilə haramdır.",
-        "Təqvanın yeri qəlbdir; insanı zahiri görünüşünə və nəsəbinə görə təhqir etmək olmaz.",
-        "Müsəlmanın qanı, malı və namusu toxunulmazdır.",
-      ],
-      en: [
-        "Envy, hatred and severing ties are diseases that destroy brotherhood among Muslims.",
-        "Deceptive bidding (najsh) and interfering in another’s sale are forbidden in trade.",
-        "The place of taqwa is the heart; no one may be despised because of his appearance or lineage.",
-        "A Muslim’s blood, wealth and honour are inviolable.",
-      ],
-      ru: [
-        "Зависть, ненависть и разрыв отношений — болезни, разрушающие братство мусульман.",
-        "Обманное взвинчивание цен (наджш) и вмешательство в чужую сделку запрещены.",
-        "Место богобоязненности — сердце; нельзя презирать человека за внешность или происхождение.",
-        "Кровь, имущество и честь мусульманина неприкосновенны.",
-      ],
-      ar: [
-        "الحسد والتباغض والتدابر أمراض تهدم الأخوة بين المسلمين.",
-        "النجش والبيع على بيع الأخ محرمان في المعاملات.",
-        "محل التقوى القلب، فلا يُحتقر أحد لهيئته أو نسبه.",
-        "دم المسلم وماله وعرضه حرام.",
-      ],
-      tr: [
-        "Haset, kin ve küslük Müslümanlar arasındaki kardeşliği yıkan hastalıklardır.",
-        "Alışverişte aldatmak için fiyatı kızıştırmak (neceş) ve başkasının alışverişine girmek haramdır.",
-        "Takvanın yeri kalptir; kimse görünüşü veya soyu yüzünden hor görülemez.",
-        "Müslümanın kanı, malı ve ırzı dokunulmazdır.",
-      ],
-    },
-  },
-  {
-    n: 36,
-    title: {
-      az: "Möminin sıxıntısını aradan qaldırmaq",
-      en: "Relieving a believer’s distress",
-      ru: "Облегчение тягот верующего",
-      ar: "تنفيس الكرب عن المؤمن",
-      tr: "Müminin sıkıntısını gidermek",
-    },
-    ar: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ عَنْ النَّبِيِّ صلى الله عليه وسلم قَالَ: مَنْ نَفَّسَ عَنْ مُؤْمِنٍ كُرْبَةً مِنْ كُرَبِ الدُّنْيَا نَفَّسَ اللَّهُ عَنْهُ كُرْبَةً مِنْ كُرَبِ يَوْمِ الْقِيَامَةِ، وَمَنْ يَسَّرَ عَلَى مُعْسِرٍ، يَسَّرَ اللَّهُ عَلَيْهِ فِي الدُّنْيَا وَالْآخِرَةِ، وَمَنْ سَتَرَ مُسْلِما سَتَرَهُ اللهُ فِي الدُّنْيَا وَالْآخِرَةِ، وَاَللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ، وَمَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إلَى الْجَنَّةِ، وَمَا اجْتَمَعَ قَوْمٌ فِي بَيْتٍ مِنْ بُيُوتِ اللَّهِ يَتْلُونَ كِتَابَ اللَّهِ، وَيَتَدَارَسُونَهُ فِيمَا بَيْنَهُمْ؛ إلَّا نَزَلَتْ عَلَيْهِمْ السَّكِينَةُ، وَغَشِيَتْهُمْ الرَّحْمَةُ، وَحَفَّتْهُمُ الْمَلَائِكَةُ، وَذَكَرَهُمْ اللَّهُ فِيمَنْ عِنْدَهُ، وَمَنْ أَبَطْأَ بِهِ عَمَلُهُ لَمْ يُسْرِعْ بِهِ نَسَبُهُ.",
-    text: {
-      az: "Əbu Hureyrə (Allah ondan razı olsun) Peyğəmbərdən (ﷺ) rəvayət edir ki, o buyurdu: «Kim bir mömindən dünya sıxıntılarından birini aradan qaldırarsa, Allah da ondan Qiyamət gününün sıxıntılarından birini aradan qaldırar. Kim çətinlikdə olana asanlıq edərsə, Allah ona dünyada və Axirətdə asanlıq edər. Kim bir müsəlmanın eybini örtərsə, Allah da onun eybini dünyada və Axirətdə örtər. Bəndə qardaşına kömək etdikcə Allah da bəndəyə kömək edər. Kim elm axtararaq bir yola çıxarsa, Allah onun üçün Cənnətə aparan yolu asanlaşdırar. Bir camaat Allahın evlərindən birində toplaşıb Allahın Kitabını oxuyar və onu aralarında öyrənərsə, mütləq onlara sükunət enər, rəhmət onları bürüyər, mələklər onları əhatə edər və Allah onları Öz yanında olanlar arasında xatırlayar. Kimi əməli geridə qoyarsa, nəsəbi onu irəli apara bilməz».",
-      en: "From Abu Hurayrah (may Allah be pleased with him) that the Prophet (ﷺ) said: “Whoever relieves a believer of one of the distresses of this world, Allah will relieve him of one of the distresses of the Day of Resurrection. Whoever makes things easy for one in difficulty, Allah will make things easy for him in this world and the Hereafter. Whoever covers a Muslim’s faults, Allah will cover his faults in this world and the Hereafter. Allah helps the servant as long as the servant helps his brother. Whoever travels a path seeking knowledge, Allah will make easy for him thereby a path to Paradise. No people gather in one of the houses of Allah, reciting the Book of Allah and studying it among themselves, except that tranquillity descends upon them, mercy covers them, the angels surround them, and Allah mentions them among those who are with Him. And whoever is slowed down by his deeds will not be hastened forward by his lineage.”",
-      ru: "Передаётся от Абу Хурайры (да будет доволен им Аллах), что Пророк (ﷺ) сказал: «Кто избавит верующего от одной из тягот этого мира, того Аллах избавит от одной из тягот Дня воскресения. Кто облегчит положение того, кому трудно, тому Аллах облегчит в этом мире и в Последней жизни. Кто покроет мусульманина, того Аллах покроет в этом мире и в Последней жизни. Аллах помогает рабу, пока раб помогает своему брату. Кто вступит на путь в поисках знания, тому Аллах облегчит благодаря этому путь в Рай. Не соберутся люди в одном из домов Аллаха, читая Книгу Аллаха и изучая её между собой, без того, чтобы на них не снизошло спокойствие, их не окутала милость, их не окружили ангелы и Аллах не упомянул их среди тех, кто у Него. А кого замедлят его дела, того не ускорит его происхождение».",
-      tr: "Ebu Hureyre’den (Allah ondan razı olsun) rivayet edildiğine göre Peygamber (ﷺ) şöyle buyurdu: «Kim bir müminin dünya sıkıntılarından birini giderirse, Allah da onun kıyamet günü sıkıntılarından birini giderir. Kim darda olana kolaylık gösterirse, Allah da ona dünyada ve ahirette kolaylık gösterir. Kim bir Müslümanın ayıbını örterse, Allah da onun ayıbını dünyada ve ahirette örter. Kul kardeşinin yardımında olduğu sürece Allah da kulun yardımındadır. Kim ilim aramak için bir yola girerse, Allah onunla ona cennete giden yolu kolaylaştırır. Bir topluluk Allah’ın evlerinden birinde toplanıp Allah’ın Kitabı’nı okur ve onu aralarında müzakere ederse, mutlaka üzerlerine sekinet iner, rahmet onları kuşatır, melekler onları çevreler ve Allah onları katındakiler arasında anar. Ameli kendisini geride bırakanı, nesebi öne geçiremez».",
-    },
-    src: {
-      az: "Müslim 2699 (bu ləfzlə)",
-      en: "Muslim 2699 (with this wording)",
-      ru: "Муслим 2699 (в этой формулировке)",
-      ar: "مسلم 2699 بهذا اللفظ",
-      tr: "Müslim 2699 (bu lafızla)",
-    },
-    benefits: {
-      az: [
-        "Mükafat əməlin cinsindəndir: insanlara asanlıq edənə Allah da asanlıq edir.",
-        "Tövbə etmiş və pisliyi açıq yaymayan müsəlmanın eybini örtmək tövsiyə olunur.",
-        "Elm öyrənmək Cənnətə aparan yollardandır; elm yolunda hər səy savablıdır.",
-        "Məsciddə Quranı oxumaq və öyrənmək üçün toplaşmağın böyük fəziləti vardır.",
-        "Nəsəb insanı xilas etmir; Allah yanında üstünlük əməl və təqva iləndir.",
-      ],
-      en: [
-        "The reward is of the same kind as the deed: whoever eases things for people, Allah eases things for him.",
-        "Covering the faults of a Muslim who has repented and does not openly spread evil is encouraged.",
-        "Seeking knowledge is one of the paths to Paradise; every effort in it is rewarded.",
-        "Gathering in the mosque to recite and study the Quran carries great virtue.",
-        "Lineage does not save anyone; superiority before Allah is by deeds and taqwa.",
-      ],
-      ru: [
-        "Воздаяние — того же рода, что и дело: кто облегчает людям, тому облегчает Аллах.",
-        "Желательно покрывать недостатки мусульманина, который покаялся и не распространяет зло открыто.",
-        "Поиск знания — один из путей в Рай; каждое усилие в нём вознаграждается.",
-        "Собрание в мечети для чтения и изучения Корана имеет великое достоинство.",
-        "Происхождение никого не спасает; превосходство перед Аллахом — делами и богобоязненностью.",
-      ],
-      ar: [
-        "الجزاء من جنس العمل، فمن يسّر على الناس يسّر الله عليه.",
-        "يُستحب الستر على المسلم التائب غير المجاهر بالمعصية.",
-        "طلب العلم من طرق الجنة، وكل سعي فيه مأجور.",
-        "فضل الاجتماع في المساجد لتلاوة القرآن ومدارسته.",
-        "النسب لا ينجي أحدًا، وإنما التفاضل عند الله بالعمل والتقوى.",
-      ],
-      tr: [
-        "Karşılık amelin cinsindendir: insanlara kolaylık gösterene Allah da kolaylık gösterir.",
-        "Tövbe etmiş ve kötülüğü açıkça yaymayan bir Müslümanın ayıbını örtmek teşvik edilmiştir.",
-        "İlim öğrenmek cennete giden yollardandır; bu yoldaki her çaba sevaptır.",
-        "Mescitte Kur’an okumak ve müzakere etmek için toplanmanın büyük fazileti vardır.",
-        "Soy kimseyi kurtarmaz; Allah katında üstünlük amel ve takva iledir.",
-      ],
-    },
-  },
-  {
-    n: 37,
-    title: {
-      az: "Allahın yaxşılıqları və pislikləri yazması",
-      en: "Allah records good and bad deeds",
-      ru: "Аллах записывает добрые и дурные дела",
-      ar: "كتابة الحسنات والسيئات",
-      tr: "Allah’ın iyilikleri ve kötülükleri yazması",
-    },
-    ar: "عَنْ ابْنِ عَبَّاسٍ رَضِيَ اللَّهُ عَنْهُمَا عَنْ رَسُولِ اللَّهِ صلى الله عليه وسلم فِيمَا يَرْوِيهِ عَنْ رَبِّهِ تَبَارَكَ وَتَعَالَى، قَالَ: إنَّ اللَّهَ كَتَبَ الْحَسَنَاتِ وَالسَّيِّئَاتِ، ثُمَّ بَيَّنَ ذَلِكَ، فَمَنْ هَمَّ بِحَسَنَةٍ فَلَمْ يَعْمَلْهَا كَتَبَهَا اللَّهُ عِنْدَهُ حَسَنَةً كَامِلَةً، وَإِنْ هَمَّ بِهَا فَعَمِلَهَا كَتَبَهَا اللَّهُ عِنْدَهُ عَشْرَ حَسَنَاتٍ إلَى سَبْعِمِائَةِ ضِعْفٍ إلَى أَضْعَافٍ كَثِيرَةٍ، وَإِنْ هَمَّ بِسَيِّئَةٍ فَلَمْ يَعْمَلْهَا كَتَبَهَا اللَّهُ عِنْدَهُ حَسَنَةً كَامِلَةً، وَإِنْ هَمَّ بِهَا فَعَمِلَهَا كَتَبَهَا اللَّهُ سَيِّئَةً وَاحِدَةً.",
-    text: {
-      az: "İbn Abbas (Allah onlardan razı olsun) Allahın Rəsulundan (ﷺ), onun da mübarək və uca Rəbbindən rəvayət etdiyinə görə buyurdu: «Şübhəsiz, Allah yaxşılıqları və pislikləri yazdı, sonra bunu açıqladı. Kim bir yaxşılığa niyyət edib onu etməsə, Allah onu Öz yanında tam bir yaxşılıq kimi yazar. Əgər ona niyyət edib onu edərsə, Allah onu Öz yanında on yaxşılıqdan yeddi yüz qata, hətta daha çox qata qədər yazar. Kim bir pisliyə niyyət edib onu etməsə, Allah onu Öz yanında tam bir yaxşılıq kimi yazar. Əgər ona niyyət edib onu edərsə, Allah onu tək bir pislik kimi yazar».",
-      en: "From Ibn Abbas (may Allah be pleased with them both), from the Messenger of Allah (ﷺ), in what he narrates from his Lord, Blessed and Exalted, who said: “Allah has written down good deeds and bad deeds, then He made that clear. Whoever intends a good deed but does not do it, Allah writes it with Himself as one complete good deed. If he intends it and does it, Allah writes it with Himself as ten good deeds up to seven hundred times, up to many times more. Whoever intends a bad deed but does not do it, Allah writes it with Himself as one complete good deed. And if he intends it and does it, Allah writes it as one single bad deed.”",
-      ru: "Передаётся от Ибн ‘Аббаса (да будет доволен Аллах ими обоими) от Посланника Аллаха (ﷺ) из того, что он передаёт от своего Господа, Благословенного и Всевышнего: «Поистине, Аллах записал добрые и дурные дела, а затем разъяснил это. Кто вознамерится совершить доброе дело, но не совершит его, тому Аллах запишет у Себя одно полное доброе дело. Если же он вознамерится и совершит его, Аллах запишет ему у Себя от десяти добрых дел до семисот крат и до многих крат больше. Кто вознамерится совершить дурное дело, но не совершит его, тому Аллах запишет у Себя одно полное доброе дело. А если вознамерится и совершит его, Аллах запишет ему лишь одно дурное дело».",
-      tr: "İbn Abbas’ın (Allah ikisinden de razı olsun) Allah Resulü’nden (ﷺ), onun da mübarek ve yüce Rabbinden rivayet ettiğine göre şöyle buyurdu: «Şüphesiz Allah iyilikleri ve kötülükleri yazdı, sonra bunu açıkladı. Kim bir iyiliğe niyet edip onu yapmazsa, Allah onu katında tam bir iyilik olarak yazar. Eğer niyet edip onu yaparsa, Allah onu katında on iyilikten yedi yüz katına, hatta çok daha fazla katına kadar yazar. Kim bir kötülüğe niyet edip onu yapmazsa, Allah onu katında tam bir iyilik olarak yazar. Eğer niyet edip onu yaparsa, Allah onu yalnızca tek bir kötülük olarak yazar».",
-    },
-    src: {
-      az: "Buxari 6491, Müslim 131",
-      en: "al-Bukhari 6491, Muslim 131",
-      ru: "аль-Бухари 6491, Муслим 131",
-      ar: "البخاري 6491، مسلم 131",
-      tr: "Buhari 6491, Müslim 131",
-    },
-    benefits: {
-      az: [
-        "Allahın bəndələrinə lütfü böyükdür: yaxşılıq artırılır, pislik isə misli ilə yazılır.",
-        "Yaxşılığa səmimi niyyət, maneə olarsa, savab qazandırır.",
-        "Pisliyi Allah qorxusundan tərk edən savab alır; sadəcə imkan tapmadığı üçün tərk edən isə savab almaz.",
-        "Savabın artması ixlas və əməlin keyfiyyətinə görə fərqlənir.",
-      ],
-      en: [
-        "Allah’s generosity to His servants is great: good deeds are multiplied, while a bad deed is recorded only as one.",
-        "A sincere intention to do good earns reward if one is prevented from doing it.",
-        "Whoever leaves a sin out of fear of Allah is rewarded; whoever leaves it merely for lack of opportunity is not.",
-        "The multiplication of reward varies according to sincerity and the quality of the deed.",
-      ],
-      ru: [
-        "Щедрость Аллаха к рабам велика: добрые дела умножаются, а дурное записывается лишь как одно.",
-        "Искреннее намерение совершить благо приносит награду, если что-то помешало.",
-        "Кто оставил грех из страха перед Аллахом, получает награду; а кто оставил его лишь из-за отсутствия возможности — нет.",
-        "Умножение награды зависит от искренности и качества дела.",
-      ],
-      ar: [
-        "فضل الله على عباده عظيم، فالحسنة تُضاعف والسيئة تُكتب بمثلها.",
-        "النية الصادقة في فعل الخير يؤجر عليها العبد إذا حال دونه مانع.",
-        "من ترك السيئة خوفًا من الله أُجر، ومن تركها عجزًا لم يؤجر.",
-        "تتفاوت مضاعفة الحسنات بحسب الإخلاص وحسن العمل.",
-      ],
-      tr: [
-        "Allah’ın kullarına lütfu büyüktür: iyilikler katlanır, kötülük ise yalnızca bir tane olarak yazılır.",
-        "İyiliğe samimi niyet, bir engel çıktığında da sevap kazandırır.",
-        "Günahı Allah korkusuyla terk eden sevap alır; sadece fırsat bulamadığı için terk eden ise almaz.",
-        "Sevabın katlanması ihlasa ve amelin güzelliğine göre farklılık gösterir.",
-      ],
-    },
-  },
-  {
-    n: 38,
-    title: {
-      az: "Allahın dostları və Ona yaxınlaşmaq",
-      en: "The allies of Allah and drawing near to Him",
-      ru: "Приближённые Аллаха и приближение к Нему",
-      ar: "أولياء الله والتقرب إليه",
-      tr: "Allah’ın dostları ve O’na yakınlaşmak",
-    },
-    ar: "عَنْ أَبِي هُرَيْرَة رَضِيَ اللهُ عَنْهُ قَالَ: قَالَ رَسُول اللَّهِ صلى الله عليه وسلم إنَّ اللَّهَ تَعَالَى قَالَ: مَنْ عَادَى لِي وَلِيًّا فَقَدْ آذَنْتهُ بِالْحَرْبِ، وَمَا تَقَرَّبَ إلَيَّ عَبْدِي بِشَيْءٍ أَحَبَّ إلَيَّ مِمَّا افْتَرَضْتُهُ عَلَيْهِ، وَلَا يَزَالُ عَبْدِي يَتَقَرَّبُ إلَيَّ بِالنَّوَافِلِ حَتَّى أُحِبَّهُ، فَإِذَا أَحْبَبْتُهُ كُنْت سَمْعَهُ الَّذِي يَسْمَعُ بِهِ، وَبَصَرَهُ الَّذِي يُبْصِرُ بِهِ، وَيَدَهُ الَّتِي يَبْطِشُ بِهَا، وَرِجْلَهُ الَّتِي يَمْشِي بِهَا، وَلَئِنْ سَأَلَنِي لَأُعْطِيَنَّهُ، وَلَئِنْ اسْتَعَاذَنِي لَأُعِيذَنَّهُ.",
-    text: {
-      az: "Əbu Hureyrə (Allah ondan razı olsun) dedi: «Allahın Rəsulu (ﷺ) buyurdu: “Uca Allah buyurdu: Kim Mənim bir dostuma (vəlimə) düşmənçilik etsə, ona müharibə elan edirəm. Bəndəm Mənə, ona fərz etdiyim şeylərdən daha sevimli bir şeylə yaxınlaşmamışdır. Bəndəm nafilələrlə Mənə yaxınlaşmaqda davam edər, nəhayət, Mən onu sevərəm. Onu sevdikdə isə onun eşitdiyi qulağı, gördüyü gözü, tutduğu əli və yeridiyi ayağı olaram. Əgər Məndən istəsə, mütləq ona verərəm; Mənə sığınsa, mütləq onu qoruyaram”».",
-      en: "From Abu Hurayrah (may Allah be pleased with him), who said: The Messenger of Allah (ﷺ) said: “Allah the Exalted said: Whoever shows enmity to an ally of Mine, I have declared war upon him. My servant does not draw near to Me with anything more beloved to Me than what I have made obligatory upon him, and My servant continues to draw near to Me with voluntary deeds until I love him. When I love him, I become his hearing with which he hears, his sight with which he sees, his hand with which he strikes and his foot with which he walks. If he asks Me, I will surely give him; and if he seeks My refuge, I will surely grant him refuge.”",
-      ru: "Передаётся, что Абу Хурайра (да будет доволен им Аллах) сказал: «Посланник Аллаха (ﷺ) сказал: “Поистине, Всевышний Аллах сказал: «Тому, кто проявит вражду к Моему приближённому, Я объявляю войну. Мой раб не приближается ко Мне ничем более любимым Мной, чем то, что Я вменил ему в обязанность. И Мой раб продолжает приближаться ко Мне добровольными делами, пока Я не полюблю его. А когда Я полюблю его, Я становлюсь его слухом, которым он слышит, его зрением, которым он видит, его рукой, которой он берёт, и его ногой, которой он ходит. И если он попросит Меня, Я непременно дам ему, а если обратится ко Мне за защитой, Я непременно защищу его»”».",
-      tr: "Ebu Hureyre (Allah ondan razı olsun) şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “Yüce Allah şöyle buyurdu: Kim benim bir velime (dostuma) düşmanlık ederse, ona savaş ilan ederim. Kulum bana, kendisine farz kıldığım şeylerden daha sevimli bir şeyle yaklaşmamıştır. Kulum bana nafilelerle yaklaşmaya devam eder, nihayet onu severim. Onu sevdiğimde de işittiği kulağı, gördüğü gözü, tuttuğu eli ve yürüdüğü ayağı olurum. Benden isterse mutlaka ona veririm; bana sığınırsa mutlaka onu korurum”».",
-    },
-    src: {
-      az: "Buxari 6502",
-      en: "al-Bukhari 6502",
-      ru: "аль-Бухари 6502",
-      ar: "البخاري 6502",
-      tr: "Buhari 6502",
-    },
-    benefits: {
-      az: [
-        "Allahın vəlisi — iman gətirən və təqvalı olan hər bir mömindir; vəlayət xüsusi bir zümrəyə və ya iddiaya bağlı deyil.",
-        "Allaha ən sevimli yaxınlaşma fərzlərdir, sonra nafilələr gəlir; bu, Allahın məhəbbətinə səbəb olur.",
-        "Sələfin izahına görə «onun qulağı olaram…» sözünün mənası budur: Allah bəndənin eşitməsini, görməsini və əməllərini Onun razı olduğu işlərə yönəldir və onu qoruyur. Bu, Allahın bəndə ilə birləşməsi (hulul, ittihad) deyil — bu fikir batildir.",
-        "Allahın sevdiyi bəndənin duası qəbul olunur və o, Allahın himayəsindədir.",
-      ],
-      en: [
-        "An ally (wali) of Allah is every believer who has faith and taqwa; it is not tied to a special group or to claims.",
-        "The most beloved way of drawing near to Allah is the obligations, then voluntary deeds, which bring about Allah’s love.",
-        "According to the Salaf, “I become his hearing…” means Allah guides and aids the servant’s hearing, sight and actions so he uses them only in what pleases Him, and protects him. It does not mean that Allah unites with or indwells the servant (hulul, ittihad) — that belief is false.",
-        "The supplication of the one Allah loves is answered, and he is under Allah’s protection.",
-      ],
-      ru: [
-        "Приближённый (вали) Аллаха — каждый верующий, обладающий верой и богобоязненностью; это не связано с особой группой или притязаниями.",
-        "Самое любимое Аллахом средство приближения — обязательное, затем добровольное, что приводит к любви Аллаха.",
-        "Согласно саляфам, слова «Я становлюсь его слухом…» означают, что Аллах направляет и поддерживает слух, зрение и действия раба, чтобы он использовал их лишь в угодном Ему, и оберегает его. Это не означает соединения Аллаха с рабом или вселения в него (хулюль, иттихад) — такое убеждение ложно.",
-        "Мольба того, кого любит Аллах, принимается, и он под Его защитой.",
-      ],
-      ar: [
-        "ولي الله كل مؤمن تقي، وليست الولاية مختصة بطائفة ولا تُنال بالدعاوى.",
-        "أحب ما يُتقرّب به إلى الله الفرائض، ثم النوافل، وبها تُنال محبة الله.",
-        "معنى «كنت سمعه...» عند السلف: أن الله يسدّده في سمعه وبصره وجوارحه فلا يستعملها إلا فيما يرضيه ويحفظه، وليس فيه حلول ولا اتحاد، فهذا قول باطل.",
-        "من أحبه الله أجاب دعاءه وأعاذه.",
-      ],
-      tr: [
-        "Allah’ın velisi, iman eden ve takva sahibi olan her mümindir; velilik özel bir zümreye veya iddiaya bağlı değildir.",
-        "Allah’a en sevimli yakınlaşma farzlardır, sonra nafileler gelir; bunlar Allah’ın sevgisine vesile olur.",
-        "Selef’e göre «Onun kulağı olurum…» sözünün anlamı şudur: Allah kulun işitmesini, görmesini ve amellerini razı olduğu şeylere yöneltir ve onu korur. Bu, Allah’ın kulla birleşmesi veya ona hulul etmesi (hulul, ittihad) değildir — bu inanç batıldır.",
-        "Allah’ın sevdiği kulun duası kabul edilir ve o, Allah’ın himayesindedir.",
-      ],
-    },
-  },
-  {
-    n: 39,
-    title: {
-      az: "Xəta, unutqanlıq və məcburiyyət bağışlanır",
-      en: "Mistakes, forgetfulness and coercion are pardoned",
-      ru: "Ошибка, забывчивость и принуждение прощены",
-      ar: "رفع الخطأ والنسيان والإكراه",
-      tr: "Hata, unutma ve zorlama affedilmiştir",
-    },
-    ar: "عَنْ ابْنِ عَبَّاسٍ رَضِيَ اللَّهُ عَنْهُمَا أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم قَالَ: إنَّ اللَّهَ تَجَاوَزَ لِي عَنْ أُمَّتِي الْخَطَأَ وَالنِّسْيَانَ وَمَا اسْتُكْرِهُوا عَلَيْهِ.",
-    text: {
-      az: "İbn Abbasdan (Allah onlardan razı olsun) rəvayət olunur ki, Allahın Rəsulu (ﷺ) buyurdu: «Şübhəsiz, Allah mənim xatirimə ümmətimin xətasını, unutqanlığını və məcbur edildikləri şeyi bağışlamışdır».",
-      en: "From Ibn Abbas (may Allah be pleased with them both) that the Messenger of Allah (ﷺ) said: “Allah has pardoned for my sake my Ummah’s mistakes, their forgetfulness, and what they are coerced into doing.”",
-      ru: "Передаётся от Ибн ‘Аббаса (да будет доволен Аллах ими обоими), что Посланник Аллаха (ﷺ) сказал: «Поистине, Аллах ради меня простил моей общине ошибку, забывчивость и то, к чему их принудили».",
-      tr: "İbn Abbas’tan (Allah ikisinden de razı olsun) rivayet edildiğine göre Allah Resulü (ﷺ) şöyle buyurdu: «Şüphesiz Allah benim hatırım için ümmetimin hatasını, unutmasını ve zorlandıkları şeyi affetmiştir».",
-    },
-    src: {
-      az: "İbn Macə 2045, Beyhəqi və başqaları; Nəvəvi: «həsən»",
-      en: "Ibn Majah 2045, al-Bayhaqi and others; an-Nawawi: “hasan”",
-      ru: "Ибн Маджа 2045, аль-Байхаки и другие; ан-Навави: «хасан»",
-      ar: "ابن ماجه 2045 والبيهقي وغيرهما، قال النووي: حديث حسن",
-      tr: "İbn Mace 2045, Beyhaki ve başkaları; Nevevi: «hasen»",
-    },
-    grade: {
-      az: "İmam Əhməd bu hədisi qəbul etməmiş, Əbu Hatim də tənqid etmişdir (İbn Rəcəb); Albani onu səhih saymışdır («İrvaul-Ğəlil», 82). Mənası Quranla sabitdir (Bəqərə, 2:286; Nəhl, 16:106).",
-      en: "Imam Ahmad rejected it and Abu Hatim criticised it (Ibn Rajab); al-Albani graded it sahih (Irwa’ al-Ghalil 82). Its meaning is established by the Quran (al-Baqarah 2:286; an-Nahl 16:106).",
-      ru: "Имам Ахмад отверг этот хадис, Абу Хатим также критиковал его (Ибн Раджаб); аль-Албани признал его достоверным («Ирва аль-галиль», 82). Смысл подтверждён Кораном (аль-Бакара, 2:286; ан-Нахль, 16:106).",
-      ar: "أنكره الإمام أحمد وتكلّم فيه أبو حاتم كما ذكر ابن رجب، وصحّحه الألباني (إرواء الغليل 82)، ومعناه ثابت بالقرآن (البقرة: 286، النحل: 106).",
-      tr: "İmam Ahmed bu hadisi kabul etmemiş, Ebu Hatim de tenkit etmiştir (İbn Receb); Elbani onu sahih saymıştır («İrvaü’l-Galil», 82). Manası Kur’an ile sabittir (Bakara 2:286; Nahl 16:106).",
-    },
-    benefits: {
-      az: [
-        "Şəriət asanlıq üzərində qurulub: qəsdsiz xəta, unutqanlıq və məcburiyyətdə günah yoxdur.",
-        "Günahın götürülməsi başqalarının haqlarının (məsələn, zay edilən malın əvəzinin) düşməsi demək deyil.",
-        "Unudulmuş namaz yada düşən kimi qılınmalıdır; vacib əməlin özü bağışlanmır, yalnız günahı götürülür.",
-      ],
-      en: [
-        "The Shariah is built on ease: there is no sin in unintentional mistakes, forgetfulness or coercion.",
-        "Removal of the sin does not cancel the rights of others (such as compensation for damaged property).",
-        "A forgotten prayer must be prayed once remembered; the obligation itself remains, only the sin is lifted.",
-      ],
-      ru: [
-        "Шариат основан на облегчении: нет греха в неумышленной ошибке, забывчивости и принуждении.",
-        "Снятие греха не отменяет прав других людей (например, возмещения за испорченное имущество).",
-        "Забытую молитву нужно совершить, как только вспомнишь; сама обязанность остаётся, снимается лишь грех.",
-      ],
-      ar: [
-        "الشريعة مبنية على التيسير، فلا إثم في الخطأ والنسيان والإكراه.",
-        "رفع الإثم لا يُسقط حقوق الآدميين كضمان المتلفات.",
-        "من نسي صلاة صلاها إذا ذكرها، فالواجب لا يسقط وإنما يُرفع الإثم.",
-      ],
-      tr: [
-        "Şeriat kolaylık üzerine kurulmuştur: kasıtsız hata, unutma ve zorlamada günah yoktur.",
-        "Günahın kaldırılması başkalarının haklarını (örneğin zarar verilen malın tazminini) düşürmez.",
-        "Unutulan namaz hatırlanınca kılınmalıdır; farzın kendisi düşmez, yalnızca günahı kalkar.",
-      ],
-    },
-  },
-  {
-    n: 40,
-    title: {
-      az: "Dünyada qərib və ya yolçu kimi ol",
-      en: "Be in the world as a stranger or a traveller",
-      ru: "Будь в мире как чужестранец или путник",
-      ar: "كن في الدنيا كأنك غريب",
-      tr: "Dünyada bir garip veya yolcu gibi ol",
-    },
-    ar: "عَنْ ابْن عُمَرَ رَضِيَ اللَّهُ عَنْهُمَا قَالَ: أَخَذَ رَسُولُ اللَّهِ صلى الله عليه وسلم بِمَنْكِبِي، وَقَالَ: كُنْ فِي الدُّنْيَا كَأَنَّك غَرِيبٌ أَوْ عَابِرُ سَبِيلٍ. وَكَانَ ابْنُ عُمَرَ رَضِيَ اللَّهُ عَنْهُمَا يَقُولُ: إذَا أَمْسَيْتَ فَلَا تَنْتَظِرْ الصَّبَاحَ، وَإِذَا أَصْبَحْتَ فَلَا تَنْتَظِرْ الْمَسَاءَ، وَخُذْ مِنْ صِحَّتِك لِمَرَضِك، وَمِنْ حَيَاتِك لِمَوْتِك.",
-    text: {
-      az: "İbn Ömər (Allah onlardan razı olsun) dedi: «Allahın Rəsulu (ﷺ) çiynimdən tutub buyurdu: “Dünyada sanki bir qərib və ya yolçu kimi ol”». İbn Ömər (Allah onlardan razı olsun) deyərdi: «Axşama çıxdınsa, səhəri gözləmə; səhərə çıxdınsa, axşamı gözləmə. Sağlamlığından xəstəliyin üçün, həyatından ölümün üçün (azuqə) götür».",
-      en: "From Ibn Umar (may Allah be pleased with them both), who said: The Messenger of Allah (ﷺ) took hold of my shoulder and said: “Be in this world as though you were a stranger or a traveller.” And Ibn Umar (may Allah be pleased with them both) used to say: “When evening comes, do not wait for the morning, and when morning comes, do not wait for the evening. Take from your health for your sickness, and from your life for your death.”",
-      ru: "Передаётся, что Ибн ‘Умар (да будет доволен Аллах ими обоими) сказал: «Посланник Аллаха (ﷺ) взял меня за плечо и сказал: “Будь в этом мире словно чужестранец или путник”». А Ибн ‘Умар (да будет доволен Аллах ими обоими) говорил: «Когда наступит вечер, не жди утра, а когда наступит утро, не жди вечера. Бери от своего здоровья для своей болезни и от своей жизни — для своей смерти».",
-      tr: "İbn Ömer (Allah ikisinden de razı olsun) şöyle dedi: «Allah Resulü (ﷺ) omzumdan tuttu ve: “Dünyada sanki bir garip veya bir yolcu gibi ol” buyurdu». İbn Ömer (Allah ikisinden de razı olsun) da şöyle derdi: «Akşama ulaştığında sabahı bekleme; sabaha ulaştığında akşamı bekleme. Sağlığından hastalığın için, hayatından ölümün için (azık) al».",
-    },
-    src: {
-      az: "Buxari 6416",
-      en: "al-Bukhari 6416",
-      ru: "аль-Бухари 6416",
-      ar: "البخاري 6416",
-      tr: "Buhari 6416",
-    },
-    benefits: {
-      az: [
-        "Dünya mömin üçün daimi yurd deyil, Axirətə gedən yolda bir dayanacaqdır.",
-        "Öyrədərkən şagirdə yaxınlıq göstərmək (çiynindən tutmaq) diqqəti cəlb edir.",
-        "Uzun arzulara aldanmamaq, əməli sonraya qoymamaq lazımdır.",
-        "Sağlamlıq və həyat fürsətdir; onları itaətlə doldurmaq lazımdır.",
-      ],
-      en: [
-        "The world is not a permanent home for the believer but a stop on the road to the Hereafter.",
-        "Showing closeness to the student when teaching (holding his shoulder) draws his attention.",
-        "One should not be deceived by long hopes nor postpone good deeds.",
-        "Health and life are opportunities that should be filled with obedience.",
-      ],
-      ru: [
-        "Мир для верующего — не постоянное жилище, а остановка на пути к Последней жизни.",
-        "Проявление близости к ученику при обучении (взять за плечо) привлекает его внимание.",
-        "Не следует обольщаться долгими надеждами и откладывать благие дела.",
-        "Здоровье и жизнь — возможности, которые следует наполнять покорностью.",
-      ],
-      ar: [
-        "الدنيا ليست دار قرار للمؤمن، بل هي ممرّ إلى الآخرة.",
-        "التلطف بالمتعلم كالأخذ بمنكبه يُعين على انتباهه.",
-        "ينبغي ترك الاغترار بطول الأمل وعدم تسويف العمل.",
-        "الصحة والحياة فرص ينبغي اغتنامها بالطاعة.",
-      ],
-      tr: [
-        "Dünya mümin için kalıcı bir yurt değil, ahirete giden yolda bir duraktır.",
-        "Öğretirken öğrenciye yakınlık göstermek (omzundan tutmak) dikkatini çeker.",
-        "Uzun emellere aldanmamalı ve ameli ertelememelidir.",
-        "Sağlık ve hayat birer fırsattır; onları itaatle doldurmak gerekir.",
-      ],
-    },
-  },
-  {
-    n: 41,
-    title: {
-      az: "Həvanın şəriətə tabe olması",
-      en: "Desires subordinate to the revelation",
-      ru: "Подчинение желаний откровению",
-      ar: "أن يكون الهوى تبعًا لما جاء به النبي ﷺ",
-      tr: "Hevânın şeriata tabi olması",
-    },
-    ar: "عَنْ أَبِي مُحَمَّدٍ عَبْدِ اللَّهِ بْنِ عَمْرِو بْنِ الْعَاصِ رَضِيَ اللَّهُ عَنْهُمَا، قَالَ: قَالَ رَسُولُ اللَّهِ صلى الله عليه وسلم لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يَكُونَ هَوَاهُ تَبَعًا لِمَا جِئْتُ بِهِ.",
-    text: {
-      az: "Əbu Muhamməd Abdullah ibn Amr ibn əl-Asdan (Allah onlardan razı olsun) rəvayət olunur ki, o dedi: «Allahın Rəsulu (ﷺ) buyurdu: “Sizdən biriniz istəyi (həvası) mənim gətirdiyimə tabe olmayınca (tam) iman gətirmiş olmaz”».",
-      en: "From Abu Muhammad Abdullah ibn Amr ibn al-As (may Allah be pleased with them both), who said: The Messenger of Allah (ﷺ) said: “None of you (truly) believes until his desires follow what I have brought.”",
-      ru: "Передаётся, что Абу Мухаммад ‘Абдуллах ибн ‘Амр ибн аль-‘Ас (да будет доволен Аллах ими обоими) сказал: «Посланник Аллаха (ﷺ) сказал: “Не уверует (истинно) никто из вас, пока его желания не станут следовать тому, с чем я пришёл”».",
-      tr: "Ebu Muhammed Abdullah b. Amr b. As’tan (Allah ikisinden de razı olsun) rivayet edildiğine göre şöyle dedi: «Allah Resulü (ﷺ) buyurdu: “Sizden biriniz hevâsı (arzusu) benim getirdiğime tabi olmadıkça (gerçek anlamda) iman etmiş olmaz”».",
-    },
-    src: {
-      az: "«Kitabul-Hüccə» (Nəsr əl-Məqdisi); Nəvəvi: «həsən səhih»",
-      en: "Kitab al-Hujjah (Nasr al-Maqdisi); an-Nawawi: “hasan sahih”",
-      ru: "«Китаб аль-Худжжа» (Наср аль-Макдиси); ан-Навави: «хасан сахих»",
-      ar: "كتاب الحجة (لنصر المقدسي)، قال النووي: حديث حسن صحيح",
-      tr: "«Kitabü’l-Hucce» (Nasr el-Makdisi); Nevevi: «hasen sahih»",
-    },
-    grade: {
-      az: "İbn Rəcəb deyir ki, bu hədisi səhih saymaq çox uzaqdır; Albani onu zəif saymışdır («Kitabus-Sünnə»nin təxrici). Mənası isə doğrudur və Quranla təsdiqlənir (Nisa, 4:65).",
-      en: "Ibn Rajab said that declaring it authentic is very far-fetched; al-Albani graded it weak (his takhrij of Kitab as-Sunnah). Its meaning, however, is true and confirmed by the Quran (an-Nisa 4:65).",
-      ru: "Ибн Раджаб сказал, что признать его достоверным очень трудно; аль-Албани признал его слабым (тахридж «Китаб ас-Сунна»). Однако смысл его верен и подтверждается Кораном (ан-Ниса, 4:65).",
-      ar: "قال ابن رجب: تصحيح هذا الحديث بعيد جدًا، وضعّفه الألباني (تخريج كتاب السنة)، ومعناه صحيح يشهد له القرآن (النساء: 65).",
-      tr: "İbn Receb, bu hadisi sahih saymanın çok uzak olduğunu söyler; Elbani onu zayıf saymıştır («Kitabü’s-Sünne» tahrici). Manası ise doğrudur ve Kur’an ile desteklenir (Nisa 4:65).",
-    },
-    benefits: {
-      az: [
-        "Hədisin isnadı zəif sayılsa da, mənası Quran və Sünnə ilə sabitdir: «Rəbbinə and olsun ki, onlar səni aralarındakı mübahisələrdə hakim qəbul etməyincə… iman gətirmiş olmazlar» (Nisa, 4:65).",
-        "Kamil iman — istəkləri və məhəbbəti şəriətə tabe etməkdir.",
-        "Həvaya uyub şəriəti onun ardınca yozmaq bidətlərin və azğınlığın əsas səbəbidir.",
-      ],
-      en: [
-        "Though its chain is considered weak, its meaning is established by the Quran and Sunnah: “But no, by your Lord, they will not believe until they make you judge in what they dispute among themselves…” (an-Nisa 4:65).",
-        "Complete faith means making one’s desires and love follow the Shariah.",
-        "Following desires and interpreting the Shariah to suit them is a main cause of innovations and misguidance.",
-      ],
-      ru: [
-        "Хотя его иснад считается слабым, смысл утверждён Кораном и Сунной: «Но нет — клянусь твоим Господом! — они не уверуют, пока не изберут тебя судьёй во всех спорных вопросах между собой…» (ан-Ниса, 4:65).",
-        "Совершенная вера — подчинение своих желаний и любви шариату.",
-        "Следование страстям и толкование шариата в угоду им — главная причина нововведений и заблуждения.",
-      ],
-      ar: [
-        "وإن كان في إسناده ضعف فمعناه ثابت بالكتاب والسنة: ﴿فَلَا وَرَبِّكَ لَا يُؤْمِنُونَ حَتَّى يُحَكِّمُوكَ فِيمَا شَجَرَ بَيْنَهُمْ﴾ (النساء: 65).",
-        "كمال الإيمان أن تكون محبة العبد وهواه تبعًا للشرع.",
-        "اتباع الهوى وتأويل الشرع لموافقته أصل البدع والضلال.",
-      ],
-      tr: [
-        "Senedi zayıf sayılsa da manası Kur’an ve Sünnet ile sabittir: «Hayır, Rabbine yemin olsun ki, aralarında çıkan anlaşmazlıklarda seni hakem kılmadıkça… iman etmiş olmazlar» (Nisa 4:65).",
-        "Kâmil iman, arzuları ve sevgiyi şeriata tabi kılmaktır.",
-        "Hevâya uyup şeriatı ona göre yorumlamak bid’atlerin ve sapıklığın temel sebebidir.",
-      ],
-    },
-  },
-  {
-    n: 42,
-    title: {
-      az: "Allahın bağışlamasının genişliyi",
-      en: "The vastness of Allah’s forgiveness",
-      ru: "Безграничность прощения Аллаха",
-      ar: "سعة مغفرة الله",
-      tr: "Allah’ın mağfiretinin genişliği",
-    },
-    ar: "عَنْ أَنَسِ بْنِ مَالِكٍ رَضِيَ اللهُ عَنْهُ قَالَ: سَمِعْت رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ: قَالَ اللَّهُ تَعَالَى: يَا ابْنَ آدَمَ! إِنَّكَ مَا دَعَوْتنِي وَرَجَوْتنِي غَفَرْتُ لَك عَلَى مَا كَانَ مِنْك وَلَا أُبَالِي، يَا ابْنَ آدَمَ! لَوْ بَلَغَتْ ذُنُوبُك عَنَانَ السَّمَاءِ ثُمَّ اسْتَغْفَرْتنِي غَفَرْتُ لَك، يَا ابْنَ آدَمَ! إنَّك لَوْ أَتَيْتنِي بِقُرَابِ الْأَرْضِ خَطَايَا ثُمَّ لَقِيتنِي لَا تُشْرِكُ بِي شَيْئًا لَأَتَيْتُك بِقُرَابِهَا مَغْفِرَةً.",
-    text: {
-      az: "Ənəs ibn Malik (Allah ondan razı olsun) dedi: «Allahın Rəsulunun (ﷺ) belə dediyini eşitdim: “Uca Allah buyurdu: Ey Adəm oğlu, sən Mənə dua etdikcə və Məndən ümid etdikcə, səndən nə baş verirsə versin, səni bağışlayaram və buna əhəmiyyət vermərəm. Ey Adəm oğlu, günahların göyün buludlarına çatsa, sonra Məndən bağışlanma diləsən, səni bağışlayaram. Ey Adəm oğlu, əgər Mənə yer dolusu xəta ilə gəlsən, sonra Mənə heç nəyi şərik qoşmadan qovuşsan, Mən də sənə onun dolusu qədər bağışlanma ilə gələrəm”».",
-      en: "From Anas ibn Malik (may Allah be pleased with him), who said: I heard the Messenger of Allah (ﷺ) say: “Allah the Exalted said: O son of Adam, as long as you call upon Me and hope in Me, I will forgive you for whatever you have done, and I do not mind. O son of Adam, if your sins were to reach the clouds of the sky and then you sought My forgiveness, I would forgive you. O son of Adam, if you came to Me with sins nearly as great as the earth, and then met Me without associating anything with Me, I would come to you with forgiveness nearly as great as it.”",
-      ru: "Передаётся, что Анас ибн Малик (да будет доволен им Аллах) сказал: «Я слышал, как Посланник Аллаха (ﷺ) говорил: “Всевышний Аллах сказал: «О сын Адама, поистине, пока ты будешь взывать ко Мне и надеяться на Меня, Я буду прощать тебе всё, что было от тебя, и не придам этому значения. О сын Адама, если бы твои грехи достигли облаков небесных, а затем ты попросил бы у Меня прощения, Я простил бы тебя. О сын Адама, поистине, если бы ты пришёл ко Мне с грехами, почти равными по величине земле, а затем встретил Меня, ничего не придавая Мне в сотоварищи, Я пришёл бы к тебе с таким же по величине прощением»”».",
-      tr: "Enes b. Malik (Allah ondan razı olsun) şöyle dedi: «Allah Resulü’nün (ﷺ) şöyle buyurduğunu işittim: “Yüce Allah şöyle buyurdu: Ey Âdemoğlu! Bana dua ettikçe ve benden umdukça, senden ne sadır olursa olsun seni bağışlarım ve aldırmam. Ey Âdemoğlu! Günahların göğün bulutlarına ulaşsa, sonra benden bağışlanma dilesen seni bağışlarım. Ey Âdemoğlu! Bana yeryüzü dolusu hatayla gelsen, sonra bana hiçbir şeyi ortak koşmadan kavuşsan, ben de sana onun dolusu kadar mağfiretle gelirim”».",
-    },
-    src: {
-      az: "Tirmizi 3540; Nəvəvi: «həsən səhih»",
-      en: "at-Tirmidhi 3540; an-Nawawi: “hasan sahih”",
-      ru: "ат-Тирмизи 3540; ан-Навави: «хасан сахих»",
-      ar: "الترمذي 3540، قال النووي: حديث حسن صحيح",
-      tr: "Tirmizi 3540; Nevevi: «hasen sahih»",
-    },
-    grade: {
-      az: "Tirmizinin «Cami» əsərinin nəşrlərində o, bu hədisi «ğərib» adlandırır; Albani onu səhih saymışdır («Silsilətus-Səhihə», 127).",
-      en: "In the printed Jami’ of at-Tirmidhi he calls it “gharib”; al-Albani graded it sahih (as-Silsilah as-Sahihah 127).",
-      ru: "В изданиях «Джами‘» ат-Тирмизи он называет хадис «гариб»; аль-Албани признал его достоверным («ас-Сильсиля ас-сахиха», 127).",
-      ar: "في المطبوع من جامع الترمذي: حديث غريب، وصحّحه الألباني (السلسلة الصحيحة 127).",
-      tr: "Tirmizi’nin «Cami»inin baskılarında hadis için «garib» der; Elbani onu sahih saymıştır («Silsiletü’s-Sahiha», 127).",
-    },
-    benefits: {
-      az: [
-        "Bağışlanmanın səbəbləri: ümidlə dua, istiğfar və tövhid.",
-        "Allahın rəhməti və bağışlaması nə qədər böyük olsa da, bəndə günahda israr etməməlidir.",
-        "Tövhid bağışlanmanın şərtidir: şirk üzərində ölən bağışlanmaz (Nisa, 4:48).",
-        "Bu hədis ümidsizliyi aradan qaldırır və tövbəyə çağırır.",
-      ],
-      en: [
-        "The causes of forgiveness: supplication with hope, seeking forgiveness, and tawhid.",
-        "However vast Allah’s mercy and forgiveness, the servant must not persist in sin.",
-        "Tawhid is the condition of forgiveness: whoever dies upon shirk is not forgiven (an-Nisa 4:48).",
-        "This hadith removes despair and calls to repentance.",
-      ],
-      ru: [
-        "Причины прощения: мольба с надеждой, просьба о прощении и единобожие.",
-        "Как бы ни была велика милость и прощение Аллаха, рабу не следует упорствовать в грехе.",
-        "Единобожие — условие прощения: умерший в многобожии не будет прощён (ан-Ниса, 4:48).",
-        "Этот хадис устраняет отчаяние и призывает к покаянию.",
-      ],
-      ar: [
-        "من أسباب المغفرة: الدعاء مع الرجاء، والاستغفار، والتوحيد.",
-        "مهما عظمت رحمة الله ومغفرته فلا ينبغي للعبد الإصرار على الذنب.",
-        "التوحيد شرط المغفرة، فمن مات على الشرك لم يُغفر له (النساء: 48).",
-        "في الحديث دفع لليأس ودعوة إلى التوبة.",
-      ],
-      tr: [
-        "Bağışlanmanın sebepleri: ümitle dua, istiğfar ve tevhid.",
-        "Allah’ın rahmeti ve mağfireti ne kadar geniş olursa olsun, kul günahta ısrar etmemelidir.",
-        "Tevhid bağışlanmanın şartıdır: şirk üzere ölen bağışlanmaz (Nisa 4:48).",
-        "Bu hadis ümitsizliği giderir ve tövbeye çağırır.",
-      ],
-    },
-  },
-]
+export const NAWAWI_40 = NAWAWI_BASE.map((b) => ({ ...b, ...HE[b.n] }))

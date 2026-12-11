@@ -115,7 +115,7 @@ export function nawawiOfDay(list, day) {
  *   ayah, dua, dhikr — buildDailyItems (admin «Günün məzmunu» nəzərə alınır);
  *   hadith — Nəvəvinin 40 hədisi (tam səhifədə lövbəri var: /nawawi40#h-N). Nəvəvi hələ
  *   yüklənməyibsə null — kart yer tutucu göstərir (hündürlük eynidir).
- * @param {Array|null} nawawi — "virtual:nawawi-home/<dil>" (n, title, ar, text, src)
+ * @param {Array|null} nawawi — "virtual:nawawi-home/<dil>" (n, he, title, ar, text, src)
  * @returns {{ ayah, hadith, dua, dhikr }}
  */
 export function buildDailyRead(lang, day, admin, pools, nawawi) {
@@ -124,8 +124,9 @@ export function buildDailyRead(lang, day, admin, pools, nawawi) {
   const h = nawawiOfDay(nawawi, day)
   const hadith = h ? {
     type: 'hadith', page: 'nawawi40', n: h.n, name: h.title || '', ar: h.ar || '',
-    // ərəb dilində tərcümə yoxdur — orijinal göstərilir
+    // ərəb dilində tərcümə yoxdur — orijinal göstərilir; tərcümə HadeethEnc-dəndir (he — id, kartda istinad)
     text: lang === 'ar' ? '' : (h.text || ''),
+    ...(h.he ? { he: h.he } : {}),
     source: h.src || '',
   } : null
   return { ayah: by.ayah || null, hadith, dua: by.dua || null, dhikr: by.dhikr || null }
