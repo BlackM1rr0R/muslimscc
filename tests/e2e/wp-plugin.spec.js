@@ -92,8 +92,8 @@ test('avtomatik hündürlük: iframe məzmuna qədər böyüyür (kəsilmir), mi
   const origin = await embedPage(page, baseURL, { frames: [{ id: 'a', height: 200 }, { id: 'b', height: 900 }] })
   const a = await frameOf(page, 'a')
   const b = await frameOf(page, 'b')
-  await a.waitForSelector('.mtv-grid')
-  await b.waitForSelector('.mtv-grid')
+  await a.waitForSelector('.mtv-grid:not(.mtv-grid--ph)')
+  await b.waitForSelector('.mtv-grid:not(.mtv-grid--ph)')
   // 480 px enində 3 sütunlu cədvəl 200 px-ə sığmır → iframe böyüyür, içəridə sürüşmə qalmır
   await expect.poll(() => innerOverflow(a), { timeout: 15000 }).toBeLessThanOrEqual(1)
   expect(await frameH(page, 'a')).toBeGreaterThan(200)
@@ -112,7 +112,7 @@ test('avtomatik hündürlük: iframe məzmuna qədər böyüyür (kəsilmir), mi
 test('avtomatik hündürlük: başqa mənşədən (yalnız https://muslims.cc qəbul olunur) mesaj nəzərə alınmır', async ({ page, baseURL }) => {
   await embedPage(page, baseURL, { listenOrigin: 'https://muslims.cc', frames: [{ id: 'a', height: 200 }] })
   const a = await frameOf(page, 'a')
-  await a.waitForSelector('.mtv-grid')
+  await a.waitForSelector('.mtv-grid:not(.mtv-grid--ph)')
   // Mesaj gəlib (yerli mənşədən), amma dinləyici onu rədd edir — hündürlük dəyişmir
   await expect.poll(() => page.evaluate(() => window.__msgs.length), { timeout: 15000 }).toBeGreaterThan(0)
   await page.waitForTimeout(500)
@@ -129,7 +129,7 @@ test('/widget: əl ilə yerləşdirmə üçün dinləyici kodu; dar ekranda öni
   const preview = page.getByTestId('wg-iframe-preview')
   await preview.scrollIntoViewIfNeeded()
   const frame = await (await preview.elementHandle()).contentFrame()
-  await frame.waitForSelector('.mtv-grid')
+  await frame.waitForSelector('.mtv-grid:not(.mtv-grid--ph)')
   await expect.poll(() => innerOverflow(frame), { timeout: 15000 }).toBeLessThanOrEqual(1)
   expect(await preview.evaluate((el) => el.offsetHeight)).toBeGreaterThanOrEqual(280)
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

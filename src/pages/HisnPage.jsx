@@ -484,6 +484,27 @@ function HisnList({ setPage }) {
           </section>
         )
       })()}
+      {/* CLS: məlumat gələnə qədər azkar kartının yerində eyni quruluşlu, görünməz yer tutucu */}
+      {status === 'loading' && (() => {
+        const AD = pickUi(AD_TXT, lang, 'en')
+        return (
+          <section className="ui-section ui-section--tight hs-adhkar" aria-hidden="true">
+            <div className="ui-container">
+              <div className="hs-adhkar__card hs-adhkar__card--ph">
+                <div className="hs-adhkar__txt">
+                  <p className="hs-adhkar__t">{AD.morning}</p>
+                  <p className="hs-adhkar__l">{AD.lead.replace('{d}', 0).replace('{n}', 0)}</p>
+                  <div className="hs-adhkar__bar" />
+                </div>
+                <div className="hs-adhkar__btns">
+                  <span className="ui-btn ui-btn--inverse ui-btn--lg"><Icon name="play" className="ui-btn__icon" /> {AD.start}</span>
+                  <span className="ui-btn ui-btn--inverse-ghost ui-btn--sm">{AD.evening}</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        )
+      })()}
       {focusPart && (() => {
         const ch = chapters.find(c => c.id === ADHKAR_CHAPTER)
         return ch ? (

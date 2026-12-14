@@ -731,3 +731,7 @@ a.mtv-brand:hover { color: var(--brand); }
   from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(6px); }
   to   { opacity: 1; transform: none; filter: none; }
 }
+
+/* CLS skeleti: vaxtlar yüklənənə qədər eyni ölçülü, sönük, məzmunsuz */
+.mtv-grid--ph .mtv-cell, .mtv-next--ph { opacity: .45; }
+.mtv-grid--ph .mtv-cell > *, .mtv-next--ph > * { visibility: hidden; }

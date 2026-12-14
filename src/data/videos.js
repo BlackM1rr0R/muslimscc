@@ -67,6 +67,21 @@ export function getThumbnail(youtubeId) {
   return `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
 }
 
+/** Miniatür <img> onError: əvvəl ikinci ünvan (img.youtube.com), o da yüklənməsə
+ *  video YouTube-da silinib — onDead(youtubeId) çağırılır (kart gizlədilir). */
+export function thumbFallback(img, youtubeId, onDead) {
+  if (!img) return
+  if (!img.dataset.fb) {
+    img.dataset.fb = '1'
+    img.src = `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
+    return
+  }
+  if (img.dataset.fb === '1') {
+    img.dataset.fb = 'dead'
+    onDead?.(youtubeId)
+  }
+}
+
 export function getEmbedUrl(youtubeId, opts = {}) {
   const params = new URLSearchParams({
     autoplay: opts.autoplay === false ? '0' : '1',
