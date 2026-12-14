@@ -31,6 +31,7 @@ export const MT_TRIM = {
   125: { az: '— Ravi hədisi', en: 'And he narrated the hadith similar', ru: 'И (передатчик) изложил', tr: '–(Ravi) hadisi' },
   511: { az: 'Osman dedi:', ru: 'Сказал ‘Усман', tr: 'Osman, Muâviye' },
   699: { az: 'Əhməd dedi:' },
+  782: { az: 'Muaz bunu əs-Sunabihiyə' },
   795: { az: '[Buxari və Müslim' },
   940: { az: 'İbn İsa öz', en: 'Ibn ‘Isa said', ru: 'А Ибн Иса', tr: 'İbn Îsâ kendi' },
   1082: { az: 'Amr ibn Əli dedi', en: '‘Amr ibn ‘Ali said', ru: 'Амр ибн Али сказал', tr: 'Amr b. Ali dedi' },

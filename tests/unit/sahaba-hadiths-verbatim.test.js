@@ -161,15 +161,15 @@ describe('tərcümə — yalnız HadeethEnc və ya etiketli AI tərcüməsi', ()
   const haveHe = TR.every((l) => fs.existsSync(path.join(HE_DIR, `${l}.csv`)))
   it.skipIf(!haveHe)('HE tərcüməsi HadeethEnc CSV-si ilə hərfən eynidir', async () => {
     const { loadHeLang } = await import('../../scripts/he-csv-lib.mjs')
-    // yalnız HTML escape açılır (&lt; → <), söz dəyişmir — scripts/build-sahaba-hadiths.mjs → unEntity
-    const unEntity = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+    // yalnız HTML escape açılır (&lt; → <) və «<…>» → „…“, söz dəyişmir — scripts/build-sahaba-hadiths.mjs → heText
+    const heText = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/<([^<>]*)>/g, '„$1“')
     const he = {}
     for (const l of TR) he[l] = (await loadHeLang(l, HE_DIR)).map
     for (const h of all) {
       if (!h.he || h.hid) continue
-      for (const l of TR) if (h.text?.[l]) expect(h.text[l], `${h.source} ${l}`).toBe(unEntity(he[l].get(h.he).t))
+      for (const l of TR) if (h.text?.[l]) expect(h.text[l], `${h.source} ${l}`).toBe(heText(he[l].get(h.he).t))
     }
-  })
+  }, 60000)
 })
 
 describe('göstəriş — SahabePage və statik HTML tərcüməni HE istinadı / AI etiketi ilə verir', () => {

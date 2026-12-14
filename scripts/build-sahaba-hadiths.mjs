@@ -113,6 +113,8 @@ async function fawazAr(d) {
 const mtKey = (d) => `${d.c}:${d.n}`
 /** HE CSV-də bəzən HTML-escape olunmuş işarələr gəlir (&lt;…&gt;) — mətn dəyişmir, yalnız escape açılır (React mətn kimi göstərir) */
 export const unEntity = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+/** HE mətni göstəriş üçün: escape açılır, sitat içində sitat üçün işlədilən «<…>» → „…“ (söz dəyişmir) */
+export const heText = (s) => unEntity(s).replace(/<([^<>]*)>/g, '„$1“')
 
 /** Qərar → profil hədisi { ar, source, he?, text?, mt?, hid? } */
 async function itemOf(d, mtAll) {
@@ -134,7 +136,7 @@ async function itemOf(d, mtAll) {
   const text = {}, mt = {}
   if (d.he) {
     const he = await heBase()
-    for (const l of BASE_TR) { const x = he[l]?.get(d.he); if (x) text[l] = unEntity(x.t) }
+    for (const l of BASE_TR) { const x = he[l]?.get(d.he); if (x) text[l] = heText(x.t) }
   }
   const own = mtAll[mtKey(d)] || {}
   for (const l of BASE_TR) if (!text[l]) {
@@ -147,6 +149,7 @@ async function itemOf(d, mtAll) {
 // ═══════════ --init: köhnə (əl yazısı) hədislərdən qərarlar ═══════════
 // Əl ilə yoxlama (content-review, 2026-12-14) — açar: <slug>#<köhnə indeks>.
 //   from / to / end / h — göstərilən hissə; n — mətn eyni kitabda başqa nömrədə TƏK tapılıb (was — köhnə nömrə);
+//   vfrom — nömrə yoxlaması (örtük) daha geniş hissədə: bu sözlərdən başlayan rəvayət (göstərilən — from-dan);
 //   ok — örtük 0.6–0.8: eyni hədis, köhnə mətn sərbəst ləfzdə idi (səbəb); drop — çıxarılır (səbəb).
 const RULES = {
   'abu-bakr-as-siddiq#0': { from: 'ان من امن الناس علي في صحبته', end: 1 },
@@ -173,8 +176,8 @@ const RULES = {
   'aisha-bint-abi-bakr#3': { h: 6050, from: 'ما ضرب رسول الله' },
   'fatimah-bint-muhammad#0': { from: 'اما ترضين ان تكوني', end: 1 },
   'fatimah-bint-muhammad#1': { from: 'فاطمه بضعه مني' },
-  'fatimah-bint-muhammad#2': { from: 'ما رايت احدا كان اشبه' },
-  'fatimah-bint-muhammad#3': { from: 'ان فاطمه', end: 1, ok: 'eyni hədis (Fatiməyə 33/33/34 təsbeh); köhnə mətn sərbəst ləfzdə idi' },
+  'fatimah-bint-muhammad#2': { drop: 'Əbu Davud 5217: matnın ortasında ravi qeydi («وقال الحسن …») və katib əlavəsi «كرم الله وجهها» var — təmiz ardıcıl hissə kəsilmir' },
+  'fatimah-bint-muhammad#3': { from: 'اتت النبي', vfrom: 'ان فاطمه', end: 1, ok: 'eyni hədis (Fatiməyə 33/33/34 təsbeh); köhnə mətn sərbəst ləfzdə idi' },
   'bilal-ibn-rabah#0': { from: 'يا بلال حدثني' },
   'bilal-ibn-rabah#1': { from: 'فقال عمر اولا تبعثون', ok: 'eyni hədis; hadith-api-də «قم فناد بالصلاة» (köhnə mətndə «فأذن»)' },
   'bilal-ibn-rabah#2': { from: 'ان بلالا ينادي بليل' },
@@ -190,12 +193,12 @@ const RULES = {
   'muadh-ibn-jabal#1': { drop: 'Tirmizi 1987 Əbu Zərrin rəvayətidir (Əbu Zərr profilində var); Müaz isnadı yalnız müəllifin qeydində «نحوه» kimi keçir, Tirmizi: «والصحيح حديث أبي ذر»' },
   'muadh-ibn-jabal#2': { from: 'ارحم امتي بامتي' },
   'muadh-ibn-jabal#3': { from: 'كنت ردف النبي' },
-  'zaid-ibn-harithah#0': { from: 'انه فرض لاسامه', ok: 'eyni məna (Zeyd Peyğəmbərə ﷺ sevimli idi) — Ömərin sözü, hadith-api mətni' },
+  'zaid-ibn-harithah#0': { drop: 'Albani: daif — Tirmizi 3813 (Ömərin Üsaməyə payı) əl-Albaninin hökmü ilə zəifdir; zəif hədis göstərilmir' },
   'zaid-ibn-harithah#1': { n: 2699, from: 'وقال لزيد انت اخونا ومولانا', to: 'ومولانا', was: 4006, alt: 4251 },
   'zaid-ibn-harithah#2': { from: 'امر رسول الله صلي الله عليه وسلم في غزوه موته', end: 1 },
   'zaid-ibn-harithah#3': { drop: 'Buxari 4263-də «ağladı» yoxdur (yalnız «يعرف فيه الحزن»); köhnə mətn tutuşmur və Buxaridə tapılmadı' },
   'zaid-ibn-harithah#4': { drop: 'Tirmizi 3819-da «ən sevimli» sözü Üsamə haqqındadır, Zeyd haqqında deyil — mətn tutuşmur' },
-  'khalid-ibn-al-walid#0': { from: 'حتي مر خالد بن الوليد', ok: 'eyni hədis; hadith-api-də «سيف من سيوف الله» (köhnə mətndəki «سلّه الله على الكفار» əlavəsi Tirmizidə yoxdur)' },
+  'khalid-ibn-al-walid#0': { from: 'نعم عبد الله خالد بن الوليد', ok: 'eyni hədis; hadith-api-də «سيف من سيوف الله» (köhnə mətndəki «سلّه الله على الكفار» əlavəsi Tirmizidə yoxdur)' },
   'saad-ibn-abi-waqqas#0': { drop: 'Tirmizi 3751-in mətni yalnız «اللهم استجب لسعد إذا دعاك»dır; «سدد رميته» Tirmizidə tapılmadı — mətn tutuşmur' },
   'saad-ibn-abi-waqqas#1': { from: 'اقبل سعد' },
   'saad-ibn-abi-waqqas#2': { n: 3726, from: 'لقد رايتني', was: 3727 },
@@ -211,7 +214,7 @@ const RULES = {
   'anas-ibn-malik#1': { from: 'كان النبي صلي الله عليه وسلم احسن الناس خلقا', to: 'احسن الناس خلقا' },
   'anas-ibn-malik#4': { from: 'قالت امي يا رسول الله' },
   'abu-ubaidah-ibn-al-jarrah#0': { from: 'ان لكل امه امينا' },
-  'abu-ubaidah-ibn-al-jarrah#1': { from: 'قال النبي صلي الله عليه وسلم لاهل نجران', ok: 'eyni hədis (Nəcran əhlinə «həqiqi əmin» — Əbu Ubeydə); köhnə mətn sərbəst ləfzdə idi' },
+  'abu-ubaidah-ibn-al-jarrah#1': { from: 'قال النبي صلي الله عليه وسلم لاهل نجران', to: 'فبعث ابا عبيده', ok: 'eyni hədis (Nəcran əhlinə «həqiqi əmin» — Əbu Ubeydə); köhnə mətn sərbəst ləfzdə idi' },
   'abu-ubaidah-ibn-al-jarrah#4': { drop: 'Buxari 3473 Üsamənin taun hədisidir; Əbu Ubeydənin «رحمة ربكم» sözü Buxaridə tapılmadı' },
 }
 /** Köhnə mətnin «عن X قال: قال رسول الله ﷺ:» kimi girişi — müqayisədən çıxır (göstərilən hissə adətən sözün özüdür) */
@@ -247,11 +250,11 @@ async function init(oldFile) {
       if (!sub) throw new Error(`${key}: hadith-api-də yoxdur ${c} ${n}`)
       const d = { c, n, h: sub.h, from: r.from, ...(r.to ? { to: r.to } : {}), ...(r.end ? { end: r.end } : {}) }
       const { ar, m, e, text } = await fawazAr(d)
-      const cov = Math.round(skelCoverage(body, ar) * 100) / 100
+      const cov = Math.round(skelCoverage(body, r.vfrom ? (await fawazAr({ ...d, from: r.vfrom })).ar : ar) * 100) / 100
       if (cov < MIN_COV && !(r.ok && cov >= MIN_COV_OK)) { fails.push(`${key}: örtük ${cov} — ${ar.slice(0, 120)}`); continue }
       // HadeethEnc: yalnız iki tərəfli tutuşan
       const cand = nearestHe(ar, he.en, 5).find(x => hePairExcerpt(text, m, e, ar, he.en.get(x.id).ar).ok)
-      items[slug].push({ ...d, ...(cand ? { he: cand.id } : {}), ...(r.ok ? { ok: r.ok } : {}), ...(r.was ? { was: r.was } : {}), ...(r.alt ? { alt: r.alt } : {}), cov })
+      items[slug].push({ ...d, ...(cand ? { he: cand.id } : {}), ...(r.vfrom ? { vfrom: r.vfrom } : {}), ...(r.ok ? { ok: r.ok } : {}), ...(r.was ? { was: r.was } : {}), ...(r.alt ? { alt: r.alt } : {}), cov })
     }
   }
   if (fails.length) { console.error(fails.join('\n')); process.exit(1) }

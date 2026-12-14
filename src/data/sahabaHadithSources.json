@@ -173,18 +173,12 @@
     "cov": 1
    },
    {
-    "c": "abudawud",
-    "n": 5217,
-    "h": 5217,
-    "from": "ما رايت احدا كان اشبه",
-    "cov": 0.82
-   },
-   {
     "c": "bukhari",
     "n": 5362,
     "h": 5362,
-    "from": "ان فاطمه",
+    "from": "اتت النبي",
     "end": 1,
+    "vfrom": "ان فاطمه",
     "ok": "eyni hədis (Fatiməyə 33/33/34 təsbeh); köhnə mətn sərbəst ləfzdə idi",
     "cov": 0.69
    }
@@ -342,14 +336,6 @@
   ],
   "zaid-ibn-harithah": [
    {
-    "c": "tirmidhi",
-    "n": 3813,
-    "h": 3813,
-    "from": "انه فرض لاسامه",
-    "ok": "eyni məna (Zeyd Peyğəmbərə ﷺ sevimli idi) — Ömərin sözü, hadith-api mətni",
-    "cov": 0.78
-   },
-   {
     "c": "bukhari",
     "n": 2699,
     "h": 2699,
@@ -373,7 +359,7 @@
     "c": "tirmidhi",
     "n": 3846,
     "h": 3846,
-    "from": "حتي مر خالد بن الوليد",
+    "from": "نعم عبد الله خالد بن الوليد",
     "ok": "eyni hədis; hadith-api-də «سيف من سيوف الله» (köhnə mətndəki «سلّه الله على الكفار» əlavəsi Tirmizidə yoxdur)",
     "cov": 0.67
    }
@@ -479,6 +465,7 @@
     "n": 3745,
     "h": 3745,
     "from": "قال النبي صلي الله عليه وسلم لاهل نجران",
+    "to": "فبعث ابا عبيده",
     "ok": "eyni hədis (Nəcran əhlinə «həqiqi əmin» — Əbu Ubeydə); köhnə mətn sərbəst ləfzdə idi",
     "cov": 0.68
    }
@@ -529,6 +516,13 @@
   },
   {
    "slug": "fatimah-bint-muhammad",
+   "i": 2,
+   "source": "Əbu Davud 5217",
+   "ar": "كان النبي ﷺ إذا جاءته فاطمة قام إليها فقبَّلها وأجلسها في مجلسه",
+   "why": "Əbu Davud 5217: matnın ortasında ravi qeydi («وقال الحسن …») və katib əlavəsi «كرم الله وجهها» var — təmiz ardıcıl hissə kəsilmir"
+  },
+  {
+   "slug": "fatimah-bint-muhammad",
    "i": 4,
    "source": "Əhməd 2668",
    "ar": "قال رسول الله ﷺ: أفضلُ نساء أهل الجنة: خديجةُ وفاطمةُ ومريمُ وآسية",
@@ -554,6 +548,13 @@
    "source": "Tirmizi 1987",
    "ar": "عن معاذ قال: قال رسول الله ﷺ: اتقِ الله حيثما كنت",
    "why": "Tirmizi 1987 Əbu Zərrin rəvayətidir (Əbu Zərr profilində var); Müaz isnadı yalnız müəllifin qeydində «نحوه» kimi keçir, Tirmizi: «والصحيح حديث أبي ذر»"
+  },
+  {
+   "slug": "zaid-ibn-harithah",
+   "i": 0,
+   "source": "Tirmizi 3813",
+   "ar": "كان رسول الله ﷺ يحبُّ زيدَ بنَ حارثة حبًّا شديدًا",
+   "why": "Albani: daif — Tirmizi 3813 (Ömərin Üsaməyə payı) əl-Albaninin hökmü ilə zəifdir; zəif hədis göstərilmir"
   },
   {
    "slug": "zaid-ibn-harithah",

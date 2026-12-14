@@ -13,15 +13,15 @@
  },
  "bukhari:3093": {
   "az": "Allahın Rəsulunun ﷺ etdiyi heç bir şeyi tərk etmərəm, mütləq onu edərəm. Çünki onun işindən bir şeyi tərk etsəm, yoldan sapmaqdan qorxuram.",
-  "en": "I will not leave anything that the Messenger of Allah ﷺ used to do except that I do it, for I fear that if I left anything of his way I would deviate.",
+  "en": "I will not leave anything that the Messenger of Allah ﷺ used to do except that I do it, for I fear that if I left anything of his command I would deviate.",
   "ru": "Я не оставлю ничего из того, что делал Посланник Аллаха ﷺ, не сделав этого, ибо я боюсь, что если оставлю что-либо из его дела, то уклонюсь.",
   "tr": "Allah Resûlü ﷺ'in yaptığı hiçbir şeyi bırakmam, mutlaka onu yaparım. Çünkü onun işinden bir şeyi bırakırsam sapmaktan korkarım."
  },
  "tirmidhi:3790": {
-  "az": "Ümmətimdən ümmətimə ən mərhəmətlisi Əbu Bəkrdir, Allahın əmrində onların ən sərti Ömərdir, həyada ən səmimisi Osmandır, halal və haramı ən yaxşı biləni Muaz ibn Cəbəldir, fəraizi ən yaxşı biləni Zeyd ibn Sabitdir, Quranı ən yaxşı oxuyanı Übəyy ibn Kəbdir. Hər ümmətin bir əmini var, bu ümmətin əmini isə Əbu Ubeydə ibn əl-Cərrahdır.",
-  "en": "The most merciful of my Ummah towards my Ummah is Abu Bakr; the strictest of them in the command of Allah is 'Umar; the most sincere of them in modesty is 'Uthman; the most knowledgeable of them of the lawful and the unlawful is Mu'adh ibn Jabal; the most knowledgeable of them of the shares of inheritance is Zayd ibn Thabit; the best reciter among them is Ubayy ibn Ka'b. Every nation has a trustworthy one, and the trustworthy one of this Ummah is Abu 'Ubaydah ibn al-Jarrah.",
-  "ru": "Самый милосердный к моей общине из моей общины — Абу Бакр; самый строгий из них в деле Аллаха — Умар; самый искренний из них в стыдливости — Усман; лучше всех из них знает дозволенное и запретное Муаз ибн Джабаль; лучше всех знает доли наследства Зейд ибн Сабит; лучший чтец из них — Убайй ибн Ка‘б. У каждой общины есть доверенный, и доверенный этой общины — Абу Убайда ибн аль-Джаррах.",
-  "tr": "Ümmetime karşı ümmetimin en merhametlisi Ebû Bekir'dir; Allah'ın emrinde en çetini Ömer'dir; hayâda en samimisi Osman'dır; helal ve haramı en iyi bileni Muâz b. Cebel'dir; ferâizi en iyi bileni Zeyd b. Sâbit'tir; Kur'an'ı en iyi okuyanı Ubey b. Ka'b'dır. Her ümmetin bir emini vardır; bu ümmetin emini de Ebû Ubeyde b. Cerrâh'tır."
+  "az": "Ümmətimdən ümmətimə ən mərhəmətlisi Əbu Bəkrdir, Allahın əmrində onların ən sərti Ömərdir, həyada ən doğruçusu Osmandır, halal və haramı ən yaxşı biləni Muaz ibn Cəbəldir, fəraizi ən yaxşı biləni Zeyd ibn Sabitdir, Quranı ən yaxşı oxuyanı Übəyy ibn Kəbdir. Hər ümmətin bir əmini var, bu ümmətin əmini isə Əbu Ubeydə ibn əl-Cərrahdır.",
+  "en": "The most merciful of my Ummah towards my Ummah is Abu Bakr; the strictest of them in the command of Allah is 'Umar; the most truthful of them in modesty is 'Uthman; the most knowledgeable of them of the lawful and the unlawful is Mu'adh ibn Jabal; the most knowledgeable of them of the shares of inheritance is Zayd ibn Thabit; the best reciter among them is Ubayy ibn Ka'b. Every ummah has a trustworthy one, and the trustworthy one of this ummah is Abu 'Ubaydah ibn al-Jarrah.",
+  "ru": "Самый милосердный к моей общине из моей общины — Абу Бакр; самый строгий из них в деле Аллаха — Умар; самый правдивый из них в стыдливости — Усман; лучше всех из них знает дозволенное и запретное Муаз ибн Джабаль; лучше всех знает доли наследства Зейд ибн Сабит; лучший чтец из них — Убайй ибн Ка‘б. У каждой общины есть доверенный, и доверенный этой общины — Абу Убайда ибн аль-Джаррах.",
+  "tr": "Ümmetime karşı ümmetimin en merhametlisi Ebû Bekir'dir; Allah'ın emrinde en çetini Ömer'dir; hayâda en sâdık olanı Osman'dır; helal ve haramı en iyi bileni Muâz b. Cebel'dir; ferâizi en iyi bileni Zeyd b. Sâbit'tir; Kur'an'ı en iyi okuyanı Ubey b. Ka'b'dır. Her ümmetin bir emini vardır; bu ümmetin emini de Ebû Ubeyde b. Cerrâh'tır."
  },
  "bukhari:3668": {
   "az": "Bilin ki, kim Muhəmmədə ﷺ ibadət edirdisə, Muhəmməd artıq vəfat etmişdir. Kim Allaha ibadət edirdisə, Allah diridir, ölməz.",
@@ -53,7 +53,7 @@
  "tirmidhi:3713": {
   "az": "Mən kimin mövlasıyamsa, Əli də onun mövlasıdır.",
   "en": "Whoever I am his mawla, then 'Ali is his mawla.",
-  "ru": "Кому я покровитель, тому и Али покровитель.",
+  "ru": "Кому я мавля, тому и Али мавля.",
   "tr": "Ben kimin mevlâsı isem, Ali de onun mevlâsıdır."
  },
  "bukhari:4416": {
@@ -69,10 +69,10 @@
   "tr": "Onun kadınlarının en hayırlısı İmrân kızı Meryem'dir; onun kadınlarının en hayırlısı Hatice'dir."
  },
  "bukhari:3820": {
-  "az": "Cəbrayıl Peyğəmbərin ﷺ yanına gəlib dedi: Ey Allahın Rəsulu, bu Xədicədir, içində yavanlıq, yaxud yemək, yaxud içki olan bir qabla gəlir. O sənin yanına gələndə ona Rəbbindən və məndən salam söylə və onu Cənnətdə incidən, içində nə səs-küy, nə də yorğunluq olan bir evlə müjdələ.",
-  "en": "Jibril came to the Prophet ﷺ and said: “O Messenger of Allah, this is Khadijah coming with a vessel containing condiment, or food, or drink. When she comes to you, convey to her greetings of peace from her Lord and from me, and give her glad tidings of a house in Paradise of pearl, in which there is neither noise nor fatigue.”",
-  "ru": "Джибриль пришёл к Пророку ﷺ и сказал: «О Посланник Аллаха, вот Хадиджа идёт с сосудом, в котором приправа, или еда, или питьё. Когда она придёт к тебе, передай ей приветствие от её Господа и от меня и обрадуй её домом в Раю из жемчуга, в котором нет ни шума, ни утомления».",
-  "tr": "Cebrâil, Nebî ﷺ'e gelip şöyle dedi: «Ey Allah'ın Resûlü! İşte Hatice, içinde katık, yahut yemek, yahut içecek bulunan bir kapla geliyor. Sana geldiğinde ona Rabbinden ve benden selam söyle ve onu cennette inciden, içinde ne gürültü ne de yorgunluk olan bir evle müjdele.»"
+  "az": "Cəbrayıl Peyğəmbərin ﷺ yanına gəlib dedi: Ey Allahın Rəsulu, bu Xədicədir, içində xörək əlavəsi, yaxud yemək, yaxud içki olan bir qabla gəlir. O sənin yanına gələndə ona Rəbbindən və məndən salam söylə və onu Cənnətdə qamışdan olan, içində nə səs-küy, nə də yorğunluq olan bir evlə müjdələ.",
+  "en": "Jibril came to the Prophet ﷺ and said: “O Messenger of Allah, this is Khadijah coming with a vessel containing condiment, or food, or drink. When she comes to you, convey to her greetings of peace from her Lord and from me, and give her glad tidings of a house in Paradise of reed, in which there is neither noise nor fatigue.”",
+  "ru": "Джибриль пришёл к Пророку ﷺ и сказал: «О Посланник Аллаха, вот Хадиджа идёт с сосудом, в котором приправа, или еда, или питьё. Когда она придёт к тебе, передай ей приветствие от её Господа и от меня и обрадуй её домом в Раю из тростника, в котором нет ни шума, ни утомления».",
+  "tr": "Cebrâil, Nebî ﷺ'e gelip şöyle dedi: «Ey Allah'ın Resûlü! İşte Hatice, içinde katık, yahut yemek, yahut içecek bulunan bir kapla geliyor. Sana geldiğinde ona Rabbinden ve benden selam söyle ve onu cennette kamıştan, içinde ne gürültü ne de yorgunluk olan bir evle müjdele.»"
  },
  "bukhari:3": {
   "az": "Xədicə dedi: Xeyr, Allaha and olsun, Allah səni heç vaxt rüsvay etməz. Sən qohumluq əlaqəsini saxlayırsan, acizin yükünü daşıyırsan, yoxsula qazandırırsan, qonağı qonaq edirsən və haqq yolunda gələn müsibətlərdə kömək edirsən.",
@@ -101,17 +101,11 @@
  "bukhari:3714": {
   "az": "Fatimə məndən bir parçadır. Kim onu qəzəbləndirsə, məni qəzəbləndirmiş olar."
  },
- "abudawud:5217": {
-  "az": "Görkəmdə, rəftarda və tavırda — Həsən dedi: söhbətdə və danışıqda; Həsən görkəmi, rəftarı və tavrı xatırlamadı — Allahın Rəsuluna ﷺ Fatimədən — Allah onun üzünü əziz etsin — daha çox bənzəyən birini görmədim. Fatimə onun yanına daxil olanda o, qalxıb ona tərəf gedər, əlindən tutar, onu öpər və öz yerində oturdardı; o, Fatimənin yanına daxil olanda isə Fatimə qalxıb ona tərəf gedər, əlindən tutar, onu öpər və öz yerində oturdardı.",
-  "en": "I have not seen anyone more resembling the Messenger of Allah ﷺ in bearing, guidance and manner — al-Hasan said: in speech and talk, and al-Hasan did not mention bearing, guidance and manner — than Fatimah, may Allah honour her face. When she came in to him, he would stand up for her, take her by the hand, kiss her and seat her in his place; and when he came in to her, she would stand up for him, take him by the hand, kiss him and seat him in her place.",
-  "ru": "Я не видела никого, кто был бы более похож на Посланника Аллаха ﷺ осанкой, поведением и манерой — аль-Хасан сказал: речью и словами, и аль-Хасан не упомянул осанку, поведение и манеру, — чем Фатима, да почтит Аллах её лик. Когда она входила к нему, он вставал к ней, брал её за руку, целовал её и усаживал на своё место, а когда он входил к ней, она вставала к нему, брала его за руку, целовала его и усаживала на своё место.",
-  "tr": "Görünüşte, gidişatta ve tavırda — Hasan «söz ve konuşmada» dedi; Hasan görünüşü, gidişatı ve tavrı zikretmedi — Allah Resûlü ﷺ'e Fâtıma'dan — Allah onun vechini mükerrem kılsın — daha çok benzeyen birini görmedim. Fâtıma onun yanına girdiğinde o kalkıp ona doğru gider, elinden tutar, onu öper ve kendi yerine oturturdu; o, Fâtıma'nın yanına girdiğinde de Fâtıma kalkıp ona doğru gider, elinden tutar, onu öper ve kendi yerine oturturdu."
- },
  "bukhari:5362": {
-  "az": "Fatimə — ona salam olsun — Peyğəmbərin ﷺ yanına gəlib ondan bir xidmətçi istədi. O dedi: Sənə ondan daha xeyirli olanı xəbər verimmi? Yatanda Allahı otuz üç dəfə təsbih edərsən, Allaha otuz üç dəfə həmd edərsən və Allahı otuz dörd dəfə təkbir edərsən.",
-  "en": "Fatimah — peace be upon her — came to the Prophet ﷺ asking him for a servant. He said: “Shall I not tell you of what is better for you than that? You glorify Allah at your bedtime thirty-three times, praise Allah thirty-three times, and magnify Allah thirty-four times.”",
-  "ru": "Фатима — мир ей — пришла к Пророку ﷺ, прося у него служанку. Он сказал: «Не сообщить ли тебе о том, что лучше для тебя, чем это? Перед сном прославляй Аллаха тридцать три раза, восхваляй Аллаха тридцать три раза и возвеличивай Аллаха тридцать четыре раза».",
-  "tr": "Fâtıma — aleyhesselâm — Nebî ﷺ'e gelip ondan bir hizmetçi istedi. Bunun üzerine şöyle buyurdu: «Sana ondan daha hayırlı olanı haber vereyim mi? Uyuyacağın zaman Allah'ı otuz üç defa tesbih edersin, Allah'a otuz üç defa hamd edersin ve Allah'ı otuz dört defa tekbir edersin.»"
+  "az": "O, Peyğəmbərin ﷺ yanına gəlib ondan bir xidmətçi istədi. O dedi: Sənə ondan daha xeyirli olanı xəbər verimmi? Yatanda Allahı otuz üç dəfə təsbih edərsən, Allaha otuz üç dəfə həmd edərsən və Allahı otuz dörd dəfə təkbir edərsən.",
+  "en": "She came to the Prophet ﷺ asking him for a servant. He said: “Shall I not tell you of what is better for you than that? You glorify Allah at your bedtime thirty-three times, praise Allah thirty-three times, and magnify Allah thirty-four times.”",
+  "ru": "Она пришла к Пророку ﷺ, прося у него служанку. Он сказал: «Не сообщить ли тебе о том, что лучше для тебя, чем это? Ты прославляешь Аллаха перед сном тридцать три раза, восхваляешь Аллаха тридцать три раза и возвеличиваешь Аллаха тридцать четыре раза».",
+  "tr": "Nebî ﷺ'e gelip ondan bir hizmetçi istedi. Bunun üzerine şöyle buyurdu: «Sana ondan daha hayırlı olanı haber vereyim mi? Uyuyacağın zaman Allah'ı otuz üç defa tesbih edersin, Allah'a otuz üç defa hamd edersin ve Allah'ı otuz dört defa tekbir edersin.»"
  },
  "bukhari:1149": {
   "az": "Ey Bilal, İslamda etdiyin, ən çox ümid bağladığın əməli mənə danış, çünki mən Cənnətdə önümdə sənin ayaqqabılarının səsini eşitdim. O dedi: Mənim yanımda bundan daha ümidverici bir əməl etməmişəm: gecənin və ya gündüzün hansı saatında təharət aldımsa, o təharətlə mənə yazılan qədər namaz qıldım."
@@ -152,7 +146,7 @@
  "muslim:262": {
   "az": "Ona deyildi: Peyğəmbəriniz ﷺ sizə hər şeyi, hətta ayaqyoluna getməyi də öyrədib. O dedi: Bəli, o bizə böyük və ya kiçik ehtiyac üçün qibləyə üz tutmağı, sağ əllə istinca etməyi, üç daşdan az ilə istinca etməyi, yaxud peyin və ya sümüklə istinca etməyi qadağan etdi.",
   "en": "It was said to him: “Your Prophet ﷺ has taught you everything, even how to relieve yourselves.” He said: “Yes. He forbade us to face the qiblah when defecating or urinating, or to clean ourselves with the right hand, or to clean ourselves with fewer than three stones, or to clean ourselves with dung or a bone.”",
-  "ru": "Ему сказали: «Ваш Пророк ﷺ научил вас всему, даже тому, как справлять нужду». Он сказал: «Да. Он запретил нам обращаться лицом к кибле при большой или малой нужде, подмываться правой рукой, очищаться менее чем тремя камнями или очищаться навозом или костью».",
+  "ru": "Ему сказали: «Ваш Пророк ﷺ научил вас всему, даже тому, как справлять нужду». Он сказал: «Да. Он запретил нам обращаться лицом к кибле при большой или малой нужде, очищаться правой рукой, очищаться менее чем тремя камнями или очищаться навозом или костью».",
   "tr": "Ona: «Peygamberiniz ﷺ size her şeyi, hatta tuvalet âdabını bile öğretti» denildi. O da şöyle dedi: «Evet. Bize büyük veya küçük abdest bozarken kıbleye yönelmeyi, sağ elle istincâ etmeyi, üç taştan az ile istincâ etmeyi ya da tezek veya kemikle istincâ etmeyi yasakladı.»"
  },
  "bukhari:4897": {
@@ -176,16 +170,10 @@
   "ru": "Вы завоюете землю, в которой упоминается кират. Относитесь к её жителям хорошо, ибо у них есть право покровительства и родство. Когда увидите двух мужчин, сражающихся за место одного кирпича, то уходи оттуда.",
   "tr": "Siz, içinde kîratın anıldığı bir yeri fethedeceksiniz. Halkına iyi davranın, çünkü onların zimmet hakkı ve akrabalığı vardır. Bir kerpiç yeri için çarpışan iki adam gördüğünüzde oradan çık."
  },
- "tirmidhi:3813": {
-  "az": "O, Üsamə ibn Zeyd üçün üç min beş yüz, Abdullah ibn Ömər üçün isə üç min təyin etdi. Abdullah ibn Ömər atasına dedi: Niyə Üsaməni məndən üstün tutdun? Allaha and olsun, o məndən əvvəl heç bir döyüşə çatmayıb. O dedi: Çünki Zeyd Allahın Rəsuluna ﷺ sənin atandan daha sevimli idi, Üsamə də Allahın Rəsuluna səndən daha sevimli idi. Mən Allahın Rəsulunun ﷺ sevgisini öz sevgimdən üstün tutdum.",
-  "en": "He allotted to Usamah ibn Zayd three thousand five hundred and allotted to 'Abdullah ibn 'Umar three thousand. 'Abdullah ibn 'Umar said to his father: “Why did you prefer Usamah over me? By Allah, he did not precede me to any battle.” He said: “Because Zayd was more beloved to the Messenger of Allah ﷺ than your father, and Usamah was more beloved to the Messenger of Allah than you, so I preferred the love of the Messenger of Allah ﷺ over my love.”",
-  "ru": "Он назначил Усаме ибн Зейду три тысячи пятьсот, а Абдуллаху ибн Умару — три тысячи. Абдуллах ибн Умар сказал своему отцу: «Почему ты предпочёл мне Усаму? Клянусь Аллахом, он не опередил меня ни в одном сражении». Он сказал: «Потому что Зейд был любимее Посланнику Аллаха ﷺ, чем твой отец, и Усама был любимее Посланнику Аллаха, чем ты, и я предпочёл любовь Посланника Аллаха ﷺ своей любви».",
-  "tr": "Üsâme b. Zeyd'e üç bin beş yüz, Abdullah b. Ömer'e ise üç bin tahsis etti. Abdullah b. Ömer babasına: «Üsâme'yi niçin bana üstün tuttun? Allah'a yemin olsun ki o, hiçbir savaşta benden önce bulunmadı» dedi. O da şöyle dedi: «Çünkü Zeyd, Allah Resûlü ﷺ'e senin babandan daha sevimliydi; Üsâme de Allah Resûlü'ne senden daha sevimliydi. Ben de Allah Resûlü ﷺ'in sevgisini kendi sevgime tercih ettim.»"
- },
  "bukhari:2699": {
   "az": "Zeydə isə dedi: Sən bizim qardaşımız və mövlamızsan.",
   "en": "And he said to Zayd: “You are our brother and our mawla.”",
-  "ru": "А Зейду он сказал: «Ты наш брат и наш вольноотпущенник».",
+  "ru": "А Зейду он сказал: «Ты наш брат и наш мавля».",
   "tr": "Zeyd'e de: «Sen bizim kardeşimiz ve mevlâmızsın» dedi."
  },
  "bukhari:4261": {
@@ -195,10 +183,10 @@
   "tr": "Allah Resûlü ﷺ Mûte gazvesinde Zeyd b. Hârise'yi komutan tayin etti ve Allah Resûlü ﷺ şöyle buyurdu: «Zeyd öldürülürse Ca'fer, Ca'fer öldürülürse Abdullah b. Revâha.»"
  },
  "tirmidhi:3846": {
-  "az": "Nəhayət, Xalid ibn Vəlid keçdi. O dedi: Bu kimdir? Dedim: Bu, Xalid ibn Vəliddir. O dedi: Allahın nə gözəl quludur Xalid ibn Vəlid — Allahın qılınclarından bir qılınc.",
-  "en": "Until Khalid ibn al-Walid passed by, and he said: “Who is this?” I said: “This is Khalid ibn al-Walid.” He said: “What an excellent slave of Allah is Khalid ibn al-Walid, a sword from the swords of Allah.”",
-  "ru": "Пока не прошёл Халид ибн аль-Валид, и он спросил: «Кто это?» Я сказал: «Это Халид ибн аль-Валид». Он сказал: «Какой прекрасный раб Аллаха Халид ибн аль-Валид — меч из мечей Аллаха».",
-  "tr": "Nihayet Hâlid b. Velîd geçti. «Bu kim?» diye sordu. «Bu Hâlid b. Velîd'dir» dedim. Bunun üzerine: «Allah'ın kulu Hâlid b. Velîd ne güzel kuldur; Allah'ın kılıçlarından bir kılıçtır» buyurdu."
+  "az": "Allahın nə gözəl quludur Xalid ibn Vəlid — Allahın qılınclarından bir qılınc.",
+  "en": "What an excellent slave of Allah is Khalid ibn al-Walid, a sword from the swords of Allah.",
+  "ru": "Какой прекрасный раб Аллаха Халид ибн аль-Валид — меч из мечей Аллаха.",
+  "tr": "Allah'ın kulu Hâlid b. Velîd ne güzel kuldur; Allah'ın kılıçlarından bir kılıçtır."
  },
  "tirmidhi:3752": {
   "az": "Səd gəldi və Peyğəmbər ﷺ dedi: Bu mənim dayımdır, qoy hər kəs mənə öz dayısını göstərsin.",
@@ -217,7 +205,7 @@
   "tr": "Yeryüzünde yürüyen bir şehide bakmak kimi sevindirirse, Talha b. Ubeydullah'a baksın."
  },
  "tirmidhi:3738": {
-  "az": "Uhud günü Allahın Rəsulunun ﷺ əynində iki zireh var idi. O, bir qayaya qalxmaq istədi, lakin bacarmadı. Talhanı altında oturtdu, Peyğəmbər ﷺ çıxıb qayanın üstündə düzəldi. O dedi: Peyğəmbərin ﷺ belə dediyini eşitdim: Talha vacib qıldı."
+  "az": "Uhud günü Allahın Rəsulunun ﷺ əynində iki zireh var idi. O, bir qayaya qalxmaq istədi, lakin bacarmadı. Talhanı altında oturtdu, Peyğəmbər ﷺ çıxıb qayanın üstündə yerləşdi. O dedi: Peyğəmbərin ﷺ belə dediyini eşitdim: Talha vacib qıldı."
  },
  "bukhari:3724": {
   "az": "Talhanın Peyğəmbəri ﷺ qoruduğu əlini şil olmuş gördüm.",
@@ -247,9 +235,9 @@
   "az": "Hər ümmətin bir əmini var, ey ümmət, bizim əminimiz isə Əbu Ubeydə ibn əl-Cərrahdır."
  },
  "bukhari:3745": {
-  "az": "Peyğəmbər ﷺ Nəcran əhlinə dedi: Mütləq göndərəcəyəm — yəni sizə — yəni bir əmin — həqiqi əmin. Səhabələri boylandılar, o isə Əbu Ubeydəni — Allah ondan razı olsun — göndərdi.",
-  "en": "The Prophet ﷺ said to the people of Najran: “I will surely send — meaning, to you — meaning, a trustworthy man — truly trustworthy.” His Companions looked up eagerly, and he sent Abu 'Ubaydah, may Allah be pleased with him.",
-  "ru": "Пророк ﷺ сказал жителям Наджрана: «Я непременно пошлю — то есть к вам — то есть доверенного — истинно доверенного». Его сподвижники потянулись в ожидании, и он послал Абу Убайду, да будет доволен им Аллах.",
-  "tr": "Nebî ﷺ Necran halkına: «Mutlaka göndereceğim — yani size — yani bir emin — gerçek bir emin» buyurdu. Ashabı merakla başlarını kaldırdılar; o da Ebû Ubeyde'yi — Allah ondan razı olsun — gönderdi."
+  "az": "Peyğəmbər ﷺ Nəcran əhlinə dedi: Mütləq göndərəcəyəm — yəni sizə — yəni bir əmin — həqiqi əmin. Səhabələri boylandılar, o isə Əbu Ubeydəni göndərdi.",
+  "en": "The Prophet ﷺ said to the people of Najran: “I will surely send — meaning, to you — meaning, a trustworthy man — truly trustworthy.” His Companions stretched themselves up, and he sent Abu 'Ubaydah.",
+  "ru": "Пророк ﷺ сказал жителям Наджрана: «Я непременно пошлю — то есть к вам — то есть доверенного — истинно доверенного». Его сподвижники вытянулись вверх, и он послал Абу Убайду.",
+  "tr": "Nebî ﷺ Necran halkına: «Mutlaka göndereceğim — yani size — yani bir emin — gerçek bir emin» buyurdu. Ashâbı boyunlarını uzattılar; o da Ebû Ubeyde'yi gönderdi."
  }
 }
