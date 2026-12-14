@@ -13,7 +13,8 @@ import { expected as hadithRedirects } from '../../scripts/gen-hadith-redirects.
 import { HADITH_REDIRECTS } from '../../src/seo/hadithIds.js'
 import { siteSchema } from '../../src/seo/siteSchema.js'
 import { detailJsonLd } from '../../src/seo/detailData.js'
-import { ALL_LANGS } from '../../src/seo/routes.js'
+import { ALL_LANGS, LANGS, DEFAULT_LANG } from '../../src/seo/routes.js'
+import { titleProblems } from '../../scripts/check-seo-dist.mjs'
 import { META } from '../../src/seo/meta.js'
 
 const read = (f) => fs.readFileSync(f, 'utf8')
@@ -84,8 +85,26 @@ describe('nginx (infra/nginx/muslims.cc.conf)', () => {
   const conf = read('infra/nginx/muslims.cc.conf')
 
   it('/assets/ — ^~ prefiks (şəkil/şrift regex-i 1 illik keşi 30 günə endirməsin)', () => {
-    expect(conf).toMatch(/location \^~ \/assets\/ \{\s*expires 1y;/)
+    expect(conf).toMatch(/location \^~ \/assets\/ \{\s*add_header Cache-Control "public, max-age=31536000, immutable";/)
     expect(conf).not.toMatch(/location \/assets\/ \{/)
+  })
+
+  it('/assets/ — tək Cache-Control başlığı (expires + add_header ikisini birdən göndərirdi)', () => {
+    const block = /location \^~ \/assets\/ \{([\s\S]*?)\n {4}\}/.exec(conf)[1]
+    expect(block).not.toMatch(/\bexpires\b/)
+    expect(block.match(/Cache-Control/g)).toHaveLength(1)
+  })
+
+  it('site.webmanifest — application/manifest+json; /index.html → 301 /', () => {
+    const mf = /location = \/site\.webmanifest \{([\s\S]*?)\n {4}\}/.exec(conf)[1]
+    expect(mf).toMatch(/types \{ \}\s*default_type application\/manifest\+json;/)
+    expect(mf).toMatch(/Cache-Control "no-cache, must-revalidate"/)
+    expect(conf).toMatch(/location = \/index\.html \{\s*return 301 \/\$is_args\$args;\s*\}/)
+  })
+
+  it("CSP frame-src 'self' (/widget önizləməsi /mosque-tv-ni iframe-də göstərir)", () => {
+    const shared = /Content-Security-Policy-Report-Only "([^"]+)"/.exec(read('infra/nginx/security-headers.conf'))[1]
+    expect(shared).toMatch(/(?:^|; )frame-src 'self' /)
   })
 
   it('/quran/<n> → 301 cədvəli generatorla sinxrondur (node scripts/gen-quran-redirects.mjs)', () => {
@@ -130,5 +149,60 @@ describe('nginx (infra/nginx/muslims.cc.conf)', () => {
       expect(i, loc).toBeGreaterThan(-1)
       expect(conf.slice(i, conf.indexOf('\n    }', i))).toMatch(/limit_conn\s+sse_per_ip 8;/)
     }
+  })
+})
+
+describe('dilə görə 404 (prerender → <dil>/404.html)', () => {
+  const conf = read('infra/nginx/muslims.cc.conf')
+  const base = LANGS.filter(l => l !== DEFAULT_LANG)
+  it('prerender əsas dillərin 404-ünü yazır', () => {
+    const pre = read('scripts/prerender.mjs')
+    expect(pre).toMatch(/const NOT_FOUND_LANGS = LANGS\.filter\(l => l !== DEFAULT_LANG\)/)
+    expect(pre).toMatch(/path\.join\(DIST, l, '404\.html'\), renderPage\(template, NOT_FOUND, l\)/)
+  })
+  it('nginx: map həmin dilləri <dil>/404.html-ə yönəldir, error_page dəyişənlə, 404 səhifələri internal', () => {
+    const map = /^map \$uri \$not_found_page \{([\s\S]*?)^\}/m.exec(conf)[1]
+    expect(map).toMatch(/default\s+\/404\.html;/)
+    const langs = /~\^\/\(([a-z|]+)\)\/ \/\$1\/404\.html;/.exec(map)[1].split('|')
+    expect(langs.sort()).toEqual([...base].sort())
+    expect(conf).toMatch(/^ {4}error_page 404 \$not_found_page;$/m)
+    const loc = /location ~ \^\/\(\?:\(\?:([a-z|]+)\)\/\)\?404\\\.html\$ \{\s*internal;/.exec(conf)
+    expect(loc, '404 location').toBeTruthy()
+    expect(loc[1].split('|').sort()).toEqual([...base].sort())
+  })
+  it('Apache güzgüsü: hər dil üçün ErrorDocument, birbaşa /<dil>/404.html → 404', () => {
+    const ht = read('public/.htaccess')
+    for (const l of base) expect(ht).toContain(`<If "%{REQUEST_URI} =~ m#^/${l}/#">\n  ErrorDocument 404 /${l}/404.html\n</If>`)
+    expect(ht).toContain(`RewriteRule ^(?:(?:${base.join('|')})/)?404\\.html$ - [R=404,L]`)
+  })
+})
+
+describe('robots.txt — dil prefiksli /admin', () => {
+  // Google qaydası: "*" — istənilən simvollar, sonda "$" — ünvanın sonu; ən uzun uyğun qayda qalib gəlir
+  const star = read('public/robots.txt').split(/^User-agent: \*\s*$/m)[1].split(/^User-agent:/m)[0]   // yalnız "*" qrupu
+  const rules = star.split(/\r?\n/).map(l => /^Disallow: (\S+)/.exec(l)?.[1]).filter(Boolean)
+  const toRe = (r) => {
+    const end = r.endsWith('$')
+    const body = (end ? r.slice(0, -1) : r).split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')
+    return new RegExp('^' + body + (end ? '$' : ''))
+  }
+  const blocked = (p) => rules.some(r => toRe(r).test(p))
+  it('bütün dillərin /<dil>/admin və /<dil>/adminlogin ünvanları bağlıdır', () => {
+    for (const l of ALL_LANGS.filter(x => x !== DEFAULT_LANG)) {
+      for (const p of [`/${l}/admin`, `/${l}/adminlogin`, `/${l}/admin/x`]) expect(blocked(p), p).toBe(true)
+    }
+    expect(blocked('/admin')).toBe(true)
+  })
+  it('adminContent chunk-ı və adi səhifələr açıqdır (Googlebot JS-i yükləyə bilsin)', () => {
+    for (const p of ['/assets/adminContent-AbC123.js', '/assets/admin-x.css', '/en/quran', '/en/administration-of-zakat']) expect(blocked(p), p).toBe(false)
+  })
+})
+
+describe('check-seo-dist — <title> zibili', () => {
+  it('RLM (U+200F) və hədis dırnaqları (&quot;) xətadır, təmiz başlıq keçir', () => {
+    expect(titleProblems('«الدِّينُ النَّصِيحَةُ \u200f&quot;\u200f قُلْنَا…» — Muslim 55')).toHaveLength(2)
+    expect(titleProblems('Sahih Muslim 55 &quot;x&quot;')).toEqual(['title-da dırnaq (&quot;) var'])
+    expect(titleProblems('Səhih Muslim 55 &#8207; x')).toEqual(['title-da U+200F (RLM) var'])
+    expect(titleProblems('«Din nəsihətdir» — Muslim 55 | Muslims.cc')).toEqual([])
   })
 })

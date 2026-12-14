@@ -69,6 +69,8 @@ const SITE_JSONLD_PAGES = ['home']
 // məhz bu açarla NotFoundPage göstərir, Seo.jsx də eyni açarı yoxlayır.
 // PAGES-də yoxdur: sitemap-a düşmür, yalnız dist/404.html kimi yazılır.
 const NOT_FOUND = 'notfound'
+// Öz 404.html-i olan dil prefiksləri (az prefiksizdir — kök 404.html). nginx map-i ilə sinxron (tests/unit/seo-perf.test.js)
+const NOT_FOUND_LANGS = LANGS.filter(l => l !== DEFAULT_LANG)
 
 const esc = (s) => String(s)
   .replace(/&/g, '&amp;')
@@ -586,6 +588,13 @@ count += detailCount
 // Əvvəl belə ünvanlar 200 + ana səhifə qaytarırdı ("soft-404").
 fs.writeFileSync(path.join(DIST, '404.html'), renderPage(template, NOT_FOUND, DEFAULT_LANG), 'utf8')
 count++
+// Əsas dillərin prefiksli 404-ü (/en/nope → en/404.html): JS-siz ilk HTML (title, lang/dir, noscript) da URL-in
+// dilində olsun. nginx: map $uri $not_found_page; Apache: <If> ErrorDocument. 44 əlavə dil — kök 404.html.
+for (const l of NOT_FOUND_LANGS) {
+  fs.mkdirSync(path.join(DIST, l), { recursive: true })
+  fs.writeFileSync(path.join(DIST, l, '404.html'), renderPage(template, NOT_FOUND, l), 'utf8')
+  count++
+}
 
 const sitemap = buildSitemap()
 // llms.txt — AI axtarış sistemləri üçün saytın xəritəsi (scripts/llms-txt.mjs)
