@@ -1,5 +1,5 @@
 // utils/scriptableWidget — iPhone vidcet skripti: sintaksis və Scriptable API-nin saxta mühitində işləməsi
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterAll } from 'vitest'
 import { buildScriptableWidget, widgetJsonUrl } from '../../src/utils/scriptableWidget.js'
 
 // Scriptable API-nin kifayət qədər saxta versiyası: hər obyekt istənilən metodu qəbul edir
@@ -36,8 +36,14 @@ async function run(script, { family, json, fail = false }) {
   return { log, out }
 }
 
-const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku' }).format(new Date())
-const tomorrow = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku' }).format(new Date(Date.now() + 864e5))
+// Saat sabitdir: Bakı vaxtı ilə günorta (08:00Z). Əvvəl real saat idi — yerli gecə yarısı ətrafında (≈20:00Z)
+// "bu gün" modul yüklənəndə hesablanırdı və 00:01–00:05 vaxtları "keçməmiş" olurdu (8 testdən 5-i sınırdı).
+const NOW = new Date('2026-06-15T08:00:00Z')
+vi.useFakeTimers({ toFake: ['Date'] })
+vi.setSystemTime(NOW)
+const bakuDate = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku' }).format(d)
+const today = bakuDate(NOW)                                  // 2026-06-15
+const tomorrow = bakuDate(new Date(NOW.getTime() + 864e5))   // 2026-06-16
 const json = {
   city: 'Bakı', tz: 'Asia/Baku', lang: 'az',
   names: { fajr: 'Sübh', dhuhr: 'Zöhr', asr: 'Əsr', maghrib: 'Məğrib', isha: 'İşa' },
@@ -48,6 +54,7 @@ const json = {
 }
 
 describe('scriptableWidget', () => {
+  afterAll(() => { vi.useRealTimers() })
   const url = 'https://muslims.cc/api/prayer.json?lat=40.4093&lng=49.8671&tz=Asia%2FBaku&method=99&lang=az&city=Bak%C4%B1'
   const script = buildScriptableWidget({ url, lang: 'az' })
 

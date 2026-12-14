@@ -5,3 +5,7 @@ Dockerfile      text eol=lf
 *.Dockerfile    text eol=lf
 *.yml           text eol=lf
 *.yaml          text eol=lf
+# Generatorların çıxışı ilə bayt-bayt müqayisə olunan fayllar (Windows-da CRLF testləri sındırırdı)
+.htaccess                       text eol=lf
+src/data/prayerTranslit.gen.js  text eol=lf
+server/i18nKeys.js              text eol=lf
