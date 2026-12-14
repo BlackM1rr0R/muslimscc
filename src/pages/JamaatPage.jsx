@@ -408,12 +408,18 @@ export default function JamaatPage({ setPage }) {
           <p className="ui-page-hero__how"><Icon name="info" size={16} /> {P(V3.how)}</p>
           <ul className="ui-page-hero__stats">
             <li><b>27×</b><span>{P(V3.stDeg)}</span></li>
-            {fridayRel && <li><b>{fridayRel}</b><span>{P(V3.stFri)}</span></li>}
+            {/* CLS: Cümə nişanı hesablanana qədər yeri saxlanır (görünməz) */}
+            {fridayRel
+              ? <li><b>{fridayRel}</b><span>{P(V3.stFri)}</span></li>
+              : <li className="jm-stat--ph" aria-hidden="true"><b>{l.rel(3)}</b><span>{P(V3.stFri)}</span></li>}
           </ul>
           {(gregorian || hijriStr) && (
             <p className="jm-hero-sub">
               {gregorian && <span><Icon name="calendar" size={14} /> {gregorian}</span>}
-              {hijriStr && <span><Icon name="moon" size={14} /> {hijriStr}</span>}
+              {hijriStr
+                ? <span><Icon name="moon" size={14} /> {hijriStr}</span>
+                // CLS: hicri tarix gələnə qədər təxminən eyni enli görünməz yer tutucu
+                : gregorian && <span className="jm-stat--ph" aria-hidden="true"><Icon name="moon" size={14} /> {gregorian}</span>}
             </p>
           )}
         </div>
@@ -422,14 +428,12 @@ export default function JamaatPage({ setPage }) {
       <div className="jm-wrap">
 
         {/* ── Yüklənmə / xəta ── */}
+        {/* CLS: skelet real blokların yerində və ölçüsündədir — növbəti namaz qutusu burada,
+            azan cədvəlinin skeleti isə .jm-grid2-nin içində (Cümə kartı yerindən oynamır) */}
         {loading && (
           <div className="jm-loading" aria-busy="true">
             <span className="jm-sr" role="status">{l.loading}</span>
             <div className="skeleton jm-loading-next" aria-hidden="true" />
-            <div className="jm-card jm-loading-card" aria-hidden="true">
-              <span className="skeleton jm-loading-title" />
-              {[0, 1, 2, 3, 4].map(i => <span key={i} className="skeleton jm-loading-row" />)}
-            </div>
           </div>
         )}
 
@@ -471,6 +475,12 @@ export default function JamaatPage({ setPage }) {
 
         {/* ── Azan vaxtları | Cümə namazı ── */}
         <div className="jm-grid2">
+          {loading && !hasData && (
+            <div className="jm-card jm-loading-card" aria-hidden="true">
+              <span className="skeleton jm-loading-title" />
+              {[0, 1, 2, 3, 4, 5].map(i => <span key={i} className="skeleton jm-loading-row" />)}
+            </div>
+          )}
           {hasData && (
             <section className="jm-card jm-card--jamaat" data-reveal data-reveal-delay="40" aria-labelledby="jm-adhan-title">
               <div className="jm-card-head">

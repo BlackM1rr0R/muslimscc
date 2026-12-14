@@ -280,7 +280,7 @@ test('məscid nümayəndəsi: iqamə + elan saxla → məscid ekranı qoşulu re
   await expect(page.getByTestId('mtv-live')).toBeVisible()
   await expect(page.locator('.mtv-name')).toHaveText('Təzəpir məscidi')
   await expect(page.getByTestId('mtv-announce')).toContainText('Cümə günü dərs 18:00-da')
-  const fajr = page.locator('.mtv-cell').first()
+  const fajr = page.locator('.mtv-grid:not(.mtv-grid--ph) .mtv-cell').first()
   const adhan = (await fajr.locator('.mtv-cell-adhan').innerText()).match(/\d{2}:\d{2}/)[0]
   const [h, mi] = adhan.split(':').map(Number)
   const t = h * 60 + mi + 25

@@ -115,6 +115,8 @@
   --accent-soft:    rgba(165, 122, 34, 0.10);
   --accent-line:    rgba(165, 122, 34, 0.30);
   --accent-deco:    var(--sand-400);    /* yalnız bəzək (mətn üçün YOX) */
+  --accent-fill:    var(--sand-800);    /* seçilmiş qızılı fon (is-on / aria-pressed) */
+  --on-accent:      #ffffff;            /* --accent-fill üzərində mətn (6.6:1) */
 
   --ok:             #157347;
   --warn:           #a15c07;
@@ -411,6 +413,8 @@
   --accent-soft:    rgba(216, 180, 106, 0.12);
   --accent-line:    rgba(216, 180, 106, 0.32);
   --accent-deco:    var(--sand-500);
+  --accent-fill:    var(--sand-400);
+  --on-accent:      #1a1405;            /* qaranlıqda açıq qızılı fon + tünd mətn (9:1) */
 
   --ok:             #4cc38a;
   --warn:           #e8a849;

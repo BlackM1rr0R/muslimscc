@@ -296,6 +296,9 @@
   font-size: var(--step--1);
   text-decoration: none;
   border-radius: 4px;
+  /* Toxunuş sahəsi: şaquli 6px padding (≥24px hədəf), mənfi margin ilə düzüm dəyişmir */
+  padding-block: 6px;
+  margin-block: -6px;
 }
 .ui-link__arrow { transition: transform var(--dur-2, 240ms) var(--ease-out, ease); }
 @media (hover: hover) {
@@ -592,6 +595,19 @@ select.ui-select:not([multiple]):not([size]) {
 .ui-input--sm,
 .ui-select--sm { min-height: 38px; padding-block: 7px; }
 @media (pointer: coarse) { .ui-input--sm, .ui-select--sm { min-height: 44px; } }
+
+/* İşarə qutusu / radio — bütün sətir (label) toxunuş sahəsidir (≥40px), qutu özü 20px, toxunuş ekranında 24px:
+   <label class="ui-check"><input type="checkbox" /> <span>Mətn</span></label>
+   Atribut seçicisi səhifə stillərindəki köhnə «.x input { width: 20px }» qaydalarını üstələyir */
+.ui-check { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.ui-check > input[type="checkbox"],
+.ui-check > input[type="radio"] { width: 20px; height: 20px; margin: 0; flex: none; cursor: pointer; }
+.ui-check > input:disabled { cursor: default; }
+.ui-check:has(> input:disabled) { cursor: default; }
+@media (pointer: coarse) {
+  .ui-check > input[type="checkbox"],
+  .ui-check > input[type="radio"] { width: 24px; height: 24px; }
+}
 
 /* Axtarış sahəsi — ikon başlanğıcda, təmizlə düyməsi sonda:
    <div class="ui-search"><Icon name="search" /><input class="ui-input" type="search" …/>

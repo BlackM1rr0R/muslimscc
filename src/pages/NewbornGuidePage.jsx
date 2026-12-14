@@ -220,7 +220,7 @@ export default function NewbornGuidePage({ setPage }) {
                   aria-invalid={bad || undefined} aria-describedby={bad ? 'nb-birth-err' : undefined} />
               </label>
               {bad && <p id="nb-birth-err" className="lg-form__err">{t.badDate}</p>}
-              <label className="lg-check lg-check--plain" htmlFor="nb-night">
+              <label className="ui-check lg-check lg-check--plain" htmlFor="nb-night">
                 <input id="nb-night" type="checkbox" checked={Boolean(data.n)} onChange={onNight} disabled={!ready} aria-describedby="nb-night-hint" />
                 <span>{t.night}</span>
               </label>

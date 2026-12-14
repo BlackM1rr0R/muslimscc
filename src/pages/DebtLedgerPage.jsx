@@ -501,14 +501,14 @@ export default function DebtLedgerPage({ setPage }) {
             </label>
 
             <div className="dbt-remind">
-              <label className="dbt-check">
+              <label className="ui-check dbt-check">
                 <input type="checkbox" checked={form.rm && Boolean(form.du)} disabled={!form.du} onChange={set('rm')} aria-describedby="dbt-rm-hint" data-testid="dbt-remind" />
                 <span>{t.remind}</span>
               </label>
               <p className="dbt-hint" id="dbt-rm-hint">{t.remindHint}</p>
               {status === 'user' && form.rm && form.du && (
                 <div className="dbt-server">
-                  <label className="dbt-check">
+                  <label className="ui-check dbt-check">
                     <input type="checkbox" checked={form.srv} data-testid="dbt-server" aria-describedby="dbt-srv-note"
                       onChange={(e) => {
                         const on = e.target.checked

@@ -263,7 +263,7 @@ export default function SickVisitPage({ setPage }) {
                         {tag(st) && <span className={`ui-badge${st === 'today' ? ' ui-badge--brand' : ''}`} data-testid="sv-tag">{tag(st)}</span>}
                       </div>
                       {v.no && <p className="sv-item__note" dir="auto">{v.no}</p>}
-                      <label className="lg-check lg-check--plain" htmlFor={cb}>
+                      <label className="ui-check lg-check lg-check--plain" htmlFor={cb}>
                         <input id={cb} type="checkbox" checked={Boolean(v.x)} onChange={(e) => onVisited(v.id, e.target.checked)} data-testid="sv-visited" />
                         <span>{t.visited}</span>
                       </label>

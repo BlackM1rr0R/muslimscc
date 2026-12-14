@@ -715,6 +715,15 @@ export default function MosqueTvPage({ setPage }) {
               <span className="mtv-next-caption">{l.untilAdhan}</span>
             </div>
           )}
+          {/* CLS: növbəti namaz hesablanana qədər eyni hündürlükdə boş qutu */}
+          {!next && loading && !hasData && (
+            <div className="mtv-next mtv-next--ph" aria-hidden="true">
+              <span className="mtv-next-label">{l.next}</span>
+              <span className="mtv-next-name"><Icon name="clock" size={28} /> —</span>
+              <span className="mtv-next-count ui-num">--:--:--</span>
+              <span className="mtv-next-caption">{l.untilAdhan}</span>
+            </div>
+          )}
           {isFriday && jumuaTime && !compact && (
             <p className="mtv-jumua"><Icon name="mic" size={20} /> {l.jumuaLine}: <strong className="ui-num">{jumuaTime}</strong>{live.status === 'live' && live.data.jumuah && live.data.jumuah.topic ? <> · {lt.topic}: <bdi>{live.data.jumuah.topic}</bdi></> : null}</p>
           )}
@@ -760,7 +769,19 @@ export default function MosqueTvPage({ setPage }) {
 
       {/* ── 6 vaxt: azan + iqamə ── */}
       <section className="mtv-times" aria-label={l.adhan}>
-        {loading && !hasData && <p className="mtv-state" role="status">{l.loading}</p>}
+        {loading && !hasData && <p className="ui-sr-only" role="status">{l.loading}</p>}
+        {/* CLS: yüklənərkən eyni ölçülü skelet cədvəl — vaxtlar gələndə panel aşağı sıçramır */}
+        {loading && !hasData && (
+          <ol className="mtv-grid mtv-grid--ph" aria-hidden="true">
+            {PRAYER_KEYS.map(key => (
+              <li key={key} className={`mtv-cell${key === 'sunrise' ? ' is-sunrise' : ''}`}>
+                <span className="mtv-cell-name"><Icon name={PRAYER_ICONS[key]} size={22} />{name(key)}</span>
+                <span className="mtv-cell-adhan ui-num">{key !== 'sunrise' && <small>{l.adhan}</small>}--:--</span>
+                <span className="mtv-cell-iq ui-num"><small>{l.iqamah}</small>—</span>
+              </li>
+            ))}
+          </ol>
+        )}
         {!loading && error && !hasData && (
           <div className="mtv-state" role="alert">
             <p>{l.error}</p>
@@ -792,7 +813,7 @@ export default function MosqueTvPage({ setPage }) {
             })}
           </ol>
         )}
-        {!compact && hasData && <p className="mtv-foot">{l.calc} · <span className="mtv-brand">Muslims.cc</span></p>}
+        {!compact && (hasData || loading) && <p className="mtv-foot">{l.calc} · <span className="mtv-brand">Muslims.cc</span></p>}
         {compact && hasData && (
           <a className="mtv-foot mtv-brand" href="https://muslims.cc" target="_blank" rel="noopener noreferrer">Muslims.cc</a>
         )}

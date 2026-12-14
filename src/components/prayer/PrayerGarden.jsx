@@ -12,7 +12,7 @@
 // • Əlçatanlıq: bütöv bağça üçün mətn xülasəsi; hər bitkinin <title>-ı və aria-label-ı.
 // Stillər: src/styles/PrayerGarden.css
 // ═══════════════════════════════════════════════════════
-import { memo, useMemo } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import { dayState, lastNDays } from '../../utils/prayerTracker'
 import '../../styles/PrayerGarden.css'
 import { pickUi } from '../../utils/uiText'
@@ -50,6 +50,19 @@ export function treeStage(streak) {
 const COLS = 15
 const CELL = 40
 const ROW_H = 112
+const TREE_W = 150
+// Dar ekranda (≤520px) 8 sütun × 4 sətir: hər günün toxunuş sahəsi (CELL) ekranda ≥24px qalır
+// (15 sütunda 360px-də ~15px idi)
+const NARROW_COLS = 8
+const NARROW_MQ = '(max-width: 520px)'
+
+/** Bağçanın ölçüləri sütun sayına görə (saf funksiya — test olunur) */
+export function gardenLayout(cols = COLS, days = 30) {
+  const rows = Math.ceil(days / cols)
+  const W = TREE_W + cols * CELL + 10
+  const H = ROW_H * rows + 12 * (rows - 1) + 12
+  return { cols, rows, W, H, treeY: ROW_H * rows + 12 * (rows - 1) - 2 }
+}
 
 /** Bir gün — bitki. x,y — torpaq nöqtəsi. */
 function Plant({ d, x, y, isToday, label, onPick }) {
@@ -131,9 +144,17 @@ function PrayerGarden({ snap, periods, today, streak = 0, lang = 'az', onPick })
   const days = useMemo(() => lastNDays(today, 30).map(k => ({ key: k, ...dayState(snap, periods, k, today) })), [snap, periods, today])
   const counts = days.reduce((m, d) => { m[d.state] = (m[d.state] || 0) + 1; return m }, {})
   const stage = treeStage(streak)
-  const TREE_W = 150
-  const W = TREE_W + COLS * CELL + 10
-  const H = ROW_H * 2 + 24
+  // Prerender və ilk render geniş düzümlə (hidrasiya uyğun); dar ekran mount-dan sonra
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    const mq = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(NARROW_MQ) : null
+    if (!mq) return undefined
+    const on = () => setNarrow(mq.matches)
+    on()
+    mq.addEventListener?.('change', on)
+    return () => mq.removeEventListener?.('change', on)
+  }, [])
+  const { cols, rows, W, H, treeY } = gardenLayout(narrow ? NARROW_COLS : COLS, days.length)
   const fmt = (k) => { const [, m, d] = k.split('-'); return `${Number(d)}.${m}` }
   const summary = fill(t.summary, { c: counts.complete || 0, p: counts.partial || 0, e: counts.excused || 0, s: streak })
 
@@ -153,11 +174,11 @@ function PrayerGarden({ snap, periods, today, streak = 0, lang = 'az', onPick })
             <stop offset="1" stopColor="var(--pg-ground-bot)" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {[0, 1].map(r => <rect key={r} x="0" y={ROW_H * (r + 1) - 2 + r * 12} width={W} height="22" rx="11" fill="url(#pg-ground)" />)}
-        <Tree stage={stage} x={TREE_W / 2} y={ROW_H * 2 + 10} />
+        {Array.from({ length: rows }, (_, r) => <rect key={r} x="0" y={ROW_H * (r + 1) - 2 + r * 12} width={W} height="22" rx="11" fill="url(#pg-ground)" />)}
+        <Tree stage={stage} x={TREE_W / 2} y={treeY} />
         <text x={TREE_W / 2} y={H - 2} textAnchor="middle" className="pg-tree-cap">{t.tree}</text>
         {days.map((d, i) => {
-          const r = Math.floor(i / COLS), c = i % COLS
+          const r = Math.floor(i / cols), c = i % cols
           const x = TREE_W + c * CELL + CELL / 2
           const y = ROW_H * (r + 1) + r * 12
           const stateLabel = d.state === 'complete' ? t.complete : d.state === 'excused' ? t.excused : d.state === 'partial' ? t.partial : '—'

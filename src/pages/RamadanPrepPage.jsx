@@ -107,7 +107,7 @@ function RoadStep({ step, lang, t, state, doneDay, onToggle, date, testId, full,
             )}
             {full && <GuideQuote spec={v.quote} lang={lang} label={t.source} />}
             {full && <PrepLinks links={v.links} lang={lang} />}
-            <label className="rpp-check" htmlFor={cbId}>
+            <label className="ui-check rpp-check" htmlFor={cbId}>
               <input id={cbId} type="checkbox" checked={Boolean(doneDay)} onChange={(e) => onToggle(step.n, e.target.checked)} />
               <span>{t.done}</span>
               {doneDay && <span className="rpp-check__on"> · {t.doneOn} <span className="ui-num">{dayLabel(doneDay, lang)}</span></span>}
@@ -236,7 +236,7 @@ function NightCard({ n, lang, t, ls, year, store, enabled, tonight, maybe, onTog
           const on = nightDone(store.data, year, n, it)
           return (
             <li key={it}>
-              <label className="rpp-nitem" htmlFor={id}>
+              <label className="ui-check rpp-nitem" htmlFor={id}>
                 <input id={id} type="checkbox" checked={on} disabled={!enabled} onChange={(e) => onToggle(n, it, e.target.checked)} />
                 <Icon name={NIGHT_TEXT[it].icon} size={16} />
                 <span>

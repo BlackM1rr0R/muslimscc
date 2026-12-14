@@ -1,7 +1,7 @@
 /* ══ Ay tutulmaları (components/LunarEclipses.jsx, v6.5) ══ */
-.lec { --lec-sky: #0d1426; --lec-moon: #f3ead2; --lec-red: #b5452a; --lec-ok: #2e9a73; --lec-part: #c98a12; --lec-no: #a14a4a;
+.lec { --lec-sky: #0d1426; --lec-moon: #f3ead2; --lec-red: #9a3a22; --lec-moon-red: #b5452a; --lec-ok: #2e9a73; --lec-part: #8a5d08; --lec-no: #a14a4a;
   display: grid; gap: 16px; padding: clamp(14px, 2.4vw, 24px); }
-[data-theme="dark"] .lec { --lec-ok: #3fbf8e; --lec-part: #f0b54a; --lec-no: #f08a8a; }
+[data-theme="dark"] .lec { --lec-red: #f08a6e; --lec-ok: #3fbf8e; --lec-part: #f0b54a; --lec-no: #f08a8a; }
 .lec__head { display: grid; gap: 4px; }
 .lec__head .ui-lead { margin: 0; }
 .lec__grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -26,7 +26,7 @@
 .lec__pen { fill: #1d2840; opacity: .7; }
 .lec__path { stroke: #8fa3c8; stroke-width: 1.2; stroke-dasharray: 3 5; opacity: .6; }
 .lec__moon { fill: var(--lec-moon); transition: fill .4s; }
-.lec__moon.is-total { fill: var(--lec-red); }
+.lec__moon.is-total { fill: var(--lec-moon-red); }
 .lec__moon-shadow { fill: #5a1a12; opacity: .78; }
 .lec__ground { fill: #0a0f1c; opacity: .85; }
 .lec__range { display: grid; gap: 6px; font-size: .88rem; }

@@ -5,7 +5,7 @@
 .ppm__head strong { font-size: 1.15rem; }
 .ppm__head span { color: var(--text-secondary); font-size: .9rem; }
 .ppm__chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.ppm__chips .ui-chip.is-on { background: var(--accent, #c79a3a); border-color: var(--accent, #c79a3a); color: #fff; }
+.ppm__chips .ui-chip.is-on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .ppm__body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .ppm__svg { display: block; width: 100%; height: auto; border-radius: 18px; }
 .ppm__sea { fill: #cfe3ec; }
@@ -17,7 +17,7 @@
 .ppm__halo { fill: rgba(240, 180, 41, .25); transform-box: fill-box; transform-origin: center; }
 .ppm__pt.is-on .ppm__halo { animation: ppm-pulse 2.4s ease-in-out infinite; }
 .ppm__dot { fill: #c78a12; stroke: #fff; stroke-width: 2; }
-.ppm__label { font-size: 15px; font-weight: 800; fill: #3a2a10; paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 4px; }
+.ppm__label { direction: inherit; unicode-bidi: plaintext; /* ərəbcə ad öz istiqamətində (RTL) */ font-size: 15px; font-weight: 800; fill: #3a2a10; paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 4px; }
 :root[data-theme="dark"] .ppm__label { fill: #f3e6c0; stroke: rgba(0, 0, 0, .7); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ppm__label { fill: #f3e6c0; stroke: rgba(0, 0, 0, .7); } }
 .ppm__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-height: 560px; overflow: auto; }

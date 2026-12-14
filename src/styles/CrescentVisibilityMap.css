@@ -21,4 +21,4 @@
 .cvm__nums small { color: var(--text-muted); }
 .cvm__why { font-size: .86rem; color: var(--text-muted); }
 .cvm__note { margin: 0; font-size: .82rem; color: var(--text-muted); display: block; }
-.cvm__src { display: block; margin-top: 4px; opacity: .8; }
+.cvm__src { display: block; margin-top: 4px; color: var(--text-secondary); }

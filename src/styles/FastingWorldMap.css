@@ -3,7 +3,7 @@
 .fwm { display: grid; gap: 14px; padding: clamp(16px, 3vw, 28px); }
 .fwm__head { display: grid; gap: 6px; }
 .fwm__day { display: grid; gap: 6px; font-size: .92rem; }
-.fwm__day input { width: 100%; accent-color: var(--accent, #c79a3a); }
+.fwm__day input { width: 100%; min-height: 32px; margin: 0; accent-color: var(--accent, #c79a3a); } /* sürgünün toxunuş hündürlüyü ≥32px */
 .fwm__map { border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-3); background: #0b1530; }
 .fwm__cv { display: block; width: 100%; height: auto; cursor: crosshair; }
 .fwm__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .8rem; color: var(--text-muted); }

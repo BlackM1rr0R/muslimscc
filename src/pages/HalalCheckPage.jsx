@@ -896,7 +896,8 @@ function ECodeSection({ data, status, retry, lang, L }) {
       <div className="ui-container hc-layout">
         <div className="ui-section-head" data-reveal>
           <h2 id="hc-codes-h" className="ui-title">{L.codesTitle}</h2>
-          {data && <p className="ui-lead">{L.codesLead(data.meta.count)}</p>}
+          {data ? <p className="ui-lead">{L.codesLead(data.meta.count)}</p>
+            : status === 'loading' && <p className="ui-lead hc-ph-text" aria-hidden="true">{L.codesLead(100)}</p>}
         </div>
 
         {status === 'loading' && !data && (
@@ -1275,11 +1276,18 @@ export default function HalalCheckPage() {
           <h1 className="ui-display">{L.title}</h1>
           <p className="ui-lead">{L.lead}</p>
           <p className="ui-page-hero__how"><Icon name="info" size={16} /> {L.how}</p>
-          {data && (
+          {data ? (
             <ul className="ui-page-hero__stats">
               <li><b className="ui-num" data-count={data.meta.count}>{data.meta.count}</b><span>{L.statCodes}</span></li>
               <li><b className="ui-num" data-count={counts.none || 0}>{counts.none || 0}</b><span>{L.statNone}</span></li>
               <li><b className="ui-num" data-count={toCheck}>{toCheck}</b><span>{L.statCheck}</span></li>
+            </ul>
+          ) : status === 'loading' && (
+            // CLS: məlumat gələnə qədər eyni ölçülü yer tutucu — aşağıdakı keçidlər və bölmələr sıçramır
+            <ul className="ui-page-hero__stats hc-stats--ph" aria-hidden="true">
+              <li><b className="ui-num">000</b><span>{L.statCodes}</span></li>
+              <li><b className="ui-num">000</b><span>{L.statNone}</span></li>
+              <li><b className="ui-num">000</b><span>{L.statCheck}</span></li>
             </ul>
           )}
           <nav className="hc-jump" aria-label={L.title}>

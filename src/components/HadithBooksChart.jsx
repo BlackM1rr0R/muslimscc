@@ -18,11 +18,11 @@ import { pickUi } from '../utils/uiText'
 import '../styles/HadithBooksChart.css'
 
 const TXT = {
-  az: { title: 'Kitablar bir baxışda', lead: 'Kitabların həcmi və bölmələri. Kitabı seçin — bölmələri zolaqda görünür; bölməyə toxunun və açın.', hadiths: (n) => `${n} hədis`, sections: (n) => `${n} bölmə`, sec: (n) => `Bölmə ${n}`, unsectioned: 'Bölməsiz hədislər', open: 'Bölməni aç', hint: 'Zolağın bir hissəsinə toxunun — bölmənin adı və hədis sayı', label: 'Hədis kitablarının həcm qrafiki' },
-  en: { title: 'The books at a glance', lead: 'The size of each book and its chapters. Pick a book to see its chapters in the strip; tap a chapter to open it.', hadiths: (n) => `${n} hadiths`, sections: (n) => `${n} chapters`, sec: (n) => `Chapter ${n}`, unsectioned: 'Hadiths without a chapter', open: 'Open chapter', hint: 'Tap a segment — chapter name and number of hadiths', label: 'Chart of the size of the hadith books' },
-  ru: { title: 'Книги одним взглядом', lead: 'Объём каждой книги и её разделы. Выберите книгу — её разделы появятся на полосе; нажмите на раздел, чтобы открыть его.', hadiths: (n) => `${n} хадисов`, sections: (n) => `${n} разделов`, sec: (n) => `Раздел ${n}`, unsectioned: 'Хадисы без раздела', open: 'Открыть раздел', hint: 'Нажмите на сегмент — название раздела и число хадисов', label: 'График объёма книг хадисов' },
-  ar: { title: 'الكتب في لمحة', lead: 'حجم كل كتاب وكتبه الداخلية. اختر كتابًا لترى أبوابه في الشريط، والمس الباب لفتحه.', hadiths: (n) => `${n} حديثًا`, sections: (n) => `${n} كتابًا`, sec: (n) => `الكتاب ${n}`, unsectioned: 'أحاديث بلا كتاب', open: 'افتح الكتاب', hint: 'المس جزءًا — اسم الكتاب وعدد أحاديثه', label: 'رسم أحجام كتب الحديث' },
-  tr: { title: 'Kitaplar bir bakışta', lead: 'Her kitabın hacmi ve bölümleri. Bir kitap seçin — bölümleri şeritte görünür; bölüme dokunup açın.', hadiths: (n) => `${n} hadis`, sections: (n) => `${n} bölüm`, sec: (n) => `Bölüm ${n}`, unsectioned: 'Bölümsüz hadisler', open: 'Bölümü aç', hint: 'Bir parçaya dokunun — bölümün adı ve hadis sayısı', label: 'Hadis kitaplarının hacim grafiği' },
+  az: { title: 'Kitablar bir baxışda', lead: 'Kitabların həcmi və bölmələri. Kitabı seçin — bölmələri zolaqda görünür; bölməyə toxunun və açın.', hadiths: (n) => `${n} hədis`, sections: (n) => `${n} bölmə`, sec: (n) => `Bölmə ${n}`, unsectioned: 'Bölməsiz hədislər', open: 'Bölməni aç', hint: 'Zolağın bir hissəsinə toxunun — bölmənin adı və hədis sayı', label: 'Hədis kitablarının həcm qrafiki', pickSec: 'Bölmə', pickPh: 'Bölməni seçin…' },
+  en: { title: 'The books at a glance', lead: 'The size of each book and its chapters. Pick a book to see its chapters in the strip; tap a chapter to open it.', hadiths: (n) => `${n} hadiths`, sections: (n) => `${n} chapters`, sec: (n) => `Chapter ${n}`, unsectioned: 'Hadiths without a chapter', open: 'Open chapter', hint: 'Tap a segment — chapter name and number of hadiths', label: 'Chart of the size of the hadith books', pickSec: 'Chapter', pickPh: 'Choose a chapter…' },
+  ru: { title: 'Книги одним взглядом', lead: 'Объём каждой книги и её разделы. Выберите книгу — её разделы появятся на полосе; нажмите на раздел, чтобы открыть его.', hadiths: (n) => `${n} хадисов`, sections: (n) => `${n} разделов`, sec: (n) => `Раздел ${n}`, unsectioned: 'Хадисы без раздела', open: 'Открыть раздел', hint: 'Нажмите на сегмент — название раздела и число хадисов', label: 'График объёма книг хадисов', pickSec: 'Раздел', pickPh: 'Выберите раздел…' },
+  ar: { title: 'الكتب في لمحة', lead: 'حجم كل كتاب وكتبه الداخلية. اختر كتابًا لترى أبوابه في الشريط، والمس الباب لفتحه.', hadiths: (n) => `${n} حديثًا`, sections: (n) => `${n} كتابًا`, sec: (n) => `الكتاب ${n}`, unsectioned: 'أحاديث بلا كتاب', open: 'افتح الكتاب', hint: 'المس جزءًا — اسم الكتاب وعدد أحاديثه', label: 'رسم أحجام كتب الحديث', pickSec: 'الكتاب', pickPh: 'اختر كتابًا…' },
+  tr: { title: 'Kitaplar bir bakışta', lead: 'Her kitabın hacmi ve bölümleri. Bir kitap seçin — bölümleri şeritte görünür; bölüme dokunup açın.', hadiths: (n) => `${n} hadis`, sections: (n) => `${n} bölüm`, sec: (n) => `Bölüm ${n}`, unsectioned: 'Bölümsüz hadisler', open: 'Bölümü aç', hint: 'Bir parçaya dokunun — bölümün adı ve hadis sayısı', label: 'Hadis kitaplarının hacim grafiği', pickSec: 'Bölüm', pickPh: 'Bir bölüm seçin…' },
 }
 
 const pick = (o, lang) => (o ? (o[lang] ?? o.en) : '')
@@ -72,15 +72,27 @@ export default function HadithBooksChart({ books = [], data = {}, lang = 'az', o
         </ul>
         <div className="hbc-strip-wrap">
           <p className="hbc-cur"><b>{pick(cur.b.name, lang)}</b> · {t.hadiths(fmt(cur.d.total))}{secs.length > 1 ? ` · ${t.sections(secs.length)}` : ''}</p>
-          <div className="hbc-strip" dir="ltr" key={cur.b.key} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSeg(null) }}>
+          {/* Zolaq yalnız göstərici üçün bəzəkdir (seqmentlər çox incədir — toxunuş hədəfi deyil):
+              klaviatura və ekran oxuyucu üçün eyni seçim aşağıdakı <select>-dədir */}
+          <div className="hbc-strip" dir="ltr" key={cur.b.key} aria-hidden="true"
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSeg(null) }}>
             {secs.map((s, i) => (
-              <button key={`${s.n}-${i}`} type="button" className={`hbc-seg${i === seg ? ' is-hover' : ''}`}
+              <span key={`${s.n}-${i}`} className={`hbc-seg${i === seg ? ' is-hover' : ''}`}
                 style={{ flexGrow: s.c, '--h': i % 2 ? 40 : 160, '--l': 34 + ((i * 13) % 24) }}
-                aria-label={`${s.n ? t.sec(s.n) : t.unsectioned}${s.name ? ': ' + s.name : ''} — ${t.hadiths(s.c)}`}
-                onPointerEnter={() => setSeg(i)} onFocus={() => setSeg(i)}
+                onPointerEnter={() => setSeg(i)}
                 onClick={() => { if (seg === i || !window.matchMedia?.('(pointer: coarse)').matches) onOpen?.(cur.b.key, s.n || null); else setSeg(i) }} />
             ))}
           </div>
+          <label className="hbc-pick">
+            <span className="hbc-pick__l">{t.pickSec}</span>
+            <select className="ui-select ui-select--sm" data-testid="hbc-pick" value={seg ?? ''}
+              onChange={(e) => setSeg(e.target.value === '' ? null : Number(e.target.value))}>
+              <option value="">{t.pickPh}</option>
+              {secs.map((s, i) => (
+                <option key={`${s.n}-${i}`} value={i}>{`${s.n ? t.sec(s.n) : t.unsectioned}${s.name ? ': ' + s.name : ''} — ${t.hadiths(s.c)}`}</option>
+              ))}
+            </select>
+          </label>
           <p className="hbc-seginfo" aria-live="polite">
             {hov
               ? <><b>{hov.n ? t.sec(hov.n) : t.unsectioned}</b>{hov.name ? ` — ${hov.name}` : ''} · <span className="ui-num">{t.hadiths(hov.c)}</span> · <span className="hbc-pct ui-num">{((hov.c / secTotal) * 100).toFixed(1)}%</span></>

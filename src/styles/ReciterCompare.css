@@ -10,7 +10,7 @@
 .rcm__w { border: 1px solid transparent; background: transparent; color: var(--text); border-radius: 12px; padding: 2px 10px; min-height: 44px; font-size: clamp(1.4rem, 3.6vw, 1.8rem); line-height: 1.7; cursor: pointer; transition: background .2s, color .2s; }
 .rcm__w:hover { border-color: var(--border); }
 .rcm__w.is-now { color: var(--accent, #c79a3a); }
-.rcm__w.is-sel { background: var(--accent, #c79a3a); color: #fff; }
+.rcm__w.is-sel { background: var(--accent-fill); color: var(--on-accent); }
 .rcm__rows { margin: 0; padding: 12px; list-style: none; display: grid; gap: 10px; border-radius: 20px; background: #0b1530; color: #e8eefc; }
 .rcm__row { display: grid; gap: 6px; }
 .rcm__who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .9rem; }

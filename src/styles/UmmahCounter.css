@@ -18,3 +18,5 @@
   html:not(.a11y-reduce-motion) .um__wave { animation: um-wave 1100ms cubic-bezier(.2, .8, .2, 1) both; }
 }
 @keyframes um-wave { 0% { opacity: .9; transform: translate(-50%, -50%) scale(.05); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+.um__empty { position: relative; margin: 0; display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .07); font-size: .95rem; font-weight: 600; }
+.um__empty svg { flex: none; color: #f3dc9a; }

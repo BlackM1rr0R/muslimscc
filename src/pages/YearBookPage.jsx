@@ -104,12 +104,12 @@ export default function YearBookPage({ setPage }) {
             <fieldset className="yb-secs">
               <legend>{t.sections}</legend>
               {SECTIONS.map((k) => (
-                <label key={k} className="yb-check">
+                <label key={k} className="ui-check yb-check">
                   <input type="checkbox" checked={!!include[k]} onChange={() => toggle(k)} data-testid={`yb-inc-${k}`} />
                   <span>{t.sec[k]}</span>
                 </label>
               ))}
-              <label className="yb-check yb-check--sep">
+              <label className="ui-check yb-check yb-check--sep">
                 <input type="checkbox" checked={showAmounts} onChange={() => setShowAmounts((v) => !v)} disabled={!include.charity} data-testid="yb-amounts" />
                 <span>{t.amounts}</span>
               </label>

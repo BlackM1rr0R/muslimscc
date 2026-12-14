@@ -282,3 +282,7 @@ html.a11y-reduce-motion .hs-page .hs-card::before { transition: none; }
 .hs-dua__near:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .hs-dua__all { margin: 0; }
 @media (max-width: 520px) { .hs-dua__pager { grid-template-columns: 1fr; } .hs-dua__near--next { text-align: start; align-items: flex-start; } }
+
+/* CLS yer tutucusu: azkar kartı ilə eyni ölçü, məzmun görünməz */
+.hs-adhkar__card--ph { background: var(--surface-2); box-shadow: none; }
+.hs-adhkar__card--ph > * { visibility: hidden; }

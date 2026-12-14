@@ -205,7 +205,7 @@ export function GuideStep({ step, idPrefix, lang, src, links, checkedOn, ready, 
         <GuideEvidence ex={step.ex} hisn={step.hisn} src={src} lang={lang} />
         <GuideLinks links={links} />
         {canCheck && (
-          <label className="lg-check" htmlFor={cbId}>
+          <label className="ui-check lg-check" htmlFor={cbId}>
             <input id={cbId} type="checkbox" checked={on} disabled={!ready} onChange={(e) => onToggle(step.id, e.target.checked)} />
             <span>{L.done}</span>
             {on && <span className="lg-check__on"> · {L.doneOn} <span className="ui-num">{dayLabel(checkedOn, lang)}</span></span>}

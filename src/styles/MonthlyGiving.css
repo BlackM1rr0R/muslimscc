@@ -22,7 +22,7 @@
 .mg__inwrap { display: flex; align-items: center; gap: 8px; }
 .mg__inwrap .ui-input { flex: 1; font: inherit; font-size: 1.1rem; padding: 10px 12px; }
 .mg__pcts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.mg__pcts .ui-chip.is-on { background: var(--accent, #c79a3a); border-color: var(--accent, #c79a3a); color: #fff; }
+.mg__pcts .ui-chip.is-on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .mg__custom { width: 80px; padding: 6px 8px; }
 @keyframes mg-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
 @keyframes mg-bar { from { transform: scaleX(0); } }

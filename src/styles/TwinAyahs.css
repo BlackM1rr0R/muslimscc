@@ -6,7 +6,7 @@
 .twa__count { margin-inline-start: auto; font-size: .8rem; color: var(--text-muted); }
 .twa__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
 .twa__chip { min-width: 40px; min-height: 40px; padding: 6px 10px; border-radius: 99px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; font-size: .82rem; cursor: pointer; }
-.twa__chip.is-on { background: var(--accent, #c79a3a); border-color: var(--accent, #c79a3a); color: #fff; }
+.twa__chip.is-on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .twa__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
 .twa__ayah { display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 18px; background: var(--surface-2, rgba(0, 0, 0, .03)); border: 1px solid var(--border); animation: twa-in 500ms cubic-bezier(.22, 1, .36, 1) both; }
 /* Əsas ayə: neytral fon + başlanğıc tərəfdə qızılı zolaq (qızılı fonda qızılı söz kontrastı zəif idi) */

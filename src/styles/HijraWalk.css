@@ -75,11 +75,12 @@ html.a11y-motion-user .hw.is-live .hw__pulse, html.a11y-reduce-motion .hw.is-liv
 
 .hw__h3 { margin: 10px 0 0; font-size: 1.1rem; }
 .hw__cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
-.hw__card { padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line, var(--border)); background: var(--surface-1, transparent); opacity: .72; min-width: 0; }
-.hw__card.is-open { opacity: 1; border-style: solid; border-color: color-mix(in srgb, var(--accent, #c47a12) 45%, var(--line, var(--border))); background: var(--surface-0, transparent); }
+.hw__card { padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line, var(--border)); background: var(--surface-1, transparent); min-width: 0; }
+.hw__card.is-open { border-style: solid; border-color: color-mix(in srgb, var(--accent, #c47a12) 45%, var(--line, var(--border))); background: var(--surface-0, transparent); }
 .hw__card p { margin: 6px 0 0; line-height: 1.6; font-size: .92rem; }
 .hw__card-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.hw__km { font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent, #c47a12) 14%, transparent); color: var(--accent-text, inherit); }
+.hw__km { font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent, #c47a12) 14%, transparent); color: var(--accent-text); }
 .hw__src { font-size: .78rem !important; color: var(--text-muted); }
-.hw__locked { color: var(--text-muted); }
+/* Bağlı kart opacity ilə yox, kəsik çərçivə + ikinci dərəcəli mətnlə seçilir (AA kontrast) */
+.hw__locked { color: var(--text-secondary); }
 .hw__note { margin: 0; font-size: .8rem; color: var(--text-muted); }

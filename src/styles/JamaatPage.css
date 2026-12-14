@@ -349,8 +349,10 @@
 
 /* ── Yüklənmə / xəta ── */
 .jm-loading { display: flex; flex-direction: column; gap: var(--space-5); }
-.jm-loading-next { height: 140px; border-radius: var(--radius-lg); }
-.jm-loading-card { display: flex; flex-direction: column; gap: 14px; }
+.jm-loading-next { height: 150px; border-radius: var(--radius-lg); }
+/* Skelet azan kartının hündürlüyündədir (6 sətir + başlıq + alt qeyd) — yüklənəndə Cümə kartı sıçramır */
+.jm-loading-card { display: flex; flex-direction: column; gap: 14px; min-height: 460px; }
+.jm-stat--ph { visibility: hidden; }
 .jm-loading-title { display: block; width: 40%; height: 22px; border-radius: var(--radius-xs); }
 .jm-loading-row { display: block; height: 40px; border-radius: var(--radius-md); }
 .jm-state {
@@ -380,6 +382,7 @@
 @container jm-wrap (max-width: 560px) {
   .jm-next { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-3); padding: var(--space-5) var(--space-4); }
   .jm-next-count { align-items: flex-start; min-width: 0; }
+  .jm-loading-next { height: 234px; }
 }
 /* Konteyner sorğusu olmayan köhnə brauzerlər */
 @supports not (container-type: inline-size) {

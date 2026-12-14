@@ -1448,6 +1448,7 @@ html.no-cv .surah-card { content-visibility: visible; }
 @media print {
   .ayah-actions, .reader-toolbar, .qp-tools, .qp-votd, .ayah-reveal { display: none !important; }
   .ayahs-list.is-memorize .ayah-arabic { filter: none; }
+  .ayah-body { content-visibility: visible; } /* çapda ekrandan kənar ayələr də rənglənsin */
 }
 
 /* ── Tərcümə seçicisi (QuranEnc.com) — başlığın altında, bəsmələdən əvvəl ── */

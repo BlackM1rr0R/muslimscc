@@ -142,3 +142,16 @@ describe('Namaz bağçası — seriya ağacının mərhələsi (PrayerGarden →
     expect(treeStage(s)).toBe(st)
   })
 })
+
+describe('Namaz bağçası — düzüm (PrayerGarden → gardenLayout)', async () => {
+  const { gardenLayout } = await import('../../src/components/prayer/PrayerGarden.jsx')
+  it('geniş: 15 sütun × 2 sətir, köhnə ölçülər', () => {
+    expect(gardenLayout(15, 30)).toEqual({ cols: 15, rows: 2, W: 760, H: 248, treeY: 234 })
+  })
+  it('dar: 8 sütun × 4 sətir — 360px ekranda gün xanası ≥24px', () => {
+    const g = gardenLayout(8, 30)
+    expect(g.rows).toBe(4)
+    // kartın daxili eni ~300px; xana eni 40 vahid
+    expect((300 / g.W) * 40).toBeGreaterThanOrEqual(24)
+  })
+})

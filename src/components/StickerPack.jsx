@@ -109,7 +109,7 @@ export default function StickerPack() {
               </button>
             ))}
           </div>
-          <label className="stk-toggle">
+          <label className="ui-check stk-toggle">
             <input type="checkbox" checked={ribbon} onChange={(e) => setRibbon(e.target.checked)} /> {t.ribbon}
           </label>
         </div>

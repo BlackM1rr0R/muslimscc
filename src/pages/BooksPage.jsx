@@ -382,7 +382,6 @@ export default function BooksPage() {
                   className="ui-card ui-card--flush ui-card--interactive bp-featured-card pfx-tilt"
                   role="button"
                   tabIndex={0}
-                  aria-label={pickLang(b.title, lang)}
                   onClick={() => setSelectedBook(b)}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedBook(b) } }}
                 >

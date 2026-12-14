@@ -60,7 +60,7 @@ export async function renderGoogleButton(el, { onCredential, text = 'signin_with
     theme: dark ? 'filled_black' : 'outline',
     size: 'large',
     text,
-    shape: 'pill',
+    shape: 'rectangular',   // passkey düyməsi ilə eyni forma (dairəvi «pill» yox)
     logo_alignment: 'center',
     width: Math.max(200, Math.min(400, Math.round(width))),
     locale,

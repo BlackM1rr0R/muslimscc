@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import HeroOrnament from '../components/HeroOrnament'
 import { useLang } from '../contexts/LangContext'
-import { VIDEO_CATEGORIES, getThumbnail, getEmbedUrl, DEFAULT_VIDEOS, subscribeToVideos } from '../data/videos'
+import { VIDEO_CATEGORIES, getThumbnail, getEmbedUrl, DEFAULT_VIDEOS, subscribeToVideos, thumbFallback } from '../data/videos'
 import useInfiniteList, { useSessionState } from '../hooks/useInfiniteList'
 import ListMore from '../components/ListMore'
 import BackToTop from '../components/BackToTop'
@@ -74,8 +74,13 @@ export default function VideosPage() {
   const navigate = useNavigate()
 
   const [allVideos, setVideos] = useState([])
+  // YouTube-da silinmiş videolar (miniatür hər iki ünvandan 404) — kart gizlənir
+  const [brokenIds, setBrokenIds] = useState(() => new Set())
   // Başlığı cari dildə olmayan admin məzmunu bu dildə göstərilmir (başqa dilə düşmür)
-  const videos = useMemo(() => allVideos.filter(v => hasLang(v.title, lang)), [allVideos, lang])
+  const videos = useMemo(
+    () => allVideos.filter(v => hasLang(v.title, lang) && !brokenIds.has(v.youtubeId)),
+    [allVideos, lang, brokenIds]
+  )
   const [loading, setLoading] = useState(true)
   // Filtrlər sessionStorage-də — geri qayıdanda siyahının mövqeyi ilə birlikdə bərpa olunur
   const [selectedCat, setSelectedCat] = useSessionState('videos:cat', 'all')
@@ -199,12 +204,16 @@ export default function VideosPage() {
     }
   }
 
-  // Miniatür — YouTube şəkli; yüklənməsə hqdefault-a düşür
+  // Miniatür — YouTube şəkli; yüklənməsə ikinci ünvana düşür, o da 404 olsa video
+  // YouTube-da silinib: kart siyahıdan çıxarılır (boş kart və işləməyən pleyer göstərilmir)
+  const markBroken = useCallback((id) => {
+    setBrokenIds(prev => (prev.has(id) ? prev : new Set(prev).add(id)))
+  }, [])
   const thumb = (v) => (
     <img
       src={getThumbnail(v.youtubeId)}
       alt=""
-      onError={(e) => { if (!e.target.dataset.fb) { e.target.dataset.fb = '1'; e.target.src = `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg` } }}
+      onError={(e) => thumbFallback(e.currentTarget, v.youtubeId, markBroken)}
       loading="lazy"
     />
   )
@@ -246,6 +255,9 @@ export default function VideosPage() {
       <div className="ui-container vp-container">
 
         {/* ═══ AXTARIŞ ═══ (kitabxana boşdursa axtarış mənasızdır — gizlənir) */}
+        {/* Boş kitabxanada axtarış gizlənir, amma yeri saxlanır — yüklənmədən sonra
+            aşağıdakı bölmələr yuxarı sıçramasın (CLS) */}
+        {!loading && videos.length === 0 && <div className="vp-search-wrap vp-search-wrap--ph" aria-hidden="true" />}
         {(loading || videos.length > 0) && <div className="vp-search-wrap">
           <Icon name="search" size={19} className="vp-search-icon" />
           <input
@@ -326,8 +338,8 @@ export default function VideosPage() {
           </div>
         )}
 
-        {/* ═══ BÜTÜN VİDEOLAR ═══ */}
-        <section className="vp-section">
+        {/* ═══ BÜTÜN VİDEOLAR ═══ (min-height: skeletdən boş/dolu vəziyyətə keçəndə alt bölmə sıçramır) */}
+        <section className="vp-section vp-section--main">
           <div className="vp-section-head" ref={gridTopRef}>
             <h2 className="ui-title ui-title--sm vp-section-title">
               <Icon name="videos" size={20} className="vp-section-ic" /> {selectedCat !== 'all'

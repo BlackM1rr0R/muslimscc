@@ -301,7 +301,7 @@ export default function SandCanvas({ t }) {
             <button key={w.id} type="button" aria-pressed={width === w.id} onClick={() => setWidth(w.id)} data-testid={`sw-w-${w.id}`}>{t.widths[w.id]}</button>
           ))}
         </div>
-        <label className="sw__check">
+        <label className="ui-check sw__check">
           <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} data-testid="sw-auto" />
           <span>{t.auto}</span>
         </label>

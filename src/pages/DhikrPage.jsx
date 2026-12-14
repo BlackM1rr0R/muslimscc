@@ -419,13 +419,6 @@ export default function DhikrPage({ setPage }) {
         <div className="ui-container"><UmmahCounter lang={lang} /></div>
       </section>
 
-      {/* v7.2: indi zikr edənlər — son 10 dəqiqə, ~200 km-lik bölgələr qlobusda (anonim) */}
-      <DeferRender height="460px" idle={false} rootMargin="300px 0px">
-        <Suspense fallback={<div style={{ minHeight: 460 }} />}>
-          <section className="ui-section ui-section--tight"><div className="ui-container"><ZikrNow /></div></section>
-        </Suspense>
-      </DeferRender>
-
       <section className="ui-section ui-section--tight">
         <div className="ui-container dk-modes-wrap">
           <SegGroup id="dk-modes">
@@ -599,6 +592,14 @@ export default function DhikrPage({ setPage }) {
         )}
         </PresenceSwap>
       </section>
+
+      {/* v7.2: indi zikr edənlər — son 10 dəqiqə, ~200 km-lik bölgələr qlobusda (anonim).
+          Sayğac alətindən SONRA: telefonda əsas alət qlobusun altında qalmasın */}
+      <DeferRender height="460px" idle={false} rootMargin="300px 0px">
+        <Suspense fallback={<div style={{ minHeight: 460 }} />}>
+          <section className="ui-section ui-section--tight"><div className="ui-container"><ZikrNow /></div></section>
+        </Suspense>
+      </DeferRender>
 
       {/* viz v2: analitika — gündəlik zikr dinamikası, davamlılıq, zikrlərə görə */}
       <DhikrInsights log={log} version={lifetime} lang={lang} />

@@ -46,7 +46,7 @@
   background: var(--surface-1, #fff); border: 2px solid var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,.22); }
 .qw__pin::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; pointer-events: none; }
 .qw__pin:hover { transform: translate(-50%, -50%) scale(1.08); }
-.qw__pin.is-on { background: var(--accent); color: #fff; }
+.qw__pin.is-on { background: var(--accent-fill); color: var(--on-accent); }
 .qw__pin.is-on::after { opacity: .55; }
 .qw__pin:focus-visible, .qw__chip:focus-visible, .qw__step:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .qw__pin-n { position: absolute; top: -6px; inset-inline-end: -6px; min-width: 17px; height: 17px; border-radius: 9px; padding: 0 3px;
