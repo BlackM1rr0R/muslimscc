@@ -141,25 +141,47 @@ function resolvePlace(q, sel, lang) {
   return q.trim() && hit ? fromCityObj(hit, lang) : null
 }
 
+// ARIA 1.2 combobox: input role="combobox", ox düymələri ilə aktiv seçim (aria-activedescendant),
+// Enter seçir, Escape bağlayır; siyahı yalnız açıq olanda aria-controls ilə bağlanır.
 function PlaceInput({ id, label, hint, value, onChange, onPick, lang }) {
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
   const list = useMemo(() => (value.trim() ? searchCities(value).slice(0, 6) : []), [value])
   const show = open && list.length > 0 && !(list.length === 1 && cityLabel(list[0], lang) === value)
+  const listId = `fp-${id}-list`
+  const optId = (i) => `fp-${id}-opt-${i}`
+  const cur = show && active >= 0 && active < list.length ? active : -1
+  const choose = (c) => { onPick(c); setOpen(false); setActive(-1) }
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!list.length) return
+      e.preventDefault()
+      if (!show) { setOpen(true); setActive(e.key === 'ArrowDown' ? 0 : list.length - 1); return }
+      const d = e.key === 'ArrowDown' ? 1 : -1
+      setActive((cur + d + list.length + (cur < 0 && d < 0 ? 1 : 0)) % list.length)
+    } else if (e.key === 'Enter' && show) {
+      e.preventDefault(); choose(list[cur >= 0 ? cur : 0])
+    } else if (e.key === 'Escape' && show) {
+      e.preventDefault(); setOpen(false); setActive(-1)
+    }
+  }
   return (
     <div className="fp__field fp__place">
       <label htmlFor={`fp-${id}`}>{label}</label>
       <input id={`fp-${id}`} data-testid={`fp-${id}`} className="ui-input" type="text" autoComplete="off" placeholder={hint}
-        value={value} onChange={(e) => { onChange(e.target.value); setOpen(true) }}
-        onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
-        onKeyDown={(e) => { if (e.key === 'Enter' && show) { e.preventDefault(); onPick(list[0]); setOpen(false) } else if (e.key === 'Escape') setOpen(false) }}
-        aria-autocomplete="list" aria-expanded={show} aria-controls={`fp-${id}-list`} />
+        role="combobox" aria-autocomplete="list" aria-expanded={show}
+        aria-controls={show ? listId : undefined}
+        aria-activedescendant={cur >= 0 ? optId(cur) : undefined}
+        value={value} onChange={(e) => { onChange(e.target.value); setOpen(true); setActive(-1) }}
+        onFocus={() => setOpen(true)} onBlur={() => { setOpen(false); setActive(-1) }}
+        onKeyDown={onKeyDown} />
       {show && (
-        <ul id={`fp-${id}-list`} className="fp__sugg" role="listbox">
-          {list.map(c => (
-            <li key={c.id} role="option" aria-selected="false">
-              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick(c); setOpen(false) }}>
-                <Icon name="pin" size={14} /> {cityLabel(c, lang)} <small>{c.country}</small>
-              </button>
+        <ul id={listId} className="fp__sugg" role="listbox" aria-label={label}>
+          {list.map((c, i) => (
+            <li key={c.id} id={optId(i)} role="option" aria-selected={i === cur}
+              className={i === cur ? 'is-active' : undefined}
+              onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => choose(c)}>
+              <Icon name="pin" size={14} /> {cityLabel(c, lang)} <small>{c.country}</small>
             </li>
           ))}
         </ul>

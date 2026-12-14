@@ -24,6 +24,27 @@ test('təyyarədə namaz: hesabla → namaz anları, qiblə istiqaməti', async 
   expectCleanConsole(consoleProblems)
 })
 
+test('təyyarədə namaz: şəhər sahəsi combobox — ox düymələri, activedescendant, Enter seçir', async ({ page, consoleProblems }) => {
+  test.setTimeout(60_000)
+  await page.goto('/prayer')
+  await settle(page)
+  const fp = await reach(page, 'flight-prayer')
+  const input = fp.getByTestId('fp-to')
+  await expect(input).toHaveAttribute('role', 'combobox')
+  await input.fill('Ist')
+  await expect(input).toHaveAttribute('aria-expanded', 'true')
+  await expect(input).toHaveAttribute('aria-controls', 'fp-to-list')
+  await expect(fp.locator('#fp-to-list [role="option"] button')).toHaveCount(0)
+  await input.press('ArrowDown')
+  await expect(input).toHaveAttribute('aria-activedescendant', 'fp-to-opt-0')
+  await expect(fp.locator('#fp-to-opt-0')).toHaveAttribute('aria-selected', 'true')
+  await input.press('Enter')
+  await expect(input).toHaveAttribute('aria-expanded', 'false')
+  await expect(input).not.toHaveAttribute('aria-controls', /./)
+  await expect(input).not.toHaveValue('Ist')
+  expectCleanConsole(consoleProblems)
+})
+
 test('qamış qələm: hərf şablonu, çəkmək strok yaradır, PNG', async ({ page, consoleProblems }, info) => {
   test.setTimeout(60_000)
   test.skip(info.project.name === 'mobile', 'siçanla çəkmə — telefon emulyasiyasında toxunuş hadisəsi yaranmır')
