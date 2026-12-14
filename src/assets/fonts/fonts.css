@@ -502,7 +502,7 @@
    Latın/kiril mətnlərdə "Peyğəmbər ﷺ" Inter-də olmayan bu işarəyə görə
    bütöv ərəb interfeys şriftini (IBM Plex, 42–46 KB hər çəki) yükləyirdi.
    Yuxarıdakı ərəb qaydalarının aralığından U+FDFA çıxarılıb. */
-@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: 400; font-display: swap; src: url(./ibm-plex-pbuh-400.woff2) format('woff2'); unicode-range: U+FDFA; }
-@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: 500; font-display: swap; src: url(./ibm-plex-pbuh-400.woff2) format('woff2'); unicode-range: U+FDFA; }
-@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: 600; font-display: swap; src: url(./ibm-plex-pbuh-600.woff2) format('woff2'); unicode-range: U+FDFA; }
-@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: 700; font-display: swap; src: url(./ibm-plex-pbuh-600.woff2) format('woff2'); unicode-range: U+FDFA; }
+/* Vizual QA 2026-12-14 (A11): işarə mətn ölçüsündə (xüsusən qalın mətndə) oxunmaz ləkə idi.
+   size-adjust: 135% — yalnız bu simvol böyüyür (sətir hündürlüyü rəqəmlə verilib, dəyişmir);
+   bütün çəkilər üçün NORMAL çəkili fayl — qalın başlıqda da (sintetik qalınlıq olmadan) aydın görünür. */
+@font-face { font-family: 'IBM Plex Sans Arabic'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(./ibm-plex-pbuh-400.woff2) format('woff2'); unicode-range: U+FDFA; size-adjust: 135%; }

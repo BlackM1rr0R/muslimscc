@@ -16,6 +16,7 @@ import {
   adminMailAudience, adminMailCampaigns, adminMailCancel, adminMailCreate, adminMailPreview, adminMailTest,
 } from '../../api/userAuth'
 import { MAIL_TEMPLATES, MAIL_THEMES, THEME_NAMES, themeThumb } from '../../utils/mailTemplates'
+import { dateFormatter } from '../../utils/localeFormat'
 
 const MAIL_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
 const EMPTY = { subject: '', body: '', ctaLabel: '', ctaUrl: '' }
@@ -357,7 +358,7 @@ export default function MailComposer({ targets = [], onClearTargets, onBack }) {
 
   const fmt = useMemo(() => {
     let f = null
-    try { f = new Intl.DateTimeFormat(lang === 'az' ? 'az-Latn-AZ' : lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
+    try { f = dateFormatter(lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
     return (ms) => (ms ? (f ? f.format(new Date(ms)) : new Date(ms).toLocaleString()) : '')
   }, [lang])
   const v = versions[activeLang]

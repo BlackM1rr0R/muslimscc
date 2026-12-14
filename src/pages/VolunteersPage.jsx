@@ -12,6 +12,7 @@ import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
 import { pathFor } from '../seo/routes'
 import Icon from '../components/Icon'
+import ErrorState from '../components/ErrorState'
 import { useAuthUser, refreshMe } from '../api/userSession'
 import { apiErrCode } from '../components/account/communityText'
 import VerifyEmailNote from '../components/account/VerifyEmailNote'
@@ -75,8 +76,8 @@ export default function VolunteersPage() {
             )}
           </div>
           <p className="cb-hint">{t.privacy}</p>
-          {!data && <p className="rt-note">{t.loading}</p>}
-          {failed && <div className="rt-row"><p className="rt-note">{t.loadErr}</p><button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={load}>{t.retry}</button></div>}
+          {!data && !failed && <p className="rt-note">{t.loading}</p>}
+          {failed && <ErrorState text={t.loadErr} retryLabel={t.retry} onRetry={load} testId="vo-error" />}
           {data && !failed && data.items.length === 0 && (
             <div className="ui-card dw-empty" data-testid="vo-empty">
               <span className="dw-empty__icon" aria-hidden="true"><Icon name="volunteers" size={28} /></span>

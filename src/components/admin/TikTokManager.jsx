@@ -17,6 +17,7 @@ import { apiFetch } from '../../api/http'
 import { AdminHeader, AdminEmpty, AdminAlert, AdminSwitch, SectionTitle } from './AdminUi'
 import { Confirm } from '../community/CommunityUi'
 import '../../styles/ReadTogether.css'
+import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
 const T = {
   az: {
@@ -259,7 +260,7 @@ const LIVE = ['claimed', 'processing']
 
 const fmtTime = (ms, lang) => {
   if (!ms) return ''
-  try { return new Date(ms).toLocaleString(lang === 'az' ? 'az-Latn-AZ' : lang, { dateStyle: 'medium', timeStyle: 'short' }) } catch { return new Date(ms).toISOString().slice(0, 16) }
+  try { return fmtDateL(ms, lang, { dateStyle: 'medium', timeStyle: 'short' }) } catch { return new Date(ms).toISOString().slice(0, 16) }
 }
 // Qoşulmadan qayıdış: ?tiktok=<nəticə> (server/tiktok.js → callback)
 const RESULTS = ['connected', 'denied', 'bad_state', 'exchange_failed', 'scope_missing', 'bad_request', 'error']

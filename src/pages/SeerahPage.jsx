@@ -25,6 +25,7 @@ import { pathFor } from '../seo/routes'
 import { localizeSource } from '../utils/sourceNames'
 import { pickUi } from '../utils/uiText'
 import '../styles/SeerahPage.css'
+import { nbspSaw } from '../utils/textTypo'
 
 const L = (o, lang) => (o && pickUi(o, lang, 'en')) || ''
 
@@ -188,7 +189,7 @@ export default function SeerahPage({ setPage }) {
         <div className="ui-container">
           <Breadcrumb setPage={setPage} current={t.title} />
           <span className="ui-eyebrow">{navGroupLabel('knowledge', lang)}</span>
-          <h1 className="ui-display">{t.title}</h1>
+          <h1 className="ui-display">{nbspSaw(t.title)}</h1>
           <p className="ui-lead">{t.lead}</p>
           <p className="ui-page-hero__how"><Icon name="pin" size={16} /> {t.how}</p>
           <div className="srh-hero__tools">

@@ -14,6 +14,7 @@ import { AdminHeader, AdminEmpty, AdminAlert, AdminToast, SectionTitle } from '.
 import { AUTH_TEXT } from '../account/authText'
 import { getAdminSessions, revokeAdminSession, revokeOtherAdminSessions, getBlocks, unblockEntry, getLoginFailures } from '../../api/adminSecurity'
 import '../../styles/AdminSecurity.css'
+import { dateFormatter } from '../../utils/localeFormat'
 
 const LABELS = {
   az: {
@@ -120,7 +121,7 @@ const errText = (l, e) => (e && e.status === 403 ? l.forbidden : l.actionFailed)
 function useFmt(lang) {
   return useMemo(() => {
     let f = null
-    try { f = new Intl.DateTimeFormat(lang === 'az' ? 'az-Latn-AZ' : lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
+    try { f = dateFormatter(lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
     return (ms) => (ms ? (f ? f.format(new Date(ms)) : new Date(ms).toLocaleString()) : '')
   }, [lang])
 }

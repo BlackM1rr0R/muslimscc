@@ -23,6 +23,7 @@ import { useReduced } from '../motion/reduced'
 import usePrayerTimes, { PRAYER_NAMES } from '../hooks/usePrayerTimes'
 import { HALF_MS, halfHourState, crossedRelease, roundLevel, splitDuration } from '../utils/elephantClock'
 import '../styles/ElephantClock.css'
+import { dateFormatter } from '../utils/localeFormat'
 
 const T = {
   az: {
@@ -250,7 +251,7 @@ export default function ElephantClock({ lang: langProp, now: nowProp }) {
 
   // ── Göstəricilər ──
   const fmt = useMemo(() => {
-    try { return new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit' }) } catch { return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }) }
+    return dateFormatter(lang, { hour: '2-digit', minute: '2-digit' })
   }, [lang])
   const dur = (ms) => {
     const { h, m } = splitDuration(ms)

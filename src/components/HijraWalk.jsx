@@ -28,6 +28,7 @@ import {
   cumulative, pointAt, stepsToKm, dateKey, stopKms, DEFAULT_STRIDE,
 } from '../utils/hijraWalk'
 import '../styles/HijraWalk.css'
+import { fmtDate as fmtDateL } from '../utils/localeFormat'
 
 const T = {
   az: { u: 'km', ey: 'Hicrət yolu', title: 'Hicrət yolunu piyada qət et', lead: 'Hər gün neçə kilometr getdiyinizi yazın və Məkkədən Mədinəyə hicrət yolunda irəliləyin. Hər dayanacağı keçəndə onun hekayəsi açılır.',
@@ -150,7 +151,7 @@ export default function HijraWalk({ lang: langProp }) {
   }
   const fmtDate = (k) => {
     const [y, m, d] = k.split('-').map(Number)
-    try { return new Date(y, m - 1, d).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }) } catch { return k }
+    try { return fmtDateL(new Date(y, m - 1, d), lang, { day: 'numeric', month: 'long', year: 'numeric' }) || k } catch { return k }
   }
   const lbl = (k, dx, dy, anchor) => { const [x, y] = P(HIJRA_ROUTE[k === 'mecca' ? 0 : k === 'thawr' ? 1 : k === 'quba' ? 8 : 9]); return { x: x + dx, y: y + dy, textAnchor: anchor } }
   const sea = P([22.6, 38.35])

@@ -32,6 +32,7 @@ import { loadPalms, bumpPalm, PALM_SOURCE } from '../utils/palms'
 import PalmGarden from '../components/dhikr/PalmGarden'
 import NurMosaic from '../components/dhikr/NurMosaic'
 import DhikrInsights from '../components/insights/DhikrInsights'
+import { fmtDate as fmtDateL } from '../utils/localeFormat'
 
 // ── localStorage helper-ləri ──
 const STORAGE_KEY = 'dhikr_session'
@@ -230,7 +231,7 @@ function AfterPrayerCounter({ lang }) {
                       <span className="dk-step__ar" lang="ar" dir="rtl">{d.arabic}</span>
                       {lang !== 'ar' && <span className="dk-step__name">{label(d)}</span>}
                     </span>
-                    <span className="dk-step__count ui-num">×{d.count}</span>
+                    <span className="dk-step__count ui-num" dir="ltr">×{d.count}</span>
                   </button>
                 </li>
               )
@@ -379,7 +380,7 @@ export default function DhikrPage({ setPage }) {
     // v5.8: xurma bağı — Tirmizi 3464 zikrinin hər deyişi bir ağac
     if (dhikr.source === PALM_SOURCE) setPalms(bumpPalm())
     if (next === dhikr.target) {
-      const time = new Date().toLocaleTimeString(LOCALE[lang] || 'az-AZ', { hour: '2-digit', minute: '2-digit' })
+      const time = fmtDateL(new Date(), lang, { hour: '2-digit', minute: '2-digit' }, LOCALE[lang])
       // id — siyahıda sabit açar (yeni sətir yuxarıdan yumşaq daxil olur)
       setLog(l => [{ id: Date.now(), idx: selIdx, name: pickUi(dhikr, lang, 'en'), count: dhikr.target, time }, ...l.slice(0, 9)])
       setBurst(b => b + 1)
@@ -454,7 +455,7 @@ export default function DhikrPage({ setPage }) {
                   <span className="dhikr-sel-meta">
                     {/* Ərəbcədə ad elə ərəb ifadəsinin özüdür — təkrar yazılmır */}
                     {lang !== 'ar' && <span className="dhikr-sel-label">{pickUi(d, lang, 'en')}</span>}
-                    <span className="dhikr-sel-target ui-num">×{d.target}</span>
+                    <span className="dhikr-sel-target ui-num" dir="ltr">×{d.target}</span>
                   </span>
                 </button>
               ))}
@@ -498,7 +499,7 @@ export default function DhikrPage({ setPage }) {
               >
                 <span className="dhikr-tap-arabic" lang="ar" dir="rtl">{dhikr.arabic}</span>
                 <span key={count} className="dhikr-tap-count ui-num">{count}</span>
-                <span className="dhikr-tap-target ui-num">/ {dhikr.target}</span>
+                <span className="dhikr-tap-target ui-num" dir="ltr">/ {dhikr.target}</span>
               </button>
               {/* Screen readers: the focused button's name change is not announced on tap —
                   a polite live count gives feedback (only after the first tap). */}
@@ -582,7 +583,7 @@ export default function DhikrPage({ setPage }) {
                       <span className="dhikr-log-name">{DHIKRS[entry.idx]?.[lang] || DHIKRS[entry.idx]?.en || entry.name}</span>
                       <span className="dhikr-log-time ui-num">{entry.time}</span>
                     </span>
-                    <span className="dhikr-log-count ui-num">×{entry.count}</span>
+                    <span className="dhikr-log-count ui-num" dir="ltr">×{entry.count}</span>
                   </AnimatedItem>
                 ))}
               </AnimatedList>

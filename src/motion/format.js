@@ -6,6 +6,8 @@
 //   splitText — TextEffect, flowPath — BackgroundPaths
 // ═══════════════════════════════════════════════════════
 
+import { fmtNum, isAz } from '../utils/localeFormat'
+
 // viz/format.js ilə eyni lokal xəritəsi (ərəbcədə latın rəqəmləri — saytın qalan hissəsi kimi)
 const LOCALES = { az: 'az-Latn-AZ', en: 'en-GB', ru: 'ru-RU', ar: 'ar-u-nu-latn', tr: 'tr-TR' }
 export const localeFor = (lang) => LOCALES[lang] || (typeof lang === 'string' && /^[a-z]{2,3}$/.test(lang) ? lang : 'en-GB')
@@ -36,6 +38,9 @@ export function formatTicker(value, { lang = 'az', decimals = 0, prefix = '', su
   if (!Number.isFinite(n)) return ''
   const p = 10 ** decimals
   const v = Math.round(n * p) / p
+  // az: brauzerdə 'az' lokalı olmaya bilər (Chromium "36,472", Node isə "36.472" yazırdı — prerender ilə
+  // ilk render də fərqlənirdi) — ortaq köməkçi: "36 472" (NO-BREAK SPACE, sətir qırılmır)
+  if (!compact && isAz(lang)) return `${prefix}${fmtNum(v, 'az', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`
   return `${prefix}${nf(lang, decimals, compact).format(v)}${suffix}`
 }
 

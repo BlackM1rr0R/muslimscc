@@ -1,6 +1,7 @@
 // K mərhələsi — ortaq kiçik UI: bölmə kartı, təsdiq düyməsi, mesaj sətri, tarix formatı
 import { useState } from 'react'
 import Icon from '../Icon'
+import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
 export function Card({ id, icon, title, lead, children, testId }) {
   return (
@@ -43,9 +44,9 @@ export function Msg({ msg, testId }) {
 
 const loc = (lang) => (lang === 'az' ? 'az-Latn-AZ' : lang)
 export const fmtDay = (key, lang) => {
-  try { return new Date(`${key}T12:00:00Z`).toLocaleDateString(loc(lang), { dateStyle: 'medium', timeZone: 'UTC' }) } catch { return key }
+  try { return fmtDateL(new Date(`${key}T12:00:00Z`), lang, { dateStyle: 'medium', timeZone: 'UTC' }, loc(lang)) || key } catch { return key }
 }
 export const fmtMs = (ms, lang) => {
-  try { return new Date(ms).toLocaleDateString(loc(lang), { dateStyle: 'medium' }) } catch { return new Date(ms).toISOString().slice(0, 10) }
+  try { return fmtDateL(ms, lang, { dateStyle: 'medium' }, loc(lang)) } catch { return new Date(ms).toISOString().slice(0, 10) }
 }
 export const nf = (n, lang) => { try { return new Intl.NumberFormat(loc(lang)).format(n) } catch { return String(n) } }

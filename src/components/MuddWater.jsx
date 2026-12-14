@@ -26,6 +26,7 @@ import {
   loadLog, saveLog, addEntry, trendOf,
 } from '../utils/muddWater'
 import '../styles/MuddWater.css'
+import { dateFormatter } from '../utils/localeFormat'
 
 const T = {
   az: {
@@ -266,7 +267,7 @@ export default function MuddWater() {
   const verdict = tier === 'good' ? u.verdictGood : tier === 'ok' ? u.verdictOk : u.verdictHigh
   const histMax = Math.max(MUDD_L * 2, ...log.map(e => e.l))
   const dateFmt = useMemo(() => {
-    try { return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }) } catch { return new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' }) }
+    return dateFormatter(lang, { day: 'numeric', month: 'short' })
   }, [lang])
   const pct = trend.change == null ? null : Math.round(Math.abs(trend.change) * 100)
   const trendTxt = pct == null ? '' : pct < 5 ? u.same : fill(trend.change < 0 ? u.down : u.up, { p: pct })

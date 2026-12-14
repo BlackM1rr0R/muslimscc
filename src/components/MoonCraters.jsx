@@ -20,6 +20,7 @@ import { MOON_CRATERS, MOON_MARIA, MOON_CRATERS_SOURCE, featureUrl } from '../da
 import { SCIENTISTS } from '../data/islamicScientists'
 import { placeLabels, project, circlePath, nightPath, kmToDeg, subsolarLon, moonPhase, isLit, sunAltitude, isNearSide, fmtCoord, wrap180 } from '../utils/moonCraters'
 import '../styles/MoonCraters.css'
+import { fmtNum as fmtNumL } from '../utils/localeFormat'
 
 const T = {
   az: { ey: 'Elm tarixi', title: 'Ayda İslam dünyası alimlərinin adları', lead: 'Ayın xəritəsində onlarla krater İslam dünyasının astronomlarının, riyaziyyatçılarının və səyyahlarının adını daşıyır. Adları Beynəlxalq Astronomiya İttifaqı (IAU) rəsmi təsdiq edib. Qlobusu fırladın, krateri seçin.', near: 'Ön tərəf', far: 'Arxa tərəf', toFar: 'Arxa tərəfə çevir', toNear: 'Ön tərəfə çevir', tonight: 'Bu gecənin Ayı', drag: 'Qlobusu barmaqla fırladın', lit: 'işıqlı', litNow: 'İndi Günəş işığındadır', darkNow: 'İndi Ay gecəsindədir', farNote: 'Arxa tərəf Yerdən heç vaxt görünmür', diam: 'Diametr', coords: 'Koordinat', approved: 'IAU təsdiqi', origin: 'IAU-nun izahı', source: 'Mənbə', side: 'Tərəf', close: 'Bağla', pick: 'Kraterlər', count: 'krater', phaseNote: 'Faza: Meeus üsulu ilə hesab; librasiya nəzərə alınmayıb, terminator təxminidir.', mariaNote: 'Tünd ləkələr — Ay dənizləri (rəsmi mərkəz və diametrə görə sadələşdirilmiş dairələr).' }, // lang-ok[krater,Diametr,Kraterlər,Meeus,diametrə]: Azərbaycan dilində düzgün yazılış (krater, diametr, xüsusi adlar)
@@ -145,7 +146,7 @@ export default function MoonCraters() {
   }
   const cur = sel ? MOON_CRATERS.find(c => c.id === sel) : null
   const sci = cur?.sci ? SCI[cur.sci] : null
-  const fmtNum = (n, d = 0) => n.toLocaleString(lang === 'az' ? 'az-AZ' : lang, { maximumFractionDigits: d })
+  const fmtNum = (n, d = 0) => fmtNumL(n, lang, { maximumFractionDigits: d }, lang)
   const pct = Math.round(sun.fraction * 100)
 
   return (

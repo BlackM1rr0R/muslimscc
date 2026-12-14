@@ -1,14 +1,15 @@
 // I mərhələsi — ortaq kiçik UI hissələri (təsdiq düyməsi, tarix, şablon adı)
 import { useState } from 'react'
+import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
 export const LOC = (lang) => (lang === 'az' ? 'az-Latn-AZ' : lang)
 /** 'YYYY-MM-DD' → "18 noy 2026" */
 export function fmtDay(key, lang, opts = { dateStyle: 'medium' }) {
   if (!key) return ''
-  try { return new Date(`${key}T12:00:00Z`).toLocaleDateString(LOC(lang), { ...opts, timeZone: 'UTC' }) } catch { return key }
+  try { return fmtDateL(new Date(`${key}T12:00:00Z`), lang, { ...opts, timeZone: 'UTC' }, LOC(lang)) || key } catch { return key }
 }
 export function fmtMs(ms, lang) {
-  try { return new Date(ms).toLocaleDateString(LOC(lang), { dateStyle: 'medium' }) } catch { return new Date(ms).toISOString().slice(0, 10) }
+  try { return fmtDateL(ms, lang, { dateStyle: 'medium' }, LOC(lang)) } catch { return new Date(ms).toISOString().slice(0, 10) }
 }
 export const nf = (n, lang) => { try { return new Intl.NumberFormat(LOC(lang)).format(n) } catch { return String(n) } }
 

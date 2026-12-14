@@ -19,6 +19,7 @@ import { haptic } from '../hooks/useHaptic'
 import { cameraHeading, angleDiff, smoothAngle } from '../utils/cameraHeading'
 import '../styles/QiblaAR.css'
 import { pickUi } from '../utils/uiText'
+import { fmtNum } from '../utils/localeFormat'
 
 const FOV = 55
 const T = {
@@ -125,7 +126,7 @@ export default function QiblaAR({ qibla, distanceKm, lang = 'az', onClose }) {
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
   }, [onClose])
 
-  const km = Number.isFinite(distanceKm) ? Math.round(distanceKm).toLocaleString(lang === 'ar' ? 'ar-u-nu-latn' : lang) : null
+  const km = Number.isFinite(distanceKm) ? fmtNum(Math.round(distanceKm), lang, undefined, lang === 'ar' ? 'ar-u-nu-latn' : lang) : null
 
   return createPortal(
     <div className={`qar${aligned ? ' is-aligned' : ''}`} role="dialog" aria-modal="true" aria-label={t.title} dir="ltr" data-testid="qibla-ar">

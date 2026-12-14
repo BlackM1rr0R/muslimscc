@@ -27,6 +27,7 @@ import '../styles/Account.css'
 import '../styles/ReadTogether.css'
 import '../styles/P3.css'
 import '../styles/TrustBox.css'
+import { fmtNum } from '../utils/localeFormat'
 
 const canCrypto = () => typeof globalThis.crypto !== 'undefined' && Boolean(globalThis.crypto.subtle)
 const linkUrl = (token, siteLang) => `${window.location.origin}${pathFor('trustbox', siteLang)}#t=${token}`
@@ -104,7 +105,7 @@ function Block({ title, text, t }) {
   )
 }
 function ReadView({ p, t, lang, updatedAt }) {
-  const fmtAmt = (d) => (d.a == null ? '' : `${d.a.toLocaleString(lang === 'az' ? 'az-Latn-AZ' : lang)}${d.cu ? ` ${d.cu}` : ''}`)
+  const fmtAmt = (d) => (d.a == null ? '' : `${fmtNum(d.a, lang, { maximumFractionDigits: 2 })}${d.cu ? ` ${d.cu}` : ''}`)
   return (
     <div className="tb-read tb-printable" data-testid="tb-read">
       <p className="tb-read__meta"><span className="ui-badge">{t.readOnly}</span>

@@ -74,9 +74,9 @@ export const ZZ_T = {
         text: 'Stansiyada su qum filtrlərindən və mikrofiltrlərdən keçir, sonra ultrabənövşəyi şüa ilə zərərsizləşdirilir. Bütün iş mərkəzi idarəetmə otağından izlənir.',
         note: 'Ultrabənövşəyi şüa ilə zərərsizləşdirmədə suya kimyəvi maddə qatılmır.' },
       // lang-ok[Kudai]: yer adı
-      reservoir: { name: 'Kudai anbarı — 10 000 m³',
+      reservoir: { name: 'Kudai anbarı — 10 000 m³',
         // lang-ok[Kudaidə]: yer adı
-        text: 'Təmizlənmiş su tutumu 10 000 m³ olan anbara yığılır. Kudaidə həm də doldurma zavodu və suyu evə aparmaq istəyənlər üçün paylama məntəqəsi — səbil var.' },
+        text: 'Təmizlənmiş su tutumu 10 000 m³ olan anbara yığılır. Kudaidə həm də doldurma zavodu və suyu evə aparmaq istəyənlər üçün paylama məntəqəsi — səbil var.' },
       haram: { name: 'Məscidül-Həram',
         // lang-ok[Kudai]: yer adı
         text: 'Kudai anbarından su borularla Məscidül-Həramın içməli su kranlarına gedir; yolda soyutma stansiyalarından keçir. Soyuq su kranları və su qabları təvaf sahəsinin kənarında, məscidin içində və ətrafdakı meydanlarda qoyulub.' },
@@ -84,9 +84,9 @@ export const ZZ_T = {
       tankers: { name: 'Sisternlər',
         // lang-ok[Kudaidən]: yer adı
         // lang-ok[sisternlərlə]: azərbaycanca söz (sistern)
-        text: 'Kudaidən Mədinəyə su hər gün sisternlərlə daşınır — gündə 400 000 litrə qədər.' },
+        text: 'Kudaidən Mədinəyə su hər gün sisternlərlə daşınır — gündə 400 000 litrə qədər.' },
       madinah: { name: 'Peyğəmbər məscidi',
-        text: 'Mədinədə su tutumu 16 000 m³ olan Kral Əbdüləziz Səbil anbarına yığılır və Peyğəmbər məscidinə verilir. Su qablarına doldurulmazdan əvvəl yenidən ultrabənövşəyi şüa ilə zərərsizləşdirilir.' },
+        text: 'Mədinədə su tutumu 16 000 m³ olan Kral Əbdüləziz Səbil anbarına yığılır və Peyğəmbər məscidinə verilir. Su qablarına doldurulmazdan əvvəl yenidən ultrabənövşəyi şüa ilə zərərsizləşdirilir.' },
     },
     histTitle: 'Tarix',
     histLead: 'Yalnız mənbələrdə olan tarixlər; illər miladi təqvimlədir.',
@@ -120,7 +120,7 @@ export const ZZ_T = {
     facts: {
       // lang-ok[Səudipediya]: saytın (Saudipedia) adı
       place: 'Quyu Məscidül-Həramda, Kəbədən təxminən 20 metr şərqdədir (Səudipediya təxminən 21 metr yazır).',
-      limit: 'Quyudan illik çəkim təxminən 500 000 m³ ilə məhdudlaşdırılıb. Yağışlı illərdə hədd artırıla bilər: məsələn, bol yağışdan sonra hicri 1432-ci il üçün təxminən 92 000 m³ əlavə təklif olunub.',
+      limit: 'Quyudan illik çəkim təxminən 500 000 m³ ilə məhdudlaşdırılıb. Yağışlı illərdə hədd artırıla bilər: məsələn, bol yağışdan sonra hicri 1432-ci il üçün təxminən 92 000 m³ əlavə təklif olunub.',
       season: 'Tələbat ən çox Ramazan və Zülhiccə aylarında, ən az isə Məhərrəmdə olur; nasosun aylıq cədvəli hər ilin əvvəlində buna görə hazırlanır.',
       recharge: 'Şəhər vadinin üstünə yayıldıqca torpağın üstü örtülür və yağış suyu daha az hopur. Ona görə yeni binalarda yağış suyunu toplayıb yerə hopduran sistem qurmaq məcburi edilib.',
       monitor: 'Vadi İbrahim boyunca müşahidə quyuları qazılıb: onlar bütün sulu layın yağışa və nasosa necə cavab verdiyini göstərir. Haramın ətrafındakı böyük tikinti layihələri də quyuya təsirinə görə yoxlanılır.',
@@ -287,14 +287,14 @@ export const ZZ_T = {
       plant: { name: 'Кудай: очистка',
         text: 'На станции вода проходит через песчаные фильтры и микрофильтры, а затем обеззараживается ультрафиолетом. Вся работа контролируется из центрального диспетчерского зала.',
         note: 'При обеззараживании ультрафиолетом в воду не добавляют химических веществ.' },
-      reservoir: { name: 'Резервуар в Кудае — 10 000 м³',
-        text: 'Очищенная вода собирается в резервуаре вместимостью 10 000 м³. В Кудае есть также завод по розливу и пункт раздачи — сабиль — для тех, кто хочет увезти воду домой.' },
+      reservoir: { name: 'Резервуар в Кудае — 10 000 м³',
+        text: 'Очищенная вода собирается в резервуаре вместимостью 10 000 м³. В Кудае есть также завод по розливу и пункт раздачи — сабиль — для тех, кто хочет увезти воду домой.' },
       haram: { name: 'Заповедная мечеть',
         text: 'Из резервуара в Кудае вода идёт по трубам к питьевым кранам Заповедной мечети, по пути проходя через охладительные станции. Краны с холодной водой и ёмкости стоят по краю зоны обхода, внутри мечети и на окрестных площадях.' },
       tankers: { name: 'Автоцистерны',
-        text: 'Из Кудая в Медину воду ежедневно возят автоцистернами — до 400 000 литров в день.' },
+        text: 'Из Кудая в Медину воду ежедневно возят автоцистернами — до 400 000 литров в день.' },
       madinah: { name: 'Мечеть Пророка',
-        text: 'В Медине вода собирается в резервуаре «Сабиль короля Абдулазиза» вместимостью 16 000 м³ и подаётся в Мечеть Пророка. Перед тем как наполнить ёмкости, воду ещё раз обеззараживают ультрафиолетом.' },
+        text: 'В Медине вода собирается в резервуаре «Сабиль короля Абдулазиза» вместимостью 16 000 м³ и подаётся в Мечеть Пророка. Перед тем как наполнить ёмкости, воду ещё раз обеззараживают ультрафиолетом.' },
     },
     histTitle: 'История',
     histLead: 'Только даты, которые есть в источниках; годы — по григорианскому календарю.',
@@ -325,7 +325,7 @@ export const ZZ_T = {
     factsTitle: 'Факты',
     facts: {
       place: 'Колодец находится в Заповедной мечети, примерно в 20 метрах к востоку от Каабы («Саудипедия» пишет — примерно в 21 метре).',
-      limit: 'Годовая откачка из колодца ограничена примерно 500 000 м³. В дождливые годы его можно поднять: например, после обильных дождей на 1432 год хиджры предложили около 92 000 м³ сверх этого.',
+      limit: 'Годовая откачка из колодца ограничена примерно 500 000 м³. В дождливые годы его можно поднять: например, после обильных дождей на 1432 год хиджры предложили около 92 000 м³ сверх этого.',
       season: 'Спрос выше всего в Рамадан и зу-ль-хиджжу и ниже всего в мухаррам; по этому месячный график откачки составляют в начале каждого года.',
       recharge: 'По мере застройки долины земля покрывается асфальтом и бетоном, и дождевая вода впитывается хуже. Поэтому в новых зданиях обязательно ставят системы, которые собирают дождевую воду и отводят её обратно в грунт.',
       monitor: 'Вдоль Вади Ибрахим пробурены наблюдательные скважины: они показывают, как весь водоносный слой отвечает на дожди и откачку. Крупные стройки вокруг Харама тоже проверяют на влияние на колодец.',

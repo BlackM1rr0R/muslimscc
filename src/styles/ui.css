@@ -849,12 +849,14 @@ select.ui-select:not([multiple]):not([size]) {
 @media (max-width: 480px) {
   .ui-page-hero { padding-block: 18px 16px; }
   .ui-page-hero .ui-container { gap: 8px; }
-  /* .ui-lead--full — giriş mətni vacib qeyd daşıyırsa (məs. məxfilik), kəsilmir */
+  /* .ui-lead--full — giriş mətni vacib qeyd daşıyırsa (məs. məxfilik), kəsilmir.
+     3 sətir (2 sətir ~40 səhifədə mənanı kəsirdi). Scroll-timeline dəstəklənirsə "…" əvəzinə
+     son sətrin sonu solğunlaşır (aşağıda, §A3) — kəsik nöqtədən sonra düşəndə "...." görünmür. */
   .ui-page-hero .ui-lead:not(.ui-lead--full) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
     overflow: hidden;
   }
   .ui-page-hero__stats { gap: 6px; margin-top: 2px; }
@@ -2092,3 +2094,76 @@ html.qm-reveal-on [data-draw-ready]:not([data-drawn]) .ic-draw * { stroke-dashof
   40%  { stroke-dashoffset: 1; }
   100% { stroke-dashoffset: 0; }
 }
+
+/* ══ Vizual QA 2026-12-14 (A bölməsi) — ortaq düzəlişlər ══════════════════════════ */
+
+/* §A1 Mənbə sətri ("Mənbələr: A · B"): <p class="xx-src ui-src"><span class="ui-src__i"><a>…</a></span>…</p>.
+   Əvvəl flex + inline-block keçid idi: uzun ad növbəti sətrə keçəndə " · " tək qalırdı.
+   İndi adi mətn axını; ayırıcı CSS-dədir və NO-BREAK SPACE ilə keçidin ilk sözünə yapışır.
+   Səhifə CSS-lərindəki (.bg-src, .hrt-src …) flex/inline-block qaydalarını üstələmək üçün sinif iki dəfə. */
+p.ui-src.ui-src { display: block; }
+.ui-src > svg { display: inline-block; vertical-align: -2px; }
+.ui-src.ui-src .ui-src__i > a { display: inline; margin-block: 0; }
+.ui-src__i + .ui-src__i::before { content: " \00b7\00a0"; color: var(--text-muted); }
+/* Bütün mənbələr siyahısı: başlıq iki sətrə keçəndə ikon kiçilməsin, birinci sətirdə dursun */
+:is(.hrt-srclist, .bg-srclist, .bh-srclist, .bm-srclist, .cv-srclist, .cb-srclist, .crf-srclist, .dr-srclist,
+  .hm-srclist, .hj-srclist, .mh-srclist, .mb-srclist, .nx-srclist, .sb-srclist, .s3-srclist, .zz-srclist) a svg { flex-shrink: 0; }
+
+/* §A2 Bölmə başlığı (h2.ui-title--sm birbaşa .ui-container-də) altındakı karta yapışmasın.
+   :where — aşağı spesifiklik: səhifənin öz "margin: 0" qaydası (yan panellər) üstün qalır. */
+:where(.ui-section > .ui-container) > .ui-title--sm { margin-block-end: var(--space-3, 12px); }
+
+/* §A3 Hero girişi (≤480px, 3 sətir): "…" yerinə son sətrin sonu solğunlaşır. Animasiya yalnız
+   mətn həqiqətən daşanda aktivdir (scroll(self) zaman xətti daşma olmayanda qeyri-aktivdir) —
+   tam sığan mətn solğunlaşmır. Hərəkət yoxdur (zaman xətti sürüşmə ilə idarə olunur, sürüşmə yoxdur). */
+@supports (animation-timeline: scroll()) and (max-height: 1lh) {
+  @media (max-width: 480px) {
+    .ui-page-hero .ui-lead:not(.ui-lead--full) {
+      display: block;
+      -webkit-line-clamp: unset;
+      line-clamp: none;
+      max-height: 3lh;
+      overflow: hidden;
+      animation: ui-lead-fade linear both;
+      animation-timeline: scroll(self block);
+    }
+    [dir="rtl"] .ui-page-hero .ui-lead:not(.ui-lead--full) { --ui-lead-fade: to right; }
+  }
+}
+@keyframes ui-lead-fade {
+  from, to {
+    -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(var(--ui-lead-fade, to left), transparent, #000 5em);
+    mask-image: linear-gradient(#000, #000), linear-gradient(var(--ui-lead-fade, to left), transparent, #000 5em);
+    -webkit-mask-size: 100% calc(100% - 1lh), 100% 1lh;
+    mask-size: 100% calc(100% - 1lh), 100% 1lh;
+    -webkit-mask-position: top, bottom;
+    mask-position: top, bottom;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+}
+
+/* §A7 Rəqəm ətrafdakı mətndən təcrid olunur (ərəbcədə qonşu durğu işarəsi rəqəmin yerini dəyişməsin) */
+.ui-num { unicode-bidi: isolate; }
+
+/* §A12 Tünd tema: seçili filtr çipi açıq krem ləkə idi ("Hamısı") — yumşaq brend fonu + brend mətni */
+[data-theme="dark"] .ui-chip.is-active,
+[data-theme="dark"] .ui-chip[aria-pressed="true"],
+[data-theme="dark"] .ui-chip[aria-selected="true"] {
+  background: var(--brand-soft-2);
+  border-color: var(--brand-line);
+  color: var(--brand-strong);
+}
+@media (hover: hover) {
+  [data-theme="dark"] .ui-chip.is-active:hover,
+  [data-theme="dark"] .ui-chip[aria-pressed="true"]:hover,
+  [data-theme="dark"] .ui-chip[aria-selected="true"]:hover { background: color-mix(in srgb, var(--brand) 24%, transparent); color: var(--brand-strong); }
+}
+[data-theme="dark"] .ui-chip.is-active .ui-chip__count,
+[data-theme="dark"] .ui-chip[aria-pressed="true"] .ui-chip__count,
+[data-theme="dark"] .ui-chip[aria-selected="true"] .ui-chip__count { background: color-mix(in srgb, var(--brand) 18%, transparent); }
+/* Tünd tema: böyük krem rəngli şəkil panelləri gözü qamaşdırmasın — bir az tutqun */
+[data-theme="dark"] :is(.ms-stage__art, .hl-stage__art, .s3-stage--rc, .s3-stage--ud, .sw__canvas) { filter: brightness(.82) saturate(.92); }
+
+/* §A13 Xəta kartı (components/ErrorState.jsx): .ui-empty--card + --bad, kiçik variant siyahının yerində */
+.ui-empty--compact { padding: 20px 16px; }

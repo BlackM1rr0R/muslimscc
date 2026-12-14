@@ -14,12 +14,12 @@ export const UV_T = {
     stages: {
       // lang-ok[Vikipediyaya]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
       cosmos: { name: 'Kainat', text: 'Vikipediyaya görə, görünən kainatın diametri təxminən 93 milyard işıq ilidir. Nöqtələr qalaktikaları şərti göstərir.' },
-      galaxy: { name: 'Süd Yolu', text: 'NASA-ya görə, qalaktikamız təxminən 100 000 işıq ili enindədir. Sarı nöqtə — Günəş: mərkəzin yaxınlığında deyil.' },
+      galaxy: { name: 'Süd Yolu', text: 'NASA-ya görə, qalaktikamız təxminən 100 000 işıq ili enindədir. Sarı nöqtə — Günəş: mərkəzin yaxınlığında deyil.' },
       solar: { name: 'Günəş sistemi', text: 'NASA-ya görə, Neptun Günəşdən orta hesabla 4,5 milyard km uzaqdadır. Mavi halqa — Yerin orbiti; məsafələr sıxılıb.' },
       // lang-ok[diametri]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
-      earth: { name: 'Yer', text: 'NASA-ya görə, Yerin ekvator diametri 12 756 km-dir. Halqa Məkkənin yerini göstərir.' },
+      earth: { name: 'Yer', text: 'NASA-ya görə, Yerin ekvator diametri 12 756 km-dir. Halqa Məkkənin yerini göstərir.' },
       // lang-ok[Vikipediyaya]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
-      arabia: { name: 'Ərəbistan', text: 'Vikipediyaya görə, Ərəbistan yarımadasının sahəsi təxminən 3 237 500 km²-dir. Nişan — Məkkə.' },
+      arabia: { name: 'Ərəbistan', text: 'Vikipediyaya görə, Ərəbistan yarımadasının sahəsi təxminən 3 237 500 km²-dir. Nişan — Məkkə.' },
       // lang-ok[Ensiklopediyasına]: azərbaycanca düzgün yazılış (termin, xüsusi ad)
       makkah: { name: 'Məkkə', text: 'TDV İslam Ensiklopediyasına görə, Məkkə vadidə qurulub. Koordinatları Vikipediyaya görə 21,42° şimal, 39,82° şərqdir. Dağlar şərtidir.' },
       kaaba: { name: 'Kəbə', text: 'Müsəlmanlar namazda Kəbəyə yönəlirlər. Bu, saytın Məscidül-Haram modelidir; işıqlar təvafın istiqamətini göstərir. Bu, sadəcə yaxınlaşmadır — mərkəz olması barədə iddia deyil.' },
@@ -75,10 +75,10 @@ export const UV_T = {
     },
     stages: {
       cosmos: { name: 'Вселенная', text: 'По Википедии, диаметр наблюдаемой Вселенной — около 93 млрд световых лет. Точки условно обозначают галактики.' },
-      galaxy: { name: 'Млечный Путь', text: 'По данным НАСА, наша Галактика — около 100 000 световых лет в поперечнике. Жёлтая точка — Солнце: оно не рядом с центром.' },
+      galaxy: { name: 'Млечный Путь', text: 'По данным НАСА, наша Галактика — около 100 000 световых лет в поперечнике. Жёлтая точка — Солнце: оно не рядом с центром.' },
       solar: { name: 'Солнечная система', text: 'По данным НАСА, Нептун в среднем в 4,5 млрд км от Солнца. Голубое кольцо — орбита Земли; расстояния сжаты.' },
-      earth: { name: 'Земля', text: 'По данным НАСА, экваториальный диаметр Земли — 12 756 км. Кольцо показывает, где находится Мекка.' },
-      arabia: { name: 'Аравия', text: 'По Википедии, площадь Аравийского полуострова — около 3 237 500 км². Знак — Мекка.' },
+      earth: { name: 'Земля', text: 'По данным НАСА, экваториальный диаметр Земли — 12 756 км. Кольцо показывает, где находится Мекка.' },
+      arabia: { name: 'Аравия', text: 'По Википедии, площадь Аравийского полуострова — около 3 237 500 км². Знак — Мекка.' },
       makkah: { name: 'Мекка', text: 'По «Исламской энциклопедии» ТДВ, Мекка основана в долине. Координаты по Википедии: 21,42° с. ш., 39,82° в. д. Горы условны.' },
       kaaba: { name: 'Кааба', text: 'В намазе мусульмане обращаются к Каабе. Это модель Заповедной мечети с нашего сайта; огни показывают направление таваафа. Это просто приближение, а не утверждение о центре.' },
     },

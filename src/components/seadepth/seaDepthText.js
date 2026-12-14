@@ -22,7 +22,7 @@ export const SEA_T = {
       midnight: { name: 'Gecəyarısı zonası', text: 'Günəş işığı 1000 metrdən aşağı çatmır — buradan sonra qaranlıqdır. Okeanın orta dərinliyi təxminən 3682 metrdir.' },
       abyss: { name: 'Abissal zona', text: 'Qaranlıq zonanın 4000 ilə 6000 metr arasındakı hissəsi.' },
       // lang-ok[Çelencer]: yer adının azərbaycanca yazılışı
-      hadal: { name: 'Hadal zona', text: '6000 metr və daha dərin. Okeanın ən dərin yeri — Mariana çökəkliyinin cənubundakı Çelencer çökəkliyi — təxminən 10 935 metrdir.' },
+      hadal: { name: 'Hadal zona', text: '6000 metr və daha dərin. Okeanın ən dərin yeri — Mariana çökəkliyinin cənubundakı Çelencer çökəkliyi — təxminən 10 935 metrdir.' },
     },
     scaleNote: 'Miqyas bərabər deyil: hər zona ekranda eyni yer tutur. Şəklin qaralması zonalara uyğun çəkilib, ölçü deyil.',
     ayahTitle: 'Nur surəsi, 40-cı ayə',
@@ -76,7 +76,7 @@ export const SEA_T = {
       twilight: { name: 'Сумеречная зона', text: 'С глубиной свет быстро слабеет. При подходящих условиях солнечный свет может дойти примерно до 1000 метров, но глубже 200 метров значительного света почти не бывает.' },
       midnight: { name: 'Полуночная зона', text: 'Ниже 1000 метров солнечный свет не проникает — дальше темнота. Средняя глубина океана — около 3682 метров.' },
       abyss: { name: 'Абиссальная зона', text: 'Часть тёмной зоны между 4000 и 6000 метров.' },
-      hadal: { name: 'Хадальная зона', text: '6000 метров и глубже. Самое глубокое место океана — впадина Челленджера на юге Марианского жёлоба — около 10 935 метров.' },
+      hadal: { name: 'Хадальная зона', text: '6000 метров и глубже. Самое глубокое место океана — впадина Челленджера на юге Марианского жёлоба — около 10 935 метров.' },
     },
     scaleNote: 'Масштаб неравномерный: каждая зона занимает на экране одинаковое место. Затемнение нарисовано по зонам и не является измерением.',
     ayahTitle: 'Сура «ан-Нур», аят 40',

@@ -25,6 +25,7 @@ import {
   eclLonJ2000, precessLon,
 } from '../utils/lunarMansions'
 import '../styles/LunarMansions.css'
+import { dateFormatter } from '../utils/localeFormat'
 
 const RAD = Math.PI / 180
 const DAY = 86400000
@@ -133,7 +134,7 @@ export default function LunarMansions() {
   const stars = useMemo(() => REF_STARS.map(s => ({ ...s, rel: rel(precessLon(s.lon2000, ms)) })), [ms]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const fmt = useMemo(() => {
-    try { return new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) } catch { return null }
+    try { return dateFormatter(lang, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) } catch { return null }
   }, [lang])
   const when = (x) => {
     if (x == null) return '—'

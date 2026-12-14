@@ -19,6 +19,7 @@ import { STAR_MEANING, EXTRA_STARS } from '../data/starNamesAr'
 import { pickUi } from '../utils/uiText'
 import Icon from './Icon'
 import '../styles/SkyPlanetarium.css'
+import { fmtDate as fmtDateL } from '../utils/localeFormat'
 
 const T = {
   az: { ey: 'Planetari', title: 'Sizin səmanız indi', lead: 'Olduğunuz yerin göyü bu an: ulduzlar, Ay, planetlər və Süd Yolu. Çəkərək çevirin, ulduza toxunun — çoxunun adı ərəbcədəndir.', gyro: 'Telefonla bax', gyroOff: 'Barmaqla idarə', now: 'İndi', time: 'Vaxt', qibla: 'Qiblə', arName: 'Ərəbcə adı', meaning: 'Mənası', planet: 'Planet', star: 'Ulduz', close: 'Bağla', day: 'Gündüzdür — ulduzlar göydə var, amma Günəşin işığında görünmür.', src: 'Ulduzlar: HYG bazası (CC BY-SA); planetlər: JPL; adların mənası: Kunitzsch və Smart, «A Dictionary of Modern Star Names».', loc: 'Yer', noGyro: 'Bu cihazda oriyentasiya sensoru yoxdur və ya icazə verilmədi.', N: 'Şm', E: 'Ş', S: 'C', W: 'Q' }, // lang-ok[HYG,BY-SA,JPL,Kunitzsch,Smart,Names,Modern,Star,Dictionary,A,of]: mənbə adları
@@ -299,7 +300,7 @@ export default function SkyPlanetarium({ lang = 'az' }) {
     ? { title: BODY[pick.id][lang] || BODY[pick.id].en, ar: BODY[pick.id].ar, kind: u.planet }
     : { title: pick.name, ar: pick.ar, kind: u.star, meaning: STAR_MEANING[pick.id]?.[1] })
   const hh = new Date(ms)
-  const timeLabel = hh.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
+  const timeLabel = fmtDateL(hh, lang, { hour: '2-digit', minute: '2-digit' })
   return (
     <section className="ui-card skyp" aria-labelledby="skyp-title" data-testid="sky-planetarium" ref={box}>
       <span className="ui-eyebrow">{u.ey}</span>

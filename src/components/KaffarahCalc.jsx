@@ -18,6 +18,7 @@ import { useState } from 'react'
 import Icon from './Icon'
 import { pickUi } from '../utils/uiText'
 import '../styles/KaffarahCalc.css'
+import { fmtNum } from '../utils/localeFormat'
 
 const KG_PER_POOR = 1.5
 
@@ -60,7 +61,7 @@ export default function KaffarahCalc({ lang = 'az', lessonHref }) {
   const poor = kind === 'fidya' ? count : kind === 'oath' ? 10 * count : (kind === 'jima' || kind === 'zihar') ? 60 : 0
   const kg = poor * KG_PER_POOR
   const p = Number(String(price).replace(',', '.'))
-  const fmt = (x) => x.toLocaleString(lang === 'ar' ? 'ar' : lang, { maximumFractionDigits: 1 })
+  const fmt = (x) => fmtNum(x, lang, { maximumFractionDigits: 1 }, lang === 'ar' ? 'ar' : lang)
 
   const steps = {
     fidya: [t.feed(count) + ` — ${t.noQada}`],

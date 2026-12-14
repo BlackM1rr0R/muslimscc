@@ -15,6 +15,7 @@ import landUrl from 'world-atlas/land-110m.json?url'
 import { worldPoints } from '../data/worldCities'
 import '../styles/QiblaLines.css'
 import { pickUi } from '../utils/uiText'
+import { fmtNum } from '../utils/localeFormat'
 
 export const KAABA = [39.8262, 21.4225] // [lng, lat]
 const W = 960, H = 470
@@ -49,7 +50,7 @@ export default function QiblaLines({ from, lang = 'az' }) {
     <figure className="ui-card ql" data-testid="qibla-lines" data-reveal="fade">
       <figcaption className="ql__head">
         <span className="ql__title">{t.title}</span>
-        <span className="ql__lead">{t.lead(lines.length)}{me ? ` · ${t.you}: ${t.km(me.km.toLocaleString(lang === 'ar' ? 'ar-u-nu-latn' : lang))}` : ''}</span>
+        <span className="ql__lead">{t.lead(lines.length)}{me ? ` · ${t.you}: ${t.km(fmtNum(me.km, lang, undefined, lang === 'ar' ? 'ar-u-nu-latn' : lang))}` : ''}</span>
       </figcaption>
       <svg className="ql__svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.lead(lines.length)}>
         <path className="ql__sphere" d={path({ type: 'Sphere' })} />

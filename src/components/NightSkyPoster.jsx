@@ -23,6 +23,7 @@ import { pickUi } from '../utils/uiText'
 import { useLang } from '../contexts/LangContext'
 import Icon from './Icon'
 import '../styles/NightSkyPoster.css'
+import { dateFormatter } from '../utils/localeFormat'
 
 const T = {
   az: { ey: 'Ulduzlu gecə', title: 'Ayə ilə ulduzlu gecə kartı', lead: 'Sizin üçün əziz olan bir gecəni seçin — toy, uşağın doğulduğu gün, ilk Ramazan. Kart həmin gecə həmin yerin göyünü olduğu kimi çəkir: ulduzlar, bürclər və Ay öz fazası ilə. Altına göy barədə bir ayə qoyun.', date: 'Tarix', time: 'Saat', place: 'Yer', search: 'Şəhər axtarın…', none: 'Tapılmadı', line: 'Şəxsi sətir (istəyə görə)', linePh: 'Məsələn: Toyumuz · Əli dünyaya gəldi', ayah: 'Ayə', format: 'Ölçü', a4: 'A4 plakat', story: 'Story', download: 'PNG yüklə', share: 'Paylaş', busy: 'Hazırlanır…', day: 'Bu saatda göy hələ işıqlıdır — xəritə ulduzları yenə göstərir.', moonDown: 'Ay bu saatda üfüqdən aşağıdadır.', fig: 'Ulduzlu göy xəritəsi', N: 'Şm', E: 'Ş', S: 'C', W: 'Q', src: 'Ulduzlar: HYG bazası (CC BY-SA); Ay: Meeus; planetlər: JPL. Ayə mətni və tərcümə — saytın Quran nəşrindən.', loading: 'Göy yüklənir…' }, // lang-ok[HYG,BY-SA,JPL,Meeus,Story,PNG,A4,A]: mənbə və format adları
@@ -102,7 +103,7 @@ export default function NightSkyPoster() {
     const at = ayahText(entry, texts)
     let dateLine = `${date} · ${time}`
     try {
-      const d = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: place.tz || undefined }).format(new Date(ms))
+      const d = dateFormatter(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: place.tz || undefined }).format(new Date(ms))
       dateLine = `${d} · ${time}`
     } catch { /* köhnə brauzer — ISO tarix qalır */ }
     return {

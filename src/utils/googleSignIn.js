@@ -18,13 +18,17 @@ let initializedFor = ''
 
 const gis = () => globalThis.google?.accounts?.id || null
 
-/** GIS skriptini bir dəfə yüklə (alınmasa növbəti çağırış yenidən sınayır). */
-export function loadGis() {
+/**
+ * GIS skriptini bir dəfə yüklə (alınmasa növbəti çağırış yenidən sınayır).
+ * hl — skriptin dili: GIS düymənin dilini həm renderButton-un locale-ından, həm də skriptin ?hl=-indən
+ * götürür; /ar/login-də düymə azərbaycanca çıxırdı (vizual QA 2026-12-14). CSP yolu sorğu sətrinə baxmır.
+ */
+export function loadGis(hl = '') {
   if (gis()) return Promise.resolve(gis())
   if (loading) return loading
   loading = new Promise((resolve, reject) => {
     const s = document.createElement('script')
-    s.src = GIS_SRC
+    s.src = hl ? `${GIS_SRC}?hl=${encodeURIComponent(hl)}` : GIS_SRC
     s.async = true
     s.onload = () => (gis() ? resolve(gis()) : reject(new Error('gis_unavailable')))
     s.onerror = () => { loading = null; s.remove(); reject(new Error('gis_unavailable')) }
@@ -40,7 +44,7 @@ export function loadGis() {
  */
 export async function renderGoogleButton(el, { onCredential, text = 'signin_with', dark = false, locale = 'en', width = 320 }) {
   if (!GOOGLE_CLIENT_ID) throw new Error('gis_disabled')
-  const id = await loadGis()
+  const id = await loadGis(locale)
   handler = onCredential
   if (initializedFor !== GOOGLE_CLIENT_ID) {
     id.initialize({

@@ -39,7 +39,8 @@
 
 .hrt-src { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: var(--space-3, 12px) 0 0; color: var(--text-muted); font-size: var(--step--1); line-height: 1.5; }
 .hrt-src a, .hrt-srclist a { color: var(--brand-strong, var(--brand)); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
-.hrt-src a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+/* Toxunma sahəsi: inline keçidin şaquli padding-i sətir hündürlüyünü dəyişmir (ayırıcı ui.css §A1) */
+.hrt-src a { padding-block: 12px; }
 .hrt-src a:focus-visible, .hrt-srclist a:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; border-radius: 4px; }
 
 .hrt-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
@@ -51,4 +52,6 @@
 .hrt-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
 .hrt-about p { margin: 0; line-height: var(--lh-body, 1.6); }
 .hrt-srclist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.hrt-srclist a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.hrt-srclist a { display: inline-flex; align-items: flex-start; gap: 6px; min-height: 44px; padding-block: 11px; box-sizing: border-box; }
+/* İkon kiçilmir və başlıq iki sətrə keçəndə birinci sətirdə qalır */
+.hrt-srclist a svg { flex-shrink: 0; margin-block-start: .2em; }

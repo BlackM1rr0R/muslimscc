@@ -67,7 +67,7 @@ export const EM_T = {
       tower: '2009-cu il 5 noyabrda bir gündə 75 mm yağışdan sonra Cenne məscidinin cənub qülləsinin yuxarısı uçdu; Ağa Xan Mədəniyyət Fondu bərpanı maliyyələşdirdi. Fondun 2010-da başa çatan işlərində 180-dən çox bənna təlim aldı.',
       masons: 'UNESCO-ya görə Cennedə torpaqla tikmək sənətini «Barey» bənnalar birliyi nəsildən-nəslə ötürür.',
       // lang-ok[Sankore]: Azərbaycan sözü / xüsusi ad
-      books: 'Timbuktu elm şəhəri idi: XVI əsrin əvvəlində ən gəlirli ticarət kitab ticarəti sayılırdı. UNESCO «Sankore universiteti»ndən və 25 000 tələbədən yazır; Vikipediyaya görə isə mərkəzləşmiş universitet olduğuna dəlil yoxdur — dərs ayrı-ayrı alimlərin yanında keçilirdi.',
+      books: 'Timbuktu elm şəhəri idi: XVI əsrin əvvəlində ən gəlirli ticarət kitab ticarəti sayılırdı. UNESCO «Sankore universiteti»ndən və 25 000 tələbədən yazır; Vikipediyaya görə isə mərkəzləşmiş universitet olduğuna dəlil yoxdur — dərs ayrı-ayrı alimlərin yanında keçilirdi.',
     },
     allSourcesTitle: 'Bütün mənbələr',
     noteTitle: 'Qeyd',
@@ -170,7 +170,7 @@ export const EM_T = {
       sahili: 'Турецкая исламская энциклопедия пишет, что Джингеребер построил Абу Исхак ас-Сахили из аль-Андалуса. По исследованию Ханвика, приведённому в Википедии, арабские источники связывают его только с залом приёмов в городе Мали.',
       tower: '5 ноября 2009 года после 75 мм дождя за сутки обрушился верх южной башни мечети Дженне; восстановление оплатил Фонд культуры Ага Хана. В его работах, завершённых в 2010 году, обучили более 180 каменщиков.',
       masons: 'По данным ЮНЕСКО, в Дженне приёмы строительства из земли передаёт из поколения в поколение цех каменщиков «Барей».',
-      books: 'Тимбукту был городом знания: в начале XVI века самой прибыльной считалась торговля книгами. ЮНЕСКО пишет об «университете Санкоре» и 25 000 учеников; по Википедии, свидетельств единого университета нет — учились у отдельных учёных.',
+      books: 'Тимбукту был городом знания: в начале XVI века самой прибыльной считалась торговля книгами. ЮНЕСКО пишет об «университете Санкоре» и 25 000 учеников; по Википедии, свидетельств единого университета нет — учились у отдельных учёных.',
     },
     allSourcesTitle: 'Все источники',
     noteTitle: 'Примечание',

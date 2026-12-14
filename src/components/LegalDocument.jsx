@@ -428,7 +428,7 @@ export default function LegalDocument({ docKey, doc, setPage }) {
           <div className="ui-page-hero__crumbs"><Breadcrumb setPage={setPage} current={doc.title} /></div>
           <span className="ui-eyebrow">{doc.eyebrow || t.crumbs}</span>
           <h1 className="ui-display">{doc.title}</h1>
-          {doc.lead && <p className="ui-lead"><Inline text={doc.lead} v={v} lang={lang} setPage={setPage} /></p>}
+          {doc.lead && <p className="ui-lead ui-lead--full"><Inline text={doc.lead} v={v} lang={lang} setPage={setPage} /></p>}
           <div className="lg-hero__meta">
             {date && (
               <span className="lg-updated">

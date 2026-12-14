@@ -20,6 +20,7 @@ import {
 import { apiFetch } from '../../api/http'
 import '../../styles/ReadTogether.css'
 import '../../styles/Community.css'
+import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
 const LABELS = {
   az: {
@@ -95,7 +96,7 @@ const WALL_STATUSES = ['pending', 'reported', 'approved', 'rejected']
 const countKey = (s) => (s === 'reported' ? 'flagged' : s)
 // Gizlədilmiş profillər — admin cookie + CSRF başlığı (apiFetch admin: true)
 const adminHiddenProfiles = () => apiFetch('/api/admin/moderation/profiles?status=hidden', { admin: true })
-const fmtDate = (ms, lang) => { try { return new Date(ms).toLocaleString(lang === 'az' ? 'az-Latn-AZ' : lang, { dateStyle: 'medium', timeStyle: 'short' }) } catch { return new Date(ms).toISOString() } }
+const fmtDate = (ms, lang) => { try { return fmtDateL(ms, lang, { dateStyle: 'medium', timeStyle: 'short' }) } catch { return new Date(ms).toISOString() } }
 
 function Confirm({ l, label, onYes, disabled }) {
   const [ask, setAsk] = useState(false)

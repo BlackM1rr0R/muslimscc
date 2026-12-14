@@ -13,6 +13,7 @@ import Icon from './Icon'
 import { fetchUmmah, pendingUmmah, UMMAH_OFF_KEY } from '../utils/ummah'
 import '../styles/UmmahCounter.css'
 import { pickUi } from '../utils/uiText'
+import { fmtNum } from '../utils/localeFormat'
 
 const T = {
   az: { title: 'Ümmət bu gün', lead: 'Saytda bu gün birlikdə deyilən zikrlər — kimin nə dediyi saxlanmır, yalnız ümumi say.', salawat: 'salavat', dhikr: 'zikr', juz: 'oxunan cüz', total: (n) => `İndiyə qədər: ${n}`, opt: 'Mənim toxunuşlarım sayılmasın', err: 'Sayğacı yükləmək alınmadı.', first: 'Bu gün ilk zikri siz edin — toxunuşunuz burada görünəcək.' },
@@ -22,7 +23,7 @@ const T = {
   ar: { title: 'الأمة اليوم', lead: 'الأذكار التي قيلت معًا على الموقع اليوم — لا يُحفظ من قال ماذا، بل المجموع فقط.', salawat: 'صلاة على النبي', dhikr: 'ذكر', juz: 'جزء مقروء', total: (n) => `المجموع: ${n}`, opt: 'لا تحتسب لمساتي', err: 'تعذّر تحميل العدّاد.', first: 'كن أول من يذكر الله اليوم — ستظهر لمساتك هنا.' },
 }
 const ICON = { salawat: 'sparkle', dhikr: 'dhikr', juz: 'quran' }
-const fmt = (n, lang) => Number(n || 0).toLocaleString(lang === 'ar' ? 'ar-u-nu-latn' : lang)
+const fmt = (n, lang) => fmtNum(Number(n || 0), lang, undefined, lang === 'ar' ? 'ar-u-nu-latn' : lang)
 
 export default function UmmahCounter({ lang = 'az' }) {
   const t = pickUi(T, lang)

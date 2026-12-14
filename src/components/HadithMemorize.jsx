@@ -13,6 +13,7 @@ import { pickUi } from '../utils/uiText'
 import { haptic } from '../hooks/useHaptic'
 import Icon from './Icon'
 import '../styles/HadithMemorize.css'
+import { fmtDate as fmtDateL } from '../utils/localeFormat'
 
 export const MEM_T = {
   az: { btn: 'Əzbərlə', due: '{n} təkrar gözləyir', none: 'Bu gün təkrar yoxdur', title: 'Hədis əzbərləmə', show: 'Ərəbcəni göstər', know: 'Bildim', again: 'Yenə', done: 'Bugünkü təkrar bitdi!', next: 'Növbəti təkrar: {d}', learned: 'Əzbərlənmiş: {n} / {t}', how: 'Mənanı oxuyun, ərəbcə mətni yadınıza salın, sonra yoxlayın. Bildiyiniz hədis getdikcə daha seyrək (1, 3, 7, 14, 30, 60 gün) təkrar olunur.', only: 'Yalnız bu cihazda saxlanılır.', close: 'Bağla', left: '{n} qaldı' },
@@ -48,7 +49,7 @@ export default function HadithMemorize({ open, onClose, items, lang }) {
   }
   const text = cur ? (cur.text || '').trim() : ''
   const box = cur ? (state[cur.id]?.b ?? -1) : -1
-  const nextLabel = sum.next ? new Date(`${sum.next}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long' }) : ''
+  const nextLabel = sum.next ? fmtDateL(new Date(`${sum.next}T12:00:00`), lang, { day: 'numeric', month: 'long' }) : ''
   return (
     <ReaderDialog open={open} onClose={onClose} labelledBy="hmem-title" labels={{ close: u.close, prev: '', next: '' }}
       className="hmem" contentKey={cur ? `${cur.id}-${todayKey()}` : 'done'}

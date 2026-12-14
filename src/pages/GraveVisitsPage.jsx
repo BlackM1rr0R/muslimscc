@@ -213,7 +213,7 @@ export default function GraveVisitsPage() {
         <div className="ui-container ui-container--narrow">
           <p className="ui-eyebrow">{t.eyebrow}</p>
           <h1 className="ui-title">{t.title}</h1>
-          <p className="ui-lead">{t.lead}</p>
+          <p className="ui-lead ui-lead--full">{t.lead}</p>
         </div>
       </section>
       <div className="ui-container ui-container--narrow acc-sections">

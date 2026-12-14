@@ -27,6 +27,7 @@ import { PRAYER_NAMES } from '../../hooks/usePrayerTimes'
 import { zonedToUtc, utcToZoned, parseLatLng, methodKeyFor, fmtDuration } from '../../utils/flightPrayer'
 import { planTrip, tripEvents, periodAt, parseNum, fracOf, DEFAULT_SPEED } from '../../utils/roadTrip'
 import '../../styles/RoadTripPrayer.css'
+import { dateFormatter } from '../../utils/localeFormat'
 
 // Ru: rəqəmdən sonra sözün forması — bütöv ifadə üçün
 const ruForm = (n, one, few, many) => {
@@ -132,7 +133,7 @@ function fmtTime(ms, tz, lang) {
   let f = fmtCache.get(key)
   if (!f) {
     const o = { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
-    try { f = new Intl.DateTimeFormat(lang, o) } catch { f = new Intl.DateTimeFormat('en', o) }
+    f = dateFormatter(lang, o)
     fmtCache.set(key, f)
   }
   return f.format(new Date(ms))

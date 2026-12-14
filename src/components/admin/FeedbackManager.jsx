@@ -9,6 +9,7 @@ import { AdminHeader, AdminEmpty, AdminAlert } from './AdminUi'
 import Icon from '../Icon'
 import { apiFetch } from '../../api/http'
 import { pickUi } from '../../utils/uiText'
+import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
 const LABELS = {
   az: { title: 'Səhv bildirişləri', sub: 'Ziyarətçilərin məzmun səhvi barədə yazdıqları', open: 'Yeni', done: 'Həll edilib', all: 'Hamısı', none: 'Bildiriş yoxdur', page: 'Səhifə', about: 'Aid olduğu', contact: 'Əlaqə', markDone: 'Həll edildi', reopen: 'Yenidən aç', del: 'Sil', confirmDel: 'Bu bildiriş silinsin?', error: 'Yükləmək alınmadı', refresh: 'Yenilə',
@@ -49,7 +50,7 @@ export default function FeedbackManager() {
     await apiFetch(`/api/admin/feedback/${encodeURIComponent(x.id)}`, { method: 'DELETE', admin: true }).catch(() => {})
     load()
   }
-  const fmt = (ms) => { try { return new Date(ms).toLocaleString(lang === 'az' ? 'az-Latn-AZ' : lang) } catch { return '' } }
+  const fmt = (ms) => { try { return fmtDateL(ms, lang, { dateStyle: 'medium', timeStyle: 'short' }) } catch { return '' } }
   const count = (s) => (items || []).filter(x => (x.status || 'new') === s).length
 
   return (

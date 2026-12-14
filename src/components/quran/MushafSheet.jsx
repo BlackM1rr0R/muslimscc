@@ -5,6 +5,7 @@
 // ═══════════════════════════════════════════════════════
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../Icon'
+import { useLang } from '../../contexts/LangContext'
 import UnwanFrame from './UnwanFrame'
 import { BASMALA_DISPLAY } from '../../utils/quranText'
 import {
@@ -66,6 +67,8 @@ export function useMushafPage(p, wl, reload, enabled = true) {
  */
 export function MushafSheet({ page, data, error, prefs, sel, onWordClick, L, onRetry, side = '' }) {
   const sheetRef = useRef(null)
+  const { lang: uiL, dictLang, dir: uiDir } = useLang()
+  const uiLang = dictLang || uiL
   const lines = useMemo(() => (data ? layoutPage(data.words, page) : null), [data, page])
   useFitLines(sheetRef, [lines, prefs.tajweed])
   const juz = data?.juz || juzForPage(page)
@@ -85,7 +88,9 @@ export function MushafSheet({ page, data, error, prefs, sel, onWordClick, L, onR
 
       <div className="mp-sheet__body" ref={sheetRef} lang="ar" dir="rtl">
         {error && !data && (
-          <div className="mp-error" role="alert">
+          // Vərəqin gövdəsi lang="ar" dir="rtl"-dir; xəta mətni interfeys dilindədir — öz dil/istiqaməti ilə
+          // (əks halda "…yoxlayın." nöqtəsi sətrin əvvəlinə düşürdü)
+          <div className="mp-error" role="alert" lang={uiLang} dir={uiDir}>
             <span className="ui-icon-tile ui-icon-tile--lg" aria-hidden="true"><Icon name="quran" /></span>
             <p>{error === 'offline' ? L.offline : L.error}</p>
             <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" onClick={onRetry}>
