@@ -363,8 +363,13 @@ test('ümmət sayğacı: bu günün cəmi, toxunuş dərhal artır və serverə 
 })
 
 test('ümmət sayğacı: bu gün hamısı sıfırdırsa üç sıfır yox, dəvət göstərilir; toxunuşdan sonra rəqəmlər', async ({ page }) => {
-  // fixtures.js standart cavabı: today hamısı 0
-  await page.goto('/dhikr')
+  // server: əvvəl hamısı 0; göndərilən toxunuşlar sonrakı GET-də görünür (real server kimi)
+  const sum = { salawat: 0, dhikr: 0, juz: 0 }
+  await page.route(/\/api\/ummah$/, r => {
+    if (r.request().method() === 'POST') { const b = r.request().postDataJSON(); sum[b.kind] = (sum[b.kind] || 0) + (b.n || 0); return r.fulfill({ status: 204 }) }
+    return r.fulfill({ json: { day: '2026-11-05', today: { ...sum }, total: { ...sum } } })
+  })
+  await page.goto('/dhikr?ummah=1')  // lokalda göndərmə yalnız ?ummah=1 ilə (utils/ummah.js)
   await settle(page)
   const u = page.getByTestId('ummah-counter')
   await expect(u.getByTestId('ummah-empty')).toBeVisible()

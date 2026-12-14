@@ -87,9 +87,10 @@ export default function HadithBooksChart({ books = [], data = {}, lang = 'az', o
             <span className="hbc-pick__l">{t.pickSec}</span>
             <select className="ui-select ui-select--sm" data-testid="hbc-pick" value={seg ?? ''}
               onChange={(e) => setSeg(e.target.value === '' ? null : Number(e.target.value))}>
+              {/* bölmə adları məlumatda yalnız ingiliscədir — başqa dildə siyahıya qarışmasın (routes.spec dil sızması) */}
               <option value="">{t.pickPh}</option>
               {secs.map((s, i) => (
-                <option key={`${s.n}-${i}`} value={i}>{`${s.n ? t.sec(s.n) : t.unsectioned}${s.name ? ': ' + s.name : ''} — ${t.hadiths(s.c)}`}</option>
+                <option key={`${s.n}-${i}`} value={i}>{`${s.n ? t.sec(s.n) : t.unsectioned}${s.name && lang === 'en' ? ': ' + s.name : ''} — ${t.hadiths(s.c)}`}</option>
               ))}
             </select>
           </label>
