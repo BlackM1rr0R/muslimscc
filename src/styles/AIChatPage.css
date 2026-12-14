@@ -453,7 +453,7 @@
 }
 
 /* ══ Dizayn v3: mövzulara görə nümunə suallar, imkanlar sətri ══ */
-.ai-chat-page .aic-welcome { text-align: start; }
+.ai-chat-page .aic-welcome { text-align: start; margin-block: 0 auto; } /* boş söhbətdə yuxarıdan başlayır (əvvəl ~250px boşluq üstdə idi) */
 .ai-chat-page .aic-welcome-art { display: none; }
 .ai-chat-page .aic-welcome-text { margin: 0 auto 20px; text-align: center; font-size: var(--step--1); }
 .aic-groups {

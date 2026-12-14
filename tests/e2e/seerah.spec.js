@@ -17,11 +17,10 @@ async function serious(page, include) {
     .flatMap(v => v.nodes.map(n => `${v.impact} · ${v.id} · ${n.target.join(' ')} — ${n.html.slice(0, 120)}`))
 }
 
-// Hadisəni səhifənin "oxu zolağına" gətir (səhifədəki IO ilə eyni: telefonda ~64%, masaüstündə ~44%)
+// Hadisəni səhifənin "oxu zolağına" gətir (səhifədəki IO ilə eyni: hər ekranda ~44%; telefonda xəritə artıq yapışqan deyil)
 async function scrollToEvent(page, id) {
   await page.locator(`#ev-${id}`).evaluate((el) => {
-    const narrow = window.innerWidth < 960
-    const y = el.getBoundingClientRect().top - window.innerHeight * (narrow ? 0.64 : 0.44)
+    const y = el.getBoundingClientRect().top - window.innerHeight * 0.44
     window.scrollBy(0, y)
   })
 }

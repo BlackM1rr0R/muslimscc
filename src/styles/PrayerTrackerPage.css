@@ -171,7 +171,8 @@ button.pt-heat-cell { cursor: pointer; }
 /* ── Qrafiklər ── */
 .pt-chart { display: block; width: 100%; height: auto; margin-top: var(--space-3); overflow: visible; }
 .pt-grid { stroke: var(--line); stroke-width: 1; }
-.pt-bar-track { fill: var(--surface-2); }
+/* Boş zolaq açıq və yarımşəffaf — "dolu sütun" (və ya üzrlü gün) kimi oxunmasın */
+.pt-bar-track { fill: color-mix(in srgb, var(--surface-2) 40%, transparent); }
 .pt-bar--prayed { fill: var(--viz-1); }
 .pt-bar--qada { fill: var(--viz-2); }
 .pt-bar--missed { fill: var(--bad); opacity: .45; }

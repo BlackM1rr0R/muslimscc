@@ -130,6 +130,10 @@
 @media (max-width: 767.98px) {
   .analytics-hero .ui-page-hero__crumbs { display: none; }
   .analytics-nodata { flex-direction: column; gap: 12px; padding: 16px; }
+  /* Sütun istiqamətində flex-basis hündürlüyə çevrilirdi (~500px boşluq) — mobil boş hal yığcam:
+     gövdə öz hündürlüyündə, dekorativ "kölgə" panel gizli */
+  .analytics-nodata-body { flex: none; }
+  .an-ghost { display: none; }
   .analytics-nodata .ui-icon-tile--lg { width: 44px; height: 44px; }
   .an-hero__tools { width: 100%; }
   .an-hero__tools-label { display: none; }

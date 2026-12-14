@@ -3,19 +3,21 @@
 // • Hər şey düymə ilə: süzgəc və yol — aria-pressed, kart — aria-live. Xəritəyə toxunmaq əlavə yoldur.
 // • Süzgəc seçilmiş yeri gizlədirsə, ilk görünən yer seçilir. Prerender = ilk render: hamısı, əsas yol, Sian.
 // ═══════════════════════════════════════════════════════
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../Icon'
 import PageLink from '../PageLink'
 import HrSources from '../heritage/HrSources'
 import SilkMap from './SilkMap'
 import { reducedMotion } from '../kiswa/useArtPlay'
 import { SR_PLACES, SR_ROUTES, SR_TYPES, filterPlaces, placeById, srcList } from './silkData'
+import { MAP, proj } from './silkGeo'
 
 export default function SilkExplore({ t, setPage }) {
   const [type, setType] = useState('all')
   const [route, setRoute] = useState('main')
   const [sel, setSel] = useState(SR_PLACES[0].id)
   const panelRef = useRef(null)
+  const artRef = useRef(null)
   const visible = filterPlaces(type)
   const p = placeById(sel)
   const r = SR_ROUTES.find(x => x.id === route)
@@ -30,6 +32,13 @@ export default function SilkExplore({ t, setPage }) {
     const el = panelRef.current
     if (el && el.getBoundingClientRect().top > window.innerHeight - 80) el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' })
   }
+  // Telefonda xəritə 2 qat endədir və üfüqi sürüşür (CSS) — seçilmiş yer görünən hissənin ortasına gətirilir
+  useEffect(() => {
+    const el = artRef.current
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return
+    const x = proj(placeById(sel).ll)[0] / MAP.w * el.scrollWidth
+    el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: reducedMotion() ? 'auto' : 'smooth' })
+  }, [sel])
   // Yolun dayanacağı süzgəcdən kənardırsa, süzgəc «hamısı»na qayıdır
   const pickStop = (id) => {
     if (!visible.some(x => x.id === id)) setType('all')
@@ -60,7 +69,8 @@ export default function SilkExplore({ t, setPage }) {
       </div>
 
       <figure className="ui-card hrt-stage">
-        <div className="hrt-stage__art slk-art"><SilkMap visible={visible} sel={sel} route={route} type={type} onPick={pickFromMap} t={t} /></div>
+        {/* Telefonda xəritə üfüqi sürüşür — klaviatura ilə də sürüşdürülə bilsin (axe: scrollable-region-focusable) */}
+        <div className="hrt-stage__art slk-art" ref={artRef} tabIndex={0} role="region" aria-label={t.mapLabel}><SilkMap visible={visible} sel={sel} route={route} type={type} onPick={pickFromMap} t={t} /></div>
         <p className="slk-count" role="status" data-testid="slk-count">{t.shown(visible.length)}</p>
         <figcaption className="hrt-cap"><span className="ui-sr-only">{t.mapLabel}. </span>{t.schematic}</figcaption>
       </figure>

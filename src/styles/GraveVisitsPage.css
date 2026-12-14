@@ -1,0 +1,4 @@
+/* Qəbir ziyarəti xəritəsi — səhifəyə xas kiçik düzəlişlər */
+/* Uzun mətnli düymələr dar ekranda sətirə sığmasa bükülür (ui-btn nowrap-dır) */
+.gv-cta.ui-btn { white-space: normal; text-align: start; padding-block: 6px; }
+.gv-cta .ui-btn__icon { flex-shrink: 0; }

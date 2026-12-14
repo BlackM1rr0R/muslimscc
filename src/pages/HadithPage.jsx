@@ -410,7 +410,7 @@ const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggl
               {p.slug
                 ? <a className="ui-link hadith-narr__link" href={pathFor('sahaba', lang, p.slug)}
                     onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); nav(pathFor('sahaba', lang, p.slug)) } }}>{p.name}</a>
-                : p.name}
+                : <span className="hadith-narr__name">{p.name}</span>}
             </span>
           ))}
         </p>

@@ -340,6 +340,8 @@ export default function HadeethEncPage() {
 
   // ── Görünüş köməkçiləri ──
   const offline = isOffline()
+  // Bölmələr yüklənmədi və heç bir hədis yoxdur — yalnız bölmələrin xəta kartı qalır
+  const catFail = !isFav && !!catErr && items.length === 0
   const errorBox = (onRetry) => (
     <div className="ui-empty ui-empty--card ui-empty--bad he-state" role="alert">
       <Icon name="alert" />
@@ -448,8 +450,8 @@ export default function HadeethEncPage() {
             )}
           </nav>
 
-          {/* Alət zolağı */}
-          <div className="he-toolbar">
+          {/* Alət zolağı — bölmələr yüklənməyibsə (xəta kartı göstərilir) axtarış və boş hal gizlənir */}
+          {!catFail && <div className="he-toolbar">
             <div className="he-search">
               <Icon name="search" size={19} className="he-search__icon" />
               <input className="ui-input he-search__input" type="search" aria-label={L.search} placeholder={L.search}
@@ -463,12 +465,13 @@ export default function HadeethEncPage() {
             <span className="he-toolbar__count ui-num" aria-live="polite">
               {isFav ? `${list.length} ${L.of}` : (meta.total ? `${list.length} / ${meta.total} ${L.of}` : '')}
             </span>
-          </div>
+          </div>}
 
           {!isFav && curCat && <h2 key={`cur-${curCat.id}`} className="he-cur" lang={clang} dir={cdir}>{curCat.title}</h2>}
 
           {/* Kartlar */}
-          {!isFav && listState === 'error' && items.length === 0 ? errorBox(() => loadPage(1))
+          {catFail ? null
+            : !isFav && listState === 'error' && items.length === 0 ? errorBox(() => loadPage(1))
             : !isFav && (listState === 'loading' || (!cats && !catErr)) ? skeleton()
             : list.length === 0 ? (
               <div className="ui-empty ui-empty--card he-state" role="status">

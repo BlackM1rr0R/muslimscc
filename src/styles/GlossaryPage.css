@@ -357,7 +357,9 @@
 .glossary-fav-chip[aria-pressed="true"] svg { fill: currentColor; color: inherit; }
 .glossary-fav-chip__n { opacity: .75; font-size: var(--step--2); }
 .glossary-spot { margin-bottom: var(--space-4); }
-.glossary-spot__ar { margin-inline-start: 10px; color: var(--accent-text); font-size: 1.15em; font-weight: 400; }
+.glossary-spot__ar { color: var(--accent-text); font-size: 1.15em; font-weight: 400; }
+/* Ad və ərəbcə yazı arasında boşluq: ərəbcə span dir=rtl olduğundan margin-inline onun sağına düşürdü — gap istiqamətdən asılı deyil */
+.glossary-spot .cl-spot__title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
 
 .glo-read__body { display: flex; flex-direction: column; gap: var(--space-4); }
 .glo-read__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }

@@ -130,7 +130,7 @@ function Scene({ s, i, lang, t, active, setRef, go }) {
       <article className="qh-card" aria-labelledby={`step-${s.id}-h`}>
         <p className="qh-card__meta">
           <span className="qh-card__n ui-num">{t.stepOf(i + 1, N)}</span>
-          {s.when && <><span aria-hidden="true" className="qh-card__dot">·</span><span className="qh-card__when">{L(s.when, lang)}</span></>}
+          {s.when && <><span aria-hidden="true" className="qh-card__dot">{'\u00A0·\u00A0'}</span><span className="qh-card__when">{L(s.when, lang)}</span></>}
         </p>
         <h2 id={`step-${s.id}-h`} className="qh-card__title" tabIndex={-1}>{L(s.title, lang)}</h2>
         <p className="qh-card__text">{L(s.text, lang)}</p>

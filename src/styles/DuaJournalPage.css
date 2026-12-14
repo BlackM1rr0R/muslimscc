@@ -35,6 +35,8 @@
 .dj-side { display: grid; gap: var(--space-4); min-width: 0; }
 .dj-side .ui-figure { margin: 0; }
 .dj-side__empty { margin: 0; color: var(--text-tertiary); font-size: var(--step--1); line-height: 1.55; }
+/* Fəaliyyət xəritəsi kartın enini doldurur (sabit xana ölçüsü ilə ~60%-də qalırdı) */
+.dj-heat .ahm__svg { width: 100%; max-width: 440px; }
 .dj-side__rate { margin: 0; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.55; }
 .dj-side__rate b { color: var(--brand); font-size: var(--step-1); font-weight: 600; }
 

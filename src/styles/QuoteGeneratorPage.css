@@ -462,12 +462,11 @@ html[lang="ar"] .qg-hitem__text { font-family: var(--font-arabic); font-size: 18
     background: var(--surface-0);
     transition: top var(--dur-3) var(--ease-out);
   }
-  /* Studiya ən azı bir ekran hündürlüyündədir: hero sürüşüb gedəndən sonra
-     önizləmə + sekmələr + panel + düymələr ekranı tam doldurur, footer
-     yapışqan hissələri yuxarı itələmir */
+  /* Panel öz məzmunu qədərdir (əvvəl ekranın qalanını doldururdu — "Yeni sitat" altında ~500px boşluq);
+     yalnız qısa sekmələrdə düymələr panelə yapışmasın deyə kiçik minimum */
   .qg-panel {
     order: 3;
-    min-height: calc(100svh - var(--header-h) - var(--qg-stage-h) - var(--qg-tabs-h) - 72px);
+    min-height: 12rem;
   }
 
   .qg-actions {
@@ -532,6 +531,10 @@ html[lang="ar"] .qg-hitem__text { font-family: var(--font-arabic); font-size: 18
   .qg-caption { padding-top: 12px; }
   /* Düymələr önizləmənin ÜSTÜNDƏ — ilk ekranda, sürüşdürmədən görünür */
   .qg-actions { order: -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; }
+  /* Sol sütun dardır — "Şəkil kimi yüklə" sütundan daşırdı: qısa ad (tam ad aria-label-dadır) */
+  .qg-act__long { display: none; }
+  .qg-act__short { display: inline; }
+  .qg-studio .qg-act { min-width: 0; }
   .qg-right { min-width: 0; }
   .qg-editor {
     min-width: 0;

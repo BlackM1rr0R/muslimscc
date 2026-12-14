@@ -175,3 +175,12 @@
   .bg-ex__list .bg-chip { width: 100%; }
   .bg-opt { padding-inline: 10px; }
 }
+
+/* Telefon: SVG ~0.6 (külək sxemi) və ~0.8 (anbar kəsiyi) miqyasında çəkilir —
+   yazılar və nömrələr ekranda ≥11px qalsın deyə viewBox vahidində böyüdülür */
+@media (max-width: 600px) {
+  .bg-svg .bg-label { font-size: 18px; stroke-width: 4px; }
+  .bg-svg .bg-label--strong { font-size: 19px; }
+  .bg-mark circle { r: 12px; }
+  .bg-mark text { font-size: 14px; }
+}

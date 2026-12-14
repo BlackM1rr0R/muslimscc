@@ -30,6 +30,11 @@
 .mh-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
 .mh-style-seg { flex-wrap: wrap; }
 .mh-style-seg > button { min-height: 44px; white-space: normal; line-height: 1.25; }
+/* Telefon: seçimlər qeyri-bərabər sıralara düşürdü — 4 üslub: 2×2 şəbəkə */
+@media (max-width: 600px) {
+  .mh-style-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .mh-style-seg > button { padding-inline: 8px; }
+}
 .mh-stage__art { border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); max-width: 420px; width: 100%; justify-self: center; }
 .mh-svg { display: block; width: 100%; height: auto; }
 .mh-stage__plan { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }

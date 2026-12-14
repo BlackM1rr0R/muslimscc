@@ -70,7 +70,7 @@ const LABELS = {
     palm: `${OFF}: palma yağından`, desc: `${OFF} təsviri (ingiliscə)`, cls: 'Funksiyası',
     insectWd: `${WD}: təsvir`, insectTaxon: `${WD}: təbii məhsul olduğu takson`,
     val: { yes: 'bəli', no: 'xeyr', maybe: 'ola bilər', null: 'göstərilməyib' },
-    nameEn: 'Ad bu dildə bazada yoxdur — ingiliscə göstərilir', noName: (c) => `Bazada adı yoxdur; ümumi kod: ${c}`,
+    nameEn: 'Ad bu dildə bazada yoxdur — ingiliscə göstərilir', nameEnList: 'Bəzi adlar bu dildə bazada yoxdur — onlar ingiliscə göstərilir.', noName: (c) => `Bazada adı yoxdur; ümumi kod: ${c}`,
     openOff: `${OFF}-da aç`,
     bcTitle: 'Ştrixkodla yoxla',
     bcLead: `Məhsulun ştrixkodunu yazın (8–14 rəqəm). Tərkib, E-kodlar və halal nişanı ${OFF}-dan gətirilir.`,
@@ -133,7 +133,7 @@ const LABELS = {
     palm: `${OFF}: from palm oil`, desc: `${OFF} description (English)`, cls: 'Function',
     insectWd: `${WD}: description`, insectTaxon: `${WD}: natural product of taxon`,
     val: { yes: 'yes', no: 'no', maybe: 'maybe', null: 'not given' },
-    nameEn: 'No name in this language in the dataset — shown in English', noName: (c) => `No name in the dataset; general code: ${c}`,
+    nameEn: 'No name in this language in the dataset — shown in English', nameEnList: 'Some names are not in the dataset in this language — they are shown in English.', noName: (c) => `No name in the dataset; general code: ${c}`,
     openOff: `Open on ${OFF}`,
     bcTitle: 'Check by barcode',
     bcLead: `Enter the product barcode (8–14 digits). Ingredients, E-numbers and halal labels are fetched from ${OFF}.`,
@@ -193,7 +193,7 @@ const LABELS = {
     palm: `${OFF}: из пальмового масла`, desc: `Описание ${OFF} (на английском)`, cls: 'Назначение',
     insectWd: `${WD}: описание`, insectTaxon: `${WD}: природный продукт таксона`,
     val: { yes: 'да', no: 'нет', maybe: 'возможно', null: 'не указано' },
-    nameEn: 'Названия на этом языке в базе нет — показано английское', noName: (c) => `В базе нет названия; общий код: ${c}`,
+    nameEn: 'Названия на этом языке в базе нет — показано английское', nameEnList: 'Некоторых названий на этом языке в базе нет — они показаны по-английски.', noName: (c) => `В базе нет названия; общий код: ${c}`,
     openOff: `Открыть в ${OFF}`,
     bcTitle: 'Проверка по штрихкоду',
     bcLead: `Введите штрихкод продукта (8–14 цифр). Состав, Е-коды и халяль-маркировка загружаются из ${OFF}.`,
@@ -253,7 +253,7 @@ const LABELS = {
     palm: `${OFF}: من زيت النخيل`, desc: `وصف ${OFF} (بالإنجليزية)`, cls: 'الوظيفة',
     insectWd: `${WD}: الوصف`, insectTaxon: `${WD}: منتج طبيعي للتصنيف الحيوي`,
     val: { yes: 'نعم', no: 'لا', maybe: 'محتمل', null: 'غير مذكور' },
-    nameEn: 'لا يوجد اسم بهذه اللغة في القاعدة — يُعرض بالإنجليزية', noName: (c) => `لا اسم له في القاعدة؛ الرمز العام: ${c}`,
+    nameEn: 'لا يوجد اسم بهذه اللغة في القاعدة — يُعرض بالإنجليزية', nameEnList: 'بعض الأسماء غير موجودة بهذه اللغة في القاعدة — تُعرض بالإنجليزية.', noName: (c) => `لا اسم له في القاعدة؛ الرمز العام: ${c}`,
     openOff: `فتح في ${OFF}`,
     bcTitle: 'الفحص بالرمز الشريطي',
     bcLead: `أدخل الرمز الشريطي للمنتج (من 8 إلى 14 رقمًا). تُجلب المكوّنات ورموز E وعلامة الحلال من ${OFF}.`,
@@ -313,7 +313,7 @@ const LABELS = {
     palm: `${OFF}: palm yağından`, desc: `${OFF} açıklaması (İngilizce)`, cls: 'İşlevi',
     insectWd: `${WD}: açıklama`, insectTaxon: `${WD}: doğal ürünü olduğu takson`,
     val: { yes: 'evet', no: 'hayır', maybe: 'olabilir', null: 'belirtilmemiş' },
-    nameEn: 'Bu dilde ad veri tabanında yok — İngilizcesi gösteriliyor', noName: (c) => `Veri tabanında adı yok; genel kod: ${c}`,
+    nameEn: 'Bu dilde ad veri tabanında yok — İngilizcesi gösteriliyor', nameEnList: 'Bazı adlar bu dilde veri tabanında yok — İngilizceleri gösteriliyor.', noName: (c) => `Veri tabanında adı yok; genel kod: ${c}`,
     openOff: `${OFF} üzerinde aç`,
     bcTitle: 'Barkodla kontrol',
     bcLead: `Ürün barkodunu girin (8–14 rakam). İçindekiler, E-kodları ve helal etiketi ${OFF} üzerinden getirilir.`,
@@ -723,7 +723,7 @@ function CatBadge({ cat, lang }) {
 }
 
 /** Bir E-kod kartı: ad, qrup, funksiya; açılanda — mənbə sahələri. */
-function ECodeCard({ code, entry, data, lang, L, note }) {
+function ECodeCard({ code, entry, data, lang, L, note, enOnce = false }) {
   const { name, fallback, parent } = nameOf(entry, data.items, lang)
   const cat = (pickUi(CAT, lang, 'en'))[entry.cat]
   const v = (x) => L.val[x ?? 'null'] ?? x
@@ -732,8 +732,9 @@ function ECodeCard({ code, entry, data, lang, L, note }) {
       <div className="hc-code__head">
         <span className="hc-code__id ui-num" dir="ltr">{displayECode(code)}</span>
         <div className="hc-code__main">
-          <h3 className="hc-code__name" dir="auto">{name || displayECode(code)}</h3>
-          {(fallback || parent) && (
+          <h3 className="hc-code__name" dir="auto" lang={fallback && !parent ? 'en' : undefined}>{name || displayECode(code)}</h3>
+          {/* enOnce: "ingiliscə göstərilir" qeydi siyahının üstündə bir dəfə yazılır, hər kartda yox */}
+          {(parent || (fallback && !enOnce)) && (
             <p className="hc-code__hint">{parent ? L.noName(displayECode(parent)) : L.nameEn}</p>
           )}
           {lang !== 'en' && entry.n.en && entry.n[lang] && <p className="hc-code__en" lang="en" dir="ltr">{entry.n.en}</p>}
@@ -890,6 +891,11 @@ function ECodeSection({ data, status, retry, lang, L }) {
     return { list, missing }
   }, [data, q, cat, lang, L])
 
+  // Görünən kartlardan hər hansının adı ingiliscədirsə — qeyd siyahının üstündə bir dəfə
+  const enNote = useMemo(() => !!data && results.list.slice(0, limit).some((x) => {
+    const r = nameOf(x.entry, data.items, lang)
+    return r.fallback && !r.parent
+  }), [data, results, limit, lang])
   const counts = data?.meta?.counts || {}
   return (
     <section id="hc-codes" className="ui-section ui-section--tight hc-block" aria-labelledby="hc-codes-h">
@@ -945,9 +951,10 @@ function ECodeSection({ data, status, retry, lang, L }) {
               </p>
             )}
             {results.missing.map((c) => <p key={c} className="hc-missing"><Icon name="alert" size={15} /> {L.notInData(displayECode(c))}</p>)}
+            {enNote && <p className="hc-en-note"><Icon name="info" size={15} /> {L.nameEnList}</p>}
             <div className="hc-codes">
               {results.list.slice(0, limit).map((x) => (
-                <ECodeCard key={x.code + (x.note || '')} code={x.code} entry={x.entry} data={data} lang={lang} L={L} note={x.note} />
+                <ECodeCard key={x.code + (x.note || '')} code={x.code} entry={x.entry} data={data} lang={lang} L={L} note={x.note} enOnce />
               ))}
             </div>
             {results.list.length > limit && (

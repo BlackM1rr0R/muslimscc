@@ -154,4 +154,10 @@ describe('Namaz bağçası — düzüm (PrayerGarden → gardenLayout)', async (
     // kartın daxili eni ~300px; xana eni 40 vahid
     expect((300 / g.W) * 40).toBeGreaterThanOrEqual(24)
   })
+  it('boş bağça (yalnız toxumlar): alçaq sətirlər — hündürlük azalır, en dəyişmir', () => {
+    const full = gardenLayout(8, 30), bare = gardenLayout(8, 30, 48)
+    expect(bare.W).toBe(full.W)
+    expect(bare.H).toBe(48 * 4 + 12 * 3 + 12)
+    expect(bare.H).toBeLessThan(full.H / 2)
+  })
 })

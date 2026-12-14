@@ -11,6 +11,11 @@
 .da__spaces { display: flex; flex-wrap: wrap; width: 100%; }
 .da__spaces > button { flex: 1 1 160px; min-height: 52px; display: grid; gap: 2px; justify-items: center; text-align: center; white-space: normal; line-height: 1.3; padding-block: 6px; }
 .da__spaces small { font-size: .75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+/* Telefon: 3 seçim 2+1 bükülürdü — şaquli siyahı: ad solda, əks-səda sağda */
+@media (max-width: 560px) {
+  .da__spaces { flex-direction: column; }
+  .da__spaces > button { flex: none; width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: start; }
+}
 
 .da__grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: start; }
 @media (max-width: 880px) { .da__grid { grid-template-columns: minmax(0, 1fr); } }

@@ -28,6 +28,11 @@
 .mb-stage { margin: 0; padding: var(--space-3, 12px); display: grid; gap: var(--space-2, 8px); min-width: 0; }
 .mb-form-seg { flex-wrap: wrap; }
 .mb-form-seg > button { min-height: 44px; white-space: normal; line-height: 1.25; }
+/* Telefon: seçimlər qeyri-bərabər sıralara düşürdü — 3 forma: bir sırada 3 bərabər sütun (mətn bükülür) */
+@media (max-width: 600px) {
+  .mb-form-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .mb-form-seg > button { padding-inline: 8px; }
+}
 .mb-stage__art { border-radius: var(--radius-md); overflow: hidden; background: var(--surface-2); }
 .mb-svg { display: block; width: 100%; height: auto; }
 .mb-climbnav { display: flex; flex-wrap: wrap; gap: 8px; }

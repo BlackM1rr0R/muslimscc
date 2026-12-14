@@ -168,3 +168,14 @@
 }
 html.a11y-motion-user .as-front.is-anim .as-rete, html.a11y-motion-user .as-front.is-anim .as-rule,
 html.a11y-reduce-motion .as-front.is-anim .as-rete, html.a11y-reduce-motion .as-front.is-anim .as-rule { transition: none; }
+
+/* Telefon (~0.87 miqyas): ulduz adları bir-birinin üstünə düşürdü — yalnız seçilmiş ulduzun adı, iri və
+   qeyri-şəffaf halo ilə; saat rəqəmləri və istiqamətlər ekranda ≥11px */
+@media (max-width: 480px) {
+  .as-names text { display: none; }
+  .as-names text.is-on { display: inline; font-size: 13px; stroke: #faecc4; stroke-width: 4px; }
+  .as-names text.is-on:lang(ar) { font-size: 15px; }
+  .as-hours text { font-size: 12.5px; }
+  .as-backnums text { font-size: 12.5px; }
+  .as-dir { font-size: 12.5px; }
+}

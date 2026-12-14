@@ -187,3 +187,13 @@
   .zz-sf__list li { flex: 1 1 100%; }
   .zz-sf__list .zz-sf__btn { width: 100%; }
 }
+
+/* Telefon: diaqramlar ~0.68 miqyasında çəkilir — yazılar və nömrələr viewBox vahidində böyüdülür (ekranda ≈10–11px) */
+@media (max-width: 600px) {
+  .zz-label { font-size: 15px; }
+  .zz-label--sm { font-size: 14px; }
+  /* böyük yazıda “0 m” şkala yazısı ilə toqquşmasın — bir az aşağı */
+  .zz-label--kudai { transform: translateY(20px); }
+  .zz-mark circle { r: 13px; }
+  .zz-mark text { font-size: 16px; }
+}

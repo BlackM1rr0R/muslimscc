@@ -41,6 +41,12 @@
 .psd__time { fill: var(--text-secondary); font-family: var(--font-num, var(--font-sans)); font-size: 13px; font-variant-numeric: tabular-nums; }
 .psd__mark.is-next .psd__name { fill: var(--brand); }
 .psd__mark.is-sunrise .psd__name { fill: var(--text-secondary); font-weight: 500; }
+/* Telefon: halqa ~0.6 miqyasında çəkilir — ad, saat və rəqəmlər viewBox vahidində böyüdülür (ekranda ≈10–11px) */
+@media (max-width: 600px) {
+  .psd__name { font-size: 18px; transform: translateY(-3px); }
+  .psd__time { font-size: 16.5px; transform: translateY(5px); }
+  .psd__hour { font-size: 16.5px; }
+}
 @keyframes psd-pop { from { opacity: 0; transform: scale(0.4); } }
 @keyframes psd-pulse { from { opacity: 0.8; transform: scale(0.8); } to { opacity: 0; transform: scale(2.2); } }
 

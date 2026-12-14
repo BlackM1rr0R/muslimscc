@@ -21,13 +21,15 @@
 /* Axtarış */
 .hc-search { position: relative; }
 .hc-search__icon { position: absolute; inset-inline-start: 14px; top: 14px; color: var(--text-tertiary); pointer-events: none; }
-.hc-page .hc-search__input { display: block; width: 100%; min-height: 48px; padding-block: 12px; padding-inline: 44px; resize: vertical; line-height: 1.5; font-family: var(--font-sans); }
+.hc-page .hc-search__input { display: block; width: 100%; min-height: 48px; padding-block: 12px; padding-inline: 44px; resize: none; field-sizing: content; max-height: 168px; line-height: 1.5; font-family: var(--font-sans); }
 .hc-page .hc-search__clear { position: absolute; z-index: 1; inset-inline-end: 4px; top: 2px; }
 
 .hc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .hc-page .hc-chip { display: inline-flex; align-items: center; gap: 6px; }
 .hc-chip__n { color: var(--text-tertiary); font-size: var(--step--2); }
 .hc-results { color: var(--text-secondary); font-weight: 500; }
+.hc-en-note { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 var(--space-3); color: var(--text-tertiary); font-size: var(--step--1); line-height: 1.5; }
+.hc-en-note svg { flex-shrink: 0; margin-top: 3px; }
 .hc-missing { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: var(--step--1); }
 .hc-missing svg { color: var(--warn); flex-shrink: 0; }
 .hc-loading { display: grid; gap: var(--space-4); }

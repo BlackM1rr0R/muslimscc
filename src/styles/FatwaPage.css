@@ -43,6 +43,8 @@
   min-width: 0;
 }
 .fw-toolbar__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+/* Telefon: ~190px hündür zolaq yapışqan olanda ekranın üçdə birini örtürdü — mobil adi axında qalır */
+@media (max-width: 767.98px) { .fw-toolbar { position: static; } }
 .fw-search { position: relative; flex: 1 1 240px; max-width: 560px; min-width: 0; }
 .fw-search__icon { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); pointer-events: none; }
 .fw-page .fw-search__input { width: 100%; min-height: 44px; padding-inline: 44px 44px; border-color: transparent; background: var(--surface-2); }
@@ -189,6 +191,11 @@
 .fw-note p { margin: 4px 0 0; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.6; }
 .fw-note__date { font-weight: 600; }
 
+/* Telefon: rəqəm çipləri məzmun enində (3 bərabər sütunda uzun ad sınıb çipləri qeyri-bərabər edirdi) */
+@media (max-width: 480px) {
+  .fw-page .fw-hero__stats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fw-page .fw-hero__stats > li { white-space: nowrap; }
+}
 @media (max-width: 420px) {
   .fw-page .fw-hero__stats { gap: var(--space-2); }
   .fw-toolbar__count { display: none; }

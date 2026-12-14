@@ -2,8 +2,8 @@
 // /islam-iman-ihsan — üç mərtəbə iç-içə dairələr kimi: İslam ⊃ İman ⊃ İhsan.
 // • İdarə: sekmələr (role="tablist", ox düymələri, RTL-də istiqamət tərsdir). SVG dekorativdir
 //   (aria-hidden) — siçanla dairəyə basmaq da sekməni seçir (klaviatura üçün sekmələr var).
-// • Panellər eyni xanada üst-üstə durur (grid-area 1/1): hündürlük həmişə ən uzun paneldir —
-//   sekmə dəyişəndə səhifə tullanmır; seçilməyən panellər visibility:hidden (fokus və oxuyucu görmür).
+// • Yalnız aktiv panel görünür və hündürlük verir; seçilməyən panellər display:none
+//   (DOM-da qalır, fokus və oxuyucu görmür) — gizli panellərin boş yeri qalmır.
 // • Prerender = ilk render: 1-ci sekmə (İslam).
 // Hərəkət: yalnız rəng keçidi; azaldılmış hərəkətdə yoxdur (CSS).
 // ═══════════════════════════════════════════════════════

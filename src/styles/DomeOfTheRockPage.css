@@ -36,6 +36,13 @@
 .dr-toggle[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--surface-1)); }
 .dr-status { margin: 0; min-height: 3em; font-size: var(--step--1); color: var(--text-strong); font-weight: 600; text-align: center; }
 .dr-stage__cap { display: grid; gap: 4px; color: var(--text-muted); line-height: 1.5; }
+/* Telefon: plan və kəsik ilk addımlarda demək olar boşdur — kiçildilir (ekranın yarısını tutmasın);
+   SVG yazıları böyüdülür ki, kiçildilmiş şəkildə də ≥11px görünsün */
+@media (max-width: 600px) {
+  .dr-stage__art, .dr-stage__sec { max-width: 290px; }
+  .dr-north text, .dr-t { font-size: 13.5px; }
+  .dr-readout text { font-size: 14px; }
+}
 
 /* SVG laylar */
 .dr-l { opacity: 0; transition: opacity .45s ease; }
@@ -106,7 +113,8 @@
 /* — Əqsa izahı və hədis istinadı — */
 .dr-about { margin-block-start: var(--space-4, 16px); padding: var(--space-4, 16px); }
 .dr-aqsa { margin-block-start: 0; border-inline-start: 4px solid var(--brand); }
-.dr-about__h { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.dr-about__h { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 6px; font-size: var(--step-0); }
+.dr-about__h > svg { flex-shrink: 0; margin-top: 3px; } /* ikon başlığın ilk sətrinə düzlənir */
 .dr-about p { margin: 0 0 6px; line-height: var(--lh-body, 1.6); }
 .dr-hrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
 .dr-hrow__lbl { color: var(--text-muted); font-size: var(--step--1); }

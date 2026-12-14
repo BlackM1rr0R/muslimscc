@@ -57,6 +57,8 @@
 .my-wird__mine li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-block-end: 1px solid var(--border); }
 .my-wird__mine small { color: var(--text-secondary); }
 .my-wird__form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; }
+/* Mobil: "Nə" seçimi tam sətir — uzun ad ("Quran səhifələri") kəsilməsin */
+@media (max-width: 600px) { .my-wird__form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .my-wird__form > .ui-field:first-child { grid-column: 1 / -1; } }
 .my-wird__note { display: flex; gap: 6px; align-items: flex-start; color: var(--text-secondary); font-size: var(--step--1); margin: 12px 0 0; }
 .my-wird__today--compact .my-wird__list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 @media (max-width: 520px) { .my-wird__open-t { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); } }

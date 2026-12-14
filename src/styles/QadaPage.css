@@ -147,6 +147,8 @@
 .qd-bar-f { fill: var(--accent); }
 .qd-chart-day { fill: var(--text-tertiary); font-size: var(--step--2); font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
 .qd-chart-day.is-today { fill: var(--brand); font-weight: 700; }
+/* Telefon: qrafik ~0.48 miqyasında çəkilir — gün rəqəmləri viewBox vahidində böyüdülür (ekranda ≈11px) */
+@media (max-width: 600px) { .qd-chart-day { font-size: 22px; } }
 .qd-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: var(--space-3) 0 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: var(--step--2); }
 .qd-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .qd-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }

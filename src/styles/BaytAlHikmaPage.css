@@ -124,6 +124,6 @@
 }
 /* Telefonda xəritə kiçilir — adlar oxunaqlı qalsın (SVG vahidində böyüdülür) */
 @media (max-width: 600px) {
-  .bh-node text { font-size: 22px; stroke-width: 5px; }
-  .bh-node--region text { font-size: 20px; }
+  .bh-node text { font-size: 27px; stroke-width: 6px; } /* xəritə ~0.41 miqyasında: ekranda ≈11px */
+  .bh-node--region text { display: none; } /* ikinci dərəcəli bölgə adları (dar ekranda üst-üstə düşür) */
 }

@@ -22,6 +22,8 @@ const T = {
   tr: { ey: 'Harita', title: 'Kavramlar haritası', lead: '{n} terim ve aralarındaki {e} bağlantı — sözlüğün kendi “ilgili terimler” listelerinden. Bir terime dokunun: komşuları parlar; ikinci dokunuş sayfasını açar.', search: 'Terim ara…', all: 'Hepsi', reset: 'Merkeze dön', zin: 'Yakınlaştır', zout: 'Uzaklaştır', links: '{n} bağlantı', open: 'Aç', hint: 'Sürükleyin, yakınlaştırın, bir terime dokunun.' },
 }
 const COLORS = ['#f0c75e', '#5fd3a8', '#7db7ff', '#c79bff', '#ff9f7a', '#ffd1e3', '#9fd36a']
+// Böyütmə düymələrinin tutduğu sahə (px): en və aşağıdan hündürlük
+const ZOOM_W = 58, ZOOM_H = 146
 const fill = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '')
 
 function layout(terms, cats, edges) {
@@ -94,6 +96,9 @@ export default function ConceptMap({ terms, cats, lang = 'az', nameOf, catLabel,
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, W, H)
     const X = (i) => W / 2 + ox + g.x[i] * s, Y = (i) => H / 2 + oy + g.y[i] * s
+    // Böyütmə düymələrinin zolağı (CSS .cmap__zoom: inline-end 12px, 3×38px + boşluqlar)
+    const rtl = getComputedStyle(cv).direction === 'rtl'
+    const zx0 = rtl ? 0 : W - ZOOM_W, zx1 = rtl ? ZOOM_W : W
     const lit = focus >= 0 ? new Set([focus, ...g.nb[focus]]) : null
     const catI = cat ? cats.indexOf(cat) : -1
     const qn = q.trim().toLocaleLowerCase()
@@ -121,8 +126,13 @@ export default function ConceptMap({ terms, cats, lang = 'az', nameOf, catLabel,
       if (label) {
         ctx.font = `${i === focus ? 800 : 600} ${i === focus ? 14 : 12}px system-ui, sans-serif`
         ctx.textAlign = 'center'
-        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,14,32,.9)'; ctx.strokeText(g.names[i], X(i), Y(i) - r - 5)
-        ctx.fillStyle = i === focus ? '#ffd979' : '#eef0f7'; ctx.fillText(g.names[i], X(i), Y(i) - r - 5)
+        // Yazı kətanın kənarından çıxmasın və böyütmə düymələrinin altına düşməsin
+        const half = ctx.measureText(g.names[i]).width / 2 + 4
+        let lx = Math.min(W - half, Math.max(half, X(i))), ly = Y(i) - r - 5
+        if (ly < 16) ly = Y(i) + r + 16
+        if (ly > H - ZOOM_H && lx + half > zx0 && lx - half < zx1) lx = rtl ? zx1 + half : zx0 - half
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,14,32,.9)'; ctx.strokeText(g.names[i], lx, ly)
+        ctx.fillStyle = i === focus ? '#ffd979' : '#eef0f7'; ctx.fillText(g.names[i], lx, ly)
       }
     }
     ctx.globalAlpha = 1
