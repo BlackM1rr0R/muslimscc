@@ -30,11 +30,13 @@
 .ds__ticks li.is-done::before, .ds__ticks li.is-on::before { background: var(--accent, #c79a3a); }
 .ds__ticks li.is-on { color: var(--text-strong); font-weight: 800; }
 .ds__steps { margin: 0; padding: 0; list-style: none; display: grid; }
-.ds__step { min-height: 46vh; display: grid; align-content: center; justify-items: start; gap: 12px; opacity: .35; transition: opacity 500ms ease; }
+/* Aktiv olmayan addım opacity ilə yox, rəng tokenləri ilə sönükləşir — mətn AA kontrastda, düymə tam görünür */
+.ds__step { min-height: 46vh; display: grid; align-content: center; justify-items: start; gap: 12px; }
 .ds__step:last-child { min-height: 50vh; }
-.ds__step.is-on { opacity: 1; }
-.ds__time { font-family: var(--font-display); font-size: var(--step-3, 2rem); line-height: 1.1; color: var(--text-strong); }
+.ds__time { font-family: var(--font-display); font-size: var(--step-3, 2rem); line-height: 1.1; color: var(--text-secondary); transition: color 500ms ease; }
 .ds__text { margin: 0; font-size: 1.08rem; line-height: 1.6; color: var(--text-secondary); max-width: 36ch; }
+.ds__step.is-on .ds__time { color: var(--text-strong); }
+.ds__step.is-on .ds__text { color: var(--text-body); }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     html:not(.a11y-reduce-motion) .ds__step > * { animation: ds-in linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
@@ -48,6 +50,6 @@
   .ds__step { min-height: 40vh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ds__layer, .ds__orb, .ds__orb::before, .ds__stars, .ds__step { transition: none; }
+  .ds__layer, .ds__orb, .ds__orb::before, .ds__stars, .ds__time { transition: none; }
 }
-html.a11y-reduce-motion .ds__layer, html.a11y-reduce-motion .ds__orb, html.a11y-reduce-motion .ds__orb::before, html.a11y-reduce-motion .ds__step { transition: none; }
+html.a11y-reduce-motion .ds__layer, html.a11y-reduce-motion .ds__orb, html.a11y-reduce-motion .ds__orb::before, html.a11y-reduce-motion .ds__time { transition: none; }

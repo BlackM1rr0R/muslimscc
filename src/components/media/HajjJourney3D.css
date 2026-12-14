@@ -12,11 +12,11 @@
 .hj3__panel { display: grid; gap: 10px; }
 .hj3__dots { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
 .hj3__dots button { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border, #d8cbb2); background: var(--surface, #fff); color: var(--text); font: inherit; font-weight: 800; font-size: .85rem; cursor: pointer; font-variant-numeric: tabular-nums; }
-.hj3__dots button.is-done { border-color: #c79a3a; color: #9a6e14; }
+.hj3__dots button.is-done { border-color: var(--accent); color: var(--accent-text); }
 .hj3__dots button.is-on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .hj3__text { display: grid; gap: 6px; min-height: 4.5em; line-height: 1.55; }
 .hj3__text p { margin: 0; }
 .hj3__step { font-weight: 800; font-size: 1.02rem; }
-.hj3__text b { color: #9a6e14; margin-inline-end: 4px; }
+.hj3__text b { color: var(--accent-text); margin-inline-end: 4px; }
 .hj3__btns { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (prefers-reduced-motion: reduce) { .hj3__label { transition: none; } }
