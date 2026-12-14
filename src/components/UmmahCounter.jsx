@@ -15,11 +15,11 @@ import '../styles/UmmahCounter.css'
 import { pickUi } from '../utils/uiText'
 
 const T = {
-  az: { title: 'Ümmət bu gün', lead: 'Saytda bu gün birlikdə deyilən zikrlər — kimin nə dediyi saxlanmır, yalnız ümumi say.', salawat: 'salavat', dhikr: 'zikr', juz: 'oxunan cüz', total: (n) => `İndiyə qədər: ${n}`, opt: 'Mənim toxunuşlarım sayılmasın', err: 'Sayğacı yükləmək alınmadı.' },
-  en: { title: 'The ummah today', lead: 'Remembrance said together on the site today — nobody’s actions are stored, only the total.', salawat: 'salawat', dhikr: 'dhikr', juz: 'juz read', total: (n) => `All time: ${n}`, opt: 'Don’t count my taps', err: 'Could not load the counter.' },
-  ru: { title: 'Умма сегодня', lead: 'Зикры, сказанные вместе на сайте сегодня, — кто что сказал, не сохраняется, только общий счёт.', salawat: 'салаватов', dhikr: 'зикров', juz: 'прочитано джузов', total: (n) => `Всего: ${n}`, opt: 'Не учитывать мои нажатия', err: 'Не удалось загрузить счётчик.' },
-  tr: { title: 'Ümmet bugün', lead: 'Sitede bugün birlikte söylenen zikirler — kimin ne dediği saklanmaz, yalnızca toplam.', salawat: 'salavat', dhikr: 'zikir', juz: 'okunan cüz', total: (n) => `Bugüne kadar: ${n}`, opt: 'Dokunuşlarım sayılmasın', err: 'Sayaç yüklenemedi.' },
-  ar: { title: 'الأمة اليوم', lead: 'الأذكار التي قيلت معًا على الموقع اليوم — لا يُحفظ من قال ماذا، بل المجموع فقط.', salawat: 'صلاة على النبي', dhikr: 'ذكر', juz: 'جزء مقروء', total: (n) => `المجموع: ${n}`, opt: 'لا تحتسب لمساتي', err: 'تعذّر تحميل العدّاد.' },
+  az: { title: 'Ümmət bu gün', lead: 'Saytda bu gün birlikdə deyilən zikrlər — kimin nə dediyi saxlanmır, yalnız ümumi say.', salawat: 'salavat', dhikr: 'zikr', juz: 'oxunan cüz', total: (n) => `İndiyə qədər: ${n}`, opt: 'Mənim toxunuşlarım sayılmasın', err: 'Sayğacı yükləmək alınmadı.', first: 'Bu gün ilk zikri siz edin — toxunuşunuz burada görünəcək.' },
+  en: { title: 'The ummah today', lead: 'Remembrance said together on the site today — nobody’s actions are stored, only the total.', salawat: 'salawat', dhikr: 'dhikr', juz: 'juz read', total: (n) => `All time: ${n}`, opt: 'Don’t count my taps', err: 'Could not load the counter.', first: 'Be the first to remember Allah today — your taps will show here.' },
+  ru: { title: 'Умма сегодня', lead: 'Зикры, сказанные вместе на сайте сегодня, — кто что сказал, не сохраняется, только общий счёт.', salawat: 'салаватов', dhikr: 'зикров', juz: 'прочитано джузов', total: (n) => `Всего: ${n}`, opt: 'Не учитывать мои нажатия', err: 'Не удалось загрузить счётчик.', first: 'Сделайте первый зикр сегодня — ваши нажатия появятся здесь.' },
+  tr: { title: 'Ümmet bugün', lead: 'Sitede bugün birlikte söylenen zikirler — kimin ne dediği saklanmaz, yalnızca toplam.', salawat: 'salavat', dhikr: 'zikir', juz: 'okunan cüz', total: (n) => `Bugüne kadar: ${n}`, opt: 'Dokunuşlarım sayılmasın', err: 'Sayaç yüklenemedi.', first: 'Bugün ilk zikri siz yapın — dokunuşlarınız burada görünecek.' },
+  ar: { title: 'الأمة اليوم', lead: 'الأذكار التي قيلت معًا على الموقع اليوم — لا يُحفظ من قال ماذا، بل المجموع فقط.', salawat: 'صلاة على النبي', dhikr: 'ذكر', juz: 'جزء مقروء', total: (n) => `المجموع: ${n}`, opt: 'لا تحتسب لمساتي', err: 'تعذّر تحميل العدّاد.', first: 'كن أول من يذكر الله اليوم — ستظهر لمساتك هنا.' },
 }
 const ICON = { salawat: 'sparkle', dhikr: 'dhikr', juz: 'quran' }
 const fmt = (n, lang) => Number(n || 0).toLocaleString(lang === 'ar' ? 'ar-u-nu-latn' : lang)
@@ -47,6 +47,8 @@ export default function UmmahCounter({ lang = 'az' }) {
     return () => { alive = false; clearInterval(id); clearInterval(tick); window.removeEventListener('qm-ummah', onFlush) }
   }, [])
 
+  const KEYS = ['salawat', 'dhikr', 'juz']
+  const allZero = Boolean(data) && KEYS.every(k => !(data.today?.[k] || 0) && !(mine[k] || 0))
   const toggleOff = (v) => { setOff(v); try { if (v) localStorage.setItem(UMMAH_OFF_KEY, '1'); else localStorage.removeItem(UMMAH_OFF_KEY) } catch { /* */ } }
 
   return (
@@ -56,7 +58,10 @@ export default function UmmahCounter({ lang = 'az' }) {
         <h2 id="um-title" className="um__title"><Icon name="globe" size={18} /> {t.title}</h2>
         <p className="um__lead">{t.lead}</p>
       </div>
-      {err && !data ? <p className="um__lead" role="alert">{t.err}</p> : (
+      {err && !data ? <p className="um__lead" role="alert">{t.err}</p> : allZero ? (
+        // Bu gün hələ heç kim zikr etməyib — üç sıfır əvəzinə dəvət
+        <p className="um__empty" data-testid="ummah-empty"><Icon name="sparkle" size={18} /> {t.first}</p>
+      ) : (
         <ul className="um__stats">
           {['salawat', 'dhikr', 'juz'].map(k => (
             <li key={k} className="um__stat">

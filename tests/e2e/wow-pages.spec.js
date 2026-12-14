@@ -361,3 +361,14 @@ test('ümmət sayğacı: bu günün cəmi, toxunuş dərhal artır və serverə 
   await expect.poll(() => posts.length, { timeout: 8000 }).toBeGreaterThan(0)
   expect(posts.reduce((a, p) => a + p.n, 0)).toBe(2)
 })
+
+test('ümmət sayğacı: bu gün hamısı sıfırdırsa üç sıfır yox, dəvət göstərilir; toxunuşdan sonra rəqəmlər', async ({ page }) => {
+  // fixtures.js standart cavabı: today hamısı 0
+  await page.goto('/dhikr')
+  await settle(page)
+  const u = page.getByTestId('ummah-counter')
+  await expect(u.getByTestId('ummah-empty')).toBeVisible()
+  await expect(u.getByTestId('ummah-salawat')).toHaveCount(0)
+  await page.locator('.dhikr-tap-btn').first().click()
+  await expect(u.getByTestId('ummah-empty')).toHaveCount(0, { timeout: 3000 })
+})
