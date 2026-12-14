@@ -8,6 +8,7 @@ import { shortMatn } from '../../src/utils/hadithMatn.js'
 
 const require = createRequire(import.meta.url)
 const dh = require('../../server/daily-hadith.js')
+const MT = Object.fromEntries(['az', 'en', 'ru', 'tr'].map(l => [l, require(`../../src/data/hadithMt/${l}.json`)]))
 const { validPrefs } = require('../../server/push.js')
 
 describe('Günün hədisi (server/daily-hadith.js)', () => {
@@ -19,12 +20,21 @@ describe('Günün hədisi (server/daily-hadith.js)', () => {
       const id = String(h.id)
       expect(ids.has(id)).toBe(true)
       expect(gradeOf(by.az.get(id), SUNAN_GRADES).g).toBe('s')   // saytın öz qiymət qaydası (Sünən: Albani)
-      for (const l of ['az', 'en', 'ru', 'tr', 'ar']) { expect(h.t[l]).toBeTruthy(); expect(h.src[l]).toBeTruthy() }
+      for (const l of ['az', 'en', 'ru', 'tr', 'ar']) expect(h.src[l]).toBeTruthy()
       // ərəbcə — matn, sonu şərh / ikinci isnaddan əvvəl kəsilib, dırnaq işarələri atılıb (shortMatn)
       expect(h.t.ar).toBe(shortMatn(by.ar.get(id)))
       for (const l of ['az', 'en', 'ru', 'tr']) {
-        expect(h.t[l]).toBe(by[l].get(id).text)
-        expect(by[l].get(id).he).toBe(h.he)
+        const x = by[l].get(id)
+        if (x.text && x.he) {
+          // HadeethEnc — olduğu kimi; AI tərcüməsi HE-ni əvəz etmir
+          expect(h.t[l]).toBe(x.text)
+          expect(x.he).toBe(h.he)
+          expect(h.mt?.[l]).toBeUndefined()
+        } else {
+          // HE yoxdursa — AI tərcüməsi ayrıca sahədə (2026-12-14), t-də yoxdur
+          expect(h.t[l]).toBeUndefined()
+          expect(h.mt[l]).toBe(MT[l][id])
+        }
       }
     }
     for (const l of ['az', 'en', 'ru', 'tr']) expect(dh.LIST.HE_VERSION[l]).toMatch(/^\d+\.\d+\.\d+$/)
@@ -34,8 +44,17 @@ describe('Günün hədisi (server/daily-hadith.js)', () => {
     expect(a.id).toBe(b.id)
     expect(a.id).not.toBe(c.id)
   })
+  it('bildiriş: AI tərcüməsi (HE yoxdursa) etiket sətri ilə; əlavə dil → ingiliscə', () => {
+    const h = dh.LIST.find(x => x.mt?.az && x.mt?.en)
+    expect(dh.buildHadithMessage('az', h).body).toBe(`${h.mt.az}\n— Süni intellekt tərcüməsi — əsli ərəbcədir`)
+    expect(dh.buildHadithMessage('de', h).body).toBe(`${h.mt.en}\n— AI translation — the Arabic is the original`)
+    expect(dh.buildHadithMessage('ar', h).body).toBe(h.t.ar)
+    // HE olan dildə AI işlənmir
+    const mix = dh.LIST.find(x => x.mt?.az && x.t.en)
+    if (mix) expect(dh.buildHadithMessage('en', mix).body).toBe(`${mix.t.en}\n— Translation: HadeethEnc.com (v${dh.LIST.HE_VERSION.en})`)
+  })
   it('bildiriş: başlıq + mənbə, keçid dilə görə; əlavə dil → ingiliscə', () => {
-    const h = dh.LIST[0]
+    const h = dh.LIST.find(x => !x.mt)
     const az = dh.buildHadithMessage('az', h)
     expect(az.title).toContain('Günün hədisi')
     expect(az.link).toBe(`/hadith/${h.id}`)

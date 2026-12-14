@@ -20,6 +20,7 @@
 import { parseSurahRef, localizeSource } from './sourceNames.js'
 import { uniqueHadithsFor } from './uniqueHadiths.js'
 import { shortMatn } from './hadithMatn.js'
+import { hadithTr } from './hadithMt.js'
 
 export const MIN_QUERY = 2
 
@@ -472,12 +473,14 @@ export function buildSources(data, lang, pages = []) {
     // Ərəbcə — hadith-api mətninin matnı (isnadsız, sonu şərh / ikinci isnaddan əvvəl kəsilib — shortMatn); tərcümə yalnız HadeethEnc.com (he — id, nəticədə istinad).
     // Tərcümə yoxdursa əsas mətn ərəbcədir.
     const matn = shortMatn(h)
-    const tr = !isAr && h.he ? String(h.text || '') : ''
+    // HE yoxdursa AI tərcüməsi (h.mt — utils/hadithMt.js); nəticədə etiketlə göstərilir (mt: dil)
+    const t = isAr ? null : hadithTr(h, lang)
+    const tr = t ? t.text : ''
     const text = tr || matn
     const ar = tr ? matn : ''
     const source = h.source || ''
     src.hadith.push({
-      type: 'hadith', id: 'h:' + h.id, text, ar, source, cat: h.cat, ...(tr ? { he: h.he } : {}),
+      type: 'hadith', id: 'h:' + h.id, text, ar, source, cat: h.cat, ...(t?.kind === 'he' ? { he: h.he } : {}), ...(t?.kind === 'mt' ? { mt: t.lang } : {}),
       fields: [[text, 1.5], [source, 1], [srcAlt(source), 1], [ar, 1.2]],
     })
   }

@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import fs from 'fs'
 import { pathToFileURL } from 'url'
 import { execFileSync } from 'child_process'
 // Əlavə dillərin interfeys lüğəti — 5 dilli obyektlərin qeydiyyatı (src/utils/uiText.js)
@@ -36,7 +37,12 @@ function dailyPoolsPlugin() {
       files.forEach(f => this.addWatchFile(f))
       if (!cache) {
         const [{ QUOTES }, { DUAS_DATA }, { buildDailyPools, localizeDailyPools }] = await Promise.all(files.map(load))
-        cache = { pools: buildDailyPools(QUOTES, DUAS_DATA), localizeDailyPools }
+        // Hədisin AI tərcüməsi (HE yoxdursa, etiketlə) — src/data/hadithMt/<dil>.json
+        const MT = Object.fromEntries(['az', 'en', 'ru', 'tr'].map((l) => {
+          const f = path.resolve('src/data/hadithMt', `${l}.json`)
+          return [l, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {}]
+        }))
+        cache = { pools: buildDailyPools(QUOTES, DUAS_DATA, MT), localizeDailyPools }
       }
       return Object.entries(cache.localizeDailyPools(cache.pools, lang))
         .map(([k, v]) => `export const ${k} = JSON.parse(${JSON.stringify(JSON.stringify(v))})`)
@@ -89,14 +95,17 @@ function hadithLangPlugin() {
         const [{ HADITHS, HADITH_MERGED }, { buildHadithLangData, buildHadithMergeKeys }, { SUNAN_GRADES }] = await Promise.all(files.slice(0, 3).map(load))
         cache = { HADITHS, HADITH_MERGED, buildHadithLangData, buildHadithMergeKeys, SUNAN_GRADES }
       }
+      // AI tərcüməsi (HE olmayan hədislər, etiketlə göstərilir) — src/data/hadithMt/<dil>.json (scripts/build-hadith-mt.mjs)
+      const mtFile = path.resolve('src/data/hadithMt', `${lang}.json`)
+      const mt = fs.existsSync(mtFile) ? (this.addWatchFile(mtFile), JSON.parse(fs.readFileSync(mtFile, 'utf8'))) : {}
       const data = lang === 'keys'
         ? cache.buildHadithMergeKeys(cache.HADITHS)
-        : cache.buildHadithLangData(cache.HADITHS, lang, cache.SUNAN_GRADES, cache.HADITH_MERGED)
+        : cache.buildHadithLangData(cache.HADITHS, lang, cache.SUNAN_GRADES, cache.HADITH_MERGED, mt)
       // JSON.parse böyük obyekt literalından tez parse olunur (V8 tövsiyəsi)
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(data))})`
     },
     handleHotUpdate({ file, server }) {
-      if (!files.includes(path.resolve(file))) return
+      if (!files.includes(path.resolve(file)) && !path.resolve(file).startsWith(path.resolve('src/data/hadithMt'))) return
       cache = null
       for (const l of HADITH_MODS) {
         const mod = server.moduleGraph.getModuleById('\0' + HADITH_PREFIX + l + '.js')

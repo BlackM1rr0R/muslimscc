@@ -55,8 +55,9 @@ test('yatma: tünd ekran, addımlar mənbələri ilə, təsbih 33/33/34, Mülk y
   // 1 — dəstəmaz: hədis 1063 (Buxari 247) + dəstəmaz bələdçisinə keçid
   await expect(stepHeading(page)).toBeFocused()
   await expect(stepHeading(page)).toHaveText('Wudu')
-  // 2026-12-11: ingiliscə HadeethEnc tərcüməsi yoxdur — ərəbcə + "lisenziyalı tərcümə yoxdur" qeydi
-  await expect(page.getByTestId('slr-hadith-1063').getByTestId('he-none')).toContainText('No licensed translation')
+  // ingiliscə HadeethEnc tərcüməsi yoxdur — 2026-12-14: AI tərcüməsi etiketlə (src/data/hadithMt)
+  await expect(page.getByTestId('slr-hadith-1063').getByTestId('hadith-mt')).toHaveText('AI translation — the Arabic is the original')
+  await expect(page.getByTestId('slr-hadith-1063').getByTestId('he-none')).toHaveCount(0)
   await expect(page.getByTestId('slr-hadith-1063')).toContainText('Source: Bukhari 247')
   await expect(page.getByTestId('slr-wudu-link')).toHaveAttribute('href', '/en/prayerguide#wudu')
   await page.getByTestId('slr-next').click()

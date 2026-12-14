@@ -10,6 +10,7 @@ import {
   highlightSegments, snippetSegments, hasArabic,
 } from '../utils/search'
 import { localizeSource, QURAN_WORD } from '../utils/sourceNames'
+import { mtLabel, mtLabelLang } from '../utils/hadithMt'
 import { loadHadithData, hadithLangOf } from '../utils/hadithData'
 import { HE_CREDIT, heUrl } from '../utils/heCredit'
 import Icon from './Icon'
@@ -425,7 +426,7 @@ function copyTextOf(item, lang) {
     case 'hadith':
     case 'dua':
     case 'quran':
-      return [item.text, item.ar, src && `— ${src}`, item.he && `${pickUi(HE_CREDIT, lang, 'en').by} — ${heUrl(lang, item.he)}`].filter(Boolean).join('\n')
+      return [item.text, item.mt && `— ${mtLabel(item.mt)}`, item.ar, src && `— ${src}`, item.he && `${pickUi(HE_CREDIT, lang, 'en').by} — ${heUrl(lang, item.he)}`].filter(Boolean).join('\n')
     default:
       return ''
   }
@@ -795,6 +796,8 @@ function SearchDialog({ onClose, setPage, initialQuery }) {
           {isOpen && type === 'dua' && it.translit && <div className="gs-opt-translit" dir="ltr">{it.translit}</div>}
           {meta && <div className="gs-opt-meta"><bdi>{meta}</bdi></div>}
           {isOpen && type === 'hadith' && it.he && <div className="gs-opt-meta" data-testid="gs-he-credit">{pickUi(HE_CREDIT, lang, 'en').by}</div>}
+          {/* AI tərcüməsi (HE yoxdursa) — etiket həmişə (utils/hadithMt.js) */}
+          {type === 'hadith' && it.mt && <div className="gs-opt-meta" data-testid="hadith-mt" lang={mtLabelLang(it.mt)}>{mtLabel(it.mt)}</div>}
           {isOpen && type === 'quran' && !it.local && it.translator && (
             <div className="gs-opt-meta">{L.translation}: {it.translator}</div>
           )}

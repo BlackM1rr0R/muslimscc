@@ -50,14 +50,21 @@ export function peekHadithData(lang) {
 
 // 2026-12-11 (sahibin qərarı): tərcümə YALNIZ HadeethEnc.com-dandır. Əlavə dildə hər hədisin (he — HadeethEnc id)
 // həmin dildəki tərcüməsi /data/hadith-he/<dil>.json-dan (scripts/build-hadith-sources.mjs) olduğu kimi; yoxdursa
-// text boşdur — kart ərəbcəni və "lisenziyalı tərcümə yoxdur" qeydini göstərir (ingiliscəyə düşmür).
+// text boşdur — kart ərəbcəni və ingiliscə AI tərcüməsini (etiketlə) və ya "lisenziyalı tərcümə yoxdur" qeydini göstərir.
 async function loadExtra(l) {
   const [base, he] = await Promise.all([
     loadHadithData('en'),
     fetch(`/data/hadith-he/${l}.json`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() }),
   ])
   const t = he?.t || {}
-  return { ...base, lang: l, list: base.list.map(h => ({ ...h, text: (h.he && t[h.he]) || '' })) }
+  // 2026-12-14: HE yoxdursa ingiliscə AI tərcüməsi (en modulunun mt sahəsi; HE-si olan en sətrində mt yoxdur) —
+  // ingiliscə etiketlə (utils/hadithMt.js → mtLang 'en')
+  return {
+    ...base, lang: l, list: base.list.map(({ mt, ...h }) => {
+      const text = (h.he && t[h.he]) || ''
+      return { ...h, text, ...(!text && mt ? { mt, mtLang: 'en' } : {}) }
+    }),
+  }
 }
 
 /** Dilin hədis məlumatı: { lang, list, aliases: Map, keysOf(id) }. */

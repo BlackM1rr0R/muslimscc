@@ -242,13 +242,15 @@ export function customHadithKeyHashes(ar, azText, source) {
  *             ərəbcədə text === ar olanda text yazılmır (yükləyici bərpa edir)
  *   aliases — [[atılan id, saxlanılan id], ...] (hadithAliases ilə eyni)
  */
-export function buildHadithLangData(HADITHS, lang, sunanGrades = {}, merged = {}) {
+export function buildHadithLangData(HADITHS, lang, sunanGrades = {}, merged = {}, mt = {}) {
   const info = hadithInfo(HADITHS)
   const list = uniqueHadithsFor(HADITHS, lang).map(h => {
     // m — matnın başlanğıcı (ar-da simvol indeksi), he — HadeethEnc id (tərcümə + istinad üçün); text '' — bu dildə
     // lisenziyalı tərcümə yoxdur
     const row = { id: h.id, cat: h.cat, source: h.source, ar: h.ar, text: h.text || '', ...(h.m ? { m: h.m } : {}), ...(h.he ? { he: h.he } : {}) }
     if (row.text === row.ar && row.ar) delete row.text
+    // mt — AI tərcüməsi (src/data/hadithMt/<dil>.json, utils/hadithMt.js): yalnız HE tərcüməsi olmayan hədisdə, ayrıca sahə
+    if (lang !== 'ar' && !(row.text && row.he) && mt[h.id]) row.mt = mt[h.id]
     // Dərəcə kodu (utils/hadithGrade.js): g / gb / ga — yoxdursa yazılmır
     Object.assign(row, gradeOf(h, sunanGrades))
     return row

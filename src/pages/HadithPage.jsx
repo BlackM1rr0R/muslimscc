@@ -5,7 +5,8 @@ import ShareCardButton from '../components/ShareCardButton'
 import HadithMemorize, { MEM_T, memorizeStatus } from '../components/HadithMemorize'
 import { FULL_T, narratorParts, hasFull } from '../utils/hadithFull'
 import { HADITH_HE_EXPL } from '../data/hadithFull'
-import { HeCredit, HeNone, HadithAr } from '../components/HeCredit'
+import { HeCredit, HeNone, HadithAr, MtLabel } from '../components/HeCredit'
+import { hadithTr, mtWithLabel } from '../utils/hadithMt'
 import { HE_CREDIT, heUrl } from '../utils/heCredit'
 import { shortMatn } from '../utils/hadithMatn'
 import HeroOrnament from '../components/HeroOrnament'
@@ -353,9 +354,12 @@ const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggl
   const b = pickUi(BTN_LABELS, lang, 'en')
   // Ərəbcədə hadith.text elə hadith.ar-ın özüdür — eyni mətni iki dəfə göstərməyək.
   // 2026-12-11: tərcümə yalnız HadeethEnc.com-dandır (he — onun id-si) — istinadla; admin hədisinin öz mətni var
+  // 2026-12-14: HE yoxdursa AI tərcüməsi (hadith.mt) — etiketlə (utils/hadithMt.js); HE həmişə üstündür
   const text = (hadith.text || '').trim()
-  const showBody = text && text !== (hadith.ar || '').trim()
   const isLocal = !hadith._custom
+  const mt = isLocal && lang !== 'ar' ? hadithTr(hadith, lang, trLang) : null
+  const ai = mt?.kind === 'mt' ? mt : null
+  const showBody = !ai && text && text !== (hadith.ar || '').trim()
   const heId = isLocal && showBody ? hadith.he : null
   const source = localizeSource(hadith.source, lang)
   return (
@@ -391,10 +395,12 @@ const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggl
           <ReportErrorButton compact kind="hadith" refText={`${source || ''} #${displayNum}`.trim()} className="hadith-report-btn" />
         </div>
       </div>
-      <HadithAr className="hadith-arabic ui-arabic" ar={hadith.ar} m={isLocal ? hadith.m : 0} split={isLocal} />
+      <HadithAr className="hadith-arabic ui-arabic" ar={hadith.ar} m={isLocal ? hadith.m : 0} id={isLocal ? siteIdOf(hadith) : null} split={isLocal} />
       {showBody && <p className="hadith-text" lang={trLang || lang}>{hadith.text}</p>}
       {heId && <HeCredit lang={lang} trLang={trLang} id={heId} />}
-      {isLocal && !showBody && lang !== 'ar' && <HeNone lang={lang} />}
+      {ai && <p className="hadith-text hadith-text--mt" lang={ai.lang}>{ai.text}</p>}
+      {ai && <MtLabel l={ai.lang} />}
+      {isLocal && !showBody && !ai && lang !== 'ar' && <HeNone lang={lang} />}
       {/* v6.9: ravi (səhabə) və tam mətn — hadith-api nəşrindən olduğu kimi */}
       {narr.length > 0 && (
         <p className="hadith-narr"><b>{fu.narr}:</b>{' '}
@@ -698,7 +704,10 @@ function HadithBody({ setPage }) {
     // Ərəbcədə "tərcümə" elə ərəb mətnidir — iki dəfə yazılmasın
     // Tərcümə (HadeethEnc) istinadı ilə birlikdə paylaşılır — şərt: mənbə aydın göstərilsin
     const credit = !hadith._custom && hadith.he ? `\n${pickUi(HE_CREDIT, lang, 'en').by} — ${heUrl(trLang, hadith.he)}` : ''
-    const body = hadith.text && hadith.text !== hadith.ar ? `${hadith.text}${credit}\n\n` : ''
+    // AI tərcüməsi (HE yoxdursa) — etiket sətri ilə
+    const ai = !hadith._custom && lang !== 'ar' ? hadithTr(hadith, lang, trLang) : null
+    const body = ai?.kind === 'mt' ? `${mtWithLabel(ai)}\n\n`
+      : hadith.text && hadith.text !== hadith.ar ? `${hadith.text}${credit}\n\n` : ''
     // Paylaşılan ərəbcə — matn (shortMatn: isnadsız, şərhsiz, dırnaq işarəsiz); admin hədisi — öz mətni
     const ar = hadith._custom ? hadith.ar : shortMatn(hadith)
     const text = `${ar}\n\n${body}— ${localizeSource(hadith.source, lang)}\n\n${brandName(lang)} — muslims.cc`
@@ -768,7 +777,7 @@ function HadithBody({ setPage }) {
   // Axtarış indeksi — hər hədis üçün bir dəfə (hər hərfdə yenidən yox).
   // Mənbə həm orijinal ("Buxari"), həm cari dildəki yazılışla ("Bukhari") tapılır.
   const index = useMemo(() => list.map(h => ({
-    hay: fold(`${h.text || ''}\n${h.source || ''}\n${localizeSource(h.source, lang)}`),
+    hay: fold(`${h.text || ''}\n${typeof h.mt === 'string' ? h.mt : ''}\n${h.source || ''}\n${localizeSource(h.source, lang)}`),
     ar: foldAr(h.ar),
   })), [list, lang])
 

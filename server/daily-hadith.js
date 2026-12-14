@@ -22,6 +22,22 @@ const heCredit = (lang) => {
   const v = LIST.HE_VERSION && LIST.HE_VERSION[lang]
   return v ? `${HE_BY[lang]} (v${v})` : HE_BY[lang]
 }
+// AI tərcüməsinin etiketi (sahibin qərarı, 2026-12-14) — src/utils/hadithMt.js → MT_LABEL ilə eyni
+// (tests/unit/hadith-mt.test.js). Əlavə dildə ingiliscə; ərəbcədə tərcümə yoxdur.
+const MT_LABEL = { az: 'Süni intellekt tərcüməsi — əsli ərəbcədir', en: 'AI translation — the Arabic is the original', ru: 'Перевод ИИ — оригинал на арабском', tr: 'Yapay zekâ çevirisi — aslı Arapçadır' }
+
+/**
+ * Hədisin tərcüməsi dildə: { text, kind: 'he' | 'mt', lang } | null (ərəbcə). HE (h.t) həmişə üstündür; yoxdursa AI
+ * (h.mt). Dildə heç biri yoxdursa (əlavə dil) — ingiliscə (HE, yoxdursa AI).
+ */
+function trOf(h, lang) {
+  if (lang === 'ar') return null
+  const one = (l) => (h.t && h.t[l] ? { text: h.t[l], kind: 'he', lang: l } : h.mt && h.mt[l] ? { text: h.mt[l], kind: 'mt', lang: l } : null)
+  return one(lang) || one('en')
+}
+/** Tərcümənin istinad / etiket sətri: HE — "Tərcümə: HadeethEnc.com (v…)", AI — MT_LABEL */
+const trCredit = (tr) => (!tr ? '' : tr.kind === 'mt' ? MT_LABEL[tr.lang] || MT_LABEL.en : heCredit(tr.lang))
+
 const STEP = 389   // siyahı uzunluğu ilə qarşılıqlı sadə — ardıcıl günlərdə qonşu hədislər düşməsin
 
 const gcd = (a, b) => (b ? gcd(b, a % b) : a)
@@ -42,11 +58,11 @@ function buildHadithMessage(lang, h) {
   const L = langOf(lang)
   const title = `📜 ${TITLE[L]} — ${h.src[L] || h.src.en}`
   // Mətn KƏSİLMİR (HadeethEnc şərti — dəyişiklik/silmə yoxdur): siyahı build zamanı TEXT_MAX-a sığanlardan seçilir
-  const text = h.t[L] || h.t.en
-  const credit = heCredit(h.t[L] ? L : 'en')
-  const body = L === 'ar' ? text : `${text}\n— ${credit}`
+  // AI tərcüməsi (HE yoxdursa) — etiket sətri ilə
+  const tr = trOf(h, L)
+  const body = L === 'ar' ? h.t.ar : `${tr.text}\n— ${trCredit(tr)}`
   const link = L === 'az' ? `/hadith/${h.id}` : `/${L}/hadith/${h.id}`
   return { title, body, link }
 }
 
-module.exports = { LIST, TITLE, HE_BY, heUrl, heCredit, hadithForDate, buildHadithMessage, langOf }
+module.exports = { LIST, TITLE, HE_BY, MT_LABEL, heUrl, heCredit, trOf, trCredit, hadithForDate, buildHadithMessage, langOf }

@@ -3,7 +3,8 @@
 //   <HeNone lang={uiLang} />
 import { pickUi } from '../utils/uiText'
 import { HE_CREDIT, heUrl, heVersion } from '../utils/heCredit'
-import { splitHadithAr, dropMatnMarkers } from '../utils/hadithMatn'
+import { splitHadithAr, dropMatnMarkers, noteText } from '../utils/hadithMatn'
+import { hadithTr, mtLabel, mtLabelLang } from '../utils/hadithMt'
 import '../styles/HeCredit.css'
 
 export function HeCredit({ lang, trLang, id, className = '' }) {
@@ -23,20 +24,26 @@ export function HeNone({ lang, className = '' }) {
   return <p className={`he-none ${className}`.trim()} data-testid="he-none">{t.none}</p>
 }
 
+/** AI tərcüməsinin etiketi (HE istinadı kimi kiçik, sönük sətir) — l: tərcümənin dili (əlavə dildə 'en') */
+export function MtLabel({ l, className = '' }) {
+  const t = mtLabel(l)
+  if (!t) return null
+  return <p className={`he-credit he-mt ${className}`.trim()} data-testid="hadith-mt" lang={mtLabelLang(l)}>{t}</p>
+}
+
 /**
- * Hədisin tərcüməsi (saytın hədis məlumatından və ya hadithSnippets-dən) + istinad; tərcümə yoxdursa qeyd.
- * h.text — sətir (cari dil) və ya { az, en, ru, tr }; h.he — HadeethEnc id. Ərəb dilində heç nə göstərilmir.
+ * Hədisin tərcüməsi (saytın hədis məlumatından və ya hadithSnippets-dən) + istinad; HE yoxdursa AI tərcüməsi etiketlə
+ * (utils/hadithMt.js); heç biri yoxdursa qeyd. h.text / h.mt — sətir (cari dil) və ya { az, en, ru, tr }; h.he —
+ * HadeethEnc id. Ərəb dilində heç nə göstərilmir.
  */
 export function HadithTr({ h, lang, trLang, className = '', noneClassName = '' }) {
   if (!h || lang === 'ar') return null
-  const l = trLang || lang
-  const raw = h.text && typeof h.text === 'object' ? h.text[l] : h.text
-  const text = String(raw || '').trim()
-  if (text && h.he && text !== String(h.ar || '').trim()) {
+  const tr = hadithTr(h, lang, trLang)
+  if (tr) {
     return (
       <>
-        <p className={className} lang={l} dir="auto">{text}</p>
-        <HeCredit lang={lang} trLang={l} id={h.he} />
+        <p className={className} lang={tr.lang} dir="auto">{tr.text}</p>
+        {tr.kind === 'he' ? <HeCredit lang={lang} trLang={tr.lang} id={tr.he} /> : <MtLabel l={tr.lang} />}
       </>
     )
   }
@@ -49,12 +56,13 @@ export function HadithTr({ h, lang, trLang, className = '', noneClassName = '' }
  * hadith-api-nin dırnaq/nöqtə işarələri (‏"‏ ‏.‏) atılır, sondakı şərh / ikinci isnad (müəllifin qeydi) hədisin
  * özü kimi yox, ayrıca sönük qeyd kimi göstərilir. Heç bir söz atılmır.
  */
-export function HadithAr({ ar, m = 0, split = false, className = 'ui-arabic', ...rest }) {
+export function HadithAr({ ar, m = 0, id = null, split = false, className = 'ui-arabic', ...rest }) {
   const s = String(ar || '')
   if (split) {
-    const p = splitHadithAr(s, m)
+    // id — matnın sonu əl ilə (data/hadithMatnEnd.js); <br> və yalnız «[رواه …]» olan qeyd göstərilmir (noteText)
+    const p = splitHadithAr(s, m, id)
     const isnad = dropMatnMarkers(p.isnad)
-    const note = dropMatnMarkers(p.note).replace(/^[\s.،,]+/, '')
+    const note = noteText(p.note)
     return (
       <>
         <p className={className} lang="ar" dir="rtl" {...rest}>

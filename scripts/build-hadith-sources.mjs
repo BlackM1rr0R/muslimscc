@@ -380,6 +380,9 @@ ${Object.entries(grades).map(([id, g]) => `  ${id}: ${q(g)},`).join('\n')}
   // yalnız sonun yerini göstərir) — content-review 2026-12-11
   const { matnOf, cutMatn } = await import(pathToFileURL(path.join(ROOT, 'src/utils/hadithMatn.js')).href)
   const { gradeOf } = await import(pathToFileURL(path.join(ROOT, 'src/utils/hadithGrade.js')).href)
+  // mt — AI tərcüməsi (src/data/hadithMt, scripts/build-hadith-mt.mjs): yalnız HE-si olmayan dildə, ayrıca sahə
+  const { loadMt, snippetMt, MT_LANGS } = await import(pathToFileURL(path.join(ROOT, 'scripts/build-hadith-mt.mjs')).href)
+  const MT = Object.fromEntries(MT_LANGS.map(l => [l, loadMt(l)]))
   const snippets = {}
   for (const [use, oldId] of SNIPPETS) {
     const fin = merged[oldId] ?? oldId
@@ -387,7 +390,8 @@ ${Object.entries(grades).map(([id, g]) => `  ${id}: ${q(g)},`).join('\n')}
     if (!r) throw new Error(`snippet ${use}: hədis ${oldId} göstərilmir (gizlədilib)`)
     const source = `${BOOK_AZ[r.c]} ${r.n}`
     const text = Object.fromEntries(BASE.filter(l => r.t[l]).map(l => [l, r.t[l]]))
-    snippets[fin] = { id: fin, source, ar: cutMatn(matnOf(r), r.he ? heArOf(r.he) : ''), ...(r.he && Object.keys(text).length ? { he: r.he } : {}), text, g: gradeOf({ id: fin, source }, grades) }
+    const mt = snippetMt(fin, text, MT)
+    snippets[fin] = { id: fin, source, ar: cutMatn(matnOf(r), r.he ? heArOf(r.he) : '', 0, fin), ...(r.he && Object.keys(text).length ? { he: r.he } : {}), text, ...(Object.keys(mt).length ? { mt } : {}), g: gradeOf({ id: fin, source }, grades) }
   }
   fs.writeFileSync(path.join(ROOT, 'src/data/hadithSnippets.js'), `// AVTOMATİK YARADILIB — scripts/build-hadith-sources.mjs (əl ilə dəyişməyin)
 // Kiçik vidjetlərin hədisləri — src/data/hadiths.js qeydinin OLDUĞU KİMİ surəti (1 MB-lıq faylı yükləməsinlər deyə):

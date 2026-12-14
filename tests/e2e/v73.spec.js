@@ -54,9 +54,10 @@ test('bir mudd su: saniyə ilə hesab, mənbə göstərilir', async ({ page, con
   await mw.getByTestId('mw-seconds').fill('60')
   await mw.getByRole('button', { name: 'Hesabla' }).click()
   await expect.poll(async () => Number(await mw.getAttribute('data-litres'))).toBeGreaterThan(7)
-  // 2026-12-11: hədis saytın mənbəsindən (hadithSnippets 1602 — Əbu Davud 93), HadeethEnc tərcüməsi yoxdur → qeyd
+  // 2026-12-11: hədis saytın mənbəsindən (hadithSnippets 1602 — Əbu Davud 93), HadeethEnc tərcüməsi yoxdur →
+  // 2026-12-14: AI tərcüməsi etiketlə
   await expect(mw.getByTestId('mw-hadith')).toContainText('Əbu Davud 93')
-  await expect(mw.getByTestId('mw-hadith').getByTestId('he-none')).toBeVisible()
+  await expect(mw.getByTestId('mw-hadith').getByTestId('hadith-mt')).toHaveText('Süni intellekt tərcüməsi — əsli ərəbcədir')
   expectCleanConsole(consoleProblems)
 })
 

@@ -141,7 +141,7 @@ describe('instagram — məzmun, caption, "Səhih" qaydası', () => {
     expect(ig.hadithContent('az', bm, 'https://muslims.cc').ref).toBe(`${bm.src.az} · Səhih · ${heCredit('az')}`)
     expect(ig.hadithContent('en', bm, 'https://muslims.cc').ref).toBe(`${bm.src.en} · Sahih · ${heCredit('en')}`)
     expect(heCredit('az')).toMatch(/^Tərcümə: HadeethEnc\.com \(v\d+\.\d+\.\d+\)$/)
-    const other = LIST.find((h) => !ig.isBukhariMuslim(h.src.az))
+    const other = LIST.find((h) => !ig.isBukhariMuslim(h.src.az) && !h.mt)
     if (other) expect(ig.hadithContent('az', other, 'https://muslims.cc').ref).toBe(`${other.src.az} · ${heCredit('az')}`)
     for (const d of IG_DATA.duas) expect(d.sahih).toBe(ig.isBukhariMuslim(d.src.az))
     const dua = IG_DATA.duas.find((d) => !d.sahih)

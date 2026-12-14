@@ -90,7 +90,8 @@ describe('qısa göstərişlərin çıxışı', () => {
 describe('splitHadithAr — tam səhifə: isnad + matn + qeyd', () => {
   it('heç nə atılmır: isnad + matn + note === ar; matn işarəsiz === shortMatn', () => {
     for (const h of HADITHS.ar) {
-      const p = splitHadithAr(h.ar, h.m)
+      // id — matnın sonu əl ilə (src/data/hadithMatnEnd.js)
+      const p = splitHadithAr(h.ar, h.m, h.id)
       expect(p.isnad + p.matn + p.note, `${h.id}`).toBe(h.ar)
       expect(stripMatnMarkers(p.matn), `${h.id}`).toBe(shortMatn(h))
       expect(dropMatnMarkers(p.matn), `${h.id}`).not.toMatch(/"|‏/)

@@ -97,8 +97,11 @@ describe('hədis tərcümələri — yalnız HadeethEnc.com', () => {
     for (const id of WRONG) expect(heOf.has(HADITH_MERGED[id] ?? id), `#${id}`).toBe(false)
     for (const L of LANGS) for (const h of HADITHS[L]) if (WRONG.includes(h.id)) expect(h.text, `#${h.id} ${L}`).toBe('')
     // Günün hədisi yalnız yoxlanmış cütlərdən
-    for (const d of DAILY) expect(heOf.get(d.id), `daily #${d.id}`).toBe(String(d.he))
-    for (const id of [1286, 1900, 1978]) expect(DAILY.some((d) => d.id === id), `daily #${id}`).toBe(false)
+    // (2026-12-14: HE-si heç bir dildə olmayan hədis yalnız AI tərcüməsi ilə — he yoxdur)
+    for (const d of DAILY) if (d.he) expect(heOf.get(d.id), `daily #${d.id}`).toBe(String(d.he))
+    for (const d of DAILY) if (!d.he) expect(heOf.has(d.id), `daily #${d.id}`).toBe(false)
+    // səhv HE cütləri günün hədisində HE ilə yoxdur (2026-12-14: yalnız AI tərcüməsi ilə ola bilər — he-siz)
+    for (const id of [1286, 1900, 1978]) expect(DAILY.some((d) => d.id === id && d.he), `daily #${id}`).toBe(false)
   })
 
   it('hePairCheck: fərqli ravi, HE-də artıq söz və birləşdirilmiş rəvayətlər rədd olunur', () => {

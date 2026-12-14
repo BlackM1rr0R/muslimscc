@@ -14,6 +14,9 @@
 //     KƏSİLMƏDƏN: hər 4 dildə tərcüməsi olan və hər biri TEXT_MAX-a sığan hədislər seçilir
 //     (bildiriş mətni kəsilmir — server/daily-hadith.js);
 //   • yalnız SƏHİH (utils/hadithGrade.js → gradeOf), saytda öz səhifəsi olan (/hadith/<id>).
+// 2026-12-14 (sahibin qərarı): HE tərcüməsi olmayan dildə AI tərcüməsi (src/data/hadithMt/<dil>.json) — AYRICA sahədə
+//   (mt.az/en/ru/tr), t-yə yazılmır; HE həmişə üstündür. Hər 4 dildə HE və ya AI tərcüməsi (≤ TEXT_MAX) olan hədislər
+//   seçilir. Göndəriş (push / Telegram / Instagram) AI mətninə etiket sətri əlavə edir (server/daily-hadith.js → MT_LABEL).
 // ═══════════════════════════════════════════════════════
 import fs from 'node:fs'
 import path from 'node:path'
@@ -33,6 +36,10 @@ const TR = ['az', 'en', 'ru', 'tr']
 const LANGS = [...TR, 'ar']
 const ids = new Set(HADITH_IDS.map(String))
 const by = Object.fromEntries(TR.map(l => [l, new Map(HADITHS[l].map(h => [String(h.id), h]))]))
+const MT = Object.fromEntries(TR.map((l) => {
+  const f = path.join(ROOT, 'src', 'data', 'hadithMt', `${l}.json`)
+  return [l, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {}]
+}))
 
 export function buildList() {
   const out = []
@@ -43,19 +50,26 @@ export function buildList() {
     if (!matnOf(h) || matnOf(h).length > AR_MAX) continue
     const ar = shortMatn(h)
     if (!ar) continue
-    const t = {}, src = {}
+    const t = {}, src = {}, mt = {}
     let he = null, ok = true
     for (const l of TR) {
       const x = by[l].get(id)
       const text = String(x?.text || '').trim()
-      if (!text || !x.he || text.length > TEXT_MAX || (he && x.he !== he)) { ok = false; break }
-      he = x.he
-      t[l] = text
+      if (text && x.he) {
+        // HadeethEnc — kəsilmir: sığmırsa hədis seçilmir (AI tərcüməsi HE-ni əvəz etmir)
+        if (text.length > TEXT_MAX || (he && x.he !== he)) { ok = false; break }
+        he = x.he
+        t[l] = text
+        continue
+      }
+      const m = String(MT[l][id] || '').trim()
+      if (!m || m.length > TEXT_MAX) { ok = false; break }
+      mt[l] = m
     }
     if (!ok) continue
     t.ar = ar
     for (const l of LANGS) src[l] = localizeSource(h.source, l)
-    out.push({ id: Number(id), he: String(he), t, src })
+    out.push({ id: Number(id), ...(he ? { he: String(he) } : {}), t, ...(Object.keys(mt).length ? { mt } : {}), src })
   }
   return out
 }
@@ -65,7 +79,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const v = Object.fromEntries(TR.map(l => [l, HADITH_HE_VERSION[l] || null]))
   const header = `// AVTOMATİK YARADILIB — scripts/build-daily-hadith.mjs (əl ilə dəyişməyin)
 // "Günün hədisi" siyahısı: yalnız səhih, saytda səhifəsi olan hədislər. t.ar — hadith-api ərəb mətninin matnı (şərhsiz, işarəsiz),
-// t.az/en/ru/tr — HadeethEnc.com tərcüməsi OLDUĞU KİMİ (he — id; HE_VERSION — versiya). Oxuyan: server/daily-hadith.js
+// t.az/en/ru/tr — HadeethEnc.com tərcüməsi OLDUĞU KİMİ (he — id; HE_VERSION — versiya); mt.<dil> — HE olmayan dildə AI
+// tərcüməsi (etiketlə göndərilir). Oxuyan: server/daily-hadith.js
 'use strict'
 `
   fs.writeFileSync(path.join(ROOT, 'server', 'daily-hadith-data.js'),

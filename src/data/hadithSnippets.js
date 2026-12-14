@@ -9,6 +9,12 @@ export const HADITH_SNIPPETS = {
   "source": "Buxari 645",
   "ar": "صَلاَةُ الْجَمَاعَةِ تَفْضُلُ صَلاَةَ الْفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً",
   "text": {},
+  "mt": {
+   "az": "Camaatla qılınan namaz tək qılınan namazdan iyirmi yeddi dərəcə üstündür.",
+   "en": "Prayer in congregation is superior to the prayer of a person alone by twenty-seven degrees.",
+   "ru": "«Намаз в коллективе превосходит намаз в одиночку на двадцать семь степеней».",
+   "tr": "Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha faziletlidir."
+  },
   "g": {
    "g": "s",
    "gb": "bukhari"
@@ -40,6 +46,9 @@ export const HADITH_SNIPPETS = {
    "ru": "Абу Хурайра (да будет доволен им Аллах) передаёт, что Пророк (мир ему и благословение Аллаха) сказал: «Каждый день, когда рабы [Аллаха] встают утром, непременно нисходят два ангела. Один из них говорит: “О Аллах, даруй расходующему [ради Тебя] благое возмещение!” А второй говорит: “О Аллах, пошли удерживающему ущерб!”».",
    "tr": "Ebu Hureyre –radıyallahu anh-’dan rivayet edildiğine göre Nebi -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Kulların sabaha eriştiği her gün, gökten iki melek iner. Onlardan biri: 'Allah'ım! Hayır yolunda harcayan (infak eden) kişiye harcadığının yerine yenisini ver' diye dua eder. Diğeri de: 'Allah'ım! Cimrilik edip vermeyenin malını telef et (yok et)' diye beddua eder.»"
   },
+  "mt": {
+   "az": "Qulların səhərə çıxdığı elə bir gün yoxdur ki, iki mələk enməsin. Onlardan biri deyər: Allahım, xərcləyənə əvəzini ver! Digəri isə deyər: Allahım, əsirgəyənə tələfat ver!"
+  },
   "g": {
    "g": "s",
    "gb": "bukhari"
@@ -50,6 +59,12 @@ export const HADITH_SNIPPETS = {
   "source": "Muslim 656",
   "ar": "مَنْ صَلَّى الْعِشَاءَ فِي جَمَاعَةٍ فَكَأَنَّمَا قَامَ نِصْفَ اللَّيْلِ وَمَنْ صَلَّى الصُّبْحَ فِي جَمَاعَةٍ فَكَأَنَّمَا صَلَّى اللَّيْلَ كُلَّهُ",
   "text": {},
+  "mt": {
+   "az": "Kim işa namazını camaatla qılarsa, sanki gecənin yarısını namazla keçirmişdir. Kim sübh namazını camaatla qılarsa, sanki bütün gecəni namaz qılmışdır.",
+   "en": "Whoever prays the night ('Isha') prayer in congregation, it is as if he stood (in prayer) for half the night; and whoever prays the dawn prayer in congregation, it is as if he prayed the whole night.",
+   "ru": "«Тот, кто совершил ночной намаз (‘иша) в коллективе, словно выстаивал (в молитве) половину ночи, а тот, кто совершил утренний намаз в коллективе, словно молился всю ночь».",
+   "tr": "Kim yatsı namazını cemaatle kılarsa gecenin yarısını namazla geçirmiş gibidir. Kim de sabah namazını cemaatle kılarsa bütün geceyi namazla geçirmiş gibidir."
+  },
   "g": {
    "g": "s",
    "gb": "muslim"
@@ -65,6 +80,9 @@ export const HADITH_SNIPPETS = {
    "ru": "Абу Хурайра (да будет доволен им Аллах) передаёт, что Пророк (мир ему и благословение Аллаха) сказал: «Кто подаст в качестве милостыни что-нибудь, подобное финику, из своего имущества, приобретённого благим путём, — а Аллах не принимает ничего, кроме благого! — у того Аллах примет её Своей Правой рукой и станет выращивать [награду за] эту милостыню для подавшего её подобно тому, как любой из вас выращивает своего жеребёнка, пока не станет она размером с гору».",
    "tr": "Ebu Hureyre -radıyallahu anh'dan merfu olarak rivayet edildiğine göre Allah rasûlü -sallallahu aleyhi ve sellem- şöyle buyurmuştur: «Kim, helâl kazancından bir hurma kadar sadaka verirse, – ki Allah, helâlden başkasını kabul etmez– Allah o sadakayı sağı ile kabul eder. Sonra onu dağ gibi oluncaya kadar, herhangi birinizin tayını büyüttüğü gibi, sahibi adına ihtimamla büyütür.»"
   },
+  "mt": {
+   "az": "Kim pak qazancdan bir xurma dəyərində sədəqə verərsə — Allah isə yalnız pak olanı qəbul edər — həqiqətən, Allah onu sağ əli ilə qəbul edər, sonra sizdən birinin öz dayçasını bəslədiyi kimi onu sahibi üçün böyüdər, ta ki dağ kimi olar."
+  },
   "g": {
    "g": "s",
    "gb": "bukhari"
@@ -75,6 +93,12 @@ export const HADITH_SNIPPETS = {
   "source": "Muslim 857",
   "ar": "مَنْ تَوَضَّأَ فَأَحْسَنَ الْوُضُوءَ ثُمَّ أَتَى الْجُمُعَةَ فَاسْتَمَعَ وَأَنْصَتَ غُفِرَ لَهُ مَا بَيْنَهُ وَبَيْنَ الْجُمُعَةِ وَزِيَادَةُ ثَلاَثَةِ أَيَّامٍ وَمَنْ مَسَّ الْحَصَى فَقَدْ لَغَا",
   "text": {},
+  "mt": {
+   "az": "Kim dəstəmaz alıb dəstəmazını gözəl alarsa, sonra cüməyə gəlib dinləyərsə və susarsa, onun bu cümə ilə o biri cümə arasındakı və əlavə üç günün günahları bağışlanar. Kim xırda daşlara toxunarsa, boş iş görmüşdür.",
+   "en": "Whoever performs ablution and does it well, then comes to the Friday prayer, listens and remains silent, will be forgiven (for what is) between that and the (next) Friday, and three more days. And whoever touches the pebbles has engaged in idle talk.",
+   "ru": "«Тот, кто совершил омовение, сделав это наилучшим образом, затем пришёл на пятничный намаз, слушал и молчал, тому будет прощено (то, что было) между ним и (прошлой) пятницей и ещё три дня. А тот, кто трогал камешки, тот совершил пустое».",
+   "tr": "Kim abdest alır ve abdestini güzel alır, sonra Cumaya gelir, dinler ve susarsa, onunla diğer Cuma arasındaki (günahları) ve fazladan üç günün (günahları) bağışlanır. Kim çakıl taşlarına dokunursa boş iş yapmış olur."
+  },
   "g": {
    "g": "s",
    "gb": "muslim"
@@ -85,6 +109,12 @@ export const HADITH_SNIPPETS = {
   "source": "Tirmizi 492",
   "ar": "مَنْ أَتَى الْجُمُعَةَ فَلْيَغْتَسِلْ",
   "text": {},
+  "mt": {
+   "az": "Kim cüməyə gələrsə, qüsl alsın.",
+   "en": "Whoever comes to the Friday prayer, let him take a bath (ghusl).",
+   "ru": "Кто приходит на пятничную молитву, пусть совершит полное омовение.",
+   "tr": "«Cumaya gelen kimse gusül alsın.»"
+  },
   "g": {
    "g": "s",
    "gb": "albani"
@@ -111,6 +141,12 @@ export const HADITH_SNIPPETS = {
   "source": "Muslim 854",
   "ar": "خَيْرُ يَوْمٍ طَلَعَتْ عَلَيْهِ الشَّمْسُ يَوْمُ الْجُمُعَةِ فِيهِ خُلِقَ آدَمُ وَفِيهِ أُدْخِلَ الْجَنَّةَ وَفِيهِ أُخْرِجَ مِنْهَا",
   "text": {},
+  "mt": {
+   "az": "Üzərinə günəş doğan ən xeyirli gün cümə günüdür: o gün Adəm yaradıldı, o gün Cənnətə daxil edildi və o gün oradan çıxarıldı.",
+   "en": "The best day on which the sun has risen is Friday. On it Adam was created, on it he was admitted into Paradise, and on it he was expelled from it.",
+   "ru": "Лучший день, в который восходило солнце, — пятница. В этот день был сотворён Адам, в этот день он был введён в Рай и в этот день был выведен из него.",
+   "tr": "«Üzerine güneşin doğduğu en hayırlı gün cuma günüdür. Âdem o gün yaratıldı, o gün cennete sokuldu ve o gün oradan çıkarıldı.»"
+  },
   "g": {
    "g": "s",
    "gb": "muslim"
@@ -137,6 +173,12 @@ export const HADITH_SNIPPETS = {
   "source": "Əbu Davud 93",
   "ar": "كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم يَغْتَسِلُ بِالصَّاعِ وَيَتَوَضَّأُ بِالْمُدِّ",
   "text": {},
+  "mt": {
+   "az": "Allahın Rəsulu ﷺ bir sa (su) ilə qüsl edər, bir müdd ilə dəstəmaz alardı.",
+   "en": "The Messenger of Allah ﷺ used to take a bath (ghusl) with a sa‘ and perform ablution with a mudd.",
+   "ru": "Посланник Аллаха ﷺ совершал полное омовение одним са‘ (воды), а малое омовение — одним муддом.",
+   "tr": "Allah Resûlü ﷺ bir sâ' ile gusleder, bir müd ile abdest alırdı."
+  },
   "g": {
    "g": "s",
    "gb": "albani"

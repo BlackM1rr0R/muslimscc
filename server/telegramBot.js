@@ -394,11 +394,14 @@ function createTelegramBot({
     // Dərəcə yalnız Buxari / Müslim üçün yazılır — saytın 1-ci qaydası (src/utils/hadithGrade.js → gradeOf, eyni ifadə).
     // Sünən rəvayətlərinin hökmü (Albani və s.) siyahıda yoxdur — uydurulmur; "Saytda aç" səhifəsində göstərilir.
     const bm = /^(Buxari|Muslim|Müslim)\b/.test(String(h.src.az || '')) && !/Ədəb əl-Müfrəd/.test(String(h.src.az || ''))
-    const body = [`<b>📜 ${esc(dailyHadith.TITLE[hl])}</b>`, '', esc(h.t[hl] || h.t.en), '', `— ${esc(h.src[hl] || h.src.en)}${bm ? ` · ${esc(SAHIH[hl])}` : ''}`]
+    // Tərcümə: HE (h.t) üstündür, yoxdursa AI (h.mt) — etiket sətri ilə (daily-hadith.js → trOf / MT_LABEL)
+    const tr = dailyHadith.trOf(h, hl)
+    const body = [`<b>📜 ${esc(dailyHadith.TITLE[hl])}</b>`, '', esc(tr ? tr.text : h.t.ar), '', `— ${esc(h.src[hl] || h.src.en)}${bm ? ` · ${esc(SAHIH[hl])}` : ''}`]
     // Tərcümə — HadeethEnc.com (lisenziya: mənbə + versiya + keçid); ərəbcədə tərcümə yoxdur
-    if (hl !== 'ar' && h.he) {
-      const tl = h.t[hl] ? hl : 'en'
-      body.push(`<a href="${esc(dailyHadith.heUrl(tl, h.he))}">${esc(dailyHadith.heCredit(tl))}</a>`)
+    if (tr && tr.kind === 'he' && h.he) {
+      body.push(`<a href="${esc(dailyHadith.heUrl(tr.lang, h.he))}">${esc(dailyHadith.heCredit(tr.lang))}</a>`)
+    } else if (tr && tr.kind === 'mt') {
+      body.push(esc(dailyHadith.trCredit(tr)))
     }
     return { text: body.join('\n'), kb: linkKb(L, link) }
   }

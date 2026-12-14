@@ -14,6 +14,8 @@
 // Bu fayl React-dan və brauzerdən asılı deyil.
 // ═══════════════════════════════════════════════════════
 
+import { MT_LABEL } from './hadithMt.js'
+
 export const TEXT_LANGS = ['az', 'en', 'ru', 'tr']
 /** Ayrıca hovuz modulu olan dillər (əlavə dillərin interfeysi "en"-dir — src/utils/uiText.js) */
 export const POOL_LANGS = [...TEXT_LANGS, 'ar']
@@ -41,7 +43,7 @@ const pickFields = (obj, keys) => {
  * @returns {{ AYAH_POOL: Array, HADITH_POOL: Array, DUA_POOL: Array }}
  *   yalnız zolağın oxuduğu sahələr: quote → ar, text, source, he (HadeethEnc id); dua → ar, source, az/en/ru/tr
  */
-export function buildDailyPools(QUOTES, DUAS_DATA) {
+export function buildDailyPools(QUOTES, DUAS_DATA, MT = null) {
   const AYAH_POOL = preferShort(QUOTES.filter(q => q.cat === 'quran' && q.ar && q.source), q => q.text, 140)
   // Hədis sitatının tərcüməsi yalnız HadeethEnc-dəndir, bəzisində heç yoxdur (ərəbcə + mənbə) — onda qısalıq ərəbcəyə görə
   const HADITH_POOL = preferShort(QUOTES.filter(q => q.cat === 'hadith' && q.ar && q.source),
@@ -51,7 +53,14 @@ export function buildDailyPools(QUOTES, DUAS_DATA) {
   const D_FIELDS = ['ar', 'source', ...TEXT_LANGS]
   return {
     AYAH_POOL: AYAH_POOL.map(q => pickFields(q, Q_FIELDS)),
-    HADITH_POOL: HADITH_POOL.map(q => pickFields(q, Q_FIELDS)),
+    // mt — AI tərcüməsi (src/data/hadithMt/<dil>.json; hid — saytın hədisi): yalnız HE tərcüməsi olmayan dildə.
+    // Seçim (preferShort) yalnız HE mətninə görədir — AI tərcüməsi günün elementini dəyişmir.
+    HADITH_POOL: HADITH_POOL.map(q => {
+      const o = pickFields(q, Q_FIELDS)
+      const mt = MT && q.hid != null ? Object.fromEntries(TEXT_LANGS.filter(l => !q.text?.[l] && MT[l]?.[q.hid]).map(l => [l, MT[l][q.hid]])) : {}
+      if (Object.keys(mt).length) o.mt = mt
+      return o
+    }),
     DUA_POOL: DUA_POOL.map(d => pickFields(d, D_FIELDS)),
   }
 }
@@ -82,6 +91,8 @@ export function localizeDailyPools(pools, lang) {
     const o = { ar: q.ar, source: q.source }
     const t = withT ? q.text?.[lang] : undefined
     if (t) { o.t = t; if (q.he) o.source = `${q.source} · HadeethEnc.com` }
+    // HE yoxdursa AI tərcüməsi — mənbə sətrində etiketlə (utils/hadithMt.js)
+    else if (withT && q.mt?.[lang]) { o.t = q.mt[lang]; o.source = `${q.source} · ${MT_LABEL[lang]}` }
     return o
   }
   return {

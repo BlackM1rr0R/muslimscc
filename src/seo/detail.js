@@ -624,7 +624,7 @@ export function detailJsonLd(key, lang, param) {
     // Tərcümə (abstract) yalnız HadeethEnc-dəndir — istinadı ilə (creditText: HadeethEnc.com; Organization url/logo tələb edir)
     const tr = lang !== 'ar' && h.text && h.he
     // Sitat — isnad + matn (dırnaq işarəsiz); sondakı müəllif şərhi hədisin özü deyil, sitata daxil edilmir
-    const p = splitHadithAr(h.arText, h.m)
+    const p = splitHadithAr(h.arText, h.m, h.id)
     main = { '@type': 'Quotation', text: dropMatnMarkers(`${p.isnad} ${p.matn}`) || m.intro, ...(tr ? { abstract: h.text, creditText: 'HadeethEnc.com' } : {}), citation: h.src, inLanguage: 'ar', url }
   } else if (key === 'hisn') {
     // Zikr — kitabdan sitat (Quotation, isPartOf: Book); mətn və təxric ar.json-dan olduğu kimi

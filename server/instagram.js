@@ -288,12 +288,14 @@ const linkFor = (origin, lang, p) => `${origin}${lang === 'az' ? '' : `/${lang}`
 function hadithContent(lang, h, origin) {
   const ar = h.t && h.t.ar
   if (!ar) return null
-  const text = lang === 'ar' ? '' : (h.t[lang] || '')
-  if (lang !== 'ar' && !text) return null
+  // Tərcümə: HE (h.t) üstündür, yoxdursa AI (h.mt) — AI mətninə etiket sətri əlavə olunur (sahibin qərarı, 2026-12-14)
+  const tr = lang === 'ar' ? null : (h.t[lang] ? { text: h.t[lang], kind: 'he' } : h.mt && h.mt[lang] ? { text: h.mt[lang], kind: 'mt' } : null)
+  if (lang !== 'ar' && !tr) return null
+  const text = !tr ? '' : tr.kind === 'mt' ? `${tr.text}\n— ${dailyHadith.MT_LABEL[lang]}` : tr.text
   const src = h.src[lang] || h.src.en
   const sahih = isBukhariMuslim(h.src.az)
   // Tərcümə — HadeethEnc.com: istinad mənbə sətrindədir (kartda və caption-da), versiya ilə
-  const credit = lang === 'ar' ? '' : dailyHadith.heCredit(lang)
+  const credit = !tr || tr.kind !== 'he' ? '' : dailyHadith.heCredit(lang)
   const ref = [sahih ? `${src} · ${SAHIH[lang]}` : src, credit].filter(Boolean).join(' · ')
   return { kind: 'hadith', key: `hadith:${h.id}`, title: TITLES.hadith[lang], ar, text, ref, link: linkFor(origin, lang, `/hadith/${h.id}`) }
 }
@@ -957,7 +959,8 @@ function createInstagram(opts = {}) {
   // Karuselin rəng teması — bütün dəst bir tema, həftəyə görə növbələşir (dawn → day → night)
   const carouselColour = (dateKey) => CAROUSEL_COLOURS[mod(weekOf(dateKey), CAROUSEL_COLOURS.length)]
   let bmList = null
-  const bukhariMuslim = () => (bmList || (bmList = dailyHadith.LIST.filter((h) => isBukhariMuslim(h.src.az))))
+  // Karusel əvvəlki kimi yalnız hər 4 dildə HadeethEnc tərcüməsi olan hədislərdən (AI tərcüməli — mt — daxil deyil)
+  const bukhariMuslim = () => (bmList || (bmList = dailyHadith.LIST.filter((h) => isBukhariMuslim(h.src.az) && !h.mt)))
   let ayahPool = null
   const carouselAyahRefs = () => (ayahPool || (ayahPool = dailyAyah.AYAH_REFS.filter((r) => { const p = dailyAyah.parseRef(r); return p && !(p.a === 1 && p.s >= 67) })))
   const retitle = (c, theme, L) => (c ? { ...c, title: CAROUSEL_TITLE[theme][L] } : c)

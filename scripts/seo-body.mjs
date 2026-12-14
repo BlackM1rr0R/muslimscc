@@ -42,7 +42,8 @@ import { prayerCity, cityName, citySlug, monthTable, isAzCity, WORLD_PAGE_CITIES
 import { G_MONTHS } from '../src/utils/hijri.js'
 import { BABY_NAMES, nameIn } from '../src/data/babyNames.js'
 import { HADITH_IDS } from '../src/seo/hadithIds.js'
-import { splitHadithAr, dropMatnMarkers } from '../src/utils/hadithMatn.js'
+import { splitHadithAr, dropMatnMarkers, noteText } from '../src/utils/hadithMatn.js'
+import { MT_LANGS, mtLabel } from '../src/utils/hadithMt.js'
 import { HISN_DUA_IDS } from '../src/seo/hisnIds.js'
 import { QIBLA_GUIDE, QIBLA_GUIDE_TXT, QIBLA_SOURCES } from '../src/data/guides/QiblaPage.js'
 import { MOSQUE_GUIDE, MOSQUE_GUIDE_TXT, MOSQUE_SOURCES } from '../src/data/guides/MosqueFinderPage.js'
@@ -629,6 +630,15 @@ function babyNamesBody(lang) {
 // ═══ Hədis (/hadith/<id>, v6.8) — yalnız saytın yoxlanmış datası: ərəbcə mətn, tərcümə, mənbə, dərəcə ═══
 // 2026-12-11 (sahibin qərarı): ərəb mətni hadith-api ərəb nəşrindən OLDUĞU KİMİ (isnadla), tərcümə və şərh YALNIZ
 // HadeethEnc.com-dan (istinad + versiya + keçid). Tərcüməsiz dil versiyası noindex-dir — statik məzmunu yazılmır.
+// AI tərcüməsi (src/data/hadithMt/<dil>.json — scripts/build-hadith-mt.mjs); HE-dən ayrıca
+const HADITH_MT = {}
+function hadithMtOf(lang, id) {
+  if (!MT_LANGS.includes(lang)) return ''
+  if (!HADITH_MT[lang]) {
+    try { HADITH_MT[lang] = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'data', 'hadithMt', `${lang}.json`), 'utf8')) } catch { HADITH_MT[lang] = {} }
+  }
+  return HADITH_MT[lang][id] || ''
+}
 function heCreditHtml(lang, id) {
   const t = HE_CREDIT[lang] || HE_CREDIT.en
   const v = heVersion(lang)
@@ -648,9 +658,9 @@ function hadithExplBlock(lang, id) {
 // SPA-dakı HadithAr split ilə eyni (utils/hadithMatn → splitHadithAr); hadith-api dırnaq işarələri atılır, söz atılmır
 function hadithArHtml(h) {
   if (!h.arText) return ''
-  const p = splitHadithAr(h.arText, h.m)
+  const p = splitHadithAr(h.arText, h.m, h.id)
   const isnad = dropMatnMarkers(p.isnad)
-  const note = dropMatnMarkers(p.note).replace(/^[\s.،,]+/, '')
+  const note = noteText(p.note)
   return `<blockquote lang="ar" dir="rtl" class="seo-static__ar">${isnad ? `<span class="hadith-isnad">${esc(isnad)}</span> ` : ''}${esc(dropMatnMarkers(p.matn))}</blockquote>` +
     (note ? `<p lang="ar" dir="rtl" class="hadith-ar-note">${esc(note)}</p>` : '')
 }
@@ -663,11 +673,14 @@ function hadithBody(lang, id) {
   const i = HADITH_IDS.indexOf(String(id))
   const near = (j, label) => (j >= 0 && j < HADITH_IDS.length ? { href: pathFor('hadith', lang, HADITH_IDS[j]), label, name: detailMeta('hadith', lang, HADITH_IDS[j])?.crumb || '' } : null)
   const tr = lang !== 'ar' && h.text && h.he
+  // HE yoxdursa AI tərcüməsi etiketlə (sahibin qərarı, 2026-12-14); robots / hreflang dəyişmir — yalnız HE-yə görədir
+  const ai = !tr && lang !== 'ar' ? hadithMtOf(lang, id) : ''
   return shell(lang,
     detailCrumbs('hadith', lang, id) +
     `<header><h1>${esc(m.h1)}</h1></header>` +
     hadithArHtml(h) +
     (tr ? `<p class="seo-static__lead">${esc(h.text)}</p>${heCreditHtml(lang, h.he)}` : '') +
+    (ai ? `<p class="seo-static__lead" lang="${lang}">${esc(ai)}</p><p><small>${esc(mtLabel(lang))}</small></p>` : '') +
     facts([[T.src, h.src], [T.gradeL, hadithGradeText(h.grade, lang)],
       ...(narratorLine(id, lang) ? [[(FULL_T[lang] || FULL_T.en).narr, narratorLine(id, lang)]] : [])]) +
     hadithExplBlock(lang, id) +
