@@ -90,12 +90,19 @@ export default function HadithGalaxy({ list, cats, catsEn, lang = 'az', sourceOf
       ctx.beginPath(); ctx.arc(SX(s), SY(s), r, 0, Math.PI * 2); ctx.fill()
     })
     // adlar
+    // Dar ekranda (5 sütun ~70px) qonşu adlar üst-üstə düşürdü: tək sütunların adı bürcün altına
+    // yazılır, ad kətanın kənarından çıxmır (x sıxılır), sığmasa say atılır.
     ctx.globalAlpha = 1; ctx.textAlign = 'center'
+    const narrow = W < 600
     g.groups.forEach((gr, j) => {
       ctx.font = `${selGi === j ? 800 : 700} ${selGi === j ? 15 : 13}px system-ui, sans-serif`
-      const gx = X(gr.cx), gy = Y(gr.cy) - gr.r * cell - 12
+      const below = narrow && (j % 5) % 2 === 1
+      const gy = below ? Math.min(H - 6, Y(gr.cy) + gr.r * cell + 22) : Y(gr.cy) - gr.r * cell - 12
       ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(6,10,26,.85)'
-      const label = `${cats[gr.k]} · ${gr.items.length}`
+      let label = `${cats[gr.k]} · ${gr.items.length}`
+      if (narrow && ctx.measureText(label).width > (W / 5) * 2 - 8) label = cats[gr.k]
+      const half = ctx.measureText(label).width / 2 + 4
+      const gx = Math.min(W - half, Math.max(half, X(gr.cx)))
       ctx.strokeText(label, gx, gy); ctx.fillStyle = selGi === j ? '#ffd979' : `hsl(${gr.hue},70%,82%)`; ctx.fillText(label, gx, gy)
     })
   }, [g, sel, tick, cats])

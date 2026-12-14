@@ -10,7 +10,7 @@
 // • Yerləşmə: sabit toxumla sadə qüvvə modeli (hər açılışda eyni şəkil).
 // • Toxun/klik → həmin kök axtarılır (səhifənin öz siyahısı açılır). Klaviatura: Tab + Enter.
 // ═══════════════════════════════════════════════════════
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { pickUi } from '../utils/uiText'
 import { rootAyahIndex } from '../utils/quranRoots'
 import '../styles/TopicSky.css'
@@ -51,6 +51,17 @@ function layout(nodes, edges) {
 export default function TopicSky({ roots, topics, lang = 'az', active, onPick }) {
   const t = pickUi(T, lang)
   const [hover, setHover] = useState(null)
+  // Dar ekranda (≤600px) şəkil ~0.4 miqyasında idi (yazılar ~5px) — viewBox ulduzların sahəsinə sıxılır.
+  // Prerender və ilk render tam viewBox ilə (hidrasiya uyğun); dar ekran mount-dan sonra
+  const [narrow, setNarrow] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia ? window.matchMedia('(max-width: 600px)') : null
+    if (!mq) return undefined
+    const on = () => setNarrow(mq.matches)
+    on()
+    mq.addEventListener?.('change', on)
+    return () => mq.removeEventListener?.('change', on)
+  }, [])
   const g = useMemo(() => {
     if (!roots) return null
     const { rootAyahs } = rootAyahIndex(roots)
@@ -68,7 +79,11 @@ export default function TopicSky({ roots, topics, lang = 'az', active, onPick })
     const E = [...keep]
     const pos = layout(nodes, E)
     const max = Math.max(...nodes.map(n => n.set.size))
-    return { nodes: nodes.map((n, i) => ({ ...n, ...pos[i], r: 6 + 16 * Math.sqrt(n.set.size / max) })), edges: E }
+    const out = nodes.map((n, i) => ({ ...n, ...pos[i], r: 6 + 16 * Math.sqrt(n.set.size / max) }))
+    // Ulduzların tutduğu sahə (halə + yazı ilə) — dar ekranda viewBox buna sıxılır (şəkil böyüyür)
+    const x0 = Math.max(0, Math.min(...out.map(n => n.x - n.r * 2.4 - 40))), x1 = Math.min(W, Math.max(...out.map(n => n.x + n.r * 2.4 + 40)))
+    const y0 = Math.max(0, Math.min(...out.map(n => n.y - n.r * 2.4))), y1 = Math.min(H, Math.max(...out.map(n => n.y + n.r + 34)))
+    return { nodes: out, edges: E, box: `${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1 - x0).toFixed(0)} ${(y1 - y0).toFixed(0)}` }
   }, [roots, topics])
   if (!g) return null
   const focus = hover ?? g.nodes.findIndex(n => n.root === active)
@@ -79,7 +94,7 @@ export default function TopicSky({ roots, topics, lang = 'az', active, onPick })
   return (
     <figure className="tsky" data-testid="topic-sky">
       <figcaption className="tsky__cap"><strong>{t.title}</strong> <span>{t.lead}</span></figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="tsky__svg" role="group" aria-label={t.title}>
+      <svg viewBox={narrow ? g.box : `0 0 ${W} ${H}`} className="tsky__svg" role="group" aria-label={t.title}>
         <defs>
           <radialGradient id="tsky-glow"><stop offset="0" stopColor="#ffe9a8" stopOpacity=".9" /><stop offset="1" stopColor="#ffe9a8" stopOpacity="0" /></radialGradient>
         </defs>

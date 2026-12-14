@@ -74,6 +74,8 @@
 @keyframes rbn-fade { from { opacity: 0; } to { opacity: 1; } }
 .rbn-slip--empty { display: grid; place-items: center; min-height: 150px; color: var(--accent-text); opacity: .55; animation: none;
   border-style: dashed; }
+/* Tək sütunda (telefon) boş "vərəq" yer tutan qutu idi — küpün altındakı ipucu kifayətdir, gizlənir */
+@media (max-width: 759.98px) { .rbn-jarbox__right:has(> .rbn-slip--empty) { display: none; } }
 .rbn-slip__ar { margin: 0 0 10px; font-size: clamp(1.45rem, 1.1rem + 1.6vw, 2rem); line-height: 2; color: var(--text-strong); text-align: start; }
 .rbn-slip__tr { margin: 0 0 10px; color: var(--text-body); line-height: 1.6; }
 .rbn-slip__foot, .rbn-card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }

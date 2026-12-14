@@ -149,7 +149,7 @@ export default function WellArt({ sel, onPick, order, pump, lang, t }) {
         <path d={`M${PUMP.x + PUMP.w / 2 - 4} ${PUMP.y + PUMP.h / 2} h8 M${PUMP.x + PUMP.w / 2} ${PUMP.y + PUMP.h / 2 - 4} v8`} className="zz-pump__fan zz-pump__x" />
         <rect x={PUMP.x - 4} y={PUMP.y - 4} width={PUMP.w + 8} height={PUMP.h + 8} rx="6" className="zz-hl" />
       </g>
-      <text x="474" y={PIPE_Y + 18} textAnchor="end" className="zz-label">{t.toKudai} →</text>
+      <text x="474" y={PIPE_Y + 18} textAnchor="end" className="zz-label zz-label--kudai">{t.toKudai} →</text>
 
       {/* Su: bir dəfə «çəkilən» xətlər (son vəziyyət — tam görünür) */}
       <g className="zz-flow">

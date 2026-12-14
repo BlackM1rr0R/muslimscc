@@ -129,7 +129,19 @@
 .cb-block line { stroke: var(--text-muted); stroke-width: .6; opacity: .6; }
 .cb-qibla { stroke: var(--text-strong); stroke-width: 3; }
 .cb-me { fill: var(--brand); stroke: var(--surface-1); stroke-width: 2; }
-@media (max-width: 480px) { .cb-ctrl .s3-seg { flex-wrap: nowrap; overflow-x: auto; padding: 2px; } }
+@media (max-width: 480px) { .cb-ctrl .s3-seg { flex-wrap: nowrap; overflow-x: auto; padding: 2px; scrollbar-width: none; } }
+/* Sürüşən çip zolaqları: son kənarda yumşaq solğunlaşma — çip "kəsilmiş" görünmür, davamı olduğu bilinir */
+@media (max-width: 480px) {
+  .cb-ctrl .s3-seg, .s3-steps {
+    padding-inline-end: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  [dir="rtl"] .cb-ctrl .s3-seg, [dir="rtl"] .s3-steps {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
+  }
+}
 
 /* — Dairəvi şəhər — */
 .rc-ground { fill: #b9a274; }

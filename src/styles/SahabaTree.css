@@ -29,6 +29,9 @@ a:focus-visible .sct__node circle { stroke-width: 5; }
   .sct__list li { padding: 8px 0; line-height: 1.5; border-bottom: 1px solid var(--border); }
   .sct__list li:last-child { border-bottom: 0; }
   .sct__list a { display: inline-block; min-height: 32px; padding-block: 4px; font-weight: 700; }
+  /* Keçid adları (ui-link: kiçik şrift) və mətn adları (b) eyni ölçü və çəkidə */
+  .sct__list .ui-link, .sct__list b { font-family: inherit; font-size: inherit; font-weight: 700; }
+  .sct__list b { color: var(--text-strong); }
   .sct__list i { color: var(--text-secondary); }
   .sct__arr { display: inline-block; color: var(--accent-text, #8a6512); }
   [dir="rtl"] .sct__arr { transform: scaleX(-1); }

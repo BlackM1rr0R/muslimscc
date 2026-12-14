@@ -45,6 +45,8 @@ const reducedMotion = () => {
 }
 
 // "Ibrahim (Abraham)" → "Ibrahim" (dairənin içində qısa ad)
+// Latın adı dairədə yazılmayan (kiçik) dairələr — saya görə azalan sıra ilə (açar siyahı üçün)
+const SMALL = LAYOUT.circles.map((c, i) => (c.r < 46 ? i : -1)).filter(i => i >= 0).sort((a, b) => ITEMS[b].count - ITEMS[a].count)
 const shortName = (s) => { const i = String(s).indexOf(' ('); return i > 0 ? s.slice(0, i) : s }
 
 const RELATED = [
@@ -202,9 +204,11 @@ export default function QuranProphetsPage({ setPage }) {
                   const p = ITEMS[i]
                   // Ərəbcədə yerli ad ərəb adının təkrarıdır — göstərilmir
                   const big = c.r >= 46 && lang !== 'ar'
+                  // Kiçik dairədə uzun ərəbcə ad (məs. زكريا) sayın üstünə düşürdü — bir az kiçildilir
+                  const long = c.r < 46 && p.ar.replace(/[\u064B-\u0652\u0670]/g, '').length >= 5
                   return (
                     <button key={c.id} type="button" ref={el => { btnRefs.current[i] = el }}
-                      className={`qpr-b${big ? ' is-big' : ''}`} data-testid={`qpr-b-${c.id}`} data-count={p.count}
+                      className={`qpr-b${big ? ' is-big' : ''}${long ? ' is-long' : ''}`} data-testid={`qpr-b-${c.id}`} data-count={p.count}
                       aria-pressed={sel === c.id}
                       style={{ left: pct(c.x - c.r, LAYOUT.w), top: pct(c.y - c.r, LAYOUT.h), width: pct(2 * c.r, LAYOUT.w), height: pct(2 * c.r, LAYOUT.h),
                         '--fs': ((c.r / LAYOUT.w) * 100).toFixed(3) }}
@@ -218,6 +222,24 @@ export default function QuranProphetsPage({ setPage }) {
                   )
                 })}
               </div>
+              {/* Kiçik dairələrdə latın adı yoxdur — altda açar siyahı (vizual; ekran oxuyucu adı dairə düyməsindən eşidir).
+                  Toxunmaq dairə ilə eyni seçimi edir; klaviatura dairələrdən istifadə edir (tabIndex -1). */}
+              {lang !== 'ar' && (
+                <ul className="qpr-legend" aria-hidden="true" data-testid="qpr-legend">
+                  {SMALL.map(i => {
+                    const p = ITEMS[i]
+                    return (
+                      <li key={p.id}>
+                        <button type="button" tabIndex={-1} className={`qpr-legend__b${sel === p.id ? ' is-on' : ''}`} onClick={() => choose(p.id, { reveal: true })}>
+                          <span className="qpr-legend__ar" lang="ar" dir="rtl">{p.ar}</span>
+                          <span className="qpr-legend__nm">{shortName(nameOf(p))}</span>
+                          <span className="qpr-legend__n ui-num">{p.count}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
               <p className="qpr-field__keys">{t.keysHint}</p>
               <p className="qpr-field__total" data-testid="qpr-total">{t.total(TOTAL)}</p>
             </figure>

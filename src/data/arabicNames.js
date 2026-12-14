@@ -25,7 +25,7 @@ export const NAMES = [
   ['إبراهيم', ['Ibrahim', 'İbrahim', 'Ebrahim', 'Ибрагим', 'Ибрахим'], null],
   ['يوسف', ['Yusuf', 'Yousef', 'Yusif', 'Youssef', 'Юсуф', 'Юсиф'], null],
   ['إسماعيل', ['Ismail', 'İsmail', 'İsmayıl', 'Ismayil', 'Исмаил'], null],
-  ['إسحاق', ['Ishaq', 'Ishak', 'İshak', 'İshaq', 'Исхак'], null],
+  ['إسحاق', ['Ishaq', 'İshaq', 'Ishak', 'İshak', 'Исхак'], null],
   ['يعقوب', ['Yaqub', 'Yakub', 'Yaqoob', 'Yakup', 'Якуб'], null],
   ['موسى', ['Musa', 'Moussa', 'Муса'], null],
   ['عيسى', ['Isa', 'İsa', 'Eesa', 'Иса'], null],

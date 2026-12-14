@@ -7,6 +7,11 @@
 .ngx__core { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle, rgba(255, 231, 160, .95), rgba(226, 184, 87, .35) 55%, transparent 72%); color: #2a1d05; font-weight: 800; font-size: clamp(.7rem, 2vw, .95rem); }
 .ngx__orbit { position: absolute; inset: 0; transform: rotate(var(--a)); pointer-events: none; }
+/* "Sünnə" yazısı ulduzların üstündə qalır (böyük ulduz onu örtürdü); kliki ulduza ötürür */
+.ngx__core { z-index: 2; pointer-events: none; }
+.ngx__core span { text-shadow: 0 0 6px rgba(255, 236, 180, .9); }
+/* Telefon: ulduzlar kiçik kətanda nisbətən böyük idi — ölçü azaldılır */
+@media (max-width: 480px) { .ngx__star { width: calc(var(--s) * .8); height: calc(var(--s) * .8); } }
 .ngx__orbit::before { content: ''; position: absolute; left: calc(50% - var(--r)); top: calc(50% - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; border: 1px dashed rgba(180, 200, 255, .14); }
 .ngx__star { position: absolute; left: calc(50% + var(--r)); top: 50%; width: var(--s); height: var(--s); padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: none; pointer-events: auto; transform: translate(-50%, -50%); }
 .ngx__glow { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--c) 42%, transparent 70%); box-shadow: 0 0 18px 2px color-mix(in srgb, var(--c) 60%, transparent); transition: transform .3s ease; }

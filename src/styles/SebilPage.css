@@ -182,3 +182,13 @@
   .sb-map__list li { flex: 1 1 100%; }
   .sb-map__list .sb-chip { width: 100%; }
 }
+
+/* Telefon: kəsik (~0.68) və xəritə (~0.8) kiçik çəkilir — nömrələr və yazılar viewBox vahidində böyüdülür */
+@media (max-width: 600px) {
+  .sb-mark circle { r: 13px; }
+  .sb-mark text { font-size: 16px; }
+  .sb-pin__dot { r: 10px; }
+  .sb-pin__halo { r: 13px; }
+  .sb-pin text { font-size: 13px; }
+  .sb-sea-label { font-size: 13px; }
+}

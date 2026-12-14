@@ -2,7 +2,7 @@
 // /seerah — "Siyər — Peyğəmbərin ﷺ həyatı": Hicaz xəritəsi + zaman xətti
 //
 // • Məzmun: src/data/seerah.js (hər hadisənin Quran/Səhih hədis mənbəyi ilə; mətn sitat deyil).
-// • Masaüstündə xəritə yanda (sticky), telefonda yuxarıda yığcam (sticky); zaman xətti
+// • Masaüstündə xəritə yanda (sticky), telefonda yuxarıda tam endə (yapışqan deyil); zaman xətti
 //   sürüşdürüldükcə hadisənin yeri xəritədə işıqlanır (IntersectionObserver — layout oxunmur).
 //   Xəritədə və ya "Siyər yerləri" siyahısında yer seçiləndə həmin yerin hadisəsinə keçir
 //   (eyni yer yenə seçilərsə — onun növbəti hadisəsinə), başlığa fokus verilir.
@@ -123,9 +123,7 @@ export default function SeerahPage({ setPage }) {
   // Sürüşmə → aktiv hadisə: ekranın ortasındakı nazik zolağa girən hadisə
   useEffect(() => {
     if (typeof IntersectionObserver !== 'function') return undefined
-    // Telefonda xəritə yuxarıda yapışıqdır — "oxu zolağı" ondan aşağıda olmalıdır
-    let narrow = false
-    try { narrow = window.matchMedia('(max-width: 959px)').matches } catch { /* köhnə brauzer */ }
+    // "Oxu zolağı" ekranın ortasındadır (telefonda xəritə artıq yapışqan deyil — zaman xəttinin üstündədir)
     const io = new IntersectionObserver((entries) => {
       if (Date.now() < pinned.current) return
       const hit = entries.filter(en => en.isIntersecting)
@@ -133,7 +131,7 @@ export default function SeerahPage({ setPage }) {
       // Bir neçəsi birdən girərsə — sırada sonuncu (aşağı sürüşmə istiqaməti)
       hit.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
       setActive(hit[hit.length - 1].target.dataset.id)
-    }, { rootMargin: narrow ? '-62% 0px -30% 0px' : '-42% 0px -50% 0px', threshold: 0 })
+    }, { rootMargin: '-42% 0px -50% 0px', threshold: 0 })
     Object.values(items.current).forEach(el => io.observe(el))
     return () => io.disconnect()
   }, [])
@@ -143,7 +141,7 @@ export default function SeerahPage({ setPage }) {
     if (!el) return
     setActive(id)
     pinned.current = Date.now() + 900
-    // block: 'start' + CSS scroll-margin-top — telefonda yapışıq xəritənin altına düşür
+    // block: 'start' + CSS scroll-margin-top — başlığın altına düşür
     el.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' })
     if (focus) el.querySelector('h3')?.focus({ preventScroll: true })
   }, [])

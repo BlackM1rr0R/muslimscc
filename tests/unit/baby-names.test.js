@@ -27,6 +27,10 @@ describe('Müsəlman uşaq adları', () => {
     expect(nameIn(by('محمد'), 'ru')).toBe('Мухаммад')
     expect(nameIn(by('خالد'), 'tr')).toBe('Halit')
     expect(nameIn(by('محمد'), 'ar')).toBe('محمد')
+    // İshaq: "s+h" ingilis "ş"-i deyil — az yazılışı İ ilə (əvvəl ingiliscə "Ishaq" göstərilirdi)
+    expect(nameIn(by('إسحاق'), 'az')).toBe('İshaq')
+    expect(nameIn(by('إسحاق'), 'tr')).toBe('İshak')
+    expect(nameIn(by('إسحاق'), 'en')).toBe('Ishaq')
   })
   it('səhabə keçidləri', () => {
     expect(by('عمر').sahaba).toEqual(['umar-ibn-al-khattab'])

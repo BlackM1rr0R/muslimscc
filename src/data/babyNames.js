@@ -35,7 +35,10 @@ export function nameIn(n, lang) {
   const latin = v.filter(x => !has(x, /[А-Яа-яЁё]/))
   // azərbaycanca: ə-li variant → az hərfli (ü ö ş ç ğ ı İ x q) → ingilis yazılışına xas olmayan (kh, th, dh, sh, w, j, ou) ilk variant
   const azOk = (x) => !has(x, /kh|th|dh|sh|ou|[wWjJ]|Kh|Th|Dh|Sh/)
-  if (lang === 'az') return latin.find(x => has(x, /[Əə]/)) || latin.find(x => azOk(x) && has(x, /[üöşçğıİÜÖŞÇxXqQ]/)) || latin.find(azOk) || latin[0]
+  // "s+h" hərf birləşməsi də ola bilər (İs-haq): az hərfli variantda "sh" ingilis "ş"-i sayılmır
+  const azOk2 = (x) => !has(x, /kh|th|dh|ou|[wWjJ]|Kh|Th|Dh|Sh/)
+  if (lang === 'az') return latin.find(x => has(x, /[Əə]/)) || latin.find(x => azOk(x) && has(x, /[üöşçğıİÜÖŞÇxXqQ]/))
+    || latin.find(x => azOk2(x) && has(x, /[İüöşçğıÜÖŞÇ]/)) || latin.find(azOk) || latin[0]
   // türkcə: türk hərfli variant; yoxdursa — ingilis/azərbaycan yazılışına xas olmayan (kh, th, dh, w, q, x, ə) ilk variant
   const trOk = (x) => !has(x, /[ƏəxXqQwW]|kh|th|dh|Kh|Th|Dh/)
   if (lang === 'tr') return latin.find(x => has(x, /[ğışçöüİÖÜŞÇ]/) && trOk(x)) || latin.find(trOk) || latin[0]

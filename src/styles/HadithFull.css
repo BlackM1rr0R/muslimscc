@@ -20,6 +20,9 @@
 /* Kart: ravi sətri və "Tam mətn" düyməsi */
 .hadith-narr { margin: 0 0 6px; font-size: .86rem; color: var(--text-muted); }
 .hadith-narr b { color: var(--text-strong); font-weight: 600; }
+/* Ravi adı həmişə eyni çəkidə; profili olan ad əlavə olaraq keçiddir (rəng + alt xətt) */
+.hadith-narr__name, .hadith-narr .hadith-narr__link { font-weight: 600; }
+.hadith-narr__name { color: var(--text-body); }
 .hadith-full-btn {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
   padding: 4px 12px; margin: 2px 0 10px; border-radius: 999px; border: 1px solid var(--border);

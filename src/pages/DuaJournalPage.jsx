@@ -536,7 +536,7 @@ export default function DuaJournalPage({ setPage }) {
                 : <p className="dj-side__empty">{v.chartEmpty}</p>}
             </ChartFigure>
             <ChartFigure title={v.activity} sub={v.activitySub} note={v.activityNote}>
-              <ActivityHeatmap days={84} today={today}
+              <ActivityHeatmap days={84} today={today} className="dj-heat"
                 levelOf={(k) => Math.min(4, activity[k] || 0)}
                 titleOf={(k) => `${fmtDate(k)}: ${activity[k] || 0}`}
                 label={v.heatAria(actDays)} less={v.less} more={v.more} />

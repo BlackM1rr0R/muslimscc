@@ -24,6 +24,7 @@ import { EVENT as PROFILE_EVENT } from '../utils/profileCore'
 import '../styles/Account.css'
 import '../styles/ReadTogether.css'
 import '../styles/P3.css'
+import '../styles/GraveVisitsPage.css'
 
 const GRAVE_CHAPTER = 61
 const fmtDist = (m, lang) => {
@@ -287,11 +288,12 @@ export default function GraveVisitsPage() {
           <section className="ui-card acc-section" aria-labelledby="gv-dua-h">
             <h2 className="acc-section__title" id="gv-dua-h"><Icon name="hisn" size={18} /> {t.duaTitle}</h2>
             {showDua ? <HisnItems map={hisn} ids={[GRAVE_CHAPTER]} lang={lang} siteLang={siteLang} openLabel={t.openHisn} testId="gv-dua-all" />
-              : <div><button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" aria-expanded="false" onClick={() => setShowDua(true)} data-testid="gv-show-dua">{t.showDua}</button></div>}
+              : <div><button type="button" className="ui-btn ui-btn--secondary ui-btn--sm gv-cta" aria-expanded="false" onClick={() => setShowDua(true)} data-testid="gv-show-dua">{t.showDua} <Icon name="chevronDown" className="ui-btn__icon" /></button></div>}
           </section>
         )}
 
-        <p><a className="ui-btn ui-btn--ghost ui-btn--sm" href={`${pathFor('account', siteLang)}#loved`}><Icon name="clock" className="ui-btn__icon" /> {t.loved}</a></p>
+        {/* Görünüşü toxunula bilən: çərçivəli düymə + ox (əvvəl sadə qalın mətn kimi görünürdü) */}
+        <p><a className="ui-btn ui-btn--secondary ui-btn--sm gv-cta" href={`${pathFor('account', siteLang)}#loved`}><Icon name="clock" className="ui-btn__icon" /> {t.loved} <Icon name="chevron" className="ui-btn__icon ui-flip-rtl" /></a></p>
       </div>
     </div>
   )

@@ -50,6 +50,8 @@ export function treeStage(streak) {
 const COLS = 15
 const CELL = 40
 const ROW_H = 112
+// Hələ heç bir qeyd yoxdursa (yalnız toxumlar) sətirlər alçaq — boş hündür zolaqlar "sınıq" görünürdü
+const BARE_ROW_H = 48
 const TREE_W = 150
 // Dar ekranda (≤520px) 8 sütun × 4 sətir: hər günün toxunuş sahəsi (CELL) ekranda ≥24px qalır
 // (15 sütunda 360px-də ~15px idi)
@@ -57,15 +59,15 @@ const NARROW_COLS = 8
 const NARROW_MQ = '(max-width: 520px)'
 
 /** Bağçanın ölçüləri sütun sayına görə (saf funksiya — test olunur) */
-export function gardenLayout(cols = COLS, days = 30) {
+export function gardenLayout(cols = COLS, days = 30, rowH = ROW_H) {
   const rows = Math.ceil(days / cols)
   const W = TREE_W + cols * CELL + 10
-  const H = ROW_H * rows + 12 * (rows - 1) + 12
-  return { cols, rows, W, H, treeY: ROW_H * rows + 12 * (rows - 1) - 2 }
+  const H = rowH * rows + 12 * (rows - 1) + 12
+  return { cols, rows, W, H, treeY: rowH * rows + 12 * (rows - 1) - 2 }
 }
 
 /** Bir gün — bitki. x,y — torpaq nöqtəsi. */
-function Plant({ d, x, y, isToday, label, onPick }) {
+function Plant({ d, x, y, rowH, isToday, label, onPick }) {
   const leaves = []
   const total = d.performed + d.missed
   const stemH = d.state === 'excused' ? 22 : 14 + Math.min(5, Math.max(total, d.performed)) * 11
@@ -87,7 +89,7 @@ function Plant({ d, x, y, isToday, label, onPick }) {
       aria-label={label} onClick={onPick}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick() } }}>
       <title>{label}</title>
-      <rect x={x - CELL / 2} y={y - ROW_H + 8} width={CELL} height={ROW_H} className="pg-hit" />
+      <rect x={x - CELL / 2} y={y - rowH + 8} width={CELL} height={rowH} className="pg-hit" />
       {isToday && <ellipse cx={x} cy={y + 2} rx="16" ry="5" className="pg-today-glow" />}
       <ellipse cx={x} cy={y + 1} rx="9" ry="2.6" className="pg-soil" />
       {d.state === 'none' ? (
@@ -154,7 +156,9 @@ function PrayerGarden({ snap, periods, today, streak = 0, lang = 'az', onPick })
     mq.addEventListener?.('change', on)
     return () => mq.removeEventListener?.('change', on)
   }, [])
-  const { cols, rows, W, H, treeY } = gardenLayout(narrow ? NARROW_COLS : COLS, days.length)
+  const bare = days.every(d => d.state === 'none')
+  const rowH = bare ? BARE_ROW_H : ROW_H
+  const { cols, rows, W, H, treeY } = gardenLayout(narrow ? NARROW_COLS : COLS, days.length, rowH)
   const fmt = (k) => { const [, m, d] = k.split('-'); return `${Number(d)}.${m}` }
   const summary = fill(t.summary, { c: counts.complete || 0, p: counts.partial || 0, e: counts.excused || 0, s: streak })
 
@@ -174,16 +178,16 @@ function PrayerGarden({ snap, periods, today, streak = 0, lang = 'az', onPick })
             <stop offset="1" stopColor="var(--pg-ground-bot)" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {Array.from({ length: rows }, (_, r) => <rect key={r} x="0" y={ROW_H * (r + 1) - 2 + r * 12} width={W} height="22" rx="11" fill="url(#pg-ground)" />)}
+        {Array.from({ length: rows }, (_, r) => <rect key={r} x="0" y={rowH * (r + 1) - 2 + r * 12} width={W} height="22" rx="11" fill="url(#pg-ground)" />)}
         <Tree stage={stage} x={TREE_W / 2} y={treeY} />
         <text x={TREE_W / 2} y={H - 2} textAnchor="middle" className="pg-tree-cap">{t.tree}</text>
         {days.map((d, i) => {
           const r = Math.floor(i / cols), c = i % cols
           const x = TREE_W + c * CELL + CELL / 2
-          const y = ROW_H * (r + 1) + r * 12
+          const y = rowH * (r + 1) + r * 12
           const stateLabel = d.state === 'complete' ? t.complete : d.state === 'excused' ? t.excused : d.state === 'partial' ? t.partial : '—'
           const label = `${fmt(d.key)}: ${stateLabel}${d.state === 'partial' || d.state === 'complete' ? ` (${d.performed}/5${d.missed ? `, ${t.missed}: ${d.missed}` : ''})` : ''}${d.key === today ? ` · ${t.today}` : ''} — ${t.open}`
-          return <Plant key={d.key} d={d} x={x} y={y} isToday={d.key === today} label={label} onPick={() => onPick?.(d.key)} />
+          return <Plant key={d.key} d={d} x={x} y={y} rowH={rowH} isToday={d.key === today} label={label} onPick={() => onPick?.(d.key)} />
         })}
       </svg>
       <ul className="pg-legend">

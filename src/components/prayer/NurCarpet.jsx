@@ -22,7 +22,8 @@ const T = {
   ar: { title: 'سجادة النور', lead: (y) => `كل صلوات عام ${y}: كل عمود يوم، وكل عقدة صلاة.`, prayed: 'أُدّيت', qada: 'قضاء', excused: 'عذر', none: 'لم تُسجَّل', sum: (n, y) => `${y}: أُدّيت ${n} صلاة`, months: ['ينا', 'فبر', 'مار', 'أبر', 'ماي', 'يون', 'يول', 'أغس', 'سبت', 'أكت', 'نوف', 'ديس'] },
 }
 
-const CW = 10, CH = 4.4, G = 1, MG = 7, LEFT = 30, TOP = 16
+// LEFT — ay adları üçün sol zolaq (telefonda yazı böyüdülür, CSS)
+const CW = 10, CH = 4.4, G = 1, MG = 7, LEFT = 46, TOP = 16
 const ROW_H = PRAYERS.length * (CH + G) - G
 const W = LEFT + 31 * (CW + G) + 14, H = TOP + 12 * (ROW_H + MG) + 8
 

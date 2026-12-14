@@ -322,6 +322,9 @@
   .cal-day-h { font-size: var(--step-0); }
   .cal-day-g { font-size: 10px; }
   .cal-day-dot { top: 4px; inset-inline-end: 4px; width: 5px; height: 5px; }
+  /* Ay kiçik və küncdə — gün rəqəminin üstünə düşməsin */
+  .cal-moon { top: 3px; inset-inline-start: 3px; }
+  .cal-moon .cal-moon__svg { width: 9px; height: 9px; }
 
   /* Zəng düyməsi dairəvi (mətn gizli, aria-label var) */
   .cal-remind-btn { justify-content: center; width: var(--tap); min-width: var(--tap); height: var(--tap); padding: 0; border-radius: 50%; }
@@ -765,6 +768,8 @@ button.cal-up__card { cursor: pointer; }
 .cal-crescent__moon { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, rgba(243, 230, 181, 0.18), transparent 70%); }
 .cal-crescent .cal-moon__dark { fill: rgba(255, 255, 255, 0.08); }
 .cal-crescent .cal-moon__lit { fill: #f3e6b5; }
+/* Təzə ay demək olar tam qaradır — tünd fonda konturla görünsün */
+.cal-crescent .cal-moon__dark { stroke: rgba(243, 230, 181, 0.6); stroke-width: 4; }
 .cal-crescent__text { display: grid; gap: 2px; }
 .cal-crescent__note { color: rgba(243, 230, 181, 0.7); font-size: var(--step--2); font-weight: 500; }
 

@@ -29,7 +29,7 @@ async function open(page, path = '/en/islam-iman-ihsan') {
   return main
 }
 
-test('üç mərtəbə: sekmələr, klaviatura, dairəyə klik, panel və ayə, hündürlük sabit', async ({ page, consoleProblems }) => {
+test('üç mərtəbə: sekmələr, klaviatura, dairəyə klik, panel və ayə, gizli panel yer tutmur', async ({ page, consoleProblems }) => {
   const main = await open(page)
   await expect(main.getByRole('heading', { level: 1 })).toHaveText(TITLE_EN)
   const rings = main.getByTestId('dl-rings')
@@ -40,12 +40,15 @@ test('üç mərtəbə: sekmələr, klaviatura, dairəyə klik, panel və ayə, h
   await expect(visible().getByTestId('dl-ayah').first()).toHaveAttribute('data-range', '3:19')
   await expect(visible().locator('.kh-ayah__tr').first()).toBeVisible()
   await expect(visible().getByTestId('dl-ayah').first().locator('.kh-ayah__ref')).toHaveAttribute('href', /\/en\/quran\/3-[a-z-]+\?a=19$/)
-  const h0 = (await rings.locator('.dl-panels').boundingBox()).height
+  // B1: gizli panellər yer tutmur — hündürlük yalnız aktiv paneldir
+  const pBox = (await visible().boundingBox()).height
+  expect(Math.abs((await rings.locator('.dl-panels').boundingBox()).height - pBox)).toBeLessThan(2)
+  await expect(rings.locator('[data-testid="dl-panel"][data-on="false"]').first()).toBeHidden()
   await main.locator('[data-testid="dl-tab"][data-level="iman"]').click()
   await expect(rings).toHaveAttribute('data-level', 'iman')
   await expect(visible().getByTestId('dl-ayah').first()).toHaveAttribute('data-range', '2:177')
   await expect(visible().getByTestId('dl-gloss-link')).toHaveAttribute('href', '/en/glossary/iman')
-  expect(Math.abs((await rings.locator('.dl-panels').boundingBox()).height - h0)).toBeLessThan(2)
+  expect(Math.abs((await rings.locator('.dl-panels').boundingBox()).height - (await visible().boundingBox()).height)).toBeLessThan(2)
   // klaviatura: → / ← / End
   const iman = main.locator('[data-testid="dl-tab"][data-level="iman"]')
   await iman.focus()

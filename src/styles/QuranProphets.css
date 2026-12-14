@@ -20,6 +20,15 @@
 .qpr-stage { position: relative; width: 100%; max-width: 640px; margin-inline: auto; container-type: inline-size; }
 .qpr-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .qpr-field__keys { margin: 8px 0 0; font-size: .8rem; color: var(--text-tertiary); text-align: center; }
+/* Kiçik dairələrin açar siyahısı */
+.qpr-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; justify-content: center; }
+.qpr-legend__b { display: inline-flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: var(--radius-pill, 999px);
+  background: var(--surface-1); color: var(--text-body); font: inherit; font-size: .85rem; cursor: pointer; }
+.qpr-legend__b:hover { border-color: var(--brand-line); background: var(--brand-soft); }
+.qpr-legend__b.is-on { border-color: var(--brand); background: var(--brand-soft); color: var(--text-strong); }
+.qpr-legend__ar { font-family: var(--font-arabic-ui, var(--font-arabic)); font-size: 1.05rem; line-height: 1.2; color: var(--brand); }
+.qpr-legend__nm { font-weight: 600; color: var(--text-strong); }
+.qpr-legend__n { color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
 .qpr-field__total { margin: 4px 0 0; font-size: .9rem; color: var(--text-body); text-align: center; }
 @media (hover: none) { .qpr-field__keys { display: none; } }
 
@@ -43,7 +52,9 @@
 .qpr-b:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
 .qpr-b[aria-pressed="true"] { color: var(--on-brand, #fff); }
 .qpr-b__ar { font-family: var(--font-arabic-ui, var(--font-arabic)); font-size: 1.18em; font-weight: 700; line-height: 1.25; white-space: nowrap; }
-.qpr-b__nm { font-size: max(8px, .5em); font-weight: 600; max-width: 86%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+.qpr-b__nm { font-size: max(11px, .5em); font-weight: 600; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-body); }
+.qpr-b[aria-pressed="true"] .qpr-b__nm { color: inherit; }
+.qpr-b.is-long .qpr-b__ar { font-size: .98em; line-height: 1.1; }
 .qpr-b__n { font-size: max(9px, .62em); font-weight: 700; margin-top: .1em; opacity: .9; font-variant-numeric: tabular-nums; }
 .qpr-b.is-big .qpr-b__n { font-size: max(9px, .55em); }
 

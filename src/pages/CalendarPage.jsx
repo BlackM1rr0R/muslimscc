@@ -167,7 +167,7 @@ const WEEKDAYS = {
   az: ['B.e','Ç.a','Çər','C.a','Cümə','Şən','Baz'],
   en: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
   ru: ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],
-  ar: ['إثن','ثلا','أرب','خمي','جمع','سبت','أحد'],
+  ar: ['اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت','أحد'],
   tr: ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],
 }
 const AZ_SHORT = ['yan','fev','mar','apr','may','iyn','iyl','avq','sen','okt','noy','dek']
@@ -204,7 +204,7 @@ function buildHijriYear(hYear, base) {
 
 // ── Dizayn v3: hero "necə işlədilir", geri sayım, ay zolağı, əlaqəli bölmələr ──
 const CAL_X = {
-  az: { how: 'Necə işlədilir: ayı seçin, günə toxunun — o günün hadisələri sağda görünür. Zəng düyməsi hadisə günü xatırladır.', daysLeft: (n) => (n === 0 ? 'bu gün' : n === 1 ? 'sabah' : `${n} gün qaldı`), days: (n) => `${n} gün`, events: (n) => `${n} hadisə`, monthsLabel: 'Hicri aylar' },
+  az: { how: 'Necə işlədilir: ayı seçin, günə toxunun — o günün hadisələri yanında göstərilir. Zəng düyməsi hadisə günü xatırladır.', daysLeft: (n) => (n === 0 ? 'bu gün' : n === 1 ? 'sabah' : `${n} gün qaldı`), days: (n) => `${n} gün`, events: (n) => `${n} hadisə`, monthsLabel: 'Hicri aylar' },
   en: { how: 'How to use: pick a month and tap a day — its events appear alongside. The bell button reminds you on the day.', daysLeft: (n) => (n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`), days: (n) => `${n} days`, events: (n) => `${n} events`, monthsLabel: 'Hijri months' },
   ru: { how: 'Как пользоваться: выберите месяц и нажмите на день — его события появятся рядом. Кнопка с колокольчиком напомнит в этот день.', daysLeft: (n) => (n === 0 ? 'сегодня' : n === 1 ? 'завтра' : `через ${n} дн.`), days: (n) => `${n} дн.`, events: (n) => `событий: ${n}`, monthsLabel: 'Месяцы хиджры' },
   ar: { how: 'طريقة الاستعمال: اختر الشهر ثم اليوم لتظهر أحداثه بجانبه، وزر الجرس يذكّرك في يوم الحدث.', daysLeft: (n) => (n === 0 ? 'اليوم' : n === 1 ? 'غدًا' : `بعد ${n} يومًا`), days: (n) => `${n} يومًا`, events: (n) => `${n} أحداث`, monthsLabel: 'الشهور الهجرية' },

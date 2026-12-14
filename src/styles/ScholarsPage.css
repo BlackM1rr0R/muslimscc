@@ -402,6 +402,8 @@
 @media (hover: none) { .sc-page .sc-card-star:not(.is-on) { opacity: 1; } }
 .sc-page .cl-star { border: 1px solid var(--line); }
 .sc-page .sc-card-star.cl-star { border: 0; }
+/* Mobil: ulduz kartın üst küncündə durur — illər sətri onun altına girməsin */
+@media (max-width: 767.98px) { .sc-grid > li.sc-cell .sc-card__top { padding-inline-end: 42px; } }
 @media (max-width: 767.98px) {
   .sc-page .sc-random { margin-inline-start: 0; flex: 1 1 100%; justify-content: center; }
   .sc-page .sc-card-star { top: 6px; inset-inline-end: 6px; }

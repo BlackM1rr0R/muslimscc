@@ -25,7 +25,7 @@
 .shu-cmp { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text-body); }
 .shu-cmp__label { font-weight: 700; color: var(--text-strong); }
 .shu-vis { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; }
-.shu-vis__item { --f: 1; display: inline-block; width: calc(18px * var(--f)); height: 22px; border-radius: 4px; background: var(--brand-soft, #d9efe6); box-shadow: inset 0 0 0 2px var(--brand, #0b6b4a); }
+.shu-vis__item { --f: 1; display: inline-block; width: calc(18px * var(--f)); height: 22px; border-radius: 4px; background: color-mix(in srgb, var(--brand, #0b6b4a) 72%, var(--surface-1)); box-shadow: inset 0 0 0 2px var(--brand, #0b6b4a); } /* dolu fiqur — boş çərçivə "boş qutu" kimi oxunurdu */
 .shu-vis[data-kind="bottle"] .shu-vis__item { width: calc(12px * var(--f)); height: 28px; border-radius: 5px 5px 3px 3px; }
 .shu-vis[data-kind="forearm"] .shu-vis__item { width: calc(34px * var(--f)); height: 10px; border-radius: 6px; }
 .shu-vis__more { font-weight: 800; color: var(--brand); }
@@ -43,7 +43,8 @@
 .shu-table thead th { color: var(--text-tertiary); font-weight: 700; }
 .shu-table tbody th { color: var(--text-strong); font-weight: 700; }
 .shu-table td { color: var(--text-body); }
-.shu-table__ar { display: block; font-family: var(--font-arabic, 'Amiri', serif); font-weight: 400; color: var(--text-tertiary); }
+/* Ərəbcə ad vahid adı ilə eyni sətirdə (ayrı sətirdə kiçik boz qalırdı) */
+.shu-table__ar { display: inline-block; unicode-bidi: isolate; font-family: var(--font-arabic, 'Amiri', serif); font-size: 1.15em; font-weight: 400; color: var(--text-secondary); }
 @media (max-width: 480px) {
   .shu-table, .shu-table thead, .shu-table tbody, .shu-table tr, .shu-table th, .shu-table td { display: block; }
   .shu-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

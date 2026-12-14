@@ -43,7 +43,8 @@ export default function NarratorGalaxy({ lang = 'az', hrefOf }) {
             <div className="ngx__sky" role="group" aria-label={t.title}>
               <div className="ngx__core" aria-hidden="true"><span>{t.center}</span></div>
               {NARRATORS.map((n, i) => {
-                const orbit = 17 + i * 3.3                       // orbit radiusu — kətan eninin %-i
+                // orbit radiusu — kətan eninin %-i: ilk ulduz mərkəzi örtmür, sonuncu kənardan kəsilmir
+                const orbit = 21 + i * 2.6
                 const size = 16 + 44 * Math.sqrt(n.count / MAX)  // px
                 const ang = i * 137.5
                 return (

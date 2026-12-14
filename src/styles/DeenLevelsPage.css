@@ -81,11 +81,12 @@
 @media (max-width: 420px) { .dl-tab { flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding-inline: 6px; } .dl-tab__txt { justify-items: center; } }
 
 .dl-panels { display: grid; }
-.dl-panel { grid-area: 1 / 1; padding: var(--space-4, 16px); min-width: 0; border-inline-start: 4px solid var(--dl-c, var(--brand)); }
+/* Yalnız aktiv panel hündürlük verir — gizli panellər yer tutmur (əvvəl ~780px boşluq qalırdı) */
+.dl-panel { padding: var(--space-4, 16px); min-width: 0; border-inline-start: 4px solid var(--dl-c, var(--brand)); }
 .dl-panel[data-level="islam"] { --dl-c: var(--dl-islam); }
 .dl-panel[data-level="iman"] { --dl-c: var(--dl-iman); }
 .dl-panel[data-level="ihsan"] { --dl-c: var(--dl-ihsan); }
-.dl-panel[data-on="false"] { visibility: hidden; }
+.dl-panel[data-on="false"] { display: none; }
 .dl-panel[data-on="true"] { animation: dlIn var(--dur-2, .22s) ease both; }
 .dl-panel:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
 .dl-panel__head { margin-block-end: var(--space-2, 8px); }

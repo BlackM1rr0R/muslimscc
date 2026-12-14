@@ -33,12 +33,16 @@
 .slk-place.is-on .slk-ring { opacity: 1; }
 .slk-label { fill: var(--text-strong); font: 600 11px var(--font-label, sans-serif); paint-order: stroke; stroke: var(--slk-land); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .slk-place.is-on .slk-label { font-weight: 800; }
+/* Telefon: xəritə ~100px hündür qalırdı — 2 qat endə çəkilir, üfüqi sürüşür (seçilmiş yer ortaya gətirilir,
+   SilkExplore.jsx). Miqyas ~0.9: yazı 13px ≈ ekranda 11–12px; yalnız seçilmiş yerin adı görünür. */
 @media (max-width: 760px) {
-  .slk-label { display: none; font-size: 24px; stroke-width: 6px; }
+  .hrt-stage__art.slk-art { overflow-x: auto; overscroll-behavior-x: contain; direction: ltr; scrollbar-width: thin; }
+  .hrt-stage__art.slk-art svg { width: 200%; max-width: none; }
+  .slk-label { display: none; font-size: 13.5px; stroke-width: 4px; }
   .slk-place.is-on .slk-label { display: block; }
-  .slk-dot { transform: scale(1.5); }
-  .slk-ring { r: 18px; }
-  .slk-hit { r: 20px; }
+  .slk-dot { transform: scale(1.15); }
+  .slk-ring { r: 14px; }
+  .slk-hit { r: 16px; }
 }
 .slk-key { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--slk-city); }
 .slk-key--mosque { border-radius: 8px 8px 2px 2px; background: var(--slk-mosque); }

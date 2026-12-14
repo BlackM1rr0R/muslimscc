@@ -774,3 +774,13 @@
 /* v7: təvaf simulyatoru bölməsi (komponent stilləri: components/hajj/TawafSim.css) */
 .hg-page .hg-tawaf { scroll-margin-top: calc(var(--header-h, 64px) + 8px); }
 .hg-page .hg-tawaf-link { margin-top: var(--space-3, 12px); }
+
+/* Telefon: həcc yolu xəritəsi ~0.45 miqyasında çəkilir (yazılar 6px idi) — bu səhifədə viewBox vahidində
+   böyüdülür (ekranda ≈11px); ikinci dərəcəli alt yazı gizlənir */
+@media (max-width: 600px) {
+  .hg-page .smap--wide .smap__label { font-size: 24px; stroke-width: 6px; }
+  .hg-page .smap--wide .smap__sub { display: none; }
+  .hg-page .smap--wide .smap__num circle { r: 13px; }
+  .hg-page .smap--wide .smap__num text { font-size: 17px; }
+  .hg-page .smap--wide .smap__north text { font-size: 20px; }
+}

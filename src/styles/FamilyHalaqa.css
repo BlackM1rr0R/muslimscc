@@ -17,8 +17,8 @@
 .hq-kit { display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-4); min-width: 0; }
 .hq-print-title { display: none; }
 .hq-page .hq-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.hq-card__title { display: flex; gap: 8px; align-items: center; margin: 0; font-size: var(--step-1); color: var(--text-strong); }
-.hq-card__title svg { flex-shrink: 0; color: var(--brand); }
+.hq-card__title { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: var(--step-1); color: var(--text-strong); }
+.hq-card__title svg { flex-shrink: 0; color: var(--brand); margin-top: 0.2em; } /* ikon uzun başlığın ilk sətrinə düzlənir */
 .hq-ar { margin: 0; font-size: var(--step-2); line-height: 2; color: var(--text-strong); text-align: start; }
 .hq-tr { margin: 0; color: var(--text-body); line-height: 1.6; }
 .hq-src { margin: 0; color: var(--text-secondary); font-size: var(--step--1); }
