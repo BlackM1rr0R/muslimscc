@@ -125,7 +125,7 @@ export default function ProphetTree({ lang = 'az', prophets = [] }) {
             const [nm1, nm2] = splitName(nameOf(k))
             return (
               <g key={k} className={`ptr__node${isP ? '' : ' is-person'}${k === 'muhammad' ? ' is-last' : ''}${on ? '' : ' is-dim'}${focus === k ? ' is-focus' : ''}`}
-                role="button" tabIndex={0} aria-pressed={focus === k} aria-label={nameOf(k)} data-testid={`ptr-${k}`}
+                role="button" tabIndex={0} aria-pressed={focus === k} data-testid={`ptr-${k}`}
                 onPointerDown={(e) => { ptr.current = e.pointerType || 'mouse' }}
                 onClick={() => { setFocus(f => (ptr.current === 'mouse' ? k : f === k ? null : k)); reveal() }}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFocus(f => (f === k ? null : k)) } }}
@@ -133,7 +133,8 @@ export default function ProphetTree({ lang = 'az', prophets = [] }) {
                 {focus === k && <circle cx={x} cy={y} r={r + 26} fill="url(#ptr-glow)" />}
                 <circle cx={x} cy={y} r={r + 7} className="ptr__ring" />
                 <circle cx={x} cy={y} r={r} className="ptr__disc" />
-                <text x={x} y={y - (nm2 ? 10 : 4)} textAnchor="middle" className="ptr__ar" lang="ar">{arOf(k)}</text>
+                {/* Ad görünən mətndən gəlir (aria-label yox — label-content-name-mismatch); ərəbcə yazı bəzəkdir */}
+                <text x={x} y={y - (nm2 ? 10 : 4)} textAnchor="middle" className="ptr__ar" lang="ar" aria-hidden="true">{arOf(k)}</text>
                 <text x={x} y={y + (nm2 ? 10 : 16)} textAnchor="middle" className="ptr__nm">{nm1}</text>
                 {nm2 && <text x={x} y={y + 24} textAnchor="middle" className="ptr__nm2">{nm2}</text>}
               </g>

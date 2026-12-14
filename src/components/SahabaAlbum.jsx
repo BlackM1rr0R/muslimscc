@@ -219,7 +219,8 @@ export default function SahabaAlbum() {
             const anim = waiting && !reduced
             return (
               <li key={c.slug} className={`sa-card sa-card--${c.group}`} data-slug={c.slug} data-seen={isSeen ? '1' : '0'}>
-                <a className="sa-card__link" href={c.href} aria-label={isSeen ? undefined : `${c.name} — ${u.sealed}`}>
+                {/* Ad görünən mətndən gəlir (aria-label görünən mətnlə başlamırdı — label-content-name-mismatch) */}
+                <a className="sa-card__link" href={c.href}>
                   <span className={`sa-card__inner${open ? ' is-open' : ''}${anim ? ' is-reveal' : ''}`}
                     style={anim ? { '--sa-d': `${pendIdx.get(c.slug) * 140}ms` } : undefined}>
                     <span className="sa-face sa-face--back" aria-hidden={open ? 'true' : undefined}>
@@ -227,6 +228,7 @@ export default function SahabaAlbum() {
                       <span className="sa-seal" aria-hidden="true"><span>{c.no}</span></span>
                       <span className="sa-face__ghost">{c.name}</span>
                       <span className="sa-face__hint">{u.unlock}</span>
+                      {!isSeen && <span className="ui-sr-only"> — {u.sealed}</span>}
                     </span>
                     {isSeen && (
                       <span className="sa-face sa-face--front" aria-hidden={open ? undefined : 'true'}>
