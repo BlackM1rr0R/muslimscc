@@ -1359,3 +1359,7 @@ html .qm-home-first .hp-hero-title.hp-shine { animation: none; background: none;
     mask-image: linear-gradient(180deg, #000 80%, transparent);
   }
 }
+
+/* Qaranlıq rejimdə günəşin parıltısı salamın («Gününüz xeyir») üstünə düşüb mətni oxunmaz edirdi —
+   ana səhifə hero-sunda günəş sönük (≤ .35); mövqe və hərəkət dəyişmir */
+[data-theme="dark"] .hp-hero-bg .psky.hp-sky .psky__sun { opacity: .35; }
