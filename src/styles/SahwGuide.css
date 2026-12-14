@@ -16,7 +16,7 @@
 .shw__when.is-after { background: rgba(199, 154, 58, .16); color: #9a7220; }
 .shw__steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .shw__steps li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; line-height: 1.55; }
-.shw__n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent, #c79a3a); color: #fff; font-weight: 800; }
+.shw__n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-fill); color: var(--on-accent); font-weight: 800; }
 .shw__refs { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: .84rem; color: var(--text-muted); }
 .shw__ref { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); text-decoration: none; font-weight: 700; }
 .shw__ref:hover { border-color: var(--accent, #c79a3a); }

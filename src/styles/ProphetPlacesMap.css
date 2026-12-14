@@ -5,7 +5,7 @@
 .ppm__head strong { font-size: 1.15rem; }
 .ppm__head span { color: var(--text-secondary); font-size: .9rem; }
 .ppm__chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.ppm__chips .ui-chip.is-on { background: var(--accent, #c79a3a); border-color: var(--accent, #c79a3a); color: #fff; }
+.ppm__chips .ui-chip.is-on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .ppm__body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .ppm__svg { display: block; width: 100%; height: auto; border-radius: 18px; }
 .ppm__sea { fill: #cfe3ec; }

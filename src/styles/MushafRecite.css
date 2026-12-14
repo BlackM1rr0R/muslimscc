@@ -1,5 +1,5 @@
 /* Mushafda canlı qiraət (components/quran/MushafRecite.jsx) */
-.mp-rc-chip[aria-pressed="true"] { background: var(--accent, #c79a3a); border-color: var(--accent, #c79a3a); color: #fff; }
+.mp-rc-chip[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 /* Oxunan ayə — yüngül fon; oxunan söz — qızılı parıltı */
 .mp-sheet .is-rc-ayah { background: color-mix(in srgb, var(--accent, #c79a3a) 9%, transparent); border-radius: 6px; transition: background-color .3s; }
 .mp-sheet .mp-word.is-rc-word { background: color-mix(in srgb, var(--accent, #c79a3a) 26%, transparent); border-radius: 8px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #c79a3a) 40%, transparent), 0 0 18px color-mix(in srgb, var(--accent, #c79a3a) 55%, transparent); transition: background-color .15s, box-shadow .15s; }

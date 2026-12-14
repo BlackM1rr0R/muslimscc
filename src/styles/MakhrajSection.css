@@ -49,5 +49,5 @@
 .mkh__l.is-lisan { border-bottom-color: #d9737f; }
 .mkh__l.is-shafatan { border-bottom-color: #e5959a; }
 .mkh__l.is-jawf { border-bottom-color: #e9d7a8; }
-.mkh__l[aria-pressed="true"] { background: var(--accent, #c79a3a); color: #fff; border-color: transparent; }
+.mkh__l[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); border-color: transparent; }
 .mkh__note { margin: 0; font-size: .82rem; color: var(--text-muted); }

@@ -24,7 +24,7 @@
 .mshr__mark-n { font-size: .74rem; font-weight: 600; }
 .mshr__mark-t { font-size: .7rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .mshr__mark:hover, .mshr__mark:focus-visible { border-color: var(--accent); }
-.mshr__mark.is-on { border-color: var(--accent); background: var(--accent); color: var(--accent-text, #fff); }
+.mshr__mark.is-on { border-color: var(--accent-fill); background: var(--accent-fill); color: var(--on-accent); }
 .mshr__mark.is-on .mshr__mark-t { color: inherit; opacity: .85; }
 [dir='rtl'] .mshr__mark { left: auto; right: var(--x); transform: translateX(var(--x)); }
 [dir='rtl'] .mshr__mark::before { left: auto; right: var(--x); }
