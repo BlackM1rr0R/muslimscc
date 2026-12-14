@@ -487,5 +487,9 @@
 .vp-search-wrap--ph { height: 48px; visibility: hidden; }
 @media (max-width: 600px) {
   .vp-section--main { min-height: min(560px, 75vh); }
+  .videos-page .vp-empty { padding-block: var(--space-6); }
   .vp-section--main .vp-skel-card:nth-child(n+3) { display: none; }
 }
+
+/* Kitabxana tam boşdursa (hələ video yoxdur / API əlçatmaz) boş kartın altında böyük boş zolaq qalmasın */
+.vp-section--main.is-empty { min-height: 0; }

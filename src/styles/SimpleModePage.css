@@ -44,6 +44,8 @@
 
 .smp-settings .road-btn { font-size: 1.3rem; }
 .smp-full { text-decoration: none; }
+/* road-btn--wide-in flex-basis 200px-i şaquli sütunda hündürlük olurdu — keçid düyməsi adi hündürlükdə */
+.road-btn--wide.smp-full { flex: 0 0 auto; min-height: 72px; }
 .smp-screen .road-hint { font-size: 1.2rem; }
 .smp-screen .road-sub { font-size: 1.3rem; }
 

@@ -21,6 +21,18 @@ import { pickUi } from '../utils/uiText'
 // Kart sahələri (name / by / note / license) ya sətir, ya 5 dilli obyektdir.
 // ═══════════════════════════════════════════════════════
 
+// Əlavə dillərin adları 4 əsas dildə (en — langs.js). Intl.DisplayNames işlədilmir: Chromium-da 'az' məlumatı yoxdur,
+// Node-un tam ICU-su isə fərqli ad verərdi (prerender ≠ ilk render)
+const LANG_NAMES = {
+  // lang-ok[İndoneziya,Niderland,İsveç]: Azərbaycan dilində dil adları
+  az: { id: 'İndoneziya dili', ur: 'Urdu dili', bn: 'Benqal dili', fa: 'Fars dili', ms: 'Malay dili', fr: 'Fransız dili', de: 'Alman dili', es: 'İspan dili', pt: 'Portuqal dili', hi: 'Hind dili', uz: 'Özbək dili', sw: 'Suahili dili', ha: 'Hausa dili', so: 'Somali dili', ps: 'Puştu dili', bs: 'Bosniya dili', sq: 'Alban dili', it: 'İtalyan dili', nl: 'Niderland dili', zh: 'Çin dili', ta: 'Tamil dili', ml: 'Malayalam dili', te: 'Teluqu dili', kn: 'Kannada dili', gu: 'Qucarat dili', pa: 'Pəncab dili', as: 'Assam dili', am: 'Amhar dili', om: 'Oromo dili', yo: 'Yoruba dili', ff: 'Fula dili', rw: 'Kinyarvanda dili', ku: 'Kürd dili', ky: 'Qırğız dili', tg: 'Tacik dili', ug: 'Uyğur dili', th: 'Tay dili', vi: 'Vyetnam dili', tl: 'Filippin dili', km: 'Kxmer dili', ja: 'Yapon dili', sv: 'İsveç dili', ro: 'Rumın dili', sr: 'Serb dili', si: 'Sinhal dili' },
+  en: { id: 'Indonesian', ur: 'Urdu', bn: 'Bengali', fa: 'Persian', ms: 'Malay', fr: 'French', de: 'German', es: 'Spanish', pt: 'Portuguese', hi: 'Hindi', uz: 'Uzbek', sw: 'Swahili', ha: 'Hausa', so: 'Somali', ps: 'Pashto', bs: 'Bosnian', sq: 'Albanian', it: 'Italian', nl: 'Dutch', zh: 'Chinese', ta: 'Tamil', ml: 'Malayalam', te: 'Telugu', kn: 'Kannada', gu: 'Gujarati', pa: 'Punjabi', as: 'Assamese', am: 'Amharic', om: 'Oromo', yo: 'Yoruba', ff: 'Fula', rw: 'Kinyarwanda', ku: 'Kurdish', ky: 'Kyrgyz', tg: 'Tajik', ug: 'Uyghur', th: 'Thai', vi: 'Vietnamese', tl: 'Filipino', km: 'Khmer', ja: 'Japanese', sv: 'Swedish', ro: 'Romanian', sr: 'Serbian', si: 'Sinhala' },
+  ru: { id: 'Индонезийский', ur: 'Урду', bn: 'Бенгальский', fa: 'Персидский', ms: 'Малайский', fr: 'Французский', de: 'Немецкий', es: 'Испанский', pt: 'Португальский', hi: 'Хинди', uz: 'Узбекский', sw: 'Суахили', ha: 'Хауса', so: 'Сомалийский', ps: 'Пушту', bs: 'Боснийский', sq: 'Албанский', it: 'Итальянский', nl: 'Нидерландский', zh: 'Китайский', ta: 'Тамильский', ml: 'Малаялам', te: 'Телугу', kn: 'Каннада', gu: 'Гуджарати', pa: 'Панджаби', as: 'Ассамский', am: 'Амхарский', om: 'Оромо', yo: 'Йоруба', ff: 'Фула', rw: 'Киньяруанда', ku: 'Курдский', ky: 'Киргизский', tg: 'Таджикский', ug: 'Уйгурский', th: 'Тайский', vi: 'Вьетнамский', tl: 'Филиппинский', km: 'Кхмерский', ja: 'Японский', sv: 'Шведский', ro: 'Румынский', sr: 'Сербский', si: 'Сингальский' },
+  ar: { id: 'الإندونيسية', ur: 'الأردية', bn: 'البنغالية', fa: 'الفارسية', ms: 'الملايوية', fr: 'الفرنسية', de: 'الألمانية', es: 'الإسبانية', pt: 'البرتغالية', hi: 'الهندية', uz: 'الأوزبكية', sw: 'السواحيلية', ha: 'الهوسا', so: 'الصومالية', ps: 'البشتو', bs: 'البوسنية', sq: 'الألبانية', it: 'الإيطالية', nl: 'الهولندية', zh: 'الصينية', ta: 'التاميلية', ml: 'المالايالامية', te: 'التيلوغوية', kn: 'الكانادية', gu: 'الغوجاراتية', pa: 'البنجابية', as: 'الأسامية', am: 'الأمهرية', om: 'الأورومية', yo: 'اليوروبا', ff: 'الفولانية', rw: 'الكينيارواندية', ku: 'الكردية', ky: 'القيرغيزية', tg: 'الطاجيكية', ug: 'الأويغورية', th: 'التايلاندية', vi: 'الفيتنامية', tl: 'الفلبينية', km: 'الخميرية', ja: 'اليابانية', sv: 'السويدية', ro: 'الرومانية', sr: 'الصربية', si: 'السنهالية' },
+  tr: { id: 'Endonezce', ur: 'Urduca', bn: 'Bengalce', fa: 'Farsça', ms: 'Malayca', fr: 'Fransızca', de: 'Almanca', es: 'İspanyolca', pt: 'Portekizce', hi: 'Hintçe', uz: 'Özbekçe', sw: 'Svahili', ha: 'Hausa dili', so: 'Somalice', ps: 'Peştuca', bs: 'Boşnakça', sq: 'Arnavutça', it: 'İtalyanca', nl: 'Felemenkçe', zh: 'Çince', ta: 'Tamilce', ml: 'Malayalam dili', te: 'Telugu dili', kn: 'Kannada dili', gu: 'Güceratça', pa: 'Pencapça', as: 'Assamca', am: 'Amharca', om: 'Oromo dili', yo: 'Yoruba dili', ff: 'Fula dili', rw: 'Kinyarwanda', ku: 'Kürtçe', ky: 'Kırgızca', tg: 'Tacikçe', ug: 'Uygurca', th: 'Tayca', vi: 'Vietnamca', tl: 'Filipince', km: 'Kmerce', ja: 'Japonca', sv: 'İsveççe', ro: 'Rumence', sr: 'Sırpça', si: 'Sinhala dili' },
+}
+const langList = (l) => EXTRA_CODES.map(c => `${LANG_NAMES[l]?.[c] || EXTRA_LANGS[c].en}: ${EXTRA_LANGS[c].byLatin || EXTRA_LANGS[c].by}`).join(' · ')
+
 const CC_BY_3 = 'https://creativecommons.org/licenses/by/3.0/'
 const CC_BY_4 = 'https://creativecommons.org/licenses/by/4.0/'
 const OFL = 'https://openfontlicense.org/'
@@ -83,7 +95,7 @@ const TRANSLATIONS = [
     url: 'https://alquran.cloud/translations',
     by: { az: 'Hər dildə bir rəsmi nəşr, mətn dəyişdirilmədən göstərilir', en: 'One published edition per language, shown unchanged', ru: 'По одному опубликованному изданию на каждый язык, текст показан без изменений', ar: 'إصدار منشور واحد لكل لغة، يُعرض النص دون تعديل', tr: 'Her dil için yayımlanmış bir meal, metin değiştirilmeden gösterilir' },
     // Latın yazılışı ilə (dilin ingiliscə adı + tərcüməçi) — 5 dilin hamısında oxunur
-    note: EXTRA_CODES.map(c => `${EXTRA_LANGS[c].en}: ${EXTRA_LANGS[c].byLatin || EXTRA_LANGS[c].by}`).join(" · "),
+    note: { az: langList('az'), en: langList('en'), ru: langList('ru'), ar: langList('ar'), tr: langList('tr') },
   },
   // Oxuyucudakı tərcümə seçicisi — utils/quranEnc.js
   {
@@ -277,10 +289,13 @@ const MTN_NAMES = {
   // lang-ok[Konqres]: Azərbaycan sözü / xüsusi ad
   'makkah-1889-loc': { az: 'Məkkə, 1889 (Konqres Kitabxanasının nüsxəsi)', en: 'Makkah, 1889 (Library of Congress copy)', ru: 'Мекка, 1889 (экземпляр Библиотеки Конгресса)', ar: 'مكة، 1889 (نسخة مكتبة الكونغرس)', tr: 'Mekke, 1889 (Kongre Kütüphanesi nüshası)' },
 }
+// 1889 fotosunun lisenziyası (mtnCredits.gen.js-də ingiliscə) — etiket UI dilində, Commons kodu olduğu kimi
+// lang-ok[Commons]: Wikimedia Commons (xüsusi ad)
+const MTN_PD = { az: 'İctimai mülkiyyət (nəşr: 1889; Commons: PD US)', en: 'Public domain (published 1889; Commons: PD US)', ru: 'Общественное достояние (опубликовано в 1889; Commons: PD US)', ar: 'ملكية عامة (نُشرت عام 1889؛ Commons: PD US)', tr: 'Kamu malı (yayım: 1889; Commons: PD US)' }
 const PHOTOS = [...Object.values(IMAGE_CREDITS), ...Object.values(MTN_CREDITS).flatMap(c => [c, { ...c, key: `${c.key}-loc`, page: c.page2 }])].map((c) => ({
   name: PLACE_PHOTOS[c.key]?.name || MTN_NAMES[c.key] || c.file,
   url: c.page,
-  license: c.license,
+  license: MTN_NAMES[c.key] && /^Public domain/i.test(c.license || '') ? MTN_PD : c.license,
   licenseUrl: c.licenseUrl || undefined,
   by: c.author,
 }))

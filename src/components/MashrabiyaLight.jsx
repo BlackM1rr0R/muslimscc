@@ -316,6 +316,8 @@ export default function MashrabiyaLight() {
 
   // Şəhər / gün dəyişəndə vaxt "indi"yə qayıdır
   useEffect(() => { setT(Date.now()) }, [day.start])
+  // tc — yalnız sürgünün yeri (gündüz aralığına sıxılır); səhnə, "Yerli vaxt" və Günəşin yeri həqiqi t ilədir —
+  // "İndi" axşam basılanda sürgü sonda qalır, amma oxunuşlar indiki anı göstərir (əvvəl 17:54 kimi sıxılmış vaxt görünürdü)
   const tc = Math.max(day.start, Math.min(day.end, t))
   const tRef = useRef(tc)
   useEffect(() => { tRef.current = tc }, [tc])
@@ -331,7 +333,7 @@ export default function MashrabiyaLight() {
     .filter(m => m.at != null && m.at >= day.start && m.at <= day.end), [pt.prayers, day])
 
   const openings = useMemo(() => latticeOpenings(), [])
-  const sun = useMemo(() => sunInRoom(tc, lat, lng, wallAz), [tc, lat, lng, wallAz])
+  const sun = useMemo(() => sunInRoom(t, lat, lng, wallAz), [t, lat, lng, wallAz])
   const patches = useMemo(() => lightPatches(openings, sun.dir), [openings, sun])
 
   // Ölçü
@@ -395,9 +397,9 @@ export default function MashrabiyaLight() {
 
   const span = day.end - day.start
   const pct = (ms) => ((ms - day.start) / span) * 100
-  const near = marks.reduce((b, m) => (Math.abs(m.at - tc) <= NEAR && (!b || Math.abs(m.at - tc) < Math.abs(b.at - tc)) ? m : b), null)
+  const near = marks.reduce((b, m) => (Math.abs(m.at - t) <= NEAR && (!b || Math.abs(m.at - t) < Math.abs(b.at - t)) ? m : b), null)
   const caption = near ? u.cap[near.key] : sun.alt <= 0 ? u.cap.night : !sun.dir ? u.cap.behind : u.cap.day
-  const timeLabel = fmt.format(new Date(tc))
+  const timeLabel = fmt.format(new Date(t))
 
   return (
     <section ref={root} className="ui-card mshr" aria-labelledby="mshr-title" data-testid="mashrabiya" data-alt={sun.alt.toFixed(1)}>

@@ -454,7 +454,13 @@ export function HolyPlacesPage({ setPage }) {
       <section className="ui-section ui-section--tight" aria-label="3D">
         <div className="ui-container">
           <DeferRender height="520px" idle={false} rootMargin="400px 0px">
-            <Suspense fallback={<div className="ui-card" style={{ minHeight: 520 }} />}>
+            {/* Yüklənərkən boş ağ kart yox — canlı yayım önizləməsinə və 3D səhnəyə bənzəyən skelet */}
+            <Suspense fallback={(
+              <div className="holy-3d-ph" aria-hidden="true">
+                <div className="ui-card holy-3d-ph__card"><div className="holy-3d-ph__stage holy-3d-ph__stage--live" /></div>
+                <div className="ui-card holy-3d-ph__card"><div className="holy-3d-ph__stage holy-3d-ph__stage--k3d" /></div>
+              </div>
+            )}>
               <MakkahLive lang={lk} />
               <Kaaba3D lang={lk} />
             </Suspense>

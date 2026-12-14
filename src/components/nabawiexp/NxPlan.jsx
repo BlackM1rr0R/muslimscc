@@ -146,14 +146,14 @@ export default function NxPlan({ t, lang }) {
               <button type="button" className="nx-era" aria-pressed={j === i} aria-controls="nx-panel"
                 onClick={() => set(j)} data-testid="nx-era" data-era={o.id}>
                 <span className="nx-era__n" aria-hidden="true">{j + 1}</span>
-                <span className="nx-era__txt"><b>{t.eras[o.id].name}</b><small>{t.eras[o.id].when}</small></span>
+                <span className="nx-era__txt"><b>{t.eras[o.id].name}</b><small>{t.eras[o.id].when}{t.eras[o.id].nameNote ? ` · ${t.eras[o.id].nameNote}` : ''}</small></span>
               </button>
             </li>
           ))}
         </ol>
         <div id="nx-panel" className="ui-card nx-panel" data-testid="nx-panel" data-era={e.id}>
           <div aria-live="polite">
-            <p className="nx-panel__step">{t.eraOf(i + 1, N)} · {et.when}</p>
+            <p className="nx-panel__step">{t.eraOf(i + 1, N)} · {et.when}{et.nameNote ? ` · ${et.nameNote}` : ''}</p>
             <h3 className="nx-panel__h">{et.name}</h3>
             <p className="nx-area" data-testid="nx-area">
               <span className="nx-area__n">{t.area(fmtNum(e.area, lang))}</span>

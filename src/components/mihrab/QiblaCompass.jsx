@@ -19,9 +19,12 @@ export default function QiblaCompass({ rays = [], sectors = [], cardinal, testId
         const [x1, y1] = polar(C, C, R - (d % 90 === 0 ? 10 : d % 30 === 0 ? 6 : 3), d)
         return <path key={d} d={`M${x0} ${y0} L${x1} ${y1}`} className="mh-compass__tick" />
       })}
-      {[['n', 0], ['e', 90], ['s', 180], ['w', 270]].map(([k, d]) => {
-        const [x, y] = polar(C, C, R - 22, d)
-        return <text key={k} x={x} y={y} textAnchor="middle" dominantBaseline="central" className="mh-compass__card">{cardinal[k]}</text>
+      {/* İstiqamət adları dairədən çöldə — oxlar və ox ucları onları örtməsin. Mənbə dərəcəsinin
+          etiketi (rec) eyni yerə düşəndə (±16°) istiqamət adı gizlənir, cizgi qalır */}
+      {[['n', 0, 'middle', 13], ['e', 90, 'start', 7], ['s', 180, 'middle', 13], ['w', 270, 'end', 7]].map(([k, d, anchor, off]) => {
+        if (recs.some(r => Math.abs(((r.deg - d + 540) % 360) - 180) < 16)) return null
+        const [x, y] = polar(C, C, R + off, d)
+        return <text key={k} x={x} y={y} textAnchor={anchor} dominantBaseline="central" className="mh-compass__card">{cardinal[k]}</text>
       })}
       {sectors.map(s => <path key={s.id} d={sectorPath(C, C, R - 2, s.a0, s.a1)} className={`mh-sector mh-sector--${s.kind}`} data-sector={s.id} />)}
       {rays.map(r => (

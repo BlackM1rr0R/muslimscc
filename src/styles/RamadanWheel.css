@@ -1,11 +1,12 @@
 /* RamadanWheel (components/calendar/RamadanWheel.jsx) — Ramazanın 33 illik dövrü */
-.rmw { padding: clamp(16px, 3vw, 28px); display: grid; gap: 16px; }
+.rmw { padding: clamp(16px, 3vw, 28px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; max-width: 100%; }
+.rmw-head, .rmw-info, .rmw-chart { min-width: 0; }
 .rmw-head { display: grid; gap: 6px; }
 .rmw-title, .rmw-lead { margin: 0; }
 .rmw-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; }
 @media (min-width: 760px) { .rmw-body { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); } }
 .rmw-wheel { max-width: 420px; width: 100%; margin-inline: auto; }
-.rmw-svg { display: block; width: 100%; height: auto; outline: none; border-radius: 50%; }
+.rmw-svg { display: block; width: 100%; max-width: 100%; height: auto; outline: none; border-radius: 50%; }
 .rmw-svg:focus-visible { box-shadow: 0 0 0 3px var(--focus-ring, var(--accent)); }
 .rmw-season { opacity: .2; }
 [data-theme="dark"] .rmw-season { opacity: .28; }

@@ -1,0 +1,8 @@
+/* /sick-visit — yalnız bu səhifəyə aid düzəlişlər (ümumi üslub: FamilyHalaqa.css, LifeGuides.css) */
+
+/* Hisnul-Müslim ərəbcəsi dərsdəki hədislərlə eyni sinif və ölçüdədir (ui-quote__ar) */
+.sv-page .lg-hisn .ls-dua__ar { font-size: clamp(20px, 1.9vw, 25px); line-height: 2; margin-bottom: 8px; }
+
+/* Alt-alta düzülən mətn keçidləri ~18px hündür idi — toxunma sahəsi ≥ 44px */
+.sv-page .hq-more .ui-link { display: inline-block; padding-block: 12px; line-height: 1.45; }
+.sv-page .hq-more { margin-block: -4px; }

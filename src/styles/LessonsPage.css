@@ -604,3 +604,6 @@ html.a11y-reduce-motion .ls-paths__panel { animation: none; }
 /* ══ v6 Motion — bölmə kafellərində sürüşən seçim (PressedGlide, pagefx.css) ══ */
 .ls-cats { position: relative; isolation: isolate; }
 .ls-cats[data-glide-on] > .ls-cat[aria-pressed="true"] { background: transparent; border-color: transparent; }
+
+/* "Məqsədim et" çipi addım halqasına (is-next kölgəsi 4px) toxunmasın */
+.ls-paths__goal ~ .ls-paths__steps { margin-top: var(--space-4); }

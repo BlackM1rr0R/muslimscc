@@ -32,6 +32,7 @@
 .rqb__sun { fill: #ffcf4d; stroke: #fff2c2; stroke-width: 3; filter: drop-shadow(0 0 6px rgba(255, 190, 60, .9)); }
 .rqb__stick { fill: #6b4a2a; stroke: #fff; stroke-width: 2; }
 .rqb__cap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: .86rem; }
+.rqb__when { white-space: nowrap; color: var(--text-secondary); font-weight: 600; }
 .rqb__cap input { flex: 1 1 160px; accent-color: var(--accent, #c79a3a); }
 .rqb__h3 { margin: 4px 0 0; font-size: 1rem; }
 .rqb__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }

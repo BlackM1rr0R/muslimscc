@@ -26,6 +26,12 @@
   line-height: 1.6;
 }
 .yb-sheet__star { position: absolute; inset-block-start: -28px; inset-inline-end: -28px; width: 120px; height: 120px; opacity: .14; }
+/* Küncdəki ornament mətnin altına düşməsin: başlıq və ilk sətir ondan yan keçir, mətn ornamentin üstündə çəkilir */
+.yb-sheet > :not(.yb-sheet__star) { position: relative; }
+@media screen {
+  .yb-sheet__h { padding-inline-end: 76px; }
+  .yb-sheet__h + .yb-empty, .yb-sheet__h + .yb-lead { padding-inline-end: 60px; }
+}
 .yb-sheet__star rect, .yb-sheet__star circle,
 .yb-cover__star rect, .yb-cover__star circle,
 .yb-closing__star rect, .yb-closing__star circle,

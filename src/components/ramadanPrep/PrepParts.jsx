@@ -91,7 +91,8 @@ export function GuideQuote({ spec, lang, label }) {
 export function PrepSwitch({ view, lang, t }) {
   const go = useSpaGo()
   const items = [
-    { id: 'road', key: 'ramadanprep', icon: 'ramadanprep', label: t.road },
+    // Seqmentdə qısa ad — telefonda iki sətrə bölünməsin (tam ad H1-dədir)
+    { id: 'road', key: 'ramadanprep', icon: 'ramadanprep', label: t.roadShort || t.road },
     { id: 'nights', key: 'lastten', icon: 'lastten', label: t.nights },
   ]
   return (

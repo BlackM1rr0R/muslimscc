@@ -15,7 +15,7 @@ export const MTN_T = {
     thenTag: '1889', nowTag: '2012, gecə',
     viewsLabel: 'Göstər', views: { then: 'Yalnız 1889', half: 'Yarı-yarı', now: 'Yalnız 2012' },
     viewpoint: 'İki şəkil eyni nöqtədən çəkilməyib: 1889-cu il kadrı məscidin şimal-qərb və cənub-qərb tərəflərinə baxır, 2012-ci ilin gecə kadrı isə yuxarıdan, cənub tərəfdən çəkilib. Kadrlar elə kəsilib ki, Kəbə hər ikisində eyni yerdə olsun; ölçülər və işıq fərqlidir.',
-    photo: 'Foto', cropped: 'kəsilib',
+    photo: 'Foto', cropped: 'kəsilib', pd: 'İctimai mülkiyyət', published: 'nəşr:',
     marksTitle: '1889-cu il fotosunda nəyə baxmalı', marksLead: 'Bir nişanı seçin — şəkildə yeri göstəriləcək.',
     marks: {
       kaaba: { name: 'Kəbə', text: 'Həyətin ortasında, örtüyü ilə. Ətrafındakı açıq sahə mətafdır.' },
@@ -57,7 +57,7 @@ export const MTN_T = {
     thenTag: '1889', nowTag: '2012, night',
     viewsLabel: 'Show', views: { then: '1889 only', half: 'Half and half', now: '2012 only' },
     viewpoint: 'The two pictures were not taken from the same spot: the 1889 frame looks over the north-west and south-west sides of the mosque, and the 2012 night frame was taken from above, from the south. They are cropped so that the Kaaba stands in the same place in both; the scale and the light differ.',
-    photo: 'Photo', cropped: 'cropped',
+    photo: 'Photo', cropped: 'cropped', pd: 'Public domain', published: 'published',
     marksTitle: 'What to look for in the 1889 photograph', marksLead: 'Choose a mark and its place is shown on the picture.',
     marks: {
       kaaba: { name: 'The Kaaba', text: 'In the middle of the courtyard, with its cover. The open space around it is the mataf.' },
@@ -96,7 +96,7 @@ export const MTN_T = {
     thenTag: '1889', nowTag: '2012, ночь',
     viewsLabel: 'Показать', views: { then: 'Только 1889', half: 'Пополам', now: 'Только 2012' },
     viewpoint: 'Снимки сделаны не с одной точки: кадр 1889 года смотрит на северо-западную и юго-западную стороны мечети, ночной кадр 2012 года снят сверху, с юга. Они обрезаны так, чтобы Кааба стояла на одном месте в обоих; масштаб и освещение разные.',
-    photo: 'Фото', cropped: 'обрезано',
+    photo: 'Фото', cropped: 'обрезано', pd: 'Общественное достояние', published: 'опубликовано в',
     marksTitle: 'На что смотреть на фотографии 1889 года', marksLead: 'Выберите отметку — её место покажут на снимке.',
     marks: {
       kaaba: { name: 'Кааба', text: 'Посреди двора, в покрывале. Открытое место вокруг неё — матаф.' },
@@ -135,7 +135,7 @@ export const MTN_T = {
     thenTag: '1889', nowTag: '2012, gece',
     viewsLabel: 'Göster', views: { then: 'Yalnızca 1889', half: 'Yarı yarıya', now: 'Yalnızca 2012' },
     viewpoint: 'İki fotoğraf aynı noktadan çekilmemiştir: 1889 karesi mescidin kuzeybatı ve güneybatı yanlarına bakar, 2012 gece karesi yukarıdan, güneyden çekilmiştir. Kâbe ikisinde de aynı yerde dursun diye kırpılmıştır; ölçek ve ışık farklıdır.',
-    photo: 'Fotoğraf', cropped: 'kırpılmış',
+    photo: 'Fotoğraf', cropped: 'kırpılmış', pd: 'Kamu malı', published: 'yayım:',
     marksTitle: '1889 fotoğrafında neye bakmalı', marksLead: 'Bir işaret seçin, yeri resimde gösterilir.',
     marks: {
       kaaba: { name: 'Kâbe', text: 'Avlunun ortasında, örtüsüyle. Çevresindeki açık alan metaftır.' },
@@ -174,7 +174,7 @@ export const MTN_T = {
     thenTag: '1889', nowTag: '2012 ليلًا',
     viewsLabel: 'اعرض', views: { then: 'صورة 1889 فقط', half: 'نصف ونصف', now: 'صورة 2012 فقط' },
     viewpoint: 'لم تُلتقط الصورتان من الموضع نفسه: صورة 1889 تطل على الجانبين الشمالي الغربي والجنوبي الغربي من المسجد، وصورة 2012 الليلية التُقطت من الأعلى من جهة الجنوب. وقُصّتا بحيث تقع الكعبة في المكان نفسه فيهما، أما المقياس والإضاءة فمختلفان.',
-    photo: 'الصورة', cropped: 'مقصوصة',
+    photo: 'الصورة', cropped: 'مقصوصة', pd: 'ملكية عامة', published: 'نُشرت عام',
     marksTitle: 'ما الذي تنظر إليه في صورة 1889', marksLead: 'اختر علامة فيظهر موضعها على الصورة.',
     marks: {
       kaaba: { name: 'الكعبة', text: 'في وسط الصحن وعليها كسوتها. والمساحة المفتوحة حولها هي المطاف.' },

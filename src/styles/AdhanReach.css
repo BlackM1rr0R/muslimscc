@@ -98,6 +98,8 @@ html.a11y-reduce-motion .ar__ring.is-anim { animation: none; }
 .ar__check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: .9rem; cursor: pointer; }
 .ar__check input { width: 20px; height: 20px; margin: 0; accent-color: var(--brand); }
 .ar__status { margin: 0; min-height: 1.5em; font-size: .9rem; color: var(--text-muted); }
+/* Boş status sətri (hələ dinlənməyib) yer tutub qeydlərdən əvvəl ~60px boşluq yaradırdı */
+.ar__status:empty { min-height: 0; margin-block-end: -10px; }
 .ar__note { margin: 0; font-size: .85rem; color: var(--text-muted); line-height: 1.55; }
 .ar__note--adhan { display: flex; gap: 6px; align-items: flex-start; }
 .ar__note--adhan svg { flex-shrink: 0; margin-top: 2px; }

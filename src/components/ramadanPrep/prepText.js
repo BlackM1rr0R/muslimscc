@@ -12,7 +12,7 @@ const arDays = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : n <=
 
 export const T = {
   az: {
-    road: 'Ramazana hazırlıq yolu', nights: 'Son 10 gecə', switchLabel: 'Ramazana hazırlıq',
+    road: 'Ramazana hazırlıq yolu', roadShort: 'Hazırlıq yolu', nights: 'Son 10 gecə', switchLabel: 'Ramazana hazırlıq',
     leadRoad: 'Ramazana qədər hər gün bir kiçik addım: qəza oruclarını tutmaq, Ramazan üçün Quran planı, yuxu rejimi, iftar duası. Hər addım saytda artıq olan səhifəyə aparır.',
     leadNights: 'Ramazanın son on gecəsi üçün gecə-gecə siyahı: gecə namazı, Quran, dua, sədəqə və istiğfar. Tək gecələr vurğulanır.',
     private: 'İşarələriniz yalnız bu cihazda saxlanılır (hesabınız varsa, şifrəli sinxronizasiya ilə digər cihazlarınıza da keçir). Ardıcıllıq, xal və müqayisə yoxdur.',
@@ -40,7 +40,7 @@ export const T = {
     count: (n) => `Say: ${n}`, awake: 'Ekran açıq qalır.',
   },
   en: {
-    road: 'Road to Ramadan', nights: 'Last ten nights', switchLabel: 'Ramadan preparation',
+    road: 'Road to Ramadan', roadShort: 'Road to Ramadan', nights: 'Last ten nights', switchLabel: 'Ramadan preparation',
     leadRoad: 'One small step each day until Ramadan: making up missed fasts, a Quran plan for Ramadan, your sleep schedule, the iftar dua. Each step leads to a page already on the site.',
     leadNights: 'A night-by-night checklist for the last ten nights of Ramadan: night prayer, Quran, dua, sadaqah and seeking forgiveness. The odd nights are highlighted.',
     private: 'Your marks are stored only on this device (if you have an account, encrypted sync carries them to your other devices). There are no streaks, points or comparisons.',
@@ -67,7 +67,7 @@ export const T = {
     count: (n) => `Count: ${n}`, awake: 'The screen stays on.',
   },
   ru: {
-    road: 'Путь к Рамадану', nights: 'Последние десять ночей', switchLabel: 'Подготовка к Рамадану',
+    road: 'Путь к Рамадану', roadShort: 'Путь к Рамадану', nights: 'Последние десять ночей', switchLabel: 'Подготовка к Рамадану',
     leadRoad: 'Каждый день до Рамадана — один небольшой шаг: возместить пропущенные посты, план чтения Корана на Рамадан, режим сна, дуа ифтара. Каждый шаг ведёт на страницу, которая уже есть на сайте.',
     leadNights: 'Список на каждую из последних десяти ночей Рамадана: ночная молитва, Коран, дуа, садака и истигфар. Нечётные ночи выделены.',
     private: 'Отметки хранятся только на этом устройстве (если у вас есть аккаунт, зашифрованная синхронизация перенесёт их на другие устройства). Никаких серий, очков и сравнений.',
@@ -94,7 +94,7 @@ export const T = {
     count: (n) => `Счёт: ${n}`, awake: 'Экран не гаснет.',
   },
   ar: {
-    road: 'الطريق إلى رمضان', nights: 'العشر الأواخر', switchLabel: 'الاستعداد لرمضان',
+    road: 'الطريق إلى رمضان', roadShort: 'الطريق إلى رمضان', nights: 'العشر الأواخر', switchLabel: 'الاستعداد لرمضان',
     leadRoad: 'خطوة صغيرة كل يوم حتى رمضان: قضاء ما فاتك من الصيام، وخطة لقراءة القرآن في رمضان، وتنظيم النوم، ودعاء الإفطار. كل خطوة تقودك إلى صفحة موجودة في الموقع.',
     leadNights: 'قائمة لكل ليلة من العشر الأواخر من رمضان: قيام الليل، والقرآن، والدعاء، والصدقة، والاستغفار. والليالي الوترية مميَّزة.',
     private: 'علاماتك محفوظة على هذا الجهاز فقط (وإن كان لك حساب فالمزامنة المشفّرة تنقلها إلى أجهزتك الأخرى). لا سلاسل ولا نقاط ولا مقارنات.',
@@ -122,7 +122,7 @@ export const T = {
     count: (n) => `العدد: ${n}`, awake: 'تبقى الشاشة مضاءة.',
   },
   tr: {
-    road: 'Ramazan’a hazırlık yolu', nights: 'Son on gece', switchLabel: 'Ramazan’a hazırlık',
+    road: 'Ramazan’a hazırlık yolu', roadShort: 'Hazırlık yolu', nights: 'Son on gece', switchLabel: 'Ramazan’a hazırlık',
     leadRoad: 'Ramazan’a kadar her gün küçük bir adım: kaza oruçlarını tutmak, Ramazan için Kur’an planı, uyku düzeni, iftar duası. Her adım sitede zaten bulunan bir sayfaya götürür.',
     leadNights: 'Ramazan’ın son on gecesi için gece gece liste: gece namazı, Kur’an, dua, sadaka ve istiğfar. Tek geceler vurgulanır.',
     private: 'İşaretleriniz yalnızca bu cihazda saklanır (hesabınız varsa şifreli eşitleme onları diğer cihazlarınıza da taşır). Seri, puan ve karşılaştırma yoktur.',
@@ -163,7 +163,7 @@ export const NIGHT_TEXT = {
     hint: { az: 'Bu gecə Qurandan oxuyun.', en: 'Read from the Quran tonight.', ru: 'Почитайте Коран этой ночью.', ar: 'اقرأ من القرآن الليلة.', tr: 'Bu gece Kur’an’dan okuyun.' },
   },
   dua: {
-    icon: 'duas',
+    icon: 'duajournal',
     title: { az: 'Dua', en: 'Dua', ru: 'Дуа', ar: 'الدعاء', tr: 'Dua' },
     hint: { az: 'Dua edin — aşağıdakı dua mənbəsi ilə verilib.', en: 'Make dua — the dua below is given with its source.', ru: 'Обращайтесь с дуа — ниже приведено дуа с источником.', ar: 'ادعُ الله — والدعاء أدناه مذكور بمصدره.', tr: 'Dua edin — aşağıdaki dua kaynağıyla verilmiştir.' },
   },

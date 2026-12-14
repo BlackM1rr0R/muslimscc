@@ -22,30 +22,39 @@ const T = {
   az: { ey: 'Rəsdül-qiblə', title: 'Günəş Kəbənin üstündə', lead: 'İldə iki dəfə Günəş Kəbənin düz üstündən keçir. O an Günəşi görən hər yerdə dik çubuğun kölgəsi qiblənin tam əksinə düşür — Günəşə üz tutan qibləyə üz tutmuş olur. Yanvar və noyabrda isə Günəş Kəbənin əks tərəfindədir və kölgə qibləni göstərir.',
     next: 'Növbəti an', over: 'Günəş Kəbənin üstündə — Günəşə üz tutun', under: 'Günəş Kəbənin əks tərəfində — kölgə qibləni göstərir', d: 'gün', h: 'saat', m: 'dəq', s: 'san',
     yourCity: 'Sizin şəhərdə', makkah: 'Məkkə vaxtı', sunAlt: 'Günəşin hündürlüyü', notVisible: 'Bu an Günəş sizin şəhərdə üfüqün altındadır — burada görünmür.', low: 'Günəş alçaqdır — kölgə çox uzun olacaq.',
-    upcoming: 'Növbəti anlar', qibla: 'Qiblə', shadow: 'Kölgə', stick: 'Çubuq', before: 'əvvəl', after: 'sonra', now: 'an', play: 'Göstər', pause: 'Dayandır',
+    upcoming: 'Növbəti anlar', qibla: 'Qiblə', shadow: 'Kölgə', stick: 'Çubuq', before: 'əvvəl', after: 'sonra', now: 'Tam o an', play: 'Göstər', pause: 'Dayandır',
     // lang-ok[Meeus]: astronomun adı (Jean Meeus)
     how: 'Necə yoxlamalı: düz yerə dik çubuq (və ya qapı kənarı, sütun) qoyun, göstərilən dəqiqədə kölgəyə baxın. Kölgənin əksi (may, iyul) və ya özü (yanvar, noyabr) qiblədir.', src: 'Astronomik hesab (Meeus) — dəqiqlik ~1 dəqiqə.', fig: 'Yuxarıdan görünüş: çubuq, kölgə və qiblə xətti' },
   en: { ey: 'Rasd al-qiblah', title: 'The sun over the Kaaba', lead: 'Twice a year the sun passes straight over the Kaaba. At that moment, wherever the sun is visible, the shadow of an upright stick points exactly away from the qiblah — facing the sun is facing the qiblah. In January and November the sun is over the opposite side of the Earth, and the shadow points to the qiblah.',
     next: 'Next moment', over: 'Sun over the Kaaba — face the sun', under: 'Sun opposite the Kaaba — the shadow points to the qiblah', d: 'd', h: 'h', m: 'min', s: 's',
     yourCity: 'In your city', makkah: 'Makkah time', sunAlt: 'Sun’s altitude', notVisible: 'At this moment the sun is below the horizon in your city — it is not visible here.', low: 'The sun is low — the shadow will be very long.',
-    upcoming: 'Upcoming moments', qibla: 'Qiblah', shadow: 'Shadow', stick: 'Stick', before: 'before', after: 'after', now: 'moment', play: 'Show', pause: 'Pause',
+    upcoming: 'Upcoming moments', qibla: 'Qiblah', shadow: 'Shadow', stick: 'Stick', before: 'before', after: 'after', now: 'The exact moment', play: 'Show', pause: 'Pause',
     how: 'How to check: stand an upright stick (or a door edge, a pillar) on level ground and look at its shadow at the given minute. The opposite of the shadow (May, July) or the shadow itself (January, November) is the qiblah.', src: 'Astronomical calculation (Meeus) — accurate to about 1 minute.', fig: 'View from above: stick, shadow and qiblah line' },
   ru: { ey: 'Расд аль-кибла', title: 'Солнце над Каабой', lead: 'Дважды в год Солнце проходит прямо над Каабой. В этот момент везде, где видно Солнце, тень вертикального шеста указывает точно в сторону, противоположную кибле, — повернувшись к Солнцу, вы повернётесь к кибле. В январе и ноябре Солнце над противоположной стороной Земли, и тень указывает на киблу.',
     next: 'Следующий момент', over: 'Солнце над Каабой — повернитесь к Солнцу', under: 'Солнце напротив Каабы — тень указывает на киблу', d: 'дн', h: 'ч', m: 'мин', s: 'с',
     yourCity: 'В вашем городе', makkah: 'Время Мекки', sunAlt: 'Высота Солнца', notVisible: 'В этот момент в вашем городе Солнце под горизонтом — здесь не видно.', low: 'Солнце низко — тень будет очень длинной.',
-    upcoming: 'Ближайшие моменты', qibla: 'Кибла', shadow: 'Тень', stick: 'Шест', before: 'до', after: 'после', now: 'момент', play: 'Показать', pause: 'Пауза',
+    upcoming: 'Ближайшие моменты', qibla: 'Кибла', shadow: 'Тень', stick: 'Шест', before: 'до', after: 'после', now: 'Точный момент', play: 'Показать', pause: 'Пауза',
     how: 'Как проверить: поставьте вертикальный шест (или посмотрите на край двери, колонну) на ровной земле и в указанную минуту посмотрите на тень. Противоположное тени направление (май, июль) или сама тень (январь, ноябрь) — это кибла.', src: 'Астрономический расчёт (Меус) — точность около 1 минуты.', fig: 'Вид сверху: шест, тень и линия киблы' },
   ar: { ey: 'رصد القبلة', title: 'الشمس فوق الكعبة', lead: 'تمرّ الشمس مرتين في السنة فوق الكعبة تمامًا. في تلك اللحظة، حيثما تُرى الشمس، يقع ظل العصا القائمة في عكس اتجاه القبلة تمامًا — فمن استقبل الشمس استقبل القبلة. وفي يناير ونوفمبر تكون الشمس فوق الجهة المقابلة للكعبة، فيشير الظل إلى القبلة.',
     next: 'اللحظة القادمة', over: 'الشمس فوق الكعبة — استقبل الشمس', under: 'الشمس مقابل الكعبة — الظل يشير إلى القبلة', d: 'يوم', h: 'س', m: 'د', s: 'ث',
     yourCity: 'في مدينتك', makkah: 'توقيت مكة', sunAlt: 'ارتفاع الشمس', notVisible: 'الشمس في تلك اللحظة تحت الأفق في مدينتك — لا تُرى هنا.', low: 'الشمس منخفضة — سيكون الظل طويلًا جدًا.',
-    upcoming: 'اللحظات القادمة', qibla: 'القبلة', shadow: 'الظل', stick: 'العصا', before: 'قبل', after: 'بعد', now: 'اللحظة', play: 'اعرض', pause: 'إيقاف',
+    upcoming: 'اللحظات القادمة', qibla: 'القبلة', shadow: 'الظل', stick: 'العصا', before: 'قبل', after: 'بعد', now: 'اللحظة نفسها', play: 'اعرض', pause: 'إيقاف',
     how: 'طريقة التحقق: انصب عصا قائمة (أو انظر إلى حافة باب أو عمود) على أرض مستوية، وانظر إلى ظلها في الدقيقة المذكورة. عكس الظل (مايو ويوليو) أو الظل نفسه (يناير ونوفمبر) هو القبلة.', src: 'حساب فلكي (ميوس) — الدقة نحو دقيقة.', fig: 'منظر من الأعلى: العصا والظل وخط القبلة' },
   tr: { ey: 'Rasdü’l-kıble', title: 'Güneş Kâbe’nin üstünde', lead: 'Yılda iki kez Güneş tam Kâbe’nin üstünden geçer. O an Güneş’i gören her yerde dik bir çubuğun gölgesi kıblenin tam tersine düşer — Güneş’e dönen kıbleye dönmüş olur. Ocak ve kasımda ise Güneş Kâbe’nin karşı tarafındadır ve gölge kıbleyi gösterir.',
     next: 'Sıradaki an', over: 'Güneş Kâbe’nin üstünde — Güneş’e dönün', under: 'Güneş Kâbe’nin karşısında — gölge kıbleyi gösterir', d: 'gün', h: 'sa', m: 'dk', s: 'sn',
     yourCity: 'Şehrinizde', makkah: 'Mekke saati', sunAlt: 'Güneş’in yüksekliği', notVisible: 'Bu anda Güneş şehrinizde ufkun altında — burada görünmez.', low: 'Güneş alçak — gölge çok uzun olacak.',
-    upcoming: 'Sıradaki anlar', qibla: 'Kıble', shadow: 'Gölge', stick: 'Çubuk', before: 'önce', after: 'sonra', now: 'an', play: 'Göster', pause: 'Durdur',
+    upcoming: 'Sıradaki anlar', qibla: 'Kıble', shadow: 'Gölge', stick: 'Çubuk', before: 'önce', after: 'sonra', now: 'Tam o an', play: 'Göster', pause: 'Durdur',
     how: 'Nasıl kontrol edilir: düz bir zemine dik bir çubuk koyun (veya kapı kenarına, sütuna bakın) ve belirtilen dakikada gölgesine bakın. Gölgenin tersi (mayıs, temmuz) veya gölgenin kendisi (ocak, kasım) kıbledir.', src: 'Astronomik hesap (Meeus) — doğruluk yaklaşık 1 dakika.', fig: 'Yukarıdan görünüm: çubuk, gölge ve kıble çizgisi' },
 }
+// Kompas istiqamətləri — QiblaPage CARDINALS ilə eyni (az/ar-da tək hərf toqquşur, ona görə tam söz)
+const CARDS = {
+  az: ['Şimal', 'Şərq', 'Cənub', 'Qərb'],
+  en: ['N', 'E', 'S', 'W'],
+  ru: ['С', 'В', 'Ю', 'З'],
+  tr: ['K', 'D', 'G', 'B'],
+  ar: ['شمال', 'شرق', 'جنوب', 'غرب'],
+}
+
 const SPAN = 120 * 60000   // səhnə: hadisədən 2 saat əvvəl → hadisə
 const reduced = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-reduce-motion'))
 
@@ -60,6 +69,7 @@ function partsIn(ms, tz) {
 export default function RasdQibla({ lang = 'az' }) {
   const t = pickUi(T, lang)
   const months = pickUi(G_MONTHS, lang)
+  const cards = pickUi(CARDS, lang)
   const loc = useMemo(() => (typeof window === 'undefined' ? null : getPrayerLocation()), [])
   const events = useMemo(() => rasdEvents(Date.now() - 3600000, 400), [])
   // Əsas kart: sizin şəhərdən görünən ilk an (Günəş üfüqdən ≥3° yuxarı); yoxdursa — ən yaxını
@@ -136,7 +146,7 @@ export default function RasdQibla({ lang = 'az' }) {
             <figure className="rqb__scene" aria-label={t.fig}>
               <svg viewBox="0 0 320 320" role="img" aria-label={t.fig}>
                 <circle cx={C} cy={C} r={R0 + 18} className="rqb__ground" />
-                {[0, 90, 180, 270].map(d => { const [x, y] = pt(d, R0 + 8); return <text key={d} x={x} y={y + 4} textAnchor="middle" className="rqb__card">{['N', 'E', 'S', 'W'][d / 90]}</text> })}
+                {[0, 90, 180, 270].map(d => { const [x, y] = pt(d, R0 + 8); return <text key={d} x={x} y={y + 4} textAnchor="middle" className="rqb__card">{cards[d / 90]}</text> })}
                 {q != null && (
                   <>
                     <line x1={C} y1={C} x2={qx} y2={qy} className="rqb__qline" />
@@ -155,7 +165,7 @@ export default function RasdQibla({ lang = 'az' }) {
               </svg>
               <figcaption className="rqb__cap">
                 <input type="range" min="0" max="1" step="0.005" value={k} onChange={e => { cancelAnimationFrame(raf.current); setPlaying(false); setK(Number(e.target.value)) }} aria-label={t.fig} data-testid="rqb-range" />
-                <span className="ui-num">{mins === 0 ? t.now : `${Math.abs(mins)} ${t.m} ${t.before}`}</span>
+                <span className="ui-num rqb__when">{mins === 0 ? t.now : `${Math.abs(mins)} ${t.m} ${t.before}`}</span>
                 <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={playing ? () => { cancelAnimationFrame(raf.current); setPlaying(false) } : () => { setK(0); play() }}>
                   <Icon name={playing ? 'pause' : 'play'} className="ui-btn__icon" /> {playing ? t.pause : t.play}
                 </button>

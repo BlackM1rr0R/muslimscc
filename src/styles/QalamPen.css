@@ -47,6 +47,7 @@
 .qpn__field input { width: 100%; min-width: 0; accent-color: var(--accent); min-height: 28px; }
 .qpn__readout { margin: 0; font-size: .82rem; color: var(--text-muted); }
 .qpn__readout b { color: var(--text, inherit); font-variant-numeric: tabular-nums; }
+.qpn__readout:not([data-on]) { visibility: hidden; }
 
 .qpn__group { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
 .qpn__group legend { padding: 0; margin-bottom: 8px; font-size: .78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -81,3 +82,12 @@
 .qpn__hist { grid-column: 1 / -1; margin: 0; line-height: 1.7; padding: 12px 14px; border-radius: 16px; border-inline-start: 3px solid var(--accent); background: var(--surface-0, transparent); }
 .qpn__small { grid-column: 1 / -1; margin: 0; font-size: .8rem; color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .qpn__sw, .qpn__nibg { transition: none; } }
+
+/* Açar-söndür çipləri (nöqtələr, şablon): seçilmiş halda tünd dolğu yox — qutuda işarə + marka haşiyəsi */
+.qpn__toggles { margin-top: 2px; }
+.ui-chip.qpn__toggle { gap: 8px; }
+.ui-chip.qpn__toggle[aria-pressed="true"],
+.ui-chip.qpn__toggle[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--brand) 10%, var(--surface-1)); border-color: var(--brand); color: var(--text-strong); }
+.qpn__box { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1.5px solid var(--text-tertiary); border-radius: 4px; flex: none; }
+.qpn__toggle[aria-pressed="true"] .qpn__box { background: var(--brand); border-color: var(--brand); color: #fff; }
+.qpn__box svg { width: 12px; height: 12px; }

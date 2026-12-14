@@ -20,6 +20,27 @@ import { getPrayerLocation } from '../utils/prayerLocation'
 import { G_MONTHS } from '../utils/hijri'
 import '../styles/FastingWorldMap.css'
 
+// Şəhər adı UI dilində: namaz şəhərləri öz 5 dilli adı ilə, siyahının uclarına düşən digər
+// (ən cənub/şimal) şəhərlər aşağıdakı cədvəllə; qalanı ingiliscə ad
+const CITY_NAMES = {
+  'Melbourne': { az: 'Melburn', en: 'Melbourne', ru: 'Мельбурн', ar: 'ملبورن', tr: 'Melbourne' },
+  'Sydney': { az: 'Sidney', en: 'Sydney', ru: 'Сидней', ar: 'سيدني', tr: 'Sidney' },
+  'Cape Town': { az: 'Keyptaun', en: 'Cape Town', ru: 'Кейптаун', ar: 'كيب تاون', tr: 'Cape Town' },
+  // lang-ok[Yohannesburq]: şəhərin Azərbaycan dilində adı
+  'Johannesburg': { az: 'Yohannesburq', en: 'Johannesburg', ru: 'Йоханнесбург', ar: 'جوهانسبرغ', tr: 'Johannesburg' },
+  // lang-ok[Buenos]: şəhər adı (Buenos-Ayres)
+  'Buenos Aires': { az: 'Buenos-Ayres', en: 'Buenos Aires', ru: 'Буэнос-Айрес', ar: 'بوينس آيرس', tr: 'Buenos Aires' },
+  'São Paulo': { az: 'San-Paulu', en: 'São Paulo', ru: 'Сан-Паулу', ar: 'ساو باولو', tr: 'São Paulo' },
+  'Stockholm': { az: 'Stokholm', en: 'Stockholm', ru: 'Стокгольм', ar: 'ستوكهولم', tr: 'Stockholm' },
+  'Amsterdam': { az: 'Amsterdam', en: 'Amsterdam', ru: 'Амстердам', ar: 'أمستردام', tr: 'Amsterdam' }, // lang-ok[Amsterdam]: şəhər adı
+}
+const cityName = (c, lang) => pickUi(c.label || CITY_NAMES[c.name], lang, 'en') || c.name
+function CityName({ c, lang }) {
+  const nm = cityName(c, lang)
+  // Tərcüməsi olmayan ad ingiliscə qalır — ekran oxuyucusu üçün lang="en"
+  return <span lang={!c.label && !CITY_NAMES[c.name] ? 'en' : undefined} dir="auto">{nm}</span>
+}
+
 const T = {
   az: { ey: 'Ramazan', title: 'Dünyada oruc müddəti', lead: 'Ramazanın hər günü dünyanın hər yerində oruc nə qədər çəkir — sübhdən məğribə. Günü dəyişin, xəritəyə toxunun.', day: 'Ramazanın günü', longest: 'Ən uzun', shortest: 'Ən qısa', yours: 'Sizin şəhər', pt: 'Seçilmiş nöqtə', h: 'saat', m: 'dəq',
     noFajr: 'Sübh əlaməti yoxdur (ağ gecə)', polarDay: 'Günəş batmır', polarNight: 'Günəş doğmur', note: 'Sübh — Günəş üfüqdən 18° aşağıda (Dünya İslam Liqası), məğrib — gün batımı. Yerli təqvimlər başqa bucaq işlədə bilər; dəqiq vaxt üçün öz şəhərinizin cədvəlinə baxın. Sübh əlaməti olmayan yerlərdə yerli alimlərin fətvasına əməl olunur.', map: 'Oruc müddəti xəritəsi' },
@@ -145,7 +166,7 @@ export default function FastingWorldMap({ lang = 'az' }) {
               <h3>{label}</h3>
               <ol>
                 {list.map(c => (
-                  <li key={c.name}><span lang="en" dir="ltr">{c.name}</span><b className="ui-num">{hm(c.f.hours)}</b>
+                  <li key={c.name}><CityName c={c} lang={lang} /><b className="ui-num">{hm(c.f.hours)}</b>
                     <i style={{ width: `${(c.f.hours / H_MAX) * 100}%`, background: `rgb(${colorOf(c.f.hours, H_MIN, H_MAX).join(',')})` }} /></li>
                 ))}
               </ol>

@@ -67,3 +67,6 @@ html.a11y-motion-user .wn-item:hover { transform: none; }
   .wn-page .wn-item { padding: var(--space-3); gap: 10px; }
   .wn-item__chev { display: none; }
 }
+
+/* Başlıqlar bərabər sətirlərə bölünür (sonda tək söz qalmır) */
+.wn-page .ui-display, .wn-tour__title, .wn-item__title { text-wrap: balance; }

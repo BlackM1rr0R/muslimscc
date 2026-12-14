@@ -160,7 +160,8 @@ function ElevSvg({ v, flood, t, label, hLabel }) {
   return (
     <svg viewBox="0 0 300 220" role="img" aria-label={label} className="kh__svg">
       <rect x="0" y="0" width="300" height="220" rx="14" className="kh__sky" />
-      {/* Miqyas (zira) */}
+      <rect x="0" y={ground} width="300" height={220 - ground} className="kh__floor" />
+      {/* Miqyas (zira) — döşəmədən sonra çəkilir ki, "0" etiketi döşəmənin altında qalmasın */}
       <g className="kh__ruler" aria-hidden="true">
         <line x1="34" x2="34" y1={ground} y2={ground - 30 * k} />
         {ticks.map(c => (
@@ -170,7 +171,6 @@ function ElevSvg({ v, flood, t, label, hLabel }) {
           </g>
         ))}
       </g>
-      <rect x="0" y={ground} width="300" height={220 - ground} className="kh__floor" />
       {/* Hicrin alçaq divarı */}
       <rect x={hijrX} y={ground - 2.6 * k} width={Math.max(0, 288 - hijrX)} height={2.6 * k} rx="2" className="kh__hijrwall" opacity={v.wall} />
       {/* Bina */}

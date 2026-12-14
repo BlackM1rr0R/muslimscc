@@ -272,6 +272,8 @@ export default function RevelationOrderPage({ setPage }) {
                 <li className="rvo-legend__i is-mk" data-testid="rvo-count-meccan"><span className="rvo-sw" aria-hidden="true" />{t.nMeccan(COUNTS.meccan)}</li>
                 <li className="rvo-legend__i is-med" data-testid="rvo-count-medinan"><span className="rvo-sw" aria-hidden="true" />{t.nMedinan(COUNTS.medinan)}</li>
               </ul>
+              {/* Kartdakı "↓5" nişanının açarı (ekran oxuyucusu hər kartda "nazil olma sırası: 5" eşidir) */}
+              <p className="rvo-key" aria-hidden="true"><span className="rvo-key__m ui-num">↓5</span> {t.revelation}</p>
             </div>
             <Timeline t={t} lang={lang} hot={hot} />
           </div>

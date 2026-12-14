@@ -1247,7 +1247,8 @@ export default function QuizPage({ setPage }) {
                     {/* Ən yaxşı nəticə raunddakı sual sayına görədir */}
                     <span className="quiz-category-best">
                       <span aria-hidden="true" className="quiz-category-ring">
-                        <ProgressRing value={best ?? 0} max={max} size={44} thickness={5} showPercent={false} tone={best != null ? 1 : 'muted'} />
+                        {/* Oynanmamış mövzuda boş halqa kiçik — nəticə yoxdur, diqqəti "Başla"dan çəkməsin */}
+                        <ProgressRing value={best ?? 0} max={max} size={best != null ? 44 : 26} thickness={best != null ? 5 : 3} showPercent={false} tone={best != null ? 1 : 'muted'} />
                       </span>
                       <span className="quiz-category-best__text ui-num">
                         {best != null ? <><span className="ui-sr-only">{t.bestScore}: </span><bdi dir="ltr">{best}/{max}</bdi></> : x.notPlayed}

@@ -21,6 +21,8 @@
 .rvo-play { min-height: 44px; }
 .rvo-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: .9rem; color: var(--text-body); }
 .rvo-legend__i { display: inline-flex; align-items: center; gap: 7px; }
+.rvo-key { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: .9rem; color: var(--text-body); }
+.rvo-key__m { display: inline-grid; place-items: center; min-width: 30px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-1); font-size: .78rem; font-weight: 700; color: var(--text-strong); }
 .rvo-sw { display: inline-block; width: 18px; height: 14px; border-radius: 3px; forced-color-adjust: none;
   background: var(--brand-soft-2); border-inline-start: 5px solid var(--brand); }
 .rvo-legend__i.is-med .rvo-sw { background: var(--accent-soft); border-inline-start: 6px double var(--accent-text); }

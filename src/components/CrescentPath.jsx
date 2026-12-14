@@ -75,7 +75,8 @@ export default function CrescentPath({ lang = 'az', today = null, year = 'x', st
       </div>
       <div className="cp__sky">
         <ol className="cp__moons">
-          {Array.from({ length: 30 }, (_, k) => {
+          {/* Ay 29 gündürsə 30-cu ay çəkilmir — "qalan" sayı və Təravih gecələri ilə eyni (29/30) */}
+          {Array.from({ length: monthDays === 29 ? 29 : 30 }, (_, k) => {
             const n = k + 1, v = days[n] || 0, m = moonOf(n), p = pos(n)
             const last10 = n >= 21
             return (

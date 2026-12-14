@@ -149,6 +149,9 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
 }
 .nw-card__preview.ui-arabic { font-size: var(--step-0); line-height: 1.9; -webkit-line-clamp: 2; line-clamp: 2; }
+.nw-ar-title { font-weight: 600; line-height: 1.7; }
+.nw-card__open .nw-ar-title { display: block; text-align: start; font-size: 1.12em; }
+.nw-card__none { margin: 0; font-size: var(--step--2); }
 .nw-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; }
 .nw-card__read {
   display: inline-flex; align-items: center; gap: 2px; margin-inline-start: auto;

@@ -56,7 +56,8 @@ describe('mətnlər — 5 dil, eyni quruluş', () => {
     expect(NX_T.en.facts.qibla).toMatch(/sixteen or seventeen months/)
     for (const l of LANGS) expect(NX_T[l].hujrahIn, l).toMatch(/Aiş|Aisha|Аиш|Âişe|عائشة/)
     expect(LANGS.flatMap(l => strings(NX_T[l])).join('\n')).not.toMatch(/\bgrave|qəbir|могил|kabir|قبر/i)
-    expect(NX_T.en.eras.fahd.name).toBe('The 1984–1994 expansion (King Fahd; name: Wikipedia)')
+    expect(NX_T.en.eras.fahd.name).toBe('The 1984–1994 expansion (King Fahd)')
+    for (const l of LANGS) for (const id of ['saudi1', 'faisal', 'fahd']) expect(NX_T[l].eras[id].nameNote, `${l} ${id}`).toMatch(/Vikip|Wikip|Википед|ويكيبيديا/)
     for (const l of LANGS) for (const id of ['saudi1', 'faisal', 'fahd']) expect(NX_T[l].eras[id].name, `${l} ${id}`).toMatch(/19\d\d/)
   })
   it('hədisin özü və dərəcəsi yazılmayıb; «mənbələr fərqlidir» qeydləri var', () => {

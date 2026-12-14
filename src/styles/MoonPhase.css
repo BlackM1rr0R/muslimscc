@@ -8,7 +8,7 @@
 
 .mph--lg { display: grid; gap: var(--space-4); align-items: center; }
 @media (min-width: 720px) { .mph--lg { grid-template-columns: auto minmax(0, 1fr); } }
-.mph__art { display: grid; place-items: center; padding: var(--space-3); border-radius: 50%; background: radial-gradient(circle, #1c2438 0%, #0f1424 70%, transparent 71%); }
+.mph__art { display: grid; justify-self: center; width: max-content; max-width: 100%; aspect-ratio: 1; box-sizing: border-box; place-items: center; padding: var(--space-3); border-radius: 50%; background: radial-gradient(circle, #1c2438 0%, #0f1424 70%, transparent 71%); }
 .mph__art .mph__svg { filter: drop-shadow(0 0 22px rgba(243, 230, 181, 0.35)); }
 .mph__title { margin: 0; color: var(--text-strong); font-size: var(--step-1); font-weight: 600; }
 .mph__name { margin: 2px 0 var(--space-2); color: var(--accent-text); font-family: var(--font-label); font-size: var(--step-0); font-weight: 600; }

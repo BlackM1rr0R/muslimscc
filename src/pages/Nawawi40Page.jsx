@@ -120,6 +120,9 @@ const HE_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
 const heLang = (lang) => (HE_LANGS.includes(lang) ? lang : 'en')
 const heOf = (o, lang) => (o && o[heLang(lang)]) || ''
 const titleOf = (h, lang) => heOf(h.title, lang) || h.title?.ar || ''
+// Bu dildə HadeethEnc başlığı/tərcüməsi yoxdursa ərəbcə göstərilir — ərəb şrifti, lang/dir ilə (tərcümə yazılmır)
+const titleIsAr = (h, lang) => lang !== 'ar' && !heOf(h.title, lang) && !!h.title?.ar
+const arProps = (on) => (on ? { lang: 'ar', dir: 'rtl' } : {})
 const HARAKAT = /[ً-ْٰـ]/g
 const norm = (s, lang) => String(s || '').replace(HARAKAT, '').toLocaleLowerCase(lang)
 
@@ -326,7 +329,7 @@ export default function Nawawi40Page() {
               <span className="ui-badge ui-badge--accent"><Icon name="sun" size={13} /> {L.today}</span>
               <span className="nw-today__n ui-num">№ {today.n}</span>
             </div>
-            <TextEffect as="h2" id="nw-today-h" className="nw-today__title" preset="blur">{titleOf(today, lang)}</TextEffect>
+            <TextEffect as="h2" id="nw-today-h" className={`nw-today__title${titleIsAr(today, lang) ? ' ui-arabic nw-ar-title' : ''}`} preset="blur" {...arProps(titleIsAr(today, lang))}>{titleOf(today, lang)}</TextEffect>
             <p className="nw-today__ar ui-arabic" lang="ar" dir="rtl">{today.ar}</p>
             <button type="button" className="ui-btn ui-btn--primary ui-btn--sm nw-today__btn" onClick={() => setCur(today.n)}>
               {L.read} <Icon name="chevron" className="ui-btn__icon ui-flip-rtl" />
@@ -385,10 +388,21 @@ export default function Nawawi40Page() {
                     </div>
                     <h3 className="nw-card__title">
                       <button type="button" className="nw-card__open" onClick={() => openCard(x.n)}>
-                        <span className="ui-sr-only">{x.n}. </span>{titleOf(x, lang)}
+                        <span className="ui-sr-only">{x.n}. </span>{titleIsAr(x, lang)
+                          ? <span className="ui-arabic nw-ar-title" lang="ar" dir="rtl">{titleOf(x, lang)}</span>
+                          : titleOf(x, lang)}
                       </button>
                     </h3>
-                    <p className={`nw-card__preview${isAr ? ' ui-arabic' : ''}`} lang={isAr ? 'ar' : undefined} dir={isAr ? 'rtl' : undefined}>{previewText(x, lang)}</p>
+                    {(() => {
+                      // Tərcümə yoxdursa önizləmə ərəbcədir — ərəb şrifti + "tərcümə yoxdur" qeydi
+                      const arPrev = isAr || !heOf(x.text, lang)
+                      return (
+                        <>
+                          <p className={`nw-card__preview${arPrev ? ' ui-arabic' : ''}`} {...arProps(arPrev)}>{previewText(x, lang)}</p>
+                          {!isAr && arPrev && <HeNone lang={lang} className="nw-card__none" />}
+                        </>
+                      )
+                    })()}
                     <div className="nw-card__foot">
                       {x.grade?.ar && x.grade.ar !== 'صحيح' && <span className="ui-badge ui-badge--accent nw-card__grade"><Icon name="info" size={12} /> {L.gradeNote}</span>}
                       {isLearned && <span className="ui-badge ui-badge--brand"><Icon name="check" size={12} /> {L.learned}</span>}
@@ -497,7 +511,7 @@ export default function Nawawi40Page() {
       >
         {h && (
           <div className="nw-read" style={{ '--nw-fs': FS_STEPS[fs] }}>
-            <h2 id="nw-reader-title" className="nw-read__title">{titleOf(h, lang)}</h2>
+            <h2 id="nw-reader-title" className={`nw-read__title${titleIsAr(h, lang) ? ' ui-arabic nw-ar-title' : ''}`} {...arProps(titleIsAr(h, lang))}>{titleOf(h, lang)}</h2>
             <div className="nw-read__tools">
               <button type="button" className={`ui-chip nw-read__memo`} aria-pressed={memo} onClick={() => setMemo(m => !m)}>
                 <Icon name="eye" size={15} /> {L.memorize}

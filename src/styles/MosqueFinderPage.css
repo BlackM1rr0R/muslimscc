@@ -162,7 +162,7 @@
 /* ══ Telefon ══════════════════════════════════════════════════════ */
 @media (max-width: 767.98px) {
   .mosque-hero .breadcrumb { display: none; }
-  .mosque-page.ui-section { padding-block: var(--space-4) var(--space-7); }
+  .mosque-page.ui-section { padding-block: var(--space-4) var(--space-5); }
   .mosque-page .mosque-search-area { border-radius: var(--radius-lg); }
   .mosque-search-icon { width: 46px; height: 46px; }
   .mosque-search-btns { flex-direction: column; align-self: stretch; }
@@ -229,10 +229,9 @@
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--surface-0) 86%, transparent);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-1);
+  /* Bərk fon + incə xətt: altından keçən mətn (ərəbcə dua) zolağın içindən görünmür */
+  background: var(--surface-1);
+  box-shadow: 0 1px 0 var(--line), var(--shadow-1);
 }
 .mf-guide-nav .mf-guide-nav__list { padding: 0; overscroll-behavior-x: contain; }
 .mf-guide-nav__list > li { flex-shrink: 0; }
@@ -311,3 +310,6 @@
 .mosque-checkin-row { display: flex; padding: 0 16px 10px; padding-inline-start: 64px; }
 .mosque-checkin[aria-pressed="true"] { cursor: default; }
 @media (max-width: 640px) { .mosque-checkin-row { padding-inline-start: 14px; } }
+
+/* Axtarış bölməsi ilə "Ziyarətlər" arasında iki bölmə boşluğu toplanmasın */
+.mosque-page + #mosque-collection { padding-top: 0; }

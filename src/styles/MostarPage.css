@@ -35,6 +35,9 @@
 .mbr-fhead { fill: #c0392b; }
 [data-theme="dark"] .mbr-fhead { fill: #ff8a7a; }
 .mbr-stones { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+/* Sahil daşları (7 ədəd) bir sətirdə: 6 + tək "7" əvəzinə 7 bərabər sütun */
+ol.mbr-stones { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; max-width: 420px; }
+ol.mbr-stones .mbr-stone { width: 100%; min-width: 0; padding-inline: 0; }
 .mbr-stone.is-hint, .crf-opt.is-hint { border-color: var(--brand); border-width: 3px; }
 .mbr-forcetext { margin: 0; line-height: 1.5; max-width: 80ch; }
 .mbr-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3, 12px); }

@@ -312,3 +312,10 @@
 }
 .holy-gallery__card .ph__credit { padding: 6px 12px 8px; margin: 0; }
 .holy-gallery .mo-stack__ghost .ph__credit { visibility: hidden; }
+
+/* Canlı yayım + 3D Kəbə yüklənərkən skelet (boş ağ kart əvəzinə) */
+.holy-3d-ph { display: grid; gap: 16px; }
+.holy-3d-ph__card { padding: 16px; margin: 0; }
+.holy-3d-ph__stage { aspect-ratio: 16 / 9; border-radius: 16px; }
+.holy-3d-ph__stage--live { background: linear-gradient(180deg, #0a1430, #1b2540 55%, #2e2a20); }
+.holy-3d-ph__stage--k3d { min-height: 260px; aspect-ratio: auto; background: linear-gradient(180deg, #9fc8ec, #e8e3d8); opacity: .6; }

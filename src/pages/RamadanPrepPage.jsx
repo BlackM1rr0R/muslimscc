@@ -337,7 +337,8 @@ export default function RamadanPrepPage({ setPage, view = 'road' }) {
   const done = roadYear ? roadDone(store.data, roadYear) : {}
   let dialCenter = null, dialSub = null, dialLabel = t.dial
   if (st && phase === 'ramadan') { dialCenter = st.day; dialSub = ramadanDayLabel(st.day, lang); dialLabel = dialSub }
-  else if (st) { dialCenter = st.daysLeft; dialSub = t.startsOn(dayLabel(st.range.s, lang)); dialLabel = `${t.daysLeft(st.daysLeft)}. ${dialSub}` }
+  // Görünən mətndə tarix sətirdə bölünməsin (nbsp); aria-label adi boşluqla qalır
+  else if (st) { const ds = dayLabel(st.range.s, lang); dialCenter = st.daysLeft; dialSub = t.startsOn(ds.replace(/ /g, '\u00a0')); dialLabel = `${t.daysLeft(st.daysLeft)}. ${t.startsOn(ds)}` }
 
   const closeFocus = useCallback(() => {
     setFocus(false)

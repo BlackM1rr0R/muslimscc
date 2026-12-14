@@ -70,6 +70,9 @@ const EDITION_MAP = { az:'az.mammadaliyev', en:'en.asad', ru:'ru.kuliev', ar:'ar
   // QuranEnc dilləri (qe) — əsas nəşr ingiliscədir, amma onun mətni göstərilmir:
   // tərcümə QuranEnc-dən gəlir (aşağıda transKey məcburidir)
   ...Object.fromEntries(EXTRA_CODES.map(c => [c, EXTRA_LANGS[c].quran || 'en.asad'])) }
+// Siyahıda "54 ayə" sətir sonunda bölünməsin ("54" / "ayə") — rəqəm ilə vahid arasında bölünməz boşluq
+const ayahNb = (n, lang) => ayahCountText(n, lang).replace(/ /g, '\u00a0')
+
 /** Nəşrin ayə mətni göstəriş üçün (fars nəşrində [[…]] lüğət qeydləri ayrılır). */
 const trText = (text, lang) => (EXTRA_LANGS[lang]?.notes ? stripTranslationNotes(text) : (text || ''))
 
@@ -2205,10 +2208,10 @@ export default function QuranPage() {
                   // ərəbcədə ingiliscə məna yox, "7 آيات · مكية"
                   // "Nazil olma sırası" görünüşündə: "Revealed #1 · Meccan · 19 verses" (mushaf nömrəsi rozetdə qalır)
                   const displayMeta = dSort === 'rev'
-                    ? [pickUi(REV_SORT, lang, 'en').revN(REVELATION_ORDER[s.number - 1]), revelationLabel(s.revelationType, lang), ayahCountText(s.numberOfAyahs, lang)].join(' · ')
+                    ? [pickUi(REV_SORT, lang, 'en').revN(REVELATION_ORDER[s.number - 1]), revelationLabel(s.revelationType, lang), ayahNb(s.numberOfAyahs, lang)].join(' · ')
                     : isAr
-                    ? `${ayahCountText(s.numberOfAyahs, lang)} · ${revelationLabel(s.revelationType, lang)}`
-                    : [extra ? '' : surahMeaning(s, lang), ayahCountText(s.numberOfAyahs, lang)].filter(Boolean).join(' · ')
+                    ? `${ayahNb(s.numberOfAyahs, lang)} · ${revelationLabel(s.revelationType, lang)}`
+                    : [extra ? '' : surahMeaning(s, lang), ayahNb(s.numberOfAyahs, lang)].filter(Boolean).join(' · ')
                   const isMadani = s.revelationType === 'Medinan'
                   const wasRead = !!stats.reads[s.number]
                   const here = bookmark?.surah === s.number

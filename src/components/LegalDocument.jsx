@@ -279,7 +279,7 @@ function Block({ b, v, lang, t, setPage }) {
           <thead><tr>{b.table.head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
           <tbody>
             {b.table.rows.map((r, i) => (
-              <tr key={i}>{r.map((c, j) => j === 0 ? <th key={j} scope="row">{I(c)}</th> : <td key={j}>{I(c)}</td>)}</tr>
+              <tr key={i}>{r.map((c, j) => j === 0 ? <th key={j} scope="row">{I(c)}</th> : <td key={j} data-label={b.table.head[j]}>{I(c)}</td>)}</tr>
             ))}
           </tbody>
         </table>
@@ -435,8 +435,8 @@ export default function LegalDocument({ docKey, doc, setPage }) {
                 {t.updated}: <time dateTime={date}>{formatDate(date, lang)}</time>
               </span>
             )}
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm lg-print" onClick={() => window.print()}>
-              {t.print}
+            <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm lg-print" onClick={() => window.print()}>
+              <Icon name="print" className="ui-btn__icon" /> {t.print}
             </button>
           </div>
           <ul className="ui-page-hero__stats lg-stats">

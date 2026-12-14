@@ -34,6 +34,7 @@ import '../styles/P3.css'
 import '../styles/LessonsPage.css'
 import '../styles/LifeGuides.css'
 import '../styles/FamilyHalaqa.css'
+import '../styles/SickVisitPage.css'
 
 export const SV = {
   az: {
@@ -139,7 +140,7 @@ function HisnChapter({ ch, lang }) {
       <p className="lg-hisn__title">{ch.title}</p>
       {ch.items.map((it, i) => (
         <figure key={i} className="ui-card ls-dua lg-hisn__item">
-          <p className="ls-dua__ar ui-arabic" lang="ar" dir="rtl">{it.ar}</p>
+          <p className="ui-quote__ar ls-dua__ar ui-arabic" lang="ar" dir="rtl">{it.ar}</p>
           {lang !== 'ar' && it.text && <p className="ls-dua__text">{it.text}</p>}
           {it.src && <figcaption className="ls-dua__src"><cite dir="auto">{localizeSource(it.src, lang)}</cite></figcaption>}
         </figure>

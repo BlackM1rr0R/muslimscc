@@ -54,7 +54,7 @@ export default function Kundekari({ t }) {
             )
           })}
         </svg>
-        <svg viewBox="0 0 300 110" className={`mb-k__cmp${humid ? ' is-humid' : ''}`} aria-hidden="true" focusable="false" data-testid="mb-k-compare">
+        <svg viewBox="0 28 300 58" className={`mb-k__cmp${humid ? ' is-humid' : ''}`} aria-hidden="true" focusable="false" data-testid="mb-k-compare">
           <defs>
             <pattern id={`gs${uid}`} width="6" height="6" patternUnits="userSpaceOnUse">
               <rect width="6" height="6" className="mb-k__wood" /><path d="M0 3 H6" className="mb-k__grain" />

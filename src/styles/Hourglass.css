@@ -35,6 +35,11 @@ html.a11y-reduce-motion .hgl__stream.is-live, html.a11y-motion-user .hgl__stream
 .hgl__btn { min-height: 48px; gap: 8px; white-space: normal; }
 .hgl__status { margin: 0; min-height: 3.2em; line-height: 1.6; font-size: .9rem; color: var(--text-secondary); }
 .hgl__note { margin: 0; font-size: .87rem; color: var(--text-secondary); }
+/* Telefonda (bir sütun) mətn blokunun 96px-lik mərkəzləşdirilmiş yeri və boş status sətri 50–70px boşluq yaradırdı */
+@media (max-width: 760px) {
+  .hgl__text { min-height: 0; align-content: start; }
+  .hgl__status:empty { min-height: 0; margin-block-end: -14px; }
+}
 
 .hgl-about { display: grid; gap: 10px; padding: clamp(16px, 3vw, 26px); }
 .hgl-about__h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--step-1); }

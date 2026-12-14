@@ -615,7 +615,10 @@ a.mtv-brand:hover { color: var(--brand); }
 @media (max-aspect-ratio: 1/1) and (max-width: 520px) {
   .mtv-cell-name svg { display: none; }
   .mtv-dates { font-size: 13px; }
-  .mtv-panel::before { inset-block: 10%; }
+  .mtv-panel::before { inset-block: 16px; }
+  /* Telefonda panel qalan bütün hündürlüyü (~900px) tutub boş qalırdı — məzmun boyda, ekran yuxarıdan düzülür */
+  .mtv:not(.mtv--compact) { grid-template-rows: auto auto auto auto; align-content: start; }
+  .mtv:not(.mtv--compact) .mtv-panel { min-height: 200px; }
 }
 /* Alçaq landşaft (telefon yan tutulub): panel gizlənir */
 @media (min-aspect-ratio: 1/1) and (max-height: 420px) {

@@ -91,7 +91,7 @@ export default function TogetherPage() {
       </section>
       <div className="ui-container ui-container--narrow acc-sections">
         {body}
-        <p><a className="ui-btn ui-btn--ghost ui-btn--sm" href={account}><Icon name="arrow" className="ui-btn__icon ui-flip-rtl" /> {t.page.back}</a></p>
+        <p><a className="ui-btn ui-btn--ghost ui-btn--sm" href={account}><Icon name="chevronLeft" className="ui-btn__icon ui-flip-rtl" /> {t.page.back}</a></p>
       </div>
     </div>
   )

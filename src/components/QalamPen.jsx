@@ -439,7 +439,7 @@ export default function QalamPen() {
   }
   const showRatio = (r) => {
     const el = readRef.current
-    if (el) el.textContent = `${pct(r)}%`
+    if (el) { el.textContent = `${pct(r)}%`; el.parentElement?.setAttribute('data-on', '') }
   }
 
   const onDown = (e) => {
@@ -602,7 +602,8 @@ export default function QalamPen() {
                 <input type="range" min={WIDTH_MIN} max={WIDTH_MAX} step={0.001} value={width}
                   onChange={e => setWidth(Number(e.target.value))} data-testid="qp-width" />
               </label>
-              <p className="qpn__readout">{u.readout}: <b ref={readRef} dir="ltr">—</b> {u.ofNib}</p>
+              {/* İlk xəttə qədər rəqəm yoxdur — "—" ilə yarımçıq cümlə görünməsin (yer saxlanır, sürüşmə yoxdur) */}
+              <p className="qpn__readout" aria-live="off">{u.readout}: <b ref={readRef} dir="ltr" /> {u.ofNib}</p>
             </div>
           </div>
 
@@ -651,10 +652,13 @@ export default function QalamPen() {
                   <span dir="ltr">{f.name}</span>
                 </button>
               ))}
-              <button type="button" className="ui-chip" data-testid="qp-dots" aria-pressed={showDots}
-                onClick={() => setShowDots(v => !v)}>{u.dots}</button>
-              <button type="button" className="ui-chip" data-testid="qp-ghost" aria-pressed={showGhost}
-                onClick={() => setShowGhost(v => !v)}>{u.ghost}</button>
+            </div>
+            {/* Açar-söndür seçimləri şrift seçimindən ayrıdır: qutu + işarə, tünd dolğu yox */}
+            <div className="qpn__chips qpn__toggles">
+              <button type="button" className="ui-chip qpn__toggle" data-testid="qp-dots" aria-pressed={showDots}
+                onClick={() => setShowDots(v => !v)}><span className="qpn__box" aria-hidden="true">{showDots && <Icon name="check" size={12} />}</span>{u.dots}</button>
+              <button type="button" className="ui-chip qpn__toggle" data-testid="qp-ghost" aria-pressed={showGhost}
+                onClick={() => setShowGhost(v => !v)}><span className="qpn__box" aria-hidden="true">{showGhost && <Icon name="check" size={12} />}</span>{u.ghost}</button>
             </div>
           </fieldset>
 

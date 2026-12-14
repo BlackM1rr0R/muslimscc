@@ -256,8 +256,7 @@ export default function VideosPage() {
 
         {/* ═══ AXTARIŞ ═══ (kitabxana boşdursa axtarış mənasızdır — gizlənir) */}
         {/* Boş kitabxanada axtarış gizlənir, amma yeri saxlanır — yüklənmədən sonra
-            aşağıdakı bölmələr yuxarı sıçramasın (CLS) */}
-        {!loading && videos.length === 0 && <div className="vp-search-wrap vp-search-wrap--ph" aria-hidden="true" />}
+            aşağıdakı bölmələr yuxarı sıçramasın (CLS). Kitabxana tam boşdursa yer saxlanmır — boş zolaq qalmasın */}
         {(loading || videos.length > 0) && <div className="vp-search-wrap">
           <Icon name="search" size={19} className="vp-search-icon" />
           <input
@@ -339,7 +338,7 @@ export default function VideosPage() {
         )}
 
         {/* ═══ BÜTÜN VİDEOLAR ═══ (min-height: skeletdən boş/dolu vəziyyətə keçəndə alt bölmə sıçramır) */}
-        <section className="vp-section vp-section--main">
+        <section className={`vp-section vp-section--main${!loading && videos.length === 0 ? ' is-empty' : ''}`}>
           <div className="vp-section-head" ref={gridTopRef}>
             <h2 className="ui-title ui-title--sm vp-section-title">
               <Icon name="videos" size={20} className="vp-section-ic" /> {selectedCat !== 'all'

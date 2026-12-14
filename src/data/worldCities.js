@@ -23,15 +23,16 @@ export const WORLD_CITIES = [
   ['Surabaya', -7.25, 112.75], ['Makassar', -5.15, 119.43],
 ]
 
-/** Bütün nöqtələr: { name, lat, lng } — prayerLocation (AZ-dan kənar + Bakı) + WORLD_CITIES, təkrarsız */
+/** Bütün nöqtələr: { name, lat, lng, label? } — prayerLocation (AZ-dan kənar + Bakı) + WORLD_CITIES, təkrarsız */
 export function worldPoints() {
   const out = [], seen = new Set()
-  const add = (name, lat, lng) => {
+  const add = (name, lat, lng, label) => {
     const k = `${lat.toFixed(1)},${lng.toFixed(1)}`
     if (seen.has(k)) return
-    seen.add(k); out.push({ name, lat, lng })
+    seen.add(k); out.push(label ? { name, lat, lng, label } : { name, lat, lng })
   }
-  for (const c of PRAYER_CITIES) if (c.country !== 'AZ' || c.id === 'Baku') add(c.label?.en || c.id, c.lat, c.lng)
+  // label — namaz şəhərlərinin 5 dilli adı (oruc xəritəsində yerli adla göstərilir)
+  for (const c of PRAYER_CITIES) if (c.country !== 'AZ' || c.id === 'Baku') add(c.label?.en || c.id, c.lat, c.lng, c.label)
   for (const [name, lat, lng] of WORLD_CITIES) add(name, lat, lng)
   return out
 }

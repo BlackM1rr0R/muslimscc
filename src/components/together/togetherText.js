@@ -89,7 +89,7 @@ export const TG = {
       on: (d) => `Axın açıqdır (${d} tarixindən).`, refresh: 'Təqvim proqramları axını bir neçə saatdan bir yeniləyir.', lost: 'Keçidi itirmisinizsə, "Yeni keçid" düyməsini basın.',
     },
     page: {
-      title: 'Birlikdə', lead: 'Qrup çağırışları və müəllim sinifləri.', back: 'Hesabıma qayıt', signIn: 'Davam etmək üçün hesabınıza daxil olun.', signInBtn: 'Daxil ol',
+      title: 'Birlikdə', lead: 'Qrup çağırışları və müəllim sinifləri.', back: 'Hesaba qayıt', signIn: 'Davam etmək üçün hesabınıza daxil olun.', signInBtn: 'Daxil ol',
       noHash: 'Çağırışı və ya sinfi hesab səhifənizdən açın.',
     },
   },
@@ -177,7 +177,7 @@ export const TG = {
       on: (d) => `The feed is on (since ${d}).`, refresh: 'Calendar apps refresh the feed every few hours.', lost: 'If you have lost the link, press “New link”.',
     },
     page: {
-      title: 'Together', lead: 'Group challenges and teacher classes.', back: 'Back to my account', signIn: 'Sign in to your account to continue.', signInBtn: 'Sign in',
+      title: 'Together', lead: 'Group challenges and teacher classes.', back: 'Back to account', signIn: 'Sign in to your account to continue.', signInBtn: 'Sign in',
       noHash: 'Open a challenge or a class from your account page.',
     },
   },
@@ -265,7 +265,7 @@ export const TG = {
       on: (d) => `Лента включена (с ${d}).`, refresh: 'Календари обновляют ленту раз в несколько часов.', lost: 'Если вы потеряли ссылку, нажмите «Новая ссылка».',
     },
     page: {
-      title: 'Вместе', lead: 'Групповые челленджи и классы учителей.', back: 'Вернуться в аккаунт', signIn: 'Войдите в аккаунт, чтобы продолжить.', signInBtn: 'Войти',
+      title: 'Вместе', lead: 'Групповые челленджи и классы учителей.', back: 'Назад в аккаунт', signIn: 'Войдите в аккаунт, чтобы продолжить.', signInBtn: 'Войти',
       noHash: 'Откройте челлендж или класс со страницы аккаунта.',
     },
   },
@@ -353,7 +353,7 @@ export const TG = {
       on: (d) => `Akış açık (${d} tarihinden beri).`, refresh: 'Takvim uygulamaları akışı birkaç saatte bir yeniler.', lost: 'Bağlantıyı kaybettiyseniz “Yeni bağlantı” düğmesine basın.',
     },
     page: {
-      title: 'Birlikte', lead: 'Grup meydan okumaları ve öğretmen sınıfları.', back: 'Hesabıma dön', signIn: 'Devam etmek için hesabınıza giriş yapın.', signInBtn: 'Giriş yap',
+      title: 'Birlikte', lead: 'Grup meydan okumaları ve öğretmen sınıfları.', back: 'Hesaba dön', signIn: 'Devam etmek için hesabınıza giriş yapın.', signInBtn: 'Giriş yap',
       noHash: 'Bir meydan okumayı veya sınıfı hesap sayfanızdan açın.',
     },
   },
@@ -441,7 +441,7 @@ export const TG = {
       on: (d) => `الموجز يعمل (منذ ${d}).`, refresh: 'تحدّث تطبيقات التقويم الموجز كل بضع ساعات.', lost: 'إن فقدت الرابط فاضغط «رابط جديد».',
     },
     page: {
-      title: 'معًا', lead: 'التحديات الجماعية وفصول المعلّمين.', back: 'العودة إلى حسابي', signIn: 'سجّل الدخول إلى حسابك للمتابعة.', signInBtn: 'تسجيل الدخول',
+      title: 'معًا', lead: 'التحديات الجماعية وفصول المعلّمين.', back: 'العودة إلى الحساب', signIn: 'سجّل الدخول إلى حسابك للمتابعة.', signInBtn: 'تسجيل الدخول',
       noHash: 'افتح تحديًا أو فصلًا من صفحة حسابك.',
     },
   },

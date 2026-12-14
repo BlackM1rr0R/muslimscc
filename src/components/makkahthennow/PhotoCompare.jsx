@@ -20,13 +20,21 @@ function Img({ p, alt, className, style, sizes }) {
   )
 }
 
+// Lisenziya sətri: "Public domain (published 1889; …)" — etiket hissəsi UI dilində, "Commons: PD US" kodu olduğu kimi
+function licText(p, t) {
+  if (!/^Public domain/i.test(p.license || '')) return { text: p.license, lang: 'en' }
+  const code = (/Commons:\s*([^)]+)\)/.exec(p.license) || [])[1]
+  return { text: `${t.pd} (${p.year ? `${t.published} ${p.year}` : ''}${p.year && code ? '; ' : ''}${code ? `Commons: ${code.trim()}` : ''})`, lang: undefined }
+}
+
 function Credit({ p, tag, t }) {
+  const lic = licText(p, t)
   return (
     <span className="mtn-credit">
       <b>{tag}</b> — {t.photo}: <a href={p.page} target="_blank" rel="noopener noreferrer"><bdi lang="en">{p.author}</bdi></a>
       {' · '}{p.licenseUrl
-        ? <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer license"><bdi lang="en">{p.license}</bdi></a>
-        : <bdi lang="en">{p.license}</bdi>}
+        ? <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer license"><bdi lang={lic.lang}>{lic.text}</bdi></a>
+        : <bdi lang={lic.lang}>{lic.text}</bdi>}
       {p.page2 && <>{' · '}<a href={p.page2} target="_blank" rel="noopener noreferrer"><bdi lang={MTN_SRC.loc.lang}>{MTN_SRC.loc.label}</bdi></a></>}
       {' · '}{t.cropped}
     </span>

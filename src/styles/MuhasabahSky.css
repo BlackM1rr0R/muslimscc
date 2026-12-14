@@ -10,7 +10,7 @@
 .ms__star { fill: #fff; }
 .ms__con.is-sel .ms__star { fill: #f6d77a; }
 .ms__star.is-today { fill: #f6d77a; }
-.ms__lbl { font-size: 8.5px; fill: rgba(220, 232, 245, .72); font-weight: 600; letter-spacing: .02em; }
+.ms__lbl { font-size: 9px; fill: rgba(220, 232, 245, .9); font-weight: 600; letter-spacing: .02em; }
 .ms__con.is-sel .ms__lbl { fill: #f6d77a; }
 .ms__note { margin: 0; font-size: .85rem; color: var(--text-secondary); }
 
@@ -22,4 +22,6 @@
 @keyframes ms-twinkle { 50% { transform: scale(1.8); } }
 /* v5.2: boş bürc yeri və boş bürcün adı */
 .ms__empty { fill: none; stroke: rgba(220, 232, 245, .22); stroke-width: .8; stroke-dasharray: 2 3; }
-.ms__lbl.is-empty { fill: rgba(220, 232, 245, .4); font-weight: 500; }
+/* Boş bürcün adı da oxunaqlı qalır (#1d3f5c fonda kontrast ≥ 4.5:1) — boşluğu nöqtəli dairə göstərir */
+.ms__lbl.is-empty { fill: rgba(220, 232, 245, .78); font-weight: 500; }
+.ms__empty { stroke: rgba(220, 232, 245, .32); }

@@ -128,6 +128,20 @@ export default function ReadTogetherPage() {
                   <a className="ui-btn ui-btn--primary ui-btn--sm" href={`${pathFor('login', siteLang)}?next=${encodeURIComponent(pathFor('readtogether', siteLang) + location.search)}`}>
                     <Icon name="enter" className="ui-btn__icon ui-flip-rtl" /> {t.signInBtn}
                   </a>
+                  {/* Girişsiz ziyarətçi üçün qısa izah — səhifə boş görünməsin (Əmanət qutusundakı kimi) */}
+                  {t.how && (
+                    <section className="rt-how" aria-labelledby="rt-how-h">
+                      <h2 className="rt-how__title" id="rt-how-h">{t.howTitle}</h2>
+                      <ol className="ui-steps rt-how__steps">
+                        {t.how.map((x, i) => (
+                          <li key={x} className="ui-step">
+                            <span className="ui-step__n" aria-hidden="true">{i + 1}</span>
+                            <div className="ui-step__body"><p className="ui-step__text">{x}</p></div>
+                          </li>
+                        ))}
+                      </ol>
+                    </section>
+                  )}
                 </section>
               )
           )}

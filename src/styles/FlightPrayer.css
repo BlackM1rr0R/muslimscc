@@ -21,6 +21,8 @@
 .fp__opts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fp__optl { font-size: .82rem; color: var(--text-muted); }
 .fp__opts .ui-chip { white-space: normal; text-align: start; }
+/* Uzun metod adı iki sətrə düşəndə həb forması (radius-pill) yumurta kimi görünürdü — yumşaq künclü kart */
+.fp__opts .ui-chip { border-radius: var(--radius-md); line-height: 1.35; padding-block: 8px; height: auto; }
 .fp__go { grid-column: 1 / -1; justify-self: start; }
 .fp__err { grid-column: 1 / -1; margin: 0; color: var(--fp-maghrib); font-weight: 600; }
 .fp__sum { margin: 0; color: var(--text-muted); overflow-wrap: anywhere; }

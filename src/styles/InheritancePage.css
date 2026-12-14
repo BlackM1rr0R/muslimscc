@@ -288,8 +288,6 @@ html[lang="ar"] .inh-table thead th { letter-spacing: 0; text-transform: none; }
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    /* sağ-aşağı küncdəki sürətli düymələr (dock) üçün yer — dock fiziki olaraq sağdadır */
-    margin-right: 62px;
     padding: 8px 8px 8px 12px;
     border: 1px solid var(--brand-line, var(--line));
     border-radius: var(--radius-lg);
@@ -299,6 +297,8 @@ html[lang="ar"] .inh-table thead th { letter-spacing: 0; text-transform: none; }
     box-shadow: var(--shadow-3, var(--shadow-2));
     transition: opacity var(--dur-2, 240ms) ease, transform var(--dur-2, 240ms) var(--ease-out, ease), visibility 0s;
   }
+  /* sağ-aşağı küncdəki sürətli düymələr (dock) yalnız ≥1024px-də görünür — yer də yalnız orada saxlanır */
+  @media (min-width: 1024px) { .inh-mini { margin-right: 62px; } }
   .inh-mini.is-hidden { opacity: 0; visibility: hidden; transform: translateY(8px); pointer-events: none; transition: opacity var(--dur-2, 240ms) ease, transform var(--dur-2, 240ms) ease, visibility 0s linear var(--dur-2, 240ms); }
 }
 @media (prefers-reduced-motion: reduce) { .inh-mini, .inh-mini.is-hidden { transition: none; transform: none; } }

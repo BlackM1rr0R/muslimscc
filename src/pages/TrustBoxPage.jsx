@@ -530,7 +530,7 @@ export default function TrustBoxPage() {
       </section>
       <div className="ui-container ui-container--narrow acc-sections">
         {body}
-        {!token && <p className="tb-noprint"><a className="ui-btn ui-btn--ghost ui-btn--sm" href={pathFor('account', siteLang)}><Icon name="arrow" className="ui-btn__icon ui-flip-rtl" /> {t.back}</a></p>}
+        {!token && <p className="tb-noprint"><a className="ui-btn ui-btn--ghost ui-btn--sm" href={pathFor('account', siteLang)}><Icon name="chevronLeft" className="ui-btn__icon ui-flip-rtl" /> {t.back}</a></p>}
       </div>
     </div>
   )
