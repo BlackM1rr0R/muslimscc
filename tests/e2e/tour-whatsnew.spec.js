@@ -237,4 +237,17 @@ test.describe('ilk gəliş təklifi', () => {
     await expect(page.getByRole('dialog', { name: 'Site tour' })).toBeVisible()
     await expect(offer).toHaveCount(0)
   })
+
+  test('dar telefonda (360px) bir sətirlik yığcam kart: başlıq + başlat + bağla', async ({ page }) => {
+    test.setTimeout(45_000)
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('/en/about')
+    await settle(page)
+    const offer = page.getByTestId('tour-offer')
+    await expect(offer).toBeVisible({ timeout: 20_000 })
+    await expect(offer.locator('.tour-offer__text')).toBeHidden()
+    await expect(offer.getByRole('button', { name: 'Start the tour' })).toBeVisible()
+    await expect(offer.getByRole('button', { name: 'Close' })).toBeVisible()
+    expect((await offer.boundingBox()).height).toBeLessThan(72)
+  })
 })

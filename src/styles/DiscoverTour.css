@@ -81,6 +81,18 @@
 @media (max-width: 480px) {
   .tour-offer { inset-inline: 12px; width: auto; bottom: calc(12px + var(--bottom-inset, 0px) + env(safe-area-inset-bottom, 0px)); }
 }
+/* Dar telefon (≤400px): bir sətirlik yığcam variant — başlıq + «Turu başlat» + bağla.
+   Təklif göstərilən kimi «offered» yazılır, ona görə «Bağla» da onu bir daha çıxarmır; izah mətni gizlənir. */
+@media (max-width: 400px) {
+  .tour-offer { align-items: center; gap: 8px; padding: 8px 8px 8px 10px; }
+  .tour-offer__ic { width: 32px; height: 32px; }
+  .tour-offer__ic svg { width: 18px; height: 18px; }
+  .tour-offer__body { flex-direction: row; align-items: center; gap: 8px; }
+  .tour-offer__title { flex: 1; min-width: 0; padding-inline-end: 0; font-size: var(--step--1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tour-offer__text, .tour-offer__later, .tour-offer__actions .ui-btn--ghost { display: none; }
+  .tour-offer__actions { flex-wrap: nowrap; flex-shrink: 0; }
+  .tour-offer__x { position: static; flex-shrink: 0; }
+}
 
 /* ── Hərəkəti azalt ── */
 @media (prefers-reduced-motion: reduce) {
