@@ -29,7 +29,7 @@ describe('ig-reel render (hədis / dua / ad)', () => {
     expect(scene).toBeTruthy()
     expect(scene.ayahs).toHaveLength(1)
     const A = scene.ayahs[0]
-    expect(A.words).toBe(c.text.split(' ').filter(Boolean).length)
+    expect(A.words).toBe(c.text.split(/\s+/).filter(Boolean).length)
     expect(A.sub).toBeNull()
     const tl = R.textTimeline({ lines: A.lines, words: A.words })
     const s = tl.segments[0]

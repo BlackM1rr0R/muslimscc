@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // "Günün hədisi" siyahısı (push, Telegram, Instagram) — server/daily-hadith-data.js yaradır
 //
@@ -49,6 +48,8 @@ export function buildList() {
     // Siyahının tərkibi dəyişməsin deyə (günün hədisi növbəsi) uzunluq süzgəci əvvəlki kimi tam matna görədir
     if (!matnOf(h) || matnOf(h).length > AR_MAX) continue
     const ar = shortMatn(h)
+    // mənbədə (hadith-api) xarab simvol (U+FFFD) olan mətn — paylaşılmır (məs. 529, 1429)
+    if (ar.includes('\uFFFD')) continue
     if (!ar) continue
     const t = {}, src = {}, mt = {}
     let he = null, ok = true

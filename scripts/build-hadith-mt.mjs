@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Hədislərin AI tərcüməsi (sahibin qərarı, 2026-12-14) — src/data/hadithMt/<dil>.json yaradır
 //
