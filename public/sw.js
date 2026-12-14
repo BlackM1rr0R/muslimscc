@@ -7,12 +7,24 @@
 // v6: keş strategiyası yenidən yazıldı (performans) — bax aşağıdakı "Fetch".
 //     Köhnə v5 keşində uzun sorğulu kanal URL-ləri, audio və digər üçüncü tərəf
 //     cavabları yığılırdı; yeni ad onu bir dəfəlik təmizləyir.
+// SW v7 (2026-12-14): /data/ — əvvəl şəbəkə (öz keşi, hədd 100); xarici API-lər ayrıca kiçik keşdə
+//     (hədd 40); səhifə keşi 150 qeydlə kəsilir; /assets/ həddi 200 → 600 (ana səhifə tək özü
+//     128 chunk yükləyir — 200 iki-üç səhifədən sonra lazım olanları silirdi). Kəsmə toplu və
+//     gecikməli işləyir (hər put-dan sonra yox) — SW ayrıca thread-dədir, əsas thread-ə yük yoxdur.
+//     CACHE_NAME ADI DƏYİŞMİR: "Oflayn saxla" Quran paketi (OfflinePack → PAGE_CACHE) ondadır.
 const CACHE_NAME = 'muslims-cc-v6'
+const PAGE_CACHE_MAX = 150
 // Hash-li /assets/* faylları ayrıca keşdə: məzmun dəyişəndə ad da dəyişir,
 // ona görə "əvvəl keş" təhlükəsizdir. Hər deploy köhnə hash-ləri yığmasın
 // deyə ölçü həddi var (ən köhnələri silinir).
 const ASSET_CACHE = 'muslims-cc-assets-v6'
-const ASSET_CACHE_MAX = 200
+const ASSET_CACHE_MAX = 600
+// Xarici API cavabları (aladhan, alquran, open-meteo …) — oflayn üçün son cavab, kiçik həddlə
+const API_CACHE = 'muslims-cc-api-v1'
+const API_CACHE_MAX = 40
+// Öz /data/*.json faylları (hədis, dua, ayə seçmələri) — əvvəl şəbəkə, oflayn — keş
+const DATA_CACHE = 'muslims-cc-data-v1'
+const DATA_CACHE_MAX = 100
 // Bildiriş məlumatı keşləri (aşağıda) — activate zamanı SİLİNMƏMƏLİDİR.
 // Əvvəl activate "CACHE_NAME-dən başqa hər şeyi" silirdi: hər SW yeniləməsində
 // istifadəçinin əzan bildirişi ayarları da itirdi.
@@ -21,7 +33,7 @@ const AUDIO_CACHE = 'qm-audio-v1'
 // 2026-11-29: istifadəçinin "Oflayn saxla" ilə yüklədiyi səhifə paketi (components/OfflinePack.jsx →
 // PACK_CACHE; /prayerguide: HTML, chunk-lar, zikr və hərf səsləri). /assets/ keşi kimi kəsilmir.
 const PACK_CACHE = 'muslims-cc-pack-v1'
-const KEEP_CACHES = [CACHE_NAME, ASSET_CACHE, AUDIO_CACHE, PACK_CACHE, 'muslims-notif-data', 'muslims-notif-shown']
+const KEEP_CACHES = [CACHE_NAME, ASSET_CACHE, API_CACHE, DATA_CACHE, AUDIO_CACHE, PACK_CACHE, 'muslims-notif-data', 'muslims-notif-shown']
 
 const PRECACHE_URLS = [
   '/',
@@ -47,7 +59,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((names) =>
       Promise.all(names.filter((n) => !KEEP_CACHES.includes(n)).map((n) => caches.delete(n)))
-    ).then(() => {
+    ).then(() => Promise.all(Object.keys(LIMITS).map(trimCache))).then(() => {
       // Navigation preload: SW oyanarkən HTML sorğusu PARALEL başlayır —
       // təkrar ziyarətdə SW-nin işə düşmə gecikməsi (mobildə 50–300 ms) aradan qalxır
       if (self.registration.navigationPreload) {
@@ -79,34 +91,57 @@ self.addEventListener('periodicsync', (e) => {
 //   • HTML (naviqasiya) → əvvəl şəbəkə (network-first, navigation preload ilə);
 //     şəbəkə yoxdursa — keşdəki səhifə, o da yoxdursa ana səhifə
 //   • digər öz faylları (ikonlar, manifest) → stale-while-revalidate
-//   • namaz/Quran API-ləri → əvvəl şəbəkə, oflayn — son cavab
+//   • /data/*.json → əvvəl şəbəkə, oflayn — keş (DATA_CACHE)
+//   • namaz/Quran API-ləri → əvvəl şəbəkə, oflayn — son cavab (API_CACHE)
 //   • QALAN HƏR ŞEY (üçüncü tərəf API-ləri, audio, Google, xəritə) → SW toxunmur:
 //     əvvəl bunlar da keşə yazılırdı — uzun sorğulu axınlar və
 //     Range (206) audio cavabları keşi şişirdir, cache.put isə xəta verirdi
 const okToCache = (res) => res && res.ok && res.status === 200 && res.type !== 'opaque'
 
+// Keş həddləri. Səhifə keşində yalnız öz origin-imizin /data/-dan kənar qeydləri kəsilir: köhnə
+// "Oflayn saxla" Quran paketi (114 surə — api.alquran.cloud, /data/hisn/<dil>.json) bu keşdədir.
+const LIMITS = {
+  [CACHE_NAME]: { max: PAGE_CACHE_MAX, trimmable: (u) => u.origin === self.location.origin && !u.pathname.startsWith('/data/') },
+  [ASSET_CACHE]: { max: ASSET_CACHE_MAX },
+  [API_CACHE]: { max: API_CACHE_MAX },
+  [DATA_CACHE]: { max: DATA_CACHE_MAX },
+}
+
+// Ən köhnə qeydlər silinir (cache.keys() əlavə sırası ilə; put eyni URL-i sona keçirir)
+async function trimCache(cacheName) {
+  const lim = LIMITS[cacheName]
+  if (!lim) return
+  try {
+    const cache = await caches.open(cacheName)
+    const keys = await cache.keys()
+    const victims = lim.trimmable ? keys.filter((k) => lim.trimmable(new URL(k.url))) : keys
+    for (let i = 0; i < victims.length - lim.max; i++) await cache.delete(victims[i])
+  } catch (_) { /* boş */ }
+}
+
+// Toplu kəsmə: ilk açılışda 128 chunk = 128 put; hər birindən sonra keys() oxumaq əvəzinə
+// son yazıdan bir neçə saniyə sonra BİR dəfə kəsilir
+const TRIM_DELAY = 3000
+const trimPending = {}
+function scheduleTrim(cacheName) {
+  if (trimPending[cacheName]) return trimPending[cacheName]
+  trimPending[cacheName] = new Promise((r) => setTimeout(r, TRIM_DELAY))
+    .then(() => trimCache(cacheName))
+    .finally(() => { trimPending[cacheName] = null })
+  return trimPending[cacheName]
+}
+
 function putInCache(cacheName, request, res) {
   if (!okToCache(res)) return
   const copy = res.clone()
-  caches.open(cacheName).then((cache) => cache.put(request, copy)).catch(() => {})
-}
-
-async function trimAssetCache() {
-  try {
-    const cache = await caches.open(ASSET_CACHE)
-    const keys = await cache.keys()
-    for (let i = 0; i < keys.length - ASSET_CACHE_MAX; i++) await cache.delete(keys[i])
-  } catch (_) { /* boş */ }
+  caches.open(cacheName).then((cache) => cache.put(request, copy)).then(() => scheduleTrim(cacheName)).catch(() => {})
 }
 
 async function cacheFirst(request) {
   const cached = await caches.match(request)
   if (cached) return cached
   const res = await fetch(request)
-  if (okToCache(res)) {
-    const copy = res.clone()
-    caches.open(ASSET_CACHE).then((c) => c.put(request, copy)).then(trimAssetCache).catch(() => {})
-  }
+  putInCache(ASSET_CACHE, request, res)
   return res
 }
 
@@ -126,13 +161,14 @@ async function networkFirstPage(e) {
   }
 }
 
-async function networkFirst(request) {
+async function networkFirst(request, cacheName) {
   try {
     const res = await fetch(request)
-    putInCache(CACHE_NAME, request, res)
+    putInCache(cacheName, request, res)
     return res
   } catch (err) {
-    const cached = await caches.match(request)
+    // Əvvəl öz keşi, sonra hamısı (köhnə SW v6 və Quran paketi cavabları CACHE_NAME-dədir)
+    const cached = (await (await caches.open(cacheName)).match(request).catch(() => undefined)) || (await caches.match(request))
     if (cached) return cached
     throw err
   }
@@ -202,7 +238,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(request.url)
 
   if (url.origin !== self.location.origin) {
-    if (isApiHost(url.hostname)) e.respondWith(networkFirst(request))
+    if (isApiHost(url.hostname)) e.respondWith(networkFirst(request, API_CACHE))
     return
   }
 
@@ -214,6 +250,12 @@ self.addEventListener('fetch', (e) => {
 
   if (url.pathname.startsWith('/assets/')) {
     e.respondWith(cacheFirst(request))
+    return
+  }
+
+  // Məlumat faylları dəyişə bilir (hash-siz ad) — köhnə keş göstərilməsin: əvvəl şəbəkə
+  if (url.pathname.startsWith('/data/')) {
+    e.respondWith(networkFirst(request, DATA_CACHE))
     return
   }
 

@@ -17,6 +17,19 @@ DirectorySlash Off
 # göstərir, noindex-dir. Kök-nisbi yol (/404.html) — status 404 qalır;
 # tam URL (https://...) yazsan Apache 302 yönləndirmə edərdi.
 ErrorDocument 404 /404.html
+# Əsas dil prefiksi → öz dilində 404 (prerender: <dil>/404.html; nginx: map $not_found_page)
+<If "%{REQUEST_URI} =~ m#^/en/#">
+  ErrorDocument 404 /en/404.html
+</If>
+<If "%{REQUEST_URI} =~ m#^/ru/#">
+  ErrorDocument 404 /ru/404.html
+</If>
+<If "%{REQUEST_URI} =~ m#^/ar/#">
+  ErrorDocument 404 /ar/404.html
+</If>
+<If "%{REQUEST_URI} =~ m#^/tr/#">
+  ErrorDocument 404 /tr/404.html
+</If>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
@@ -623,7 +636,7 @@ ErrorDocument 404 /404.html
   # (200 ilə indekslənə bilən dublikat olmasın). ErrorDocument-in daxili
   # yönləndirməsində REDIRECT_STATUS dolu olur — o zaman fayl adi qaydada verilir.
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
-  RewriteRule ^404\.html$ - [R=404,L]
+  RewriteRule ^(?:(?:en|ru|ar|tr)/)?404\.html$ - [R=404,L]
 
   # ── Mövcud fayllar olduğu kimi verilsin (assets, şəkillər, sitemap) ──
   RewriteCond %{REQUEST_FILENAME} -f

@@ -6,15 +6,20 @@
 //     əsas-məzmunlu detal → /en, src/seo/routes.js → canonicalLang).
 //   • hreflang: öz dilinə özünə istinad (self-reference), x-default = az ünvanı, hər hədəf faylı
 //     dist-də var və hədəfin hreflang dəsti EYNİDİR (reciprocity). noindex səhifədə hreflang/sxem yoxdur.
-//   • robots: indekslənən səhifə "index", noindex açarı "noindex"; 404.html — noindex, canonical yox.
+//   • robots: indekslənən səhifə "index", noindex açarı "noindex"; 404.html (+ en/ru/ar/tr) — noindex, canonical yox.
+//   • <title>: U+200F (RLM) və ya dırnaq (&quot; / ") yoxdur — hədis mətninin işarələri başlığa sızmasın;
+//     hədis detalları nümunə ilə yox, HAMISI (hər faylın ilk 16 KB-ı) yoxlanılır.
 // İşə salma: node scripts/check-seo-dist.mjs [dist]   (lead/CI build-dən sonra)
 // ═══════════════════════════════════════════════════════
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  SITE, PAGES, DETAILS, pathFor, detailParams, detailLangs, langsFor, seoLangsFor, canonicalLang, xDefaultLang, detailNoindex,
+  SITE, LANGS, DEFAULT_LANG, PAGES, DETAILS, pathFor, detailParams, detailLangs, langsFor, seoLangsFor, canonicalLang, xDefaultLang, detailNoindex,
 } from '../src/seo/routes.js'
+
+// Öz 404.html-i olan dil prefiksləri — scripts/prerender.mjs → NOT_FOUND_LANGS ilə eyni
+const NOT_FOUND_LANGS = LANGS.filter(l => l !== DEFAULT_LANG)
 
 // ── HTML-dən çıxarış ──
 const attr = (tag, name) => (new RegExp(`\\s${name}="([^"]*)"`, 'i').exec(tag) || [])[1]
@@ -101,12 +106,21 @@ export function expected(key, lang, param = null) {
   }
 }
 
+/** <title> mətnindəki zibil: hədis mətnindən gələn RLM (U+200F) və dırnaq işarələri (esc → &quot;). */
+export function titleProblems(title) {
+  const errs = []
+  if (/\u200f|&#x200f;|&#8207;|&rlm;/i.test(title)) errs.push('title-da U+200F (RLM) var')
+  if (/&quot;|&#34;|&#x22;|"/i.test(title)) errs.push('title-da dırnaq (&quot;) var')
+  return errs
+}
+
 /** Bir səhifə → xəta siyahısı (hreflang hədəflərinin qarşılıqlılığı ayrıca — checkReciprocity). */
 export function checkPage(html, key, lang, param = null) {
   const errs = []
   const h = parseHead(html)
   const e = expected(key, lang, param)
   if (!h.title.trim()) errs.push('title boşdur')
+  errs.push(...titleProblems(h.title))
   // Öz head-ini yazan qabıq (/u — src/seo/profileSeo.js): canonical/hreflang/sxem YOXDUR, robots qərarını səhifə verir
   if (param == null && DETAILS[key]?.selfSeo) {
     if (h.canon.length || h.alts.length || h.jsonld.length) errs.push('selfSeo qabığında canonical/hreflang/sxem olmamalıdır')
@@ -176,12 +190,30 @@ export function run(dist) {
       if (theirs !== mine) errors.push(`${url}: hreflang qarşılıqlı deyil — ${a.href} başqa dəst göstərir`)
     }
   }
-  // 404 qabığı: noindex, canonical/hreflang/sxem yoxdur
-  const nf = read(path.join(dist, '404.html'))
-  if (nf == null) errors.push('404.html yoxdur')
-  else {
+  // 404 qabığı (kök + əsas dillərin prefiksli surəti): noindex, canonical/hreflang/sxem yoxdur, öz dilindədir
+  for (const l of [null, ...NOT_FOUND_LANGS]) {
+    const rel = l ? `${l}/404.html` : '404.html'
+    const nf = read(path.join(dist, rel))
+    if (nf == null) { errors.push(`${rel} yoxdur`); continue }
     const h = parseHead(nf)
-    if (!/noindex/.test(h.robots) || h.canon.length || h.alts.length || h.jsonld.length) errors.push('404.html: noindex olmalı, canonical/hreflang/sxem olmamalıdır')
+    if (!/noindex/.test(h.robots) || h.canon.length || h.alts.length || h.jsonld.length) errors.push(`${rel}: noindex olmalı, canonical/hreflang/sxem olmamalıdır`)
+    if (l && !new RegExp(`<html[^>]*\\slang="${l}"`).test(nf)) errors.push(`${rel}: <html lang="${l}"> deyil`)
+  }
+  // Bütün hədis başlıqları (nümunə 3 hədis götürür, problem isə ayrı-ayrı hədislərin mətnindədir)
+  if (DETAILS.hadith) {
+    const buf = Buffer.alloc(16384)
+    for (const param of detailParams('hadith')) {
+      for (const l of detailLangs('hadith')) {
+        const url = SITE + pathFor('hadith', l, param)
+        const f = fileFor(dist, url)
+        if (!fs.existsSync(f)) continue
+        const fd = fs.openSync(f, 'r')
+        const n = fs.readSync(fd, buf, 0, buf.length, 0)
+        fs.closeSync(fd)
+        const title = (/<title>([\s\S]*?)<\/title>/i.exec(buf.toString('utf8', 0, n)) || [])[1] || ''
+        for (const e of titleProblems(title)) errors.push(`${url}: ${e}`)
+      }
+    }
   }
   // llms.txt / llms-full.txt / IndexNow açarı
   for (const f of ['llms.txt', 'llms-full.txt', 'seo-manifest.json']) if (!fs.existsSync(path.join(dist, f))) errors.push(`${f} yoxdur`)

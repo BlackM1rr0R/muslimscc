@@ -13,7 +13,7 @@
 //   Fatihə və İxlasın mənası (alquran.cloud, cari dil) və qiraəti (əl-Əfasi, verses.quran.com).
 //   Hamıya əvvəlcədən keşlənmir (precache ölçüsü) — yalnız düyməyə basan istifadəçiyə (~3 MB).
 //   Fayllar ayrıca "muslims-cc-pack-v1" keşindədir (public/sw.js → KEEP_CACHES): /assets/ keşi
-//   200 fayla qədər kəsilir, oflayn səhifənin chunk-ları ordan silinməsin. Qiraət — qm-audio-v1
+//   600 fayla qədər kəsilir, oflayn səhifənin chunk-ları ordan silinməsin. Qiraət — qm-audio-v1
 //   (SW onu Range ilə verir, OfflineAudio ilə eyni keş).
 // ═══════════════════════════════════════════════════════
 import { useRef, useState } from 'react'

@@ -20,15 +20,16 @@ User-agent: *
 # İdarəetmə paneli və dil prefiksli variantları (/en/admin, /ru/adminlogin ...)
 # ("/admin" prefiks kimi /adminlogin-i də örtür — aydınlıq üçün ayrıca yazılıb)
 #
-# DİQQƏT: "/*/admin" kimi joker İSTİFADƏ ETMƏ — o, /assets/adminContent-<hash>.js
+# DİQQƏT: sonu açıq "/*/admin" joker İSTİFADƏ ETMƏ — o, /assets/adminContent-<hash>.js
 # faylına da uyğun gəlir. Hədis, Dualar, Elanlar səhifələri bu faylı yükləyir;
 # Googlebot bloklanmış JS-i yükləyə bilmədiyi üçün o səhifələri render edə bilməz.
+# Ona görə dil prefiksli variantlar (49 dil) LÖVBƏRLİ jokerlə: "$" — ünvanın sonu, "/admin/" — alt yollar;
+# hər ikisi adminContent-<hash>.js-ə uyğun gəlmir (tests/unit/seo-perf.test.js yoxlayır).
 Disallow: /admin
 Disallow: /adminlogin
-Disallow: /en/admin
-Disallow: /ru/admin
-Disallow: /ar/admin
-Disallow: /tr/admin
+Disallow: /*/admin$
+Disallow: /*/admin/
+Disallow: /*/adminlogin$
 # Server API-si (PM2 / Node)
 Disallow: /api/
 
