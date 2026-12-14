@@ -1,6 +1,9 @@
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, lazy, Suspense } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import SahabaNarrations from '../components/SahabaNarrations'
+// Profil hədislərinin tərcüməsi: HadeethEnc (istinadla) və ya AI (etiketlə) — data/sahabaHadiths.js
+import { HadithTr } from '../components/HeCredit'
+import { MT_LANGS } from '../utils/hadithMt'
 import HeroOrnament from '../components/HeroOrnament'
 import { useLang } from '../contexts/LangContext'
 import { localizeSource } from '../utils/sourceNames'
@@ -291,6 +294,9 @@ function glanceOf(s, lang, L) {
   if (tidings) rows.push({ key: 'tidings', label: L.tidings, value: pick(tidings, lang), wide: true })
   return rows
 }
+
+// Hədis tərcüməsinin dili: 44 əlavə dildə ingiliscə (HE en və ya AI en, ingiliscə etiketlə) — hədis kitabxanası kimi
+const trLangOf = (lang) => (MT_LANGS.includes(lang) ? lang : 'en')
 
 // Mənbələr: hədislərin mənbəyi əsər üzrə qruplaşdırılır ("Buxari — 3654, 3093")
 const sourceText = (h, lang) => (typeof h.source === 'object' ? pick(h.source, lang) : localizeSource(h.source, lang))
@@ -847,7 +853,7 @@ function Profile({ s, L, lang, isAr, onBack, onSibling, starOn, onStar, starLabe
                   <span className="sp-quote__num ui-num">{L.hadithLabel} 1</span>
                   <blockquote>
                     <p className="ui-quote__ar ui-arabic sp-quote__ar" lang="ar" dir="rtl">{featured.ar}</p>
-                    {!isAr && <p className="ui-quote__text">{pick(featured, lang)}</p>}
+                    <HadithTr h={featured} lang={lang} trLang={trLangOf(lang)} className="ui-quote__text" />
                   </blockquote>
                   <figcaption className="ui-quote__src">— {sourceText(featured, lang)}</figcaption>
                 </figure>
@@ -858,7 +864,7 @@ function Profile({ s, L, lang, isAr, onBack, onSibling, starOn, onStar, starLabe
                     <span className="sp-quote__num ui-num">{L.hadithLabel} {i + 2}</span>
                     <blockquote>
                       <p className="ui-quote__ar ui-arabic sp-quote__ar" lang="ar" dir="rtl">{h.ar}</p>
-                      {!isAr && <p className="sp-quote__text">{pick(h, lang)}</p>}
+                      <HadithTr h={h} lang={lang} trLang={trLangOf(lang)} className="sp-quote__text" />
                     </blockquote>
                     <figcaption className="ui-quote__src">— {sourceText(h, lang)}</figcaption>
                   </figure>

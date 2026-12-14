@@ -1,0 +1,650 @@
+{
+ "items": {
+  "abu-bakr-as-siddiq": [
+   {
+    "c": "bukhari",
+    "n": 3654,
+    "h": 3654,
+    "from": "ان من امن الناس علي في صحبته",
+    "end": 1,
+    "cov": 0.8
+   },
+   {
+    "c": "tirmidhi",
+    "n": 3661,
+    "h": 3661,
+    "from": "ما لاحد عندنا يد",
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 3093,
+    "h": 3093,
+    "from": "لست تاركا شيئا",
+    "to": "ان ازيغ",
+    "cov": 1
+   },
+   {
+    "c": "tirmidhi",
+    "n": 3790,
+    "h": 3790,
+    "from": "ارحم امتي بامتي",
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 3668,
+    "h": 3668,
+    "from": "الا من كان يعبد محمدا",
+    "to": "فان الله حي لا يموت",
+    "cov": 0.89
+   }
+  ],
+  "umar-ibn-al-khattab": [
+   {
+    "c": "tirmidhi",
+    "n": 3686,
+    "h": 3686,
+    "from": "لو كان بعدي نبي",
+    "cov": 1
+   },
+   {
+    "c": "tirmidhi",
+    "n": 3682,
+    "h": 3682,
+    "from": "ان الله جعل الحق",
+    "end": 1,
+    "cov": 1
+   }
+  ],
+  "uthman-ibn-affan": [
+   {
+    "c": "muslim",
+    "n": 2401,
+    "h": 6209,
+    "from": "كان رسول الله صلي الله عليه وسلم مضطجعا",
+    "he": "10548",
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 2778,
+    "h": 2778,
+    "from": "من جهز جيش العسره",
+    "end": 1,
+    "cov": 1
+   },
+   {
+    "id": 9,
+    "cov": 1
+   }
+  ],
+  "ali-ibn-abi-talib": [
+   {
+    "c": "tirmidhi",
+    "n": 3713,
+    "h": 3713,
+    "from": "من كنت مولاه",
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 4416,
+    "h": 4416,
+    "from": "الا ترضي ان تكون مني",
+    "was": 3706,
+    "cov": 0.82
+   }
+  ],
+  "khadijah-bint-khuwaylid": [
+   {
+    "c": "bukhari",
+    "n": 3432,
+    "h": 3432,
+    "from": "خير نسايها مريم",
+    "ok": "eyni hədis; hadith-api-də «خديجة» (köhnə mətndə «بنت خويلد» əlavəsi var idi)",
+    "cov": 0.7
+   },
+   {
+    "c": "bukhari",
+    "n": 3820,
+    "h": 3820,
+    "from": "اتي جبريل النبي",
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 3,
+    "h": 3,
+    "from": "فقالت خديجه كلا والله",
+    "to": "نوايب الحق",
+    "cov": 0.92
+   }
+  ],
+  "aisha-bint-abi-bakr": [
+   {
+    "c": "bukhari",
+    "n": 3770,
+    "h": 3770,
+    "from": "فضل عايشه علي النساء",
+    "cov": 0.89
+   },
+   {
+    "c": "muslim",
+    "n": 746,
+    "h": 1739,
+    "from": "فقلت يا ام المومنين انبييني عن خلق",
+    "to": "كان القران",
+    "he": "8265",
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 3560,
+    "h": 3560,
+    "from": "ما خير رسول الله",
+    "he": "6389",
+    "cov": 0.92
+   },
+   {
+    "c": "muslim",
+    "n": 2328,
+    "h": 6050,
+    "from": "ما ضرب رسول الله",
+    "he": "6391",
+    "cov": 1
+   }
+  ],
+  "fatimah-bint-muhammad": [
+   {
+    "c": "bukhari",
+    "n": 3624,
+    "h": 3624,
+    "from": "اما ترضين ان تكوني",
+    "end": 1,
+    "cov": 0.8
+   },
+   {
+    "c": "bukhari",
+    "n": 3714,
+    "h": 3714,
+    "from": "فاطمه بضعه مني",
+    "he": "11168",
+    "cov": 1
+   },
+   {
+    "c": "abudawud",
+    "n": 5217,
+    "h": 5217,
+    "from": "ما رايت احدا كان اشبه",
+    "cov": 0.82
+   },
+   {
+    "c": "bukhari",
+    "n": 5362,
+    "h": 5362,
+    "from": "ان فاطمه",
+    "end": 1,
+    "ok": "eyni hədis (Fatiməyə 33/33/34 təsbeh); köhnə mətn sərbəst ləfzdə idi",
+    "cov": 0.69
+   }
+  ],
+  "bilal-ibn-rabah": [
+   {
+    "c": "bukhari",
+    "n": 1149,
+    "h": 1149,
+    "from": "يا بلال حدثني",
+    "he": "65849",
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 604,
+    "h": 604,
+    "from": "فقال عمر اولا تبعثون",
+    "ok": "eyni hədis; hadith-api-də «قم فناد بالصلاة» (köhnə mətndə «فأذن»)",
+    "cov": 0.75
+   },
+   {
+    "c": "bukhari",
+    "n": 620,
+    "h": 620,
+    "from": "ان بلالا ينادي بليل",
+    "cov": 0.82
+   }
+  ],
+  "abu-hurairah": [
+   {
+    "id": 52,
+    "cov": 1
+   },
+   {
+    "id": 109,
+    "cov": 1
+   },
+   {
+    "id": 509,
+    "cov": 1
+   },
+   {
+    "id": 16,
+    "cov": 1
+   }
+  ],
+  "abdullah-ibn-masud": [
+   {
+    "c": "ibnmajah",
+    "n": 138,
+    "h": 138,
+    "from": "ان ابا بكر وعمر بشراه",
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 5049,
+    "h": 5049,
+    "from": "قال لي النبي",
+    "cov": 1
+   },
+   {
+    "id": 425,
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 48,
+    "h": 48,
+    "from": "سباب المسلم",
+    "he": "5333",
+    "cov": 1
+   }
+  ],
+  "salman-al-farisi": [
+   {
+    "c": "bukhari",
+    "n": 883,
+    "h": 883,
+    "from": "لا يغتسل رجل يوم الجمعه",
+    "cov": 0.88
+   },
+   {
+    "c": "muslim",
+    "n": 262,
+    "h": 606,
+    "from": "قيل له قد علمكم",
+    "ok": "eyni hədis; hadith-api-də bu söz Səlmana deyilir, o cavab verir",
+    "cov": 0.71
+   },
+   {
+    "c": "bukhari",
+    "n": 4897,
+    "h": 4897,
+    "from": "وفينا سلمان الفارسي",
+    "ok": "eyni hədis; hadith-api-də «الإيمان … من هؤلاء» (köhnə mətndə «الدين … من فارس»)",
+    "cov": 0.78
+   },
+   {
+    "c": "abudawud",
+    "n": 1488,
+    "h": 1488,
+    "from": "ان ربكم تبارك وتعالي",
+    "he": "5499",
+    "ok": "eyni hədis; hadith-api-də «إن ربكم تبارك وتعالى حيي كريم … صفرا» (köhnə mətndə «إن الله … خائبتين»)",
+    "cov": 0.79
+   }
+  ],
+  "abu-dharr-al-ghifari": [
+   {
+    "c": "tirmidhi",
+    "n": 3801,
+    "h": 3801,
+    "from": "ما اظلت الخضراء",
+    "cov": 0.92
+   },
+   {
+    "id": 892,
+    "cov": 1
+   },
+   {
+    "c": "muslim",
+    "n": 2543,
+    "h": 6493,
+    "from": "انكم ستفتحون ارضا",
+    "end": 1,
+    "cov": 1
+   },
+   {
+    "id": 13,
+    "cov": 1
+   }
+  ],
+  "muadh-ibn-jabal": [
+   {
+    "id": 782,
+    "cov": 0.89
+   },
+   {
+    "c": "tirmidhi",
+    "n": 3790,
+    "h": 3790,
+    "from": "ارحم امتي بامتي",
+    "cov": 0.86
+   },
+   {
+    "c": "bukhari",
+    "n": 2856,
+    "h": 2856,
+    "from": "كنت ردف النبي",
+    "he": "65007",
+    "cov": 0.94
+   }
+  ],
+  "zaid-ibn-harithah": [
+   {
+    "c": "tirmidhi",
+    "n": 3813,
+    "h": 3813,
+    "from": "انه فرض لاسامه",
+    "ok": "eyni məna (Zeyd Peyğəmbərə ﷺ sevimli idi) — Ömərin sözü, hadith-api mətni",
+    "cov": 0.78
+   },
+   {
+    "c": "bukhari",
+    "n": 2699,
+    "h": 2699,
+    "from": "وقال لزيد انت اخونا ومولانا",
+    "to": "ومولانا",
+    "was": 4006,
+    "alt": 4251,
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 4261,
+    "h": 4261,
+    "from": "امر رسول الله صلي الله عليه وسلم في غزوه موته",
+    "end": 1,
+    "cov": 0.8
+   }
+  ],
+  "khalid-ibn-al-walid": [
+   {
+    "c": "tirmidhi",
+    "n": 3846,
+    "h": 3846,
+    "from": "حتي مر خالد بن الوليد",
+    "ok": "eyni hədis; hadith-api-də «سيف من سيوف الله» (köhnə mətndəki «سلّه الله على الكفار» əlavəsi Tirmizidə yoxdur)",
+    "cov": 0.67
+   }
+  ],
+  "saad-ibn-abi-waqqas": [
+   {
+    "c": "tirmidhi",
+    "n": 3752,
+    "h": 3752,
+    "from": "اقبل سعد",
+    "he": "11194",
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 3726,
+    "h": 3726,
+    "from": "لقد رايتني",
+    "was": 3727,
+    "cov": 1
+   }
+  ],
+  "talha-ibn-ubaydullah": [
+   {
+    "c": "tirmidhi",
+    "n": 3739,
+    "h": 3739,
+    "from": "من سره ان ينظر",
+    "cov": 0.92
+   },
+   {
+    "c": "tirmidhi",
+    "n": 3738,
+    "h": 3738,
+    "from": "كان علي رسول الله صلي الله عليه وسلم يوم احد",
+    "he": "11191",
+    "was": 3740,
+    "alt": 1692,
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 3724,
+    "h": 3724,
+    "from": "رايت يد طلحه",
+    "ok": "eyni hədis (Talhənin Peyğəmbəri ﷺ qoruyan əli şil oldu); köhnə mətn sərbəst ləfzdə idi",
+    "cov": 0.6
+   }
+  ],
+  "zubayr-ibn-al-awwam": [
+   {
+    "c": "bukhari",
+    "n": 3719,
+    "h": 3719,
+    "from": "ان لكل نبي حواريا",
+    "cov": 1
+   }
+  ],
+  "anas-ibn-malik": [
+   {
+    "c": "bukhari",
+    "n": 6038,
+    "h": 6038,
+    "from": "خدمت النبي",
+    "cov": 0.89
+   },
+   {
+    "c": "bukhari",
+    "n": 6203,
+    "h": 6203,
+    "from": "كان النبي صلي الله عليه وسلم احسن الناس خلقا",
+    "to": "احسن الناس خلقا",
+    "he": "6180",
+    "cov": 0.83
+   },
+   {
+    "id": 3,
+    "cov": 1
+   },
+   {
+    "id": 999,
+    "cov": 1
+   },
+   {
+    "c": "bukhari",
+    "n": 6344,
+    "h": 6344,
+    "from": "قالت امي يا رسول الله",
+    "cov": 0.83
+   }
+  ],
+  "abu-ubaidah-ibn-al-jarrah": [
+   {
+    "c": "bukhari",
+    "n": 3744,
+    "h": 3744,
+    "from": "ان لكل امه امينا",
+    "he": "11190",
+    "cov": 0.92
+   },
+   {
+    "c": "bukhari",
+    "n": 3745,
+    "h": 3745,
+    "from": "قال النبي صلي الله عليه وسلم لاهل نجران",
+    "ok": "eyni hədis (Nəcran əhlinə «həqiqi əmin» — Əbu Ubeydə); köhnə mətn sərbəst ləfzdə idi",
+    "cov": 0.68
+   }
+  ]
+ },
+ "dropped": [
+  {
+   "slug": "umar-ibn-al-khattab",
+   "i": 2,
+   "source": "Tirmizi 2459",
+   "ar": "قال عمر: حاسبوا أنفسكم قبل أن تُحاسَبوا",
+   "why": "Ömərin sözü Tirmizi 2459-da hədisin matnı deyil — müəllifin şərhində isnadsız («ويروى عن عمر …») gəlir"
+  },
+  {
+   "slug": "umar-ibn-al-khattab",
+   "i": 3,
+   "source": "Buxari 3294",
+   "ar": "قال رسول الله ﷺ: إن الشيطان ليفرُّ منك يا عمر",
+   "why": "Buxari 3294-də ləfz başqadır («ما لقيك الشيطان قط سالكا فجا إلا سلك فجا غير فجك», örtük 0.17); köhnə mətn Buxaridə tapılmadı — mətn tutuşmur"
+  },
+  {
+   "slug": "umar-ibn-al-khattab",
+   "i": 4,
+   "source": "Muslim 2384",
+   "ar": "قال عمر: ما رأيتُ أحدًا أشجعَ ولا أجودَ من رسول الله ﷺ",
+   "why": "Muslim 2384 başqa hədisdir (Amr ibn əl-As: «ən sevimli kimdir?»); bu söz Müslimdə tapılmadı — nömrə təxmin edilmir"
+  },
+  {
+   "slug": "uthman-ibn-affan",
+   "i": 3,
+   "source": "İbn Kəsir",
+   "ar": "قال عثمان: لو طهرت قلوبُكم ما شبعتم من كلام ربِّكم",
+   "why": "mənbə «İbn Kəsir» hədis kitabı nömrəsi deyil (hərfi mətnimiz yoxdur) — nömrə təxmin edilmir"
+  },
+  {
+   "slug": "khadijah-bint-khuwaylid",
+   "i": 1,
+   "source": "Əhməd 24864",
+   "ar": "قال رسول الله ﷺ: آمنَت بي إذ كفر بي الناسُ، وصدَّقتني إذ كذَّبني الناسُ",
+   "why": "Əhməd — Müsnəd hadith-api-də yoxdur, hərfi mətnimiz yoxdur"
+  },
+  {
+   "slug": "khadijah-bint-khuwaylid",
+   "i": 3,
+   "source": "Buxari 3818",
+   "ar": "كان النبي ﷺ لا يكاد يخرج من البيت حتى يذكرَ خديجةَ فيُحسِنَ الثناءَ عليها",
+   "why": "Buxari 3818-in mətni fərqlidir (Aişənin qısqanclığı, «يكثر ذكرها»); «evdən çıxanda Xədicəni yad edərdi» sözü Buxaridə tapılmadı — nömrə təxmin edilmir"
+  },
+  {
+   "slug": "fatimah-bint-muhammad",
+   "i": 4,
+   "source": "Əhməd 2668",
+   "ar": "قال رسول الله ﷺ: أفضلُ نساء أهل الجنة: خديجةُ وفاطمةُ ومريمُ وآسية",
+   "why": "Əhməd — Müsnəd hadith-api-də yoxdur, hərfi mətnimiz yoxdur"
+  },
+  {
+   "slug": "abdullah-ibn-masud",
+   "i": 4,
+   "source": "Əhməd 4142",
+   "ar": "عن ابن مسعود قال: خطَّ لنا رسول الله ﷺ خطًّا ثم قال: هذا سبيلُ الله",
+   "why": "Əhməd — Müsnəd hadith-api-də yoxdur, hərfi mətnimiz yoxdur"
+  },
+  {
+   "slug": "abu-dharr-al-ghifari",
+   "i": 2,
+   "source": "Əhməd 21458",
+   "ar": "عن أبي ذر قال: أوصاني خليلي ﷺ بخصالٍ من الخير: أن لا أنظر إلى من هو فوقي وأن أنظر إلى من هو دوني",
+   "why": "Əhməd — Müsnəd hadith-api-də yoxdur, hərfi mətnimiz yoxdur"
+  },
+  {
+   "slug": "muadh-ibn-jabal",
+   "i": 1,
+   "source": "Tirmizi 1987",
+   "ar": "عن معاذ قال: قال رسول الله ﷺ: اتقِ الله حيثما كنت",
+   "why": "Tirmizi 1987 Əbu Zərrin rəvayətidir (Əbu Zərr profilində var); Müaz isnadı yalnız müəllifin qeydində «نحوه» kimi keçir, Tirmizi: «والصحيح حديث أبي ذر»"
+  },
+  {
+   "slug": "zaid-ibn-harithah",
+   "i": 3,
+   "source": "Buxari 4263",
+   "ar": "لما جاء نعيُ زيدٍ بكى رسول الله ﷺ",
+   "why": "Buxari 4263-də «ağladı» yoxdur (yalnız «يعرف فيه الحزن»); köhnə mətn tutuşmur və Buxaridə tapılmadı"
+  },
+  {
+   "slug": "zaid-ibn-harithah",
+   "i": 4,
+   "source": "Tirmizi 3819",
+   "ar": "قال أسامة بن زيد: كان زيدٌ أحبَّ الناس إلى رسول الله ﷺ",
+   "why": "Tirmizi 3819-da «ən sevimli» sözü Üsamə haqqındadır, Zeyd haqqında deyil — mətn tutuşmur"
+  },
+  {
+   "slug": "khalid-ibn-al-walid",
+   "i": 1,
+   "source": "Hakim",
+   "ar": "قال خالد: ما ليلةٌ يُهدى إليَّ فيها عروسٌ أحبُّ إليَّ من ليلة شديدة البرد في سريةٍ أصبِّح بها العدو",
+   "why": "mənbə «Hakim» hədis kitabı nömrəsi deyil (hərfi mətnimiz yoxdur) — nömrə təxmin edilmir"
+  },
+  {
+   "slug": "khalid-ibn-al-walid",
+   "i": 2,
+   "source": "İbn Kəsir",
+   "ar": "قال خالد عند موته: لقد حضرتُ كذا وكذا من المعارك وما في جسدي موضعُ شبرٍ إلا وفيه ضربةُ سيفٍ أو رميةُ سهم وها أنا أموت على فراشي كما يموت البعير",
+   "why": "mənbə «İbn Kəsir» hədis kitabı nömrəsi deyil (hərfi mətnimiz yoxdur) — nömrə təxmin edilmir"
+  },
+  {
+   "slug": "saad-ibn-abi-waqqas",
+   "i": 0,
+   "source": "Tirmizi 3751",
+   "ar": "قال رسول الله ﷺ: اللهم سدِّد رميتَه وأجب دعوتَه",
+   "why": "Tirmizi 3751-in mətni yalnız «اللهم استجب لسعد إذا دعاك»dır; «سدد رميته» Tirmizidə tapılmadı — mətn tutuşmur"
+  },
+  {
+   "slug": "saad-ibn-abi-waqqas",
+   "i": 3,
+   "source": "Buxari 3728",
+   "ar": "كان سعدٌ مجابَ الدعوة بدعوة رسول الله ﷺ",
+   "why": "Buxari 3728 Sədin «ilk ox atan ərəb» sözüdür; «duası qəbul olunurdu» mətni orada yoxdur və Buxaridə tapılmadı"
+  },
+  {
+   "slug": "talha-ibn-ubaydullah",
+   "i": 1,
+   "source": "Tirmizi 3738",
+   "ar": "قال أبو بكر: ذلك اليوم كلُّه لطلحة",
+   "why": "Əbu Bəkrin «ذلك اليوم كله لطلحة» sözü Tirmizi 3738-də yoxdur və Tirmizidə tapılmadı"
+  },
+  {
+   "slug": "talha-ibn-ubaydullah",
+   "i": 2,
+   "source": "Buxari 4063",
+   "ar": "يوم أحد لما اشتدَّ الأمرُ اتخذ طلحةُ النبيَّ ﷺ وقايةً بنفسه",
+   "why": "köhnə mətn Buxari 4063 ilə tutuşmur (örtük 0.4); həmin Qeys rəvayəti Buxari 3724 kimi profildə qalır"
+  },
+  {
+   "slug": "zubayr-ibn-al-awwam",
+   "i": 1,
+   "source": "Buxari 3720",
+   "ar": "قال رسول الله ﷺ يوم الخندق: من يأتيني بخبر القوم؟ فقال الزبير: أنا",
+   "why": "Buxari 3720-nin mətni başqadır (Bəni Qureyzə xəbəri, örtük 0.43); köhnə mətn Cabirin «حواري» hədisinin (Buxari 2846 və təkrarları) başlanğıcıdır — o hədis profildə Buxari 3719 kimi var"
+  },
+  {
+   "slug": "zubayr-ibn-al-awwam",
+   "i": 2,
+   "source": "İbn Sad",
+   "ar": "كان الزبير يُعرف بشجاعته وإقدامه في كل المعارك مع رسول الله ﷺ",
+   "why": "mənbə «İbn Sad» hədis kitabı nömrəsi deyil (hərfi mətnimiz yoxdur) — nömrə təxmin edilmir"
+  },
+  {
+   "slug": "abu-ubaidah-ibn-al-jarrah",
+   "i": 2,
+   "source": "İbn Sad",
+   "ar": "كان أبو عبيدة من أشد الناس تواضعًا وزهدًا",
+   "why": "mənbə «İbn Sad» hədis kitabı nömrəsi deyil (hərfi mətnimiz yoxdur) — nömrə təxmin edilmir"
+  },
+  {
+   "slug": "abu-ubaidah-ibn-al-jarrah",
+   "i": 3,
+   "source": "Hakim",
+   "ar": "قال عمر: لو كان أبو عبيدة حيًّا لاستخلفتُه",
+   "why": "mənbə «Hakim» hədis kitabı nömrəsi deyil (hərfi mətnimiz yoxdur) — nömrə təxmin edilmir"
+  },
+  {
+   "slug": "abu-ubaidah-ibn-al-jarrah",
+   "i": 4,
+   "source": "Buxari 3473",
+   "ar": "لما وقع الطاعون بالشام قال أبو عبيدة: إن هذا رحمةُ ربكم ودعوة نبيكم",
+   "why": "Buxari 3473 Üsamənin taun hədisidir; Əbu Ubeydənin «رحمة ربكم» sözü Buxaridə tapılmadı"
+  }
+ ]
+}

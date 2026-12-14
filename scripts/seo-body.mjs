@@ -43,7 +43,7 @@ import { G_MONTHS } from '../src/utils/hijri.js'
 import { BABY_NAMES, nameIn } from '../src/data/babyNames.js'
 import { HADITH_IDS } from '../src/seo/hadithIds.js'
 import { splitHadithAr, dropMatnMarkers, noteText } from '../src/utils/hadithMatn.js'
-import { MT_LANGS, mtLabel } from '../src/utils/hadithMt.js'
+import { MT_LANGS, mtLabel, hadithTr } from '../src/utils/hadithMt.js'
 import { HISN_DUA_IDS } from '../src/seo/hisnIds.js'
 import { QIBLA_GUIDE, QIBLA_GUIDE_TXT, QIBLA_SOURCES } from '../src/data/guides/QiblaPage.js'
 import { MOSQUE_GUIDE, MOSQUE_GUIDE_TXT, MOSQUE_SOURCES } from '../src/data/guides/MosqueFinderPage.js'
@@ -323,10 +323,14 @@ function sahabaBody(lang, slug) {
   const idx = SAHABA.indexOf(s)
   const near = (x, label) => x && { href: pathFor('sahaba', lang, slugOf(x)), label, name: pick(x.name, lang) }
 
-  const hadiths = s.hadiths.map(h =>
-    `<blockquote class="seo-static__quote"><p class="ui-arabic" lang="ar" dir="rtl">${esc(h.ar)}</p>` +
-    (lang === 'ar' ? '' : `<p>${esc(pick(h, lang))}</p>`) +
-    `<cite>— ${esc(sourceText(h, lang))}</cite></blockquote>`).join('')
+  // Tərcümə (src/data/sahabaHadiths.js): HadeethEnc — istinadla, yoxdursa AI — etiketlə (SPA-dakı HadithTr kimi);
+  // 44 əlavə dildə ingiliscə. Səhifə səhabə profilidir — indeksləmə dəyişmir (etiket kifayətdir).
+  const hadiths = s.hadiths.map(h => {
+    const tr = hadithTr(h, lang, MT_LANGS.includes(lang) ? lang : 'en')
+    return `<blockquote class="seo-static__quote"><p class="ui-arabic" lang="ar" dir="rtl">${esc(h.ar)}</p>` +
+      (tr ? `<p lang="${tr.lang}">${esc(tr.text)}</p>` + (tr.kind === 'he' ? heCreditHtml(tr.lang, tr.he) : `<p><small>${esc(mtLabel(tr.lang))}</small></p>`) : '') +
+      `<cite>— ${esc(sourceText(h, lang))}</cite></blockquote>`
+  }).join('')
 
   const related = relatedOf(s).map(x =>
     `<li><a href="${pathFor('sahaba', lang, slugOf(x))}">${esc(pick(x.name, lang))}</a> — ${esc(pick(x.title, lang))}</li>`).join('')

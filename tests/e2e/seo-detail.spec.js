@@ -80,6 +80,11 @@ test.describe('xam prerender HTML (JS-siz robotun gördüyü)', () => {
     expect(s).toContain('<h1>Bilal ibn Rəbah</h1>')
     expect(s).toContain('بلال بن رباح')
     expect(s).toMatch(/"@type":"Person"/)
+    // profil hədisləri: hərfi ərəbcə + HE istinadı və ya AI etiketi (src/data/sahabaHadiths.js)
+    expect(s).toContain('Süni intellekt tərcüməsi — əsli ərəbcədir')
+    const se = await raw(request, '/en/sahaba/bilal-ibn-rabah')
+    expect(se).toContain('hadeethenc.com/en/browse/hadith/65849')
+    expect(se).toContain('AI translation — the Arabic is the original')
   })
 
   test('siyahı səhifələri bütün detallara link verir (krawl yolu)', async ({ request }) => {

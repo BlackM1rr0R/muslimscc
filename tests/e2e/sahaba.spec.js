@@ -121,3 +121,24 @@ test.describe('animasiya açıq', () => {
     expectCleanConsole(consoleProblems)
   })
 })
+
+// 2026-12-14: profil hədisləri yalnız hərfi mənbədən (src/data/sahabaHadiths.js) — tərcümə HadeethEnc (istinadla)
+// və ya AI (etiketlə, dilin öz etiketi); ərəbcədə tərcümə yoxdur
+test('profil hədisləri: HE istinadı və AI etiketi görünür', async ({ page, consoleProblems }) => {
+  await page.goto('/sahaba/anas-ibn-malik')
+  await settle(page)
+  const sec = page.locator('#sp-hadiths')
+  await expect(sec.locator('.sp-quote')).toHaveCount(5)
+  await expect(sec.getByTestId('he-credit').first()).toBeVisible()
+  await expect(sec.getByTestId('hadith-mt').first()).toHaveText('Süni intellekt tərcüməsi — əsli ərəbcədir')
+
+  await page.goto('/en/sahaba/abu-bakr-as-siddiq')
+  await settle(page)
+  await expect(page.locator('#sp-hadiths').getByTestId('hadith-mt').first()).toHaveText('AI translation — the Arabic is the original')
+
+  await page.goto('/ar/sahaba/abu-bakr-as-siddiq')
+  await settle(page)
+  await expect(page.locator('#sp-hadiths .sp-quote').first()).toBeVisible()
+  await expect(page.locator('#sp-hadiths').getByTestId('hadith-mt')).toHaveCount(0)
+  expectCleanConsole(consoleProblems)
+})
