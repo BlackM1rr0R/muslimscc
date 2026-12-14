@@ -1060,6 +1060,16 @@ export default function QuranPage() {
     if (!g?.key || !needsFullRender(Number(n), g.n, g.total)) return
     flushSync(() => setGrow({ key: g.key, n: g.total }))
   }, [])
+  // Çap: hissə-hissə render hələ bitməyibsə bütün ayələr çapdan əvvəl qurulsun (yarımçıq surə çıxmasın)
+  useEffect(() => {
+    if (!readKey) return undefined
+    const onPrint = () => {
+      const g = growRef.current
+      if (g?.key && g.n < g.total) flushSync(() => setGrow({ key: g.key, n: g.total }))
+    }
+    window.addEventListener('beforeprint', onPrint)
+    return () => window.removeEventListener('beforeprint', onPrint)
+  }, [readKey])
   const versesRef = useRef(verses)
   versesRef.current = verses
   const readerRef = useRef(null)
