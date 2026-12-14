@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom'
 import Icon from './Icon'
 import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
+import { fmtDate as fmtDateL } from '../utils/localeFormat'
 import { usePrayerLocation } from '../utils/prayerLocation'
 import { qiblaBearing, clockCorrection } from '../utils/paperDial'
 import { drawPaperDial, DPI300, A4 } from '../utils/paperDialDraw'
@@ -159,7 +160,8 @@ const T = {
 const DATE_LOC = { az: 'az-Latn-AZ', en: 'en-GB', ru: 'ru-RU', tr: 'tr-TR', ar: 'ar-u-nu-latn' }
 const signed = (m) => `${m >= 0 ? '+' : '−'}${Math.abs(Math.round(m))}`
 function fmtDate(ms, tz, lang) {
-  try { return new Date(ms).toLocaleDateString(DATE_LOC[lang] || 'en-GB', { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }) } catch { return new Date(ms).toISOString().slice(0, 10) }
+  // Ortaq köməkçi — Chromium-da 'az' lokalı yoxdur ("2026 M12 14" yazırdı)
+  try { return fmtDateL(ms, lang, { timeZone: tz, day: 'numeric', month: 'long', year: 'numeric' }, DATE_LOC[lang] || 'en-GB') || new Date(ms).toISOString().slice(0, 10) } catch { return new Date(ms).toISOString().slice(0, 10) }
 }
 function fmtTime(ms, tz) {
   try { return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms)) } catch { return new Date(ms).toISOString().slice(11, 16) }

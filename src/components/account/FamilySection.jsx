@@ -17,11 +17,12 @@ import { activeProfile } from '../../utils/profiles'
 import { FAM, CARDS, CARD_N, famError } from './familyText'
 import CopyLink from '../readroom/CopyLink'
 import '../../styles/ReadTogether.css'
+import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
 // K2: ailə dua siyahısı (server/familyDua.js) — yalnız dairə üzvlərinə
 const FamilyDuaList = lazy(() => import('./FamilyDuaList'))
 
-const fmtDate = (ms, lang) => { try { return new Date(ms).toLocaleDateString(lang === 'az' ? 'az-Latn-AZ' : lang, { dateStyle: 'medium' }) } catch { return new Date(ms).toISOString().slice(0, 10) } }
+const fmtDate = (ms, lang) => { try { return fmtDateL(ms, lang, { dateStyle: 'medium' }) } catch { return new Date(ms).toISOString().slice(0, 10) } }
 const nf = (n, lang) => { try { return new Intl.NumberFormat(lang === 'az' ? 'az-Latn-AZ' : lang).format(n) } catch { return String(n) } }
 const TEMPLATES = ['mashallah', 'letters', 'quran', 'prayer', 'story', 'hifz', 'dua', 'proud']
 

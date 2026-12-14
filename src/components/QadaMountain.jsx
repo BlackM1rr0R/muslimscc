@@ -14,6 +14,7 @@ import { useMemo } from 'react'
 import { TRAIL, trailPath, pointAt, CAMPS } from '../utils/qadaMountain'
 import '../styles/QadaMountain.css'
 import { pickUi } from '../utils/uiText'
+import { fmtNum } from '../utils/localeFormat'
 
 const T = {
   az: { title: 'Qəza dağı', left: (n) => `Zirvəyə ${n} namaz qalıb`, top: 'Zirvədəsiniz — bütün qəza qılındı. Allah qəbul etsin!', next: (n) => `Növbəti 100-ə: ${n} namaz`, camps: (a, b) => `${a} / ${b} düşərgə keçildi`, label: (p) => `Qəza dağı: yolun ${p}%-i keçilib` },
@@ -23,7 +24,7 @@ const T = {
   ar: { title: 'جبل القضاء', left: (n) => `بقي إلى القمة ${n} صلاة`, top: 'بلغت القمة — قضيت كل الفوائت. تقبّل الله منك!', next: (n) => `إلى المئة التالية: ${n}`, camps: (a, b) => `اجتزت ${a} من ${b} محطات`, label: (p) => `جبل القضاء: قُطع ${p}٪ من الطريق` },
 }
 
-const fmtN = (n, lang) => n.toLocaleString(lang === 'ar' ? 'ar-u-nu-latn' : lang)
+const fmtN = (n, lang) => fmtNum(n, lang, undefined, lang === 'ar' ? 'ar-u-nu-latn' : lang)
 
 export default function QadaMountain({ done = 0, owed = 0, lang = 'az' }) {
   const t = pickUi(T, lang)

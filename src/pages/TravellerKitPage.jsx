@@ -31,6 +31,7 @@ import { EVENT as PROFILE_EVENT } from '../utils/profileCore'
 import { destTimes, qiblaFor, tzDiffMin, zonedYMD, ymdKey, parseYmd, historyNear } from '../utils/travelKit'
 import { readTrips, saveTrip, removeTrip, tripPlace, TRIPS_EVENT, TRIPS_MAX } from '../utils/travelTrips'
 import '../styles/TravellerKit.css'
+import { dateFormatter } from '../utils/localeFormat'
 
 const UNITS = { az: { h: 'saat', m: 'dəq' }, en: { h: 'h', m: 'min' }, ru: { h: 'ч', m: 'мин' }, tr: { h: 'sa', m: 'dk' }, ar: { h: 'س', m: 'د' } }
 const dur = (min, u) => {
@@ -259,7 +260,7 @@ function clockOf(ms, tz, lang) {
   let f = clockFmt.get(k)
   if (!f) {
     const o = { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
-    try { f = new Intl.DateTimeFormat(lang, o) } catch { f = new Intl.DateTimeFormat('en', o) }
+    f = dateFormatter(lang, o)
     clockFmt.set(k, f)
   }
   return f.format(new Date(ms))

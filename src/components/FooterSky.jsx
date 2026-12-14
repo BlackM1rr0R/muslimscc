@@ -19,11 +19,12 @@ import MoonPhase from './MoonPhase'
 import '../styles/FooterSky.css'
 
 const T = {
-  az: { moon: 'Bu gecənin ayı', next: 'Növbəti namaz', lit: 'işıqlı' },
-  en: { moon: 'Tonight’s moon', next: 'Next prayer', lit: 'lit' },
-  ru: { moon: 'Луна этой ночью', next: 'Следующий намаз', lit: 'освещено' },
-  ar: { moon: 'قمر هذه الليلة', next: 'الصلاة القادمة', lit: 'مضاء' },
-  tr: { moon: 'Bu gecenin ayı', next: 'Sonraki namaz', lit: 'aydınlık' },
+  // left — namaza qalan vaxt bütöv ifadə kimi ("−11:05" mənfi ədəd kimi oxunurdu)
+  az: { moon: 'Bu gecənin ayı', next: 'Növbəti namaz', lit: 'işıqlı', left: (x) => `${x} sonra` },
+  en: { moon: 'Tonight’s moon', next: 'Next prayer', lit: 'lit', left: (x) => `in ${x}` },
+  ru: { moon: 'Луна этой ночью', next: 'Следующий намаз', lit: 'освещено', left: (x) => `через ${x}` },
+  ar: { moon: 'قمر هذه الليلة', next: 'الصلاة القادمة', lit: 'مضاء', left: (x) => `بعد ${x}` },
+  tr: { moon: 'Bu gecenin ayı', next: 'Sonraki namaz', lit: 'aydınlık', left: (x) => `${x} sonra` },
 }
 
 function fmt(ms) {
@@ -60,7 +61,7 @@ export default function FooterSky({ onOpenPrayer }) {
             href={href}
             onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && onOpenPrayer) { e.preventDefault(); onOpenPrayer() } }}
           >
-            <span className="ft-sky__k">{t.next}</span> <b>{pname}</b> <span className="ui-num">−{fmt(next.at - now)}</span> <span className="ft-sky__at ui-num">· {next.adhan}</span>
+            <span className="ft-sky__k">{t.next}</span> <b>{pname}</b> <span className="ui-num ft-sky__left">{t.left(fmt(next.at - now))}</span> <span className="ft-sky__at ui-num">· {next.adhan}</span>
           </a>
         )}
       </div>

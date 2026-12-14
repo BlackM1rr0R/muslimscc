@@ -16,8 +16,9 @@ import { surahLabel } from './surahLabel'
 import { pickUi } from '../../utils/uiText'
 import CopyLink from '../readroom/CopyLink'
 import '../../styles/ReadTogether.css'
+import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
-const fmtTime = (ms, lang) => { try { return new Date(ms).toLocaleString(lang === 'az' ? 'az-Latn-AZ' : lang, { dateStyle: 'medium', timeStyle: 'short' }) } catch { return new Date(ms).toISOString() } }
+const fmtTime = (ms, lang) => { try { return fmtDateL(ms, lang, { dateStyle: 'medium', timeStyle: 'short' }) } catch { return new Date(ms).toISOString() } }
 
 export default function HifzChecks({ lang, siteLang, setSrs }) {
   const t = pickUi(HC, lang, 'en')

@@ -13,6 +13,7 @@ import { apiFetch } from '../../api/http'
 import { AdminHeader, AdminEmpty, AdminAlert, SectionTitle } from './AdminUi'
 import { Confirm } from '../community/CommunityUi'
 import '../../styles/ReadTogether.css'
+import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
 const T = {
   az: {
@@ -192,7 +193,7 @@ const T = {
 
 const fmtTime = (ms, lang) => {
   if (!ms) return ''
-  try { return new Date(ms).toLocaleString(lang === 'az' ? 'az-Latn-AZ' : lang, { dateStyle: 'medium', timeStyle: 'short' }) } catch { return new Date(ms).toISOString().slice(0, 16) }
+  try { return fmtDateL(ms, lang, { dateStyle: 'medium', timeStyle: 'short' }) } catch { return new Date(ms).toISOString().slice(0, 16) }
 }
 
 export default function InstagramManager({ superAdmin = false }) {

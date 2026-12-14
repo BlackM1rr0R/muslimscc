@@ -21,6 +21,7 @@ import { pickUi } from '../utils/uiText'
 import { useReduced } from '../motion/reduced'
 import { loadHadithData, peekHadithData } from '../utils/hadithData'
 import { localizeSource } from '../utils/sourceNames'
+import { fmtDate } from '../utils/localeFormat'
 import { shortMatn } from '../utils/hadithMatn'
 import { HadithTr } from './HeCredit'
 // Hədis səhifələri yalnız 5 əsas dildə var (/de/hadith/<id> — server 404): əlavə dildə /en/hadith/<id>
@@ -89,9 +90,8 @@ const graderName = (gb, lang) => (gb === 'bukhari' ? localizeSource('Buxari', la
 
 const itemText = (item, lang) => item[lang] || item.en
 
-function fmt(lang, opts, d) {
-  try { return new Intl.DateTimeFormat(lang, opts).format(d) } catch { return new Intl.DateTimeFormat('en', opts).format(d) }
-}
+// Tarix — ortaq köməkçi (Chromium-da 'az' lokalı yoxdur: "M12 14, Mon" əvəzinə "14 dekabr, bazar ertəsi")
+const fmt = (lang, opts, d) => fmtDate(d, lang, opts)
 
 export default function DailySunnah({ date }) {
   const { lang } = useLang()

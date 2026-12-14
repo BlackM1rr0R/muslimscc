@@ -112,6 +112,31 @@ test('paylama addımları və tarixdə hədis istinadı', async ({ page }) => {
   await expect(main.getByTestId('zz-sources').locator('a')).toHaveCount(6)
 })
 
+// Vizual QA 2026-12-14 (A1): hər kartda bir "Mənbələr:" sətri; ayırıcı " · " CSS-dədir (mətn düyünü deyil) və
+// keçidin ilk sözünə yapışır — dar ekranda sətrin sonunda tək qalmır
+test('tarix kartları: bir mənbə sətri, ayırıcı keçidə yapışıq (360px)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  const main = await open(page, '/zamzam')
+  await reach(page, 'zz-history')
+  const hist = main.getByTestId('zz-hist')
+  for (const li of await hist.all()) await expect(li.locator('.ui-src')).toHaveCount(1)
+  const multi = main.locator('[data-testid="zz-hist"] .ui-src').filter({ has: page.locator('.ui-src__i + .ui-src__i') }).first()
+  await expect(multi).toBeVisible()
+  const res = await multi.evaluate((p) => {
+    const items = [...p.querySelectorAll('.ui-src__i')]
+    const sep = getComputedStyle(items[1], '::before').content
+    // Ayırıcı keçidin sətrindədir: elementin keçiddən YUXARIDAKI sətir parçaları (varsa) yalnız
+    // sətir sonunda asılı qalan boşluqdur — "·" ilə birlikdə əvvəlki sətirdə qalmır
+    const aTop = items[1].querySelector('a').getClientRects()[0].top
+    const above = [...items[1].getClientRects()].filter(r => r.top < aTop - 4).map(r => r.width)
+    return { text: p.textContent, sep, display: getComputedStyle(p).display, above }
+  })
+  expect(res.text).not.toContain(' · ')
+  expect(res.sep).toContain('·')
+  expect(res.display).toBe('block')
+  for (const w of res.above) expect(w).toBeLessThan(7)
+})
+
 test.describe('hərəkətə icazə', () => {
   test.use({ reducedMotion: 'no-preference' })
   test('su xətti çəkilir, axın ştrixləri transform ilə hərəkət edir', async ({ page }) => {

@@ -19,6 +19,7 @@ import { BRIGHT_STARS } from '../data/brightStars'
 import { STAR_MEANING } from '../data/starNamesAr'
 import { pickUi } from '../utils/uiText'
 import '../styles/Astrolabe.css'
+import { fmtDate as fmtDateL } from '../utils/localeFormat'
 
 const RAD = Math.PI / 180
 const norm = (x) => ((x % 360) + 360) % 360
@@ -102,7 +103,7 @@ export default function Astrolabe({ lang = 'az' }) {
   const ms = now + (wrap180(lst - lstNow) / 15 / 1.0027379) * 3600000
   const Hsun = lst - sun.ra
   const sunAlt = Math.asin(Math.sin(phi * RAD) * Math.sin(sun.dec * RAD) + Math.cos(phi * RAD) * Math.cos(sun.dec * RAD) * Math.cos(Hsun * RAD)) / RAD
-  const timeLabel = new Date(ms).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
+  const timeLabel = fmtDateL(ms, lang, { hour: '2-digit', minute: '2-digit' })
 
   // Günəşi verilmiş hündürlüyə gətir (səhər / axşam)
   const sunTo = (alt, side) => {

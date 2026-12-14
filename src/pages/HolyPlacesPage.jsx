@@ -31,6 +31,7 @@ import { StatTile, ChartFigure, BarChart } from '../components/viz'
 import PageLink from '../components/PageLink'
 import { localizeSource } from '../utils/sourceNames'
 import { pickUi } from '../utils/uiText'
+import { fmtNum } from '../utils/localeFormat'
 // v5.7: 3D Məscidül-Haram (three.js — yalnız bu bölmə ekrana yaxınlaşanda yüklənir)
 const Kaaba3D = lazy(() => import('../components/media/Kaaba3D'))
 const MakkahLive = lazy(() => import('../components/media/MakkahLive'))
@@ -383,7 +384,8 @@ export function HolyPlacesPage({ setPage }) {
   const cities = [...new Set(PLACES.map(p => p.city.en))]
   const filtered = filter === 'all' ? PLACES : PLACES.filter(p => p.city.en === filter)
   const countOf = (c) => PLACES.filter(p => p.city.en === c).length
-  const num = (n) => n.toLocaleString(lk === 'ar' ? 'ar-EG' : lk === 'az' ? 'az-Latn-AZ' : lk, { maximumFractionDigits: n < 100 ? 1 : 0 })
+  // az: ortaq köməkçi ("100 000" — Chromium-da 'az' lokalı yoxdur, "100,000" yazırdı)
+  const num = (n) => fmtNum(n, lk, { maximumFractionDigits: n < 100 ? 1 : 0 }, lk === 'ar' ? 'ar-EG' : lk)
 
   // Kəbədən məsafələr — PLACES-in öz koordinatlarından
   const kaaba = PLACES[0]

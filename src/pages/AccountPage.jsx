@@ -27,6 +27,7 @@ import {
   revokeSession, updateProfile,
 } from '../api/userAuth'
 import '../styles/Account.css'
+import { dateFormatter } from '../utils/localeFormat'
 
 // Çıxış dialoqu ("bu cihazda məlumat qalsın?") — yalnız sinxronizasiya hesaba bağlı olanda
 const LogoutDialog = lazy(() => import('../components/account/LogoutDialog'))
@@ -279,7 +280,7 @@ export default function AccountPage() {
 
   const fmt = useMemo(() => {
     let f = null
-    try { f = new Intl.DateTimeFormat(lang === 'az' ? 'az-Latn-AZ' : lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
+    try { f = dateFormatter(lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
     return (ms) => (ms ? (f ? f.format(new Date(ms)) : new Date(ms).toLocaleString()) : '')
   }, [lang])
   // J8: kunya — "Ad (Kunya)" kimi başlıqda (yerli + sinxron, utils/journeyStore)

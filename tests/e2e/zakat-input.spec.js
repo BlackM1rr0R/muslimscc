@@ -9,7 +9,7 @@ test('Zəkat: "1 500,50" yazılır, maaş yığımı cəmə düşür, nisab canl
   await page.goto('/zakat')
   await settle(page)
   const field = (name) => page.getByRole('textbox', { name })
-  await expect(page.getByText('2026-11-10 bazar qiyməti').first()).toBeVisible()
+  await expect(page.getByText('10 noyabr 2026 bazar qiyməti').first()).toBeVisible()
   await field('Yığım / bank hesabı').fill('1 500,50')
   await expect(field('Yığım / bank hesabı')).toHaveValue('1 500,50')
   await field('Maaşdan yığılan pul (bu gün əlinizdə)').fill('500')

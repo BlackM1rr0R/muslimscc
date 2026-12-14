@@ -107,8 +107,8 @@ export default function ZamzamPage({ setPage }) {
                         })}
                       </p>
                     )}
-                    {h.hadith && <ZzSources items={ZZ_HADITH_LINKS} title={t.sources} />}
-                    <ZzSources items={srcList(h.src)} title={t.sources} />
+                    {/* Bir kartda bir "Mənbələr:" sətri — hədis keçidi ilə ensiklopedik mənbələr birlikdə */}
+                    <ZzSources items={h.hadith ? [...ZZ_HADITH_LINKS, ...srcList(h.src)] : srcList(h.src)} title={t.sources} />
                   </div>
                 </li>
               )

@@ -101,7 +101,7 @@ export default function DuaDeck({ duas = [], lang = 'az' }) {
       <div className="dd__head">
         <span className="ui-eyebrow">{t.ey}</span>
         <h2 id="dd-h" className="ui-title dd__title">{t.title}</h2>
-        <p className="dd__lead">{finished ? '' : t.lead} <span className="ui-num dd__left">{st.read.length} / {st.order.length}</span></p>
+        <p className="dd__lead">{finished ? '' : t.lead} <span className="ui-num dd__left" dir="ltr">{st.read.length} / {st.order.length}</span></p>
       </div>
       {finished ? (
         <div className="ui-card dd__done" data-testid="dd-done">

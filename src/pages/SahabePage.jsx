@@ -33,6 +33,7 @@ import StarButton from '../components/collect/StarButton'
 import useStarred from '../components/collect/useStarred'
 import '../styles/SahabePage.css'
 import { pickUi } from '../utils/uiText'
+import { fmtNum } from '../utils/localeFormat'
 
 // ── v3.2: sıralama, seçilmişlər, təsadüfi səhabə (5 dil) ──
 const S32 = {
@@ -277,7 +278,7 @@ function glanceOf(s, lang, L) {
 
   const nar = narratedOf(s)
   if (nar) {
-    const v = nar.n.toLocaleString(lang === 'ar' ? 'en' : lang)
+    const v = fmtNum(nar.n, lang, undefined, lang === 'ar' ? 'en' : lang)
     rows.push({ key: 'narrated', label: L.narrated, value: nar.over ? `${v}+` : v, count: nar.n, num: true })
   }
 

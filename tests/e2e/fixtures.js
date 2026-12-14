@@ -105,6 +105,7 @@ const GIS_STUB = `(() => {
       b.type = 'button'
       b.textContent = 'Google'
       b.setAttribute('data-gis-stub', (opts && opts.text) || '')
+      b.setAttribute('data-gis-locale', (opts && opts.locale) || '')
       b.style.cssText = 'min-height:44px;padding:0 24px;border-radius:22px;border:1px solid #747775;background:#fff;color:#1f1f1f;font:500 14px sans-serif'
       b.onclick = () => cfg && cfg.callback({ credential: 'test-google-credential', select_by: 'btn' })
       el.appendChild(b)

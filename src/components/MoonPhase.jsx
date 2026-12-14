@@ -8,6 +8,7 @@ import { memo, useId, useMemo } from 'react'
 import { moonPhase, litPath } from '../utils/moonPhase'
 import '../styles/MoonPhase.css'
 import { pickUi } from '../utils/uiText'
+import { fmtNum } from '../utils/localeFormat'
 import { MOON_NAMES as NAMES } from './moonNames'
 
 const TXT = {
@@ -57,7 +58,7 @@ function MoonPhase({ lang = 'az', size = 44, detailed = false, date }) {
         <p className="mph__name">{name}</p>
         <dl className="mph__facts">
           <div><dt>{t.lit}</dt><dd className="ui-num">{pct}%</dd></div>
-          <div><dt>{t.age}</dt><dd><span className="ui-num">{m.age.toFixed(1)}</span> {t.days}</dd></div>
+          <div><dt>{t.age}</dt><dd><span className="ui-num">{fmtNum(m.age, lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }, lang === 'ar' ? 'en' : LOCALE[lang])}</span> {t.days}</dd></div>
           <div><dt>{t.nextFull}</dt><dd>{fmtDay(m.nextFull, lang)}</dd></div>
           <div><dt>{t.nextNew}</dt><dd>{fmtDay(m.nextNew, lang)}</dd></div>
         </dl>

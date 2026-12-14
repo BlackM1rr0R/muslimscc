@@ -15,6 +15,7 @@ import '../styles/ToolsMotion.css'
 import TweenNumber from '../components/prayer/TweenNumber'
 import ShineButton from '../motion/ShineButton'
 import { AnimatedList, AnimatedItem } from '../motion/AnimatedList'
+import { fmtNum } from '../utils/localeFormat'
 
 // ═══ MİRAS (FƏRAİZ) HESABLAYICISI ═══
 // Hesab src/utils/faraid.js-dədir (Quran 4:11, 4:12, 4:176 + Sünnə; mübahisəli
@@ -337,7 +338,8 @@ export default function InheritancePage({ setPage }) {
   const result = useMemo(() => calculateInheritance({ estate, funeral, debts, wasiyyah, deceased, heirs }),
     [estate, funeral, debts, wasiyyah, deceased, heirs])
 
-  const fmt = (v) => (Number.isFinite(v) ? v : 0).toLocaleString(NUM_LOCALES[l] || 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  // az: ortaq köməkçi ("1 234,50" — Chromium-da 'az' lokalı yoxdur)
+  const fmt = (v) => fmtNum(Number.isFinite(v) ? v : 0, l, { minimumFractionDigits: 2, maximumFractionDigits: 2 }, NUM_LOCALES[l] || 'en-US')
   const moneyPh = fmt(0)
 
   const anyHeir = result.shares.length > 0
@@ -643,7 +645,7 @@ export default function InheritancePage({ setPage }) {
               label={s('sharesTitle')}
               labelWidth="64px"
               max={1}
-              format={(v) => `${Math.round(v * 1000) / 10}%`}
+              format={(v) => `${fmtNum(Math.round(v * 1000) / 10, l, { maximumFractionDigits: 1 }, NUM_LOCALES[l] || 'en-US')}%`}
               data={SHARES.map((x, i) => ({
                 key: x.f,
                 label: <Frac value={x.f} />,

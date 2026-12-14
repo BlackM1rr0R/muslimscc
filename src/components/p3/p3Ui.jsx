@@ -2,18 +2,19 @@
 import { useState } from 'react'
 import Icon from '../Icon'
 import { pathFor } from '../../seo/routes'
+import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
 export const LOC = (lang) => (lang === 'az' ? 'az-Latn-AZ' : lang)
 /** 'YYYY-MM-DD' → yerli tarix */
 export function fmtDay(key, lang) {
   if (!key) return ''
-  try { return new Date(`${key}T12:00:00Z`).toLocaleDateString(LOC(lang), { day: 'numeric', month: 'long', timeZone: 'UTC' }) } catch { return key }
+  try { return fmtDateL(new Date(`${key}T12:00:00Z`), lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }, LOC(lang)) || key } catch { return key }
 }
 export function fmtDate(ms, lang) {
-  try { return new Date(ms).toLocaleDateString(LOC(lang), { day: 'numeric', month: 'long', year: 'numeric' }) } catch { return new Date(ms).toISOString().slice(0, 10) }
+  try { return fmtDateL(ms, lang, { day: 'numeric', month: 'long', year: 'numeric' }, LOC(lang)) } catch { return new Date(ms).toISOString().slice(0, 10) }
 }
 export function fmtTime(ms, lang) {
-  try { return new Date(ms).toLocaleString(LOC(lang), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) } catch { return new Date(ms).toISOString().slice(0, 16).replace('T', ' ') }
+  try { return fmtDateL(ms, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }, LOC(lang)) } catch { return new Date(ms).toISOString().slice(0, 16).replace('T', ' ') }
 }
 
 /** İki addımlı təsdiq: düymə → "Əminsiniz?" + Bəli / Ləğv */

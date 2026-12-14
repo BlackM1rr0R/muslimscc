@@ -28,7 +28,8 @@ export default function NarratorGalaxy({ lang = 'az', hrefOf }) {
   const t = pickUi(T, lang)
   const [sel, setSel] = useState(0)
   const s = NARRATORS[sel]
-  const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+  // NO-BREAK SPACE (bidi sinfi CS): ərəbcədə (RTL) "5 374" qrupları yer dəyişmir ("374 5" olurdu), sətir qırılmır
+  const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')
 
   return (
     <section className="ui-section ui-section--tight ngx-wrap">

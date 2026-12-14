@@ -22,6 +22,7 @@ import { pickUi } from '../../utils/uiText'
 import Icon from '../Icon'
 import { AdminHeader, AdminEmpty, AdminAlert, AdminToast, SectionTitle } from './AdminUi'
 import { AUTH_TEXT } from '../account/authText'
+import { dateFormatter } from '../../utils/localeFormat'
 import {
   adminListUsers, adminRoleAudit, adminSetDisabled, adminSetRole, adminUserDetail, assignableRoles, errorKey, roleRank, validMosqueId,
 } from '../../api/userAuth'
@@ -463,12 +464,12 @@ export default function UserManager({ actorRole = 'admin', actorEmail = '', onCo
 
   const fmt = useMemo(() => {
     let f = null
-    try { f = new Intl.DateTimeFormat(lang === 'az' ? 'az-Latn-AZ' : lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
+    try { f = dateFormatter(lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
     return (ms) => (ms ? (f ? f.format(new Date(ms)) : new Date(ms).toLocaleString()) : '')
   }, [lang])
   const fmtDay = useMemo(() => {
     let f = null
-    try { f = new Intl.DateTimeFormat(lang === 'az' ? 'az-Latn-AZ' : lang, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
+    try { f = dateFormatter(lang, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) } catch { /* köhnə brauzer */ }
     return (ms) => (ms ? (f ? f.format(new Date(ms)) : new Date(ms).toLocaleString()) : '')
   }, [lang])
 

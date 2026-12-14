@@ -172,3 +172,25 @@ test('admin paneli: icma lövhələri — namaz otağını təsdiqlə / rədd et
   expect(await serious(page, ['[data-testid="admin-boards"]'])).toEqual([])
   expectCleanConsole(consoleProblems.filter((x) => !/\/api\/admin\//.test(x)))
 })
+
+// Vizual QA 2026-12-14 (A13): siyahı yüklənmədisə — "Yüklənir…" yox, standart xəta kartı (role=alert) və ui-btn ilə təkrar
+test('siyahı xətası: xəta kartı və "Yenidən cəhd et" işləyir', async ({ page }) => {
+  let fail = true
+  await page.route((u) => u.pathname.startsWith('/api/prayer-rooms'), (route) => {
+    const p = new URL(route.request().url()).pathname
+    if (p === '/api/prayer-rooms' && fail) return route.fulfill({ status: 500, json: { error: 'x', code: 'server' } })
+    if (p === '/api/prayer-rooms') return route.fulfill({ json: { items: ROOMS, cities: [{ name: 'Baku', n: 2 }], types: [] } })
+    return route.fulfill({ status: 404, json: { error: 'Not found', code: 'not_found' } })
+  })
+  await page.goto('/prayer-rooms')
+  await settle(page)
+  const err = page.getByTestId('pr-error')
+  await expect(err).toBeVisible()
+  await expect(err).toHaveAttribute('role', 'alert')
+  await expect(err).toContainText('Siyahını yükləmək alınmadı')
+  await expect(page.getByText('Yüklənir…')).toHaveCount(0)
+  fail = false
+  await err.getByRole('button', { name: 'Yenidən cəhd et' }).click()
+  await expect(err).toHaveCount(0)
+  await expect(page.getByTestId('pr-count')).toBeVisible()
+})

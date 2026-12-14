@@ -163,6 +163,24 @@ test.describe('giriş', () => {
     expectCleanConsole(consoleProblems)
   })
 
+  // Vizual QA 2026-12-14 (A10): /ar/login-də Google düyməsi azərbaycanca idi — dil həm renderButton-a,
+  // həm də skriptin ?hl= parametrinə gedir; passkey düyməsi Google düyməsi ilə eyni hündürlükdədir
+  test('Google düyməsi səhifənin dilindədir (/ar/login) və passkey ilə eyni görünüşdədir', async ({ page }) => {
+    await fakeUserSession(page)
+    const gisUrls = []
+    page.on('request', (r) => { if (r.url().includes('/gsi/client')) gisUrls.push(r.url()) })
+    await page.goto('/ar/login')
+    const g = page.locator('[data-gis-stub="signin_with"]')
+    await expect(g).toHaveAttribute('data-gis-locale', 'ar')
+    expect(gisUrls.some(u => /[?&]hl=ar\b/.test(u))).toBe(true)
+    const pk = page.locator('.acc-passkey')
+    if (await pk.count()) {
+      const box = await pk.boundingBox()
+      expect(Math.round(box.height)).toBe(40)
+      expect(await pk.evaluate(el => getComputedStyle(el).borderTopLeftRadius)).toBe('4px')
+    }
+  })
+
   test('Google: uğurlu giriş → hesab', async ({ page }) => {
     await fakeUserSession(page, { google: 'ok' })
     await page.goto('/signup')

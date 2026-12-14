@@ -376,7 +376,7 @@ export default function LoginPage({ mode = 'login' }) {
           <div className="acc-methods" role="group" aria-label={l.authMethods}>
             {GOOGLE_CLIENT_ID && <GoogleButton text={isSignup ? 'signup_with' : 'signin_with'} onCredential={onGoogle} />}
             {passkeyOk && (
-              <button type="button" className="ui-btn ui-btn--secondary ui-btn--lg ui-btn--block acc-passkey" onClick={onPasskey} disabled={busy}>
+              <button type="button" className="ui-btn ui-btn--secondary ui-btn--block acc-passkey" onClick={onPasskey} disabled={busy}>
                 <Icon name="key" className="ui-btn__icon" /> {l.passkey}
               </button>
             )}

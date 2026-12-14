@@ -14,6 +14,7 @@ import '../styles/GroupPage.css'
 import { pickUi } from '../utils/uiText'
 import { celebrate } from '../utils/celebrate'
 import { AnimatedList, AnimatedItem } from '../motion/AnimatedList'
+import { fmtDate as fmtDateL } from '../utils/localeFormat'
 
 /* ══════════════════════════════════════════════════════════════════
    QRUP XƏTMİ VƏ ORTAQ HƏDƏFLƏR — /group (təqdimat + yaratma) və
@@ -1028,7 +1029,7 @@ function Goal({ data, L, lang, local, updateLocal, run, busy, isAdmin, admin, id
   const week = Array.from({ length: 7 }, (_, i) => localDate(now, i - 6))
   const dayLabel = (iso) => {
     const [y, m, d] = iso.split('-').map(Number)
-    return new Date(y, m - 1, d).toLocaleDateString(lang === 'az' ? 'az-Latn-AZ' : lang, { weekday: 'short' })
+    return fmtDateL(new Date(y, m - 1, d), lang, { weekday: 'short' })
   }
 
   return (

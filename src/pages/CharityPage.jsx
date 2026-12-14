@@ -21,6 +21,7 @@ import { pickUi } from '../utils/uiText'
 import NumberTicker from '../motion/NumberTicker'
 import ShineButton from '../motion/ShineButton'
 import DeferRender from '../components/DeferRender'
+import { fmtNum } from '../utils/localeFormat'
 // vE: illik sədəqə hesabatı — aylar, növlər, Ramazan payı, PNG / CSV (məbləğ gizlədilə bilər)
 const CharityReport = lazy(() => import('../components/charity/CharityReport'))
 
@@ -68,7 +69,8 @@ const DATE_LOCALES = { en: 'en-GB', ru: 'ru-RU', ar: 'ar-u-nu-latn', tr: 'tr-TR'
 const NUM_LOCALES = { az: 'az-AZ', en: 'en-US', ru: 'ru-RU', tr: 'tr-TR', ar: 'ar-u-nu-latn' }
 function formatAmount(v, lang) {
   const x = Number.isFinite(v) ? v : 0
-  try { return x.toLocaleString(NUM_LOCALES[lang] || 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) } catch { return x.toFixed(2) }
+  // az: ortaq köməkçi — "0,00", "1 250,00" (Chromium-da 'az' lokalı yoxdur, "0.00" yazırdı)
+  try { return fmtNum(x, lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }, NUM_LOCALES[lang] || 'en-US') } catch { return x.toFixed(2) }
 }
 
 function formatEntryDate(key, lang) {

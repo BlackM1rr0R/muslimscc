@@ -22,6 +22,7 @@ import landUrl from 'world-atlas/land-110m.json?url'
 import Icon from './Icon'
 import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
+import { dateFormatter, fmtNum } from '../utils/localeFormat'
 import { getPrayerLocation, searchCities, nearestCity, PRAYER_CITIES } from '../utils/prayerLocation'
 import { CALC_METHODS } from '../utils/prayCalc'
 import { currentAsrFactor } from '../utils/madhab'
@@ -122,8 +123,8 @@ function fmtTime(ms, tz, lang) {
   const key = `${lang}|${tz}`
   let f = fmtCache.get(key)
   if (!f) {
-    const o = { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
-    try { f = new Intl.DateTimeFormat(lang, o) } catch { f = new Intl.DateTimeFormat('en', o) }
+    // Ortaq köməkçi: az-da "B.e., 17:26" (Chromium-da 'az' lokalı yoxdur — "Tue 17:26" yazırdı)
+    f = dateFormatter(lang, { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     fmtCache.set(key, f)
   }
   return f.format(new Date(ms))
@@ -327,7 +328,7 @@ export default function FlightPrayer() {
       </form>
 
       <p className="fp__sum ui-num">
-        <b>{plan.from.label}</b> → <b>{plan.to.label}</b> · {t.dist} {Math.round(distKm).toLocaleString(lang)} {t.km} · {fmtDuration(plan.durMin)}
+        <b>{plan.from.label}</b> → <b>{plan.to.label}</b> · {t.dist} {fmtNum(Math.round(distKm), lang)} {t.km} · {fmtDuration(plan.durMin)}
       </p>
 
       <div className="fp__grid">

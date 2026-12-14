@@ -54,22 +54,22 @@ export const NX_T = {
       qaitbay: { name: 'Qayıtbay (Məmlük), yanğından sonra', when: 'h. 886–888 / 1481–1483',
         text: '13 Ramazan 886-da (5 noyabr 1481) cənub-şərq minarəsinə ildırım düşüb; yanğında Hücrənin üstündəki iç günbəzdən başqa iki tavan, minbər və məqsurə yanıb. Bərpa h. 888-ci (1483) ildə bitib; bundan sonra sahə 9429 m² olub (TDV).' },
       abdulmejid: { name: 'Sultan Əbdülməcid (Osmanlı)', when: 'h. 1266–1277 / 1849–1861',
-        text: 'Osmanlı dövrünün ən böyük təmiri: qərar 1266-cı ilin əvvəlində (1849-un sonu) verilib, iş 1267-dən (1851) 1277-yə (1861) qədər görülüb. Bütün məscid yenilənib: qiblə divarı 86,25 m, şimal divarı 66 m, cəmi 10 939 m², 327 sütun. Yazıları xəttat Abdullah Zühdi yazıb (TDV).' },
+        text: 'Osmanlı dövrünün ən böyük təmiri: qərar 1266-cı ilin əvvəlində (1849-un sonu) verilib, iş 1267-dən (1851) 1277-yə (1861) qədər görülüb. Bütün məscid yenilənib: qiblə divarı 86,25 m, şimal divarı 66 m, cəmi 10 939 m², 327 sütun. Yazıları xəttat Abdullah Zühdi yazıb (TDV).' },
       // lang-ok[Vikipediya]: saytın adı (Wikipedia)
       saudi1: { name: '1949/1951–1955 genişlənməsi (Kral Əbdüləziz)', nameNote: 'ad: Vikipediya', when: '1949/1951–1955',
         // lang-ok[Vikipediya]: saytın adı (Wikipedia)
-        text: 'TDV: 1949-da başlayıb, 1955-də bitib, sahə 16 326 m²-ə çatıb; açılış mərasimi 22 oktyabr 1955-də olub. Vikipediya başlanğıcı 1951 (Kral Əbdüləziz), yeni minarələri 1952–1955 kimi verir — mənbələr fərqlidir. Qiblə tərəfindəki Osmanlı revaqları saxlanılıb, qalan hissə yenidən tikilib (TDV).' },
+        text: 'TDV: 1949-da başlayıb, 1955-də bitib, sahə 16 326 m²-ə çatıb; açılış mərasimi 22 oktyabr 1955-də olub. Vikipediya başlanğıcı 1951 (Kral Əbdüləziz), yeni minarələri 1952–1955 kimi verir — mənbələr fərqlidir. Qiblə tərəfindəki Osmanlı revaqları saxlanılıb, qalan hissə yenidən tikilib (TDV).' },
       // lang-ok[Vikipediya]: saytın adı (Wikipedia)
       faisal: { name: 'Kölgəli namaz sahələri, 1973–1974 (Kral Feysəl)', nameNote: 'ad: Vikipediya', when: '1973–1974',
         // lang-ok[Vikipediya]: saytın adı (Wikipedia)
-        text: 'TDV: 1973-cü ildə məscidin qərb tərəfində namaz üçün 35 000 m² kölgəli sahə yaradılıb, bir müddət sonra ona 43 000 m² də əlavə olunub. Vikipediya: 1974-cü ildə Kral Feysəl məscidə 40 440 m² əlavə edib — mənbələr fərqlidir.' },
+        text: 'TDV: 1973-cü ildə məscidin qərb tərəfində namaz üçün 35 000 m² kölgəli sahə yaradılıb, bir müddət sonra ona 43 000 m² də əlavə olunub. Vikipediya: 1974-cü ildə Kral Feysəl məscidə 40 440 m² əlavə edib — mənbələr fərqlidir.' },
       // lang-ok[Vikipediya]: saytın adı (Wikipedia)
       fahd: { name: '1984–1994 genişlənməsi (Kral Fəhd)', nameNote: 'ad: Vikipediya', when: '1984/1985–1992/1994',
         // lang-ok[Vikipediya]: saytın adı (Wikipedia)
-        text: 'Tarixdəki ən böyük genişlənmə: TDV onu 1984–1994, Vikipediya 1985–1992 kimi verir. Köhnə binanı şərq, qərb və şimaldan əhatə edən 82 000 m²-lik əlavə ilə sahə 98 326 m²-ə çatıb; damdakı 67 000 m²-lik namaz sahəsi ilə birlikdə 165 326 m² (TDV). 27 həyətin üstündə açılıb-bağlanan günbəzli dam var, hər biri 18 × 18 m (TDV, Vikipediya).' },
+        text: 'Tarixdəki ən böyük genişlənmə: TDV onu 1984–1994, Vikipediya 1985–1992 kimi verir. Köhnə binanı şərq, qərb və şimaldan əhatə edən 82 000 m²-lik əlavə ilə sahə 98 326 m²-ə çatıb; damdakı 67 000 m²-lik namaz sahəsi ilə birlikdə 165 326 m² (TDV). 27 həyətin üstündə açılıb-bağlanan günbəzli dam var, hər biri 18 × 18 m (TDV, Vikipediya).' },
       later: { name: 'Həyətlər və sonrakı işlər', when: '1994-dən sonra',
         // lang-ok[Vikipediya]: saytın adı (Wikipedia)
-        text: 'TDV: məscidi əhatə edən mərmər döşəli həyət 235 000 m²-dir; onunla birlikdə məscid eyni anda 650 000 nəfərin ibadət edə biləcəyi təxminən 400 000 m²-lik sahəyə çatıb. Vikipediya: 2010-cu ildə həyətlərə 250 açılıb-bağlanan nəhəng çətir qoyulub, onlar təxminən 143 000 m² sahəni kölgələyir; 2012-ci ildə yeni genişlənmə layihəsi elan olunub.' },
+        text: 'TDV: məscidi əhatə edən mərmər döşəli həyət 235 000 m²-dir; onunla birlikdə məscid eyni anda 650 000 nəfərin ibadət edə biləcəyi təxminən 400 000 m²-lik sahəyə çatıb. Vikipediya: 2010-cu ildə həyətlərə 250 açılıb-bağlanan nəhəng çətir qoyulub, onlar təxminən 143 000 m² sahəni kölgələyir; 2012-ci ildə yeni genişlənmə layihəsi elan olunub.' },
     },
     rawdahTitle: 'Rövzə',
     rawdahText: 'Rövzə (ər-Rövzətüş-Şərifə) Hücrə ilə minbər arasındadır. TDV-yə görə alimlər onun hüdudları və ifadənin həqiqi mənada, yoxsa məcazi olması barədə fərqli fikirlər söyləyiblər. Bu gün onun cənub tərəfi dəmir məhəccər və kitab rəfləri ilə ayrılıb; şərqdən qərbə təxminən 22 m, şimaldan cənuba 15 m — təxminən 330 m²-dir (TDV).',
@@ -216,19 +216,18 @@ export const NX_T = {
         text: '13 рамадана 886 (5 ноября 1481) молния ударила в юго-восточный минарет; в пожаре сгорели оба перекрытия, минбар и максура — всё, кроме внутреннего купола над Худжрой. Восстановление завершили в 888 г. х. (1483); после него площадь составила 9429 м² (Исламская энциклопедия TDV).' },
       abdulmejid: { name: 'Султан Абдул-Меджид (Османы)', when: '1266–1277 гг. х. / 1849–1861',
         // lang-ok[TDV]: mənbənin qısaltması (TDV İslâm Ansiklopedisi)
-        text: 'Самая большая османская перестройка: решение принято в начале 1266 г. (конец 1849), работы шли с 1267 (1851) по 1277 (1861). Обновили всю мечеть: стена киблы — 86,25 м, северная — 66 м, всего 10 939 м², 327 колонн. Надписи выполнил каллиграф Абдулла Зухди (Исламская энциклопедия TDV).' },
+        text: 'Самая большая османская перестройка: решение принято в начале 1266 г. (конец 1849), работы шли с 1267 (1851) по 1277 (1861). Обновили всю мечеть: стена киблы — 86,25 м, северная — 66 м, всего 10 939 м², 327 колонн. Надписи выполнил каллиграф Абдулла Зухди (Исламская энциклопедия TDV).' },
       saudi1: { name: 'Расширение 1949/1951–1955 годов (король Абдул-Азиз)', nameNote: 'имя: Википедия', when: '1949/1951–1955',
         // lang-ok[TDV]: mənbənin qısaltması (TDV İslâm Ansiklopedisi)
-        text: 'Исламская энциклопедия TDV: начато в 1949 и завершено в 1955 году, площадь достигла 16 326 м², торжественное открытие — 22 октября 1955 года. Википедия относит начало к 1951 году (король Абдул-Азиз), а новые минареты — к 1952–1955 годам: источники расходятся. Османские галереи со стороны киблы сохранили, остальное перестроили (Исламская энциклопедия TDV).' },
+        text: 'Исламская энциклопедия TDV: начато в 1949 и завершено в 1955 году, площадь достигла 16 326 м², торжественное открытие — 22 октября 1955 года. Википедия относит начало к 1951 году (король Абдул-Азиз), а новые минареты — к 1952–1955 годам: источники расходятся. Османские галереи со стороны киблы сохранили, остальное перестроили (Исламская энциклопедия TDV).' },
       faisal: { name: 'Затенённые площадки, 1973–1974 (король Фейсал)', nameNote: 'имя: Википедия', when: '1973–1974',
         // lang-ok[TDV]: mənbənin qısaltması (TDV İslâm Ansiklopedisi)
-        text: 'Исламская энциклопедия TDV: в 1973 году на западной стороне мечети устроили затенённую площадку для молитвы в 35 000 м², позднее добавили ещё 43 000 м². Википедия: в 1974 году король Фейсал добавил к мечети 40 440 м² — источники расходятся.' },
+        text: 'Исламская энциклопедия TDV: в 1973 году на западной стороне мечети устроили затенённую площадку для молитвы в 35 000 м², позднее добавили ещё 43 000 м². Википедия: в 1974 году король Фейсал добавил к мечети 40 440 м² — источники расходятся.' },
       fahd: { name: 'Расширение 1984–1994 годов (король Фахд)', nameNote: 'имя: Википедия', when: '1984/1985–1992/1994',
-        // lang-ok[TDV]: mənbənin qısaltması (TDV İslâm Ansiklopedisi)
-        text: 'Крупнейшее расширение в истории: Исламская энциклопедия TDV датирует его 1984–1994, Википедия — 1985–1992 годами. Пристройка в 82 000 м², охватившая старое здание с востока, запада и севера, довела площадь до 98 326 м²; вместе с 67 000 м² для молитвы на крыше — 165 326 м² (Исламская энциклопедия TDV). Над 27 дворами — раздвижные купольные крыши, каждая 18 × 18 м (Исламская энциклопедия TDV, Википедия).' },
+        text: 'Крупнейшее расширение в истории: Исламская энциклопедия TDV датирует его 1984–1994, Википедия — 1985–1992 годами. Пристройка в 82 000 м², охватившая старое здание с востока, запада и севера, довела площадь до 98 326 м²; вместе с 67 000 м² для молитвы на крыше — 165 326 м² (Исламская энциклопедия TDV). Над 27 дворами — раздвижные купольные крыши, каждая 18 × 18 м (Исламская энциклопедия TDV, Википедия).' },
       later: { name: 'Дворы и дальнейшие работы', when: 'после 1994',
         // lang-ok[TDV]: mənbənin qısaltması (TDV İslâm Ansiklopedisi)
-        text: 'Исламская энциклопедия TDV: мощёный мрамором двор вокруг мечети — 235 000 м²; вместе с ним мечеть занимает около 400 000 м², где одновременно могут молиться 650 000 человек. Википедия: в 2010 году во дворах установили 250 огромных складных зонтов, затеняющих около 143 000 м², а в 2012 году объявили о новом проекте расширения.' },
+        text: 'Исламская энциклопедия TDV: мощёный мрамором двор вокруг мечети — 235 000 м²; вместе с ним мечеть занимает около 400 000 м², где одновременно могут молиться 650 000 человек. Википедия: в 2010 году во дворах установили 250 огромных складных зонтов, затеняющих около 143 000 м², а в 2012 году объявили о новом проекте расширения.' },
     },
     rawdahTitle: 'Рауда',
     // lang-ok[TDV]: mənbənin qısaltması (TDV İslâm Ansiklopedisi)

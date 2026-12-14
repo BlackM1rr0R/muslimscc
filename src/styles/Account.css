@@ -28,11 +28,16 @@
   max-width: 440px;
 }
 .acc-page--split .acc-shell { max-width: 440px; }
+/* Telefon/planşet: kart ekranın ortasında yox, yuxarıda (bərpa/təsdiq kartı ~640px aşağıda görünürdü) */
+@media (max-width: 899.98px) {
+  .acc-page { place-items: start center; min-height: 0; }
+}
 @media (min-width: 900px) {
   .acc-page--split .acc-shell {
     max-width: 920px;
     grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-    align-items: center;
+    /* İki sütun yuxarıdan düzülür (izah kartın ortasına sürüşmürdü) */
+    align-items: start;
   }
   /* DOM-da əvvəl kart (h1 birinci gəlsin), ekranda — izah solda (RTL-də sağda) */
   .acc-page--split .acc-aside { order: -1; }
@@ -74,6 +79,9 @@
 .acc-google { display: flex; justify-content: center; min-height: 44px; color-scheme: normal; }
 /* GSI iframe pill-dən ~20px enlidir — max-width qoymuruq (sağ kənarı kəsilirdi); eni JS-də kiçildirik */
 .acc-passkey { justify-content: center; }
+/* Vizual QA (A10): passkey düyməsi Google-un rəsmi düyməsi (GIS "large", düzbucaqlı) ilə eyni görünüş —
+   eyni hündürlük, 4px künc, orta qalınlıq, kölgəsiz; rəngləri saytın temasından */
+.acc-methods .acc-passkey { --ui-btn-h: 40px; min-height: 40px; border-radius: 4px; box-shadow: none; font-weight: 500; font-size: .875rem; }
 .acc-or {
   display: flex;
   align-items: center;

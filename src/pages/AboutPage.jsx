@@ -3,7 +3,7 @@ import { useLang } from '../contexts/LangContext'
 import HeroOrnament from '../components/HeroOrnament'
 import { BRAND, brandName, tr } from '../config/brand'
 import { HADITH_COUNT } from '../data/siteStats'
-import { INDEXABLE } from '../seo/routes'
+import { INDEXABLE, ALL_LANGS } from '../seo/routes'
 import Icon, { BrandMark } from '../components/Icon'
 import '../styles/AboutPage.css'
 import PageLink from '../components/PageLink'
@@ -247,7 +247,8 @@ export function AboutPage({ setPage }) {
             <ul className="ui-page-hero__stats">
               {/* v6: rəqəmlər yayla sayır (NumberTicker; ilk açılışda ekrandadırsa son rəqəm dərhal) */}
               <li><b><NumberTicker value={sections} lang={lang} /></b><span>{v3.sSections}</span></li>
-              <li><b><NumberTicker value={5} lang={lang} delay={0.08} /></b><span>{v3.langs}</span></li>
+              {/* Dil sayı — 5 əsas + əlavə dillər (seo/routes.js → ALL_LANGS), əl ilə yazılmır */}
+              <li><b><NumberTicker value={ALL_LANGS.length} lang={lang} delay={0.08} /></b><span>{v3.langs}</span></li>
               <li><b><NumberTicker value={LIBRARY.lessons} lang={lang} delay={0.16} /></b><span>{v3.sLessons}</span></li>
             </ul>
           </div>

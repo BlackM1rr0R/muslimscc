@@ -25,9 +25,9 @@ export const MTN_T = {
     },
     changesTitle: 'Nə dəyişdi',
     changes: {
-      area: 'Sahə: 1955-də başlanan və 1976-ya qədər dörd mərhələdə aparılan genişlənmədə məscidin sahəsi 29 127 m²-dən 160 168 m²-ə çatdı.',
+      area: 'Sahə: 1955-də başlanan və 1976-ya qədər dörd mərhələdə aparılan genişlənmədə məscidin sahəsi 29 127 m²-dən 160 168 m²-ə çatdı.',
       masaa: 'Həmin genişlənmədə Səfa ilə Mərvə arasındakı səy yolu da məscidə qatıldı.',
-      fahd: '1988–1993-cü illərin genişlənməsində qərb və cənub küncləri arasına yeni hissə əlavə olundu; iki mərtəbə və damın ümumi sahəsi 278 168 m² oldu.',
+      fahd: '1988–1993-cü illərin genişlənməsində qərb və cənub küncləri arasına yeni hissə əlavə olundu; iki mərtəbə və damın ümumi sahəsi 278 168 m² oldu.',
       pavilions: 'Səudiyyə dövründə məzhəblərə aid yerlər və Babüssəlam qaldırıldı; mətafda şüşə örtüyü içində yalnız Məqami-İbrahim qaldı.',
       zamzam: 'Zəmzəm binası götürüldü, su paylanması yeraltına keçirildi.',
     },
@@ -106,9 +106,9 @@ export const MTN_T = {
     },
     changesTitle: 'Что изменилось',
     changes: {
-      area: 'Площадь: при расширении, начатом в 1955 году и шедшем в четыре этапа до 1976 года, мечеть выросла с 29 127 до 160 168 м².',
+      area: 'Площадь: при расширении, начатом в 1955 году и шедшем в четыре этапа до 1976 года, мечеть выросла с 29 127 до 160 168 м².',
       masaa: 'Тогда же в состав мечети вошёл путь сая между Сафой и Марвой.',
-      fahd: 'При расширении 1988–1993 годов между западным и южным углами пристроили новую часть; общая площадь двух этажей и крыши составила 278 168 м².',
+      fahd: 'При расширении 1988–1993 годов между западным и южным углами пристроили новую часть; общая площадь двух этажей и крыши составила 278 168 м².',
       pavilions: 'В саудовское время места мазхабов и Баб ас-Салям убрали; на матафе остался только Макам Ибрахим в стеклянном футляре.',
       zamzam: 'Здание Замзама убрали, а раздачу воды перенесли под землю.',
     },

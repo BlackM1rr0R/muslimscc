@@ -12,6 +12,7 @@ import { pathFor } from '../../seo/routes'
 import { getZakatReminder, setZakatReminder, deleteZakatReminder } from '../../api/personal'
 import { hawlDue, localKey, addDaysKey, loadZakatArchive, saveZakatArchive, removeZakatArchive } from '../../utils/personalDates'
 import { ConsentBox, ArchiveTable, PersonalTeaser, usePersonalText, usePersonalAction, useSignedIn, fmtKey, fmtHijriKey } from '../personal/PersonalUi'
+import { fmtNum } from '../../utils/localeFormat'
 
 export default function HawlReminder({ total = 0, zakat = 0, currency = 'USD', hasInput = false }) {
   const { t, lang, siteLang } = usePersonalText()
@@ -32,7 +33,7 @@ export default function HawlReminder({ total = 0, zakat = 0, currency = 'USD', h
 
   const preview = start && start <= addDaysKey(today, 366) ? hawlDue(start, today) : null
   const needConsent = data && !data.consent
-  const num = useMemo(() => { try { return new Intl.NumberFormat(lang === 'az' ? 'az-Latn-AZ' : lang, { maximumFractionDigits: 2 }) } catch { return null } }, [lang])
+  const num = useMemo(() => ({ format: (v) => fmtNum(v, lang, { maximumFractionDigits: 2 }) }), [lang])
   const money = (v, c) => `${num ? num.format(v) : v} ${c}`
   const r = data?.reminder
 

@@ -139,7 +139,7 @@ export default function MyDay({ onNavigate }) {
                 <div className="vx-md-main">
                   <div className="vx-md-ringwrap">
                     <PrayerRing done={d.prayers.done} />
-                    <b className="vx-md-ringnum">{d.prayers.done.length}<small>/{d.prayers.total}</small></b>
+                    <b className="vx-md-ringnum" dir="ltr">{d.prayers.done.length}<small>/{d.prayers.total}</small></b>
                   </div>
                   <ol className="vx-md-prayers">
                     {KEYS.map(k => (
@@ -194,7 +194,7 @@ export default function MyDay({ onNavigate }) {
                 <div className="vx-md-main">
                   <div className="vx-md-ringwrap">
                     <DeedRing frac={d.deeds.total ? d.deeds.done.length / d.deeds.total : 0} />
-                    <b className="vx-md-ringnum">{d.deeds.done.length}<small>/{d.deeds.total}</small></b>
+                    <b className="vx-md-ringnum" dir="ltr">{d.deeds.done.length}<small>/{d.deeds.total}</small></b>
                   </div>
                 </div>
               </a>

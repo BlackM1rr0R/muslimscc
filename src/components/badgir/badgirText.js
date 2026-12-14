@@ -52,7 +52,7 @@ export const BG_T = {
       dome: { name: 'Günbəz',
         text: 'Evlərin içindəki anbarlar adətən kvadrat və ya düzbucaqlıdır, düz damlıdır və çox vaxt evin bünövrəsinə tikilir. Şəhərlərdəki və karvan yollarındakı ictimai anbarlar isə adətən dairəvidir, üstü yarımkürə və ya demək olar konus şəkilli günbəzlə örtülür.' },
       tank: { name: 'Yerin altındakı çən',
-        text: 'Anbar adətən yerin altında tikilir və çox qalın divarlarla qorunur — ona görə su içəridə sərin qalır. Suyu saxlayan əsas şey suvaqdır: gil, əhəng, kül və qamış lifindən hazırlanan «saruc». Dairəvi anbarın həcmi adətən 300–3 000 m³ olur.' },
+        text: 'Anbar adətən yerin altında tikilir və çox qalın divarlarla qorunur — ona görə su içəridə sərin qalır. Suyu saxlayan əsas şey suvaqdır: gil, əhəng, kül və qamış lifindən hazırlanan «saruc». Dairəvi anbarın həcmi adətən 300–3 000 m³ olur.' },
       towers: { name: 'Badgirlər',
         text: 'İranın çox yerində, xüsusən cənubda, anbarın damının kənarında, birbaşa divarın üstündə bir və ya bir neçə badgir tikilir; kanal onu günbəzin altındakı hissəyə birləşdirir. İçəri dolan təzə hava anbarda dövr edir və suyu sərin saxlayır.' },
       stairs: { name: 'Pilləkən və kran',

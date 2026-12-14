@@ -39,7 +39,9 @@ for (const theme of ['light', 'dark']) {
     await expect(sky).toContainText(/\d+% işıqlı/)
     const next = sky.getByRole('link', { name: /Növbəti namaz/ })
     await expect(next).toHaveAttribute('href', '/prayer')
-    await expect(next).toContainText(/−\d+:\d\d/)
+    // Qalan vaxt bütöv ifadədir ("11:05 sonra"), mənfi işarəsi yoxdur
+    await expect(next).toContainText(/\d+:\d\d sonra/)
+    await expect(next).not.toContainText('−')
     expect(await serious(page, ['[data-testid="footer-sky"]']), theme).toEqual([])
     await next.click()
     await expect(page).toHaveURL(/\/prayer$/)

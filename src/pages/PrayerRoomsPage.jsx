@@ -12,6 +12,7 @@ import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
 import { pathFor } from '../seo/routes'
 import Icon from '../components/Icon'
+import ErrorState from '../components/ErrorState'
 import MosqueRadar from '../components/MosqueRadar'
 import { haversine, formatDistance } from '../utils/osmQuery'
 import { useAuthUser, refreshMe } from '../api/userSession'
@@ -112,10 +113,8 @@ export default function PrayerRoomsPage() {
             <h2 className="acc-section__title" id="pr-list-title">{t.list}</h2>
             {data && <span className="rt-note ui-num" data-testid="pr-count">{t.count(items.length)}</span>}
           </div>
-          {!data && <p className="rt-note">{t.loading}</p>}
-          {failed && (
-            <div className="rt-row"><p className="rt-note">{t.loadErr}</p><button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={load}>{t.retry}</button></div>
-          )}
+          {!data && !failed && <p className="rt-note">{t.loading}</p>}
+          {failed && <ErrorState text={t.loadErr} retryLabel={t.retry} onRetry={load} testId="pr-error" />}
           {data && !failed && items.length === 0 && (
             <div className="ui-card dw-empty" data-testid="pr-empty">
               <span className="dw-empty__icon" aria-hidden="true"><Icon name="prayerrooms" size={28} /></span>

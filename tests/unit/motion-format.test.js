@@ -11,6 +11,11 @@ describe('formatTicker', () => {
     expect(localeFor('id')).toBe('id')
     expect(localeFor(undefined)).toBe('en-GB')
   })
+  it('az: "36 472" (NO-BREAK SPACE) — brauzerdə az lokalı olmasa da, SSR ilə eyni', () => {
+    expect(formatTicker(36472, { lang: 'az' })).toBe('36\u00a0472')
+    expect(formatTicker(12.5, { lang: 'az', decimals: 1, suffix: '%' })).toBe('12,5%')
+    expect(formatTicker(50, { lang: 'az' })).toBe('50')
+  })
   it('prefix/suffix, onluq sabit, qeyri-rəqəm boş', () => {
     expect(formatTicker(99.5, { lang: 'en', decimals: 1, suffix: '%' })).toBe('99.5%')
     expect(formatTicker(3, { lang: 'en', decimals: 2 })).toBe('3.00')

@@ -18,6 +18,7 @@ import MonthlyGiving from '../components/zakat/MonthlyGiving'
 import { ChartFigure, BarChart, SegmentBreakdown, ProgressBar } from '../components/viz'
 import ZakatFlow from '../components/ZakatFlow'
 import { pickUi } from '../utils/uiText'
+import { fmtNum, fmtDate } from '../utils/localeFormat'
 import ShineButton from '../motion/ShineButton'
 // Zəkat ili (hövl) xatırlatması + keçmiş illərin arxivi (server/personal.js; arxiv — localStorage)
 const HawlReminder = lazy(() => import('../components/zakat/HawlReminder'))
@@ -112,7 +113,7 @@ const L = {
   priceNote:    { az:'Qiymətlər təxminidir: qızıl ≈ {g}/q, gümüş ≈ {s}/q', ru:'Цены приблизительные: золото ≈ {g}/г, серебро ≈ {s}/г', ar:'الأسعار تقريبية: الذهب ≈ {g}/غ، الفضة ≈ {s}/غ', tr:'Fiyatlar yaklaşıktır: altın ≈ {g}/g, gümüş ≈ {s}/g', en:'Prices are approximate: gold ≈ {g}/g, silver ≈ {s}/g' },
 
   // ── Dizayn v3: hero, addımlar, qrafiklər, yeni bölmələr ──
-  how: { az:'Yalnız əlinizdə bir hicri il qalan malı yazın. Kalkulyator cəmi nisabla müqayisə edir və 2.5%-ni göstərir. Borc zəkatı düşürmür — yalnız zəkat günündən əvvəl faktiki ödədiyiniz borc maldan çıxılır.', ru:'Вписывайте только то имущество, которое пролежало у вас лунный год. Калькулятор сравнит итог с нисабом и покажет 2,5 %. Долг не отменяет закят — вычитается лишь долг, фактически выплаченный до дня закята.', ar:'اكتب المال الذي حال عليه الحول عندك فقط، وتقارن الحاسبة المجموع بالنصاب وتُظهر ربع العشر. والدين لا يمنع الزكاة، وإنما يُخصم ما قضيته فعلًا قبل موعدها.', tr:'Yalnızca elinizde bir hicri yıl kalan malı yazın. Hesaplayıcı toplamı nisapla karşılaştırır ve %2,5’ini gösterir. Borç zekâtı düşürmez — yalnızca zekât gününden önce fiilen ödediğiniz borç maldan düşülür.', en:'Enter only wealth you have held for a full lunar year. The calculator compares the total with the nisab and shows 2.5% of it. Debt does not cancel zakat — only debt you actually pay off before the zakat date is taken out.' },
+  how: { az:'Yalnız əlinizdə bir hicri il qalan malı yazın. Kalkulyator cəmi nisabla müqayisə edir və 2,5%-ni göstərir. Borc zəkatı düşürmür — yalnız zəkat günündən əvvəl faktiki ödədiyiniz borc maldan çıxılır.', ru:'Вписывайте только то имущество, которое пролежало у вас лунный год. Калькулятор сравнит итог с нисабом и покажет 2,5 %. Долг не отменяет закят — вычитается лишь долг, фактически выплаченный до дня закята.', ar:'اكتب المال الذي حال عليه الحول عندك فقط، وتقارن الحاسبة المجموع بالنصاب وتُظهر ربع العشر. والدين لا يمنع الزكاة، وإنما يُخصم ما قضيته فعلًا قبل موعدها.', tr:'Yalnızca elinizde bir hicri yıl kalan malı yazın. Hesaplayıcı toplamı nisapla karşılaştırır ve %2,5’ini gösterir. Borç zekâtı düşürmez — yalnızca zekât gününden önce fiilen ödediğiniz borç maldan düşülür.', en:'Enter only wealth you have held for a full lunar year. The calculator compares the total with the nisab and shows 2.5% of it. Debt does not cancel zakat — only debt you actually pay off before the zakat date is taken out.' },
   statRate:     { az:'zəkat dərəcəsi', ru:'ставка закята', ar:'مقدار الزكاة', tr:'zekât oranı', en:'zakat rate' },
   statGold:     { az:'qızıl nisabı', ru:'нисаб золота', ar:'نصاب الذهب', tr:'altın nisabı', en:'gold nisab' },
   statSilver:   { az:'gümüş nisabı', ru:'нисаб серебра', ar:'نصاب الفضة', tr:'gümüş nisabı', en:'silver nisab' },
@@ -146,7 +147,7 @@ const L = {
   r3:           { az:'Nisabla müqayisə edin', ru:'Сравните с нисабом', ar:'قارن بالنصاب', tr:'Nisapla karşılaştırın', en:'Compare with the nisab' },
   r3t:          { az:'Qalan məbləğ nisaba çatıbsa və üzərindən bir hicri il keçibsə, zəkat vacibdir.', ru:'Если остаток достиг нисаба и над ним прошёл лунный год, закят обязателен.', ar:'إذا بلغ الباقي النصاب وحال عليه الحول وجبت الزكاة.', tr:'Kalan tutar nisaba ulaşmış ve üzerinden bir hicri yıl geçmişse zekât farzdır.', en:'If what remains reaches the nisab and a lunar year has passed over it, zakat is due.' },
   r4:           { az:'Qırxda birini verin', ru:'Отдайте сороковую часть', ar:'أخرج ربع العشر', tr:'Kırkta birini verin', en:'Give one fortieth' },
-  r4t:          { az:'Məbləğin qırxda biri, yəni 2.5%-i zəkatdır.', ru:'Закят — сороковая часть суммы, то есть 2,5 %.', ar:'الزكاة ربع العشر، أي ٢٫٥٪ من المال.', tr:'Tutarın kırkta biri, yani %2,5’i zekâttır.', en:'Zakat is one fortieth of the amount, i.e. 2.5%.' },
+  r4t:          { az:'Məbləğin qırxda biri, yəni 2,5%-i zəkatdır.', ru:'Закят — сороковая часть суммы, то есть 2,5 %.', ar:'الزكاة ربع العشر، أي ٢٫٥٪ من المال.', tr:'Tutarın kırkta biri, yani %2,5’i zekâttır.', en:'Zakat is one fortieth of the amount, i.e. 2.5%.' },
   nisabChart:   { az:'Bu gün nisab: qızıl və gümüş', ru:'Нисаб сегодня: золото и серебро', ar:'النصاب اليوم: الذهب والفضة', tr:'Bugün nisap: altın ve gümüş', en:'The nisab today: gold and silver' },
   nisabChartSub:{ az:'seçilmiş valyutada, yuxarıdakı qiymətlərlə', ru:'в выбранной валюте, по ценам выше', ar:'بالعملة المختارة وبالأسعار أعلاه', tr:'seçilen para biriminde, yukarıdaki fiyatlarla', en:'in the chosen currency, at the prices above' },
   recEy:        { az:'Tövbə, 9:60', ru:'ат-Тауба, 9:60', ar:'التوبة: ٦٠', tr:'Tevbe, 9:60', en:'at-Tawbah 9:60' },
@@ -293,10 +294,14 @@ function useCountUp(target, duration = 650) {
 }
 
 /** Animasiyalı pul məbləği: <Money value={…} symbol="₼" fmt={fmt} /> */
-function Money({ value, symbol, fmt, className = '' }) {
+function Money({ value, symbol, fmt, className = '', after = false }) {
   const v = useCountUp(value)
-  return <span className={`zakat-money ui-num${className ? ' ' + className : ''}`}>{symbol}{fmt(v)}</span>
+  return <span className={`zakat-money ui-num${className ? ' ' + className : ''}`}>{after ? `${fmt(v)}\u00a0${symbol}` : `${symbol}${fmt(v)}`}</span>
 }
+// az/ru/tr-də valyuta işarəsi məbləğdən sonra gəlir: "1 419,88 ₼" (en/ar — əvvəl: "₼1,419.88")
+const SYMBOL_AFTER = new Set(['az', 'ru', 'tr'])
+// Zəkat dərəcəsi dilin yazılışı ilə
+const RATE_TXT = { az: '2,5%', ru: '2,5%', tr: '%2,5', en: '2.5%', ar: '2.5%' }
 
 // ── Varlıq sahəsi (dizayn v2): ikon + etiket → valyuta önəkli sahə → izah.
 // Bütün blok <label>-dir: ikona və ya yazıya toxunmaq da sahəni fokuslayır.
@@ -432,12 +437,15 @@ export default function ZakatPage({ setPage }) {
   // Fitrə — ərzaqla: hər nəfərə bir sa' (≈3 kq) əsas qida
   const fitrCount   = Math.floor(n(fitrPeople))   // 2.5 nəfər olmur
   const fitrTotalKg = SAA_KG * fitrCount
-  const fmtKg = v => `${v.toLocaleString(NUM_LOCALES[lang] || 'en-US', { maximumFractionDigits: 1 })} ${s('kg', l)}`
+  const fmtKg = v => `${fmtNum(v, lang, { maximumFractionDigits: 1 }, NUM_LOCALES[lang] || 'en-US')}\u00a0${s('kg', l)}`
 
   // Rəqəm formatı saytın dilinə görədir (əvvəl brauzerin dili idi: ru səhifədə "1,234.56",
   // sıfır isə həmişə "0.00" — eyni kartda iki fərqli format). Ərəbcədə latın rəqəmləri.
-  const fmt = v => (Number.isFinite(v) ? v : 0).toLocaleString(NUM_LOCALES[lang] || 'en-US', { minimumFractionDigits:2, maximumFractionDigits:2 })
-  const money = v => `${cur.symbol}${fmt(v)}`
+  // az: ortaq köməkçi ("1 419,88" — Chromium-da 'az' lokalı yoxdur, "1,419.88" yazırdı)
+  const fmt = v => fmtNum(Number.isFinite(v) ? v : 0, lang, { minimumFractionDigits:2, maximumFractionDigits:2 }, NUM_LOCALES[lang] || 'en-US')
+  const symAfter = SYMBOL_AFTER.has(lang)
+  const money = v => (symAfter ? `${fmt(v)}\u00a0${cur.symbol}` : `${cur.symbol}${fmt(v)}`)
+  const rateTxt = RATE_TXT[lang] || RATE_TXT.en
   const pct  = nisabLoc > 0 ? Math.min((total / nisabLoc) * 100, 100) : 0
   // Pul sahələrinin yer tutucusu da saytın dilinə görə ("0,00" ru/az/tr-də;
   // əvvəl hər dildə "0.00" idi, nəticə kartlarında isə "0,00")
@@ -464,7 +472,7 @@ export default function ZakatPage({ setPage }) {
 
   const gU = s('gUnit', l)
   // Qiymət sahəsinin altı: canlı qiymətin tarixi və ya "təxmini"
-  const priceNote = metals ? `${s('livePrice', l).replace('{d}', metals.date)} · ${s('priceHint', l)}` : (rateLoading ? s('priceHint', l) : s('approxPrice', l))
+  const priceNote = metals ? `${s('livePrice', l).replace('{d}', /^\d{4}-\d{2}-\d{2}$/.test(metals.date) ? fmtDate(new Date(`${metals.date}T12:00:00Z`), lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }, NUM_LOCALES[lang]) : metals.date)} · ${s('priceHint', l)}` : (rateLoading ? s('priceHint', l) : s('approxPrice', l))
   const openLearn = (e) => {
     if (!isPlainClick(e)) return
     e.preventDefault()
@@ -489,7 +497,7 @@ export default function ZakatPage({ setPage }) {
           <p className="ui-lead">{t.subtitle}</p>
           <p className="ui-page-hero__how"><Icon name="info" size={16} /> {s('how', l)}</p>
           <ul className="ui-page-hero__stats zakat-hero-stats">
-            <li><b className="ui-num">2.5%</b><span>{s('statRate', l)}</span></li>
+            <li><b className="ui-num">{rateTxt}</b><span>{s('statRate', l)}</span></li>
             <li><b className="ui-num">{NISAB_GOLD_G} {gU}</b><span>{s('statGold', l)}</span></li>
             <li><b className="ui-num">{NISAB_SILVER_G} {gU}</b><span>{s('statSilver', l)}</span></li>
             <li><b className="ui-num">1</b><span>{s('statHawl', l)}</span></li>
@@ -603,7 +611,7 @@ export default function ZakatPage({ setPage }) {
                   </span>
                 </span>
                 <span className="zakat-sticky-amount-wrap">
-                  <Money value={zakatYear} symbol={cur.symbol} fmt={fmt} className="zakat-sticky-amount" />
+                  <Money value={zakatYear} symbol={cur.symbol} fmt={fmt} after={symAfter} className="zakat-sticky-amount" />
                   <span className="zakat-sticky-period">{s('perYear',l)}</span>
                 </span>
                 <Icon name="chevronDown" size={18} className="zakat-sticky-chev" />
@@ -627,10 +635,10 @@ export default function ZakatPage({ setPage }) {
                 </span>
               </div>
               {aboveNisab
-                ? <Money value={zakatYear} symbol={cur.symbol} fmt={fmt} className="zakat-due-amount" />
+                ? <Money value={zakatYear} symbol={cur.symbol} fmt={fmt} after={symAfter} className="zakat-due-amount" />
                 : <div className="zakat-due-amount zakat-money ui-num">{money(0)}</div>}
               <div className="zakat-due-period">
-                {aboveNisab ? <><span className="ui-num">2.5%</span> {s('perYear',l)}</> : s('nisabNote',l)}
+                {aboveNisab ? <><span className="ui-num">{rateTxt}</span> {s('perYear',l)}</> : s('nisabNote',l)}
               </div>
 
               {/* Nisab ölçəni — cəmin nisaba nisbəti */}
@@ -682,7 +690,7 @@ export default function ZakatPage({ setPage }) {
               </ul>
               <div className="breakdown-total">
                 <span>{s('totalLabel',l)}</span>
-                <Money value={total} symbol={cur.symbol} fmt={fmt} className="total-amount" />
+                <Money value={total} symbol={cur.symbol} fmt={fmt} after={symAfter} className="total-amount" />
               </div>
               <p className="zakat-note">{t.note}</p>
               <p className="zakat-note">
