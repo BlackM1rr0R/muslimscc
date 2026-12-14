@@ -17,7 +17,7 @@
 .ppm__halo { fill: rgba(240, 180, 41, .25); transform-box: fill-box; transform-origin: center; }
 .ppm__pt.is-on .ppm__halo { animation: ppm-pulse 2.4s ease-in-out infinite; }
 .ppm__dot { fill: #c78a12; stroke: #fff; stroke-width: 2; }
-.ppm__label { font-size: 15px; font-weight: 800; fill: #3a2a10; paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 4px; }
+.ppm__label { direction: inherit; unicode-bidi: plaintext; /* ərəbcə ad öz istiqamətində (RTL) */ font-size: 15px; font-weight: 800; fill: #3a2a10; paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 4px; }
 :root[data-theme="dark"] .ppm__label { fill: #f3e6c0; stroke: rgba(0, 0, 0, .7); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ppm__label { fill: #f3e6c0; stroke: rgba(0, 0, 0, .7); } }
 .ppm__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-height: 560px; overflow: auto; }
