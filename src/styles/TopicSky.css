@@ -8,6 +8,7 @@
 .tsky__edge.is-on { stroke-opacity: .9; }
 .tsky__edge.is-dim { stroke-opacity: .08; }
 .tsky__node { cursor: pointer; outline: none; transition: opacity .3s; }
+.tsky__hit { fill: transparent; pointer-events: all; }
 .tsky__node.is-dim { opacity: .35; }
 .tsky__star { fill: #fff3c8; stroke: #f0c75e; stroke-width: 1.5; transition: transform .3s; }
 .tsky__halo { opacity: .55; transition: opacity .3s; }

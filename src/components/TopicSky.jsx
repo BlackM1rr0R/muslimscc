@@ -95,6 +95,8 @@ export default function TopicSky({ roots, topics, lang = 'az', active, onPick })
               tabIndex={0} role="button" aria-pressed={n.root === active} aria-label={`${pickUi(n.l, lang)} — ${fill(t.ayahs, n.set.size)}`}
               onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
               onClick={() => onPick?.(n.root)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick?.(n.root) } }}>
+              {/* Görünməz toxunuş sahəsi: 64 vahid ≈ 360px ekranda ≥24px (ulduz özü kiçikdir) */}
+              <rect x="-32" y="-32" width="64" height="64" className="tsky__hit" />
               <circle r={n.r * 2.4} fill="url(#tsky-glow)" className="tsky__halo" />
               <circle r={n.r} className="tsky__star" />
               <text y={n.r + 16} className="tsky__label" textAnchor="middle">{pickUi(n.l, lang)}</text>
