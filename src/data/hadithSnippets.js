@@ -61,8 +61,8 @@ export const HADITH_SNIPPETS = {
   "text": {},
   "mt": {
    "az": "Kim işa namazını camaatla qılarsa, sanki gecənin yarısını namazla keçirmişdir. Kim sübh namazını camaatla qılarsa, sanki bütün gecəni namaz qılmışdır.",
-   "en": "Whoever prays the night ('Isha') prayer in congregation, it is as if he stood (in prayer) for half the night; and whoever prays the dawn prayer in congregation, it is as if he prayed the whole night.",
-   "ru": "«Тот, кто совершил ночной намаз (‘иша) в коллективе, словно выстаивал (в молитве) половину ночи, а тот, кто совершил утренний намаз в коллективе, словно молился всю ночь».",
+   "en": "Whoever prays 'Isha' in congregation, it is as if he stood half the night; and whoever prays the dawn prayer in congregation, it is as if he prayed the whole night.",
+   "ru": "«Тот, кто совершил ночной намаз (‘иша) в коллективе, словно выстаивал половину ночи, а тот, кто совершил утренний намаз в коллективе, словно молился всю ночь».",
    "tr": "Kim yatsı namazını cemaatle kılarsa gecenin yarısını namazla geçirmiş gibidir. Kim de sabah namazını cemaatle kılarsa bütün geceyi namazla geçirmiş gibidir."
   },
   "g": {
@@ -95,9 +95,9 @@ export const HADITH_SNIPPETS = {
   "text": {},
   "mt": {
    "az": "Kim dəstəmaz alıb dəstəmazını gözəl alarsa, sonra cüməyə gəlib dinləyərsə və susarsa, onun bu cümə ilə o biri cümə arasındakı və əlavə üç günün günahları bağışlanar. Kim xırda daşlara toxunarsa, boş iş görmüşdür.",
-   "en": "Whoever performs ablution and does it well, then comes to the Friday prayer, listens and remains silent, will be forgiven (for what is) between that and the (next) Friday, and three more days. And whoever touches the pebbles has engaged in idle talk.",
-   "ru": "«Тот, кто совершил омовение, сделав это наилучшим образом, затем пришёл на пятничный намаз, слушал и молчал, тому будет прощено (то, что было) между ним и (прошлой) пятницей и ещё три дня. А тот, кто трогал камешки, тот совершил пустое».",
-   "tr": "Kim abdest alır ve abdestini güzel alır, sonra Cumaya gelir, dinler ve susarsa, onunla diğer Cuma arasındaki (günahları) ve fazladan üç günün (günahları) bağışlanır. Kim çakıl taşlarına dokunursa boş iş yapmış olur."
+   "en": "Whoever performs ablution and does it well, then comes to the Friday prayer, listens and remains silent, will be forgiven what is between that and the Friday, and three more days. And whoever touches the pebbles has engaged in idle talk.",
+   "ru": "«Тот, кто совершил омовение, сделав это наилучшим образом, затем пришёл на пятничный намаз, слушал и молчал, тому будет прощено то, что между ним и пятницей и ещё три дня. А тот, кто трогал камешки, тот совершил пустое».",
+   "tr": "Kim abdest alır ve abdestini güzel alır, sonra Cumaya gelir, dinler ve susarsa, onunla diğer Cuma arasında olanlar ve fazladan üç gün bağışlanır. Kim çakıl taşlarına dokunursa boş iş yapmış olur."
   },
   "g": {
    "g": "s",
@@ -174,9 +174,9 @@ export const HADITH_SNIPPETS = {
   "ar": "كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم يَغْتَسِلُ بِالصَّاعِ وَيَتَوَضَّأُ بِالْمُدِّ",
   "text": {},
   "mt": {
-   "az": "Allahın Rəsulu ﷺ bir sa (su) ilə qüsl edər, bir müdd ilə dəstəmaz alardı.",
+   "az": "Allahın Rəsulu ﷺ bir sa ilə qüsl edər, bir müdd ilə dəstəmaz alardı.",
    "en": "The Messenger of Allah ﷺ used to take a bath (ghusl) with a sa‘ and perform ablution with a mudd.",
-   "ru": "Посланник Аллаха ﷺ совершал полное омовение одним са‘ (воды), а малое омовение — одним муддом.",
+   "ru": "Посланник Аллаха ﷺ совершал полное омовение одним са‘, а малое омовение — одним муддом.",
    "tr": "Allah Resûlü ﷺ bir sâ' ile gusleder, bir müd ile abdest alırdı."
   },
   "g": {
