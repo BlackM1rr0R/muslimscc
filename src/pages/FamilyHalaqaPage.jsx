@@ -442,7 +442,7 @@ export default function FamilyHalaqaPage({ setPage }) {
               </article>
 
               <div className="ui-card hq-card hq-noprint" data-testid="hq-done-card">
-                <label className="lg-check lg-check--plain" htmlFor="hq-done">
+                <label className="ui-check lg-check lg-check--plain" htmlFor="hq-done">
                   <input id="hq-done" type="checkbox" checked={Boolean(doneOn)} onChange={(e) => onDone(e.target.checked)} data-testid="hq-done" />
                   <span>{t.done}</span>
                   {doneOn && <span className="lg-check__on">· {t.doneOn(dayLabel(doneOn, lang))}</span>}

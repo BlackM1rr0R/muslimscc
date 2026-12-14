@@ -85,7 +85,7 @@ export default function TaraweehLog({ lang = 'az', year = 'x', today = null, nig
       <fieldset className="trl__rak">
         <legend className="ui-field__label">{t.rakLabel}</legend>
         {[['none', t.none], ['8', t.rak(8)], ['20', t.rak(20)], ['other', t.other]].map(([k, label]) => (
-          <label key={k} className={`trl__chip${mode === k ? ' is-on' : ''}`}>
+          <label key={k} className={`ui-check trl__chip${mode === k ? ' is-on' : ''}`}>
             <input type="radio" name="tw-rak" value={k} checked={mode === k} onChange={() => setMode(k)} /> <span>{label}</span>
           </label>
         ))}

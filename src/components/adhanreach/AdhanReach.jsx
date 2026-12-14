@@ -323,7 +323,7 @@ export default function AdhanReach({ t }) {
               onClick={play} aria-pressed={playing} disabled={state === 'loading'} data-testid="ar-play">
               <Icon name={playing ? 'stop' : 'play'} size={18} /> {playing ? t.stop : t.listen}
             </button>
-            <label className="ar__check">
+            <label className="ui-check ar__check">
               <input type="checkbox" checked={withNoise} onChange={(e) => setWithNoise(e.target.checked)} data-testid="ar-noise-toggle" />
               <span>{t.noiseToggle}</span>
             </label>

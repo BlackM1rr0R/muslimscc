@@ -270,7 +270,7 @@ export default function NameTughra() {
               ))}
             </div>
           </fieldset>
-          <label className="nt__check">
+          <label className="ui-check nt__check">
             <input type="checkbox" checked={showLatin} onChange={(e) => setShowLatin(e.target.checked)} data-testid="nt-latin" />
             <span>{u.latin}</span>
           </label>

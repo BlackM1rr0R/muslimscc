@@ -143,7 +143,7 @@ export default function MuqarnasBuilder({ t }) {
           <MuqarnasPlan cells={cells} onApply={onApply} label={t.gridLabel} cellLabel={t.cellLabel} shapeName={t.shape} />
 
           <div className="mq__row mq__row--end">
-            <label className="mq-check">
+            <label className="ui-check mq-check">
               <input type="checkbox" checked={sym} onChange={(e) => setSym(e.target.checked)} data-testid="mq-sym" />
               <span>{t.sym}</span>
             </label>

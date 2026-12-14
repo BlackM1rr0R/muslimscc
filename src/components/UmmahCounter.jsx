@@ -68,7 +68,7 @@ export default function UmmahCounter({ lang = 'az' }) {
           ))}
         </ul>
       )}
-      <label className="um__opt">
+      <label className="ui-check um__opt">
         <input type="checkbox" checked={off} onChange={e => toggleOff(e.target.checked)} /> {t.opt}
       </label>
     </section>

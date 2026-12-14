@@ -273,11 +273,11 @@ export default function FocusPage({ setPage }) {
 
               <fieldset className="fx-choice">
                 <legend>{t.choice}</legend>
-                <label className="fx-radio">
+                <label className="ui-check fx-radio">
                   <input type="radio" name="fx-mode" checked={prefs.m === 'random'} disabled={!ready} onChange={() => savePrefs({ m: 'random' })} />
                   <span>{t.random}</span>
                 </label>
-                <label className="fx-radio">
+                <label className="ui-check fx-radio">
                   <input type="radio" name="fx-mode" checked={prefs.m === 'surah'} disabled={!ready} onChange={() => savePrefs({ m: 'surah', p: 1 })} />
                   <span>{t.seq}</span>
                 </label>
@@ -294,7 +294,7 @@ export default function FocusPage({ setPage }) {
                 )}
               </fieldset>
 
-              <label className="fx-check">
+              <label className="ui-check fx-check">
                 <input type="checkbox" checked={prefs.snd} disabled={!ready} onChange={(e) => savePrefs({ snd: e.target.checked })} />
                 <span>{t.sound}</span>
               </label>

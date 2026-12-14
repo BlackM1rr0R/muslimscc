@@ -365,7 +365,7 @@ function NamesPractice({ lang }) {
       {mode === 'cards' && (
         <div className="np-cards">
           <div className="np-cards__tools">
-            <label className="np-check">
+            <label className="ui-check np-check">
               <input type="checkbox" checked={onlyNew} onChange={e => { setOnlyNew(e.target.checked); setPos(0); setFlipped(false); setDeckSeed(s => s + 1) }} />
               <span>{g.onlyNew}</span>
             </label>

@@ -255,7 +255,7 @@ export default function NewMuslimPathPage({ setPage }) {
                         )
                       })}
                     </ul>
-                    <label className="nmp-check" htmlFor={cbId}>
+                    <label className="ui-check nmp-check" htmlFor={cbId}>
                       <input id={cbId} type="checkbox" checked={on} disabled={!ready} onChange={(e) => toggle(s.id, e.target.checked)} />
                       <span>{t.done}</span>
                       {on && <span className="nmp-check__on"> · {t.doneOn} <span className="ui-num">{dayLabel(data.d[s.id], lang)}</span></span>}
