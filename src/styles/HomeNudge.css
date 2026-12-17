@@ -1,0 +1,80 @@
+/* ═══════════════════════════════════════════════════════
+   Ana səhifənin sakit kartı (components/home/HomeNudge.jsx): «Nədən başlamaq istəyirsiniz?» və
+   «Ötən həftəniz». Səhifə axınındadır (üzmür). Yalnız token rəngləri — açıq / tünd avtomatik;
+   RTL məntiqi xassələrlə; 360 px-də bir sütun. Hərəkət yoxdur (yalnız hover rəngi).
+   ═══════════════════════════════════════════════════════ */
+.hn-wrap { padding-block: 10px 4px; }
+.hn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-inline-start: 3px solid var(--brand);
+}
+.hn--recap { border-inline-start-color: var(--accent); }
+
+.hn__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.hn__head-tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hn__title {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: var(--font-heading);
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.hn__title:focus { outline: none; }
+.hn__title:focus-visible { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 2px; }
+.hn__range { color: var(--text-tertiary); font-family: var(--font-label); font-size: var(--step--1); font-weight: 500; white-space: nowrap; }
+.hn__x { flex: none; width: 44px; height: 44px; margin: -6px; margin-inline-end: -8px; }
+.hn__lead, .hn__note, .hn__accept { margin: 0; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.5; }
+.hn__note { display: flex; align-items: center; gap: 6px; color: var(--text-tertiary); font-size: var(--step--2); }
+.hn__note svg { flex: none; }
+
+/* Məqsədlər: telefonda bir sütun, geniş ekranda 2 / 4 */
+.hn__goals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .hn__goals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .hn__goals { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.hn__goal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--text-body);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--dur-1, 150ms) ease, border-color var(--dur-1, 150ms) ease;
+}
+.hn__goal:focus-visible { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 2px; }
+@media (hover: hover) {
+  .hn__goal:hover { background: var(--surface-2); border-color: var(--brand-line, var(--line-strong, var(--line))); }
+}
+.hn__goal-ic { flex: none; }
+.hn__goal-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hn__goal-name { color: var(--text-strong); font-weight: 600; font-size: var(--step-0); line-height: 1.3; }
+.hn__goal-hint { color: var(--text-tertiary); font-size: var(--step--2); line-height: 1.4; }
+
+.hn__foot { display: flex; justify-content: flex-end; }
+
+/* Seçimdən sonra: növbəti addım */
+.hn__next { display: flex; flex-direction: column; gap: 8px; }
+.hn__next-l { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--brand); font-weight: 600; font-size: var(--step--1); }
+.hn__next-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hn__next-cap { color: var(--text-secondary); font-size: var(--step--1); font-weight: 600; }
+.hn__next-also, .hn__idea { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--step--1); color: var(--text-secondary); }
+.hn-step { max-width: 100%; white-space: normal; text-align: center; }
+.hn-also, .hn__idea .ui-link { min-height: 44px; }
+
+/* Həftə rəqəmləri: telefonda 2 sütun */
+.hn__stats { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 760px) { .hn__stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } }
+.hn__stat { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: var(--radius-md); background: var(--surface-2); min-width: 0; }
+.hn__stat dt { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: var(--step--2); line-height: 1.3; }
+.hn__stat dt svg { flex: none; color: var(--accent); }
+.hn__stat dd { margin: 0; color: var(--text-strong); font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: var(--step-1); font-weight: 600; text-align: start; }
+[dir="rtl"] .hn__stat dd { text-align: end; }

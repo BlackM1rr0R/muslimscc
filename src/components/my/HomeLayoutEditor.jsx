@@ -5,6 +5,8 @@
 //   • "Göstər" açarı (checkbox); dəyişiklik dərhal saxlanır (utils/homeLayout → saveLayout) və
 //     arxadakı səhifə özü yenilənir; hər hərəkət aria-live ilə elan olunur.
 // Brauzerin <dialog> elementi: fokus tələsi, Esc ilə bağlanma.
+// «Məqsədim» (2026-12-17): ilk gəlişdəki «Nədən başlamaq istəyirsiniz?» seçimi (components/home/HomeNudge)
+// burada dəyişdirilir — seçim uyğun bölmələri yuxarı qaldırır (utils/homeNudge → applyGoal).
 // ═══════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../../contexts/LangContext'
@@ -12,6 +14,8 @@ import { pickUi } from '../../utils/uiText'
 import Icon from '../Icon'
 import { readLayout, saveLayout, moveItem, moveTo, setHidden, defaultLayout } from '../../utils/homeLayout'
 import { HOME_TXT } from './homeText'
+import { GOALS, applyGoal, readNudge, writeNudge } from '../../utils/homeNudge'
+import { PATH_TXT } from '../home/pathText'
 import '../../styles/My.css'
 
 function OrderList({ part, ids, hidden, names, t, onMove, onDrop, onToggle, label }) {
@@ -58,8 +62,11 @@ function OrderList({ part, ids, hidden, names, t, onMove, onDrop, onToggle, labe
 export default function HomeLayoutEditor({ onClose }) {
   const { lang } = useLang()
   const t = pickUi(HOME_TXT, lang, 'en')
+  const pt = pickUi(PATH_TXT, lang, 'en')
   const ref = useRef(null)
   const [layout, setLayout] = useState(() => readLayout())
+  // Dialoq yalnız düyməyə basanda açılır (prerender-də yoxdur) — yaddaş başlanğıcda oxunur
+  const [goal, setGoal] = useState(() => readNudge().g || '')
   const [msg, setMsg] = useState('')
 
   useEffect(() => {
@@ -93,6 +100,12 @@ export default function HomeLayoutEditor({ onClose }) {
     commit(setHidden(layout, part, id, hide), (hide ? t.hidden : t.shown)(names(part)[id]))
   }
   const reset = () => commit(defaultLayout(), t.resetDone)
+  const onGoal = (g) => {
+    setGoal(g)
+    writeNudge({ g: g || null, pd: true })
+    if (g) commit(applyGoal(layout, g), pt.edApplied(pt.goals[g]))
+    else setMsg(pt.edNone)
+  }
 
   return (
     <dialog ref={ref} className="ui-dialog my-hl" aria-labelledby="hl-title" aria-describedby="hl-lead" data-testid="home-layout-editor"
@@ -103,6 +116,18 @@ export default function HomeLayoutEditor({ onClose }) {
       </div>
       <div className="ui-dialog__body">
         <p id="hl-lead" className="my-hl__lead">{t.lead}</p>
+        <fieldset className="my-hl__goal" data-testid="hl-goal">
+          <legend className="my-hl__h">{pt.edTitle}</legend>
+          <p className="my-hl__note">{pt.edLead}</p>
+          <div className="my-hl__goals">
+            {['', ...GOALS].map((g) => (
+              <label key={g || 'none'} className="my-hl__goal-opt">
+                <input type="radio" name="hl-goal" value={g} checked={goal === g} onChange={() => onGoal(g)} data-testid={`hl-goal-${g || 'none'}`} />
+                <span>{g ? pt.goals[g] : pt.edNone}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <h3 className="my-hl__h">{t.sections}</h3>
         <OrderList part="s" ids={layout.s.o} hidden={layout.s.h} names={t.s} t={t} label={t.sections} onMove={onMove} onDrop={onDrop} onToggle={onToggle} />
         <h3 className="my-hl__h">{t.cells}</h3>

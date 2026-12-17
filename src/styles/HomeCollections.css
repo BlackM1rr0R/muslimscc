@@ -1,0 +1,64 @@
+/* ═══════════════════════════════════════════════════════
+   Ana səhifə — «Seçilmiş toplular» (components/home/HomeCollections.jsx)
+   Telefonda / planşetdə kartlar üfüqi sürüşür (scroll-snap, növbəti kart kənardan görünür),
+   ≥1024 px — 4 sütunlu şəbəkə. Token rəngləri (açıq / tünd), məntiqi xassələr (RTL). Hərəkət yoxdur.
+   ═══════════════════════════════════════════════════════ */
+.hc__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(250px, 78%);
+  gap: 12px;
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+@media (min-width: 640px) { .hc__track { grid-auto-columns: minmax(250px, 44%); } }
+@media (min-width: 1024px) {
+  .hc__track { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; scroll-snap-type: none; padding: 0; }
+}
+.hc__item { min-width: 0; scroll-snap-align: start; display: flex; }
+.hc__card { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 12px 12px 8px; }
+.hc__ttl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 2px;
+  color: var(--text-strong);
+  font-family: var(--font-heading);
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.hc__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.hc__links li + li { border-top: 1px solid var(--line); }
+.hc__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-body);
+  font: inherit;
+  font-size: var(--step--1);
+  line-height: 1.35;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-1, 150ms) ease, color var(--dur-1, 150ms) ease;
+}
+.hc__lt { min-width: 0; overflow-wrap: anywhere; }
+.hc__arrow { flex: none; color: var(--text-tertiary); }
+.hc__link:focus-visible { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 1px; }
+@media (hover: hover) {
+  .hc__link:hover { background: var(--surface-2); color: var(--brand); }
+  .hc__link:hover .hc__arrow { color: var(--brand); }
+}
