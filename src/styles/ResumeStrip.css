@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════
-   "Davam et" zolağı (components/ResumeStrip.jsx) — başlığın altında incə üzən zolaq
-   Əsas görünüş: ui.css → .ui-toast.ui-toast--top (giriş/çıxış, reduced-motion, mövzular).
+   "Davam et" zolağı (components/ResumeStrip.jsx) — ekranın aşağısında incə üzən zolaq
+   Əsas görünüş: ui.css → .ui-toast (giriş/çıxış, reduced-motion, mövzular).
    Burada yalnız daha incə ölçü; toxunma hədəfləri ≥ 44 px.
    ═══════════════════════════════════════════════════════ */
 .qm-resume.ui-toast {
@@ -45,7 +45,6 @@
 .qm-resume__link:focus-visible,
 .qm-resume__close:focus-visible { outline: 2px solid var(--ring, var(--brand)); outline-offset: -2px; }
 /* Telefonda .ui-toast sətirlərə bölünür (ui.css) — zolaq tək sətirdə qalsın.
-   ≥1024px-də .ui-toast { bottom: 20px } yuxarı variantın bottom:auto-sunu əzir — zolaq bütün hündürlüyə
-   uzanırdı; burada daha güclü seçici ilə saxlanır. */
-.qm-resume.ui-toast { flex-wrap: nowrap; bottom: auto; }
+   Aşağıda üzür (yuxarıda telefonda səhifə başlığını örtürdü). */
+.qm-resume.ui-toast { flex-wrap: nowrap; }
 @media print { .qm-resume { display: none !important; } }

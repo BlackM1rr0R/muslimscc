@@ -82,7 +82,7 @@ export default function ResumeStrip() {
     if (!item.hash) window.scrollTo(0, 0)
   }
   return (
-    <div className={`qm-resume ui-toast ui-toast--top${leaving ? ' is-leaving' : ''}`} role="region" aria-label={t.region} data-testid="resume-strip">
+    <div className={`qm-resume ui-toast${leaving ? ' is-leaving' : ''}`} role="region" aria-label={t.region} data-testid="resume-strip">
       <span className="qm-resume__ic" aria-hidden="true"><Icon name={item.icon} size={18} /></span>
       <a className="qm-resume__link" href={href} onClick={go} data-kind={item.key}>
         <span className="qm-resume__txt">{t.cont(label)}</span>
