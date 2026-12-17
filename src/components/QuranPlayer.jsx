@@ -33,7 +33,7 @@ import { useReduced } from '../motion/reduced'
 import { useLang } from '../contexts/LangContext'
 import { AYAH_COUNTS, SURAH_START } from '../utils/quranMap'
 import { surahLabel } from './hifz/surahLabel'
-import { subscribe as storeSub, getPlayer, getNull, publishPlayer, registerEngine } from '../utils/quranAudioStore'
+import { subscribe as storeSub, getPlayer, getNull, publishPlayer, registerEngine, markSurahFinished } from '../utils/quranAudioStore'
 import {
   isCorsAudioUrl, preferCors, breathSupported, motionReduced, primeBreath, breathRunning, routeElement,
   getAnalyser, onBreathState, readBreathOn, writeBreathOn,
@@ -114,11 +114,12 @@ const CLAIM_EVENT = 'qm-quran-audio-claim'
  * surahNumber — açıq surə (dəyişəndə səs dayanır; "növbəti surəyə keç" istisnadır)
  * verses      — [{ n, g }] (surə yüklənməyibsə null)
  * onFollow(n) — cari ayəni ekrana gətir; onSurahEnd() — növbəti surəni aç
+ * onFinished(s) — surə sona qədər dinlənildi (avtomatik keçid yoxdur): "bitirdiniz" kartı üçün
  * mediaTitle(n) — kilid ekranı üçün başlıq ("Fatihə, 3-cü ayə")
  * controls    — klaviatura qısayolları və "istifadəçi sürüşdürdü" izləməsi (susmaya görə: verses varsa)
  * breath      — «Tilavətin nəfəsi» üçün CORS-lu faylı analizatora qoşmağa icazə (yalnız QuranAudioEngine)
  */
-export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd, mediaTitle, controls, breath = false }) {
+export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd, onFinished, mediaTitle, controls, breath = false }) {
   const [prefs, setPrefs] = useState(readAudioPrefs)
   const [current, setCurrent] = useState(null)
   const [status, setStatus] = useState('idle')        // idle | loading | playing | paused | error
@@ -138,6 +139,7 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
   r.lang = lang
   r.onFollow = onFollow
   r.onSurahEnd = onSurahEnd
+  r.onFinished = onFinished
   r.mediaTitle = mediaTitle
   r.breathOpt = breath
   r.breathPref = breathPref
@@ -369,7 +371,10 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
         r.onSurahEnd()
         return
       }
+      // Surə sona qədər dinlənildi (növbəti surəyə avtomatik keçid yoxdur) — "bitirdiniz" kartı
+      const done = r.surah
       stop()
+      r.onFinished?.(done)
     }
 
     function onError(el) {
@@ -682,7 +687,7 @@ export const QuranAudioEngine = memo(function QuranAudioEngine({ binding, onRead
   }, [])
 
   const player = useQuranPlayer({
-    surahNumber: surah, verses, lang, onFollow, onSurahEnd, mediaTitle,
+    surahNumber: surah, verses, lang, onFollow, onSurahEnd, onFinished: markSurahFinished, mediaTitle,
     controls: sameSurah && !!bound.verses, breath: true,
   })
   const total = verses?.length || 0

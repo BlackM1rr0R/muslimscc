@@ -12,7 +12,7 @@
 //     cari ayəyə sürüşdürmə, növbəti surəni açma, kilid ekranı başlığı. Səhifə gedəndə — unbindReader.
 // ═══════════════════════════════════════════════════════
 
-let state = { engine: null, player: null, binding: null }
+let state = { engine: null, player: null, binding: null, finished: null }
 const subs = new Set()
 const emit = () => { for (const fn of [...subs]) fn() }
 
@@ -24,6 +24,23 @@ export const getEngine = () => state.engine
 export const getPlayer = () => state.player
 export const getBinding = () => state.binding
 export const getNull = () => null
+export const getFinished = () => state.finished
+
+// ── Surə dinlənib bitdi (avtomatik "növbəti surə" sönülüdür) ──
+// Mühərrik son ayədən sonra { surah, at } dərc edir; oxuyucu (QuranPage) "bitirdiniz" kartını göstərir,
+// oxuyucudan kənarda QuranAudioHost həmin kartı mini-pleyerin yerində göstərir. Yeni dinləmə
+// başlayanda, kart bağlananda və ya oxuyucu onu "götürəndə" təmizlənir.
+export function markSurahFinished(surah) {
+  const s = Number(surah)
+  if (!Number.isInteger(s) || s < 1 || s > 114) return
+  state = { ...state, finished: { surah: s, at: Date.now() } }
+  emit()
+}
+export function clearFinished() {
+  if (!state.finished) return
+  state = { ...state, finished: null }
+  emit()
+}
 
 /** Mühərrik komponenti (bir dəfə) */
 export function registerEngine(engine) {
@@ -34,7 +51,9 @@ export function registerEngine(engine) {
 /** Mühərrikin cari vəziyyəti (eyni obyekt — heç nə dəyişmir) */
 export function publishPlayer(player) {
   if (state.player === player) return
-  state = { ...state, player }
+  // Yeni dinləmə başladı — köhnə "bitdi" kartı artıq lazım deyil
+  const finished = state.finished && hasSession(player) ? null : state.finished
+  state = { ...state, player, finished }
   emit()
 }
 
@@ -69,6 +88,15 @@ export const hasSession = (p) => Boolean(p && p.surah && p.current != null && LI
 export function pillVisible({ player, binding, onQuran, bare = false }) {
   if (bare || !hasSession(player)) return false
   return !(onQuran && binding && binding.surah != null)
+}
+
+/**
+ * "Surənin sonu" üzən kartı görünürmü: dinləmə bitib, yeni sessiya yoxdur və həmin surənin
+ * oxuyucusu ekranda deyil (orada kart surənin altındadır).
+ */
+export function finishVisible({ finished, player, binding, onQuran, bare = false }) {
+  if (bare || !finished || hasSession(player)) return false
+  return !(onQuran && binding && binding.surah === finished.surah)
 }
 
 /** Surə üzrə irəliləyiş 0…1: (ayə − 1 + ayənin oxunan hissəsi) / ayə sayı */

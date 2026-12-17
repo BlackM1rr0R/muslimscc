@@ -30,6 +30,8 @@ import PrayerSky from '../components/prayer/PrayerSky'
 import SunDial from '../components/prayer/SunDial'
 import RollingDigits from '../components/prayer/RollingDigits'
 import PrayerPip from '../components/prayer/PrayerPip'
+import AdhanReminderCard from '../components/prayer/AdhanReminderCard'
+import useTitleCountdown from '../hooks/useTitleCountdown'
 import Sparkle from '../components/prayer/Sparkle'
 import '../styles/ToolsMotion.css'
 import { ProgressRing, StatTile } from '../components/viz'
@@ -580,6 +582,8 @@ export default function PrayerPage({ setPage }) {
   const nextLabel = next ? (PRAYER_NAMES[PRAYER_KEYS.indexOf(next.name)] || next.name) : ''
   const allDone = todayDone.length === STAT_KEYS.length
   const notifBlocked = azanEnabled && typeof Notification !== 'undefined' && Notification.permission === 'denied'
+  // Vərəq fonda olanda başlıqda növbəti namaza qalan vaxt (dəqiqə dəqiqliyi; görünəndə əsl başlıq)
+  useTitleCountdown(pt.next?.at, nextLabel, lk)
 
   // ── v3: günün xətti, gecə hesabları və aylıq cədvəl ──
   const P = (o) => o[lk] || o.en
@@ -768,6 +772,8 @@ export default function PrayerPage({ setPage }) {
                 </span>
                 <span className="azan-switch" aria-hidden="true"><span className="azan-knob" /></span>
               </button>
+              {/* Push bildirişi yoxdursa: "Əzan vaxtı xatırlat" (üzən bildiriş təklifi ilə ortaq yaddaş — utils/pushAsk) */}
+              <AdhanReminderCard lang={lang} />
             </div>
 
             <div className="prayer-right">

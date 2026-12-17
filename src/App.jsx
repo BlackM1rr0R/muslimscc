@@ -273,6 +273,8 @@ const EidMode = lazy(lazyWhenIdle(() => import('./components/EidMode')))
 const DuaFriendNotice = lazy(lazyWhenIdle(() => import('./components/p3/DuaFriendNotice')))
 // Tətbiq ikonunda qeyd olunmamış namaz nişanı (Badging API) — yalnız izləyicidə açılıbsa işləyir
 const AppBadgeSync = lazy(lazyWhenIdle(() => import('./components/AppBadgeSync')))
+// Qayıdan ziyarətçiyə "Davam et: …" zolağı (yarımçıq surə / dərs / kitab) — sessiyada bir dəfə, promptCoordinator slotu ilə
+const ResumeStrip = lazy(lazyWhenIdle(() => import('./components/ResumeStrip')))
 // "Səhv bildir" — bütün sayt üçün tək dialoq (düymələr yalnız hadisə göndərir)
 const ReportErrorHost = lazy(lazyWhenIdle(() => import('./components/ReportErrorButton').then(m => ({ default: m.ReportErrorHost }))))
 
@@ -786,6 +788,7 @@ function AppInner() {
         <EidMode />
         <DuaFriendNotice />
         <AppBadgeSync />
+        <ResumeStrip />
       </Suspense>
       {/* Suspense-dən KƏNARDA: yuxarıdakı qardaşlar lazyWhenIdle-dır (load + ~1.2 s + idle) — eyni
           sərhəddə olsa host o vaxta qədər mount olmur, "Turu başlat" kliki (qm-tour-open) itir və
