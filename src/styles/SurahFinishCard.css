@@ -1,0 +1,92 @@
+/* ═══════════════════════════════════════════════════════
+   "Surənin sonu" kartı (components/quran/SurahFinishCard.jsx)
+   • inline — oxuyucuda surənin altında (.ui-card); float — mini-pleyerin yerində, ekranın altında.
+   • Toxunma hədəfləri ≥ 44 px (ui.css → .ui-btn--sm telefonda 44 px); açıq / tünd mövzu — yalnız dəyişənlər.
+   ═══════════════════════════════════════════════════════ */
+.sfin {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  margin-block: var(--space-5, 24px) var(--space-3, 12px);
+}
+.sfin:focus { outline: none; }
+.sfin:focus-visible { outline: 2px solid var(--ring, var(--brand)); outline-offset: 2px; }
+.sfin__head { display: flex; align-items: center; gap: 12px; }
+.sfin__ic { flex-shrink: 0; }
+.sfin__hb { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sfin__ey {
+  color: var(--text-tertiary);
+  font-family: var(--font-label);
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.sfin__t { margin: 0; color: var(--text-strong); font-size: var(--step-0); font-weight: 600; line-height: 1.35; }
+.sfin__next { align-self: flex-start; max-width: 100%; }
+.sfin__next span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sfin__last { margin: 0; color: var(--text-secondary); font-size: var(--step--1); }
+.sfin__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sfin__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand-ink, var(--text-strong));
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.sfin__msg { margin: 0; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.45; }
+/* Boş canlı bölgə yer tutmasın, amma DOM-da qalsın */
+.sfin__msg:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sfin { position: relative; }
+
+/* ── Üzən variant: mini-pleyerin yerində (QuranMiniPlayer.css ilə eyni mövqe və z-index) ── */
+.sfin--float {
+  position: fixed;
+  z-index: 985;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--bottom-clear, 0px));
+  width: min(440px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 14px;
+  border-radius: var(--radius-lg, 18px);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.08);
+  color: var(--text-strong);
+  animation: sfin-in 0.32s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes sfin-in {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+body.panel-open .sfin--float { visibility: hidden; }
+.sfin__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px;
+  margin-inline-start: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+@media (hover: hover) { .sfin__close:hover { color: var(--text-strong); background: var(--surface-2, var(--brand-soft)); } }
+.sfin__close:focus-visible { outline: 2px solid var(--ring, var(--brand)); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sfin--float { animation: none; }
+}
+html.a11y-reduce-motion .sfin--float { animation: none; }
+@media print { .sfin { display: none !important; } }

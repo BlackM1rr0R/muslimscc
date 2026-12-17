@@ -1,0 +1,51 @@
+/* ═══════════════════════════════════════════════════════
+   "Davam et" zolağı (components/ResumeStrip.jsx) — başlığın altında incə üzən zolaq
+   Əsas görünüş: ui.css → .ui-toast.ui-toast--top (giriş/çıxış, reduced-motion, mövzular).
+   Burada yalnız daha incə ölçü; toxunma hədəfləri ≥ 44 px.
+   ═══════════════════════════════════════════════════════ */
+.qm-resume.ui-toast {
+  max-width: 520px;
+  gap: 6px;
+  padding: 2px;
+  padding-inline: 12px 2px;
+  border-radius: 999px;
+}
+.qm-resume.ui-toast::before { display: none; }
+.qm-resume__ic { flex-shrink: 0; display: inline-grid; place-items: center; color: var(--brand); }
+.qm-resume__link {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-strong);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 999px;
+}
+.qm-resume__txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qm-resume__chev { flex-shrink: 0; color: var(--text-tertiary); }
+@media (hover: hover) { .qm-resume__link:hover .qm-resume__txt { text-decoration: underline; text-underline-offset: 3px; } }
+.qm-resume__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+@media (hover: hover) { .qm-resume__close:hover { color: var(--text-strong); background: var(--surface-2, var(--brand-soft)); } }
+.qm-resume__link:focus-visible,
+.qm-resume__close:focus-visible { outline: 2px solid var(--ring, var(--brand)); outline-offset: -2px; }
+/* Telefonda .ui-toast sətirlərə bölünür (ui.css) — zolaq tək sətirdə qalsın.
+   ≥1024px-də .ui-toast { bottom: 20px } yuxarı variantın bottom:auto-sunu əzir — zolaq bütün hündürlüyə
+   uzanırdı; burada daha güclü seçici ilə saxlanır. */
+.qm-resume.ui-toast { flex-wrap: nowrap; bottom: auto; }
+@media print { .qm-resume { display: none !important; } }

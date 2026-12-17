@@ -21,7 +21,8 @@
 }
 
 /* Push toast: ≤ 420px, başlığın altında ortada */
-.qm-push-toast.ui-toast { max-width: 420px; }
+/* ≥1024px-də .ui-toast { bottom: 20px } yuxarı variantın bottom:auto-sunu əzirdi — toast bütün hündürlüyə uzanırdı */
+.qm-push-toast.ui-toast { max-width: 420px; bottom: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .qm-notif-prompt .ui-toast__icon svg { animation: none; }

@@ -20,10 +20,9 @@ import {
   visitCount,
   hasNavigated,
   wasShownThisSession,
-  snoozePrompt,
-  isSnoozed,
   exitDelay,
 } from '../utils/promptCoordinator'
+import { pushAskSnoozed, snoozePushAsk, PUSH_ASK_SNOOZE, inlineAskActive } from '../utils/pushAsk'
 import '../styles/NotificationPrompt.css'
 import { pickUi } from '../utils/uiText'
 
@@ -50,9 +49,8 @@ const LABELS = {
   tr: { title:'Bildirimleri etkinleştir', desc:'Namaz vakitleri, günün ayeti ve duyurular için bildirim alın.', enable:'Etkinleştir', later:'Sonra', close:'Kapat', stopAzan:'Ezanı durdur' },
 }
 
-const DISMISS_KEY = 'muslim_cc_push_prompt_dismissed' // mövcud açar: indi "bu vaxta qədər" (köhnə qeyd = bağlanma anı)
-const SNOOZE_DAYS = { later: 7, auto: 3 }
-const LEGACY_DAYS = 1             // köhnə qeydlər (bağlanma anı) 24 saat sayılırdı
+// "Sonra" / ✕ / özü gizlənmə — ortaq açar (utils/pushAsk): namaz səhifəsinin "Əzan vaxtı xatırlat" kartı ilə eyni
+const SNOOZE_DAYS = PUSH_ASK_SNOOZE
 const LEAVE_MS = 220
 const FIRST_VISIT_MS = 30000      // ilk gəliş: ~30 s görünən vaxt (+ başqa səhifəyə keçid)
 const RETURN_VISIT_MS = 10000     // təkrar gəliş: ~10 s
@@ -61,12 +59,14 @@ const TOAST_MS = 6000
 
 
 function dismissedRecently() {
-  return isSnoozed(DISMISS_KEY, LEGACY_DAYS)
+  return pushAskSnoozed()
 }
 
 function isEligible() {
   // İcazə bu arada başqa yerdən (bildiriş ayarları paneli) verilibsə soruşma
   if (getPermissionStatus() !== 'default') return false
+  // Namaz səhifəsindəki "Əzan vaxtı xatırlat" kartı ekrandadır — ikinci (üzən) təklif çıxmasın
+  if (inlineAskActive()) return false
   if (visitCount() >= 2) return engagedMs() >= RETURN_VISIT_MS
   return engagedMs() >= FIRST_VISIT_MS && hasNavigated()
 }
@@ -107,7 +107,7 @@ export default function NotificationPrompt() {
 
   /** Yumşaq çıxış + qərarı yadda saxla (days = null → yalnız bu sessiya) */
   const close = useCallback((days) => {
-    if (days) snoozePrompt(DISMISS_KEY, days)
+    if (days) snoozePushAsk(days)
     setCanAsk(false)
     setLeaving(true)
     clearTimeout(leaveTimerRef.current)

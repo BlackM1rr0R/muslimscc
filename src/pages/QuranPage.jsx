@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useDeferredValue, memo, startTransition, lazy, Suspense } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useDeferredValue, memo, startTransition, lazy, Suspense, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AmbientSound from '../components/AmbientSound'
@@ -13,7 +13,8 @@ import { isPlainClick } from '../components/PageLink'
 import { parsePath, pathFor, EXTRA_LANGS, EXTRA_CODES, isExtraLang, dirOf } from '../seo/routes'
 import { BASMALA_DISPLAY, displayAyah, hasSeparateBasmala, ayahCountText, stripTranslationNotes } from '../utils/quranText'
 import QuranPlayer, { useQuranAudio } from '../components/QuranPlayer'
-import { bindReader, unbindReader } from '../utils/quranAudioStore'
+import { bindReader, unbindReader, subscribe as subscribeAudio, getFinished, getNull as getNoFinished, clearFinished } from '../utils/quranAudioStore'
+import SurahFinishCard from '../components/quran/SurahFinishCard'
 import AyahTafsir from '../components/TafsirPanel'
 import { readTafsirChoices, tafsirFor, saveTafsirChoice } from '../utils/tafsir'
 import { ChartFigure, BarChart, Donut, ProgressRing, StatTile, Timeline } from '../components/viz'
@@ -1380,6 +1381,17 @@ export default function QuranPage() {
   useLayoutEffect(() => { const id = bindIdRef.current; return () => unbindReader(id) }, [])
   const playerBusy = player.status === 'playing' || player.status === 'loading'
   // vB: ömürlük mozaika — ekranda ≥ 1.5 s qalan və ya səslənən ayələr qeyd olunur (utils/quranLife)
+  // "Surənin sonu" kartı: yalnız brauzerdə (prerender HTML-i dəyişmir). Dinləmə bu surədə bitəndə
+  // (mühərrik → quranAudioStore.finished) kart görünən yerə gətirilir və siqnal götürülür.
+  const [clientReady, setClientReady] = useState(false)
+  useEffect(() => { setClientReady(true) }, [])
+  const finishRef = useRef(null)
+  const finished = useSyncExternalStore(subscribeAudio, getFinished, getNoFinished)
+  useEffect(() => {
+    if (!finished || !ready || finished.surah !== surah.number) return
+    clearFinished()
+    finishRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' })
+  }, [finished, ready, surah])
   useLifeRecorder(listRef, ready ? surah.number : 0, { active: ready && !!viewVerses, count: Math.min(shownN, viewVerses?.length || 0), playing: player.status === 'playing' ? player.current : 0 })
   // player obyekti hər render yenidir; toggle isə sabitdir — yalnız ondan asılıdır
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1922,6 +1934,12 @@ export default function QuranPage() {
               <Suspense fallback={null}>
                 <KaraokeAyah surah={karaoke.s} ayah={karaoke.a} lang={lang} translation={karaoke.tr} onClose={closeKaraoke} />
               </Suspense>
+            )}
+            {/* Surənin sonu: növbəti surə, oxunmuş kimi qeyd, virdə əlavə, xatırlatma (yalnız brauzerdə, bütün ayələr görünəndə) */}
+            {clientReady && viewVerses && shownN >= viewVerses.length && (
+              <SurahFinishCard key={surah.number} surah={surah.number} lang={lang} siteLang={tlang}
+                title={surahTitle(surah, lang) || String(surah.number)} nextTitle={nextS ? surahTitle(nextS, lang) : ''}
+                onNext={linkTo(selected + 1)} cardRef={finishRef} />
             )}
             {/* Surənin sonunda: əvvəlki / növbəti surə (telefonda paneldə yalnız ox görünür) */}
             <div className="reader-pager" data-reveal="">
