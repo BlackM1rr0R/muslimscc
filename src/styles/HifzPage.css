@@ -148,6 +148,11 @@
   background: color-mix(in srgb, var(--surface-1) 20%, transparent);
   color: var(--surface-1);
 }
+/* Tünd tema: seçili çip artıq yumşaq brend fonludur (ui.css §A12) — say da brend mətni ilə */
+[data-theme="dark"] .hifz-filter-btn[aria-pressed="true"] .hifz-filter-count {
+  background: color-mix(in srgb, var(--brand) 18%, transparent);
+  color: var(--brand-strong);
+}
 .hifz-controls .hifz-reset-btn { color: var(--bad); }
 @media (hover: hover) {
   .hifz-controls .hifz-reset-btn:not(:disabled):hover { background: color-mix(in srgb, var(--bad) 8%, transparent); color: var(--bad); }

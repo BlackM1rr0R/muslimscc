@@ -61,17 +61,19 @@ test('Elm yolları: xəritə, il sürüşdürücüsü sağ olan alimləri dəyi�
   expect(await sec.getByTestId('srt-pt').count()).toBeGreaterThan(15)
 })
 
-test('Peyğəmbərlər şəcərəsi: İbrahimə toxunanda oğulları və ayələri görünür', async ({ page }) => {
+test('Peyğəmbərlər şəcərəsi: İbrahimə toxunanda oğulları və ayələri görünür', async ({ page }, testInfo) => {
+  // Mobil: həqiqi toxunuş (tap) — siçan klikində səhifə sürüşəndə pointerleave seçimi sıfırlayır (yalnız siçan üçündür)
+  const press = (loc) => (testInfo.project.name === 'mobile' ? loc.tap() : loc.click())
   await page.goto('/history')
   await settle(page)
   const tr = page.getByTestId('prophet-tree')
   await scrollTo(page, tr)
-  await tr.getByTestId('ptr-ibrahim').click()
+  await press(tr.getByTestId('ptr-ibrahim'))
   const box = tr.getByTestId('ptr-info')
   await expect(box).toContainText('İsmail')
   await expect(box).toContainText('14:39')
   await expect(box.locator('a[href*="/quran/14"]').first()).toHaveAttribute('href', /\?a=39$/)
-  await tr.getByTestId('ptr-isa').click()
+  await press(tr.getByTestId('ptr-isa'))
   await expect(box).toContainText('61:6')
 })
 

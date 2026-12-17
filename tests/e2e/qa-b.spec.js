@@ -45,7 +45,7 @@ test('köhnə formatlı sədəqə qeydi (mətn məbləğ) düzgün göstərilir'
   await settle(page)
   const entry = page.locator('.ch-entry')
   await expect(entry).toHaveCount(1)
-  await expect(entry).toContainText('7.00')
+  await expect(entry).toContainText('7,00')
   await expect(entry).toContainText('Digər')   // naməlum növ → "Digər"
   expectCleanConsole(consoleProblems)
 })
@@ -142,7 +142,7 @@ test('sədəqə: əlavə et → sil; sətir yox olur, fokus itmir', async ({ pag
   await page.getByRole('button', { name: 'Əlavə et' }).click()
   const entries = page.locator('.ch-entry')
   await expect(entries).toHaveCount(2)
-  await expect(page.locator('.ch-stats')).toContainText('15.00')
+  await expect(page.locator('.ch-stats')).toContainText('15,00')
 
   await entries.first().getByRole('button', { name: 'Sil' }).click()
   await expect(entries).toHaveCount(1)
