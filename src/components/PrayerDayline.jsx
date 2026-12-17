@@ -30,22 +30,31 @@ export default function PrayerDayline({ times, names = {}, nowMin, nowLabel = 'N
   const rootRef = useRef(null)
   // "İndi" həbi saat oxundakı etiketlə (məs. gecə yarısı 00:00) üst-üstə
   // düşəndə həmin etiketi gizlət — ölçü faktiki enə görə (telefon/masaüstü)
+  //
+  // PERFORMANS (2026-12-17): əvvəl hər etiket üçün "yaz (visibility) → oxu (getBoundingClientRect)"
+  // idi — hər oxu bütöv səhifənin layout-unu məcbur edirdi (/prayer yüklənəndə CPU ×4-də ~3 s
+  // öz vaxtı, prof.cjs). İndi: əvvəl HAMISI oxunur, sonra yalnız dəyişən etiketə yazılır
+  // (visibility ölçüyə təsir etmir — oxu nəticəsi eynidir). Ölçü ResizeObserver-in
+  // callback-indədir: o layout-dan SONRA, boyamadan əvvəl gəlir (oxu pulsuzdur, yanıb-sönmə yoxdur);
+  // observe() ilk callback-i özü verir.
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
     const check = () => {
       const now = root.querySelector('.pdl__now-label')
       const nr = now ? now.getBoundingClientRect() : null
-      root.querySelectorAll('.pdl__axis > span').forEach(el => {
-        el.style.visibility = ''
-        if (!nr) return
+      const spans = Array.from(root.querySelectorAll('.pdl__axis > span'))
+      const hide = spans.map(el => {
+        if (!nr) return false
         const r = el.getBoundingClientRect()
-        const hit = r.width > 0 && r.left < nr.right + 6 && r.right > nr.left - 6
-        if (hit) el.style.visibility = 'hidden'
+        return r.width > 0 && r.left < nr.right + 6 && r.right > nr.left - 6
+      })
+      spans.forEach((el, i) => {
+        const v = hide[i] ? 'hidden' : ''
+        if (el.style.visibility !== v) el.style.visibility = v
       })
     }
-    check()
-    if (typeof ResizeObserver === 'undefined') return
+    if (typeof ResizeObserver === 'undefined') { check(); return }
     const ro = new ResizeObserver(check)
     ro.observe(root)
     return () => ro.disconnect()

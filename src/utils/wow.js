@@ -55,6 +55,16 @@ let started = false
 let firstPaintWindow = true
 /** İlk boyama pəncərəsi (~0.9 san) — src/motion Reveal da ekrandakını bu müddətdə gizlətmir */
 export const inFirstPaint = () => firstPaintWindow
+// Serverin verdiyi (prerender) ünvan. Hero başlığı sözbəsöz animasiyası YALNIZ SPA naviqasiyasından
+// sonra: zəif telefonda (CPU ×4, yavaş 4G) React səhifəni 900 ms-lik pəncərədən çox sonra qoşur — əvvəl
+// ilk açılışda artıq görünən başlıq yenə sözlərə bölünür, sözlər yox olub "uçub gəlirdi" (2026-12-17,
+// /quran-da hər ölçüdə; e2e: hero-split-boot.spec.js). Bir dəfə ayrılandan sonra — həmişə.
+const BOOT_PATH = typeof location === 'undefined' ? '' : location.pathname
+let leftBoot = false
+const navigatedAway = () => {
+  if (!leftBoot && typeof location !== 'undefined' && location.pathname !== BOOT_PATH) leftBoot = true
+  return leftBoot
+}
 
 const html = () => document.documentElement
 
@@ -428,7 +438,7 @@ function initHero() {
       io?.observe(h)
       if (red) return
       const h1 = h.querySelector('h1')
-      if (h1 && !firstPaintWindow && h.closest('.page-enter')) splitWords(h1)
+      if (h1 && !firstPaintWindow && navigatedAway() && h.closest('.page-enter')) splitWords(h1)
       // Hero rəqəmləri: görünəndə 0-dan sayır (useReveal.js → data-count)
       h.querySelectorAll('.ui-page-hero__stats b, .ui-page-hero__stats strong, .ui-num').forEach(n => {
         if (n.hasAttribute('data-count') || n.childNodes.length !== 1 || n.firstChild.nodeType !== 3) return

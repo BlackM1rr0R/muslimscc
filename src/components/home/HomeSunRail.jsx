@@ -78,7 +78,10 @@ export default function HomeSunRail({ lang }) {
       if (strip !== lastStrip) { lastStrip = strip; root.classList.toggle('qm-hs-strip', strip) }
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
-    update()
+    // İlk ölçü də rAF-da (PERFORMANS 2026-12-17): useEffect-də sinxron oxu ana səhifə hələ
+    // qurularkən bütöv layout-u məcbur edirdi (CPU ×4-də ~1.2 s öz vaxtı, prof.cjs); rAF-da
+    // oxu kadrın öz layout-u ilə birləşir. Rels onsuz da ilk vəziyyətdə gizlidir (show=false).
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
     return () => {

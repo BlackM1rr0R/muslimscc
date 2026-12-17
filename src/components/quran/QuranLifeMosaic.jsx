@@ -111,7 +111,7 @@ for (let j = 0; j < 30; j++) {
   }
 }
 
-const cssVar = (el, name, fb) => (getComputedStyle(el).getPropertyValue(name).trim() || fb)
+const cssVar = (cs, name, fb) => (cs.getPropertyValue(name).trim() || fb)
 const pctText = (x) => { const v = x * 100; return v > 0 && v < 0.1 ? '0.1' : v >= 99.95 && v < 100 ? '99.9' : v.toFixed(v >= 10 ? 0 : 1) }
 
 function octagon(ctx, x, y, r) {
@@ -177,12 +177,13 @@ export default function QuranLifeMosaic({ lang = 'az', surahName = (s) => String
       const dpr = window.devicePixelRatio || 1
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, cv.width, cv.height)
+      const cs = getComputedStyle(wrap) // bir dəfə (əvvəl hər rəng üçün ayrıca getComputedStyle)
       const c = {
-        read: cssVar(wrap, '--qlm-read', '#d4a12a'), glow: cssVar(wrap, '--qlm-glow', 'rgba(232,180,60,.28)'),
-        un1: cssVar(wrap, '--qlm-un1', '#e4ddcc'), un2: cssVar(wrap, '--qlm-un2', '#d6cfbd'), prev: cssVar(wrap, '--qlm-prev', '#6fb3a6'),
-        frame: cssVar(wrap, '--qlm-frame', 'rgba(120,100,60,.28)'), label: cssVar(wrap, '--qlm-label', '#7a6a48'),
-        rings: [cssVar(wrap, '--qlm-ring1', '#c9962a'), cssVar(wrap, '--qlm-ring2', '#2f8f7a'), cssVar(wrap, '--qlm-ring3', '#3b6db3')],
-        sel: cssVar(wrap, '--qlm-sel', '#c2410c'),
+        read: cssVar(cs, '--qlm-read', '#d4a12a'), glow: cssVar(cs, '--qlm-glow', 'rgba(232,180,60,.28)'),
+        un1: cssVar(cs, '--qlm-un1', '#e4ddcc'), un2: cssVar(cs, '--qlm-un2', '#d6cfbd'), prev: cssVar(cs, '--qlm-prev', '#6fb3a6'),
+        frame: cssVar(cs, '--qlm-frame', 'rgba(120,100,60,.28)'), label: cssVar(cs, '--qlm-label', '#7a6a48'),
+        rings: [cssVar(cs, '--qlm-ring1', '#c9962a'), cssVar(cs, '--qlm-ring2', '#2f8f7a'), cssVar(cs, '--qlm-ring3', '#3b6db3')],
+        sel: cssVar(cs, '--qlm-sel', '#c2410c'),
       }
       const k = life.k
       // çərçivə + xətm halqaları + cüz nömrəsi
@@ -231,6 +232,8 @@ export default function QuranLifeMosaic({ lang = 'az', surahName = (s) => String
         ctx.beginPath(); ctx.arc(pos[sel * 2], pos[sel * 2 + 1], r, 0, Math.PI * 2); ctx.stroke()
       }
     }
+    // İlk ölçü SİNXRON qalır: kətan ölçüsü (cv.style.height) boyamadan əvvəl yazılmasa, ilk kadrda
+    // 300×150 kətan çəkilir və sonra böyüyür — /quran-da CLS 0.002 → 0.315 olurdu (ölçülüb, 2026-12-17).
     layout(); draw()
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { layout(); draw() }) : null
     ro?.observe(wrap)
