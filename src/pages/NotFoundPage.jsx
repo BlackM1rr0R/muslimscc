@@ -5,6 +5,7 @@ import Icon from '../components/Icon'
 import '../styles/NotFoundPage.css'
 import PageLink from '../components/PageLink'
 import { navLabel } from '../data/navigation'
+import { POPULAR_PAGES } from '../data/nextSteps'
 import { pickUi } from '../utils/uiText'
 import TextEffect from '../motion/TextEffect'
 
@@ -26,18 +27,18 @@ const DottedGlobe = lazy(() => import('../motion/DottedGlobe'))
 // ═══════════════════════════════════════════════════════
 
 const T = {
-  az: { h: 'Səhifə tapılmadı', p: 'Axtardığınız səhifə yoxdur və ya ünvanı dəyişib. Aşağıdan axtarın və ya məşhur bölmələrdən birini açın.', home: 'Ana səhifə', jamaat: 'Camaat vaxtları', search: 'Saytda axtar', ph: 'Məs.: dəstəmaz, zəkat', go: 'Axtar', popular: 'Ən çox açılan bölmələr', popularLead: 'Bəlkə bunlardan birini axtarırdınız?', lost: 'Yolu itirdinizmi? Qiblə həmişə yerindədir:', qdir: '{city} şəhərindən Qiblə — {d}°', open: 'Qiblə səhifəsi' },
-  en: { h: 'Page not found', p: 'The page you are looking for does not exist or has moved. Search below or open one of the popular sections.', home: 'Home', jamaat: 'Congregation times', search: 'Search the site', ph: 'E.g. wudu, zakat', go: 'Search', popular: 'Popular sections', popularLead: 'Perhaps you were looking for one of these?', lost: 'Lost your way? The qibla is always where it is:', qdir: 'Qibla from {city} — {d}°', open: 'Qibla page' },
-  ru: { h: 'Страница не найдена', p: 'Такой страницы нет, или её адрес изменился. Воспользуйтесь поиском или откройте один из популярных разделов.', home: 'Главная', jamaat: 'Время джамаата', search: 'Поиск по сайту', ph: 'Напр.: омовение, закят', go: 'Найти', popular: 'Популярные разделы', popularLead: 'Возможно, вы искали один из них?', lost: 'Сбились с пути? Кибла всегда на месте:', qdir: 'Кибла из города {city} — {d}°', open: 'Страница киблы' },
-  ar: { h: 'الصفحة غير موجودة', p: 'الصفحة التي تبحث عنها غير موجودة أو تغيّر عنوانها. ابحث في الأسفل أو افتح أحد الأقسام الأكثر زيارة.', home: 'الرئيسية', jamaat: 'مواقيت الجماعة', search: 'ابحث في الموقع', ph: 'مثلًا: الوضوء، الزكاة', go: 'بحث', popular: 'الأقسام الأكثر زيارة', popularLead: 'لعلك كنت تبحث عن أحدها؟', lost: 'أضعت الطريق؟ القبلة في مكانها دائمًا:', qdir: 'القبلة من {city} — {d}°', open: 'صفحة القبلة' },
-  tr: { h: 'Sayfa bulunamadı', p: 'Aradığınız sayfa yok ya da adresi değişti. Aşağıdan arayın veya popüler bölümlerden birini açın.', home: 'Ana sayfa', jamaat: 'Cemaat vakitleri', search: 'Sitede ara', ph: 'Örn.: abdest, zekât', go: 'Ara', popular: 'En çok açılan bölümler', popularLead: 'Belki bunlardan birini arıyordunuz?', lost: 'Yolunuzu mu kaybettiniz? Kıble hep yerinde:', qdir: '{city} şehrinden kıble — {d}°', open: 'Kıble sayfası' },
+  az: { h: 'Səhifə tapılmadı', p: 'Axtardığınız səhifə yoxdur və ya ünvanı dəyişib. Aşağıdan axtarın və ya məşhur bölmələrdən birini açın.', home: 'Ana səhifə', jamaat: 'Camaat vaxtları', search: 'Saytda axtar', ph: 'Məs.: dəstəmaz, zəkat', go: 'Axtar', popular: 'Ən çox açılan bölmələr', popularLead: 'Bəlkə bunlardan birini axtarırdınız?', lost: 'Yolu itirdinizmi? Qiblə həmişə yerindədir:', qdir: '{city} şəhərindən Qiblə — {d}°', open: 'Qiblə səhifəsi', did: 'Bəlkə bunu axtarırdınız:' },
+  en: { h: 'Page not found', p: 'The page you are looking for does not exist or has moved. Search below or open one of the popular sections.', home: 'Home', jamaat: 'Congregation times', search: 'Search the site', ph: 'E.g. wudu, zakat', go: 'Search', popular: 'Popular sections', popularLead: 'Perhaps you were looking for one of these?', lost: 'Lost your way? The qibla is always where it is:', qdir: 'Qibla from {city} — {d}°', open: 'Qibla page', did: 'Did you mean:' },
+  ru: { h: 'Страница не найдена', p: 'Такой страницы нет, или её адрес изменился. Воспользуйтесь поиском или откройте один из популярных разделов.', home: 'Главная', jamaat: 'Время джамаата', search: 'Поиск по сайту', ph: 'Напр.: омовение, закят', go: 'Найти', popular: 'Популярные разделы', popularLead: 'Возможно, вы искали один из них?', lost: 'Сбились с пути? Кибла всегда на месте:', qdir: 'Кибла из города {city} — {d}°', open: 'Страница киблы', did: 'Возможно, вы искали:' },
+  ar: { h: 'الصفحة غير موجودة', p: 'الصفحة التي تبحث عنها غير موجودة أو تغيّر عنوانها. ابحث في الأسفل أو افتح أحد الأقسام الأكثر زيارة.', home: 'الرئيسية', jamaat: 'مواقيت الجماعة', search: 'ابحث في الموقع', ph: 'مثلًا: الوضوء، الزكاة', go: 'بحث', popular: 'الأقسام الأكثر زيارة', popularLead: 'لعلك كنت تبحث عن أحدها؟', lost: 'أضعت الطريق؟ القبلة في مكانها دائمًا:', qdir: 'القبلة من {city} — {d}°', open: 'صفحة القبلة', did: 'هل تقصد:' },
+  tr: { h: 'Sayfa bulunamadı', p: 'Aradığınız sayfa yok ya da adresi değişti. Aşağıdan arayın veya popüler bölümlerden birini açın.', home: 'Ana sayfa', jamaat: 'Cemaat vakitleri', search: 'Sitede ara', ph: 'Örn.: abdest, zekât', go: 'Ara', popular: 'En çok açılan bölümler', popularLead: 'Belki bunlardan birini arıyordunuz?', lost: 'Yolunuzu mu kaybettiniz? Kıble hep yerinde:', qdir: '{city} şehrinden kıble — {d}°', open: 'Kıble sayfası', did: 'Bunu mu demek istediniz:' },
 }
 
 // Axtarış pəncərəsini Header.jsx açır — bu hadisəni dinləyir (detail.q — ilkin söz)
 const OPEN_SEARCH_EVENT = 'qm-open-search'
 
-// Məşhur bölmələr — ad və ikon navigation.js-dən (tək mənbə)
-const POPULAR = ['prayer', 'quran', 'hadith', 'learn', 'duas', 'qibla', 'names', 'zakat']
+// Məşhur bölmələr — data/nextSteps.js (GlobalSearch-in boş nəticəsi ilə eyni siyahı); ad və ikon navigation.js-dən
+const POPULAR = POPULAR_PAGES
 
 // v5.8: kompasın əqrəbi həqiqi Qibləni göstərir (seçilmiş şəhərdən Kəbəyə böyük dairə bucağı)
 const KAABA = [21.4225, 39.8262]
@@ -74,6 +75,19 @@ export default function NotFoundPage({ setPage }) {
     const id = requestAnimationFrame(() => setGlobe(true))
     return () => cancelAnimationFrame(id)
   }, [])
+
+  // "Bəlkə bunu axtarırdınız?" — ünvanın sözləri GlobalSearch-in səhifə axtarışı + hərf səhvinə
+  // dözümlü uyğunluqla (utils/didYouMean). Axtarış chunk-ı mount-dan sonra yüklənir (dialoq da
+  // sonra dərhal açılır); prerender-də 404 yoxdur, ilk render həmişə boş siyahıdır.
+  const [did, setDid] = useState([])
+  useEffect(() => {
+    let alive = true
+    import('../components/GlobalSearch')
+      .then(m => m.suggestForPath(window.location.pathname, lang, 3))
+      .then(keys => { if (alive) setDid(keys) })
+      .catch(() => { /* təklif vacib deyil */ })
+    return () => { alive = false }
+  }, [lang])
 
   const openSearch = (query = '') => window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT, { detail: { q: query } }))
   const onSubmit = (e) => { e.preventDefault(); openSearch(q.trim()) }
@@ -122,6 +136,23 @@ export default function NotFoundPage({ setPage }) {
               <PageLink to="qibla" setPage={setPage} className="nf-qlink">{t.open} →</PageLink>
             </p>
           )}
+
+          <div className="nf-did" aria-live="polite" data-testid="nf-did">
+            {did.length > 0 && (
+              <>
+                <span className="nf-did__label">{t.did}</span>
+                <ul className="nf-did__list">
+                  {did.map(k => (
+                    <li key={k}>
+                      <PageLink className="ui-btn ui-btn--secondary nf-did__link" to={k} setPage={setPage}>
+                        <Icon name={k} size={18} className="ui-btn__icon" fallback={<Icon name="compass" size={18} className="ui-btn__icon" />} /> {navLabel(k, lang)}
+                      </PageLink>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
 
           <form className="nf-search" role="search" onSubmit={onSubmit}>
             <label className="ui-sr-only" htmlFor="nf-q">{t.search}</label>

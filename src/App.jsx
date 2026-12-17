@@ -289,6 +289,9 @@ const InstallBanner = lazy(lazyWhenIdle(() => import('./components/InstallBanner
 const AutoSyncToast = lazy(lazyWhenIdle(() => import('./components/AutoSyncToast'), { delay: 0 }))
 const Footer = lazyPage(() => import('./components/Footer'))
 const FloatingDock = lazyPage(() => import('./components/FloatingDock'))
+// "Növbəti addım" — səhifənin sonunda 2–3 əlaqəli bölmə (src/data/nextSteps.js). Ekranın altındadır
+// (<main> ən azı ekran hündürlüyündədir) — boş vaxtda yüklənir, ilk ekranla yarışmır, CLS yaratmır.
+const NextSteps = lazy(lazyWhenIdle(() => import('./components/nextSteps/NextSteps'), { delay: 0 }))
 // ≥1024px — yan panel (globals.css, SideNav.css ilə eyni sərhəd)
 const WIDE_MQ = '(min-width: 1024px)'
 
@@ -761,6 +764,9 @@ function AppInner() {
         {wide && <Suspense fallback={null}><SideNav mode="rail" currentPage={page} setPage={navigate} /></Suspense>}
         <div className="qm-shell-main">
           {pageMain}
+          {page !== 'home' && page !== 'notfound' && (
+            <Suspense fallback={null}><NextSteps page={page} setPage={navigate} /></Suspense>
+          )}
           <Suspense fallback={null}><Footer setPage={navigate} /></Suspense>
         </div>
       </div>

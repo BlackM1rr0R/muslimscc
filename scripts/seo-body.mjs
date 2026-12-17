@@ -129,6 +129,8 @@ import { DL_T } from '../src/components/deen/deenText.js'
 import { DL_LEVELS, DL_ISLAM, DL_ISLAM_HADITH, DL_IMAN, DL_IHSAN, DL_RELATION, DL_JIBRIL, DL_HADITH, DL_LESSONS, DL_SRC } from '../src/components/deen/deenData.js'
 import { DL_AR } from '../src/data/deenAyahs.gen.js'
 import { SPACES as DA_SPACES, SPACE_IDS as DA_SPACE_IDS } from '../src/components/domeacoustics/impulse.js'
+import { nextStepsFor } from '../src/data/nextSteps.js'
+import { NEXT_T } from '../src/components/nextSteps/nextStepsText.js'
 
 // detail.js lüğəti glossarySource.js-dən oxuyur (prerender: meta + statik blok)
 setGlossarySource(GLOSSARY_BY_ID)
@@ -1667,7 +1669,28 @@ export function homeBody(lang) {
     `</main></div></div></div>`
 }
 
+/**
+ * "Növbəti addım" — React-dakı zolaqla eyni keçidlər (src/data/nextSteps.js), yalnız siyahı
+ * səhifəsinin (param yoxdur) 5 əsas dildəki statik blokunda: JS icra etməyən robot da görür.
+ * Detal səhifələrinə yazılmır (~45k fayl × bayt — index.html ölçüsü qaydası).
+ */
+export function nextStepsHtml(key, lang) {
+  const keys = nextStepsFor(key)
+  if (!keys.length) return ''
+  const t = NEXT_T[lang] || NEXT_T.en
+  return `<nav class="seo-static__next" aria-label="${esc(t.title)}"><h2>${esc(t.title)}</h2><ul>` +
+    keys.map(k => `<li><a href="${pathFor(k, lang)}">${esc(shortName(k, lang))}</a></li>`).join('') + `</ul></nav>`
+}
+
 export function staticBodyFor(key, lang, param = null) {
+  const body = staticBodyCore(key, lang, param)
+  if (!body || param != null || !LANGS.includes(lang)) return body
+  const next = nextStepsHtml(key, lang)
+  const end = '</main></div>'
+  return next && body.endsWith(end) ? body.slice(0, -end.length) + next + end : body
+}
+
+function staticBodyCore(key, lang, param = null) {
   // Əlavə dildə yalnız mövcud bölmələr (Quran) — src/seo/langs.js
   // Əlavə dildə statik blok yalnız öz məzmunu olan bölmədə (Quran); qalan
   // səhifələri React çəkir (interfeys lüğətlə, məzmun ingiliscə)

@@ -213,3 +213,11 @@
 }
 @keyframes nf-globe-in { from { opacity: 0; } }
 @media (max-width: 480px) { .nf-art .nf-globe { width: 230px; } }
+
+/* "Bəlkə bunu axtarırdınız?" — ünvana ən yaxın bölmələr (NotFoundPage.jsx → suggestForPath).
+   Boş halda konteyner yer tutmur (aria-live üçün həmişə DOM-dadır). */
+.nf-did { margin: 14px auto 0; max-width: 560px; text-align: center; }
+.nf-did:empty { margin: 0; }
+.nf-did__label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: var(--step--1); font-weight: 600; }
+.nf-did__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nf-did__link { --ui-btn-h: 44px; }

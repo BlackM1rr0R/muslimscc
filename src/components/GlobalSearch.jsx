@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue, Fragment } from 'react'
 import { useLang } from '../contexts/LangContext'
-import { INDEXABLE } from '../seo/routes'
+import { INDEXABLE, ALL_LANGS, LANGS as BASE_LANGS, pathFor } from '../seo/routes'
 import { META, shortName, descFor } from '../seo/meta'
 import { NAV_GROUPS, navLabel } from '../data/navigation'
 import { SURAH_AZ } from '../data/surahNamesAz'
@@ -18,6 +18,8 @@ import '../styles/GlobalSearch.css'
 import { pickUi } from '../utils/uiText'
 // D dəstəsi: hələ açılmamış yeni səhifələrin "Yeni" nişanı (mount-dan sonra)
 import { useNewBadges } from '../utils/whatsNewSeen'
+import { buildTerms, fuzzyPages, mergeKeys, pathQuery } from '../utils/didYouMean'
+import { POPULAR_PAGES } from '../data/nextSteps'
 
 // ═══════════════════════════════════════════════════════
 // GlobalSearch — bir sözlə bütün saytda axtarış (komanda paneli)
@@ -120,6 +122,7 @@ const LABELS = {
     noResultsTip: 'Sözü qısaldın və ya başqa sözlə yoxlayın.',
     results: n => `${n} nəticə`,
     hintMove: 'seç', hintOpen: 'aç', hintClose: 'bağla',
+    didYouMean: 'Bəlkə bunu axtarırdınız:', popular: 'Ən çox açılan bölmələr',
   },
   en: {
     isNew: 'New',
@@ -140,6 +143,7 @@ const LABELS = {
     noResultsTip: 'Try a shorter word or a different one.',
     results: n => `${n} results`,
     hintMove: 'select', hintOpen: 'open', hintClose: 'close',
+    didYouMean: 'Did you mean:', popular: 'Popular sections',
   },
   ru: {
     isNew: 'Новое',
@@ -160,6 +164,7 @@ const LABELS = {
     noResultsTip: 'Попробуйте более короткое или другое слово.',
     results: n => `Результатов: ${n}`,
     hintMove: 'выбрать', hintOpen: 'открыть', hintClose: 'закрыть',
+    didYouMean: 'Возможно, вы искали:', popular: 'Популярные разделы',
   },
   ar: {
     isNew: 'جديد',
@@ -180,6 +185,7 @@ const LABELS = {
     noResultsTip: 'جرّب كلمة أقصر أو كلمة أخرى.',
     results: n => `${n} نتيجة`,
     hintMove: 'تنقّل', hintOpen: 'فتح', hintClose: 'إغلاق',
+    didYouMean: 'هل تقصد:', popular: 'الأقسام الأكثر زيارة',
   },
   tr: {
     isNew: 'Yeni',
@@ -200,6 +206,7 @@ const LABELS = {
     noResultsTip: 'Daha kısa ya da farklı bir kelime deneyin.',
     results: n => `${n} sonuç`,
     hintMove: 'seç', hintOpen: 'aç', hintClose: 'kapat',
+    didYouMean: 'Bunu mu demek istediniz:', popular: 'En çok açılan bölümler',
   },
 }
 
@@ -284,6 +291,38 @@ function ensureIndex(lang, data) {
     indexJobs.set(key, job)
   }
   return job
+}
+
+// ── "Bəlkə bunu axtarırdınız?" — 404 səhifəsi və boş nəticə üçün (utils/didYouMean) ──
+// Əvvəl hərf səhvinə dözümlü uyğunluq (səhifənin adı + ünvanının sözləri — dəqiqdir), sonra saytın
+// öz səhifə axtarışı (searchEntries — təsvirdə də axtarır, ona görə ikinci). Ana səhifə təklif olunmur.
+const termsCache = new Map()
+function pageTerms(lang) {
+  if (!termsCache.has(lang)) {
+    const path = Object.fromEntries(INDEXABLE.map(p => [p.key, p.path]))
+    // Başlıq 5 əsas dilin hamısında: ünvana latınca "namaz", "abdest" yazan rus/ərəb dilli ziyarətçi də tapsın
+    termsCache.set(lang, buildTerms(buildPages(lang).map(p => ({
+      key: p.key,
+      texts: [p.title, META[p.key] ? shortName(p.key, lang) : '', ...BASE_LANGS.map(l => navLabel(p.key, l)), path[p.key] || '', p.keywords],
+    }))))
+  }
+  return termsCache.get(lang)
+}
+function suggestFrom(text, lang, pageEntries, max) {
+  const q = prepareQuery(text)
+  const hits = q.valid && pageEntries ? searchEntries(pageEntries, q).map(r => r.item.key) : []
+  return mergeKeys([fuzzyPages(text, pageTerms(lang), max), hits], max, ['home'])
+}
+
+/** Mətn → ən yaxın səhifə açarları (Promise). Səhifə indeksi lazım olsa qurulur. */
+export function suggestPages(text, lang, max = 4) {
+  return ensureIndex(lang, null).then(idx => suggestFrom(text, lang, idx.page, max))
+}
+
+/** Tanınmayan ünvan (404) → ən yaxın səhifə açarları: '/en/zakaat-calc' → ['zakat', …] */
+export function suggestForPath(pathname, lang, max = 4) {
+  const text = pathQuery(pathname, ALL_LANGS)
+  return text ? suggestPages(text, lang, max) : Promise.resolve([])
 }
 
 /** Quranın tam nəşrini yüklə (bir dəfə; brauzer də 24 saat keşləyir). */
@@ -727,6 +766,19 @@ function SearchDialog({ onClose, setPage, initialQuery }) {
   const showResults = q.valid && results
   const noResults = showResults && data && results.total === 0 && !results.quranBusy && !results.quranErr
   const emptyInType = showResults && !noResults && filter !== 'all' && !sections.length
+  // Heç nə tapılmadısa — hərf səhvinə dözümlü "bəlkə bunu" (yalnız səhifələr) + məşhur bölmələr.
+  // Bu keçidlər sorğunu "son axtarışlar"a yazmır (səhv yazılmış söz yadda qalmasın).
+  const pageEntries = index ? index.page : null
+  const didYouMean = useMemo(
+    () => (noResults ? suggestFrom(trimmed, lang, pageEntries, 3) : []),
+    [noResults, trimmed, lang, pageEntries],
+  )
+  const pageLink = (k) => (
+    <a key={k} className="gs-chip gs-chip-soft gs-page-chip" href={pathFor(k, lang)} data-key={k}
+      onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); close(); if (typeof setPage === 'function') setPage(k) }}>
+      <Icon name={k} size={15} fallback={<Icon name="compass" size={15} />} /> {navLabel(k, lang)}
+    </a>
+  )
 
   const renderOption = (r, i, k = 0) => {
     const it = r.item
@@ -963,10 +1015,20 @@ function SearchDialog({ onClose, setPage, initialQuery }) {
               <div className="gs-none-icon" aria-hidden="true"><Icon name="search" size={26} /></div>
               <p className="gs-none-title">{L.noResults(trimmed)}</p>
               <p className="gs-hint">{L.noResultsTip}</p>
+              {didYouMean.length > 0 && (
+                <div className="gs-block gs-did" data-testid="gs-did-you-mean">
+                  <div className="gs-block-head"><span>{L.didYouMean}</span></div>
+                  <div className="gs-suggest">{didYouMean.map(pageLink)}</div>
+                </div>
+              )}
               <div className="gs-suggest">
                 {(pickUi(SUGGEST, lang, 'en')).map(s => (
                   <button key={s} type="button" className="gs-chip gs-chip-soft" onClick={() => pick(s)}>{s}</button>
                 ))}
+              </div>
+              <div className="gs-block gs-popular" data-testid="gs-popular">
+                <div className="gs-block-head"><span>{L.popular}</span></div>
+                <div className="gs-suggest">{POPULAR_PAGES.filter(k => !didYouMean.includes(k)).slice(0, 6).map(pageLink)}</div>
               </div>
             </div>
           )}

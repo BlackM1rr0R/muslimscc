@@ -17,7 +17,7 @@
 // ═══════════════════════════════════════════════════════
 
 import { BRAND } from '../config/brand.js'
-import { pickUi } from '../utils/uiText'
+import { pickUi } from '../utils/uiText.js'
 
 // ── Qruplar ──────────────────────────────────────────
 // key   — qrupun daxili adı (localStorage-da açıq qrupları yadda saxlamaq üçün)
