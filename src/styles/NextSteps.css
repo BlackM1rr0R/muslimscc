@@ -1,0 +1,25 @@
+/* "Növbəti addım" zolağı (components/nextSteps/NextSteps.jsx) — səhifə ilə footer arasında.
+   Kafellər ui.css → .ui-list--tiles; burada yalnız başlıq sətri və axtarış düyməsi. */
+.qm-next {
+  border-top: 1px solid var(--line);
+}
+.qm-next__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3, 12px);
+  margin-bottom: var(--space-4, 16px);
+}
+.qm-next__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.qm-next__titles .ui-title { margin: 0; }
+/* Barmaq üçün 44px */
+.qm-next__search {
+  --ui-btn-h: 44px;
+  flex-shrink: 0;
+}
