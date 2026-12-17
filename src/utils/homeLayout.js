@@ -23,7 +23,8 @@ export const LAYOUT_EVENT = 'mcc-homelayout'
 // 'now' — "İndi sizin üçün" (components/home/NowForYou): günün vaxtına uyğun təkliflər
 // 'stories' (Günün hekayələri) çıxarıldı (2026-12-11): eyni dördlük ən yuxarıdakı «Günün oxusu» blokundadır
 // (components/home/DailyRead); köhnə saxlanmış sıradakı 'stories' id-si sanitizeLayout-da atılır
-export const HOME_SECTIONS = ['tawheed', 'now', 'today', 'myday', 'wird', 'quick', 'daystory', 'start', 'feats', 'names']
+// 'collections' — mövzu topluları (components/home/HomeCollections, 2026-12-17): Ramazan, Siyər, Həcc…
+export const HOME_SECTIONS = ['tawheed', 'now', 'today', 'myday', 'wird', 'quick', 'collections', 'daystory', 'start', 'feats', 'names']
 // B «Günəş yolu relsi»: ana səhifənin dayanacaqları (hero — Sübh; bölmələr görünən sıraya görə qalanlara bölünür)
 export const SUN_STOPS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
 // "Bu gün" panelinin kartları. 'hadith' və 'ayah' (2026-12-11) «Günün oxusu» blokuna köçdü —

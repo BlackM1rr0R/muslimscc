@@ -8,6 +8,14 @@
 .my-hl__lead { color: var(--text-secondary); margin: 0 0 12px; }
 .my-hl__h { font-size: var(--step-0); margin: 18px 0 8px; color: var(--text-strong); }
 .my-hl__note { display: flex; gap: 6px; align-items: center; color: var(--text-secondary); font-size: var(--step--1); margin-block-start: 14px; }
+/* «Məqsədim» — ilk gəlişdəki yol seçimi (utils/homeNudge); radio düymələr, 44 px sətir */
+.my-hl__goal { border: 0; margin: 0; padding: 0; min-width: 0; }
+.my-hl__goal .my-hl__h { padding: 0; }
+.my-hl__goal .my-hl__note { margin-block: 0 8px; }
+.my-hl__goals { display: flex; flex-wrap: wrap; gap: 6px; }
+.my-hl__goal-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-1); color: var(--text-body); font-size: var(--step--1); cursor: pointer; }
+.my-hl__goal-opt:has(input:checked) { border-color: var(--brand); background: var(--brand-soft, var(--surface-2)); color: var(--text-strong); }
+.my-hl__goal-opt input { accent-color: var(--brand); margin: 0; }
 .my-order { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .my-order__row {
   display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 10px;

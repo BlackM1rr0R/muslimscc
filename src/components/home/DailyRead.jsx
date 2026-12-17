@@ -20,6 +20,9 @@
 //   • Zikr sayğacı zikr səhifəsinin yaddaşını işlədir: 'dhikr_session' (seçilmiş zikr + say —
 //     /dhikr eyni yerdən davam edir), 'dhikr_daily_v1' (utils/myDay), 'dhikr_count_total',
 //     Tirmizi 3464 üçün xurma bağı (utils/palms). Yaddaş yalnız mount-dan sonra oxunur.
+//   • «Bu günün kiçik addımı» (2026-12-17): dörd kartdan biri günə görə növbə ilə (dailyIndex) seçilir —
+//     başlıqdakı düymə həmin karta aparır, kartda «edildi» işarəsi var ('daily_small_v1' = günün nömrəsi,
+//     yalnız bu cihaz). «Tam oxu» keçidi və ya zikrin tamamlanması da işarələyir. Yeni mətn yoxdur.
 // ═══════════════════════════════════════════════════════
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -29,7 +32,7 @@ import AyahAudio, { parseRef } from '../AyahAudio'
 import { pathFor } from '../../seo/routes'
 import { isPlainClick } from '../PageLink'
 import { readDailyPools } from '../../utils/dailyPoolsStore'
-import { buildDailyRead, dayNumber } from '../../utils/dailyItems'
+import { buildDailyRead, dayNumber, smallOfDay, DAILY_KINDS } from '../../utils/dailyItems'
 import { localizeSource } from '../../utils/sourceNames'
 import { whenIdle } from '../../utils/idle'
 import { pickUi } from '../../utils/uiText'
@@ -69,6 +72,7 @@ const LABELS = {
     more: { ayah: 'Ayəni oxu', hadith: 'Tam oxu', dua: 'Daha çox dua', dhikr: 'Zikr sayğacına keç' },
     copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş', shared: 'Keçid kopyalandı',
     tap: 'Saymaq üçün toxunun', done: 'Tamamlandı! Allah qəbul etsin.',
+    small: (k) => `Bu günün kiçik addımı: ${k}`, smallDone: 'Bu günün kiçik addımı atıldı', mark: 'Edildi kimi qeyd et', marked: 'Edildi', smallOk: 'Qeyd olundu. Allah qəbul etsin.',
   },
   en: {
     title: 'Today’s reading',
@@ -76,6 +80,7 @@ const LABELS = {
     more: { ayah: 'Read the verse', hadith: 'Read in full', dua: 'More duas', dhikr: 'Open dhikr counter' },
     copy: 'Copy', copied: 'Copied', share: 'Share', shared: 'Link copied',
     tap: 'Tap to count', done: 'Completed! May Allah accept it.',
+    small: (k) => `Today’s one small thing: ${k}`, smallDone: 'Today’s small thing is done', mark: 'Mark as done', marked: 'Done', smallOk: 'Marked as done. May Allah accept it.',
   },
   ru: {
     title: 'Чтение дня',
@@ -83,6 +88,7 @@ const LABELS = {
     more: { ayah: 'Читать аят', hadith: 'Читать полностью', dua: 'Больше дуа', dhikr: 'Открыть счётчик зикра' },
     copy: 'Копировать', copied: 'Скопировано', share: 'Поделиться', shared: 'Ссылка скопирована',
     tap: 'Нажмите, чтобы считать', done: 'Завершено! Да примет Аллах.',
+    small: (k) => `Маленькое дело на сегодня: ${k}`, smallDone: 'Маленькое дело на сегодня сделано', mark: 'Отметить как сделанное', marked: 'Сделано', smallOk: 'Отмечено. Да примет Аллах.',
   },
   ar: {
     title: 'قراءة اليوم',
@@ -90,6 +96,7 @@ const LABELS = {
     more: { ayah: 'اقرأ الآية', hadith: 'اقرأ كاملًا', dua: 'المزيد من الأدعية', dhikr: 'افتح عداد الذكر' },
     copy: 'نسخ', copied: 'تم النسخ', share: 'مشاركة', shared: 'تم نسخ الرابط',
     tap: 'اضغط للعدّ', done: 'تمّ! تقبّل الله منك.',
+    small: (k) => `عمل صغير لهذا اليوم: ${k}`, smallDone: 'تمّ العمل الصغير لهذا اليوم', mark: 'علّم كمُنجَز', marked: 'مُنجَز', smallOk: 'تم التسجيل. تقبّل الله منك.',
   },
   tr: {
     title: 'Günün okuması',
@@ -97,10 +104,16 @@ const LABELS = {
     more: { ayah: 'Ayeti oku', hadith: 'Tamamını oku', dua: 'Daha fazla dua', dhikr: 'Zikir sayacına git' },
     copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş', shared: 'Bağlantı kopyalandı',
     tap: 'Saymak için dokunun', done: 'Tamamlandı! Allah kabul etsin.',
+    small: (k) => `Bugünün küçük adımı: ${k}`, smallDone: 'Bugünün küçük adımı atıldı', mark: 'Yapıldı olarak işaretle', marked: 'Yapıldı', smallOk: 'İşaretlendi. Allah kabul etsin.',
   },
 }
 
-const ORDER = ['ayah', 'hadith', 'dua', 'dhikr']
+const ORDER = DAILY_KINDS
+// «Bu günün kiçik addımı»: hansı kart (günə görə növbə ilə) və bu gün edildimi (yalnız bu cihaz)
+const SMALL_KEY = 'daily_small_v1'
+const readSmall = (day) => { try { return localStorage.getItem(SMALL_KEY) === String(day) } catch { return false } }
+const writeSmall = (day) => { try { if (day == null) localStorage.removeItem(SMALL_KEY); else localStorage.setItem(SMALL_KEY, String(day)) } catch { /* yaddaş bağlıdır */ } }
+const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return true } }
 const ICON = { ayah: 'quran', hadith: 'hadith', dua: 'duas', dhikr: 'dhikr' }
 
 // ── Zikr sayğacı: zikr səhifəsinin yaddaşı (pages/DhikrPage.jsx ilə eyni açarlar və forma) ──
@@ -137,6 +150,10 @@ export default function DailyRead() {
   const [status, setStatus] = useState('')
   // Zikr sayı — yaddaş yalnız mount-dan sonra (prerender / ilk render ilə uyğunsuzluq olmasın)
   const [count, setCount] = useState(0)
+  // «Kiçik addım» edildimi — yaddaş yalnız mount-dan sonra
+  const [smallDone, setSmallDone] = useState(false)
+  const small = smallOfDay(day)
+  useEffect(() => { setSmallDone(readSmall(day)) }, [day])
 
   // Nəvəvi hədisləri (yükləmə render-in əvvəlində başlayıb)
   useEffect(() => {
@@ -201,6 +218,25 @@ export default function DailyRead() {
     return [l.kind[type], it.name, it.ar, it.text, src, `${window.location.origin}${hrefOf(type, it)}`].filter(Boolean).join('\n\n')
   }
   const announce = (msg) => { setStatus(''); requestAnimationFrame(() => setStatus(msg)) }
+  const markSmall = (quiet = false) => {
+    if (smallDone) return
+    writeSmall(day)
+    setSmallDone(true)
+    if (!quiet) announce(l.smallOk)
+  }
+  // Düymə — açar (aria-pressed): təkrar basanda işarə götürülür
+  const toggleSmall = () => {
+    if (!smallDone) { markSmall(); return }
+    writeSmall(null)
+    setSmallDone(false)
+  }
+  // Başlıqdakı düymə: zolağı həmin karta sürüşdür və fokusu kartın keçidinə ver
+  const goSmall = () => {
+    const card = document.querySelector(`[data-testid="dr-${small}"]`)
+    if (!card) return
+    try { card.scrollIntoView({ block: 'nearest', inline: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }) } catch { /* köhnə brauzer */ }
+    card.querySelector('a.hp-dr__more')?.focus({ preventScroll: true })
+  }
   const copyItem = async (type, it) => {
     try {
       await navigator.clipboard.writeText(plain(type, it))
@@ -230,15 +266,16 @@ export default function DailyRead() {
     const next = nextSession(readSession(), dIdx, target, entry)
     writeSession(next)
     setCount(next.count)
-    if (next.count === target) { haptic(40); announce(l.done) }
+    if (next.count === target) { haptic(40); announce(l.done); if (small === 'dhikr') markSmall(true) }
   }
 
   const card = (type) => {
     const it = items[type]
     const ttlId = `hp-dr-${type}`
     const href = hrefOf(type, it)
+    const isSmall = type === small
     return (
-      <article className={`ui-card hp-dr__card hp-dr__card--${type}`} aria-labelledby={ttlId} data-testid={`dr-${type}`}>
+      <article className={`ui-card hp-dr__card hp-dr__card--${type}${isSmall ? ' hp-dr__card--small' : ''}`} aria-labelledby={ttlId} data-testid={`dr-${type}`}>
         <div className="hp-dr__top">
           <h3 id={ttlId} className="hp-dr__kind"><Icon name={ICON[type]} size={16} /> {l.kind[type]}</h3>
           {type === 'ayah' && it && <AyahAudio refText={it.source} className="hp-dr__listen" />}
@@ -269,10 +306,16 @@ export default function DailyRead() {
               </button>
             )}
             <div className="hp-dr__foot">
-              <a className="ui-link hp-dr__more" href={href} onClick={go(href)}>
+              <a className="ui-link hp-dr__more" href={href} onClick={(e) => { if (isSmall) markSmall(true); go(href)(e) }}>
                 {l.more[type]} <Icon name="arrow" size={14} className="ui-link__arrow ui-flip-rtl" />
               </a>
               <span className="hp-dr__acts">
+                {isSmall && (
+                  <button type="button" className={`hp-dr__ib hp-dr__mark${smallDone ? ' is-on' : ''}`} onClick={toggleSmall} aria-pressed={smallDone}
+                    aria-label={`${l.mark}: ${l.kind[type]}`} title={smallDone ? l.marked : l.mark} data-testid="dr-small-done">
+                    <Icon name="check" size={18} strokeWidth={smallDone ? 2.4 : 1.75} />
+                  </button>
+                )}
                 <button type="button" className="hp-dr__ib" onClick={() => copyItem(type, it)} aria-label={`${l.copy}: ${l.kind[type]}`} title={l.copy}>
                   <Icon name={flash === `copy-${type}` ? 'check' : 'copy'} size={18} />
                 </button>
@@ -298,6 +341,10 @@ export default function DailyRead() {
       <div className="ui-container">
         <div className="hp-dr__head">
           <h2 id="hp-dr-ttl" className="hp-dr__ttl"><Icon name="sparkle" size={18} /> {l.title}</h2>
+          <button type="button" className={`hp-dr__small${smallDone ? ' is-done' : ''}`} onClick={goSmall} data-testid="dr-small">
+            <Icon name={smallDone ? 'check' : 'target'} size={14} />
+            <span className="hp-dr__small-tx">{smallDone ? l.smallDone : l.small(l.kind[small])}</span>
+          </button>
         </div>
         <ul className="hp-dr__track">
           {ORDER.map((type) => <li key={type} className="hp-dr__item">{card(type)}</li>)}

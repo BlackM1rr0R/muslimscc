@@ -26,6 +26,10 @@ export function dayNumber(d = new Date()) {
 export const dailyIndex = (len, day, offset = 0) =>
   len > 0 ? ((((day + offset) % len) + len) % len) : -1
 
+/** «Günün oxusu»nun dörd kartı (sıra) və «bu günün kiçik addımı» — günə görə növbə ilə biri */
+export const DAILY_KINDS = ['ayah', 'hadith', 'dua', 'dhikr']
+export const smallOfDay = (day) => DAILY_KINDS[dailyIndex(DAILY_KINDS.length, day)]
+
 const pick = (pool, day, offset = 0) => {
   const i = dailyIndex(pool?.length || 0, day, offset)
   return i < 0 ? null : pool[i]

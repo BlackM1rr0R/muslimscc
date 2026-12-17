@@ -55,6 +55,7 @@ const CV = {
   tw:    { '--cv-h': '1800px' },   // + «Bu günün şərti» kartı (ölçülüb: 1440px — ~1720, 360px — ~2200–2400)
   names: { '--cv-h': '680px' },
   cta:   { '--cv-h': '420px' },
+  coll:  { '--cv-h': '440px' },
 }
 // «Günün oxusu» (günün ayəsi, hədisi, duası, zikri — 2026-12-11, əvvəlki «Günün xatırlatmaları» zolağının
 // yerinə) — tənbəl yüklənir; yer tutucu (skeleton) hündürlüyü əvvəlcədən saxlayır.
@@ -100,6 +101,11 @@ const JumuahCard = lazy(() => import('../components/home/JumuahCard').catch(() =
 // H1: şəxsi ana səhifə — redaktor yalnız düyməyə basanda yüklənir; vird kartı (H2) — bölməyə yaxınlaşanda
 const HomeLayoutEditor = lazy(() => import('../components/my/HomeLayoutEditor'))
 const HomeWird = lazy(() => import('../components/my/HomeWird').catch(() => ({ default: () => null })))
+// Sakit kart (2026-12-17): ilk gəlişdə «Nədən başlamaq istəyirsiniz?» və ya yeni həftədə «Ötən həftəniz» —
+// eyni anda yalnız biri; yaddaş mount-dan sonra oxunur (components/home/HomeNudge). Boş vaxtda yüklənir.
+const HomeNudge = lazy(lazyWhenIdle(() => import('../components/home/HomeNudge').catch(() => ({ default: () => null }))))
+// Mövzu topluları (Ramazan, Siyər, Həcc, uşaqlar, irs…) — bölməyə yaxınlaşanda
+const HomeCollections = lazy(() => import('../components/home/HomeCollections').catch(() => ({ default: () => null })))
 // B «Günəş yolu relsi» (2026-11-29): Sübhdən İşaya dayanacaqlar — geniş ekranda yan rels («Bu səhifədə»
 // linkləri), telefonda başlığın altında üfüq zolağı. Boş vaxtda yüklənir; prerender-də yoxdur (bəzək + naviqasiya)
 // «Səma saatı» (2026-11-29): hero-nun arxasında bu günün günəş qövsü (PrayerSky) — Nur xatəminin yerinə; boş vaxtda
@@ -546,6 +552,11 @@ export default function HomePage({ setPage }) {
       </section>
       </>
     ),
+    collections: (
+      <DeferRender height={CV.coll['--cv-h']} idle={false} rootMargin={NEAR}>
+        <Suspense fallback={<Ph h={CV.coll} />}><HomeCollections /></Suspense>
+      </DeferRender>
+    ),
     daystory: (
       <>
       {/* ═══ BİR GÜN — sürüşdükcə açılan hekayə (Sübh → İşa) ═══ */}
@@ -669,6 +680,7 @@ export default function HomePage({ setPage }) {
           <Icon name="edit" className="ui-btn__icon" /> {l.customize}
         </button>
       </div>
+      <Suspense fallback={null}><HomeNudge /></Suspense>
       {editOpen && (
         <Suspense fallback={null}>
           <HomeLayoutEditor onClose={() => setEditOpen(false)} />
