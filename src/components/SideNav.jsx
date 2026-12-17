@@ -777,12 +777,15 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   }, [open, isRail, rowStore])
 
   // Süzgəc indeksi: 5 dilin adları (əlavə dildə "en" yerində tərcümədir — dil dəyişəndə yenidən)
+  // PERFORMANS (2026-12-17): indeks yalnız süzgəcə ilk hərf yazılanda qurulur — əvvəl yan panelin hər
+  // açılışında (telefonda boş vaxtda əvvəlcədən) ~200 ad normallaşdırılırdı (CPU ×4-də 40–60 ms, prof.cjs).
+  const hasQuery = query.trim() !== ''
   const filterIndex = useMemo(
-    () => buildFilterIndex(NAV_ITEMS),
+    () => (hasQuery ? buildFilterIndex(NAV_ITEMS) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lang, siteLang],
+    [lang, siteLang, hasQuery],
   )
-  const matches = useMemo(() => (query.trim() ? filterKeys(filterIndex, query) : null), [filterIndex, query])
+  const matches = useMemo(() => (filterIndex ? filterKeys(filterIndex, query) : null), [filterIndex, query])
   const filtering = matches !== null
   useEffect(() => {
     if (matches === null) return
