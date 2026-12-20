@@ -63,11 +63,46 @@
   ],
   "screenshots": [
     {
-      "src": "/og-image.png",
-      "sizes": "1200x630",
-      "type": "image/png",
+      "src": "/screenshots/home-narrow.webp",
+      "sizes": "540x1170",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Ana səhifə: növbəti namaz və günün ayəsi"
+    },
+    {
+      "src": "/screenshots/prayer-narrow.webp",
+      "sizes": "540x1170",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Namaz vaxtları və aylıq cədvəl"
+    },
+    {
+      "src": "/screenshots/quran-narrow.webp",
+      "sizes": "540x1170",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Quran: oxu və dinlə"
+    },
+    {
+      "src": "/screenshots/duas-narrow.webp",
+      "sizes": "540x1170",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Gündəlik dualar və zikrlər"
+    },
+    {
+      "src": "/screenshots/home-wide.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
       "form_factor": "wide",
       "label": "Muslims.cc — İslami platforma"
+    },
+    {
+      "src": "/screenshots/prayer-wide.webp",
+      "sizes": "1280x800",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Namaz vaxtları — masaüstü görünüş"
     }
   ],
   "shortcuts": [

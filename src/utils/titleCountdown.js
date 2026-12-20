@@ -4,7 +4,10 @@
 // Yalnız vərəq gizli olanda yazılır (görünəndə səhifə özü geri sayımı göstərir; axtarış robotu
 // və testlər əsl başlığı görür), dəqiqədə ən çox bir dəfə dəyişir, qayıdanda əsl başlıq bərpa olunur.
 // İşlədən: hooks/useTitleCountdown (PrayerPage). tests/unit/title-countdown.test.js
+// 44 əlavə dil: interfeys dili 'en'-dir — ingiliscə ifadə txt() ilə lüğətdən tərcümə olunur
+// (scripts/extract-ui-strings.mjs bu faylı oxuyur → "{0}: {1} left" açarı, src/i18n/<dil>.json).
 // ═══════════════════════════════════════════════════════
+import { txt } from './uiText.js'
 
 const LEFT = {
   az: (name, hm) => `${name}: ${hm} qaldı`,
@@ -23,8 +26,9 @@ export function hmLeft(ms) {
 /** Başlığın önündəki hissə; ad və ya vaxt yoxdursa '' */
 export function countdownLabel(name, msLeft, lang) {
   if (!name || !Number.isFinite(msLeft) || msLeft < 0) return ''
-  const f = LEFT[lang] || LEFT.en
-  return f(name, hmLeft(msLeft))
+  const f = LEFT[lang]
+  // Əlavə dil (və ya tanınmayan dil) — ingiliscə ifadə lüğətlə; lüğət yoxdursa olduğu kimi
+  return f && lang !== 'en' ? f(name, hmLeft(msLeft)) : txt(LEFT.en(name, hmLeft(msLeft)))
 }
 
 export const TITLE_SEP = ' · '

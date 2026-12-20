@@ -121,3 +121,8 @@ html.a11y-high-contrast .qpr-ref, html.a11y-high-contrast .qpr-fact { border: 1p
   .qpr-b[aria-pressed="true"] { color: HighlightText; forced-color-adjust: none; }
   .qpr-strip__bar { fill: CanvasText; }
 }
+
+/* Eyni peyğəmbər başqa bölmələrdə (/history, /seerah) — yalnız keçidlər */
+.qpr-cross { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border, rgba(0,0,0,.08)); }
+.qpr-cross a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.qpr-cross svg { flex: none; }

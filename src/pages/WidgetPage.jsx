@@ -69,7 +69,7 @@ const LABELS = {
     title: 'Sayt üçün namaz vaxtları bloku',
     lead: 'Öz saytınıza bir sətirlik kodla bugünkü namaz vaxtlarını və növbəti namaza geri sayımı əlavə edin. Pulsuzdur, reklamsızdır, kukisiz işləyir.',
     genTitle: 'Kodu hazırlayın',
-    city: 'Şəhər', language: 'Dil', theme: 'Görünüş', light: 'İşıqlı', dark: 'Qaranlıq',
+    city: 'Şəhər', language: 'Dil', theme: 'Görünüş', light: 'İşıqlı', dark: 'Qaranlıq', size: 'Ölçü', sizeSm: 'Kiçik', sizeMd: 'Orta', sizeLg: 'Böyük',
     preview: 'Canlı görünüş', previewLoading: 'Yüklənir...', previewError: 'Bloku yükləmək alınmadı.',
     codeTitle: 'Yerləşdirmə kodu',
     codeHint: 'Bu kodu saytınızın HTML-ində blokun görünəcəyi yerə yapışdırın.',
@@ -87,6 +87,7 @@ const LABELS = {
       label: 'Blokda göstəriləcək ad',
       lang: 'Dil',
       theme: 'Görünüş: işıqlı və ya qaranlıq',
+      size: 'Ölçü: kiçik (dar sütun), orta və ya böyük',
     },
     iframeTitle: 'Başqa yol:',
     iframeText: 'Saytınıza skript əlavə etmək mümkün deyilsə, məscid ekranının yığcam görünüşünü çərçivə kodu ilə yerləşdirin. Orada iqamə vaxtları da göstərilir.',
@@ -102,7 +103,7 @@ const LABELS = {
     title: 'Prayer times widget',
     lead: 'Add today’s prayer times and a countdown to the next prayer to your own website with a single line of code. Free, ad-free and cookie-free.',
     genTitle: 'Build your code',
-    city: 'City', language: 'Language', theme: 'Appearance', light: 'Light', dark: 'Dark',
+    city: 'City', language: 'Language', theme: 'Appearance', light: 'Light', dark: 'Dark', size: 'Size', sizeSm: 'Small', sizeMd: 'Medium', sizeLg: 'Large',
     preview: 'Live preview', previewLoading: 'Loading...', previewError: 'Couldn’t load the widget.',
     codeTitle: 'Embed code',
     codeHint: 'Paste this code into your site’s HTML where the widget should appear.',
@@ -120,6 +121,7 @@ const LABELS = {
       label: 'Name shown in the widget',
       lang: 'Language',
       theme: 'Appearance: light or dark',
+      size: 'Size: small (narrow column), medium or large',
     },
     iframeTitle: 'Alternative:',
     iframeText: 'If you can’t add a script to your site, embed the compact view of the mosque display with an iframe. It also shows iqamah times.',
@@ -135,7 +137,7 @@ const LABELS = {
     title: 'Виджет времени намаза',
     lead: 'Добавьте на свой сайт сегодняшнее время намаза и обратный отсчёт до следующего намаза одной строкой кода. Бесплатно, без рекламы и без файлов куки.',
     genTitle: 'Подготовьте код',
-    city: 'Город', language: 'Язык', theme: 'Оформление', light: 'Светлое', dark: 'Тёмное',
+    city: 'Город', language: 'Язык', theme: 'Оформление', light: 'Светлое', dark: 'Тёмное', size: 'Размер', sizeSm: 'Маленький', sizeMd: 'Средний', sizeLg: 'Большой',
     preview: 'Предпросмотр', previewLoading: 'Загрузка...', previewError: 'Не удалось загрузить виджет.',
     codeTitle: 'Код для вставки',
     codeHint: 'Вставьте этот код в HTML вашего сайта там, где должен появиться виджет.',
@@ -154,6 +156,7 @@ const LABELS = {
       label: 'Название, показываемое в виджете',
       lang: 'Язык',
       theme: 'Оформление: светлое или тёмное',
+      size: 'Размер: маленький (узкая колонка), средний или большой',
     },
     iframeTitle: 'Альтернатива:',
     iframeText: 'Если на сайт нельзя добавить скрипт, встройте компактный вид экрана мечети через встроенный фрейм. В нём также показывается время икамы.',
@@ -169,7 +172,7 @@ const LABELS = {
     title: 'أداة مواقيت الصلاة',
     lead: 'أضف مواقيت الصلاة لهذا اليوم والعدّ التنازلي للصلاة القادمة إلى موقعك بسطر واحد من الشيفرة. مجانية، بلا إعلانات، وبلا ملفات تعريف الارتباط.',
     genTitle: 'جهّز الشيفرة',
-    city: 'المدينة', language: 'اللغة', theme: 'المظهر', light: 'فاتح', dark: 'داكن',
+    city: 'المدينة', language: 'اللغة', theme: 'المظهر', light: 'فاتح', dark: 'داكن', size: 'الحجم', sizeSm: 'صغير', sizeMd: 'متوسط', sizeLg: 'كبير',
     preview: 'معاينة مباشرة', previewLoading: 'جارٍ التحميل...', previewError: 'تعذّر تحميل الأداة.',
     codeTitle: 'شيفرة التضمين',
     codeHint: 'الصق هذه الشيفرة في صفحة موقعك حيث تريد أن تظهر الأداة.',
@@ -188,6 +191,7 @@ const LABELS = {
       label: 'الاسم الظاهر في الأداة',
       lang: 'اللغة',
       theme: 'المظهر: فاتح أو داكن',
+      size: 'الحجم: صغير (عمود ضيق) أو متوسط أو كبير',
     },
     iframeTitle: 'بديل:',
     iframeText: 'إن لم يكن بالإمكان إضافة سكربت إلى موقعك، فضمّن العرض المختصر لشاشة المسجد بإطار مضمّن. ويعرض أيضًا أوقات الإقامة.',
@@ -204,7 +208,7 @@ const LABELS = {
     title: 'Namaz vakitleri aracı',
     lead: 'Kendi sitenize tek satır kodla bugünün namaz vakitlerini ve sıradaki namaza geri sayımı ekleyin. Ücretsiz, reklamsız ve çerezsiz.',
     genTitle: 'Kodu hazırlayın',
-    city: 'Şehir', language: 'Dil', theme: 'Görünüm', light: 'Açık', dark: 'Koyu',
+    city: 'Şehir', language: 'Dil', theme: 'Görünüm', light: 'Açık', dark: 'Koyu', size: 'Boyut', sizeSm: 'Küçük', sizeMd: 'Orta', sizeLg: 'Büyük',
     preview: 'Canlı önizleme', previewLoading: 'Yükleniyor...', previewError: 'Araç yüklenemedi.',
     codeTitle: 'Yerleştirme kodu',
     codeHint: 'Bu kodu sitenizin HTML’inde aracın görüneceği yere yapıştırın.',
@@ -222,6 +226,7 @@ const LABELS = {
       label: 'Araçta gösterilecek ad',
       lang: 'Dil',
       theme: 'Görünüm: açık ya da koyu',
+      size: 'Boyut: küçük (dar sütun), orta veya büyük',
     },
     iframeTitle: 'Alternatif:',
     iframeText: 'Sitenize betik eklemek mümkün değilse cami ekranının sade görünümünü iframe ile yerleştirin. Orada kamet vakitleri de gösterilir.',
@@ -246,22 +251,26 @@ const ATTRS = [
   { key: 'label', code: 'data-label', ex: 'Bakı' },
   { key: 'lang', code: 'data-lang', ex: 'az · en · ru · ar · tr' },
   { key: 'theme', code: 'data-theme', ex: 'light · dark' },
+  { key: 'size', code: 'data-size', ex: 'sm · md · lg' },
 ]
+const SIZES = ['sm', 'md', 'lg']
 
 const CITY_BY_ID = new Map(PRAYER_CITIES.map(c => [c.id, c]))
 const attrEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 /** Seçimdən vidcetin parametrləri. */
-function widgetOpts(cityId, lang, theme) {
+function widgetOpts(cityId, lang, theme, size = 'md') {
   const c = CITY_BY_ID.get(cityId) || CITY_BY_ID.get('Baku')
   const label = pickUi(c.label, lang, 'en')
+  // Orta ölçü susmadır — kodda yazılmır (qısa qalsın)
+  const sz = size === 'sm' || size === 'lg' ? size : ''
   return c.country === 'AZ'
-    ? { city: c.id, lang, theme, label }
-    : { lat: String(c.lat), lng: String(c.lng), tz: c.tz, lang, theme, label }
+    ? { city: c.id, lang, theme, size: sz, label }
+    : { lat: String(c.lat), lng: String(c.lng), tz: c.tz, lang, theme, size: sz, label }
 }
 
 function embedCode(opts) {
-  const order = ['city', 'lat', 'lng', 'tz', 'label', 'lang', 'theme']
+  const order = ['city', 'lat', 'lng', 'tz', 'label', 'lang', 'theme', 'size']
   const attrs = order.filter(k => opts[k]).map(k => `data-${k}="${attrEsc(opts[k])}"`).join(' ')
   return `<script src="${SITE}${SCRIPT_SRC}" ${attrs} async></script>`
 }
@@ -322,9 +331,10 @@ export default function WidgetPage({ setPage }) {
   })
   const [wLang, setWLang] = useState(lang)
   const [theme, setTheme] = useState('light')
+  const [size, setSize] = useState('md')
   useEffect(() => { setWLang(lang) }, [lang])
 
-  const opts = useMemo(() => widgetOpts(city, wLang, theme), [city, wLang, theme])
+  const opts = useMemo(() => widgetOpts(city, wLang, theme, size), [city, wLang, theme, size])
   const code = useMemo(() => embedCode(opts), [opts])
   const tvQuery = useMemo(() => iframeQuery(city, wLang, theme), [city, wLang, theme])
   const iframeCode = `<iframe src="${SITE}${TV_PATH}?${attrEsc(tvQuery)}" width="100%" height="${IFRAME_H}" style="border:0;border-radius:12px" title="${attrEsc(l.iframeTitleAttr)}" loading="lazy"></iframe>`
@@ -438,6 +448,17 @@ export default function WidgetPage({ setPage }) {
                 <button type="button" role="radio" aria-checked={theme === 'dark'} onClick={() => setTheme('dark')}>
                   <Icon name="moon" size={16} /> {l.dark}
                 </button>
+              </div>
+            </div>
+
+            <div className="ui-field">
+              <span className="ui-field__label" id="wg-size-l">{l.size}</span>
+              <div className="ui-segmented wg-seg" role="radiogroup" aria-labelledby="wg-size-l" data-testid="wg-size">
+                {SIZES.map(k => (
+                  <button key={k} type="button" role="radio" aria-checked={size === k} onClick={() => setSize(k)} data-size={k}>
+                    {l[k === 'sm' ? 'sizeSm' : k === 'lg' ? 'sizeLg' : 'sizeMd']}
+                  </button>
+                ))}
               </div>
             </div>
           </div>

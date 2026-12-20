@@ -56,7 +56,10 @@ const CV = {
   names: { '--cv-h': '680px' },
   cta:   { '--cv-h': '420px' },
   coll:  { '--cv-h': '440px' },
+  awd:   { '--cv-h': '520px' },
 }
+// «Günün Quran sözü» (components/home/ArabicWordOfDay) — öz chunk-ı, bölməyə yaxınlaşanda
+const ArabicWordOfDay = lazy(() => import('../components/home/ArabicWordOfDay'))
 // «Günün oxusu» (günün ayəsi, hədisi, duası, zikri — 2026-12-11, əvvəlki «Günün xatırlatmaları» zolağının
 // yerinə) — tənbəl yüklənir; yer tutucu (skeleton) hündürlüyü əvvəlcədən saxlayır.
 // Hovuzlar YALNIZ cari dildə (utils/dailyPoolsStore → "daily-pools-<dil>" chunk-ı, ~15 KB gzip) —
@@ -555,6 +558,11 @@ export default function HomePage({ setPage }) {
     collections: (
       <DeferRender height={CV.coll['--cv-h']} idle={false} rootMargin={NEAR}>
         <Suspense fallback={<Ph h={CV.coll} />}><HomeCollections /></Suspense>
+      </DeferRender>
+    ),
+    arabicword: (
+      <DeferRender height={CV.awd['--cv-h']} idle={false} rootMargin={NEAR}>
+        <Suspense fallback={<Ph h={CV.awd} />}><ArabicWordOfDay /></Suspense>
       </DeferRender>
     ),
     daystory: (

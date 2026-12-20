@@ -795,7 +795,15 @@
   html.pp-print-month .pp-month-table { font-size: 10pt; color: #000; }
   html.pp-print-month .pp-month-table thead th { position: static; }
   html.pp-print-month .pp-month-table tr > * { padding-block: 3px; color: #000 !important; }
+  /* Bir A4 vərəqə sığsın: kiçik kənar, sətir bölünmür, cümə günləri boz fonla (rəngsiz çapda da seçilir) */
+  html.pp-print-month .pp-month-table tr { break-inside: avoid; }
+  html.pp-print-month .pp-month-table tr.is-friday > * { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.pp-print-month .pp-month-table tr.is-past > * { opacity: 1 !important; }
+  html.pp-print-month .pp-print-meta { display: block !important; margin: 0 0 6px; font-size: 9pt; color: #333 !important; }
+  html.pp-print-month .pp-month-swap { overflow: visible !important; }
 }
+@media print { @page { margin: 12mm; } }
+.pp-print-meta { display: none; }
 /* :has dəstəklənirsə gizli bölmələr yer də tutmasın — boş çap səhifəsi qalmasın */
 @media print {
   @supports selector(:has(a)) {

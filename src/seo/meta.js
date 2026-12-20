@@ -1846,6 +1846,18 @@ export const META = {
     ar: { t: 'حقيبة المسافر المسلم — القبلة ومواقيت الصلاة وفرق التوقيت',
           d: 'اختر وجهتك: اتجاه القبلة هناك، ومواقيت الصلاة في يوم السفر، وفرق التوقيت عن بلدك، والبحث عن المساجد والحلال، ودرس صلاة المسافر.' },
   },
+  myprogress: {
+    az: { t: 'Mənim irəliləyişim — Quran, namaz, qəza, hifz bir yerdə',
+          d: 'Saytdakı öz qeydləriniz bir səhifədə: Quran oxusu, namaz seriyası, qəza, xətm, hifz və zikr. Yalnız siz görürsünüz, müqayisə yoxdur.' },
+    en: { t: 'My Progress — Quran, Prayer, Qada and Hifz in One Place',
+          d: 'Your own records on one page: Quran reading, prayer streak, qada, khatm, hifz and dhikr. Only you can see it, with no comparisons.' },
+    ru: { t: 'Мой прогресс — Коран, намаз, каза и хифз в одном месте',
+          d: 'Ваши записи на одной странице: чтение Корана, серия намазов, каза, хатм, хифз и зикр. Видите только вы, без сравнений.' },
+    tr: { t: 'İlerlemem — Kur’an, Namaz, Kaza ve Hıfz Tek Yerde',
+          d: 'Kendi kayıtlarınız tek sayfada: Kur’an okuma, namaz serisi, kaza, hatim, hıfz ve zikir. Yalnızca siz görürsünüz, karşılaştırma yok.' },
+    ar: { t: 'تقدّمي — القرآن والصلاة والقضاء والحفظ في مكان واحد',
+          d: 'سجلاتك في صفحة واحدة: قراءة القرآن، وسلسلة الصلاة، والقضاء، والختمة، والحفظ، والذكر. لا يراها غيرك، ولا مقارنات.' },
+  },
   yearbook: {
     az: { t: 'Mənim ilim — çap üçün şəxsi kitab',
           d: 'Hicri və ya miladi ilin öz qeydlərinizdən çap üçün kitab: Quran oxusu, əzbər surələr, qeydlər, dualar, Ramazan, sədəqə və möhürlər. Cihazınızda qalır.' },

@@ -61,3 +61,5 @@
   .ptr__swipe { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0; padding: 6px 12px 0; font-size: .8rem; color: var(--text-muted); }
   .ptr__swipe span { font-size: 1.1rem; }
 }
+/* Seçilmiş peyğəmbər → /quran-prophets#<id> (yalnız keçid) */
+.ptr__qp { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; justify-self: start; }

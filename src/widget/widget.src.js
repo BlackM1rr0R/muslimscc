@@ -12,6 +12,7 @@
 //   data-lat / data-lng / data-tz — istənilən yer (IANA saat qurşağı)
 //   data-label  — göstəriləcək ad (yoxdursa data-city)
 //   data-lang   — az | en | ru | ar | tr;   data-theme — light | dark
+//   data-size   — sm (dar sütun, ×0.8) | md (susma) | lg (geniş, ×1.2) — CSS zoom (bütün ölçülər birlikdə)
 //   data-method — 'abubakr' (yerli hesab) və ya aladhan metod nömrəsi (susma: 13)
 //   data-manual — avtomatik göstərmə; əvəzinə MuslimsWidget.mount(el, opts)
 //
@@ -38,6 +39,7 @@
   var CSS = ':host{all:initial}' +
     '.w{--b:#fff;--t:#1b2a25;--l:#e3ded2;--p:#0f5a47;--o:#fff;font:14px/1.4 system-ui;font-variant-numeric:tabular-nums;background:var(--b);color:var(--t);border:1px solid var(--l);border-radius:14px;padding:14px;max-width:340px}' +
     '.d{--b:#111921;--t:#e3dfd5;--l:#22303b;--p:#5fc8a5;--o:#06201a}' +
+    '.s{zoom:.8}.g{zoom:1.2}' +
     '.n{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--p);color:var(--o);display:flex;justify-content:space-between;align-items:center}' +
     'small{display:block;font-size:12px}i{font:600 22px system-ui}' +
     'ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--l)}' +
@@ -151,7 +153,7 @@
     }
 
     function draw() {
-      var h = `<style>${CSS}</style><div class="w${o.theme === 'dark' ? ' d' : ''}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><b></b>`
+      var h = `<style>${CSS}</style><div class="w${o.theme === 'dark' ? ' d' : ''}${o.size == 'sm' ? ' s' : o.size == 'lg' ? ' g' : ''}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><b></b>`
       if (T) {
         h += `<div class="n"><span><small>${NEXT[lang]}</small><b>${names[next < 0 ? 0 : next]}</b></span><i></i></div><ul>`
         T.forEach(function (t, i) { h += `<li${i === next ? ' class="x"' : ''}><span>${names[i]}</span><b>${hm(t)}</b></li>` })

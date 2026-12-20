@@ -43,6 +43,10 @@
 .qr-summary__stats { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-7); }
 .qr-summary__note { display: flex; gap: 6px; align-items: flex-start; max-width: 60ch; margin: 0; font-size: var(--step--1); text-align: start; }
 .qr-summary__note svg { flex-shrink: 0; margin-top: 3px; }
+/* Bu kökdən olan lüğət terminləri — yalnız keçidlər (data/glossaryRoots.js) */
+.qr-summary__gloss { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin: 0; font-size: var(--step--1); }
+.qr-summary__gloss svg { flex-shrink: 0; color: var(--brand); }
+.qr-summary__gloss a { min-height: 44px; display: inline-flex; align-items: center; }
 
 .qr-forms, .qr-ayahs { display: flex; flex-direction: column; gap: var(--space-3); }
 .qr-forms__list { display: flex; flex-wrap: wrap; gap: var(--space-2); }

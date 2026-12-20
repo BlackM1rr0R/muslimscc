@@ -211,6 +211,7 @@ const HaidCalendarPage = lazy(() => import('./pages/HaidCalendarPage'))
 // R3: müsəlman səyyahın dəsti, 'Mənim ilim' çap kitabı
 const TravellerKitPage = lazy(() => import('./pages/TravellerKitPage'))
 const YearBookPage = lazy(() => import('./pages/YearBookPage'))
+const MyProgressPage = lazy(() => import('./pages/MyProgressPage'))
 // Əmanət qutusu — uçdan-uca şifrəli vəsiyyət qeydləri (server/trustBox.js)
 const TrustBoxPage = lazy(() => import('./pages/TrustBoxPage'))
 // D dəstəsi: yeniliklər (tarixli siyahı)
@@ -652,6 +653,7 @@ function AppInner() {
       case 'haid':       return <HaidCalendarPage setPage={navigate} />
       case 'travelkit':  return <TravellerKitPage setPage={navigate} />
       case 'yearbook':   return <YearBookPage setPage={navigate} />
+      case 'myprogress': return <MyProgressPage setPage={navigate} />
       case 'trustbox':   return <TrustBoxPage />
       case 'whatsnew':   return <WhatsNewPage setPage={navigate} />
       case 'share':      return <ShareTargetPage setPage={navigate} />

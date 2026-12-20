@@ -1,0 +1,14 @@
+/* Ana səhifə — «Günün Quran sözü» (components/home/ArabicWordOfDay.jsx) */
+.awd__card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4, 16px); align-items: center; padding: var(--space-5, 20px); min-height: 220px; }
+@media (min-width: 720px) { .awd__card { grid-template-columns: minmax(180px, 0.8fr) minmax(0, 1.6fr); } }
+.awd__card--sk { display: block; }
+.awd__sk { display: block; width: 100%; height: 180px; border-radius: var(--radius-md, 12px); }
+.awd__ar { margin: 0; font-size: clamp(44px, 9vw, 72px); line-height: 1.5; text-align: center; color: var(--brand); }
+.awd__body { display: grid; gap: var(--space-3, 12px); min-width: 0; }
+.awd__m { margin: 0; font-size: var(--step-1, 1.2rem); font-weight: 600; color: var(--text-strong); }
+.awd__facts, .awd__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.awd__facts { color: var(--text-secondary); }
+.awd__links a, .awd__muted { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.awd__links svg { flex: none; }
+.awd__muted { color: var(--text-secondary); }
+.awd__src { margin: 0; font-size: var(--step--1, .85rem); color: var(--text-secondary); }

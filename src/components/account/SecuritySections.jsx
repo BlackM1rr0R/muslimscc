@@ -19,6 +19,7 @@ import {
 } from '../../api/userAuth'
 import { collectBackup, isBackupKey } from '../../utils/userBackup'
 import QrImage from './QrImage'
+import ProgressReset from './ProgressReset'
 import '../../styles/AccountSecurity.css'
 
 const LABELS = {
@@ -564,6 +565,11 @@ function MyDataSection({ l, errText, fmt, lang }) {
   const [sum, setSum] = useState(null)        // null — yüklənir, false — alınmadı
   const a = useAction(errText)
   useEffect(() => { getDataSummary().then(setSum).catch(() => setSum(false)) }, [])
+  // /account#acc-mydata (məs. «Mənim irəliləyişim»dən) — bölmə tənbəl yükləndiyi üçün brauzer özü sürüşdürmür
+  useEffect(() => {
+    if (window.location.hash !== '#acc-mydata') return
+    requestAnimationFrame(() => document.getElementById('acc-mydata')?.closest('section')?.scrollIntoView({ block: 'start' }))
+  }, [])
   const sync = readSyncState()
 
   const onExport = async () => {
@@ -625,6 +631,8 @@ function MyDataSection({ l, errText, fmt, lang }) {
                 <tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td colSpan={2}>{v ?? 0}</td></tr>)}</tbody>
               </table>
             )}
+        {/* Bölmə üzrə irəliləyişi sıfırla — səhifədə təsdiqlə (utils/progressReset) */}
+        <ProgressReset />
       </div>
       <div>
         <button type="button" className="ui-btn ui-btn--primary" onClick={onExport} disabled={a.busy} aria-describedby="acc-export-note">

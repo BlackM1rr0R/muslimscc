@@ -19,7 +19,8 @@ import Breadcrumb from '../components/Breadcrumb'
 import Icon from '../components/Icon'
 import RelatedLinks from '../components/media/RelatedLinks'
 import { isPlainClick } from '../components/PageLink'
-import { navGroupLabel } from '../data/navigation'
+import { navGroupLabel, navLabel } from '../data/navigation'
+import { prophetHash } from '../data/prophetIds'
 import { getSurahLocal } from '../data/surahNamesAz'
 import { SURAH_TABLE } from '../data/mushafIndex'
 import { QURAN_PROPHETS } from '../data/quranProphets'
@@ -267,6 +268,18 @@ export default function QuranProphetsPage({ setPage }) {
                       <AyahList locs={decodeLocations(v.locs)} lang={lang} t={t} onGo={onGo} testId={`qpr-ayahs-${v.id}`} />
                     </div>
                   ))}
+                  {/* Eyni peyğəmbər başqa bölmələrdə: /history oxu pəncərəsi (#prophet-N), Muhəmməd ﷺ — Siyər.
+                      Yalnız keçid — adlar naviqasiyadandır, yeni mətn yoxdur */}
+                  <p className="qpr-cross" data-testid="qpr-cross">
+                    <a className="ui-link" href={`${pathFor('history', lang)}${prophetHash(current.num)}`} onClick={onGo} data-testid="qpr-cross-history">
+                      <Icon name="history" size={16} /> {navLabel('history', lang)} — {nameOf(current)} <Icon name="arrow" size={13} className="ui-flip-rtl" />
+                    </a>
+                    {current.id === 'muhammad' && (
+                      <a className="ui-link" href={pathFor('seerah', lang)} onClick={onGo} data-testid="qpr-cross-seerah">
+                        <Icon name="seerah" size={16} /> {navLabel('seerah', lang)} <Icon name="arrow" size={13} className="ui-flip-rtl" />
+                      </a>
+                    )}
+                  </p>
                 </>
               ) : (
                 <p className="qpr-panel__hint" data-testid="qpr-hint"><Icon name="info" size={18} /> {t.hint}</p>

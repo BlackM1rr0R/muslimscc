@@ -1,0 +1,22 @@
+/* Hilal təqvimi (components/CrescentCalendar.jsx) — zona rəngləri xəritə ilə eynidir (CrescentVisibilityMap) */
+.ccal__note { margin: 0 0 var(--space-4, 16px); display: flex; gap: 8px; align-items: flex-start; }
+.ccal__note svg { flex: none; margin-top: 2px; }
+.ccal__calc { color: var(--text-secondary); min-height: 360px; }
+.ccal__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4, 16px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.ccal__month { padding: var(--space-4, 16px); display: grid; gap: 10px; align-content: start; min-width: 0; }
+.ccal__h { margin: 0; font-size: var(--step-1, 1.2rem); color: var(--text-strong); }
+.ccal__conj { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; color: var(--text-secondary); font-size: var(--step--1, .9rem); }
+.ccal__conj svg { color: var(--brand); flex: none; }
+.ccal__table { width: 100%; border-collapse: collapse; font-size: var(--step--1, .9rem); table-layout: fixed; }
+.ccal__table th, .ccal__table td { padding: 6px 4px; text-align: start; vertical-align: top; border-top: 1px solid var(--border); overflow-wrap: break-word; hyphens: auto; }
+.ccal__table thead td { border-top: 0; }
+.ccal__table thead th { color: var(--text-secondary); font-weight: 600; border-top: 0; }
+.ccal__table tbody th { font-weight: 600; color: var(--text-strong); }
+.ccal__zone { display: inline-flex; gap: 6px; align-items: baseline; }
+.ccal__zone i { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border-strong, rgba(0,0,0,.25)); background: transparent; transform: translateY(1px); }
+.ccal__zone i[data-i="0"] { background: #35c27a; }
+.ccal__zone i[data-i="1"] { background: #9bd35a; }
+.ccal__zone i[data-i="2"] { background: #f0a93a; }
+.ccal__zone.is-D { color: var(--text-secondary); }
+.ccal__first { margin: 0; font-weight: 600; color: var(--text-strong); font-size: var(--step--1, .9rem); }
+.ccal__tz { margin: var(--space-3, 12px) 0 0; color: var(--text-secondary); font-size: var(--step--1, .85rem); }

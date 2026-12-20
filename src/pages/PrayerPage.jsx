@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react'
+import { flushSync } from 'react-dom'
 import { qiyamState, hm } from '../utils/qiyam'
 import HeroOrnament from '../components/HeroOrnament'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -612,7 +613,9 @@ export default function PrayerPage({ setPage }) {
   // "Növbəti 7 gün" yalnız bu ayda mənalıdır (ayın sonunda 7-dən az ola bilər)
   const weekMode = monthView === 'week' && isCurMonth
   const otherView = monthView === 'month' ? 'week' : 'month' // AnimatedTabs: seçilməyən sekmənin (boş) paneli
-  const monthRows = month.days ? (weekMode ? month.days.filter(d => d.day >= cd && d.day < cd + 7) : month.days) : null
+  // Çap: «Növbəti 7 gün» görünüşündə də bütün ay çap olunur (printing — yalnız çap pəncərəsi açıq olanda)
+  const [printing, setPrinting] = useState(false)
+  const monthRows = month.days ? (weekMode && !printing ? month.days.filter(d => d.day >= cd && d.day < cd + 7) : month.days) : null
 
   // Qalan vaxt: "2 s 15 dəq sonra" (yalnız bu günün gələcək vaxtları)
   const relFmt = (mins) => {
@@ -657,8 +660,10 @@ export default function PrayerPage({ setPage }) {
   }
   const printMonth = () => {
     const root = document.documentElement
+    // Bütün ayın sətirləri və çap başlığı (yer, saat qurşağı) çapdan ƏVVƏL DOM-da olsun
+    flushSync(() => setPrinting(true))
     root.classList.add('pp-print-month')
-    const done = () => { root.classList.remove('pp-print-month'); window.removeEventListener('afterprint', done) }
+    const done = () => { root.classList.remove('pp-print-month'); window.removeEventListener('afterprint', done); setPrinting(false) }
     window.addEventListener('afterprint', done)
     try { window.print() } catch { done() }
   }
@@ -1039,7 +1044,13 @@ export default function PrayerPage({ setPage }) {
               {...(isCurMonth ? { role: 'tabpanel', id: `pp-mv-panel-${monthView}`, 'aria-labelledby': `pp-mv-tab-${monthView}` } : {})}>
             {/* v6: ay / həftə dəyişəndə cədvəl istiqamətlə sürüşür (irəli → sağdan, RTL-də güzgü) */}
             <PresenceSwap swapKey={`${monthOff}-${weekMode ? 'w' : 'm'}`} variant="slide" dir={monthDir}>
-            <div className={`ui-table-wrap pp-month-wrap${weekMode ? ' is-week' : ''}`} tabIndex={0} role="region" aria-labelledby="pp-month-title">
+            {/* Yalnız çapda: yer (koordinat, saat qurşağı) və saytın ünvanı — kağızda cədvəlin haradan olduğu bilinsin */}
+            {printing && (
+              <p className="pp-print-meta" data-testid="pp-print-meta" dir="ltr">
+                {[cityName, Number.isFinite(+loc.lat) && Number.isFinite(+loc.lng) ? `${(+loc.lat).toFixed(4)}, ${(+loc.lng).toFixed(4)}` : '', loc.tz || '', `${window.location.host}${window.location.pathname}`].filter(Boolean).join(' · ')}
+              </p>
+            )}
+            <div className={`ui-table-wrap pp-month-wrap${weekMode && !printing ? ' is-week' : ''}`} tabIndex={0} role="region" aria-labelledby="pp-month-title">
               <table className="ui-table ui-table--compact ui-table--zebra pp-month-table">
                 <caption>{P(V3.monthNote).replace('{city}', cityName)} {P(V3.friday)}.</caption>
                 <thead>

@@ -18,6 +18,8 @@ import { TREE_NODES, TREE_EDGES, TREE_REL } from '../data/prophetTree'
 import { getSurahLocal } from '../data/surahNamesAz'
 import { SURAH_TABLE } from '../data/mushafIndex'
 import { pathFor } from '../seo/routes'
+import { prophetIdOf } from '../data/prophetIds'
+import { navLabel } from '../data/navigation'
 import '../styles/ProphetTree.css'
 
 const T2 = {
@@ -160,6 +162,12 @@ export default function ProphetTree({ lang = 'az', prophets = [] }) {
                   </li>
                 ))}
               </ul>
+              {/* Seçilmiş peyğəmbərin adının Quranda keçdiyi yerlər (/quran-prophets#<id>) — yalnız keçid */}
+              {TREE_NODES[focus]?.num && (
+                <a className="ui-link ptr__qp" href={`${pathFor('quranprophets', lang)}#${prophetIdOf(TREE_NODES[focus].num)}`} data-testid="ptr-qp-link">
+                  <Icon name="quranprophets" size={16} /> {navLabel('quranprophets', lang)} — {nameOf(focus)} <Icon name="arrow" size={13} className="ui-flip-rtl" />
+                </a>
+              )}
             </>
           ) : <span>{t.hint}</span>}
         </div>
