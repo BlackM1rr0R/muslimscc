@@ -357,6 +357,8 @@ export const PAGES = [
   { key: 'trustbox',      path: 'trust-box',        noindex: true },
   // PWA paylaşma hədəfi (site.webmanifest → share_target, GET ?title=&text=&url=): paylaşılan mətn üçün əməllər — indekslənmir
   { key: 'share',         path: 'share',            noindex: true },
+  // Saytın ictimai vəziyyəti (/api/status — işləyir/işləmir + uptime monitorunun son 30 günü): canlı məlumat, indekslənmir
+  { key: 'status',        path: 'status',           noindex: true },
 ]
 
 // Gizli admin ünvanı mövcud səhifə ilə üst-üstə düşməsin — build (prerender) burada dayanır

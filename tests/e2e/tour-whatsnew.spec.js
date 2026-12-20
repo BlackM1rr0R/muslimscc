@@ -28,6 +28,10 @@ test('/whats-new: tarixli siyahı, keçidlər, "Yeni" nişanı açılandan sonra
   await page.goto('/en/whats-new')
   await settle(page)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What’s new')
+  // Atom axını: səhifədə keçid + <head>-də rel=alternate (yalnız bu səhifədə); vəziyyət səhifəsinə keçid
+  await expect(page.getByTestId('wn-feed')).toHaveAttribute('href', '/feeds/whats-new-en.xml')
+  await expect(page.locator('head link[rel="alternate"][type="application/atom+xml"]')).toHaveAttribute('href', 'https://muslims.cc/feeds/whats-new-en.xml')
+  await expect(page.getByTestId('wn-status')).toHaveAttribute('href', '/en/status')
   // Tarix başlıqları (h2 + <time>) və kartlar
   await expect(page.locator('.wn-day time').first()).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/)
   expect(await page.locator('[data-testid^="wn-item-"]').count()).toBeGreaterThan(40)

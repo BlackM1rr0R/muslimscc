@@ -9,6 +9,7 @@
 // Seo.jsx onu boş vaxtda əvvəlcədən yükləyir — naviqasiyada gecikmə olmur.
 // Məntiq Seo.jsx-dəki əvvəlki applySeo/applySelfSeo ilə EYNİDİR.
 // ═══════════════════════════════════════════════════════
+import { feedLinksFor } from './feeds'
 import { SITE, LANGS, LOCALES, DETAILS, NOINDEX_KEYS, urlFor, pathFor, seoLangsFor, canonicalLang, xDefaultLang, uiLang, detailNoindex } from './routes'
 import { titleFor, descFor, fitDesc, ogImageFor, OG_ALT } from './meta'
 import { brandName } from '../config/brand'
@@ -160,6 +161,9 @@ export function applySeo(page, lang, param, detail, bootNotFound = false) {
     // tək dilli detalda (Hisnul-Müslim zikri — yalnız ar) x-default həmin dilin ünvanıdır
     { rel: 'alternate', hreflang: 'x-default', href: SITE + pathFor(page, xDefaultLang(page, param), param ?? undefined) },
   ])
+
+  // Atom axını — yalnız /whats-new və /announcements (src/seo/feeds.js; prerender.mjs headFor ilə eyni)
+  setLinks('feed', isNotFound ? [] : feedLinksFor(page, lang))
 
   // Səhifə səviyyəli sxem — Google-a bu URL-in nə olduğunu deyir (src/seo/pageJsonLd.js)
   setJsonLd(isNotFound ? null : meta ? detail.detailJsonLd(page, lang, param)

@@ -11,7 +11,9 @@
 .wn-tour__text { margin: 0; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.55; }
 .wn-tour .ui-btn { margin-top: var(--space-1); min-height: 44px; }
 
-.wn-count { margin: 0 0 var(--space-4); color: var(--text-tertiary); font-size: var(--step--1); }
+.wn-count { margin: 0 0 var(--space-2); color: var(--text-tertiary); font-size: var(--step--1); }
+.wn-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 var(--space-4); font-size: var(--step--1); }
+.wn-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 
 .wn-timeline { list-style: none; margin: 0; padding: 0; position: relative; }
 /* Şaquli xətt — nöqtələrin arxasında */

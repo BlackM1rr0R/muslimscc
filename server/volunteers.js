@@ -23,11 +23,22 @@
 //   DELETE /api/volunteers/:id/signup         (girişli; təsdiq tələb olunmur — öz yazılışını həmişə silə bilər) → { item }
 //   GET    /api/admin/volunteers              (panel, editor+) → { items }
 //   DELETE /api/admin/volunteers/:id          (panel, editor+) → { ok }
+//   PUT    /api/volunteers/:id/reminder       (girişli, YAZILMIŞ) { email, push, lead, tz, lang, consent? } → { reminder }
+//   DELETE /api/volunteers/:id/reminder       (girişli) → { ok }
+//   GET/POST /api/volunteers/reminder/unsubscribe?t=  (girişsiz, HMAC keçid — məktubdakı "dayandır")
+//
+// Növbə xatırlatması (könüllü, RAZILIQLA): yazılmış könüllü növbədən 1 saat / 3 saat / 1 gün əvvəl e-poçt
+// (yalnız TƏSDİQLİ ünvana; Resend — server/mailer.js "volunteerShift") və/və ya push (hesaba bağlı abunəliklər —
+// personal_push_links) seçir. Saxlanan: kanal seçimi, saat qurşağı, dil, razılıq vaxtı, göndəriş vəziyyəti
+// (volunteer_reminders — yazılış silinəndə CASCADE; ehtiyac 30 gün sonra silinəndə də). Saat qurşağı olmadan
+// "17:00" heç nə demir — brauzerin saat qurşağı (Intl) göndərilir. Saatsız ehtiyac üçün növbə 09:00 sayılır.
 // ═══════════════════════════════════════════════════════════════════════
 'use strict'
 
+const crypto = require('node:crypto')
 const express = require('express')
 const kit = require('./communityKit')
+const { validTz } = require('./personal')
 
 const MOSQUE_RE = /^[A-Za-z0-9_-]{1,64}$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -45,6 +56,80 @@ const MAX_SIGNUPS = 10
 const KEEP_DAYS = 30
 const DAY = 86400000
 const ADMIN_ROLES = ['admin', 'superadmin']
+const REMIND_LEADS = [60, 180, 1440]      // dəqiqə: 1 saat, 3 saat, 1 gün əvvəl
+const REMIND_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
+const REMIND_MAX_ATTEMPTS = 3
+const REMIND_STALE_MS = 15 * 60e3
+const DEFAULT_SHIFT_TIME = '09:00'
+
+const REMINDER_SCHEMA = `
+CREATE TABLE IF NOT EXISTS volunteer_reminders (
+  need_id    INTEGER NOT NULL,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  by_email   INTEGER NOT NULL DEFAULT 0,
+  by_push    INTEGER NOT NULL DEFAULT 0,
+  lead_min   INTEGER NOT NULL,
+  tz         TEXT NOT NULL,
+  lang       TEXT NOT NULL,
+  due_at     INTEGER NOT NULL,
+  status     TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sending','sent','failed','skipped')),
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  consent_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (need_id, user_id),
+  FOREIGN KEY (need_id, user_id) REFERENCES volunteer_signups(need_id, user_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS volunteer_reminders_due ON volunteer_reminders(status, due_at);
+CREATE INDEX IF NOT EXISTS volunteer_reminders_by_user ON volunteer_reminders(user_id);
+`
+
+/** ms anında tz-in UTC-dən fərqi (ms) */
+function tzOffset(ms, tz) {
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value]))
+  return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour) % 24, Number(p.minute), Number(p.second)) - Math.floor(ms / 1000) * 1000
+}
+/** 'YYYY-MM-DD' + 'HH:MM' (tz-də yerli vaxt) → UTC ms (yay vaxtı keçidində də düzgün) */
+function zonedToUtc(dateKey, hhmm, tz) {
+  const [y, m, d] = dateKey.split('-').map(Number)
+  const [h, mi] = (hhmm || DEFAULT_SHIFT_TIME).split(':').map(Number)
+  const guess = Date.UTC(y, m - 1, d, h, mi)
+  const o1 = tzOffset(guess, tz)
+  const t = guess - o1
+  const o2 = tzOffset(t, tz)
+  return o2 === o1 ? t : guess - o2
+}
+
+/** Xatırlatma seçimi → { email, push, lead, tz, lang } | { error } */
+function validReminder(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return { error: 'bad_request' }
+  if (typeof b.email !== 'boolean' || typeof b.push !== 'boolean') return { error: 'bad_request' }
+  if (!b.email && !b.push) return { error: 'no_channel' }
+  if (!REMIND_LEADS.includes(b.lead)) return { error: 'bad_lead' }
+  if (!validTz(b.tz)) return { error: 'bad_tz' }
+  const lang = REMIND_LANGS.includes(b.lang) ? b.lang : 'en'
+  if (b.consent != null && typeof b.consent !== 'boolean') return { error: 'bad_request' }
+  return { email: b.email, push: b.push, lead: b.lead, tz: b.tz, lang }
+}
+
+function remindToken(secret, needId, userId, consentAt) {
+  const sig = crypto.createHmac('sha256', secret).update(`muslims.cc/vol-remind:${needId}:${userId}:${consentAt}`).digest('base64url').slice(0, 32)
+  return `${needId}.${userId}.${sig}`
+}
+
+// Push mətni (5 dil) — məktub mailer.js-də
+const PUSH_T = {
+  az: { title: '⏰ Könüllü növbəniz yaxınlaşır', at: 'Vaxt' },
+  en: { title: '⏰ Your volunteer shift is coming up', at: 'Time' },
+  ru: { title: '⏰ Скоро ваша волонтёрская смена', at: 'Время' },
+  tr: { title: '⏰ Gönüllü göreviniz yaklaşıyor', at: 'Saat' },
+  ar: { title: '⏰ اقترب موعد مشاركتك التطوعية', at: 'الموعد' },
+}
+const langPrefix = (l) => (l === 'az' ? '' : `/${REMIND_LANGS.includes(l) ? l : 'en'}`)
+function longDate(key, lang) {
+  try { return new Intl.DateTimeFormat(lang === 'az' ? 'az-Latn-AZ' : lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(key + 'T12:00:00Z')) } catch { return key }
+}
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS volunteer_needs (
@@ -96,9 +181,13 @@ function validNeed(b, today) {
   return { title, description, date: b.date, time, slots: b.slots, mosqueName }
 }
 
-function createVolunteersRouter({ db, requireUser, requireEditor = null, optionalUser = () => null, now = () => Date.now() }) {
+function createVolunteersRouter({
+  db, requireUser, requireEditor = null, optionalUser = () => null, now = () => Date.now(),
+  mailer = null, pushSend = null, pushSubsOf = () => [], secret = null, publicOrigin = 'https://muslims.cc', log = console,
+}) {
   const raw = db.raw || db
-  raw.exec(SCHEMA)
+  raw.exec(SCHEMA + REMINDER_SCHEMA)
+  const secretOf = typeof secret === 'function' ? secret : () => secret
   const tx = db.tx || ((fn) => fn())
   const p = (sql) => raw.prepare(sql)
   const FILLED = '(SELECT COUNT(*) FROM volunteer_signups s JOIN users su ON su.id = s.user_id AND su.disabled = 0 WHERE s.need_id = n.id)'
@@ -129,6 +218,20 @@ function createVolunteersRouter({ db, requireUser, requireEditor = null, optiona
       JOIN volunteer_needs n ON n.id = s.need_id WHERE s.user_id = ? ORDER BY n.need_date DESC LIMIT 100`),
     purge: p('DELETE FROM volunteer_needs WHERE need_date < ?'),
     needsBy: p('SELECT id, mosque_id, mosque_name, title, need_date, created_at FROM volunteer_needs WHERE author_id = ? ORDER BY created_at DESC'),
+    // ── Növbə xatırlatmaları ──
+    rem: p('SELECT * FROM volunteer_reminders WHERE need_id = ? AND user_id = ?'),
+    remOfUser: p('SELECT * FROM volunteer_reminders WHERE user_id = ?'),
+    remUpsert: p(`INSERT INTO volunteer_reminders (need_id, user_id, by_email, by_push, lead_min, tz, lang, due_at, status, attempts, consent_at, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?)
+      ON CONFLICT(need_id, user_id) DO UPDATE SET by_email = excluded.by_email, by_push = excluded.by_push, lead_min = excluded.lead_min,
+      tz = excluded.tz, lang = excluded.lang, due_at = excluded.due_at, status = 'pending', attempts = 0, consent_at = excluded.consent_at, updated_at = excluded.updated_at`),
+    remDel: p('DELETE FROM volunteer_reminders WHERE need_id = ? AND user_id = ?'),
+    remDue: p(`SELECT r.*, n.title, n.mosque_name, n.need_date, n.need_time, u.email, u.email_verified, u.disabled
+      FROM volunteer_reminders r JOIN volunteer_needs n ON n.id = r.need_id JOIN users u ON u.id = r.user_id
+      WHERE r.status = 'pending' AND r.due_at <= ? ORDER BY r.due_at LIMIT 200`),
+    remClaim: p("UPDATE volunteer_reminders SET status = 'sending', updated_at = ? WHERE need_id = ? AND user_id = ? AND status = 'pending'"),
+    remMark: p('UPDATE volunteer_reminders SET status = ?, attempts = ?, due_at = ?, updated_at = ? WHERE need_id = ? AND user_id = ?'),
+    remStale: p("UPDATE volunteer_reminders SET status = 'sent' WHERE status = 'sending' AND updated_at <= ?"),
   }
 
   const router = express.Router()
@@ -167,9 +270,83 @@ function createVolunteersRouter({ db, requireUser, requireEditor = null, optiona
     })
   })
 
+  const remOut = (r) => (r ? { email: r.by_email === 1, push: r.by_push === 1, lead: r.lead_min, tz: r.tz, dueAt: r.due_at, status: r.status } : null)
   router.get('/volunteers/mine', auth, (req, res) => {
     const t = today()
-    res.json({ items: st.mine.all(req.user.id).map((n) => ({ ...pubOut(n, t), myName: n.my_name, shareEmail: n.my_share === 1, signedAt: n.signed_at })) })
+    const rems = new Map(st.remOfUser.all(req.user.id).map((r) => [r.need_id, r]))
+    res.json({
+      items: st.mine.all(req.user.id).map((n) => ({ ...pubOut(n, t), myName: n.my_name, shareEmail: n.my_share === 1, signedAt: n.signed_at, reminder: remOut(rems.get(n.id)) })),
+      // Xatırlatma formu üçün: kanallar həqiqətən işləyirmi (e-poçt təsdiqli, bu hesaba bağlı push abunəliyi var)
+      reminders: { leads: REMIND_LEADS, emailVerified: req.user.email_verified === 1, pushLinked: pushSubsOf(req.user.id).length > 0, mail: Boolean(mailer), push: Boolean(pushSend) },
+    })
+  })
+
+  // ── Növbə xatırlatması (könüllü, razılıqla) ──
+  // Məktubdakı "dayandır" keçidi — :id marşrutlarından ƏVVƏL (yoxsa 'reminder' id kimi tutulur)
+  const remPage = (text, form = '') => '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="robots" content="noindex"><title>Muslims.cc</title></head>' +
+    '<body style="margin:0;padding:24px;background:#f6f7f5;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d2a24">' +
+    '<div style="max-width:520px;margin:0 auto;background:#fff;border-radius:12px;padding:28px">' +
+    `<p style="font-size:18px;font-weight:600;margin:0 0 16px">Muslims.cc</p><p style="font-size:15px;line-height:1.6">${text}</p>${form}</div></body></html>`
+  const sendRemPage = (res, status, html) => res.status(status).set({
+    'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    'X-Content-Type-Options': 'nosniff',
+  }).send(html)
+  const verifyRemToken = (tok) => {
+    const m = /^(\d{1,12})\.(\d{1,12})\.([A-Za-z0-9_-]{32})$/.exec(String(tok || ''))
+    const key = secretOf()
+    if (!m || !key) return null
+    const r = st.rem.get(Number(m[1]), Number(m[2]))
+    if (!r) return null
+    const want = Buffer.from(remindToken(key, r.need_id, r.user_id, r.consent_at).split('.')[2])
+    const got = Buffer.from(m[3])
+    return got.length === want.length && crypto.timingSafeEqual(got, want) ? r : null
+  }
+  router.get('/volunteers/reminder/unsubscribe', (req, res) => {
+    const tok = String(req.query.t || '')
+    if (!verifyRemToken(tok)) return sendRemPage(res, 400, remPage('This link is invalid or the reminder was already stopped.'))
+    const esc = tok.replace(/[^A-Za-z0-9._-]/g, '')
+    sendRemPage(res, 200, remPage('Stop the volunteer shift reminder?',
+      `<form method="post" action="/api/volunteers/reminder/unsubscribe"><input type="hidden" name="t" value="${esc}">` +
+      '<button type="submit" style="background:#0f6b4f;color:#fff;border:0;padding:12px 20px;border-radius:8px;font-weight:600;font-size:15px;cursor:pointer">Stop reminder</button></form>'))
+  })
+  const form = express.urlencoded({ extended: false, limit: '2kb' })
+  router.post('/volunteers/reminder/unsubscribe', form, json, (req, res) => {
+    const r = verifyRemToken((req.body && req.body.t) || req.query.t || '')
+    if (!r) return sendRemPage(res, 400, remPage('This link is invalid or the reminder was already stopped.'))
+    st.remDel.run(r.need_id, r.user_id)
+    if (req.body && req.body['List-Unsubscribe'] === 'One-Click') return res.json({ ok: true })
+    sendRemPage(res, 200, remPage('Done. The reminder for this shift is stopped. Your sign-up stays as it is.'))
+  })
+
+  router.put('/volunteers/:id/reminder', auth, json, (req, res) => {
+    const id = idOf(req)
+    const uid = req.user.id
+    const n = id ? st.get.get(id) : null
+    if (!n || !st.mySignup.get(id, uid)) return err(res, 404, 'not_found', 'Not found')
+    const tday = today()
+    if (n.need_date < tday) return err(res, 409, 'archived', 'Archived')
+    const v = validReminder(req.body)
+    if (v.error) return err(res, 400, v.error, 'Not accepted')
+    const cur = st.rem.get(id, uid)
+    // Razılıq: məlumat (kanal, saat qurşağı) serverdə ŞİFRƏSİZ saxlanır — ilk dəfə açıq razılıq
+    if (!cur && req.body.consent !== true) return err(res, 400, 'consent_required', 'Consent required')
+    if (v.email && (!mailer || req.user.email_verified !== 1)) return err(res, 400, 'verify_email', 'Verified email required')
+    if (v.push && (!pushSend || pushSubsOf(uid).length === 0)) return err(res, 400, 'no_push', 'No notifications linked to this account')
+    const t = now()
+    const start = zonedToUtc(n.need_date, n.need_time, v.tz)
+    if (start <= t) return err(res, 409, 'too_late', 'The shift has started')
+    // Növbəyə "lead"-dən az qalıbsa — dərhal (növbəti dövrdə) göndərilir
+    const due = Math.max(t, start - v.lead * 60e3)
+    st.remUpsert.run(id, uid, v.email ? 1 : 0, v.push ? 1 : 0, v.lead, v.tz, v.lang, due, req.body.consent === true || !cur ? t : cur.consent_at, t, t)
+    res.json({ reminder: remOut(st.rem.get(id, uid)) })
+  })
+
+  router.delete('/volunteers/:id/reminder', auth, (req, res) => {
+    const id = idOf(req)
+    if (!id || !st.remDel.run(id, req.user.id).changes) return err(res, 404, 'not_found', 'Not found')
+    res.json({ ok: true })
   })
 
   router.get('/volunteers/manage', manager, (req, res) => {
@@ -272,14 +449,70 @@ function createVolunteersRouter({ db, requireUser, requireEditor = null, optiona
     err(res, 500, 'server_error', 'Server error')
   })
 
+  // ── Xatırlatma planlayıcısı (server.js: dəqiqədə bir). Logda e-poçt / ad YOXDUR. ──
+  let busy = false
+  async function sendReminder(r, t) {
+    if (!st.remClaim.run(t, r.need_id, r.user_id).changes) return null
+    const start = zonedToUtc(r.need_date, r.need_time, r.tz)
+    // Növbə artıq başlayıb (server dayanmışdı) və ya hesab bloklanıb — göndərilmir
+    if (start <= t || r.disabled) { st.remMark.run('skipped', r.attempts, r.due_at, t, r.need_id, r.user_id); return 'skipped' }
+    const lang = REMIND_LANGS.includes(r.lang) ? r.lang : 'en'
+    const date = longDate(r.need_date, lang)
+    const time = r.need_time || ''
+    const url = `${publicOrigin}${langPrefix(lang)}/volunteers`
+    let ok = false
+    if (r.by_email === 1 && mailer && r.email && r.email_verified === 1) {
+      try {
+        const key = secretOf()
+        const m = await mailer.sendTemplate('volunteerShift', lang, r.email, {
+          name: r.title, place: r.mosque_name, date, time, url,
+          ...(key ? { unsubUrl: `${publicOrigin}/api/volunteers/reminder/unsubscribe?t=${remindToken(key, r.need_id, r.user_id, r.consent_at)}` } : {}),
+        })
+        ok = Boolean(m && m.ok) || ok
+      } catch (e) { log.error('volunteer reminder mail:', e && e.name) }
+    }
+    if (r.by_push === 1 && pushSend) {
+      const subs = pushSubsOf(r.user_id)
+      if (subs.length) {
+        const T = PUSH_T[lang]
+        const tag = `volunteer-${r.need_id}`
+        try {
+          const out = await pushSend(subs, {
+            notification: { title: T.title, body: `${r.title} · ${r.mosque_name} · ${date}${time ? ` ${time}` : ''}`.slice(0, 300) },
+            data: { url, tag },
+            webpush: { headers: { TTL: String(6 * 3600) }, notification: { tag }, link: url },
+          }, 'volunteer reminder')
+          ok = Boolean(out && out.successCount > 0) || ok
+        } catch (e) { log.error('volunteer reminder push:', e && e.message) }
+      }
+    }
+    if (ok) { st.remMark.run('sent', r.attempts, r.due_at, t, r.need_id, r.user_id); return 'sent' }
+    const attempts = r.attempts + 1
+    if (attempts >= REMIND_MAX_ATTEMPTS) { st.remMark.run('failed', attempts, r.due_at, t, r.need_id, r.user_id); return 'failed' }
+    st.remMark.run('pending', attempts, t + 5 * 60e3 * attempts, t, r.need_id, r.user_id)
+    return 'retry'
+  }
+  router.tick = async (t = now()) => {
+    if (busy) return false
+    busy = true
+    try {
+      st.remStale.run(t - REMIND_STALE_MS)
+      for (const r of st.remDue.all(t)) {
+        try { await sendReminder(r, t) } catch (e) { log.error('volunteer reminder tick:', e && e.message) }
+      }
+      return true
+    } finally { busy = false }
+  }
+
   /** Tarixi 30 gündən çox keçmiş ehtiyaclar (yazılışlar CASCADE ilə) */
   router.purge = () => st.purge.run(addDays(today(), -KEEP_DAYS)).changes
   router.exportUser = (uid) => ({
     signups: st.mine.all(uid).map((n) => ({ needId: n.id, mosqueName: n.mosque_name, title: n.title, date: n.need_date, name: n.my_name, shareEmail: n.my_share === 1, at: n.signed_at })),
+    reminders: st.remOfUser.all(uid).map((r) => ({ needId: r.need_id, ...remOut(r), lang: r.lang, consentAt: r.consent_at })),
     needsPosted: st.needsBy.all(uid).map((n) => ({ id: n.id, mosqueId: n.mosque_id, mosqueName: n.mosque_name, title: n.title, date: n.need_date, createdAt: n.created_at })),
   })
-  router.summaryUser = (uid) => ({ signups: st.mine.all(uid).length, needsPosted: st.needsBy.all(uid).length })
+  router.summaryUser = (uid) => ({ signups: st.mine.all(uid).length, needsPosted: st.needsBy.all(uid).length, reminders: st.remOfUser.all(uid).length })
   return router
 }
 
-module.exports = { createVolunteersRouter, validNeed, MAX_SLOTS, MAX_SIGNUPS, MAX_OPEN_PER_MOSQUE, KEEP_DAYS }
+module.exports = { createVolunteersRouter, validNeed, validReminder, zonedToUtc, remindToken, REMIND_LEADS, MAX_SLOTS, MAX_SIGNUPS, MAX_OPEN_PER_MOSQUE, KEEP_DAYS }

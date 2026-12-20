@@ -365,6 +365,17 @@ describe('K mərhələsi HTTP', () => {
       expect((await call(`/api/dua-wall/${item.id}/pray`)).status).toBe(429)
       expect(JSON.stringify(db.raw.prepare('SELECT * FROM dua_wall_prayers').all())).not.toMatch(/127\.0\.0\.1/)
 
+      // Riya: yeni klient (v=2) ictimai say almır — nə divarda, nə "dua etdim" cavabında; müəllif /mine-də görür
+      const wall2 = await (await get('/api/dua-wall?lang=az&v=2')).json()
+      expect(wall2.items.find((i) => i.id === item.id)).toEqual({ id: item.id, body: 'Atam üçün dua edin, xəstədir', name: 'Kamil', lang: 'az', at: clock })
+      expect(JSON.stringify(wall2)).not.toMatch(/prayed/)
+      const third = await signup()
+      expect(await (await call(`/api/dua-wall/${item.id}/pray?v=2`, { cookie: third.cookie })).json()).toEqual({ ok: true, already: false })
+      expect(await (await call(`/api/dua-wall/${item.id}/pray?v=2`, { cookie: third.cookie })).json()).toEqual({ ok: true, already: true })
+      expect((await call(`/api/dua-wall/${item.id}/pray?v=2`, { headers: {} })).status).toBe(403)
+      const mineCount = (await (await get('/api/dua-wall/mine', u.cookie)).json()).items.find((i) => i.id === item.id).prayed
+      expect(mineCount).toBeGreaterThanOrEqual(3)
+
       // Şikayət: öz istəyinə yox; təsdiqsiz → 403; istək divarda QALIR və editorun "şikayət olunanlar"ında görünür;
       // növbəyə yalnız 3 fərqli, ≥ 24 saatlıq, təsdiqli hesabın şikayəti qaytarır (yeni hesabınkı sayılmır)
       expect((await call(`/api/dua-wall/${item.id}/report`, { cookie: u.cookie, body: { reason: 'spam' } })).status).toBe(400)

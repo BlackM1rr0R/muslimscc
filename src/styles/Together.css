@@ -43,3 +43,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .tg-day { transition: background-color 0.15s ease, border-color 0.15s ease; }
 }
+
+/* Müəllimin həftəlik sinif məktubu (ClassView → ClassWeekly) */
+.cls-weekly { display: grid; gap: 8px; margin-block: 8px 4px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cls-weekly .rt-card__title { display: flex; align-items: center; gap: 6px; }

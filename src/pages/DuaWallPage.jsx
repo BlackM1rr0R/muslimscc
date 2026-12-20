@@ -2,7 +2,9 @@
 // /dua-wall — ictimai dua divarı (server/duaWall.js). noindex (istifadəçi məzmunu).
 // • Girişli istifadəçi istək göndərir (10–300, istəyə bağlı ad, dil etiketi) → moderator (admin paneli)
 //   təsdiqləyəndən sonra divarda 30 gün görünür. Hesab adı / e-poçt heç vaxt göstərilmir.
-// • "Dua etdim" — say (girişsiz də; server təkrarı saymır, bu cihaz da yadda saxlayır — mcc_dua_wall_prayed).
+// • "Dua etdim" — girişsiz də; server təkrarı saymır, bu cihaz da yadda saxlayır (mcc_dua_wall_prayed).
+//   Riya qaydası: divarda SAY YOXDUR. Sayı yalnız müəllif "Mənim istəklərim"də görür və o da istəyə bağlıdır
+//   ("Neçə nəfərin dua etdiyini mənə göstər" — susmaya görə sönük; yalnız bu cihaz, mcc_dua_wall_show_count).
 // • Şikayət (girişli) — istək yenidən moderasiya növbəsinə düşür.
 // • E-poçtu təsdiqlənməmiş hesab (server 403 verify_email) — göndərmə/şikayət əvəzinə "e-poçtu təsdiqləyin" qeydi.
 // • Boş divar — mərkəzdə kart: ikon, isti bir cümlə və düymə (giriş və ya formaya keçid).
@@ -18,6 +20,7 @@ import VerifyEmailNote from '../components/account/VerifyEmailNote'
 import { Msg, fmtMs } from '../components/community/CommunityUi'
 import {
   getDuaWall, getMyDuaRequests, submitDuaRequest, deleteDuaRequest, prayDuaRequest, reportDuaRequest, readPrayed, markPrayed,
+  readShowCount, writeShowCount,
 } from '../api/community'
 import '../styles/ReadTogether.css'
 import '../styles/Account.css'
@@ -41,6 +44,10 @@ export default function DuaWallPage() {
   const [next, setNext] = useState(null)
   const [prayed, setPrayed] = useState(readPrayed)
   const [mine, setMine] = useState(null)
+  // Prerender = ilk render: seçim yaddaşdan mount-dan SONRA oxunur
+  const [showCount, setShowCount] = useState(false)
+  useEffect(() => { setShowCount(readShowCount()) }, [])
+  const toggleShowCount = (on) => { setShowCount(on); writeShowCount(on) }
 
   const load = useCallback((before = null) => getDuaWall({ lang: filter, before }).then((r) => {
     setItems((cur) => (before && cur ? [...cur, ...r.items] : r.items))
@@ -52,9 +59,8 @@ export default function DuaWallPage() {
 
   const onPray = async (id) => {
     try {
-      const r = await prayDuaRequest(id)
+      await prayDuaRequest(id)
       setPrayed(markPrayed(id))
-      setItems((cur) => cur.map((x) => (x.id === id ? { ...x, prayed: r.prayed } : x)))
     } catch { /* limit və ya şəbəkə — sakit */ }
   }
 
@@ -89,6 +95,10 @@ export default function DuaWallPage() {
           {signedIn && mine && mine.items.length > 0 && (
             <section className="ui-card acc-section" aria-labelledby="dw-mine-title" data-testid="dw-mine">
               <h2 className="acc-section__title" id="dw-mine-title">{t.mine}</h2>
+              <label className="dw-showcount">
+                <input type="checkbox" checked={showCount} onChange={(e) => toggleShowCount(e.target.checked)} data-testid="dw-show-count" />
+                <span>{t.showCount}<br /><span className="rt-note">{t.showCountHint}</span></span>
+              </label>
               <ul className="rt-list">
                 {mine.items.map((m) => (
                   <li key={m.id} className="rt-list__item">
@@ -96,7 +106,7 @@ export default function DuaWallPage() {
                       <span className="cm-pre"><bdi>{m.body}</bdi></span><br />
                       <span className="rt-badge dw-status" data-testid="dw-mine-status">{t.status[m.status] || m.status}</span>
                       {m.status === 'rejected' && m.reason && <span className="rt-note"> — {t.reasons[m.reason] || m.reason}</span>}
-                      {m.status === 'approved' && <span className="rt-note"> · {t.count(m.prayed)}</span>}
+                      {m.status === 'approved' && showCount && <span className="rt-note" data-testid="dw-mine-count"> · {t.count(m.prayed)}</span>}
                     </span>
                     <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => deleteDuaRequest(m.id).then(loadMine).catch(() => {})} aria-label={`${t.del}: ${m.body.slice(0, 40)}`}><Icon name="trash" size={14} /></button>
                   </li>
@@ -209,7 +219,6 @@ function WallCard({ it, t, lang, prayed, onPray, signedIn, loginHref }) {
         <button type="button" className={`ui-btn ui-btn--sm ${prayed ? 'ui-btn--secondary' : 'ui-btn--primary'}`} aria-pressed={prayed} disabled={prayed} onClick={onPray} data-testid="dw-pray">
           <Icon name={prayed ? 'check' : 'duas'} className="ui-btn__icon" /> {prayed ? t.prayed : t.pray}
         </button>
-        <span className="dw-count ui-num" data-testid="dw-count">{t.count(it.prayed)}</span>
       </div>
       {needVerify ? <VerifyEmailNote lang={lang} testId="dw-report-verify" /> : done ? <p className="rt-note" role="status">{t.reported}</p> : reporting ? (
         <div className="rt-row">

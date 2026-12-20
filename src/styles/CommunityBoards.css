@@ -76,3 +76,9 @@
 .cbm__item { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-md); }
 .cbm__item p { margin: 0; overflow-wrap: anywhere; }
 .cbm__reports { margin: 0; padding-inline-start: 1.2em; color: var(--text-secondary); font-size: var(--step--1); }
+
+/* Növbə xatırlatması (yazılışlarım) */
+.vo-remind { flex-basis: 100%; display: grid; gap: 8px; }
+.vo-remind__form { display: grid; gap: 6px; margin: 0; padding: 12px; border: 1px dashed var(--line); border-radius: var(--radius-md, 12px); min-inline-size: 0; }
+.vo-remind__form legend { padding-inline: 4px; }
+.vo-remind .rt-note svg { vertical-align: -2px; }

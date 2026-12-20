@@ -1,0 +1,36 @@
+/* ══════════════════════════════════════════════════════
+   /status — saytın vəziyyəti. Yalnız semantik tokenlər (ui.css), məntiqi xassələr (RTL avtomatik),
+   hərəkət YOXDUR (check-motion). Vəziyyət rəng + mətn + ikonla verilir.
+   ══════════════════════════════════════════════════════ */
+.st-layout { display: grid; gap: var(--space-4, 16px); padding-block: clamp(20px, 3vw, 32px) var(--space-6, 32px); max-width: 760px; }
+
+.st-overall { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: var(--card-pad, 20px); border-inline-start: 4px solid var(--line); }
+.st-overall--ok { border-inline-start-color: var(--ok); }
+.st-overall--down { border-inline-start-color: var(--bad); }
+.st-overall__icon { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; background: var(--surface-2); color: var(--text-secondary); flex: none; }
+.st-overall--ok .st-overall__icon { color: var(--ok); }
+.st-overall--down .st-overall__icon { color: var(--bad); }
+.st-overall__text { flex: 1 1 220px; min-inline-size: 0; }
+.st-overall__title { margin: 0; font-family: var(--font-heading); font-size: var(--step-1); color: var(--text-strong); }
+.st-refresh { min-height: 44px; }
+
+.st-card { padding: var(--card-pad, 20px); display: grid; gap: 12px; }
+.st-card__title { margin: 0; font-family: var(--font-heading); font-size: var(--step-0); color: var(--text-strong); }
+.st-sub { margin: 4px 0 0; font-size: var(--step--1); font-weight: 700; color: var(--text-secondary); }
+.st-note { margin: 0; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.55; }
+.st-how { display: flex; gap: 6px; align-items: flex-start; }
+.st-how svg { flex: none; margin-top: 3px; }
+
+.st-services { list-style: none; margin: 0; padding: 0; display: grid; }
+.st-service { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding-block: 6px; border-bottom: 1px solid var(--line); color: var(--text-primary); }
+.st-service:last-child { border-bottom: 0; }
+.st-badge { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+.st-uptime { margin: 0; font-size: var(--step-0); font-weight: 600; color: var(--text-strong); }
+.st-bars { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; block-size: 36px; }
+.st-bar { display: block; border-radius: 3px; background: var(--ok); opacity: .75; }
+.st-bar.is-bad { background: var(--bad); opacity: 1; }
+.st-bars__axis { display: flex; justify-content: space-between; }
+.st-incidents { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; color: var(--text-primary); font-size: var(--step--1); }
+.st-incidents li { display: flex; align-items: center; gap: 6px; }
+.st-incidents svg { color: var(--bad); flex: none; }

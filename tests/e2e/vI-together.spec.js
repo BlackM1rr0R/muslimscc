@@ -114,6 +114,20 @@ test('müəllim sinfi: tapşırıq → şagird qoşulur → fərdi vəziyyət ya
   await form.getByTestId('cls-add-assignment').click()
   await expect(page.getByTestId('cls-assignments')).toContainText(/Əzbərlə: .+, 1–10 ayələr/)
 
+  // ── Həftəlik məktub: razılıqsız saxlamaq olmur; saxlananda növbəti tarix görünür ──
+  const wk = page.getByTestId('cls-weekly')
+  await expect(wk).toContainText('əlifba sırası')
+  await wk.getByTestId('cls-weekly-on').check()
+  await wk.getByTestId('cls-weekly-day').selectOption('5')
+  await expect(wk.getByTestId('cls-weekly-save')).toBeDisabled()
+  await wk.getByTestId('cls-weekly-consent').check()
+  await wk.getByTestId('cls-weekly-save').click()
+  await expect(wk.getByTestId('cls-weekly-next')).toBeVisible()
+  await expect(wk.getByTestId('cls-weekly-consent')).toHaveCount(0)
+  const wput = S.bodies.find((x) => x.method === 'PUT' && x.pathname.endsWith('/weekly'))
+  expect(wput.body).toMatchObject({ enabled: true, weekday: 5, consent: true, lang: 'az' })
+  expect(typeof wput.body.tz).toBe('string')
+
   // ── Şagird qoşulur (razılıqsız) və tapşırığı edir ──
   const { ctx, p: st } = await secondUser(browser, info, S, ALI)
   await st.goto(link.replace(/^https?:\/\/[^/]+/, ''))

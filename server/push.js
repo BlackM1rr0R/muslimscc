@@ -9,6 +9,7 @@
 //   POST  /api/push/subscribe         { subscription:{endpoint,keys:{p256dh,auth}}, lang, loc, prefs, userAgent? }
 //   PATCH /api/push/subscription      { endpoint, lang?, loc?, prefs? }   (yalnız verilən sahələr)
 //   POST  /api/push/unsubscribe       { endpoint }
+//   POST  /api/push/snooze            { endpoint, prayer, date } → 202 (CSRF; yaddaşda növbə — azan "10 dəq sonra")
 // Endpoint ünvanını bilən öz abunəliyini idarə edir — siyahı/oxuma API-si YOXDUR.
 // Gövdədəki tanınmayan sahələr sadəcə nəzərə alınmır.
 //
@@ -21,6 +22,7 @@
 
 const express = require('express')
 const { LANGS } = require('./prayer-utils')
+const { csrfRejected } = require('./auth')
 
 const DEFAULT_ICONS = { icon: '/android-chrome-192x192.png?v=2', badge: '/badge-96x96.png?v=2' }
 
@@ -297,8 +299,53 @@ function createWebPushSender({ publicKey, privateKey, subject, sendFn, concurren
   }
 }
 
+// ─── "10 dəq sonra xatırlat" (azan bildirişinin düyməsi, public/sw.js) ───────────────────────
+// YADDAŞDA növbə: { endpoint, prayer, date, due } — bazaya YAZILMIR (restart → itir; bildiriş isə
+// sadəcə gəlmir — təhlükəsiz). Endpoint push_subs-da olmalıdır (yalnız öz abunəliyinin sahibi
+// onu bilir — PATCH /push/subscription ilə eyni qayda). Endpoint+namaz+gün üzrə bir xatırlatma,
+// endpoint üzrə gündə ≤ 5, cəmi ≤ max (yaddaş həddi).
+const SNOOZE_PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
+const SNOOZE_PER_DAY = 5
+function createSnoozeQueue({ delayMs = 10 * 60e3, max = 20000, now = () => Date.now() } = {}) {
+  const q = new Map()          // endpoint|prayer|date → { endpoint, prayer, date, due }
+  const perDay = new Map()     // endpoint|date → { n, until }
+  return {
+    get size() { return q.size },
+    /** → { ok:true, due } | { ok:false, code } */
+    add({ endpoint, prayer, date }) {
+      const t = now()
+      for (const [k, v] of perDay) if (v.until <= t) perDay.delete(k)
+      const key = `${endpoint}|${prayer}|${date}`
+      if (q.has(key)) return { ok: true, due: q.get(key).due, already: true }
+      if (q.size >= max) return { ok: false, code: 'busy' }
+      const dk = `${endpoint}|${date}`
+      const c = perDay.get(dk)
+      if (c && c.n >= SNOOZE_PER_DAY) return { ok: false, code: 'daily_limit' }
+      if (c) c.n++; else perDay.set(dk, { n: 1, until: t + 2 * 86400e3 })
+      const due = t + delayMs
+      q.set(key, { endpoint, prayer, date, due })
+      return { ok: true, due }
+    },
+    /** Vaxtı çatanlar (növbədən çıxarılır) */
+    takeDue(t = now()) {
+      const out = []
+      for (const [k, v] of q) if (v.due <= t) { out.push(v); q.delete(k) }
+      return out
+    },
+    /** Abunəlik silinəndə */
+    dropEndpoint(endpoint) { for (const [k, v] of q) if (v.endpoint === endpoint) q.delete(k) },
+  }
+}
+
+/** Gün açarı: UTC-də dünən / bu gün / sabah (istifadəçinin yerli günü bu aralıqdadır) */
+function snoozeDateOk(date, t = Date.now()) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
+  const d = (n) => new Date(t + n * 86400e3).toISOString().slice(0, 10)
+  return date === d(-1) || date === d(0) || date === d(1)
+}
+
 // ─── Router ───────────────────────────────────────────────────────────
-function createPushRouter({ store, publicKey = '', extraHosts = [], onChange = () => {} }) {
+function createPushRouter({ store, publicKey = '', extraHosts = [], onChange = () => {}, snooze = null, allowedOrigins = null, now = () => Date.now() }) {
   const router = express.Router()
   const json = express.json({ limit: '8kb' })
 
@@ -329,8 +376,29 @@ function createPushRouter({ store, publicKey = '', extraHosts = [], onChange = (
     if (!endpoint) return res.status(400).json({ error: 'Invalid endpoint' })
     const removed = store.remove(endpoint)
     if (removed) onChange()
+    if (snooze) snooze.dropEndpoint(endpoint)
     res.json({ ok: true, removed })
   })
+
+  // Azan bildirişindəki "10 dəq sonra" (service worker göndərir: X-Requested-With + öz origin-i)
+  if (snooze) {
+    router.post('/push/snooze', (req, res, next) => {
+      res.set('Cache-Control', 'no-store')
+      if (allowedOrigins && csrfRejected(req, allowedOrigins)) return res.status(403).json({ error: 'Forbidden', code: 'forbidden' })
+      next()
+    }, json, (req, res) => {
+      const b = req.body
+      if (!b || typeof b !== 'object') return res.status(400).json({ error: 'Bad request', code: 'bad_request' })
+      const endpoint = validEndpoint(b.endpoint, extraHosts)
+      if (!endpoint) return res.status(400).json({ error: 'Invalid endpoint', code: 'bad_endpoint' })
+      if (!SNOOZE_PRAYERS.includes(b.prayer)) return res.status(400).json({ error: 'Invalid prayer', code: 'bad_prayer' })
+      if (!snoozeDateOk(b.date, now())) return res.status(400).json({ error: 'Invalid date', code: 'bad_date' })
+      if (!store.get(endpoint)) return res.status(404).json({ error: 'Not found', code: 'not_found' })
+      const r = snooze.add({ endpoint, prayer: b.prayer, date: b.date })
+      if (!r.ok) return res.status(429).json({ error: 'Limit', code: r.code })
+      res.status(202).json({ ok: true, at: new Date(r.due).toISOString() })
+    })
+  }
 
   // eslint-disable-next-line no-unused-vars
   router.use((err, req, res, next) => {
@@ -349,4 +417,5 @@ module.exports = {
   hostAllowed, validEndpoint, validKeys, validLoc, validPrefs,
   validateSubscribeBody, validatePatchBody,
   createPushStore, toWebPush, createWebPushSender, createPushRouter,
+  createSnoozeQueue, snoozeDateOk, SNOOZE_PRAYERS, SNOOZE_PER_DAY,
 }

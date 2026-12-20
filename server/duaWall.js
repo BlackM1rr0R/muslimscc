@@ -10,7 +10,7 @@
 //   (səbəb şablonu) / sil. Moderator yalnız istəyin mətnini, adını, dilini və şikayətləri görür.
 // • Təsdiqlənən istək 30 gün görünür (expires_at), sonra gizlənir və 7 gün sonra silinir. Gözləyən
 //   və rədd edilən istəklər 30 gün sonra silinir.
-// • "Dua etdim": say (istək üzrə bir dəfə) — girişli istifadəçi bazada (dua_wall_prayers), girişsiz
+// • "Dua etdim": say (istək üzrə bir dəfə) — sayı YALNIZ müəllif görür (riya: ictimai say / sıralama yoxdur) — girişli istifadəçi bazada (dua_wall_prayers), girişsiz
 //   ziyarətçi yaddaşda (IP-nin prosesə məxsus duzla HMAC-ı, IPv6 üçün /64 — server/ipKey.js; 24 saat; bazaya
 //   IP/heş YAZILMIR) + IP limiti. Yaddaş həddi dolubsa (təmizləmədən sonra da) girişsiz "Dua etdim" → 429.
 // • Şikayət (girişli, TƏSDİQLİ e-poçt, öz istəyinə yox). İstək divarda QALIR və editorun "şikayət olunanlar"
@@ -21,11 +21,11 @@
 // Cədvəllər MİQRASİYASIZ; users(id) ON DELETE CASCADE (hesab silinəndə istəkləri, səsləri, şikayətləri).
 //
 // Endpoint-lər:
-//   GET    /api/dua-wall?lang=&before=     (girişsiz) → { items, next }
+//   GET    /api/dua-wall?lang=&before=&v=2 (girişsiz) → { items, next } — v=2: "dua etdim" sayı YOXDUR (yalnız müəllifə, /mine)
 //   GET    /api/dua-wall/mine              (girişli) → { items, limits, today }
 //   POST   /api/dua-wall                   (girişli) { body, name?, lang } → 201 { item }
 //   DELETE /api/dua-wall/:id               (girişli, öz) → { ok }
-//   POST   /api/dua-wall/:id/pray          (girişli və ya girişsiz + CSRF) → { prayed, already }
+//   POST   /api/dua-wall/:id/pray?v=2      (girişli və ya girişsiz + CSRF) → { ok, already } (v-siz köhnə klient: { prayed, already })
 //   POST   /api/dua-wall/:id/report        (girişli) { reason } → 202
 //   GET    /api/admin/dua-wall?status=     (panel, editor+) → { items, counts }
 //   POST   /api/admin/dua-wall/:id         { action: approve|reject|delete, reason? } → { ok }
@@ -186,7 +186,11 @@ function createDuaWallRouter({ db, requireUser, requireEditor = null, optionalUs
     for (const [k, v] of anonRate) if (v.until <= t) anonRate.delete(k)
   }
 
-  const pubOut = (r) => ({ id: r.id, body: r.body, name: r.name || '', lang: r.lang, prayed: r.prayed, at: r.decided_at })
+  // Riya qaydası: "dua etdim" sayı İCTİMAİ DEYİL — yalnız müəllif görür (/dua-wall/mine). Yeni klient ?v=2 göndərir
+  // və say almır. Köhnə (keşdəki) klient say gözləyir ("undefined nəfər" yazmasın) — v-siz sorğuya hələlik
+  // köhnə forma qaytarılır. TODO(2027-02-01): köhnə formanı sil (SW yenilənib, köhnə chunk-lar keşdən çıxıb).
+  const legacy = (req) => req.query.v !== '2'
+  const pubOut = (r, old = false) => ({ id: r.id, body: r.body, name: r.name || '', lang: r.lang, ...(old ? { prayed: r.prayed } : {}), at: r.decided_at })
   const mineOut = (r, t) => ({
     id: r.id, body: r.body, name: r.name || '', lang: r.lang,
     status: r.status === 'approved' && r.expires_at <= t ? 'expired' : r.status,
@@ -199,7 +203,8 @@ function createDuaWallRouter({ db, requireUser, requireEditor = null, optionalUs
     const before = /^\d{1,15}$/.test(String(req.query.before || '')) ? Number(req.query.before) : Number.MAX_SAFE_INTEGER
     const rows = st.pub.all(t, lang, lang, before, PAGE + 1)
     res.set({ 'Cache-Control': 'public, max-age=15', 'X-Robots-Tag': 'noindex' })
-    res.json({ items: rows.slice(0, PAGE).map(pubOut), next: rows.length > PAGE ? rows[PAGE - 1].decided_at : null })
+    const old = legacy(req)
+    res.json({ items: rows.slice(0, PAGE).map((r) => pubOut(r, old)), next: rows.length > PAGE ? rows[PAGE - 1].decided_at : null })
   })
 
   router.get('/dua-wall/mine', auth, (req, res) => {
@@ -263,7 +268,8 @@ function createDuaWallRouter({ db, requireUser, requireEditor = null, optionalUs
       added = !(at && t - at < DAY)
       if (added) { anonSeen.set(k, t); st.bump.run(d.id) }
     }
-    res.json({ prayed: st.get.get(d.id).prayed, already: !added })
+    // Say yalnız müəllifə (və köhnə klientə — yuxarıdakı TODO); yeni klient yalnız "qeyd olundu" alır
+    res.json(legacy(req) ? { prayed: st.get.get(d.id).prayed, already: !added } : { ok: true, already: !added })
   })
 
   router.post('/dua-wall/:id/report', auth, kit.requireVerified, json, (req, res) => {

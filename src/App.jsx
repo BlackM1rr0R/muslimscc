@@ -247,6 +247,7 @@ const HifzTestPage = lazy(() => import('./pages/HifzTestPage'))
 const TogetherPage = lazy(() => import('./pages/TogetherPage'))
 // K mərhələsi: dua divarı (moderasiyalı) və könüllü açıq profil (/u/<ləqəb>)
 const DuaWallPage = lazy(() => import('./pages/DuaWallPage'))
+const StatusPage = lazy(() => import('./pages/StatusPage'))
 const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'))
 // İcma lövhələri: namaz otaqları, cənazə elanı (gizli keçid #n=…), məscid könüllüləri
 const PrayerRoomsPage = lazy(() => import('./pages/PrayerRoomsPage'))
@@ -686,6 +687,7 @@ function AppInner() {
       case 'prayerrooms':   return <PrayerRoomsPage />
       case 'janaza':        return <JanazaPage />
       case 'volunteers':    return <VolunteersPage />
+      case 'status':        return <StatusPage />
       case 'notfound':      return <NotFoundPage      setPage={navigate} />
       default:              return <HomePage          setPage={navigate} />
     }

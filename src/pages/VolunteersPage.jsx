@@ -6,6 +6,8 @@
 //   E-poçtu təsdiqlənməmiş hesab (server 403/400 verify_email) — forma bağlanır, "e-poçtu təsdiqləyin" qeydi
 //   (məktubu yenidən göndər + "Hesabıma keç"); fokus qeydə keçir ki, ekran oxuyucu onu oxusun.
 // • Rolu mosque_rep (öz məscidi) və ya admin olan hesab: "Məscidimin ehtiyacları" — yerləşdir, yazılanları gör, sil.
+// • Növbə xatırlatması (könüllü, razılıqla): "Yazılışlarım"da hər gələcək növbə üçün e-poçt və/və ya hesaba bağlı
+//   bildiriş, 1 saat / 3 saat / 1 gün əvvəl (server/volunteers.js → PUT /api/volunteers/:id/reminder).
 // ═══════════════════════════════════════════════════════
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useLang } from '../contexts/LangContext'
@@ -20,6 +22,7 @@ import { Msg, Confirm, fmtDay } from '../components/community/CommunityUi'
 import { VO } from '../components/boards/boardsText'
 import {
   getVolunteerNeeds, getMyVolunteering, getVolunteerManage, createVolunteerNeed, deleteVolunteerNeed, volunteerSignup, volunteerCancel,
+  setVolunteerReminder, deleteVolunteerReminder,
 } from '../api/communityBoards'
 import '../styles/ReadTogether.css'
 import '../styles/Account.css'
@@ -111,6 +114,7 @@ export default function VolunteersPage() {
                       {m.archived && <> <span className="rt-badge">{t.archived}</span></>}
                     </span>
                     {!m.archived && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => volunteerCancel(m.id).then(refresh).catch(() => {})}>{t.cancelSignup}</button>}
+                    {!m.archived && <ShiftReminder m={m} t={t} lang={lang} caps={mine.reminders} onChange={loadMine} />}
                   </li>
                 ))}
               </ul>
@@ -119,6 +123,76 @@ export default function VolunteersPage() {
           {isManager && <ManageSection t={t} lang={lang} onChange={refresh} />}
         </aside>
       </div>
+    </div>
+  )
+}
+
+const browserTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } catch { return 'UTC' } }
+const REMIND_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
+
+/** Növbə xatırlatması — yazılışlarım siyahısında, hər gələcək növbə üçün (razılıq qeydi ilə) */
+function ShiftReminder({ m, t, lang, caps, onChange }) {
+  const uid = useId()
+  const r = m.reminder
+  const canEmail = Boolean(caps?.mail && caps?.emailVerified)
+  const canPush = Boolean(caps?.push && caps?.pushLinked)
+  const leads = caps?.leads || [60, 180, 1440]
+  const [open, setOpen] = useState(false)
+  const [email, setEmail] = useState(r ? r.email : canEmail)
+  const [push, setPush] = useState(r ? r.push : (!canEmail && canPush))
+  const [lead, setLead] = useState(r ? r.lead : 1440)
+  const [consent, setConsent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
+  if (!canEmail && !canPush && !r) return null
+  const save = async () => {
+    setBusy(true); setMsg(null)
+    try {
+      await setVolunteerReminder(m.id, { email, push, lead, tz: browserTz(), lang: REMIND_LANGS.includes(lang) ? lang : 'en', ...(!r ? { consent: true } : {}) })
+      setOpen(false); setMsg({ tone: 'ok', text: t.remindSaved }); onChange()
+    } catch (er) { setMsg({ tone: 'bad', text: t.err[apiErrCode(er)] || t.err.generic }) } finally { setBusy(false) }
+  }
+  const off = async () => {
+    setBusy(true); setMsg(null)
+    try { await deleteVolunteerReminder(m.id); setOpen(false); onChange() } catch (er) { setMsg({ tone: 'bad', text: t.err[apiErrCode(er)] || t.err.generic }) } finally { setBusy(false) }
+  }
+  const ch = r ? [r.email && t.chEmail, r.push && t.chPush].filter(Boolean).join(', ') : ''
+  return (
+    <div className="vo-remind" data-testid="vo-remind">
+      {r && !open && (
+        <div className="rt-row">
+          <span className="rt-note" data-testid="vo-remind-on"><Icon name="bell" size={14} /> {r.status === 'sent' ? t.remindSent : t.remindOn(t.leads[r.lead] || '', ch)}</span>
+          {r.status !== 'sent' && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setOpen(true)}>{t.remindChange}</button>}
+          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" disabled={busy} onClick={off} data-testid="vo-remind-off">{t.remindOff}</button>
+        </div>
+      )}
+      {!r && !open && (
+        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setOpen(true)} data-testid="vo-remind-open"><Icon name="bell" size={14} className="ui-btn__icon" /> {t.remind}</button>
+      )}
+      {open && (
+        <fieldset className="vo-remind__form">
+          <legend className="cb-strong">{t.remindTitle}</legend>
+          <label className="cb-check"><input type="checkbox" checked={email} disabled={!canEmail} onChange={(e) => setEmail(e.target.checked)} data-testid="vo-remind-email" /> <span>{t.remindEmail}{!canEmail && <><br /><span className="rt-note">{t.remindNoEmail}</span></>}</span></label>
+          <label className="cb-check"><input type="checkbox" checked={push} disabled={!canPush} onChange={(e) => setPush(e.target.checked)} data-testid="vo-remind-push" /> <span>{t.remindPush}{!canPush && <><br /><span className="rt-note">{t.remindNoPush}</span></>}</span></label>
+          <label className="ui-field cm-narrow" htmlFor={`${uid}-lead`}>
+            <span className="ui-field__label">{t.remindLead}</span>
+            <select id={`${uid}-lead`} className="ui-select" value={lead} onChange={(e) => setLead(Number(e.target.value))} data-testid="vo-remind-lead">
+              {leads.map((l) => <option key={l} value={l}>{t.leads[l] || l}</option>)}
+            </select>
+          </label>
+          {!r && (
+            <>
+              <p className="rt-note" id={`${uid}-cn`}>{t.remindConsentNote}</p>
+              <label className="cb-check cb-consent"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-describedby={`${uid}-cn`} data-testid="vo-remind-consent" /> <span>{t.remindConsent}</span></label>
+            </>
+          )}
+          <div className="rt-row">
+            <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" disabled={busy || (!email && !push) || (!r && !consent)} onClick={save} data-testid="vo-remind-save">{t.remindSave}</button>
+            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setOpen(false)}>{t.cancel}</button>
+          </div>
+        </fieldset>
+      )}
+      <Msg msg={msg} testId="vo-remind-msg" />
     </div>
   )
 }

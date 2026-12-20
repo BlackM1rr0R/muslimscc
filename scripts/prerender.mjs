@@ -45,6 +45,8 @@ import { detailMeta, titleForDetail, detailJsonLd } from '../src/seo/detailData.
 import { staticBodyFor, staticPreloadFor, hasQuranData, seerahItemList } from './seo-body.mjs'
 import { setUiDict } from '../src/utils/uiText.js'
 import { buildLlmsTxt, buildLlmsFullTxt } from './llms-txt.mjs'
+import { feedLinksFor } from '../src/seo/feeds.js'
+import { writeWhatsNewFeeds } from './feeds.mjs'
 import * as detailData from '../src/seo/detailData.js'
 import { buildSeoManifest } from './indexnow.mjs'
 import { stripComments } from './shell-min.mjs'
@@ -127,9 +129,12 @@ function headFor(key, lang, param = null, noindex = false) {
   const jsonld = param != null ? detailJsonLd(key, lang, param)
     : pageJsonLd({ key, lang, title, desc, canonical, mainEntity: key === 'seerah' && LANGS.includes(lang) ? seerahItemList(lang, canonical) : null })
 
+  // Atom axını (yalnız /whats-new və /announcements — src/seo/feeds.js; seoApply.js ilə eyni)
+  const feeds = feedLinksFor(key, lang).map(f => `    <link rel="${f.rel}" type="${f.type}" title="${esc(f.title)}" href="${f.href}" data-seo="feed" />`)
   return [
     canonicalLine,
     alts,
+    ...feeds,
     `    <script type="application/ld+json" data-seo="page-jsonld">${JSON.stringify(jsonld)}</script>`,
     // Sayt sxemi (WebSite + Organization + WebApplication) — yalnız ana səhifədə, həmin dildə
     ...(SITE_JSONLD_PAGES.includes(key)
@@ -603,6 +608,8 @@ const BUILD_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Baku' }).f
 fs.writeFileSync(path.join(DIST, 'llms.txt'), buildLlmsTxt({ date: BUILD_DATE }), 'utf8')
 // llms-full.txt — hər detal səhifəsinin başlığı + təsviri + URL-i (ingiliscə; scripts/llms-txt.mjs)
 fs.writeFileSync(path.join(DIST, 'llms-full.txt'), buildLlmsFullTxt(detailData, { date: BUILD_DATE }), 'utf8')
+// "Yeniliklər" Atom axını — 5 dil, dist/feeds/whats-new-<dil>.xml (scripts/feeds.mjs; src/data/whatsNew.js-dən)
+writeWhatsNewFeeds(DIST)
 // IndexNow manifesti (scripts/indexnow.mjs): sitemap URL-i → SEO məzmununun qısa həşi. Deploy-dan
 // sonra CI köhnə (canlı) manifestlə müqayisə edib YALNIZ dəyişən URL-ləri Bing/Yandex-ə bildirir.
 fs.writeFileSync(path.join(DIST, 'seo-manifest.json'), JSON.stringify(buildSeoManifest(DIST, sitemap.urls)), 'utf8')

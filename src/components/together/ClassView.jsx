@@ -3,6 +3,7 @@
 // Müəllim: qeyd (≤200), dəvət, şablon tapşırıqlar, şagird siyahısı — fərdi vəziyyət YALNIZ razılıq verən
 // şagird üçün (server də göndərmir), "Məni yoxla" keçidi (server/hifzTest.js — nəticə şagirdin SRS-inə).
 // Şagird: tapşırıqlar + "etdim", müəllimlə paylaşma (razılıq; rəqəmlər bu cihazda — utils/familyStats).
+// Müəllimin həftəlik məktubu (server/classWeekly.js): könüllü, razılıqla; şagirdlər əlifba sırası ilə, reytinq yoxdur.
 // ═══════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Icon from '../Icon'
@@ -15,6 +16,7 @@ import { computeFamilyStats } from '../../utils/familyStats'
 import {
   getClass, updateClass, deleteClass, newClassInvite, leaveClass, removeStudent, addAssignment, deleteAssignment,
   markAssignment, shareWithTeacher, stopSharingWithTeacher, createClassTest, classJoinLink, localToday,
+  getClassWeekly, saveClassWeekly, deleteClassWeekly,
 } from '../../api/together'
 import { tgError } from './togetherText'
 import { Confirm, Msg, fmtDay, nf } from './tgUi'
@@ -159,8 +161,75 @@ function TeacherPanel({ v, t, lang, siteLang, busy, run, initialToken, onGone })
           ))}
         </ul>
       )}
+      <ClassWeekly classId={c.id} t={t} lang={lang} />
       <div className="rt-row"><Confirm t={t} label={t.cls.del} testId="cls-delete" onYes={() => run(() => deleteClass(c.id)).then((r) => r && onGone && onGone())} /></div>
     </>
+  )
+}
+
+const WEEK_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
+const browserTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } catch { return 'UTC' } }
+function weekdayName(d, lang) {
+  // 2026-11-01 bazar günüdür (getUTCDay 0) → d günü sonra
+  try { return new Intl.DateTimeFormat(lang === 'az' ? 'az-Latn-AZ' : lang, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 10, 1 + d, 12))) } catch { return String(d) }
+}
+
+/** Müəllimin həftəlik sinif məktubu — könüllü; ilk dəfə açıq razılıq */
+function ClassWeekly({ classId, t, lang }) {
+  const w = t.cls.wk
+  const uid = `cw-${classId}`
+  const [st, setSt] = useState(null)          // server cavabı
+  const [enabled, setEnabled] = useState(false)
+  const [weekday, setWeekday] = useState(5)
+  const [consent, setConsent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
+  useEffect(() => {
+    let alive = true
+    getClassWeekly(classId).then((r) => {
+      if (!alive) return
+      setSt(r)
+      if (r.prefs) { setEnabled(r.prefs.enabled); setWeekday(r.prefs.weekday) }
+    }).catch(() => { if (alive) setSt({ error: true }) })
+    return () => { alive = false }
+  }, [classId])
+  if (!st || st.error || st.mail === false) return null
+  const first = !st.prefs
+  const save = async () => {
+    setBusy(true); setMsg(null)
+    try {
+      const r = await saveClassWeekly(classId, { enabled, weekday, tz: browserTz(), lang: WEEK_LANGS.includes(lang) ? lang : 'en' }, first)
+      setSt((x) => ({ ...x, prefs: r.prefs, nextReport: r.nextReport }))
+      setMsg({ tone: 'ok', text: w.saved })
+    } catch (e) { setMsg({ tone: 'bad', text: tgError(e, t) }) } finally { setBusy(false) }
+  }
+  const remove = async () => {
+    setBusy(true); setMsg(null)
+    try { await deleteClassWeekly(classId); setSt((x) => ({ ...x, prefs: null, nextReport: null })); setEnabled(false); setConsent(false) } catch (e) { setMsg({ tone: 'bad', text: tgError(e, t) }) } finally { setBusy(false) }
+  }
+  return (
+    <section className="cls-weekly" aria-labelledby={`${uid}-t`} data-testid="cls-weekly">
+      <h3 className="rt-card__title" id={`${uid}-t`}><Icon name="bell" size={16} /> {w.title}</h3>
+      <p className="rt-note">{w.lead}</p>
+      {!st.emailVerified ? <p className="rt-note" data-testid="cls-weekly-verify">{w.verify}</p> : (
+        <div className="prf-form">
+          <label className="acc-check"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} data-testid="cls-weekly-on" /> <span>{w.on}</span></label>
+          <label className="ui-field cm-narrow" htmlFor={`${uid}-d`}>
+            <span className="ui-field__label">{w.day}</span>
+            <select id={`${uid}-d`} className="ui-select" value={weekday} onChange={(e) => setWeekday(Number(e.target.value))} data-testid="cls-weekly-day">
+              {[1, 2, 3, 4, 5, 6, 0].map((d) => <option key={d} value={d}>{weekdayName(d, lang)}</option>)}
+            </select>
+          </label>
+          {first && <label className="acc-check"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="cls-weekly-consent" /> <span>{w.consent}</span></label>}
+          <div className="rt-row">
+            <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" disabled={busy || (first && !consent)} onClick={save} data-testid="cls-weekly-save">{w.save}</button>
+            {!first && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" disabled={busy} onClick={remove} data-testid="cls-weekly-remove">{w.remove}</button>}
+          </div>
+          {st.prefs && st.prefs.enabled && st.nextReport && <p className="rt-note" data-testid="cls-weekly-next">{w.next(fmtDay(st.nextReport, lang))}</p>}
+        </div>
+      )}
+      <Msg msg={msg} />
+    </section>
   )
 }
 

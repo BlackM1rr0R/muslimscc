@@ -70,3 +70,26 @@ describe('mesaj', () => {
     expect(Number(m.webpush.headers.TTL)).toBeGreaterThan(0)
   })
 })
+
+describe('azan bildirişinin düymələri (sw.js: "Qıldım" / "10 dəq sonra")', () => {
+  it('azanActionData: 5 dildə düymə mətnləri, namaz + tarix; yararsız giriş → boş', () => {
+    for (const l of LANGS) {
+      const d = c.azanActionData(l, 'asr', '2026-12-20')
+      expect(d, l).toMatchObject({ kind: 'azan', prayer: 'asr', date: '2026-12-20' })
+      for (const k of ['actPrayed', 'actSnooze', 'doneTitle', 'snoozedTitle']) expect(typeof d[k] === 'string' && d[k].length > 0, `${l} ${k}`).toBe(true)
+    }
+    expect(c.azanActionData('xx', 'fajr', '2026-12-20').actSnooze).toBe(c.AZAN_ACTIONS.az.snooze)
+    expect(c.azanActionData('en', 'sunrise', '2026-12-20')).toEqual({})
+    expect(c.azanActionData('en', 'fajr', '20-12-2026')).toEqual({})
+    expect(c.SNOOZE_MIN).toBe(10)
+  })
+  it('buildSnoozeMessage: yalnız "Qıldım" (təkrar "sonra" yoxdur), tag azan- ilə başlamır (əzan səsi açılmır), keçid checkin səhifəsi', () => {
+    const m = c.buildSnoozeMessage('en', 'isha', '2026-12-20', { icon: '/i.png' })
+    expect(m.data).toMatchObject({ kind: 'azan-remind', prayer: 'isha', date: '2026-12-20', actPrayed: c.TEXTS.en.prayed })
+    expect(m.data.actSnooze).toBeUndefined()
+    expect(m.data.tag.startsWith('azan-')).toBe(false)
+    expect(m.data.url).toBe('/en/prayer?checkin=isha&d=2026-12-20')
+    expect(m.webpush.notification).toEqual({ icon: '/i.png', tag: m.data.tag })
+    expect(c.buildSnoozeMessage('en', 'nope', '2026-12-20')).toBeNull()
+  })
+})

@@ -33,6 +33,9 @@
 .dw-layout { display: grid; gap: 20px; }
 @media (min-width: 960px) { .dw-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; } }
 .dw-status { font-size: 0.75rem; }
+/* Müəllifin "neçə nəfər dua etdi" seçimi (istəyə bağlı, yalnız özünə) */
+.dw-showcount { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding-block: 6px; color: var(--text-primary); line-height: 1.5; cursor: pointer; }
+.dw-showcount input { inline-size: 20px; block-size: 20px; margin-top: 2px; flex: none; accent-color: var(--brand); }
 
 /* /u/<ləqəb> */
 .pub-card { display: grid; gap: 16px; padding: 24px; }
