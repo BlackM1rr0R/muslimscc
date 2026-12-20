@@ -10,6 +10,12 @@ import { ProgressRing } from '../components/viz'
 import { navLabel } from '../data/navigation'
 import PresenceSwap from '../motion/PresenceSwap'
 import NumberTicker from '../motion/NumberTicker'
+import { loadHadithData, hadithLangOf } from '../utils/hadithData'
+import { hadithQuizPool, buildHadithRound, HQ_MATCH, HQ_COMPLETE } from '../utils/hadithQuiz'
+import { HADITH_IDS } from '../seo/hadithIds'
+import { pathFor, canonicalLang } from '../seo/routes'
+import { localizeSource } from '../utils/sourceNames'
+import { HeCredit } from '../components/HeCredit'
 
 // v3 — hero, addımlar, nəticə icmalı üçün əlavə mətnlər
 const QX = {
@@ -36,6 +42,17 @@ const QX = {
 }
 import '../styles/QuizPage.css'
 import { pickUi } from '../utils/uiText'
+
+// "Hədisi tanı" (2026-12-20) — suallar saytın hədis məlumatından qurulur (utils/hadithQuiz.js): mətn yazılmır.
+// az/en/ru/tr: ərəb matnına uyğun HadeethEnc tərcüməsini seç; ar: hədisi tamamla. Cavabdan sonra mənbə + hədisin səhifəsi.
+const HQ = {
+  az: { name: 'Hədisi tanı', card: 'Saytın hədislərindən', match: 'Bu hədisin tərcüməsi hansıdır?', complete: 'Hədisi tamamlayın', open: 'Hədisi aç', loading: 'Hədislər yüklənir…', error: 'Hədislər yüklənmədi. Bağlantını yoxlayıb yenidən cəhd edin.', retry: 'Yenidən cəhd et', prep: 'Ərəb mətni, tərcümə və mənbə' },
+  en: { name: 'Know the hadith', card: 'From the site’s hadiths', match: 'Which translation belongs to this hadith?', complete: 'Complete the hadith', open: 'Open the hadith', loading: 'Loading hadiths…', error: 'Could not load the hadiths. Check your connection and try again.', retry: 'Try again', prep: 'Arabic text, translation and source' },
+  ru: { name: 'Узнай хадис', card: 'Из хадисов сайта', match: 'Какой перевод соответствует этому хадису?', complete: 'Завершите хадис', open: 'Открыть хадис', loading: 'Загрузка хадисов…', error: 'Не удалось загрузить хадисы. Проверьте подключение и попробуйте снова.', retry: 'Повторить', prep: 'Арабский текст, перевод и источник' },
+  ar: { name: 'أكمل الحديث', card: 'من أحاديث الموقع', match: 'ما ترجمة هذا الحديث؟', complete: 'أكمل الحديث', open: 'افتح الحديث', loading: 'جارٍ تحميل الأحاديث…', error: 'تعذّر تحميل الأحاديث. تحقّق من الاتصال وأعد المحاولة.', retry: 'أعد المحاولة', prep: 'النص العربي والمصدر' },
+  tr: { name: 'Hadisi tanı', card: 'Sitedeki hadislerden', match: 'Bu hadisin tercümesi hangisidir?', complete: 'Hadisi tamamlayın', open: 'Hadisi aç', loading: 'Hadisler yükleniyor…', error: 'Hadisler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.', retry: 'Tekrar dene', prep: 'Arapça metin, tercüme ve kaynak' },
+}
+const HQ_KEY = 'hsrc'
 
 // Kombo — ardıcıl düz cavablar (3, 5, 10-da parıltı)
 const COMBO = {
@@ -76,7 +93,7 @@ function ruQuestions(n) {
 }
 
 // Kateqoriya ikonları (Icon.jsx; əvvəl 📖 📜 ✨ emojiləri)
-const CATEGORY_ICONS = { quran: 'quran', hadith: 'hadith', names: 'names', ibadah: 'prayerguide' }
+const CATEGORY_ICONS = { quran: 'quran', hadith: 'hadith', names: 'names', ibadah: 'prayerguide', [HQ_KEY]: 'hadeethenc' }
 // Hazırlaşmaq üçün bölmələr (kateqoriya → səhifə açarı)
 const CATEGORY_PAGE = { quran: 'quran', hadith: 'hadith', names: 'names', ibadah: 'prayerguide' }
 
@@ -1076,12 +1093,30 @@ export default function QuizPage({ setPage }) {
   const [maxStreak, setMaxStreak] = useState(0)
   const cb = pickUi(COMBO, lang)
 
+  // "Hədisi tanı": raund hədis məlumatı yüklənəndən sonra qurulur (null — yüklənir, 'error' — yüklənmədi)
+  const [hq, setHq] = useState(null)
+  const [hqTry, setHqTry] = useState(0)
+  useEffect(() => {
+    if (category !== HQ_KEY || phase !== 'quiz') return undefined
+    let live = true
+    setHq(null)
+    loadHadithData(lang).then((d) => {
+      if (!live) return
+      const qs = buildHadithRound(hadithQuizPool(d.list, { lang, pageIds: HADITH_IDS }), lang, { size: ROUND_SIZE })
+      setHq(qs.length ? qs : 'error')
+    }).catch(() => { if (live) setHq('error') })
+    return () => { live = false }
+  // phase qəsdən yoxdur: raund yalnız başlayanda (round) və ya yenidən cəhddə (hqTry) qurulur
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category, round, hqTry, lang])
+
   const questions = useMemo(() => {
     if (!category) return []
+    if (category === HQ_KEY) return Array.isArray(hq) ? hq : []
     return shuffleArray(QUESTIONS[category]).slice(0, ROUND_SIZE)
   // round — "yenidən oyna" tətiyi: eyni kateqoriyada yeni qarışdırma qəsdəndir
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, round])
+  }, [category, round, hq])
 
   const scores = loadScores()
   const containerRef = useRef(null)
@@ -1189,10 +1224,14 @@ export default function QuizPage({ setPage }) {
   const totalQ = questions.length
   const progress = totalQ > 0 ? ((currentQ + (answered ? 1 : 0)) / totalQ) * 100 : 0
 
-  const categoryKeys = ['quran', 'hadith', 'names', 'ibadah']
+  // Hazırlıq keçidləri və sual sayı — yalnız sabit sual dəstləri; "Hədisi tanı" sualları məlumatdan qurulur
+  const staticKeys = ['quran', 'hadith', 'names', 'ibadah']
+  const categoryKeys = [...staticKeys, HQ_KEY]
   const qWord = pickUi(QUESTIONS_WORD, lang)
   const x = pickUi(QX, lang)
-  const allQuestions = categoryKeys.reduce((n, k) => n + QUESTIONS[k].length, 0)
+  const hx = pickUi(HQ, lang, 'en')
+  const catName = (k) => (k === HQ_KEY ? hx.name : t[k])
+  const allQuestions = staticKeys.reduce((n, k) => n + QUESTIONS[k].length, 0)
 
   // Kompakt hero (dizayn v3) — bütün mərhələlərdə eyni, bir h1.
   // Test/nəticə zamanı yığcam (lead yox), eyebrow — seçilmiş kateqoriya.
@@ -1202,7 +1241,7 @@ export default function QuizPage({ setPage }) {
         <HeroOrnament />
       <div className="ui-container">
         {phase === 'categories' && <div className="ui-page-hero__crumbs"><Breadcrumb setPage={setPage} current={t.title} /></div>}
-        <span className="ui-eyebrow">{phase !== 'categories' && category ? t[category] : x.eyebrow}</span>
+        <span className="ui-eyebrow">{phase !== 'categories' && category ? catName(category) : x.eyebrow}</span>
         <h1 className="ui-display">{t.title}</h1>
         {phase === 'categories' && (
           <>
@@ -1232,17 +1271,17 @@ export default function QuizPage({ setPage }) {
             </div>
             <div className="quiz-categories-grid" data-reveal="stagger">
               {categoryKeys.map((key) => {
-                const total = QUESTIONS[key].length
+                const total = key === HQ_KEY ? ROUND_SIZE : QUESTIONS[key].length
                 const max = Math.min(ROUND_SIZE, total)
                 const best = scores[key]
                 return (
-                  <button type="button" key={key} className="ui-card ui-card--interactive quiz-category-card" onClick={() => startQuiz(key)}>
+                  <button type="button" key={key} className="ui-card ui-card--interactive quiz-category-card" onClick={() => startQuiz(key)} data-testid={`quiz-cat-${key}`}>
                     <span className={`ui-icon-tile quiz-category-icon quiz-category-icon--${key}`} aria-hidden="true">
                       <Icon name={CATEGORY_ICONS[key]} />
                     </span>
                     <span className="quiz-category-body">
-                      <span className="quiz-category-name">{t[key]}</span>
-                      <span className="quiz-category-count ui-num">{total} {lang === 'ru' ? ruQuestions(total) : qWord}</span>
+                      <span className="quiz-category-name">{catName(key)}</span>
+                      <span className="quiz-category-count ui-num">{key === HQ_KEY ? hx.card : <>{total} {lang === 'ru' ? ruQuestions(total) : qWord}</>}</span>
                     </span>
                     {/* Ən yaxşı nəticə raunddakı sual sayına görədir */}
                     <span className="quiz-category-best">
@@ -1291,7 +1330,7 @@ export default function QuizPage({ setPage }) {
               <p className="ui-lead">{x.prepLead}</p>
             </div>
             <ul className="ui-tiles quiz-prep-tiles" style={{ '--ui-tiles-min': '200px' }}>
-              {categoryKeys.map(k => (
+              {staticKeys.map(k => (
                 <li key={k}>
                   <PageLink to={CATEGORY_PAGE[k]} setPage={setPage} className="ui-tile ui-tile--row">
                     <span className="ui-icon-tile ui-icon-tile--sm" aria-hidden="true"><Icon name={CATEGORY_PAGE[k]} /></span>
@@ -1309,8 +1348,34 @@ export default function QuizPage({ setPage }) {
     )
   }
 
+  if (phase === 'quiz' && category === HQ_KEY && questions.length === 0) {
+    return (
+      <>
+        {hero}
+        <div className="section quiz-section">
+          <div className="section-inner quiz-container" ref={containerRef}>
+            <div className="quiz-toolbar">
+              <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm quiz-exit" onClick={handleReplay}>
+                <Icon name="arrow" size={16} className="quiz-arrow quiz-arrow--back" /> {t.exit}
+              </button>
+            </div>
+            <div className="ui-card quiz-question-card quiz-hq-state" role="status" data-testid="quiz-hq-state">
+              {hq === 'error' ? (
+                <>
+                  <p>{hx.error}</p>
+                  <button type="button" className="ui-btn ui-btn--primary" onClick={() => setHqTry(n => n + 1)}>{hx.retry}</button>
+                </>
+              ) : <p>{hx.loading}</p>}
+            </div>
+          </div>
+        </div>
+      </>
+    )
+  }
+
   if (phase === 'quiz' && questions.length > 0) {
     const q = questions[currentQ]
+    const hqHref = q.kind ? pathFor('hadith', canonicalLang('hadith', lang, String(q.id)), String(q.id)) : null
     return (
       <>
         {hero}
@@ -1351,15 +1416,18 @@ export default function QuizPage({ setPage }) {
                   return <li key={i} className={st} />
                 })}
               </ol>
-              <div className="quiz-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={totalQ} aria-valuenow={currentQ + (answered ? 1 : 0)}>
+              <div className="quiz-progress-bar" role="progressbar" aria-label={t.question} aria-valuemin={0} aria-valuemax={totalQ} aria-valuenow={currentQ + (answered ? 1 : 0)}>
                 <div className={`quiz-progress-fill${streak >= 3 ? ' is-hot' : ''}`} style={{ transform: `scaleX(${progress / 100})` }} />
               </div>
             </div>
 
             {/* v6: sual dəyişəndə köhnə kart qısa sola çıxır, yenisi sağdan yayla gəlir (PresenceSwap, RTL-də güzgü) */}
             <PresenceSwap swapKey={`${round}-${currentQ}`} variant="slide" className="ui-card quiz-question-card quiz-question-card--mo">
-              <h2 className="quiz-question-text">{pickUi(q.q, lang, 'en')}</h2>
-              <div className="quiz-options" role="group" aria-label={t.selectAnswer}>
+              <h2 className="quiz-question-text">{q.kind ? hx[q.kind] : pickUi(q.q, lang, 'en')}</h2>
+              {q.kind && (
+                <p className="quiz-hq-ar ui-arabic" lang="ar" dir="rtl" data-testid="quiz-hq-ar">{q.kind === HQ_COMPLETE ? `${q.matn} …` : q.matn}</p>
+              )}
+              <div className={`quiz-options${q.kind ? ' quiz-options--text' : ''}`} role="group" aria-label={t.selectAnswer}>
                 {q.options.map((opt, idx) => {
                   const isRight = idx === q.correct
                   const isPicked = idx === selected
@@ -1376,13 +1444,27 @@ export default function QuizPage({ setPage }) {
                           : answered && isPicked ? <Icon name="close" size={16} strokeWidth={2.4} />
                           : String.fromCharCode(65 + idx)}
                       </span>
-                      <span className="quiz-option-text">{getOptionText(opt, lang)}</span>
+                      {q.kind === HQ_COMPLETE
+                        ? <span className="quiz-option-text ui-arabic" lang="ar" dir="rtl">{opt}</span>
+                        : q.kind
+                          ? <span className="quiz-option-text" lang={hadithLangOf(lang)} dir="auto">{opt}</span>
+                          : <span className="quiz-option-text">{getOptionText(opt, lang)}</span>}
                     </button>
                   )
                 })}
               </div>
               {answered && q.src && (
                 <p className="quiz-src"><Icon name="books" size={14} /> {x.source}: <bdi>{q.src}</bdi></p>
+              )}
+              {/* "Hədisi tanı": hər cavabdan sonra mənbə, hədisin səhifəsi və (tərcümədə) HadeethEnc istinadı */}
+              {answered && q.kind && (
+                <div className="quiz-hq-after" data-testid="quiz-hq-src">
+                  <p className="quiz-src">
+                    <Icon name="books" size={14} /> {x.source}: <bdi>{localizeSource(q.source, lang)}</bdi>
+                    {hqHref && <> · <a className="ui-link" href={hqHref} target="_blank" rel="noopener noreferrer">{hx.open}</a></>}
+                  </p>
+                  {q.kind === HQ_MATCH && q.he && <HeCredit lang={lang} trLang={hadithLangOf(lang)} id={q.he} className="quiz-hq-credit" />}
+                </div>
               )}
             </PresenceSwap>
 
@@ -1456,10 +1538,12 @@ export default function QuizPage({ setPage }) {
                       <li key={i} className={`quiz-review-item ${ok ? 'is-ok' : 'is-bad'}`}>
                         <span className="quiz-review-mark" aria-hidden="true"><Icon name={ok ? 'check' : 'close'} size={14} strokeWidth={2.6} /></span>
                         <div className="quiz-review-body">
-                          <p className="quiz-review-q">{pickUi(a.q.q, lang, 'en')}</p>
-                          {!ok && <p className="quiz-review-a is-bad"><span>{x.yours}:</span> {getOptionText(a.q.options[a.picked], lang)}</p>}
-                          <p className="quiz-review-a"><span>{ok ? t.correct : x.right}:</span> {getOptionText(a.q.options[a.q.correct], lang)}</p>
+                          <p className="quiz-review-q">{a.q.kind ? hx[a.q.kind] : pickUi(a.q.q, lang, 'en')}</p>
+                          {a.q.kind && <p className="quiz-review-ar ui-arabic" lang="ar" dir="rtl">{a.q.kind === HQ_COMPLETE ? `${a.q.matn} …` : a.q.matn}</p>}
+                          {!ok && <p className="quiz-review-a is-bad"><span>{x.yours}:</span> <bdi lang={a.q.kind === HQ_COMPLETE ? 'ar' : undefined}>{getOptionText(a.q.options[a.picked], lang)}</bdi></p>}
+                          <p className="quiz-review-a"><span>{ok ? t.correct : x.right}:</span> <bdi lang={a.q.kind === HQ_COMPLETE ? 'ar' : undefined}>{getOptionText(a.q.options[a.q.correct], lang)}</bdi></p>
                           {a.q.src && <p className="quiz-review-src">{x.source}: <bdi>{a.q.src}</bdi></p>}
+                          {a.q.kind && <p className="quiz-review-src">{x.source}: <bdi>{localizeSource(a.q.source, lang)}</bdi></p>}
                         </div>
                       </li>
                     )

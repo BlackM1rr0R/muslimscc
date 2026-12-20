@@ -21,6 +21,7 @@
 import { reviveHadithLangData, reviveHadithMergeKeys } from './uniqueHadiths.js'
 import { withChunkRetry } from './chunkRetry.js'
 import { HE_EXTRA_LANGS } from '../api/hadeethenc.js'
+import { MT2_LANGS, setMtLabel, mergeExtraList } from './hadithMt.js'
 
 // Statik import() çağırışları — Vite hər dil üçün ayrıca chunk yaradır.
 // withChunkRetry: deploydan sonra köhnə tabda chunk yoxdursa — bir dəfə yenilə
@@ -52,19 +53,19 @@ export function peekHadithData(lang) {
 // həmin dildəki tərcüməsi /data/hadith-he/<dil>.json-dan (scripts/build-hadith-sources.mjs) olduğu kimi; yoxdursa
 // text boşdur — kart ərəbcəni və ingiliscə AI tərcüməsini (etiketlə) və ya "lisenziyalı tərcümə yoxdur" qeydini göstərir.
 async function loadExtra(l) {
-  const [base, he] = await Promise.all([
+  const json = (url) => fetch(url).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+  const [base, he, mt2] = await Promise.all([
     loadHadithData('en'),
-    fetch(`/data/hadith-he/${l}.json`).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() }),
+    json(`/data/hadith-he/${l}.json`),
+    // II mərhələ: yalnız faylı olan dil (MT2_LANGS); yüklənə bilməsə — ingiliscə AI tərcüməsinə düşür
+    MT2_LANGS.includes(l) ? json(`/data/hadith-mt/${l}.json`).catch(() => null) : null,
   ])
-  const t = he?.t || {}
   // 2026-12-14: HE yoxdursa ingiliscə AI tərcüməsi (en modulunun mt sahəsi; HE-si olan en sətrində mt yoxdur) —
-  // ingiliscə etiketlə (utils/hadithMt.js → mtLang 'en')
-  return {
-    ...base, lang: l, list: base.list.map(({ mt, ...h }) => {
-      const text = (h.he && t[h.he]) || ''
-      return { ...h, text, ...(!text && mt ? { mt, mtLang: 'en' } : {}) }
-    }),
-  }
+  // ingiliscə etiketlə (utils/hadithMt.js → mtLang 'en'). II mərhələnin faylı (etiketi ilə) varsa — həmin dildə.
+  // Etiketsiz fayl işlədilmir: AI mətni heç vaxt etiketsiz göstərilmir.
+  const own = mt2?.label ? mt2.t || null : null
+  if (own) setMtLabel(l, mt2.label)
+  return { ...base, lang: l, list: mergeExtraList(base.list, l, he?.t || {}, own) }
 }
 
 /** Dilin hədis məlumatı: { lang, list, aliases: Map, keysOf(id) }. */

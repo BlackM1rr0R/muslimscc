@@ -10,6 +10,7 @@ import { SUNAN_GRADES } from '../../src/data/hadithGrades.js'
 import { gradeOf } from '../../src/utils/hadithGrade.js'
 import { uniqueHadithsFor } from '../../src/utils/uniqueHadiths.js'
 import { HADITH_IDS } from '../../src/seo/hadithIds.js'
+import { HADITH_FULL } from '../../src/data/hadithFull.js'
 
 describe('tarix', () => {
   it('dayKey / fromKey yerli gün', () => {
@@ -123,5 +124,11 @@ describe('məlumat — hər əməl saytdakı səhih hədisə söykənir', () => 
       expect(g.g, `${it.id}: ${h.source}`).toBe('s')
       expect(['bukhari', 'muslim', 'albani']).toContain(g.gb)
     }
+  })
+  it('hər əməlin hədisinin hadith-api ilə tutuşdurulmuş tam ərəb mətni var (HADITH_FULL)', () => {
+    for (const it of DAILY_SUNNAH) expect(it.hadith in HADITH_FULL, `${it.id}: ${it.hadith}`).toBe(true)
+  })
+  it('2026-12-20 əlavə olunan 8 əməl siyahının sonundadır', () => {
+    expect(DAILY_SUNNAH.slice(-8).map(i => i.id)).toEqual(['cheerful-face', 'right-side', 'enter-home', 'make-easy', 'love-for-brother', 'kinship', 'last-third', 'sujud-dua'])
   })
 })

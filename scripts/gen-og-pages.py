@@ -2,6 +2,8 @@
 """
 v5.9 — hər surə və Allahın hər adı üçün paylaşma kartı (og:image), 1200x630.
   public/og/quran-<n>.png  (114)     public/og/names-<n>.png  (99)
+  public/og/hadith-<toplu>.png (8, 2026-12-20) — hədis səhifələri üçün toplunun kartı (mətn yox, yalnız ad)
+  Yalnız hədis kartları: python scripts/gen-og-pages.py --hadith
 
 Dildən asılı deyil: ərəbcə ad (Amiri), latınca oxunuşu, nömrə səkkizguşəli ulduzda.
 Məlumat: node scripts/gen-og-pages.mjs → scripts/.og-pages.json (mushafIndex, names99).
@@ -101,9 +103,39 @@ def card(ar, en, n, label_ar, sub, path):
     img = img.quantize(colors=96, method=Image.Quantize.MEDIANCUT)
     img.save(path, optimize=True)
 
+def hadith_card(ar, en, path):
+    """Hədis toplusunun kartı: ərəbcə ad iri, latınca ad, sağda içi boş səkkizguşəli ulduz (nömrə yoxdur)."""
+    img = background()
+    d = ImageDraw.Draw(img)
+    d.text((80, 70), 'Muslims', font=DISPLAY(44), fill=CREAM)
+    bw = d.textlength('Muslims', font=DISPLAY(44))
+    d.text((80 + bw, 70), '.cc', font=DISPLAY(44), fill=GOLD)
+    d.text((W - 80, 78), shape('الحديث النبوي'), font=AR(38), fill=SAND, anchor='ra')
+    a = shape(ar)
+    fa = fit(d, a, AR, 120, 640, 60)
+    d.text((470, 300), a, font=fa, fill=CREAM, anchor='mm')
+    fe = fit(d, en, BOLD, 56, 640, 30)
+    d.text((470, 430), en, font=fe, fill=GOLD, anchor='mm')
+    cx, cy = 960, 345
+    star(d, cx, cy, 128, fill=(9, 50, 40), outline=GOLD, width=5)
+    star(d, cx, cy, 108, outline=SAND, width=2)
+    star(d, cx, cy, 56, outline=GOLD, width=3)
+    d.line([(80, H - 70), (W - 80, H - 70)], fill=(216, 180, 106), width=2)
+    d.text((80, H - 58), 'muslims.cc', font=REG(26), fill=DIM)
+    img = img.quantize(colors=96, method=Image.Quantize.MEDIANCUT)
+    img.save(path, optimize=True)
+
 def main():
     data = json.load(open(os.path.join(HERE, '.og-pages.json'), encoding='utf-8'))
     os.makedirs(OUT, exist_ok=True)
+    import sys
+    only_hadith = '--hadith' in sys.argv
+    for h in data.get('hadith', []):
+        hadith_card(h['ar'], h['en'], os.path.join(OUT, f"hadith-{h['key']}.png"))
+    if only_hadith:
+        hs = [f for f in os.listdir(OUT) if f.startswith('hadith-')]
+        print(f'✓ {len(hs)} hədis kartı, {sum(os.path.getsize(os.path.join(OUT, f)) for f in hs) / 1024:.0f} KB')
+        return
     for s in data['quran']:
         card(s['ar'], s['en'], s['n'], 'القرآن الكريم', f"{s['ayahs']} آية", os.path.join(OUT, f"quran-{s['n']}.png"))
     for x in data['names']:

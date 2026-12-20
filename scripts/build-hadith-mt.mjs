@@ -17,6 +17,15 @@
 //     ravi / müəllif qeydinin tərcüməsinin başlanğıcı; ondan sonrakı hissə SİLİNİR (heç nə yenidən yazılmır).
 //   • src/data/hadithSnippets.js qeydlərinin mt sahəsi də yenilənir (kiçik vidjetlər böyük faylı yükləmir).
 // Yoxlama: tests/unit/hadith-mt.test.js
+//
+// II MƏRHƏLƏ — 44 əlavə dil (hazırlıq 2026-12-20; iş qovluğu: node scripts/prep-hadith-mt2.mjs <qovluq>):
+//   node scripts/build-hadith-mt.mjs --extra --dir <qovluq>
+//   out/<dil>.part<N>.json — [{ id, text }] ərəbcədən həmin dilə; out/labels.json — { <dil>: etiket } (həmin dildə
+//   «AI tərcüməsi — əsli ərəbcədir»). Yalnız həmin dildə HE tərcüməsi OLMAYAN id-lər (public/data/hadith-he/<dil>.json).
+//   Çıxış: public/data/hadith-mt/<dil>.json — { src: 'ai', from: 'ar', label, t: { id: mətn } } (brauzerdə yüklənir,
+//   JS paketinə düşmür). Sonra dil src/utils/hadithMt.js → MT2_LANGS-ə əlavə olunur. Etiketsiz dil yazılmır.
+//   İndeksləmə dəyişmir: əlavə dildə hədis səhifəsi onsuz da prerender olunmur, canonical → /en (seo/routes.js).
+// Yoxlama: tests/unit/hadith-mt2.test.js
 // ═══════════════════════════════════════════════════════
 import fs from 'node:fs'
 import path from 'node:path'
@@ -98,11 +107,11 @@ export function mergeLang(lang, parts, expected, ids, heHas) {
 }
 
 /** Qovluqdan oxu: { parts: { lang: [...] }, expected: { lang: [id] } } */
-export function readDir(dir) {
+export function readDir(dir, langs = MT_LANGS) {
   const parts = {}
   const expected = {}
   const files = fs.readdirSync(path.join(dir, 'out'))
-  for (const l of MT_LANGS) {
+  for (const l of langs) {
     parts[l] = files.filter(f => new RegExp(`^${l}\\.part\\d+\\.json$`).test(f)).sort()
       .flatMap(f => JSON.parse(fs.readFileSync(path.join(dir, 'out', f), 'utf8')))
     const inF = path.join(dir, 'in', `${l}.json`)
@@ -122,7 +131,67 @@ export function snippetMt(id, heText, mt) {
   return Object.fromEntries(MT_LANGS.filter(l => !heText?.[l] && mt[l]?.[id]).map(l => [l, mt[l][id]]))
 }
 
+export const MT2_DIR = path.join(ROOT, 'public', 'data', 'hadith-mt')
+const HE_DIR = path.join(ROOT, 'public', 'data', 'hadith-he')
+
+/** II mərhələ etiketi: boş deyil, «<»/«>» yoxdur, 120 simvoldan qısa */
+export function checkLabel(lang, label) {
+  const t = String(label ?? '').trim()
+  if (!t) return `${lang}: etiket yoxdur (out/labels.json)`
+  if (/[<>]/.test(t) || t.length > 120) return `${lang}: etiket yararsızdır`
+  return null
+}
+
+/** HE tərcüməsi varmı? — saytın hədisinin he id-si + həmin dilin HE faylı */
+export function heHasFor(heT, heOf) {
+  return (id) => { const he = heOf.get(id); return Boolean(he && heT[he] && String(heT[he]).trim()) }
+}
+
+async function mainExtra(dir) {
+  const { HADITHS } = await import('../src/data/hadiths.js')
+  const { HADITH_IDS } = await import('../src/seo/hadithIds.js')
+  const { EXTRA_LANGS } = await import('../src/seo/langs.js')
+  const ids = new Set(HADITH_IDS.map(String))
+  const heOf = new Map(HADITHS.en.map(h => [h.id, h.he]))
+  const langs = Object.keys(EXTRA_LANGS).filter(l => EXTRA_LANGS[l].ui)
+  const outFiles = fs.readdirSync(path.join(dir, 'out'))
+  const ready = langs.filter(l => outFiles.some(f => new RegExp(`^${l}\\.part\\d+\\.json$`).test(f)))
+  if (!ready.length) { console.error('out/<dil>.part<N>.json yoxdur'); process.exit(1) }
+  const labelsF = path.join(dir, 'out', 'labels.json')
+  const labels = fs.existsSync(labelsF) ? JSON.parse(fs.readFileSync(labelsF, 'utf8')) : {}
+  const { parts, expected } = readDir(dir, ready)
+  let errors = []
+  const out = {}
+  for (const l of ready) {
+    const heF = path.join(HE_DIR, `${l}.json`)
+    const heT = fs.existsSync(heF) ? JSON.parse(fs.readFileSync(heF, 'utf8')).t || {} : {}
+    const r = mergeLang(l, parts[l], expected[l], ids, heHasFor(heT, heOf))
+    const le = checkLabel(l, labels[l])
+    errors = errors.concat(r.errors, le ? [le] : [])
+    if (r.skipped.length) console.warn(`${l}: HE tərcüməsi olan ${r.skipped.length} id atıldı`)
+    out[l] = { src: 'ai', from: 'ar', label: String(labels[l] || '').trim(), t: r.map }
+  }
+  if (errors.length) {
+    console.error(`XƏTA (${errors.length}):\n` + errors.slice(0, 200).join('\n'))
+    process.exit(1)
+  }
+  fs.mkdirSync(MT2_DIR, { recursive: true })
+  let bytes = 0
+  for (const l of ready) {
+    const body = JSON.stringify(out[l]) + '\n'
+    fs.writeFileSync(path.join(MT2_DIR, `${l}.json`), body)
+    bytes += Buffer.byteLength(body)
+    console.log(`hadith-mt/${l}.json: ${Object.keys(out[l].t).length}`)
+  }
+  console.log(`cəmi ${(bytes / 1024 / 1024).toFixed(2)} MB — indi src/utils/hadithMt.js → MT2_LANGS: ${JSON.stringify(ready)}`)
+}
+
 async function main() {
+  if (process.argv.includes('--extra')) {
+    const j = process.argv.indexOf('--dir')
+    if (j < 0) { console.error('istifadə: node scripts/build-hadith-mt.mjs --extra --dir <qovluq>'); process.exit(2) }
+    return mainExtra(process.argv[j + 1])
+  }
   const i = process.argv.indexOf('--dir')
   const dir = i > 0 ? process.argv[i + 1] : null
   if (!dir) { console.error('istifadə: node scripts/build-hadith-mt.mjs --dir <qovluq>'); process.exit(2) }

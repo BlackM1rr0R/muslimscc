@@ -21,10 +21,37 @@ export const MT_LABEL = {
   tr: 'Yapay zekâ çevirisi — aslı Arapçadır',
 }
 
-/** Etiketin dili: əsas dil özü, əlavə dil — en */
-export const mtLabelLang = (lang) => (MT_LABEL[lang] ? lang : 'en')
+// ── II mərhələ (44 əlavə dil, hazırlıq 2026-12-20) ──
+// Əlavə dilin öz AI tərcüməsi (ərəbcədən) public/data/hadith-mt/<dil>.json-dadır: { src: 'ai', label, t: { id: mətn } }
+// (scripts/build-hadith-mt.mjs --extra). Dil YALNIZ fayl repoya düşəndən sonra MT2_LANGS-ə əlavə olunur (əks halda
+// brauzer mövcud olmayan faylı istəyərdi). Siyahıda olmayan əlavə dil əvvəlki kimidir: ingiliscə AI tərcüməsi + etiket.
+export const MT2_LANGS = []
+// Faylın etiketi (həmin dildə) — yüklənəndə qeyd olunur (utils/hadithData.js); qeyd olunmayıbsa ingiliscə etiket
+const MT2_LABEL = {}
+export function setMtLabel(lang, text, langs = MT2_LANGS) {
+  const t = String(text || '').trim()
+  if (langs.includes(lang) && t) MT2_LABEL[lang] = t
+}
+
+/**
+ * Əlavə dilin siyahısı (utils/hadithData.js → loadExtra; saf — tests/unit/hadith-mt2.test.js):
+ *   heT — HadeethEnc { heId: mətn }; mt2 — II mərhələnin AI tərcüməsi { saytId: mətn } (yoxdursa null).
+ * HE həmişə üstündür; HE yoxdursa həmin dilin AI tərcüməsi (mtLang = dil), o da yoxdursa ingiliscə AI tərcüməsi.
+ */
+export function mergeExtraList(list, l, heT = {}, mt2 = null) {
+  return list.map(({ mt, ...h }) => {
+    const text = (h.he && heT[h.he]) || ''
+    if (text) return { ...h, text }
+    const own = mt2 && mt2[h.id]
+    if (own) return { ...h, text: '', mt: own, mtLang: l }
+    return { ...h, text: '', ...(mt ? { mt, mtLang: 'en' } : {}) }
+  })
+}
+
+/** Etiketin dili: əsas dil özü; II mərhələnin etiketi yüklənmiş əlavə dil — özü; qalan əlavə dil — en */
+export const mtLabelLang = (lang) => (MT_LABEL[lang] || MT2_LABEL[lang] ? lang : 'en')
 /** Etiket mətni ('' — ərəbcə) */
-export const mtLabel = (lang) => (lang === 'ar' ? '' : MT_LABEL[mtLabelLang(lang)])
+export const mtLabel = (lang) => (lang === 'ar' ? '' : MT_LABEL[lang] || MT2_LABEL[lang] || MT_LABEL.en)
 
 const pick = (v, l) => (v && typeof v === 'object' ? v[l] : v)
 

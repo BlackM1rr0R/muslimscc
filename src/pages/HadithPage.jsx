@@ -560,6 +560,18 @@ function HadithAbout({ u, lang, list }) {
   )
 }
 
+// a11y (2026-12-20): kliklənən element (axtarışın ×-i, təsadüfi kartın bağla düyməsi, boş siyahının düymələri,
+// fokus kartındakı "Bütün hədislər" keçidi) özü yox olanda brauzer fokusu <body>-yə atır — klaviatura / ekran
+// oxuyucusu istifadəçisi səhifənin əvvəlinə düşür. Fokus məntiqi yerə qaytarılır (yalnız həqiqətən itibsə).
+const HADITH_H1_ID = 'hadith-h1'
+const focusLost = () => typeof document !== 'undefined' && (!document.activeElement || document.activeElement === document.body)
+function refocus(getEl, { onlyIfLost = false } = {}) {
+  requestAnimationFrame(() => {
+    if (onlyIfLost && !focusLost()) return
+    getEl()?.focus({ preventScroll: true })
+  })
+}
+
 // ── Hero + siyahı (PERFORMANS, 2026-11-24) ──
 // Cari dilin hədis modulu (~110 KB gzip) əvvəl səhifə chunk-ı ilə birlikdə gözlənilirdi (prerender
 // HTML-i onu modulepreload ilə yükləyirdi): /hadith və /hadith/<id> açılışında hero belə məlumat
@@ -577,7 +589,8 @@ function HadithHero({ lang }) {
       <div className="ui-pattern ui-pattern--fade" aria-hidden="true"></div>
       <div className="ui-container">
         <span className="ui-eyebrow">{u.eyebrow}</span>
-        <h1 className="ui-display">{t.title}</h1>
+        {/* id + tabIndex: düymə/keçid yox olanda fokus itməsin — HadithBody fokusu səhifənin başlığına qaytarır */}
+        <h1 className="ui-display" id={HADITH_H1_ID} tabIndex={-1}>{t.title}</h1>
         {/* Ərəbcədə başlığın özü ərəbcədir — bəzək sətri təkrarlanmasın */}
         {lang !== 'ar' && <p className="hadith-hero__ar ui-arabic" lang="ar" dir="rtl" aria-hidden="true">كُتُبُ الحَدِيث</p>}
         <p className="ui-lead">{u.lead}</p>
@@ -857,14 +870,25 @@ function HadithBody({ setPage }) {
   const focus = useMemo(() => (focusId ? list.find(h => idsOf(h).some(id => String(id) === String(focusId))) : null), [focusId, list])
   const focusSid = focus ? (siteIdOf(focus) ?? focus.id) : null
   useEffect(() => { if (focusSid != null) recordHadithRead({ src: 'site', id: focusSid, lang }) }, [focusSid, lang])
+  // Səhifə daxilində /hadith/<id> dəyişəndə (və ya "Bütün hədislər" ilə fokus kartı bağlananda) fokus itibsə:
+  // yeni fokus kartına, kart yoxdursa — səhifənin başlığına. İlk açılışda heç nə edilmir.
+  const focusRef = useRef(null)
+  const prevFocusSid = useRef(focusSid)
+  useEffect(() => {
+    if (prevFocusSid.current === focusSid) return
+    prevFocusSid.current = focusSid
+    refocus(() => focusRef.current || document.getElementById(HADITH_H1_ID), { onlyIfLost: true })
+  }, [focusSid])
 
   // Təsadüfi hədis: süzülmüş siyahıdan (Quran ayəsi yox, zəif — yalnız "Zəif" süzgəcində), ardıcıl
   // təkrarsız. 2026-12-10: əvvəl /hadith/<id>-ə keçib aşağıdakı fokus kartına SÜRÜŞÜRDÜ — oxucu yerini
   // itirirdi. İndi hədis düymənin altında, yerində göstərilir; düymə yerində qalır və «Başqa təsadüfi
   // hədis» olur — ardıcıl oxumaq üçün tərpənmək lazım deyil. Düymənin yuxarısında heç nə dəyişmir
   // (layout shift yox); fokus düymədə qalır; yeni hədis ekran oxuyucusuna nəzakətlə (polite) elan olunur.
-  const focusRef = useRef(null)
   const lastRandomRef = useRef(null)
+  const randomBtnRef = useRef(null)
+  const searchRef = useRef(null)
+  const favChipRef = useRef(null)
   const [rollKey, setRollKey] = useState(0)
   const [randomId, setRandomId] = useState(null)
   const ru = pickUi(RANDOM_T, lang, 'en')
@@ -902,14 +926,14 @@ function HadithBody({ setPage }) {
         <div className="ui-container">
           <div className="hadith-random">
             <div className="hadith-random__bar">
-              <button type="button" className="ui-btn ui-btn--secondary hadith-random__btn" data-testid="hadith-random"
+              <button type="button" ref={randomBtnRef} className="ui-btn ui-btn--secondary hadith-random__btn" data-testid="hadith-random"
                 aria-label={randomHadith ? ru.nextAria : ru.aria} aria-controls={randomHadith ? 'hadith-random-card' : undefined} onClick={showRandom}>
                 <span key={rollKey} className={`hadith-random__die${rollKey ? ' is-rolling' : ''}`} aria-hidden="true"><Icon name="dice" size={20} /></span>
                 <span>{randomHadith ? ru.next : ru.btn}</span>
               </button>
               {randomHadith && (
                 <button type="button" className="ui-icon-btn hadith-random__close" data-testid="hadith-random-close"
-                  aria-label={ru.close} title={ru.close} onClick={() => setRandomId(null)}>
+                  aria-label={ru.close} title={ru.close} onClick={() => { setRandomId(null); refocus(() => randomBtnRef.current) }}>
                   <Icon name="close" size={18} />
                 </button>
               )}
@@ -924,11 +948,11 @@ function HadithBody({ setPage }) {
           </div>
           <div className="hadith-search">
             <Icon name="search" size={19} className="hadith-search__icon" />
-            <input className="ui-input hadith-search__input" type="search" placeholder={t.searchPh}
+            <input ref={searchRef} className="ui-input hadith-search__input" type="search" placeholder={t.searchPh}
               aria-label={t.searchPh} enterKeyHint="search"
               value={search} onChange={e => setSearch(e.target.value)} />
             {search && (
-              <button type="button" className="ui-icon-btn hadith-search__clear" onClick={() => setSearch('')}
+              <button type="button" className="ui-icon-btn hadith-search__clear" onClick={() => { setSearch(''); refocus(() => searchRef.current) }}
                 aria-label={u.clear} title={u.clear}>
                 <Icon name="close" size={16} />
               </button>
@@ -938,7 +962,7 @@ function HadithBody({ setPage }) {
           {/* Telefonda bu zolaq başlığın altında yapışır (şüşə fon) */}
           <div className="hadith-filterbar" ref={barRef}>
             <div className="hadith-chips" role="group" aria-label={pickUi(CATS_LABEL, lang, 'en')} data-reveal="stagger-fade">
-              <button type="button" className="ui-chip hadith-chip-fav"
+              <button type="button" ref={favChipRef} className="ui-chip hadith-chip-fav"
                 aria-pressed={showFavs}
                 onClick={() => setShowFavs(f => !f)}>
                 <HeartIcon filled={showFavs} />
@@ -1000,12 +1024,12 @@ function HadithBody({ setPage }) {
                   <p className="hadith-empty__title">{t.noResult}</p>
                   {dShowFavs && !search && <p className="hadith-empty__text">{u.favEmpty}</p>}
                   {dShowFavs && !search && (
-                    <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => setShowFavs(false)}>
+                    <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => { setShowFavs(false); refocus(() => favChipRef.current) }}>
                       <Icon name="hadith" className="ui-btn__icon" /> {u.all}
                     </button>
                   )}
                   {search && (
-                    <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => setSearch('')}>
+                    <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => { setSearch(''); refocus(() => searchRef.current) }}>
                       <Icon name="close" className="ui-btn__icon" /> {u.clear}
                     </button>
                   )}
