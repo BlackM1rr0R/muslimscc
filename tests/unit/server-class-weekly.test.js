@@ -31,6 +31,13 @@ describe('summaryLines', () => {
     expect(az.map((l) => l.split(' — ')[0])).toEqual(['• Aysel', '• Əli', '• Zəhra'])   // az collator: A < Ə < Z
     expect(az[0]).toContain('rəqəmləri paylaşmır')
   })
+  it('məktubdakı şagird adı: keçidlər silinir; yalnız keçiddən ibarət ad → gizlədilmiş e-poçt', () => {
+    expect(cw.mailLabel({ display_name: 'Əli Məmmədov', email: 'ali@example.com' })).toBe('Əli Məmmədov')
+    expect(cw.mailLabel({ display_name: 'Ali visit evil.com now', email: 'ali@example.com' })).toBe('Ali visit now')
+    expect(cw.mailLabel({ display_name: 'https://evil.example/login', email: 'ali@example.com' })).toBe('a•••@e•••.com')
+    expect(cw.mailLabel({ display_name: '', email: 'zehra@mail.ru' })).toBe('z•••@m•••.ru')
+    expect(cw.mailLabel({})).toBe('—')
+  })
   it('tapşırıq yoxdursa — qeyd; 5 dil; naməlum dil → en', () => {
     for (const l of ['az', 'en', 'ru', 'tr', 'ar']) expect(cw.summaryLines(S, 0, l)).toContain(cw.LINES[l].none)
     expect(cw.summaryLines(S, 0, 'xx')).toContain(cw.LINES.en.none)

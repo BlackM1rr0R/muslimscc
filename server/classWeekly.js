@@ -25,6 +25,7 @@
 const crypto = require('node:crypto')
 const express = require('express')
 const { validTz, localNow, personLabel } = require('./personal')
+const { stripLinks } = require('./communityKit')
 const { nextReportDate, weekdayOf, SEND_HOUR } = require('./weekly')
 
 const DAY = 86400000
@@ -89,6 +90,15 @@ function summaryLines(students, total, lang) {
   return lines.join('\n')
 }
 
+/**
+ * Şagirdin məktubdakı adı. Ad Muslims.cc adından gedən məktuba düşür — içindəki keçidlər silinir (fişinq olmasın;
+ * poçt proqramları "evil.com"-u özü keçidə çevirir). Keçid silinəndən sonra ad boş qalırsa — gizlədilmiş e-poçt.
+ */
+function mailLabel(m) {
+  const name = stripLinks(String((m && m.display_name) || '')).replace(/\s+/g, ' ').trim().slice(0, 80)
+  return name || personLabel({ email: m && m.email }) || '—'
+}
+
 function unsubToken(secret, classId, consentAt) {
   const sig = crypto.createHmac('sha256', secret).update(`muslims.cc/class-weekly-unsub:${classId}:${consentAt}`).digest('base64url').slice(0, 32)
   return `${classId}.cw.${sig}`
@@ -146,7 +156,7 @@ function createClassWeeklyRouter({ db, requireUser, mailer = null, secret, publi
     const week = new Map(st.doneSince.all(classId, from, to).map((r) => [r.user_id, r.n]))
     const students = st.members.all(classId).map((m) => {
       const sharing = m.consent_at != null
-      return { id: m.user_id, label: personLabel(m) || '—', sharing, ...(sharing ? { week: week.get(m.user_id) || 0, done: all.get(m.user_id) || 0 } : {}) }
+      return { id: m.user_id, label: mailLabel(m), sharing, ...(sharing ? { week: week.get(m.user_id) || 0, done: all.get(m.user_id) || 0 } : {}) }
     })
     return { total, students }
   }
@@ -285,4 +295,4 @@ function createClassWeeklyRouter({ db, requireUser, mailer = null, secret, publi
   return router
 }
 
-module.exports = { createClassWeeklyRouter, summaryLines, unsubToken, LINES }
+module.exports = { createClassWeeklyRouter, summaryLines, unsubToken, mailLabel, LINES }

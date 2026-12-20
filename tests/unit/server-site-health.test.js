@@ -276,6 +276,33 @@ describe('router', () => {
     } finally { await s2.close(); try { db2.close() } catch { /* */ } fs.rmSync(dir, { recursive: true, force: true }) }
   })
 
+  it('ictimai /api/status: paralel sorğular bir GitHub sorğusu; GitHub xətası admin panelinin büdcəsini tükəndirmir', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-health-gh-'))
+    let t = Date.UTC(2026, 11, 20, 12)
+    const urls = []
+    let release
+    const gate = new Promise((r) => { release = r })
+    const fetchImpl = async (u) => { urls.push(u); await gate; return { ok: false, status: 502 } }
+    const db3 = openDb(path.join(dir, 'muslims.db'))
+    const app = express()
+    const admin = (q, s, n) => { q.adminUser = { id: 1, via: 'session' }; n() }
+    app.use('/api', sh.createSiteHealth({ db: db3, dbPath: path.join(dir, 'muslims.db'), requireAdmin: admin, adminRoleOf: () => 'superadmin', env: { MCC_BUILD_REPO: 'owner/repo', MCC_BUILD_SHA: 'c'.repeat(40) }, fetchImpl, now: () => t, log: { warn() {}, error() {} } }))
+    const s4 = await listen(app)
+    try {
+      const pending = Array.from({ length: 8 }, () => fetch(`${s4.url}/api/status`))
+      await new Promise((r) => setTimeout(r, 100))
+      release()
+      for (const r of await Promise.all(pending)) expect((await r.json()).monitor.state).toBe('unknown')
+      expect(urls.filter((u) => u.includes('&since='))).toHaveLength(1)
+      // GitHub xəta verir: ictimai səhifə (dəqiqədə bir sorğu, bir saat) ≤ 12 GitHub sorğusu edir (xəta 5 dəq keşlənir)
+      for (let i = 0; i < 59; i++) { t += 60e3; await fetch(`${s4.url}/api/status`) }
+      expect(urls.filter((u) => u.includes('&since=')).length).toBeLessThanOrEqual(12)
+      const before = urls.length
+      await fetch(`${s4.url}/api/admin/health/ci`)
+      expect(urls.length).toBeGreaterThan(before)
+    } finally { await s4.close(); try { db3.close() } catch { /* */ } fs.rmSync(dir, { recursive: true, force: true }) }
+  })
+
   it('xəta qrupları: açıq → həll edildi → yenidən baş verdi = reopened; filtrlər; yanlış fp/gövdə', async () => {
     const send = (line) => store.add(ce.normalizeError({ kind: 'error', message: 'boom', source: '/assets/a-12345678.js', line, page: '/quran' }), { browser: 'Firefox' })
     send(1); send(2)
