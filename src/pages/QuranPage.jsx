@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useDeferredValue, memo, startTransition, lazy, Suspense, useSyncExternalStore } from 'react'
+import { Fragment, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useDeferredValue, memo, startTransition, lazy, Suspense, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AmbientSound from '../components/AmbientSound'
@@ -52,6 +52,7 @@ import { quranEncOptions, quranEncUrl, readTranslationChoices, translationFor, s
 import { diffWords } from '../utils/wordDiff'
 // Paralel tərcümə: seçim yaddaşı (kiçik); seçici, yükləyici və stillər — tənbəl komponentdə
 import { readParallel, writeParallel, defaultKeys } from '../utils/quranParallel'
+import { readTajweedOn, writeTajweedOn } from '../utils/tajweed'
 import '../styles/QuranPage.css'
 import { pickUi } from '../utils/uiText'
 
@@ -654,6 +655,20 @@ const QuranNumbers = lazy(() => import('../components/numbers/QuranNumbers'))
 // v7: sözə uzun basma menyusu (Məna · Kök · Dinlə · Qeyd · Paylaş) — ilk uzun basmada yüklənir
 const loadWordMenu = () => import('../components/quran/WordMenu')
 const WordMenu = lazy(loadWordMenu)
+// Təcvid rəngləri (opt-in): sorğu, rəng açarı və stillər tənbəl hissədədir (components/quran/Tajweed)
+const loadTajweed = () => import('../components/quran/Tajweed')
+const TajweedLegend = lazy(loadTajweed)
+const TAJ_LBL = {
+  az: { label: 'Təcvid', hint: 'Təcvid qaydalarını rənglə göstər' },
+  en: { label: 'Tajweed', hint: 'Show the tajweed rules in colour' },
+  ru: { label: 'Таджвид', hint: 'Показать правила таджвида цветом' },
+  ar: { label: 'التجويد', hint: 'إظهار أحكام التجويد بالألوان' },
+  tr: { label: 'Tecvid', hint: 'Tecvid kurallarını renkli göster' },
+}
+// Təcvid seqmentləri → mətn düyünləri (rəngli hissə <span>; HTML yazılmır)
+function TajweedSegs({ segs }) {
+  return segs.map((x, i) => (x.c ? <span key={i} className={`tj tj-${x.c}`}>{x.t}</span> : <Fragment key={i}>{x.t}</Fragment>))
+}
 const WORD_MENU_LBL = { az: 'Söz menyusu', en: 'Word menu', ru: 'Меню слова', ar: 'قائمة الكلمة', tr: 'Kelime menüsü' }
 const NOTE_LBL = { az: 'Qeyd', en: 'Note', ru: 'Заметка', ar: 'ملاحظة', tr: 'Not' }
 const KARAOKE_LBL = { az: 'Sözbəsöz dinlə', en: 'Word by word', ru: 'Слушать по словам', tr: 'Kelime kelime dinle', ar: 'استمع كلمةً كلمة' }
@@ -698,7 +713,7 @@ const AyahCard = memo(function AyahCard({ verse, surahNum, lang, trLang = lang, 
         {parCols ? (
           // Paralel: bir grid sətri — ərəb + hər tərcümə öz sütununda (enlər bütün kartlarda eyni)
           <div className="par-row" style={{ '--par-n': parCols.length }} onClick={onParClick} data-testid="par-row">
-            <p className="ayah-arabic" lang="ar" dir="rtl">{verse.ar}</p>
+            <p className="ayah-arabic" lang="ar" dir="rtl" data-tajweed={verse.tj ? '' : undefined}>{verse.tj ? <TajweedSegs segs={verse.tj} /> : verse.ar}</p>
             {parCols.map((c, j) => {
               const text = verse.par?.[j]
               return (
@@ -711,7 +726,7 @@ const AyahCard = memo(function AyahCard({ verse, surahNum, lang, trLang = lang, 
               )
             })}
           </div>
-        ) : <p className="ayah-arabic" lang="ar">{verse.ar}</p>}
+        ) : <p className="ayah-arabic" lang="ar" data-tajweed={verse.tj ? '' : undefined}>{verse.tj ? <TajweedSegs segs={verse.tj} /> : verse.ar}</p>}
         {note?.t ? (
           <button type="button" className="ayah-note" onClick={(e) => onWordMenu?.(verse.n, e.currentTarget, 'note')}
             aria-label={`${pickUi(NOTE_LBL, lang, 'en')} — ${numLabel}: ${note.t}`}>
@@ -972,6 +987,32 @@ export default function QuranPage() {
     const by1 = nameOfTr(qeShown ? transKey : 'std'), by2 = nameOfTr(cmpKey)
     return shownVerses.map((v, i) => ({ ...v, tr2: second[i], by1, by2 }))
   }, [shownVerses, parLive, cmpKey, qe2.rows, surah, qeShown, transKey, lang]) // eslint-disable-line react-hooks/exhaustive-deps
+  // ── Təcvid rəngləri (opt-in, susmaya görə sönülü): seçim mount-dan SONRA oxunur (prerender ilə eyni ilk render).
+  // Məlumat surə üzrə quran.com-dan (tənbəl modul); pozuq ayə (null) standart mətnlə qalır ──
+  const [tajOn, setTajOn] = useState(false)
+  useEffect(() => { setTajOn(readTajweedOn()) }, [])
+  const [taj, setTaj] = useState({ id: '', rows: null, status: '' })
+  const [tajAttempt, setTajAttempt] = useState(0)
+  const tajTotal = surahReady ? surah.verses.length : 0
+  const tajId = tajOn && tajTotal ? `${selected}|${tajTotal}|${tajAttempt}` : ''
+  useEffect(() => {
+    if (!tajId) return undefined
+    const ctrl = new AbortController()
+    setTaj({ id: tajId, rows: null, status: 'loading' })
+    loadTajweed()
+      .then(m => m.fetchTajweed(selected, tajTotal, ctrl.signal))
+      .then(rows => { if (!ctrl.signal.aborted) startTransition(() => setTaj({ id: tajId, rows, status: 'ok' })) })
+      .catch(() => { if (!ctrl.signal.aborted) setTaj({ id: tajId, rows: null, status: 'error' }) })
+    return () => ctrl.abort()
+  }, [tajId]) // eslint-disable-line react-hooks/exhaustive-deps -- selected/tajTotal tajId-nin içindədir
+  const tajRows = tajId && taj.id === tajId ? taj.rows : null
+  const tajStatus = tajId ? (taj.id === tajId ? taj.status : 'loading') : ''
+  const toggleTajweed = useCallback(() => { haptic(); setTajOn(on => { writeTajweedOn(!on); return !on }) }, [])
+  const retryTajweed = useCallback(() => setTajAttempt(a => a + 1), [])
+  const cardVerses = useMemo(() => (tajRows && viewVerses
+    ? viewVerses.map(v => (tajRows[v.n - 1] ? { ...v, tj: tajRows[v.n - 1] } : v))
+    : viewVerses), [tajRows, viewVerses])
+  const tjl = pickUi(TAJ_LBL, lang, 'en')
   const cl = pickUi(CMP_LABELS, lang, 'en')
   const setCompare = (k) => { haptic(); const next = { ...readCompare(), [lang]: k }; if (!k) delete next[lang]; try { localStorage.setItem(CMP_KEY, JSON.stringify(next)) } catch { /* */ } setCmpChoices(next) }
   const xlCard = useMemo(() => ({ ...(pickUi(V32_LABELS, lang)), notes: ql.notes }), [lang, ql])
@@ -1699,6 +1740,11 @@ export default function QuranPage() {
               }}>
               <Icon name="eye" size={16} /><span className="ctrl-memo__label">{xl.memorize}</span>
             </button>
+            {/* Təcvid rəngləri (opt-in) — rəng açarı oxuyucunun başlığından sonra */}
+            <button type="button" className={`ctrl-btn ctrl-memo ctrl-tajweed ${tajOn ? 'active' : ''}`} aria-pressed={tajOn}
+              disabled={!ready} title={tjl.hint} aria-label={`${tjl.label} — ${tjl.hint}`} onClick={toggleTajweed} data-testid="tajweed-toggle">
+              <Icon name="palette" size={16} /><span className="ctrl-memo__label">{tjl.label}</span>
+            </button>
             {/* v6.9: sakit fon səsi (yağış, külək, dəniz, gecə — cihazda sintez) */}
             <AmbientSound lang={lang} className="qp-amb" variant="ctrl" />
             {/* Fon atmosferi (yalnız səhnəsi olan surədə): adın mənasına uyğun çox zəif hərəkətli fon */}
@@ -1880,10 +1926,15 @@ export default function QuranPage() {
                   : <span className="basmalah-tr">{t.basmalah}</span>)}
               </div>
             )}
+            {tajOn && (
+              <Suspense fallback={null}>
+                <TajweedLegend lang={lang} status={tajStatus} onRetry={retryTajweed} />
+              </Suspense>
+            )}
             {memorize && <p className="qp-memo-hint" role="status"><Icon name="eye" size={16} />{xl.memorizeHint}</p>}
             {parCols && <Suspense fallback={null}><ParallelHead cols={parCols} lang={lang} /></Suspense>}
             <div className={`ayahs-list${memorize ? ' is-memorize' : ''}`} ref={listRef} style={{ '--qp-scale': fontSize }}>
-              {viewVerses?.slice(0, shownN).map(v => (
+              {cardVerses?.slice(0, shownN).map(v => (
                 <AyahCard key={v.n} verse={v} surahNum={surah.number} lang={lang} trLang={qeShown && !forcedQe ? lang : (qe.error && forcedQe ? 'en' : tlang)} tafsirLabel={tafsirLabel} playLabels={playLabels}
                   showTrans={!hasTafsir && showTrans} showTafsir={hasTafsir && showTafsir}
                   active={player.current === v.n} playing={playerBusy && player.current === v.n}

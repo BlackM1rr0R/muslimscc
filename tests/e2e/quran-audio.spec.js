@@ -180,6 +180,45 @@ test.describe('stub ilə', () => {
     expectCleanConsole(consoleProblems)
   })
 
+  test('A–B aralığı 2 dövrə + hər ayə 2 dəfə: 3,3,4,4 · 3,3,4,4, sonra dayanır', async ({ page, consoleProblems }) => {
+    await openFatiha(page)
+    const panel = await openSettings(page)
+    // Dövrə sayı aralıqdan ƏVVƏL seçilə bilər (gözləyir), sonra aralıq yazılır
+    const times = panel.getByTestId('qpl-range-times')
+    await expect(times.getByRole('button', { name: 'Dayanmadan təkrarla' })).toHaveAttribute('aria-pressed', 'true')
+    await times.getByRole('button', { name: '2 dövrə' }).click()
+    await expect(times.getByRole('button', { name: '2 dövrə' })).toHaveAttribute('aria-pressed', 'true')
+    await panel.getByRole('spinbutton', { name: 'Başlanğıc' }).fill('3')
+    await panel.getByRole('spinbutton', { name: 'Son' }).fill('4')
+    await panel.getByRole('button', { name: '2 dəfə', exact: true }).click()
+    await page.keyboard.press('Escape')
+    const badge = player(page).locator('.qpl__badge--range')
+    await expect(badge).toHaveText('3–4 · 1/2')
+    await player(page).getByRole('button', { name: 'Surəni dinlə' }).click()
+    const rep = player(page).locator('.qpl__badge:not(.qpl__badge--range)')
+    const steps = [[3, '1/2', 1], [3, '2/2', 1], [4, '1/2', 1], [4, '2/2', 1], [3, '1/2', 2], [3, '2/2', 2], [4, '1/2', 2], [4, '2/2', 2]]
+    for (const [n, r, pass] of steps) {
+      await expect(card(page, n)).toHaveClass(/is-playing/)
+      await expect(rep).toHaveText(r)
+      await expect(badge).toHaveText(`3–4 · ${pass}/2`)
+      await end(page)
+    }
+    // Bütün dövrələr bitdi: səs dayanır, surə "bitirilmiş" sayılmır, aralıq qalır
+    await expect(page.locator('.ayah-card.is-playing')).toHaveCount(0)
+    await expect(player(page).getByRole('button', { name: 'Surəni dinlə' })).toBeVisible()
+    await expect(badge).toHaveText('3–4 · 1/2')
+    expect(await activeSrc(page)).toBe('')
+    // Yenidən "Surəni dinlə" — aralığın başından, 1-ci dövrə
+    await player(page).getByRole('button', { name: 'Surəni dinlə' }).click()
+    await expect(card(page, 3)).toHaveClass(/is-playing/)
+    // Dövrə sayını "sonsuz"a çevirmək — dövrə sayğacı nişandan çıxır
+    const panel2 = await openSettings(page)
+    await panel2.getByTestId('qpl-range-times').getByRole('button', { name: 'Dayanmadan təkrarla' }).click()
+    await page.keyboard.press('Escape')
+    await expect(badge).toHaveText('3–4')
+    expectCleanConsole(consoleProblems)
+  })
+
   test('sürət: 1,25× tətbiq olunur və yadda qalır', async ({ page, consoleProblems }) => {
     await openFatiha(page)
     const panel = await openSettings(page)

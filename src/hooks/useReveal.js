@@ -139,7 +139,10 @@ function runCount(el) {
   const write = (text) => { if (text !== lastText) { node.nodeValue = text; lastText = text } }
   const step = (now) => {
     if (!el.isConnected || node.parentNode !== el) { restore(); return }
-    const t = Math.min(1, (now - t0) / dur)
+    // rAF vaxtı kadrın BAŞLANĞICIDIR — yüklü CPU-da t0-dan (performance.now) əvvəl ola bilər.
+    // Mənfi t → ease mənfi → "-3300" kimi mətn (mənfi işarə + əlavə rəqəm): rəqəm enlənir,
+    // hero-dakı rəqəmlər sətri ikiyə bölünürdü (/quran: 302→335 px, CLS 0.31). 0…1 arası sıxılır.
+    const t = Math.max(0, Math.min(1, (now - t0) / dur))
     if (t >= 1) { node.nodeValue = original; restore(); return }
     if (now - lastWrite >= 48) {
       lastWrite = now
