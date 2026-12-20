@@ -38,6 +38,9 @@ const TIMINGS = {
   },
 }
 
+// quran.com text_uthmani_tajweed — 1:2 (verbatim cavab)
+export const TAJWEED_1_2 = 'ٱلْحَمْدُ لِلَّهِ رَبِّ <tajweed class=ham_wasl>ٱ</tajweed>لْعَ<tajweed class=madda_normal>ـٰ</tajweed>لَم<tajweed class=madda_permissible>ِي</tajweed>نَ <span class=end>٢</span>'
+
 // alquran.cloud — Fatihə (qısa, hər nəşr üçün eyni forma)
 function ayahs(n) {
   return Array.from({ length: n }, (_, i) => ({ number: i + 1, numberInSurah: i + 1, text: `[test ayə ${i + 1}]`, juz: 1, page: 1 }))
@@ -341,6 +344,11 @@ export const test = base.extend({
     // v6.2: Quran.com ayə sözləri / qiraət vaxtları (ReciterCompare, /quran) — canlı şəbəkəyə getməsin;
     // headless brauzerə API 404 qaytarır → konsol xətası. Spec-lər öz route-ları ilə əvəz edir.
     await page.route(/api\.quran\.com\/api\/v4\/(recitations\/\d+\/by_ayah|verses\/by_key)\//, route => route.fulfill({ json: {} }))
+    // Təcvid rəngləri (utils/tajweed, oxuyucuda opt-in) — fikstür surəsi kimi 7 ayə; mətn quran.com-un 1:2 cavabıdır (verbatim)
+    await page.route(/api\.quran\.com\/api\/v4\/quran\/verses\/uthmani_tajweed/, route => {
+      const s = Number(new URL(route.request().url()).searchParams.get('chapter_number')) || 1
+      route.fulfill({ json: { verses: Array.from({ length: 7 }, (_, i) => ({ id: i + 1, verse_key: `${s}:${i + 1}`, text_uthmani_tajweed: TAJWEED_1_2 })) } })
+    })
     // Səs faylları və xarici şriftlər testdə lazım deyil
     await page.route(/\.(mp3|ogg|wav)(\?|$)/, route => route.abort())
     // v3.2: yeni xarici mənbələr (HadeethEnc, QuranEnc, hadith-api) — CI-da canlı şəbəkəyə getməsin.

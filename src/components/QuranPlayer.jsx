@@ -9,7 +9,8 @@
 // • Hər qarinin bir neçə mənbəyi var (utils/quranAudio.js): fayl yüklənmirsə
 //   növbəti mənbə sınanır, hamısı alınmasa — dürüst xəta + "Yenidən cəhd et".
 // • Media Session API: kilid ekranında / qulaqlıqda oynat, fasilə, növbəti, əvvəlki.
-// • Təkrar: hər ayə N dəfə; A–B aralığı dövrə ilə. Sürət: 0.75× / 1× / 1.25×.
+// • Təkrar: hər ayə N dəfə; A–B aralığı dövrə ilə — sonsuz və ya N dövrə (utils/quranRange),
+//   ikisi birlikdə işləyir (ayə öz təkrarını bitirir, sonra aralığın növbəti addımı). Sürət: 0.75× / 1× / 1.25×.
 // • Klaviatura: boşluq — oynat/dayandır, ←/→ — ayə (ərəbcədə güzgülənir).
 // • Yuxu taymeri (setSleep): 15/30/60 dəq və ya "surənin sonu" — pleyerin özündədir (Zen
 //   bağlananda da işləyir). Vaxt çatanda səs AYƏNİN SONUNDA dayanır (ortada kəsilmir);
@@ -33,6 +34,7 @@ import { useReduced } from '../motion/reduced'
 import { useLang } from '../contexts/LangContext'
 import { AYAH_COUNTS, SURAH_START } from '../utils/quranMap'
 import { surahLabel } from './hifz/surahLabel'
+import { rangeNext, rangeBadge, validRange, normTimes, RANGE_TIMES } from '../utils/quranRange'
 import { subscribe as storeSub, getPlayer, getNull, publishPlayer, registerEngine, markSurahFinished } from '../utils/quranAudioStore'
 import {
   isCorsAudioUrl, preferCors, breathSupported, motionReduced, primeBreath, breathRunning, routeElement,
@@ -44,7 +46,7 @@ export const PLAYER_LABELS = {
     region: 'Səs pleyeri', listen: 'Surəni dinlə', pause: 'Dayandır', resume: 'Davam et',
     prev: 'Əvvəlki ayə', next: 'Növbəti ayə', stop: 'Dinləməni bitir', settings: 'Səs ayarları',
     reciter: 'Qari', speed: 'Sürət', repeat: 'Hər ayəni təkrarla', range: 'Aralığı təkrarla (A–B)',
-    from: 'Başlanğıc', to: 'Son', clearRange: 'Aralığı sil', rangeBad: 'Başlanğıc ayə son ayədən böyük ola bilməz',
+    from: 'Başlanğıc', to: 'Son', clearRange: 'Aralığı sil', rangeTimes: 'Aralıq neçə dövrə', rangeInf: 'Dayanmadan təkrarla', rangeBad: 'Başlanğıc ayə son ayədən böyük ola bilməz',
     autoNext: 'Surə bitəndə növbətisinə keç', back: 'Cari ayəyə qayıt', loading: 'Yüklənir…',
     errLoad: 'Səs faylı yüklənmədi. Bir az sonra yenidən cəhd edin.',
     errOffline: 'İnternet bağlantısı yoxdur — səs yüklənə bilmir.',
@@ -55,7 +57,7 @@ export const PLAYER_LABELS = {
     region: 'Audio player', listen: 'Listen to the surah', pause: 'Pause', resume: 'Resume',
     prev: 'Previous verse', next: 'Next verse', stop: 'Stop listening', settings: 'Audio settings',
     reciter: 'Reciter', speed: 'Speed', repeat: 'Repeat each verse', range: 'Loop a range (A–B)',
-    from: 'From', to: 'To', clearRange: 'Clear range', rangeBad: 'The first verse cannot come after the last one',
+    from: 'From', to: 'To', clearRange: 'Clear range', rangeTimes: 'Range rounds', rangeInf: 'Repeat without limit', rangeBad: 'The first verse cannot come after the last one',
     autoNext: 'Continue to the next surah', back: 'Back to the current verse', loading: 'Loading…',
     errLoad: 'The audio could not be loaded. Please try again a little later.',
     errOffline: 'No internet connection — the audio cannot be loaded.',
@@ -66,7 +68,7 @@ export const PLAYER_LABELS = {
     region: 'Аудиоплеер', listen: 'Слушать суру', pause: 'Пауза', resume: 'Продолжить',
     prev: 'Предыдущий аят', next: 'Следующий аят', stop: 'Остановить прослушивание', settings: 'Настройки звука',
     reciter: 'Чтец', speed: 'Скорость', repeat: 'Повторять каждый аят', range: 'Повтор отрезка (А–Б)',
-    from: 'С аята', to: 'По аят', clearRange: 'Сбросить отрезок', rangeBad: 'Начальный аят не может быть после конечного',
+    from: 'С аята', to: 'По аят', clearRange: 'Сбросить отрезок', rangeTimes: 'Сколько кругов', rangeInf: 'Повторять без ограничения', rangeBad: 'Начальный аят не может быть после конечного',
     autoNext: 'Переходить к следующей суре', back: 'К текущему аяту', loading: 'Загрузка…',
     errLoad: 'Не удалось загрузить аудио. Попробуйте ещё раз чуть позже.',
     errOffline: 'Нет подключения к интернету — аудио не загружается.',
@@ -77,7 +79,7 @@ export const PLAYER_LABELS = {
     region: 'مشغل الصوت', listen: 'استمع إلى السورة', pause: 'إيقاف مؤقت', resume: 'استئناف',
     prev: 'الآية السابقة', next: 'الآية التالية', stop: 'إنهاء الاستماع', settings: 'إعدادات الصوت',
     reciter: 'القارئ', speed: 'السرعة', repeat: 'تكرار كل آية', range: 'تكرار مقطع (أ–ب)',
-    from: 'من الآية', to: 'إلى الآية', clearRange: 'إلغاء المقطع', rangeBad: 'لا يمكن أن تكون آية البداية بعد آية النهاية',
+    from: 'من الآية', to: 'إلى الآية', clearRange: 'إلغاء المقطع', rangeTimes: 'عدد دورات المقطع', rangeInf: 'تكرار بلا حد', rangeBad: 'لا يمكن أن تكون آية البداية بعد آية النهاية',
     autoNext: 'الانتقال إلى السورة التالية', back: 'العودة إلى الآية الحالية', loading: 'جارٍ التحميل…',
     errLoad: 'تعذّر تحميل الصوت. حاول مرة أخرى بعد قليل.',
     errOffline: 'لا يوجد اتصال بالإنترنت — تعذّر تحميل الصوت.',
@@ -88,7 +90,7 @@ export const PLAYER_LABELS = {
     region: 'Ses oynatıcı', listen: 'Sureyi dinle', pause: 'Duraklat', resume: 'Devam et',
     prev: 'Önceki ayet', next: 'Sonraki ayet', stop: 'Dinlemeyi bitir', settings: 'Ses ayarları',
     reciter: 'Kâri', speed: 'Hız', repeat: 'Her ayeti tekrarla', range: 'Aralığı tekrarla (A–B)',
-    from: 'Başlangıç', to: 'Bitiş', clearRange: 'Aralığı kaldır', rangeBad: 'Başlangıç ayeti bitişten sonra olamaz',
+    from: 'Başlangıç', to: 'Bitiş', clearRange: 'Aralığı kaldır', rangeTimes: 'Aralık kaç tur', rangeInf: 'Durmadan tekrarla', rangeBad: 'Başlangıç ayeti bitişten sonra olamaz',
     autoNext: 'Sure bitince sonrakine geç', back: 'Geçerli ayete dön', loading: 'Yükleniyor…',
     errLoad: 'Ses dosyası yüklenemedi. Biraz sonra tekrar deneyin.',
     errOffline: 'İnternet bağlantısı yok — ses yüklenemiyor.',
@@ -96,6 +98,16 @@ export const PLAYER_LABELS = {
     breath: 'Tilavetin nefesi', breathHint: 'Okunan ayetin üzerinde kârinin sesine eşlik eden yumuşak ışık. Ses kaydedilmez.',
   },
 }
+
+// A–B dövrə sayı — bütöv ifadə (cəm qaydası dilə görə)
+const ROUNDS = {
+  az: k => `${k} dövrə`,
+  en: k => (k === 1 ? '1 round' : `${k} rounds`),
+  ru: k => (k === 1 ? '1 круг' : k < 5 ? `${k} круга` : `${k} кругов`),
+  ar: k => (k === 1 ? 'دورة واحدة' : k === 2 ? 'دورتان' : `${k} دورات`),
+  tr: k => `${k} tur`,
+}
+export const roundsLabel = (k, lang) => (ROUNDS[lang] || ROUNDS.en)(k)
 
 const ARTWORK = [{ src: '/android-chrome-512x512.png?v=2', sizes: '512x512', type: 'image/png' }]
 // Fayl bu müddətdə başlamasa (asılı qalan bağlantı) — növbəti mənbə sınanır
@@ -124,7 +136,8 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
   const [current, setCurrent] = useState(null)
   const [status, setStatus] = useState('idle')        // idle | loading | playing | paused | error
   const [errorKind, setErrorKind] = useState(null)     // load | offline
-  const [range, setRangeState] = useState(null)        // { from, to } | null
+  const [range, setRangeState] = useState(null)        // { from, to, times } | null (times 0 — sonsuz)
+  const [rangePass, setRangePass] = useState(1)        // A–B aralığının neçənci dövrəsi
   const [detached, setDetached] = useState(false)      // istifadəçi özü sürüşdürüb
   const [repeatNo, setRepeatNo] = useState(1)          // cari ayənin neçənci oxunuşu
   const [sleep, setSleepState] = useState(null)        // null | { mode: 'min', min, from, at } | { mode: 'surah', from }
@@ -143,7 +156,7 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
   r.mediaTitle = mediaTitle
   r.breathOpt = breath
   r.breathPref = breathPref
-  if (r.els === undefined) { r.els = []; r.cur = 0; r.src = 0; r.rep = 1; r.current = null; r.status = 'idle'; r.detached = false; r.sleep = null }
+  if (r.els === undefined) { r.els = []; r.cur = 0; r.src = 0; r.rep = 1; r.current = null; r.status = 'idle'; r.detached = false; r.sleep = null; r.pass = 1 }
 
   const api = useMemo(() => {
     const setSt = s => { r.status = s; setStatus(s) }
@@ -262,12 +275,11 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
     }
     const claim = () => { try { window.dispatchEvent(new CustomEvent(CLAIM_EVENT, { detail: r })) } catch { /* */ } }
 
-    // Növbəti ayə: A–B aralığı varsa — sonda başlanğıca qayıdır
-    function nextOf(n) {
-      const rg = r.range
-      if (rg && (n >= rg.to || n < rg.from)) return verseOf(rg.from) ? rg.from : null
-      return verseOf(n + 1) ? n + 1 : null
-    }
+    // Növbəti ayə: A–B aralığı varsa — sonda başlanğıca qayıdır (dövrə sayı bitibsə null)
+    const has = n => !!verseOf(n)
+    const stepOf = n => rangeNext(n, r.range, r.pass, has)
+    function nextOf(n) { return stepOf(n).next }
+    const setPass = p => { r.pass = p; setRangePass(p) }
     function preloadNext(n) {
       const nx = nextOf(n)
       const o = otherEl()
@@ -285,12 +297,14 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
       r.onFollow?.(n)
     }
 
-    function start(n, { followIt = true } = {}) {
+    // keepPass — aralığın öz addımı (onEnded); əl ilə başlanğıc dövrəni 1-dən sayır
+    function start(n, { followIt = true, keepPass = false } = {}) {
       if (!verseOf(n)) return
       ensureEls()
       clearStall()
       const prev = r.current
       r.src = 0; r.rep = 1; setRepeatNo(1)
+      if (!keepPass && r.pass !== 1) setPass(1)
       const want = keyOf(n, 0)
       let el = curEl()
       const o = otherEl()
@@ -360,10 +374,13 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
         playEl(el)
         return
       }
-      const nx = nextOf(n)
+      const step = stepOf(n)
+      const nx = step.next
       // "Surənin sonu": son ayə (və ya A–B aralığının sonu) bitdi — dayan
       if (r.sleep?.mode === 'surah' && (nx == null || nx <= n)) { finishSleep(); return }
-      if (nx != null) { start(nx); return }
+      // A–B aralığının bütün dövrələri bitdi — dayan (surə "bitirilmiş" sayılmır, növbəti surəyə keçilmir)
+      if (step.done) { setPass(1); stop(); return }
+      if (nx != null) { if (step.pass !== r.pass) setPass(step.pass); start(nx, { keepPass: true }); return }
       // Surənin sonu
       if (r.prefs.autoNext && r.surah < 114 && r.onSurahEnd) {
         r.autoContinue = true
@@ -443,8 +460,9 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
       if (r.status === 'playing' || r.status === 'loading') pause()
       else resume()
     }
-    const next = () => { const n = r.current; if (n != null && verseOf(n + 1)) start(n + 1) }
-    const prev = () => { const n = r.current; if (n != null && verseOf(n - 1)) start(n - 1) }
+    // Əl ilə növbəti/əvvəlki: aralığın dövrə sayğacı saxlanılır
+    const next = () => { const n = r.current; if (n != null && verseOf(n + 1)) start(n + 1, { keepPass: true }) }
+    const prev = () => { const n = r.current; if (n != null && verseOf(n - 1)) start(n - 1, { keepPass: true }) }
     const retry = () => { const n = r.current; if (n != null) start(n) }
     const backToCurrent = () => {
       r.detached = false; setDetached(false)
@@ -473,13 +491,17 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
     const setRepeat = repeat => savePrefs({ repeat })
     const setAutoNext = autoNext => savePrefs({ autoNext })
     const setRange = rg => {
-      r.range = rg
-      setRangeState(rg)
+      const next = rg ? { from: rg.from, to: rg.to, times: normTimes(rg.times) } : null
+      // Yalnız dövrə sayı dəyişibsə — cari dövrə saxlanılır; yeni aralıq 1-ci dövrədən
+      const sameSpan = next && r.range && r.range.from === next.from && r.range.to === next.to
+      r.range = next
+      setRangeState(next)
+      if (!sameSpan) setPass(1)
       if (r.current != null) preloadNext(r.current)
     }
     // Yeni surə gəldi: "növbəti surəyə keç" gözləyirsə — 1-ci ayədən başla
     const surahChanged = () => {
-      r.range = null; setRangeState(null)
+      r.range = null; setRangeState(null); setPass(1)
       if (!r.autoContinue) stop()
     }
     const versesReady = () => {
@@ -637,7 +659,7 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
   const breathAvail = breath && breathSupported()
   const breathing = breathAvail && breathPref && status === 'playing' && !!r.els[r.cur]?._routed
   return {
-    ...api, prefs, current, status, errorKind, range, detached, repeatNo, reciterLabel, sleep,
+    ...api, prefs, current, status, errorKind, range, rangePass, detached, repeatNo, reciterLabel, sleep,
     surah: surahNumber, breathAvail, breathPref, breathing, analyser: getAnalyser,
   }
 }
@@ -706,7 +728,7 @@ const STUB = Object.freeze({
     'sleepTick', 'rescueRouted', 'routeCurrent', 'yieldTo', 'setBreath'].map(k => [k, noop])),
   time: () => 0, frac: () => 0, isOwnEl: () => false, analyser: () => null,
   prefs: Object.freeze({ reciter: DEFAULT_RECITER, rate: 1, repeat: 1, autoNext: false }),
-  current: null, status: 'idle', errorKind: null, range: null, detached: false, repeatNo: 1, reciterLabel: '',
+  current: null, status: 'idle', errorKind: null, range: null, rangePass: 1, detached: false, repeatNo: 1, reciterLabel: '',
   sleep: null, surah: null, breathAvail: false, breathPref: false, breathing: false, total: 0, surahName: '',
 })
 
@@ -756,7 +778,7 @@ const fmtRate = (rate, lang) => `${String(rate).replace('.', /^(az|ru|tr)$/.test
  */
 export default function QuranPlayer({ player, lang, total, verseLabel }) {
   const L = pickUi(PLAYER_LABELS, lang)
-  const { current, status, errorKind, prefs, range, detached, repeatNo, reciterLabel, sleep } = player
+  const { current, status, errorKind, prefs, range, rangePass, detached, repeatNo, reciterLabel, sleep } = player
   const reducedDecor = useReduced('decor')
   const [open, setOpen] = useState(false)
   const panelRef = useRef(null)
@@ -800,11 +822,19 @@ export default function QuranPlayer({ player, lang, total, verseLabel }) {
   const fromN = Number(rangeFrom); const toN = Number(rangeTo)
   const validNum = n => Number.isInteger(n) && n >= 1 && n <= total
   const rangeBad = rangeFrom !== '' && rangeTo !== '' && validNum(fromN) && validNum(toN) && fromN > toN
+  // Dövrə sayı: aralıq hələ yoxdursa seçim burada gözləyir (0 — sonsuz, əvvəlki davranış)
+  const [pendingTimes, setPendingTimes] = useState(0)
+  const rangeTimes = range ? normTimes(range.times) : pendingTimes
   const applyRange = (fStr, tStr) => {
     const f = Number(fStr); const t = Number(tStr)
-    if (fStr !== '' && tStr !== '' && validNum(f) && validNum(t) && f <= t) {
-      if (!range || range.from !== f || range.to !== t) player.setRange({ from: f, to: t })
+    if (fStr !== '' && tStr !== '' && validRange(f, t, total)) {
+      if (!range || range.from !== f || range.to !== t) player.setRange({ from: f, to: t, times: rangeTimes })
     }
+  }
+  const pickTimes = k => {
+    haptic()
+    setPendingTimes(k)
+    if (range) player.setRange({ ...range, times: k })
   }
 
   const cycleRate = () => {
@@ -873,7 +903,7 @@ export default function QuranPlayer({ player, lang, total, verseLabel }) {
         </div>
         <div className="qpl__extra">
           {repeatInfo && <span className="qpl__badge ui-num" dir="ltr" title={L.repeat}><RepeatGlyph />{repeatInfo}</span>}
-          {range && <span className="qpl__badge qpl__badge--range ui-num" dir="ltr" title={L.range}>{range.from}–{range.to}</span>}
+          {range && <span className="qpl__badge qpl__badge--range ui-num" dir="ltr" title={L.range}>{rangeBadge(range, rangePass)}</span>}
           {sleep && <SleepBadge sleep={sleep} lang={lang} />}
           <button type="button" className="qpl__btn qpl__rate ui-num" dir="ltr" onClick={cycleRate}
             aria-label={`${L.speed}: ${fmtRate(prefs.rate, lang)}`} title={L.speed}>{fmtRate(prefs.rate, lang)}</button>
@@ -949,6 +979,16 @@ export default function QuranPlayer({ player, lang, total, verseLabel }) {
               )}
             </div>
             {rangeBad && <span className="ui-field__hint qpl__hint-bad" role="alert">{L.rangeBad}</span>}
+            <div className="qpl__row qpl__range-times">
+              <span className="qpl__range-label" id="qpl-range-times">{L.rangeTimes}</span>
+              <div className="qpl__chips" role="group" aria-labelledby="qpl-range-times" data-testid="qpl-range-times">
+                {RANGE_TIMES.map(k => (
+                  <button type="button" key={k} className="ui-chip ui-num" dir="ltr" aria-pressed={rangeTimes === k}
+                    aria-label={k ? roundsLabel(k, lang) : L.rangeInf} title={k ? roundsLabel(k, lang) : L.rangeInf}
+                    onClick={() => pickTimes(k)}>{k ? `${k}×` : '∞'}</button>
+                ))}
+              </div>
+            </div>
           </fieldset>
           <SleepTimer player={player} lang={lang} variant="panel" />
           <label className="qpl__switch">

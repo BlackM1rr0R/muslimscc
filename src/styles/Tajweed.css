@@ -1,0 +1,69 @@
+/* ═══════════════════════════════════════════════════════
+   Təcvid rəngləri (/quran oxuyucusu) — components/quran/Tajweed.jsx ilə TƏNBƏL yüklənir
+   Çalarlar mənbənin (quran.com / Tanzil) adət etdiyi rənglərdir; açıq fonda kontrast
+   üçün tündləşdirilib (#f7f5ef üzərində ≥ 3.6:1), qaranlıq rejimdə açıq variantlar (≥ 6:1).
+   ═══════════════════════════════════════════════════════ */
+.ayahs-list, .tj-legend {
+  --tj-grey: #808080; --tj-mut: #7a7a7a;
+  --tj-madd-n: #4673f0; --tj-madd-p: #4050ff; --tj-madd-o: #2144c1; --tj-madd-l: #000ebc;
+  --tj-qal: #d10008; --tj-ikh-s: #c400a8; --tj-ikh: #9400a8; --tj-idg-s: #468f00;
+  --tj-iql: #0283b8; --tj-idg-g: #128a6c; --tj-idg-w: #138400; --tj-gh: #c85500;
+}
+[data-theme="dark"] .ayahs-list, [data-theme="dark"] .tj-legend {
+  --tj-grey: #9c9c9c; --tj-mut: #b0b0b0;
+  --tj-madd-n: #8db0ff; --tj-madd-p: #8a8fff; --tj-madd-o: #6f94f2; --tj-madd-l: #b09bff;
+  --tj-qal: #ff6166; --tj-ikh-s: #ff66e0; --tj-ikh: #d27aff; --tj-idg-s: #74d13a;
+  --tj-iql: #4fd0ff; --tj-idg-g: #33c7a0; --tj-idg-w: #4cc23a; --tj-gh: #ffa057;
+}
+
+.tj-ham_wasl, .tj-laam_shamsiyah, .tj-slnt { color: var(--tj-grey); }
+.tj-idgham_mutajanisayn, .tj-idgham_mutaqaribayn { color: var(--tj-mut); }
+.tj-madda_normal { color: var(--tj-madd-n); }
+.tj-madda_permissible { color: var(--tj-madd-p); }
+.tj-madda_obligatory { color: var(--tj-madd-o); }
+.tj-madda_necessary { color: var(--tj-madd-l); }
+.tj-qalaqah { color: var(--tj-qal); }
+.tj-ghunnah { color: var(--tj-gh); }
+.tj-ikhafa { color: var(--tj-ikh); }
+.tj-ikhafa_shafawi { color: var(--tj-ikh-s); }
+.tj-iqlab { color: var(--tj-iql); }
+.tj-idgham_ghunnah { color: var(--tj-idg-g); }
+.tj-idgham_wo_ghunnah { color: var(--tj-idg-w); }
+.tj-idgham_shafawi { color: var(--tj-idg-s); }
+
+/* Yüksək kontrast rejimi (Windows): sistem rəngləri — mətn oxunaqlı qalsın */
+@media (forced-colors: active) {
+  .ayahs-list .tj { color: CanvasText; }
+}
+
+/* ── Rəng açarı ── */
+.tj-legend { margin: 0 0 14px; }
+.tj-legend__status { margin: 0 0 6px; font-size: 0.875rem; color: var(--text-muted); min-height: 0; }
+.tj-legend__status:empty { margin: 0; }
+.tj-legend__error { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text); }
+.tj-legend__box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-1);
+  padding: 0 14px;
+}
+.tj-legend__sum {
+  min-height: 44px;
+  display: flex; align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.tj-legend__list {
+  list-style: none; margin: 0; padding: 0 0 10px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 6px 16px;
+}
+.tj-legend__item { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--text); line-height: 1.4; }
+.tj-legend__sw {
+  flex: none; width: 14px; height: 14px; border-radius: 50%;
+  background: currentColor;
+}
+.tj-legend__note { margin: 0 0 12px; font-size: 0.8125rem; color: var(--text-muted); line-height: 1.55; }
+@media (forced-colors: active) {
+  .tj-legend__sw { forced-color-adjust: none; }
+}
