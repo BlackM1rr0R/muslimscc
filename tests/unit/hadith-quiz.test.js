@@ -5,7 +5,7 @@ import { buildHadithLangData, reviveHadithLangData } from '../../src/utils/uniqu
 import { SUNAN_GRADES } from '../../src/data/hadithGrades.js'
 import { HADITH_IDS } from '../../src/seo/hadithIds.js'
 import { shortMatn, stripMatnMarkers } from '../../src/utils/hadithMatn.js'
-import { hadithQuizPool, buildHadithRound, splitForEnd, HQ_SIZE, HQ_MATCH, HQ_COMPLETE } from '../../src/utils/hadithQuiz.js'
+import { hadithQuizPool, buildHadithRound, splitForEnd, wordOverlap, HQ_SIZE, HQ_MATCH, HQ_COMPLETE } from '../../src/utils/hadithQuiz.js'
 
 const dataOf = (l) => reviveHadithLangData(JSON.parse(JSON.stringify(buildHadithLangData(HADITHS, l, SUNAN_GRADES, HADITH_MERGED, {}))))
 // Determinist "təsadüf" (mulberry32)
@@ -76,5 +76,26 @@ describe('saytın məlumatı ilə raund', () => {
   }
   it('kiçik hovuz → boş raund', () => {
     expect(buildHadithRound([{ id: 1, ar: 'a', text: 'b' }], 'en')).toEqual([])
+  })
+})
+
+describe('ərəbcə "tamamla": ikinci düz cavab yoxdur', () => {
+  it('fərqli kitablardakı eyni hədis bir-birinə səhv variant olmur', () => {
+    const pool = hadithQuizPool(dataOf('ar').list, { lang: 'ar', pageIds: HADITH_IDS })
+    const byRest = new Map(pool.map(h => [splitForEnd(h.ar).rest, h]))
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const q of buildHadithRound(pool, 'ar', { rnd: seeded(seed), size: 30 })) {
+        const answer = q.options[q.correct]
+        for (const o of q.options) {
+          if (o === answer) continue
+          expect(wordOverlap(o, answer)).toBeLessThan(0.8)
+          const src = byRest.get(o)
+          if (src) expect(wordOverlap(src.ar, pool.find(h => h.id === q.id).ar)).toBeLessThan(0.6)
+        }
+      }
+    }
+  })
+  it('wordOverlap hərəkələri nəzərə almır', () => {
+    expect(wordOverlap('لا يَحِلُّ لِمُسْلِمٍ', 'لا يحل لمسلم')).toBe(1)
   })
 })

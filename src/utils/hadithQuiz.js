@@ -25,6 +25,26 @@ const END_MIN_WORDS = 8  // "tamamla" sualı üçün matnda ən azı bu qədər 
 const words = (s) => String(s || '').split(/\s+/).filter(Boolean)
 const firstWords = (s, n) => words(s).slice(0, n).join(' ')
 
+// Müqayisə üçün ərəb mətnini sadələşdir: hərəkələr, əlif/ya/tə-mərbutə variantları, durğu işarələri
+export const normArQ = (s) => String(s || '')
+  .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+  .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
+  .replace(/\u0649/g, '\u064A')
+  .replace(/\u0629/g, '\u0647')
+  .replace(/[^\u0621-\u064A\s]/g, ' ')
+  .replace(/\s+/g, ' ').trim()
+
+/** İki mətnin söz örtüşməsi (0…1): ortaq sözlər / qısa mətnin sözləri */
+export function wordOverlap(a, b) {
+  const A = new Set(words(normArQ(a))), B = new Set(words(normArQ(b)))
+  if (!A.size || !B.size) return 0
+  let n = 0
+  for (const w of A) if (B.has(w)) n++
+  return n / Math.min(A.size, B.size)
+}
+// Bu həddən oxşar iki hədis (müxtəlif kitablarda eyni hədis) bir-birinə səhv variant ola bilməz
+export const HQ_SIMILAR = 0.6
+
 /**
  * Kvizə yarayan hədislər: [{ id, ar, text, he, source }].
  * list — loadHadithData(lang).list; pageIds — HADITH_IDS (sətir id-lər).
@@ -89,7 +109,9 @@ export function buildHadithRound(pool, lang, { rnd = Math.random, size = HQ_SIZE
       if (others.length >= 3) break
       if (o.id === h.id) continue
       // Eyni cür başlayan hədisin davamı da "düz" görünə bilər — belə variant götürülmür
-      if (kind === HQ_COMPLETE && firstWords(o.ar, 3) === lead) continue
+      if (kind === HQ_COMPLETE && normArQ(firstWords(o.ar, 3)) === normArQ(lead)) continue
+      // Müxtəlif kitablardakı eyni hədis — davamı və ya mətni çox oxşardırsa, ikinci "düz" cavab olardı
+      if (wordOverlap(o.ar, h.ar) >= HQ_SIMILAR) continue
       const v = kind === HQ_COMPLETE ? splitForEnd(o.ar).rest : o.text
       if (!v || v === answer || others.includes(v)) continue
       others.push(v)
