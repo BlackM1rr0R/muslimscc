@@ -30,10 +30,14 @@ test('eyni səhifədə yeni ünvan: fokus yerində, canlı bölgə yeni başlı�
   await next.focus()
   await next.click()
   await expect(page).toHaveURL(/\/quran\/2/)
+  // Fikstür yalnız Fatihəni qaytarır — surə 2 yüklənir; H1 gəlmirsə vərəq başlığı oxunur
   const live = page.getByTestId('route-announcer')
   await expect(live).not.toHaveText('', { timeout: 10_000 })
-  const h1 = (await page.getByRole('main').locator('h1').first().innerText()).replace(/\s+/g, ' ').trim()
-  await expect(live).toHaveText(h1)
+  const said = (await live.innerText()).trim()
+  const h1s = await page.getByRole('main').locator('h1').allInnerTexts()
+  const title = await page.title()
+  expect([...h1s.map(s => s.replace(/\s+/g, ' ').trim()), title.replace(/\s+/g, ' ').trim()]).toContain(said)
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe('H1')
 })
 
 test('fil saatı: canlı fiqur yoxdur, mexanizm işləyir', async ({ page, consoleProblems }) => {
@@ -49,6 +53,7 @@ test('fil saatı: canlı fiqur yoxdur, mexanizm işləyir', async ({ page, conso
 })
 
 test('Quran heyvanları: emoji yoxdur, hər kartda medalyon, ərəbcə ad qalır (/ar də)', async ({ page }) => {
+  test.setTimeout(60_000)   // iki səhifə (az + ar)
   for (const [url, name] of [['/kids', 'Quranda heyvanlar'], ['/ar/kids', 'حيوانات في القرآن']]) {
     await page.goto(url)
     await settle(page)
