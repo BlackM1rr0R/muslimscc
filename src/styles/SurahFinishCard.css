@@ -89,4 +89,9 @@ body.panel-open .sfin--float { visibility: hidden; }
   .sfin--float { animation: none; }
 }
 html.a11y-reduce-motion .sfin--float { animation: none; }
+/* Yüksək kontrast: «Oxunub» nişanı fonla seçilirdi — kontur, üzən kart çərçivəsiz qalmasın */
+@media (forced-colors: active) {
+  .sfin__done { border: 1px solid CanvasText; }
+  .sfin--float { border-color: CanvasText; }
+}
 @media print { .sfin { display: none !important; } }

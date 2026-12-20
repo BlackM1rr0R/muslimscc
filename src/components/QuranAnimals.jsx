@@ -6,7 +6,9 @@
 // • 21 heyvan (data/quranAnimals.js) — yalnız Quranın adını açıq çəkdikləri. Karta toxun → ərəbcə
 //   adı, Quranda neçə dəfə keçdiyi (Quranic Arabic Corpus), adını daşıyan surə, ayənin özü və
 //   saytın həmin dildəki rəsmi tərcüməsi (public/data/quran-animals/<dil>.json — hərfi-hərfinə).
-// • "Hansı heyvandır?" oyunu: ərəbcə ad göstərilir, 4 şəkildən düzgününü tap.
+// • "Hansı heyvandır?" oyunu: ərəbcə ad göstərilir, 4 addan düzgününü tap.
+// • Canlı təsviri yoxdur (heyvan emojisi/şəkli göstərilmir): hər kart səkkizguşəli ulduz
+//   medalyonunda kökün ilk hərfi ilə (bəzək, aria-hidden) və ərəbcə adla tanınır.
 // • Təfsir/izah yazılmır. Hərəkət azaldılıbsa — yalnız rəng dəyişir.
 // Stillər: src/styles/QuranAnimals.css
 // ═══════════════════════════════════════════════════════
@@ -33,6 +35,29 @@ const T = {
     learn: 'Kartlar', game: 'Hangi hayvan?', ask: 'Bu Arapça kelime hangi hayvanın adı?', right: 'Aferin, doğru!', wrong: 'Bir daha dene', next: 'Sonraki', score: 'Puan',
     note: 'Yalnızca Kur’an’ın adını açıkça andığı hayvanlar. Sayılar: Quranic Arabic Corpus. Ayet metni ve meali sitedeki Kur’an ile aynıdır.' }, // lang-ok[Quranic,Arabic,Corpus]: mənbənin adı (xüsusi ad)
 }
+// Səkkizguşəli ulduz (iki kvadrat, 16 təpə) — 48 vahidlik şəbəkə
+const STAR = (() => {
+  const pts = []
+  for (let i = 0; i < 16; i++) {
+    const r = i % 2 ? 16.84 : 22
+    const a = (i * Math.PI) / 8 - Math.PI / 2
+    pts.push(`${(24 + r * Math.cos(a)).toFixed(2)},${(24 + r * Math.sin(a)).toFixed(2)}`)
+  }
+  return pts.join(' ')
+})()
+// Bəzək medalyonu: ulduz + kökün ilk hərfi (ekran oxuyucusundan gizli — ad yanında yazılıb)
+function Medal({ animal, big = false }) {
+  return (
+    <span className={`qan__medal${big ? ' qan__medal--big' : ''}`} aria-hidden="true">
+      <svg viewBox="0 0 48 48" focusable="false">
+        <polygon points={STAR} className="qan__star" />
+        <circle cx="24" cy="24" r="12.5" className="qan__ring" />
+      </svg>
+      <span className="qan__glyph ui-arabic" lang="ar">{[...animal.root][0]}</span>
+    </span>
+  )
+}
+
 const cache = new Map()
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]] } return b }
 const makeQ = (prev) => {
@@ -85,7 +110,7 @@ export default function QuranAnimals({ lang = 'az', ayahHref, surahName }) {
             {QURAN_ANIMALS.map(x => (
               <li key={x.id}>
                 <button type="button" className={`qan__tile${x.id === sel ? ' is-on' : ''}`} onClick={() => setSel(x.id)} aria-pressed={x.id === sel} data-testid="qan-tile" data-id={x.id}>
-                  <span className="qan__emoji" aria-hidden="true">{x.emoji}</span>
+                  <Medal animal={x} />
                   <span className="qan__nm">{pickUi(x.name, lang)}</span>
                 </button>
               </li>
@@ -93,7 +118,7 @@ export default function QuranAnimals({ lang = 'az', ayahHref, surahName }) {
           </ul>
           <article className="qan__card" aria-live="polite" data-testid="qan-card" key={a.id}>
             <div className="qan__top">
-              <span className="qan__big" aria-hidden="true">{a.emoji}</span>
+              <Medal animal={a} big />
               <div>
                 <h3 className="qan__title">{pickUi(a.name, lang)}</h3>
                 {lang !== 'ar' && <p className="qan__ar ui-arabic" lang="ar" dir="rtl">{a.ar}</p>}
@@ -120,7 +145,6 @@ export default function QuranAnimals({ lang = 'az', ayahHref, surahName }) {
               const st = picked == null ? '' : o.id === q.ans.id && picked === q.ans.id ? ' is-right' : o.id === picked ? ' is-wrong' : ''
               return (
                 <button key={o.id} type="button" className={`qan__opt${st}`} onClick={() => choose(o)} data-testid="qan-opt" data-id={o.id}>
-                  <span className="qan__emoji" aria-hidden="true">{o.emoji}</span>
                   <span>{pickUi(o.name, lang)}</span>
                 </button>
               )

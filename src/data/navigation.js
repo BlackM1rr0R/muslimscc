@@ -76,7 +76,7 @@ export const NAV_GROUPS = [
         label: { az: 'Quran oyunu', en: 'Quran Game', ru: 'Игра по Корану', ar: 'لعبة القرآن', tr: 'Kuran Oyunu' } },
       { key: 'yearbook', icon: '📕',
         label: { az: 'Mənim ilim — kitab', en: 'My year — a book', ru: 'Мой год — книга', ar: 'عامي — كتاب', tr: 'Benim yılım — kitap' } },
-      { key: 'babynames', icon: '👶',
+      { key: 'babynames', icon: '✒️',
         label: { az: 'Uşaq adları', en: 'Baby names', ru: 'Имена для детей', ar: 'أسماء المواليد', tr: 'Bebek isimleri' } },
       { key: 'namecalligraphy', icon: '✒️',
         label: { az: 'Adın ərəb xəttilə', en: 'Your name in Arabic calligraphy', ru: 'Ваше имя арабской каллиграфией', ar: 'اسمك بالخط العربي', tr: 'Adın Arap hattıyla' } },
@@ -118,13 +118,13 @@ export const NAV_GROUPS = [
       { key: 'hilye', icon: '🖋️',
         label: { az: 'Hilyə-i Şərif', en: 'Hilye-i Sherif', ru: 'Хилье-и шериф', ar: 'الحلية الشريفة', tr: 'Hilye-i Şerîf' } },
       // P2: həyat bələdçiləri
-      { key: 'newborn', icon: '👶',
+      { key: 'newborn', icon: '🌙',
         label: { az: 'Yeni doğulan körpə: Sünnə planı', en: 'Newborn Sunnah plan', ru: 'Сунна для новорождённого', ar: 'سنن المولود', tr: 'Yeni doğan bebek: Sünnet planı' } },
       { key: 'nikahprep', icon: '📜',
         label: { az: 'Nikaha hazırlıq', en: 'Preparing for nikah', ru: 'Подготовка к никяху', ar: 'الاستعداد للنكاح', tr: 'Nikâha hazırlık' } },
-      { key: 'bereavement', icon: '🕊️',
+      { key: 'bereavement', icon: '🌿',
         label: { az: 'Yaxınınız vəfat edəndə', en: 'When a loved one passes away', ru: 'Когда уходит близкий', ar: 'عند وفاة عزيز', tr: 'Bir yakınınız vefat ettiğinde' } },
-      { key: 'janaza', icon: '🕊️',
+      { key: 'janaza', icon: '📜',
         label: { az: 'Cənazə elanı', en: 'Janaza notice', ru: 'Объявление о джаназе', ar: 'إعلان جنازة', tr: 'Cenaze ilanı' } },
       // R2: xəstəni ziyarət, həftəlik ailə halqası
       { key: 'sickvisit', icon: '🤲',
@@ -299,7 +299,7 @@ export const NAV_GROUPS = [
         label: { az: 'Çahar bağ', en: 'Chahar bagh', ru: 'Чахар-баг', ar: 'الجهار باغ', tr: 'Çarbağ' } },
       { key: 'caravanserai', icon: '🏰',
         label: { az: 'Karvansara', en: 'The caravanserai', ru: 'Караван-сарай', ar: 'الخان', tr: 'Kervansaray' } },
-      { key: 'silkroad', icon: '🐫',
+      { key: 'silkroad', icon: '🧭',
         label: { az: 'İpək yolu', en: 'The Silk Road', ru: 'Шёлковый путь', ar: 'طريق الحرير', tr: 'İpek Yolu' } },
       // lang-ok: «Hamam» azərbaycanca və türkcə eyni sözdür
       { key: 'hammam', icon: '♨️',
@@ -338,7 +338,7 @@ export const NAV_GROUPS = [
     items: [
       { key: 'jamaat', icon: '🤝',
         label: { az: 'Camaat və cümə', en: 'Congregation & Friday', ru: 'Джамаат и Джума', ar: 'الجماعة والجمعة', tr: 'Cemaat ve Cuma' } },
-      { key: 'volunteers', icon: '🙋',
+      { key: 'volunteers', icon: '🤝',
         label: { az: 'Məscid könüllüləri', en: 'Mosque volunteers', ru: 'Волонтёры мечетей', ar: 'متطوعو المساجد', tr: 'Cami gönüllüleri' } },
       { key: 'mosquetv', icon: '📺',
         label: { az: 'Məscid ekranı', en: 'Mosque display', ru: 'Экран мечети', ar: 'شاشة المسجد', tr: 'Cami ekranı' } },

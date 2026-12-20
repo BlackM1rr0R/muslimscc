@@ -1,4 +1,4 @@
-/* Əl-Cəzərinin fil saatı (components/ElephantClock.jsx)
+/* Əl-Cəzərinin su saatı — «fil saatı» (components/ElephantClock.jsx); canlı təsviri yoxdur
    Sonsuz animasiyalar yalnız transform/opacity (scripts/check-motion.mjs);
    buraxılış ardıcıllığı birdəfəlikdir (4.5s, .is-release). */
 .jzc { margin-top: 24px; padding: clamp(16px, 3vw, 30px); display: grid; gap: 10px; min-width: 0; }
@@ -30,17 +30,17 @@
   100% { transform: translateY(0); }
 }
 
-/* ── Fiqurlar ── */
+/* ── Mexanizm hissələri (canlı fiqur yoxdur: disk, alem, novlar, çəkic) ── */
 .jzc__pen { transform-box: view-box; transform-origin: 220px 258px; transition: transform 1s ease; }
-.jzc__scribe { transform-box: view-box; transform-origin: 220px 260px; }
-.jzc.is-release .jzc__scribe { animation: jzc-turn 4.5s ease-in-out both; }
+.jzc__rotor { transform-box: view-box; transform-origin: 220px 260px; }
+.jzc.is-release .jzc__rotor { animation: jzc-turn 4.5s ease-in-out both; }
 @keyframes jzc-turn { 0%, 64% { transform: scaleX(1); } 72% { transform: scaleX(-1); } 80% { transform: scaleX(1); } 88% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
-.jzc__phoenix { transform-box: view-box; transform-origin: 220px 56px; }
-.jzc.is-release .jzc__phoenix { animation: jzc-phoenix 4.5s ease-in-out both; }
-@keyframes jzc-phoenix { 0% { transform: scaleX(1); } 6% { transform: scaleX(-1); } 12% { transform: scaleX(1); } 18% { transform: scaleX(-1); } 24%, 100% { transform: scaleX(1); } }
-.jzc__serpent { transform-box: view-box; transform-origin: 165px 288px; }
-.jzc.is-release .jzc__serpent { animation: jzc-serpent 4.5s ease-in-out both; }
-@keyframes jzc-serpent { 0%, 30% { transform: rotate(0); } 48%, 70% { transform: rotate(-25deg); } 90%, 100% { transform: rotate(0); } }
+.jzc__finial { transform-box: view-box; transform-origin: 220px 56px; }
+.jzc.is-release .jzc__finial { animation: jzc-finial 4.5s ease-in-out both; }
+@keyframes jzc-finial { 0% { transform: scaleX(1); } 6% { transform: scaleX(-1); } 12% { transform: scaleX(1); } 18% { transform: scaleX(-1); } 24%, 100% { transform: scaleX(1); } }
+.jzc__chute { transform-box: view-box; transform-origin: 165px 288px; }
+.jzc.is-release .jzc__chute { animation: jzc-chute 4.5s ease-in-out both; }
+@keyframes jzc-chute { 0%, 30% { transform: rotate(0); } 48%, 70% { transform: rotate(-25deg); } 90%, 100% { transform: rotate(0); } }
 .jzc__arm { transform-box: view-box; transform-origin: 125px 287px; transform: rotate(-30deg); }
 .jzc.is-release .jzc__arm { animation: jzc-arm 4.5s ease-in-out both; }
 @keyframes jzc-arm { 0%, 54% { transform: rotate(-30deg); } 59% { transform: rotate(14deg); } 64% { transform: rotate(-30deg); } 68% { transform: rotate(14deg); } 74%, 100% { transform: rotate(-30deg); } }
@@ -48,7 +48,7 @@
 .jzc.is-release .jzc__cymbal { animation: jzc-cymbal 4.5s linear both; }
 @keyframes jzc-cymbal { 0%, 59% { transform: rotate(0); } 61% { transform: rotate(8deg); } 63% { transform: rotate(-6deg); } 65% { transform: rotate(4deg); } 68%, 100% { transform: rotate(0); } }
 
-/* Kürə: şahin → ilanın ağzı → ilanla əyilir → sincə düşür */
+/* Kürə: sol nov ağzı → novla əyilir → sincə düşür */
 .jzc__ball { opacity: 0; }
 .jzc.is-release .jzc__ball { animation: jzc-ball 4.5s linear both; }
 @keyframes jzc-ball {
@@ -94,3 +94,8 @@
 .jzc__steps li.is-on::before { background: var(--accent); color: var(--surface-0, #fff); }
 .jzc__note { margin: 0; line-height: 1.65; }
 .jzc__src { margin: 0; font-size: .8rem; color: var(--text-muted); font-style: italic; }
+/* Yüksək kontrast: aktiv addım və ölçü zolağı rənglə seçilirdi */
+@media (forced-colors: active) {
+  .jzc__steps li.is-on { outline: 2px solid Highlight; outline-offset: -2px; }
+  .jzc__meter span { background: CanvasText; }
+}

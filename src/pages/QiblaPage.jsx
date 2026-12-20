@@ -327,8 +327,10 @@ export default function QiblaPage({ setPage }) {
   const reduceRef      = useRef(false)
   useEffect(() => {
     try {
+      // Sistem ayarı, paneldə «Hərəkəti azalt» (a11y-motion-user) və ya yüngül rejim
       reduceRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        document.documentElement.classList.contains('a11y-reduce-motion')
+        document.documentElement.classList.contains('a11y-reduce-motion') ||
+        document.documentElement.classList.contains('a11y-motion-user')
     } catch { /* köhnə brauzer */ }
   }, [])
 

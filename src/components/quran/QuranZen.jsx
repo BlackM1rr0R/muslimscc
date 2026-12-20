@@ -19,6 +19,7 @@ import { pickUi } from '../../utils/uiText'
 import { offlineUrl } from '../../utils/quranAudio'
 import { ayahEnvelope, FPS } from '../../utils/audioEnvelope'
 import SleepTimer, { sleepProgress } from './SleepTimer'
+import { useReduced } from '../../motion/reduced'
 import '../../styles/QuranZen.css'
 
 const T = {
@@ -55,8 +56,10 @@ export default function QuranZen({ player, verses = [], title, lang = 'az', star
     if (url) ayahEnvelope(url).then(e => { if (alive) envRef.current = e })
     return () => { alive = false }
   }, [surah, cur, reciter])
+  // Hərəkəti azalt: halqalar CSS-də gizlidir — kadr döngüsü də işləmir (boş yerə CPU yox)
+  const reducedMotion = useReduced()
   useEffect(() => {
-    if (!playing) { ringRef.current?.style.setProperty('--lvl', '0'); return undefined }
+    if (!playing || reducedMotion) { ringRef.current?.style.setProperty('--lvl', '0'); return undefined }
     let raf = 0, sm = 0
     const tick = () => {
       const env = envRef.current
@@ -68,7 +71,7 @@ export default function QuranZen({ player, verses = [], title, lang = 'az', star
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [playing, player])
+  }, [playing, player, reducedMotion])
   useEffect(() => {
     rootRef.current?.focus()
     document.documentElement.classList.add('qz-open')

@@ -142,10 +142,10 @@ const EVENTS = [
   { month:11,day:1,  en:'First ten days of Dhu al-Hijjah begin', az:'Zülhiccənin ilk on günü başlayır', ru:'Начало первых десяти дней Зуль-Хиджа', ar:'بداية العشر الأوائل من ذي الحجة', tr:'Zilhiccenin ilk on günü başlıyor', icon:'🕌', type:'sunnah' },
   { month:11,day:8,  en:'Day of Tarwiyah',                   az:'Tərviyə günü',                   ru:'День Тарвия',                   ar:'يوم التروية',              tr:'Terviye Günü',          icon:'🕌', type:'hajj' },
   { month:11,day:9,  en:'Day of Arafah',                     az:'Ərəfə günü',                     ru:'День Арафа',                    ar:'يوم عرفة',                 tr:'Arefe Günü',            icon:'🕌', type:'major' },
-  { month:11,day:10, en:'Eid al-Adha',                       az:'Qurban bayramı',                 ru:'Курбан-байрам',     ar:'عيد الأضحى',               tr:'Kurban Bayramı',        icon:'🐑', type:'major' },
-  { month:11,day:11, en:'Days of Tashreeq (1)',              az:'Təşriq günləri (1)',              ru:'Дни Ташрика (1)',               ar:'أيام التشريق (١)',          tr:'Teşrik günleri (1)',     icon:'🐑', type:'hajj' },
-  { month:11,day:12, en:'Days of Tashreeq (2)',              az:'Təşriq günləri (2)',              ru:'Дни Ташрика (2)',               ar:'أيام التشريق (٢)',          tr:'Teşrik günleri (2)',     icon:'🐑', type:'hajj' },
-  { month:11,day:13, en:'Days of Tashreeq (3)',              az:'Təşriq günləri (3)',              ru:'Дни Ташрика (3)',               ar:'أيام التشريق (٣)',          tr:'Teşrik günleri (3)',     icon:'🐑', type:'hajj' },
+  { month:11,day:10, en:'Eid al-Adha',                       az:'Qurban bayramı',                 ru:'Курбан-байрам',     ar:'عيد الأضحى',               tr:'Kurban Bayramı',        icon:'🌙', type:'major' },
+  { month:11,day:11, en:'Days of Tashreeq (1)',              az:'Təşriq günləri (1)',              ru:'Дни Ташрика (1)',               ar:'أيام التشريق (١)',          tr:'Teşrik günleri (1)',     icon:'🌙', type:'hajj' },
+  { month:11,day:12, en:'Days of Tashreeq (2)',              az:'Təşriq günləri (2)',              ru:'Дни Ташрика (2)',               ar:'أيام التشريق (٢)',          tr:'Teşrik günleri (2)',     icon:'🌙', type:'hajj' },
+  { month:11,day:13, en:'Days of Tashreeq (3)',              az:'Təşriq günləri (3)',              ru:'Дни Ташрика (3)',               ar:'أيام التشريق (٣)',          tr:'Teşrik günleri (3)',     icon:'🌙', type:'hajj' },
 ]
 
 // Ağ günlər (əyyamul-biyd) — hər hicri ayın 13, 14, 15-i oruc (Nəsai 2420, Tirmizi 761).

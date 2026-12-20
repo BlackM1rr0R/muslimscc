@@ -973,6 +973,8 @@ html.qm-has-bottom-bar {
   outline-offset: 2px;
 }
 main:focus { outline: none; }
+/* Səhifə keçidində fokus H1-ə verilir (hooks/useRouteAnnounce) — başlıq düymə deyil, halqa göstərilmir */
+h1[data-route-focus]:focus { outline: none; }
 
 /* İstiqamət oxu (→): ərəbcədə güzgülənir — "Hamısını gör →" kimi linklər üçün */
 .qm-dir-arrow { display: inline-block; }

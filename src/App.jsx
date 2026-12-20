@@ -16,6 +16,7 @@ import { isKidLocked, kidAllowed, KIDLOCK_EVENT, KIDLOCK_KEY } from './utils/kid
 // Tənbəl chunk (components/LazySideNav.jsx): geniş ekranda main.jsx ilk render-dən əvvəl gözləyir
 import SideNav from './components/LazySideNav'
 import useMedia from './hooks/useMedia'
+import useRouteAnnounce from './hooks/useRouteAnnounce'
 // PWA quraşdırma hadisəsi ilk andan tutulsun — InstallBanner özü boş vaxtda tənbəl yüklənir
 import './utils/installPrompt'
 // Əlçatanlıq tərcihlərinin saytda tətbiq olunan qaydaları (html.a11y-*) ilk boyamada lazımdır —
@@ -482,6 +483,8 @@ function AppInner() {
   const page = !known || (isAdminKey && panelDenied === location.pathname) ? 'notfound' : key
   // Kukisiz statistika: hər yeni ünvan üçün bir mayak (admin sayılmır, 404 → '/404')
   usePageviews(location.pathname, { skip: isAdminKey && page !== 'notfound', notFound: page === 'notfound' })
+  // Səhifə keçidi ekran oxuyucusuna: yeni H1-ə fokus və ya canlı bölgədə elan (təkrarsız)
+  useRouteAnnounce(location.pathname, page)
 
   // Səhifələr hələ də setPage('quran') çağırır — API dəyişmir,
   // sadəcə altında state yerinə həqiqi URL naviqasiyası var.

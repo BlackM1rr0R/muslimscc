@@ -189,4 +189,9 @@
 
 .hp-dr__card--small { box-shadow: inset 0 0 0 1px var(--hp-dr-accent); }
 .hp-dr__mark.is-on { background: var(--brand-soft, var(--surface-2)); color: var(--brand); }
+/* Yüksək kontrast (forced-colors): kölgə və fon itir — vurğu və «edildi» konturla görünsün */
+@media (forced-colors: active) {
+  .hp-dr__card--small { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hp-dr__mark.is-on { outline: 2px solid Highlight; outline-offset: -2px; }
+}
 .hp-dr__head .hp-dr__ttl { flex: none; white-space: nowrap; }

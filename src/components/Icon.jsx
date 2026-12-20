@@ -262,7 +262,8 @@ const P = {
   dice: <><rect x="4" y="4" width="16" height="16" rx="3.5" /><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" strokeWidth="2.6" /></>,
   ramadan: <><path d="M19 14.8A7.5 7.5 0 0 1 9.2 5a7.5 7.5 0 1 0 9.8 9.8z" /><path d="m17.5 3 .6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" /></>,
   moonStar: <><path d="M19 14.8A7.5 7.5 0 0 1 9.2 5a7.5 7.5 0 1 0 9.8 9.8z" /><path d="m17.5 3 .6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" /></>,
-  babynames: <><circle cx="12" cy="7.5" r="3.5" /><path d="M6 20.5a6 6 0 0 1 12 0" /><path d="M10.5 4.4c.4-1 1-1.4 1.5-1.4" /></>,
+  // Ad etiketi + xətt cizgisi (əvvəl insan silueti idi — sənətdə canlı təsviri yoxdur)
+  babynames: <><path d="M4.5 7h11l4.5 5-4.5 5h-11A1.5 1.5 0 0 1 3 15.5v-7A1.5 1.5 0 0 1 4.5 7z" /><circle cx="15.5" cy="12" r="1" /><path d="M6 13.4c1.1-1.8 2.1-1.8 2.7 0s1.7 1.6 2.8-.6" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></>,
   // İstifadəçi hesabı (/login, /account): passkey açarı, məktub, kilid, çıxış, cihaz
   key: <><circle cx="8" cy="15" r="4" /><path d="m10.8 12.2 8.7-8.7M16.5 6.5l2.5 2.5M14 9l2 2" /></>,

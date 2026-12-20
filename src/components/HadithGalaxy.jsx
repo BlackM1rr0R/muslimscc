@@ -6,12 +6,13 @@
 // • Məlumat — səhifənin öz təkrarsız siyahısı (dərəcəsi, mənbəyi ilə; yeni mətn yoxdur).
 //   Ulduzun parlaqlığı — dərəcə qrupu (utils/hadithGrade: səhih/həsən daha parlaq).
 // • Kətan (canvas): mövzu bürcünə toxun → siyahı həmin mövzuya süzülür; ulduza toxun →
-//   hədisin mətni və mənbəyi açılır. Animasiya yalnız göstərici hərəkətində (paralaks), sonsuz döngü yoxdur.
+//   hədisin mətni və mənbəyi açılır. Animasiya yalnız göstərici hərəkətində (paralaks; hərəkəti azaltda yoxdur), sonsuz döngü yoxdur.
 // ═══════════════════════════════════════════════════════
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { pickUi } from '../utils/uiText'
 import { gradeGroup } from '../utils/hadithGrade'
 import { shortMatn } from '../utils/hadithMatn'
+import { isReduced } from '../motion/reduced'
 import '../styles/HadithGalaxy.css'
 
 const T = {
@@ -126,8 +127,10 @@ export default function HadithGalaxy({ list, cats, catsEn, lang = 'az', sourceOf
     const move = (e) => {
       if (e.pointerType !== 'mouse') return
       const [mx, my, W, H] = toLocal(e)
-      par.current = { x: (mx / W - 0.5) * 2, y: (my / H - 0.5) * 2 }
       cv.style.cursor = pick(e) ? 'pointer' : 'default'
+      // Hərəkəti azalt: paralaks yoxdur — ulduzlar yerində qalır (yalnız kursor dəyişir)
+      if (isReduced()) { if (par.current.x || par.current.y) { par.current = { x: 0, y: 0 }; setTick(x => x + 1) } return }
+      par.current = { x: (mx / W - 0.5) * 2, y: (my / H - 0.5) * 2 }
       if (!raf) raf = requestAnimationFrame(() => { raf = 0; setTick(x => x + 1) })
     }
     cv.addEventListener('click', click); cv.addEventListener('pointermove', move)
