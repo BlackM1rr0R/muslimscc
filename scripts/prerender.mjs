@@ -46,6 +46,7 @@ import { staticBodyFor, staticPreloadFor, hasQuranData, seerahItemList } from '.
 import { setUiDict } from '../src/utils/uiText.js'
 import { buildLlmsTxt, buildLlmsFullTxt } from './llms-txt.mjs'
 import * as detailData from '../src/seo/detailData.js'
+import { ogCardFile } from '../src/seo/ogCards.js'
 import { buildSeoManifest } from './indexnow.mjs'
 import { stripComments } from './shell-min.mjs'
 import { criticalCss, htmlClasses } from './critical-css.mjs'
@@ -255,9 +256,11 @@ function renderPage(template, key, lang, noindex = false, param = null) {
   )
   // Paylaşım kartı səhifənin dilində (og-image-<dil>.png, az = og-image.png)
   const ogAlt = OG_ALT[uiLang(lang)] || OG_ALT.az
-  // v5.9: surə və Allahın adlarının öz kartı (public/og/, scripts/gen-og-pages.py) — dildən asılı deyil
-  const ogPage = (key === 'quran' || key === 'names') && Number.isInteger(param) && fs.existsSync(path.join(ROOT, 'public', 'og', `${key}-${param}.png`))
-  const ogImg = ogPage ? `${ogImageFor(lang).replace(/\/[^/]+$/, '')}/og/${key}-${param}.png` : ogImageFor(lang)
+  // v5.9: surə və Allahın adlarının öz kartı (public/og/, scripts/gen-og-pages.py) — dildən asılı deyil;
+  // 2026-12-20: hədis səhifəsi — toplunun kartı (src/seo/ogCards.js, 8 fayl)
+  const ogFile = ogCardFile(key, param, key === 'hadith' ? detailData.hadithInfo(param, 'az')?.source : null)
+  const ogPage = ogFile && fs.existsSync(path.join(ROOT, 'public', 'og', ogFile))
+  const ogImg = ogPage ? `${ogImageFor(lang).replace(/\/[^/]+$/, '')}/og/${ogFile}` : ogImageFor(lang)
   html = replaceMeta(html, 'property', 'og:image', ogImg)
   html = replaceMeta(html, 'property', 'og:image:alt', ogAlt)
   html = replaceMeta(html, 'name', 'twitter:title', title)

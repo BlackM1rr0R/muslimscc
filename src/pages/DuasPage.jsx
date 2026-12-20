@@ -17,6 +17,7 @@ import { navGroupLabel, navGroupOf } from '../data/navigation'
 import '../styles/DuasPage.css'
 import { pickLang } from '../utils/pickLang'
 import { pathFor } from '../seo/routes'
+import { HISN_DUA_IDS } from '../seo/hisnIds'
 import { copyText, dayIndex, shareOrCopy } from '../components/reader/share'
 import { pickUi } from '../utils/uiText'
 // Dizayn v6 (src/motion): hero rəqəmləri sayğacla (kartların girişi data-reveal-dadır, toxunulmur)
@@ -69,6 +70,17 @@ const DX = {
   ru: { copy: 'Копировать', today: 'Дуа дня', todayLead: 'Каждый день — одно дуа из списка, выбранное по дате.', show: 'Показать в списке' },
   ar: { copy: 'نسخ', today: 'دعاء اليوم', todayLead: 'دعاء من القائمة كل يوم، يُختار بحسب التاريخ.', show: 'اعرضه في القائمة' },
   tr: { copy: 'Kopyala', today: 'Günün duası', todayLead: 'Her gün listeden bir dua — tarihe göre seçilir.', show: 'Listede göster' },
+}
+
+// Hisnul-Müslim mənbə keçidi (2026-12-20): duanın ərəb mətni kitabda hərfi tapılıbsa (duas.js → hisnId,
+// scripts/build-dua-hisn.mjs) və o bəndin yoxlanmış ərəbcə səhifəsi varsa — /ar/hisnul-muslim/<fəsil>-<bənd>
+const HISN_PAGES = new Set(HISN_DUA_IDS)
+const HISN_LINK = {
+  az: (n) => `Hisnul-Müslim, fəsil ${n} — ərəbcə mətn`,
+  en: (n) => `Hisn al-Muslim, chapter ${n} — Arabic text`,
+  ru: (n) => `Хиснуль-муслим, глава ${n} — арабский текст`,
+  ar: (n) => `حصن المسلم، الباب ${n}`,
+  tr: (n) => `Hısnu’l-Müslim, bölüm ${n} — Arapça metin`,
 }
 
 const PAGE_TXT = {
@@ -382,7 +394,7 @@ export default function DuasPage({ setPage }) {
         continue
       }
       kept._ids.push(d.id)
-      for (const f of ['translit', 'az', 'en', 'ru', 'tr', 'source']) {
+      for (const f of ['translit', 'az', 'en', 'ru', 'tr', 'source', 'hisnId', 'hisnChapter']) {
         if (!kept[f] && d[f]) kept[f] = d[f]
       }
       if (kept._custom && !d._custom && d.cat) kept.cat = d.cat
@@ -612,6 +624,12 @@ export default function DuasPage({ setPage }) {
                         <Icon name="books" size={15} />
                         <span>{t.sourceLabel}: {localizeSource(dua.source, lang)}</span>
                       </p>
+                    )}
+                    {HISN_PAGES.has(dua.hisnId) && (
+                      <a className="dua-hisn" href={pathFor('hisn', 'ar', dua.hisnId)} hrefLang="ar" data-testid="dua-hisn-link">
+                        <Icon name="hisn" size={15} />
+                        <span>{(HISN_LINK[l] || HISN_LINK.en)(dua.hisnChapter)}</span>
+                      </a>
                     )}
                   </article>
                 )
