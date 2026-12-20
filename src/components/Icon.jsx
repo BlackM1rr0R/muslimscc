@@ -171,6 +171,8 @@ const P = {
   // R3: səyyahın dəsti (çamadan + qiblə oxu), 'Mənim ilim' kitabı (kitab + 8 guşəli ulduz)
   travelkit: <><rect x="3.5" y="7.5" width="17" height="12.5" rx="2" /><path d="M9 7.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2.5" /><path d="M12 17.5v-6M9.8 13.7 12 11.5l2.2 2.2" /></>,
   trustbox: <><rect x="3.5" y="8" width="17" height="12.5" rx="2" /><path d="M3.5 12.5h17" /><path d="M7.5 8V6.5A2.5 2.5 0 0 1 10 4h4a2.5 2.5 0 0 1 2.5 2.5V8" /><rect x="10.25" y="11" width="3.5" height="4" rx="1" /></>,
+  // «Mənim irəliləyişim»: yarımçıq halqa + işarə (irəliləyiş, sıralama yox)
+  myprogress: <><path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5" /><path d="M12 3.5a8.5 8.5 0 0 0-8.5 8.5" opacity=".35" /><path d="M8.6 12.3l2.3 2.3 4.6-4.7" /></>,
   yearbook: <><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" /><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" /><path d="M12 6.6l1 1.9 2-.5-.5 2 1.9 1-1.9 1 .5 2-2-.5-1 1.9-1-1.9-2 .5.5-2-1.9-1 1.9-1-.5-2 2 .5z" /></>,
   gravevisit: <><path d="M12 13.5s-4.5-4-4.5-7.2a4.5 4.5 0 0 1 9 0c0 3.2-4.5 7.2-4.5 7.2z" /><circle cx="12" cy="6.4" r="1.5" /><path d="M8.5 21v-3.5a3.5 3.5 0 0 1 7 0V21" /><path d="M5 21h14" /></>,
   // İcma lövhələri: namaz otağı (otaq + mehrab tağı), cənazə elanı (örtülü tabut + ayaqlar), könüllülər (insan + artı)

@@ -34,3 +34,16 @@
   html.acc-print-codes .acc-sec-codes { position: absolute; inset-inline-start: 0; top: 0; width: 100%; }
   html.acc-print-codes .acc-sec-noprint { display: none !important; }
 }
+
+/* «İrəliləyişi sıfırla» (components/account/ProgressReset.jsx) */
+.acc-reset { display: grid; gap: 8px; margin-top: 10px; }
+.acc-reset__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.acc-reset__item { display: grid; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.acc-reset__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.acc-reset__name { flex: 1 1 220px; min-width: 0; color: var(--text-strong); }
+.acc-reset__n { color: var(--text-secondary); font-size: var(--step--1, .9rem); }
+.acc-reset__row .ui-btn { min-height: 44px; }
+.acc-reset__confirm { display: grid; gap: 10px; margin: 0; }
+.acc-reset__warn { margin: 0; outline-offset: 3px; }
+.acc-reset__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.acc-reset__btns .ui-btn { min-height: 44px; }

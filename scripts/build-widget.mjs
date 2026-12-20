@@ -39,7 +39,8 @@ if (cities.length < 50) throw new Error(`AZ şəhərləri tapılmadı (${cities.
 
 const src = fs.readFileSync(SRC, 'utf8').replace("'@@CITIES@@'", JSON.stringify(cities.join('')))
 const { code } = await transform(src, { minify: true, target: 'es2017', charset: 'utf8', legalComments: 'none' })
-const banner = '/*! muslims.cc/widget · src/widget/widget.src.js */\n'
+// Mənbə: src/widget/widget.src.js (6 KB həddi üçün banner qısadır)
+const banner = '/*! muslims.cc/widget */\n'
 const out = banner + code
 const size = Buffer.byteLength(out)
 fs.writeFileSync(OUT, out)

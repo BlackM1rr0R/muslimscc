@@ -83,7 +83,54 @@ self.addEventListener('periodicsync', (e) => {
   if (e.tag === 'check-prayer-times') {
     e.waitUntil(checkAndNotify())
   }
+  // Keşdəki namaz vaxtlarını təzələ (səhifə qeydə alır — src/utils/prayerRefresh.js; dəstəklənməyəndə heç gəlmir)
+  if (e.tag === 'mcc-prayer-refresh') {
+    e.waitUntil(refreshPrayerTimes())
+  }
 })
+
+// ── Namaz vaxtlarının arxa planda təzələnməsi (Periodic Background Sync) ──
+// Şablon 'muslims-notif-data' keşindədir (activate onu silmir): { template, tz }.
+// Yalnız aladhan ünvanı qəbul olunur; bu gün, sabah və birisi gün (şəhərin saat qurşağında)
+// API_CACHE-ə yazılır — səhifə internetsiz açılanda networkFirst həmin cavabı tapır.
+const REFRESH_PREFIX = 'https://api.aladhan.com/v1/timings/{date}?'
+const REFRESH_KEY = '/pt-refresh'
+const validRefreshTemplate = (t) => typeof t === 'string' && t.length < 600 && t.startsWith(REFRESH_PREFIX) && t.split('{date}').length === 2
+
+function dateKeyIn(tz, ms) {
+  try {
+    const o = {}
+    for (const p of new Intl.DateTimeFormat('en-GB', { timeZone: tz || undefined, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ms))) o[p.type] = p.value
+    if (o.day && o.month && o.year) return `${o.day}-${o.month}-${o.year}`
+  } catch (_) { /* tanınmayan saat qurşağı — cihazın saatı */ }
+  const d = new Date(ms)
+  return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`
+}
+
+async function saveRefreshTemplate(p) {
+  if (!p || !validRefreshTemplate(p.template)) return
+  const cache = await caches.open('muslims-notif-data')
+  await cache.put(REFRESH_KEY, new Response(JSON.stringify({ template: p.template, tz: typeof p.tz === 'string' ? p.tz.slice(0, 64) : '' })))
+}
+
+async function refreshPrayerTimes() {
+  try {
+    const r = await (await caches.open('muslims-notif-data')).match(REFRESH_KEY)
+    if (!r) return
+    const { template, tz } = await r.json()
+    if (!validRefreshTemplate(template)) return
+    const now = Date.now()
+    const cache = await caches.open(API_CACHE)
+    for (let i = 0; i < 3; i++) {
+      const url = template.replace('{date}', dateKeyIn(tz, now + i * 86400000))
+      try {
+        const res = await fetch(url)
+        if (okToCache(res)) await cache.put(url, res.clone())
+      } catch (_) { /* şəbəkə yoxdur — növbəti dəfə */ }
+    }
+    await trimCache(API_CACHE)
+  } catch (_) { /* sakit */ }
+}
 
 // ── Fetch — keş strategiyası ──
 //   • /assets/* (hash-li JS, CSS, şrift, SVG) → əvvəl keş (cache-first): bir dəfə
@@ -269,6 +316,10 @@ self.addEventListener('fetch', (e) => {
 
 // ── Client-dən mesaj qəbul et ──
 self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'PRAYER_REFRESH_SET') {
+    // Yalnız öz səhifələrimizdən (eyni origin) gələn şablon
+    if (!e.origin || e.origin === self.location.origin) e.waitUntil(saveRefreshTemplate(e.data.payload).catch(() => {}))
+  }
   if (e.data && e.data.type === 'SCHEDULE_NOTIFICATIONS') {
     // Prayer times və settings-i IndexedDB/cache-ə yaz
     saveNotifData(e.data.payload)

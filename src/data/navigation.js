@@ -173,6 +173,9 @@ export const NAV_GROUPS = [
         label: { az: 'Qadın təqvimi (heyz və nifas)', en: 'Women’s calendar (hayd and nifas)', ru: 'Женский календарь (хайд и нифас)', ar: 'تقويم المرأة (الحيض والنفاس)', tr: 'Kadın takvimi (hayız ve nifas)' } },
       { key: 'dailytracker', icon: '📋',
         label: { az: 'Gündəlik ibadət', en: 'Daily Worship', ru: 'Трекер ибадата', ar: 'العبادات اليومية', tr: 'Günlük İbadet' } },
+      // Bütün şəxsi irəliləyiş bir səhifədə (yerli qeydlər; sıralama yoxdur)
+      { key: 'myprogress', icon: '📈',
+        label: { az: 'Mənim irəliləyişim', en: 'My progress', ru: 'Мой прогресс', ar: 'تقدّمي', tr: 'İlerlemem' } },
     ],
   },
   {

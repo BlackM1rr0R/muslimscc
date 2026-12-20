@@ -17,6 +17,9 @@ import RootGraph from '../components/RootGraph'
 import { ChartFigure, BarChart } from '../components/viz'
 import '../styles/QuranRootsPage.css'
 import { pickUi } from '../utils/uiText'
+// Kök → saytın lüğətindəki termin(lər) (data/glossaryRoots.js, ~3.5 KB) — yalnız keçid, yeni mətn yoxdur
+import { GLOSSARY_ROOTS } from '../data/glossaryRoots'
+import { navLabel } from '../data/navigation'
 
 // v3: hero izahı, "kök nədir" sxemi (real məlumatla) və nəticə qrafikləri
 const RQ_TXT = {
@@ -151,6 +154,13 @@ const LABELS = {
 }
 
 const readRootParam = search => new URLSearchParams(search || '').get('root') || ''
+// Lüğət terminləri kökə görə (id-lər: "taqwa", "qiyamah"); ad — transliterasiya (SurahRootCloud kimi)
+const GLOSSARY_BY_ROOT = (() => {
+  const m = new Map()
+  for (const [id, [root]] of Object.entries(GLOSSARY_ROOTS)) { if (!m.has(root)) m.set(root, []); m.get(root).push(id) }
+  return m
+})()
+const termTitle = (id) => id.split('-').map((w, i) => (i === 0 || w.length > 2 ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' ')
 
 function surahLabel(s, lang) {
   const info = surahInfo(s)
@@ -467,6 +477,15 @@ export default function QuranRootsPage() {
                     </div>
                   </div>
                   <p className="qr-muted qr-summary__note"><Icon name="info" size={14} /> {L.note}</p>
+                  {(GLOSSARY_BY_ROOT.get(found.root) || []).length > 0 && (
+                    <p className="qr-summary__gloss" data-testid="qr-glossary-links">
+                      <Icon name="glossary" size={16} /> <span>{navLabel('glossary', lang)}:</span>
+                      {GLOSSARY_BY_ROOT.get(found.root).map(id => {
+                        const href = pathFor('glossary', lang, id)
+                        return <a key={id} className="ui-link" href={href} onClick={onOpen(href)} dir="ltr">{termTitle(id)}</a>
+                      })}
+                    </p>
+                  )}
                 </section>
 
                 <RootGraph root={found.root} forms={details.forms} related={related} activeForm={form}

@@ -453,3 +453,8 @@
 
 /* v7.2: xəritələr bölməsinin sekmələri */
 .history-maptabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+
+/* Oxu pəncərəsi: eyni peyğəmbər başqa bölmələrdə (/quran-prophets, /seerah) — yalnız keçidlər */
+.hx-cross { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; }
+.hx-cross a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.hx-cross svg { flex: none; }

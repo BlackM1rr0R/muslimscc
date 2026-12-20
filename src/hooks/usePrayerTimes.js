@@ -161,7 +161,7 @@ function parseHijri(json) {
   } : null
 }
 
-const aladhanUrl = (dateKey, loc) =>
+export const aladhanUrl = (dateKey, loc) =>
   `https://api.aladhan.com/v1/timings/${dateKey}` +
   `?latitude=${loc.lat}&longitude=${loc.lng}&${aladhanMethodQuery(loc.method, asrOf(loc))}` +
   // timezonestring: aladhan vaxtları məhz şəhərin saat qurşağında qaytarsın
@@ -261,6 +261,18 @@ export default function usePrayerTimes(locOverride) {
     // loc obyektinin özü yox, vaxta təsir edən imzası izlənir
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dateKey, reloadKey, sig])
+
+  // ── Periodic Background Sync (dəstəklənəndə): SW bu şəhərin vaxtlarını arxa planda təzələsin ──
+  // Tənbəl modul, səhifə yükləndikdən bir az sonra; dəstək/icazə yoxdursa heç nə etmir (utils/prayerRefresh)
+  useEffect(() => {
+    // Yalnız istifadəçinin öz şəhəri (başqa şəhərin səhifəsi — locOverride — SW şablonunu dəyişmir)
+    if (locOverride || typeof window === 'undefined' || !('serviceWorker' in navigator)) return undefined
+    const id = setTimeout(() => {
+      import('../utils/prayerRefresh').then(m => m.setupPrayerRefresh(aladhanUrl('{date}', loc), loc.tz || '')).catch(() => {})
+    }, 4000)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig])
 
   // ── Saat: hər 30 saniyə + tab yenidən görünəndə ──
   useEffect(() => {

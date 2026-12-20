@@ -31,6 +31,9 @@ const SeerahTunnel3D = lazy(() => import('../components/media/SeerahTunnel3D'))
 import DeferRender from '../components/DeferRender'
 import { PLACE_PHOTOS } from '../data/placeImages'
 // Məlumat — src/data/islamicHistory.js (peyğəmbərlər, hadisələr, dövrlər)
+import { prophetIdOf, parseProphetHash } from '../data/prophetIds'
+import { navLabel } from '../data/navigation'
+import { pathFor } from '../seo/routes'
 import { PROPHETS, EVENTS, EVENTS_SORTED, HISTORY_ERAS, eraOfEvent, eventYear, ULUL_AZM } from '../data/islamicHistory'
 import HistoryNumbers from '../components/numbers/HistoryNumbers'
 import { pickUi } from '../utils/uiText'
@@ -275,6 +278,18 @@ export default function IslamicHistoryPage() {
   const rList = reader?.kind === 'p' ? prophets : eventList
   const rItem = reader ? rList[reader.i] : null
   const openP = (i) => setReader({ kind: 'p', i })
+  // #prophet-6 — /quran-prophets və şəcərədən gələn keçid: həmin peyğəmbərin oxu pəncərəsi (mount-dan sonra)
+  useEffect(() => {
+    const sync = () => {
+      const n = parseProphetHash(window.location.hash)
+      const i = n ? PROPHETS.findIndex(p => p.num === n) : -1
+      if (i < 0) return
+      setTab('prophets'); setPq(''); setUlulOnly(false); setReader({ kind: 'p', i })
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
   const openE = (e) => setReader({ kind: 'e', i: eventList.indexOf(e) })
   const onCard = (fn) => (e) => { if (e.target.closest('a, button, summary, input')) return; fn() }
 
@@ -642,6 +657,19 @@ export default function IslamicHistoryPage() {
                 <span dir="ltr" className="hx-more__refs">{rItem.quranRef.split(/,\s*/).map((r, i, a) => (
                   <span key={i}>{i > 0 && ' '}<span className="hx-more__refi">{r}{i < a.length - 1 ? ',' : ''}</span></span>
                 ))}</span>
+              </p>
+            )}
+            {/* Eyni peyğəmbər başqa bölmələrdə — yalnız keçid (adlar naviqasiyadandır) */}
+            {prophetIdOf(rItem.num) && (
+              <p className="hx-cross" data-testid="hx-cross">
+                <a className="ui-link" href={`${pathFor('quranprophets', lang)}#${prophetIdOf(rItem.num)}`} data-testid="hx-cross-qp">
+                  <Icon name="quranprophets" size={16} /> {navLabel('quranprophets', lang)} — {t(rItem.name, lang)} <Icon name="arrow" size={13} className="ui-flip-rtl" />
+                </a>
+                {rItem.num === 25 && (
+                  <a className="ui-link" href={pathFor('seerah', lang)} data-testid="hx-cross-seerah">
+                    <Icon name="seerah" size={16} /> {navLabel('seerah', lang)} <Icon name="arrow" size={13} className="ui-flip-rtl" />
+                  </a>
+                )}
               </p>
             )}
           </article>

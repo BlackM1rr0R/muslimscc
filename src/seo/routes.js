@@ -348,6 +348,8 @@ export const PAGES = [
   { key: 'haid',          path: 'private-calendar', noindex: true },
   // R3: 'Mənim ilim' çap kitabı — yalnız cihazdakı şəxsi qeydlərdən (prerender-də boş qabıq): indekslənmir
   { key: 'yearbook',      path: 'my-year-book',     noindex: true },
+  // «Mənim irəliləyişim» — şəxsi xülasə (yerli qeydlər), indekslənmir
+  { key: 'myprogress',    path: 'my-progress',      noindex: true },
   // İcma lövhələri — istifadəçi məzmunu (moderasiyalı; klientdə yüklənir): indekslənmir.
   // Cənazə elanının gizli keçidi #n=… fraqmentdədir (server/janaza.js)
   { key: 'prayerrooms',   path: 'prayer-rooms',     noindex: true },

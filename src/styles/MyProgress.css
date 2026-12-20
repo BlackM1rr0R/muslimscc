@@ -1,0 +1,17 @@
+/* /my-progress — «Mənim irəliləyişim» (pages/MyProgressPage.jsx) */
+.mp-wrap { display: grid; gap: var(--space-4, 16px); }
+.mp-private { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: var(--space-3, 12px) var(--space-4, 16px); color: var(--text-secondary); }
+.mp-private svg { flex: none; margin-top: 2px; color: var(--brand); }
+.mp-loading, .mp-none { margin: 0; color: var(--text-secondary); }
+.mp-grid, .mp-more { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4, 16px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.mp-card { display: grid; gap: 10px; align-content: start; padding: var(--space-4, 16px); min-width: 0; }
+.mp-card.is-empty { background: var(--surface-sunken, transparent); }
+.mp-card__h { margin: 0; display: flex; gap: 8px; align-items: center; font-size: var(--step-0, 1rem); font-weight: 700; color: var(--text-strong); }
+.mp-card__h svg { flex: none; color: var(--brand); }
+.mp-kv { margin: 0; display: grid; gap: 6px; }
+.mp-kv > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.mp-kv dt { color: var(--text-secondary); min-width: 0; }
+.mp-kv dd { margin: 0; font-weight: 700; color: var(--text-strong); white-space: nowrap; }
+.mp-empty { margin: 0; color: var(--text-secondary); }
+.mp-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; justify-self: start; }
+.mp-more-h { margin: var(--space-4, 16px) 0 0; }

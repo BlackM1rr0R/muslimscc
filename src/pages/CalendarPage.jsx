@@ -415,6 +415,8 @@ function MonthsGuide({ lang }) {
 const HilalAR = lazy(() => import('../components/HilalAR'))
 // v6.2: hilalın görünmə xəritəsi (Odeh meyarı) — bölməyə yaxınlaşanda
 const CrescentVisibilityMap = lazy(() => import('../components/CrescentVisibilityMap'))
+// Hilal təqvimi — növbəti 3 ayın başlanğıcı (eyni Odeh hesabı, şəhər + Məkkə)
+const CrescentCalendar = lazy(() => import('../components/CrescentCalendar'))
 const HilalReports = lazy(() => import('../components/HilalReports'))
 const LunarEclipses = lazy(() => import('../components/LunarEclipses'))
 const SolarEclipses = lazy(() => import('../components/SolarEclipses'))
@@ -857,6 +859,12 @@ export function CalendarPage({ setPage }) {
       <DeferRender height="760px" idle={false} rootMargin="400px 0px">
         <Suspense fallback={<div style={{ minHeight: 760 }} />}>
           <CrescentVisibilityMap lang={lang} />
+        </Suspense>
+      </DeferRender>
+
+      <DeferRender height="900px" idle={false} rootMargin="400px 0px">
+        <Suspense fallback={<div style={{ minHeight: 900 }} />}>
+          <CrescentCalendar lang={lang} />
         </Suspense>
       </DeferRender>
 

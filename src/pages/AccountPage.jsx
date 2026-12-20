@@ -13,6 +13,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
 import { pathFor } from '../seo/routes'
+import { navLabel } from '../data/navigation'
 import Icon from '../components/Icon'
 import { AuthMessage, PasswordField, useAuthText } from '../components/account/AuthUi'
 import { fillText } from '../components/account/authText'
@@ -347,6 +348,7 @@ export default function AccountPage() {
         </Suspense>
         <AccountSyncSection user={user} fmt={fmt} />
         <ContinueSection lang={lang} />
+        <ProgressLinkSection lang={lang} siteLang={siteLang} />
         <Suspense fallback={null}>
           <AccountQuranSections lang={lang} siteLang={siteLang} />
         </Suspense>
@@ -415,6 +417,30 @@ function ContinueSection({ lang }) {
   return (
     <Section icon="books" title={c.title} lead={c.sub} id="acc-continue">
       <div className="acc-continue"><ContinueCard bare /></div>
+    </Section>
+  )
+}
+
+// «Mənim irəliləyişim» (/my-progress) — bütün şəxsi irəliləyiş bir səhifədə (yalnız keçid)
+const PROGRESS_TXT = {
+  az: { lead: 'Quran, namaz, qəza, xətm, hifz və zikr — öz qeydləriniz bir səhifədə. Yalnız siz görürsünüz.', open: 'Aç' },
+  en: { lead: 'Quran, prayer, qada, khatm, hifz and dhikr — your own records on one page. Only you can see it.', open: 'Open' },
+  ru: { lead: 'Коран, намаз, каза, хатм, хифз и зикр — ваши записи на одной странице. Видите только вы.', open: 'Открыть' },
+  ar: { lead: 'القرآن والصلاة والقضاء والختمة والحفظ والذكر — سجلاتك في صفحة واحدة. لا يراها غيرك.', open: 'افتح' },
+  tr: { lead: 'Kur’an, namaz, kaza, hatim, hıfz ve zikir — kendi kayıtlarınız tek sayfada. Yalnızca siz görürsünüz.', open: 'Aç' },
+}
+function ProgressLinkSection({ lang, siteLang }) {
+  const navigate = useNavigate()
+  const p = pickUi(PROGRESS_TXT, lang, 'en')
+  const href = pathFor('myprogress', siteLang)
+  return (
+    <Section icon="myprogress" title={navLabel('myprogress', lang)} lead={p.lead} id="acc-progress">
+      <div>
+        <a className="ui-btn ui-btn--secondary" href={href} data-testid="acc-progress-link"
+          onClick={(e) => { if (!e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); navigate(href) } }}>
+          <Icon name="arrow" className="ui-btn__icon ui-flip-rtl" /> {p.open}
+        </a>
+      </div>
     </Section>
   )
 }

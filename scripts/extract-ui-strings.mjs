@@ -37,7 +37,9 @@ const FILES = ['src/App.jsx', 'src/data/navigation.js', 'src/seo/meta.js', 'src/
   // v6.6: elm adamlarının adları, sahələri və ensiklopedik faktları (dini mətn deyil)
   'src/data/islamicScientists.js',
   // B2: "1 verse" / "{0} verses" — ayahCountText-in en ifadəsi (txt() ilə tərcümə olunur)
-  'src/utils/quranText.js']
+  'src/utils/quranText.js',
+  // Fondakı vərəqin başlığında namaza qalan vaxt: "{0}: {1} left" (txt() ilə tərcümə olunur)
+  'src/utils/titleCountdown.js']
 const CORE = new Set(['az', 'en', 'ru', 'ar', 'tr'])
 
 function walkDir(d, out) {
