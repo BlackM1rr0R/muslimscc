@@ -13,7 +13,8 @@ import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useLang } from '../contexts/LangContext'
 import { NAV_GROUPS, navLabel, navGroupOf, navGroupLabel } from '../data/navigation'
-import { descFor } from '../seo/meta'
+// Səhifənin təsviri — yalnız cari dilin SEO cədvəli (seo/metaStore.js, adətən artıq yüklənib)
+import { useSeoMeta } from '../seo/metaStore'
 import { pathFor } from '../seo/routes'
 import Icon, { hasIcon } from './Icon'
 import { useBackToClose } from '../utils/useBackToClose'
@@ -79,7 +80,8 @@ export default function PageHelp({ page, onClose, onNavigate }) {
   }, [group, page])
 
   const title = navLabel(page, lang)
-  const desc = descFor(page, lang)
+  const seoMeta = useSeoMeta(lang)
+  const desc = seoMeta ? seoMeta.descFor(page, lang) : ''
 
   // Fokus, sürüşmə kilidi, Esc, Tab tələsi
   useEffect(() => {

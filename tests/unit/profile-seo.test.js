@@ -2,12 +2,14 @@
 import { describe, it, expect } from 'vitest'
 import { profileSeo, profileIndexable, ROBOTS_INDEX, ROBOTS_NOINDEX } from '../../src/seo/profileSeo.js'
 import { DETAILS, PAGES, INDEXABLE, parsePath } from '../../src/seo/routes.js'
+// Node-da bütöv meta.js (brauzerdə — seo/metaStore.js-in cari dil cədvəli; nəticə eynidir)
+import * as META_API from '../../src/seo/meta.js'
 
 const P = (over = {}) => ({ handle: 'ali_k', fields: ['displayName', 'bio'], data: { displayName: 'Əli', bio: 'Quran tələbəsi' }, allowIndex: true, ...over })
 
 describe('profileSeo', () => {
   it('yalnız mövcud profil + sahibinin icazəsi → index, canonical prefiksiz /u/<ləqəb>', () => {
-    const s = profileSeo({ status: 'ok', profile: P() }, 'en')
+    const s = profileSeo({ status: 'ok', profile: P() }, 'en', META_API)
     expect(s.robots).toBe(ROBOTS_INDEX)
     expect(s.canonical).toBe('https://muslims.cc/u/ali_k')
     expect(s.title).toMatch(/^Əli — Public profile/)
@@ -17,7 +19,7 @@ describe('profileSeo', () => {
 
   it('icazə yoxdur → noindex, canonical və sxem yoxdur (başlıq yenə profildən)', () => {
     for (const allowIndex of [false, undefined, 1, 'true']) {
-      const s = profileSeo({ status: 'ok', profile: P({ allowIndex }) }, 'az')
+      const s = profileSeo({ status: 'ok', profile: P({ allowIndex }) }, 'az', META_API)
       expect(s.robots).toBe(ROBOTS_NOINDEX)
       expect(s.canonical).toBe(null)
       expect(s.jsonLd).toBe(null)
@@ -26,7 +28,7 @@ describe('profileSeo', () => {
   })
 
   it('göstərilməyən sahələr başlığa/təsvirə düşmür', () => {
-    const s = profileSeo({ status: 'ok', profile: P({ fields: ['khatms'], data: { displayName: 'Gizli', bio: 'Gizli bio', khatms: 2 } }) }, 'en')
+    const s = profileSeo({ status: 'ok', profile: P({ fields: ['khatms'], data: { displayName: 'Gizli', bio: 'Gizli bio', khatms: 2 } }) }, 'en', META_API)
     expect(s.title).toMatch(/^@ali_k — /)
     expect(s.desc).not.toMatch(/Gizli/)
     expect(s.jsonLd.mainEntity.description).toBeUndefined()
@@ -34,7 +36,7 @@ describe('profileSeo', () => {
 
   it('yüklənir / naməlum / gizli → noindex', () => {
     for (const st of [null, { status: 'loading', profile: null }, { status: 'missing', profile: null }, { status: 'ok', profile: null }]) {
-      const s = profileSeo(st, 'ru')
+      const s = profileSeo(st, 'ru', META_API)
       expect(s.robots).toBe(ROBOTS_NOINDEX)
       expect(s.canonical).toBe(null)
     }

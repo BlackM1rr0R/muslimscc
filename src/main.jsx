@@ -26,7 +26,7 @@ import { whenIdle } from './utils/idle'
 import { initInputModality } from './hooks/useInputModality'
 import { readA11yPrefs, applyA11yPrefs, saveA11yPrefs } from './utils/a11yPrefs'
 import { startUpdateWatcher } from './utils/appUpdate'
-import { applyUiDict } from './i18n/load'
+import { applyUiDictBoot } from './i18n/load'
 import { installDateLocale } from './utils/uiText'
 import { parsePath, uiLang } from './seo/routes'
 import { currentAsrFactor } from './utils/madhab'
@@ -44,6 +44,11 @@ initVau3()
 // Canlı səma (v5.6): hero işığı günəşin real mövqeyini izləyir — boş vaxtda,
 // ayrıca kiçik chunk (ilk render-ə təsiri yoxdur). utils/livingSky.js
 whenIdle({ delay: 600 }).then(() => import('./utils/livingSky').then(m => m.initLivingSky()).catch(() => {}))
+// Sayt sürəti ölçümü (LCP/CLS/INP) — açılışların ~10%-i, yalnız cəmlər, kukisiz (utils/webVitals.js,
+// server/webVitals.js). Nümunə burada seçilir — qalan 90%-də chunk heç yüklənmir
+if (Math.random() < 0.1) {
+  whenIdle({ delay: 1500 }).then(() => import('./utils/webVitals')).then((m) => { if (m.shouldMeasure()) m.initWebVitals() }).catch(() => {})
+}
 
 // Saxlanmış əlçatanlıq tərcihləri (şrift ölçüsü, kontrast, tema …) İLK
 // RENDER-DƏN ƏVVƏL <html>-ə tətbiq olunur. PERFORMANS: panelin UI-si artıq
@@ -109,8 +114,9 @@ function render() {
 // render — ilk kadrda spinner/CLS olmasın (bax: App.jsx → preloadInitialPage).
 // Yükləmə uğursuz olsa belə render olunur (React.lazy özü yenidən cəhd edir).
 // Əlavə dildə (/id/…) interfeys lüğəti də ilk render-dən əvvəl — ingiliscə
-// yazılar bir anlıq görünüb dəyişməsin (src/utils/uiText.js)
+// yazılar bir anlıq görünüb dəyişməsin (src/utils/uiText.js). 2026-12-20: yalnız qabığın və açılan
+// səhifənin hissələri (~50–90 KB gzip əvəzinə ~650 KB) — bütöv lüğət sonra gəlir (i18n/load.js → applyUiDictBoot)
 Promise.all([
   preloadInitialPage(window.location.pathname).catch(() => {}),
-  applyUiDict(parsePath(window.location.pathname).lang).catch(() => {}),
+  applyUiDictBoot(parsePath(window.location.pathname).lang).catch(() => {}),
 ]).then(render)

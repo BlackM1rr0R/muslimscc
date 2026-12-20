@@ -147,6 +147,80 @@ function nawawiHomePlugin() {
   }
 }
 
+// ── PERFORMANS (2026-12-20): "virtual:seo-meta/<dil>" ──
+// NƏ: src/seo/meta.js-in (bütün səhifələrin title/description mətnləri, 5 dil + əlavə dillərin Quran
+// siyahısı; ~249 KB xam / ~82 KB gzip) brauzerə YALNIZ cari dilin hazır seçilmiş dəyərləri gedir:
+// { <açar>: { t, d } } — pickMeta(key, dil)-in nəticəsi (FALLBACK zənciri build-də tətbiq olunub).
+// "intl" — əsas 5 dildən başqa dillərin ÖZ mətnləri ({ quran: { id: {t,d}, … } }); əlavə dil = en + intl.
+// NİYƏ: hər səhifə ~3 s sonra seoApply chunk-ı ilə bütöv meta.js-i yükləyirdi (SPA naviqasiyası üçün),
+// GlobalSearch / PageHelp / açıq profil də onu birbaşa import edirdi. Yükləyici: src/seo/metaStore.js;
+// seçicilər src/seo/metaCore.js-dədir (meta.js də onları işlədir — Node/prerender nəticəsi DƏYİŞMİR).
+// Chunk adı "seo-meta-<dil>".
+const SEO_META_PREFIX = 'virtual:seo-meta/'
+const SEO_META_MODS = ['az', 'en', 'ru', 'tr', 'ar', 'intl']
+function seoMetaPlugin() {
+  const file = path.resolve('src/seo/meta.js')
+  const deps = ['src/seo/meta.js', 'src/seo/metaCore.js', 'src/seo/intlMeta.js', 'src/config/brand.js'].map(f => path.resolve(f))
+  let cache = null
+  return {
+    name: 'muslims-seo-meta',
+    buildStart() { cache = null },
+    resolveId(id) {
+      if (!id.startsWith(SEO_META_PREFIX)) return null
+      return SEO_META_MODS.includes(id.slice(SEO_META_PREFIX.length)) ? '\0' + id + '.js' : null
+    },
+    async load(id) {
+      if (!id.startsWith('\0' + SEO_META_PREFIX)) return null
+      const lang = id.slice(1 + SEO_META_PREFIX.length, -3)
+      deps.forEach(f => this.addWatchFile(f))
+      if (!cache) {
+        const [m, core] = await Promise.all([file, path.resolve('src/seo/metaCore.js')].map(f => import(pathToFileURL(f).href + '?t=' + Date.now())))
+        cache = { META: m.META, pickMeta: m.pickMeta, langTable: core.langTable }
+      }
+      const out = cache.langTable(cache.META, cache.pickMeta, lang)
+      return `export default JSON.parse(${JSON.stringify(JSON.stringify(out))})`
+    },
+    handleHotUpdate({ file: f, server }) {
+      if (!deps.includes(path.resolve(f))) return
+      cache = null
+      for (const l of SEO_META_MODS) {
+        const mod = server.moduleGraph.getModuleById('\0' + SEO_META_PREFIX + l + '.js')
+        if (mod) server.moduleGraph.invalidateModule(mod)
+      }
+    },
+  }
+}
+
+// ── PERFORMANS (2026-12-20): əlavə dillərin lüğətinin ilk render hissələri ──
+// NƏ: hər lüğət (src/i18n/<dil>.json — DƏYİŞMİR, bütöv chunk kimi qalır) üçün əlavə olaraq kiçik JSON-lar:
+// /assets/ui-<dil>-shell-*.json (qabıq) və /assets/ui-<dil>-<Səhifə>-*.json (indekslənən hər səhifə modulu).
+// Bölgü qaydası: scripts/ui-dict-split.mjs. Siyahı .vite/ui-dict.json-dadır (nginx nöqtəli qovluğu vermir) —
+// scripts/prerender.mjs hər əlavə dil səhifəsinə həmin iki fayl üçün preload yazır, bütöv lüğəti yox.
+// NİYƏ: main.jsx ilk render-dən əvvəl bütöv lüğəti gözləyirdi (~650 KB gzip); indi ~30–55 KB.
+// İndekslənməyən səhifələr (hesab, admin…) hissəsizdir — orada əvvəlki kimi bütöv lüğət gözlənilir.
+function uiDictPartsPlugin() {
+  return {
+    name: 'muslims-ui-dict-parts',
+    apply: 'build',
+    async generateBundle() {
+      const imp = (f) => import(pathToFileURL(path.resolve(f)).href + '?t=' + Date.now())
+      const [{ dictPlan, splitDict, pageModuleNames }, { NOINDEX_KEYS }] = await Promise.all([imp('scripts/ui-dict-split.mjs'), imp('src/seo/routes.js')])
+      const byKey = pageModuleNames(process.cwd())
+      const modules = [...new Set(Object.entries(byKey).filter(([k]) => !NOINDEX_KEYS.has(k)).map(([, m]) => m))].sort()
+      const plan = dictPlan(process.cwd(), new Set(modules))
+      const langs = {}
+      for (const f of fs.readdirSync(path.resolve('src/i18n')).filter((x) => /^[a-z][a-z]\.json$/.test(x)).sort()) {
+        const lang = f.slice(0, 2)
+        const parts = splitDict(JSON.parse(fs.readFileSync(path.resolve('src/i18n', f), 'utf8')), plan)
+        const emit = (name, obj) => this.getFileName(this.emitFile({ type: 'asset', name: `ui-${lang}-${name}.json`, source: JSON.stringify(obj) }))
+        langs[lang] = { shell: emit('shell', parts.shell), pages: {} }
+        for (const [m, o] of Object.entries(parts.pages)) if (Object.keys(o).length) langs[lang].pages[m] = emit(m, o)
+      }
+      this.emitFile({ type: 'asset', fileName: '.vite/ui-dict.json', source: JSON.stringify({ modules, langs }) })
+    },
+  }
+}
+
 // ── PERFORMANS: dinamik import-ların preload siyahısı (__vite__mapDeps) ──
 // NƏ: giriş chunk-ında (index-*.js) Vite ~130 tənbəl səhifənin hər import()-u üçün chunk + statik
 // asılılıqlar + CSS siyahısı yazır (2026-11-25: cədvəldə 507 fayl, ~17 KB xam; çağırışlardakı indekslərlə
@@ -214,7 +288,7 @@ if (process.platform === 'win32' && /^[a-z]:/.test(process.cwd())) process.chdir
 const ADMIN_PATH_BUILD = process.env.VITE_ADMIN_PATH || loadEnv('production', process.cwd(), 'VITE_ADMIN_PATH').VITE_ADMIN_PATH || ''
 
 export default defineConfig({
-  plugins: [uiDictPlugin(), react(), dailyPoolsPlugin(), hadithLangPlugin(), nawawiHomePlugin(), versionFilePlugin(), entryClosurePlugin()],
+  plugins: [uiDictPlugin(), react(), dailyPoolsPlugin(), hadithLangPlugin(), nawawiHomePlugin(), seoMetaPlugin(), uiDictPartsPlugin(), versionFilePlugin(), entryClosurePlugin()],
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __ADMIN_PATH__: JSON.stringify(ADMIN_PATH_BUILD), __BUILD_INFO__: JSON.stringify(BUILD_INFO) },
 
   // Yalnız bir React nüsxəsi olsun deyə
@@ -256,6 +330,7 @@ export default defineConfig({
           if (id.startsWith('\0' + HADITH_PREFIX)) return 'hadiths-' + id.slice(1 + HADITH_PREFIX.length, -3)
           // Günün xatırlatmaları hovuzu — dil başına (oxunaqlı ad; "az-…js" i18n lüğəti ilə qarışmasın)
           if (id.startsWith('\0' + DAILY_POOLS_PREFIX)) return 'daily-pools-' + id.slice(1 + DAILY_POOLS_PREFIX.length, -3)
+          if (id.startsWith('\0' + SEO_META_PREFIX)) return 'seo-meta-' + id.slice(1 + SEO_META_PREFIX.length, -3)
           if (!id.includes('node_modules')) return
           if (id.includes('react-router')) return 'router'
           if (id.includes('/react/') || id.includes('/react-dom/') ||

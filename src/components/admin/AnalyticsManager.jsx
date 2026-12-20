@@ -16,6 +16,8 @@ import { apiFetch } from '../../api/http'
 import { AdminHeader, AdminEmpty, AdminAlert, SectionTitle } from './AdminUi'
 import Icon from '../Icon'
 import ExcludedDaysNote from './ExcludedDaysNote'
+// Sayt sürəti (Core Web Vitals) — öz sahə ölçümümüz, yalnız cəmlər (server/webVitals.js)
+import WebVitalsPanel from './WebVitalsPanel'
 import '../../styles/AnalyticsManager.css'
 import { pickUi } from '../../utils/uiText'
 
@@ -518,6 +520,8 @@ export default function AnalyticsManager() {
           )}
         </div>
       )}
+
+      <WebVitalsPanel />
     </div>
   )
 }

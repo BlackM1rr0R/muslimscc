@@ -489,6 +489,10 @@
   transition-delay: 0s;
 }
 
+/* PERFORMANS (2026-12-20): bağlı, əvvəlcədən qurulmuş menyu render olunmur (SideNav.jsx → is-parked).
+   ~1 900 düyün tam layout-lara qatılmır, gizli mətn şrift yükləmir; DOM/vəziyyət qalır. */
+.qm-sn--drawer.is-parked { content-visibility: hidden; }
+
 /* Genişdə yan panel var — menyu heç vaxt görünmür (Header onu bağlayır da) */
 @media (min-width: 1024px) {
   .qm-sn--drawer { display: none; }
