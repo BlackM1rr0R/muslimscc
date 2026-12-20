@@ -22,7 +22,7 @@ import { NAV_GROUPS } from './navigation.js'
 export const NO_NEXT = new Set([
   'home', 'notfound', 'admin', 'login', 'signup', 'account', 'accountverify', 'accountreset',
   'privacy', 'terms', 'licenses', 'share', 'mosquetv', 'readtogether', 'hifztest', 'together',
-  'publicprofile', 'trustbox', 'aichat', 'simple', 'onroad',
+  'publicprofile', 'trustbox', 'aichat', 'simple', 'onroad', 'status',
 ])
 
 // Öz əlaqəli bölmələr siyahısı olan səhifələr (2026-12-17 sayımı)

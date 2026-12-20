@@ -250,6 +250,7 @@ export const DW = {
     del: 'Sil', wall: 'Divar', all: 'Bütün dillər', onlyLang: 'Yalnız bu dil', empty: 'Divar hələ boşdur — ilk dua istəyini siz yazın.', emptyWrite: 'İstək yaz', anon: 'Anonim', more: 'Daha çox',
     pray: 'Dua etdim', prayed: 'Dua etdiniz', count: (n) => `${n} dua`, report: 'Şikayət et', reportReasons: { inappropriate: 'Uyğunsuz', personal_info: 'Şəxsi məlumat', spam: 'Lazımsız reklam', other: 'Başqa' },
     reportSend: 'Göndər', reported: 'Təşəkkürlər — nəzarətçi baxacaq.', cancel: 'Ləğv et',
+    showCount: 'Neçə nəfərin dua etdiyini mənə göstər', showCountHint: 'Bu say yalnız sizə görünür — divarda heç kimə göstərilmir. Seçim bu cihazda saxlanılır.',
     err: { too_short: 'Mətn çox qısadır.', links_not_allowed: 'Keçid, sayt ünvanı və e-poçt olmamalıdır.', personal_info: 'Telefon nömrəsi və şəxsi məlumat yazmayın.', not_allowed: 'Bu mətn qəbul olunmadı.', bad_name: 'Adda yalnız hərflər olsun.', daily_limit: 'Bu gün üçün 3 istək həddi dolub.', generic: 'Alınmadı. Yenidən cəhd edin.' },
   },
   en: {
@@ -262,6 +263,7 @@ export const DW = {
     del: 'Delete', wall: 'Wall', all: 'All languages', onlyLang: 'This language only', empty: 'The wall is still empty — be the first to write a dua request.', emptyWrite: 'Write a request', anon: 'Anonymous', more: 'Load more',
     pray: 'I made dua', prayed: 'You made dua', count: (n) => (n === 1 ? '1 person made dua' : `${n} people made dua`), report: 'Report', reportReasons: { inappropriate: 'Inappropriate', personal_info: 'Personal details', spam: 'Spam', other: 'Other' },
     reportSend: 'Send', reported: 'Thank you — a moderator will review it.', cancel: 'Cancel',
+    showCount: 'Show me how many people made dua', showCountHint: 'Only you can see this number — it is never shown on the wall. This choice is saved on this device.',
     err: { too_short: 'The text is too short.', links_not_allowed: 'Links, domains and emails are not allowed.', personal_info: 'Please do not write phone numbers or personal details.', not_allowed: 'This text was not accepted.', bad_name: 'The name should contain letters only.', daily_limit: 'You have reached today’s limit of 3 requests.', generic: 'That did not work. Please try again.' },
   },
   ru: {
@@ -274,6 +276,7 @@ export const DW = {
     del: 'Удалить', wall: 'Стена', all: 'Все языки', onlyLang: 'Только этот язык', empty: 'Стена пока пуста — напишите первую просьбу о дуа.', emptyWrite: 'Написать просьбу', anon: 'Аноним', more: 'Показать ещё',
     pray: 'Я сделал дуа', prayed: 'Вы сделали дуа', count: (n) => `Дуа: ${n}`, report: 'Пожаловаться', reportReasons: { inappropriate: 'Неуместно', personal_info: 'Личные данные', spam: 'Спам', other: 'Другое' },
     reportSend: 'Отправить', reported: 'Спасибо — модератор проверит.', cancel: 'Отмена',
+    showCount: 'Показывать мне, сколько человек сделали дуа', showCountHint: 'Это число видите только вы — на стене оно не показывается. Выбор сохраняется на этом устройстве.',
     err: { too_short: 'Текст слишком короткий.', links_not_allowed: 'Ссылки, домены и почта запрещены.', personal_info: 'Не пишите номера телефонов и личные данные.', not_allowed: 'Этот текст не принят.', bad_name: 'В имени должны быть только буквы.', daily_limit: 'Лимит 3 просьбы на сегодня исчерпан.', generic: 'Не получилось. Попробуйте ещё раз.' },
   },
   tr: {
@@ -286,6 +289,7 @@ export const DW = {
     del: 'Sil', wall: 'Duvar', all: 'Tüm diller', onlyLang: 'Yalnızca bu dil', empty: 'Duvar henüz boş — ilk dua isteğini siz yazın.', emptyWrite: 'İstek yaz', anon: 'Anonim', more: 'Daha fazla',
     pray: 'Dua ettim', prayed: 'Dua ettiniz', count: (n) => `${n} dua`, report: 'Şikâyet et', reportReasons: { inappropriate: 'Uygunsuz', personal_info: 'Kişisel bilgi', spam: 'İstenmeyen ileti', other: 'Diğer' },
     reportSend: 'Gönder', reported: 'Teşekkürler — moderatör inceleyecek.', cancel: 'Vazgeç',
+    showCount: 'Kaç kişinin dua ettiğini bana göster', showCountHint: 'Bu sayıyı yalnızca siz görürsünüz — duvarda kimseye gösterilmez. Seçim bu cihazda saklanır.',
     err: { too_short: 'Metin çok kısa.', links_not_allowed: 'Bağlantı, alan adı ve e-posta olmamalı.', personal_info: 'Telefon numarası ve kişisel bilgi yazmayın.', not_allowed: 'Bu metin kabul edilmedi.', bad_name: 'Adda yalnızca harf olsun.', daily_limit: 'Bugün için 3 istek sınırı doldu.', generic: 'Olmadı. Lütfen tekrar deneyin.' },
   },
   ar: {
@@ -298,6 +302,7 @@ export const DW = {
     del: 'حذف', wall: 'الجدار', all: 'كل اللغات', onlyLang: 'هذه اللغة فقط', empty: 'الجدار ما زال فارغًا — كن أول من يكتب طلب دعاء.', emptyWrite: 'اكتب طلبًا', anon: 'مجهول', more: 'المزيد',
     pray: 'دعوتُ', prayed: 'دعوتَ', count: (n) => `دعاء: ${n}`, report: 'إبلاغ', reportReasons: { inappropriate: 'غير لائق', personal_info: 'بيانات شخصية', spam: 'رسائل مزعجة', other: 'أخرى' },
     reportSend: 'إرسال', reported: 'شكرًا — سيراجعه المشرف.', cancel: 'إلغاء',
+    showCount: 'أرني عدد من دعوا لي', showCountHint: 'لا يرى هذا العدد أحد غيرك — ولا يظهر على الجدار. يُحفظ اختيارك على هذا الجهاز.',
     err: { too_short: 'النص قصير جدًا.', links_not_allowed: 'لا يُسمح بالروابط والنطاقات والبريد.', personal_info: 'لا تكتب أرقام الهواتف أو البيانات الشخصية.', not_allowed: 'لم يُقبل هذا النص.', bad_name: 'يجب أن يحتوي الاسم على حروف فقط.', daily_limit: 'بلغت حدّ اليوم وهو 3 طلبات.', generic: 'لم ينجح ذلك. حاول مرة أخرى.' },
   },
 }

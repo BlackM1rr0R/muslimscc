@@ -130,6 +130,17 @@ export async function attachTogether(page, S, me) {
     if (parts.length === 1 && method === 'GET') return ok(route, view())
     if (parts.length === 1 && method === 'PATCH' && teacher) { if (b.note != null) k.note = b.note; return ok(route, view()) }
     if (parts[1] === 'invite' && teacher) return ok(route, { token: CLS_TOKEN })
+    // Həftəlik məktub (server/classWeekly.js) — yalnız müəllim, ilk dəfə razılıq
+    if (parts[1] === 'weekly') {
+      if (!teacher) return ok(route, { code: 'not_found' }, 404)
+      if (method === 'GET') return ok(route, { prefs: k.weekly || null, emailVerified: true, mail: true, nextReport: k.weekly && k.weekly.enabled ? '2026-12-25' : null })
+      if (method === 'PUT') {
+        if (!k.weekly && b.consent !== true) return ok(route, { code: 'consent_required' }, 400)
+        k.weekly = { enabled: b.enabled, weekday: b.weekday, tz: b.tz, lang: b.lang, consentAt: 1 }
+        return ok(route, { prefs: k.weekly, nextReport: b.enabled ? '2026-12-25' : null })
+      }
+      if (method === 'DELETE') { k.weekly = null; return ok(route, { ok: true }) }
+    }
     if (parts[1] === 'assignments' && parts.length === 2 && teacher) {
       const a = { id: S.nextId++, kind: b.kind, surah: b.surah ?? null, from: b.from, to: b.to, dueOn: b.dueOn, createdAt: 1 }
       k.assignments.unshift(a)

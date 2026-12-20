@@ -27,16 +27,16 @@ export const deleteFamilyDua = (id) => authFetch(`/api/family/duas/${encodeURICo
 
 // ── K3. Dua divarı ──
 export const getDuaWall = ({ lang = '', before = null } = {}) => {
-  const q = new URLSearchParams()
+  // v=2 — ictimai "dua etdim" sayı yoxdur (riya); sayı yalnız müəllif görür (/mine)
+  const q = new URLSearchParams({ v: '2' })
   if (lang) q.set('lang', lang)
   if (before) q.set('before', String(before))
-  const s = q.toString()
-  return authFetch(`/api/dua-wall${s ? `?${s}` : ''}`)
+  return authFetch(`/api/dua-wall?${q.toString()}`)
 }
 export const getMyDuaRequests = () => authFetch('/api/dua-wall/mine')
 export const submitDuaRequest = (body) => authFetch('/api/dua-wall', { method: 'POST', body })
 export const deleteDuaRequest = (id) => authFetch(`/api/dua-wall/${encodeURIComponent(id)}`, { method: 'DELETE' })
-export const prayDuaRequest = (id) => authFetch(`/api/dua-wall/${encodeURIComponent(id)}/pray`, { method: 'POST', body: {} })
+export const prayDuaRequest = (id) => authFetch(`/api/dua-wall/${encodeURIComponent(id)}/pray?v=2`, { method: 'POST', body: {} })
 export const reportDuaRequest = (id, reason) => authFetch(`/api/dua-wall/${encodeURIComponent(id)}/report`, { method: 'POST', body: { reason } })
 
 // "Dua etdim" — bu cihazda hansı istəklərə toxunulub (server də təkrarı saymır)
@@ -51,6 +51,11 @@ export function markPrayed(id) {
   try { ls()?.setItem(PRAYED_KEY, JSON.stringify([...s].slice(-500))) } catch { /* yaddaş dolu */ }
   return s
 }
+
+// Müəllifin "neçə nəfər dua etdi" sayını görmək istəyib-istəmədiyi (isteğe bağlı, susmaya görə gizli; yalnız bu cihaz)
+const SHOW_COUNT_KEY = 'mcc_dua_wall_show_count'
+export function readShowCount() { try { return ls()?.getItem(SHOW_COUNT_KEY) === '1' } catch { return false } }
+export function writeShowCount(on) { try { if (on) ls()?.setItem(SHOW_COUNT_KEY, '1'); else ls()?.removeItem(SHOW_COUNT_KEY) } catch { /* yaddaş */ } }
 
 // ── K4. Məscid nümayəndəsi ──
 export const getMosqueRep = () => authFetch('/api/mosque-rep')

@@ -86,7 +86,45 @@ function buildCheckinMessage(lang, prayer, dateKey, icons = {}) {
   }
 }
 
+// ── Azan bildirişinin düymələri: "Qıldım" (izləyicidə qeyd — yuxarıdakı "Qıldınızmı?" axını ilə eyni,
+//    IndexedDB → localStorage, serverə QAYITMIR) və "10 dəq sonra xatırlat" (server/push.js → /push/snooze).
+//    iOS-da bildiriş düymələri YOXDUR — sw.js düymələri yalnız brauzer dəstəkləyəndə qoyur. ──
+const SNOOZE_MIN = 10
+const AZAN_ACTIONS = {
+  az: { snooze: '⏰ 10 dəq sonra', snoozed: '10 dəqiqə sonra xatırladacağıq', remind: (n) => `🕌 ${n} namazı — xatırlatma`, remindBody: 'Qıldınızsa, bir toxunuşla qeyd edin.' },
+  en: { snooze: '⏰ In 10 min', snoozed: 'We will remind you in 10 minutes', remind: (n) => `🕌 ${n} — reminder`, remindBody: 'If you have prayed, mark it with one tap.' },
+  ru: { snooze: '⏰ Через 10 мин', snoozed: 'Напомним через 10 минут', remind: (n) => `🕌 Намаз ${n} — напоминание`, remindBody: 'Если совершили — отметьте одним касанием.' },
+  ar: { snooze: '⏰ بعد ١٠ دقائق', snoozed: 'سنذكّرك بعد ١٠ دقائق', remind: (n) => `🕌 تذكير بصلاة ${n}`, remindBody: 'إن صليتها فسجّلها بلمسة واحدة.' },
+  tr: { snooze: '⏰ 10 dk sonra', snoozed: '10 dakika sonra hatırlatacağız', remind: (n) => `🕌 ${n} namazı — hatırlatma`, remindBody: 'Kıldıysanız tek dokunuşla işaretleyin.' },
+}
+
+/** Azan push-unun data hissəsi (sw.js düymələri bundan qurur). Namaz / tarix yanlışdırsa — boş obyekt (düymə yoxdur). */
+function azanActionData(lang, prayer, dateKey) {
+  if (!PRAYER_KEYS.includes(prayer) || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) return {}
+  const L = LANGS.includes(lang) ? lang : 'az'
+  const c = checkinTexts(L, prayer)
+  const a = AZAN_ACTIONS[L]
+  return { kind: 'azan', prayer, date: dateKey, actPrayed: c.prayed, actSnooze: a.snooze, doneTitle: c.done, snoozedTitle: a.snoozed }
+}
+
+/** "10 dəq sonra" xatırlatması — tək düymə ("Qıldım"); təkrar "sonra" yoxdur (sonsuz dövr olmasın) */
+function buildSnoozeMessage(lang, prayer, dateKey, icons = {}) {
+  if (!PRAYER_KEYS.includes(prayer) || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) return null
+  const L = LANGS.includes(lang) ? lang : 'az'
+  const c = checkinTexts(L, prayer)
+  const a = AZAN_ACTIONS[L]
+  const name = PUSH_TEXTS[L].names[prayer] || prayer
+  const tag = `prayremind-${prayer}-${dateKey}`
+  const url = checkinLink(L, prayer, dateKey)
+  return {
+    notification: { title: a.remind(name), body: a.remindBody },
+    data: { kind: 'azan-remind', tag, url, prayer, date: dateKey, actPrayed: c.prayed, doneTitle: c.done },
+    webpush: { headers: { Urgency: 'high', TTL: '1200' }, notification: { ...icons, tag }, link: url },
+  }
+}
+
 module.exports = {
   CHECKIN_DELAY_MIN, TEXTS, normCheckin, addMinutes, dueCheckins,
   checkinTag, checkinLink, checkinTexts, buildCheckinMessage,
+  SNOOZE_MIN, AZAN_ACTIONS, azanActionData, buildSnoozeMessage,
 }

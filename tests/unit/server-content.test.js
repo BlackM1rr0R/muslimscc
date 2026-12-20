@@ -139,3 +139,42 @@ describe('admin yazıları', () => {
     expect(v1.version).toBeGreaterThanOrEqual(v0.version)
   })
 })
+
+describe('elanların Atom axını (/api/feed/announcements.xml)', () => {
+  it('announcementsAtom: yalnız aktiv, yalnız həmin dildə; escape; təhlükəli keçid atılır; ən yenisi əvvəl', () => {
+    const docs = [
+      { id: 'a1', title: { az: 'Köhnə elan', en: 'Old' }, message: { az: 'Mətn <b>&</b>' }, active: true, createdAt: 1000 },
+      { id: 'a2', title: { az: 'Yeni elan' }, message: { az: 'İkinci' }, link: 'javascript:alert(1)', createdAt: 5000 },
+      { id: 'a3', title: { az: 'Söndürülüb' }, active: false, createdAt: 9000 },
+      { id: 'a4', title: { ru: 'Только русский' }, createdAt: 7000 },
+      { id: 'a5', title: { az: 'Daxili keçid' }, link: '/prayer', createdAt: 3000 },
+    ]
+    const x = content.announcementsAtom(docs, 'az', 'https://muslims.cc')
+    expect(x.startsWith('<?xml version="1.0" encoding="utf-8"?>')).toBe(true)
+    expect(x).toContain('<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="az">')
+    expect(x).toContain('Mətn &lt;b&gt;&amp;&lt;/b&gt;')
+    expect(x).not.toMatch(/Söndürülüb|Только|javascript:/)
+    expect(x).toContain('href="https://muslims.cc/prayer"')
+    expect(x).toContain('href="https://muslims.cc/announcements"')
+    expect(x.indexOf('Yeni elan')).toBeLessThan(x.indexOf('Daxili keçid'))
+    expect(x.indexOf('Daxili keçid')).toBeLessThan(x.indexOf('Köhnə elan'))
+    expect((x.match(/<entry>/g) || []).length).toBe(3)
+    const en = content.announcementsAtom(docs, 'en', 'https://muslims.cc')
+    expect((en.match(/<entry>/g) || []).length).toBe(1)
+    expect(en).toContain('href="https://muslims.cc/en/announcements"')
+    expect(content.announcementsAtom([], 'xx')).toContain('xml:lang="az"')
+  })
+  it('HTTP: Content-Type atom, keş + ETag (304); dil allowlist', async () => {
+    await call('POST', '/api/admin/content/announcements', { title: { az: 'Axın elanı', en: 'Feed news' }, message: { az: 'Salam' }, active: true }, ADMIN)
+    const r = await call('GET', '/api/feed/announcements.xml?lang=en')
+    expect(r.status).toBe(200)
+    expect(r.headers.get('content-type')).toMatch(/^application\/atom\+xml/)
+    expect(r.headers.get('cache-control')).toBe('public, max-age=600')
+    const body = await r.text()
+    expect(body).toContain('<title>Feed news</title>')
+    expect(body).toContain('xml:lang="en"')
+    const again = await call('GET', '/api/feed/announcements.xml?lang=en', undefined, { 'if-none-match': r.headers.get('etag') })
+    expect(again.status).toBe(304)
+    expect(await (await call('GET', '/api/feed/announcements.xml?lang=<x>')).text()).toContain('xml:lang="az"')
+  })
+})

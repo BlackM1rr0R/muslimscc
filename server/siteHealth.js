@@ -8,6 +8,8 @@
 //   GET  /api/admin/health/errors?status=open|resolved|all&period=24h|7d|30d|all → qruplar + "həll edildi" vəziyyəti (admin+)
 //   POST /api/admin/health/errors/:fp/resolve  { resolved: boolean }                                               (admin+, CSRF)
 //   GET  /api/admin/health/speed               → gecəlik Lighthouse xülasəsi (səhifə üzrə son 30 gecə)            (admin+)
+//   GET  /api/status                           → İCTİMAİ (/status səhifəsi): { now, services:{web,api,db}, monitor:{ state, days,
+//                                                 incidents:[{start,end}], uptimePct } } — daxili məlumat / sirr YOXDUR
 //   POST /api/lh-ingest                        → gecəlik iş (seo-nightly.yml) xülasəni göndərir. Authorization: Bearer
 //                                                 <LH_INGEST_TOKEN> (api.env, ≥ 32 simvol). Token yoxdursa → 404 (sönülü).
 //
@@ -37,6 +39,7 @@ const REPO_RE = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/
 const FP_RE = /^[0-9a-f]{16}$/
 const PERIODS = { '24h': DAY, '7d': 7 * DAY, '30d': 30 * DAY, all: Infinity }
 const STATUSES = new Set(['open', 'resolved', 'all'])
+const STATUS_DAYS = 30                    // ictimai /status səhifəsinin pəncərəsi
 
 const iso = (t) => (Number.isFinite(t) && t > 0 ? new Date(t).toISOString() : null)
 const num = (v, min, max) => (v === null || v === undefined ? null : (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : undefined))
@@ -144,7 +147,7 @@ function ciState(runs) {
 
 function createSiteHealth({
   db, dbPath, requireAdmin, adminRoleOf, errorStore, env = process.env, now = () => Date.now(),
-  fetchImpl = (...a) => globalThis.fetch(...a), startedAt = Date.now(), publicOrigin = 'https://muslims.cc', log = console,
+  fetchImpl = (...a) => globalThis.fetch(...a), startedAt = Date.now(), publicOrigin = 'https://muslims.cc', log = console, ping = null,
 } = {}) {
   const raw = db.raw
   raw.exec(`CREATE TABLE IF NOT EXISTS client_error_resolved (
@@ -232,25 +235,35 @@ function createSiteHealth({
 
   // ── CI + uptime (GitHub ictimai API, tokensiz) ──
   const ghCache = new Map()
-  let ghWindow = { start: 0, n: 0 }
-  async function gh(pathname, ttl) {
+  const ghInflight = new Map()      // eyni yol üçün paralel sorğular bir fetch-i gözləyir (keş bitəndə "stampede" yox)
+  // Saatlıq büdcə (GitHub tokensiz limiti 60/saat): admin paneli və ictimai /status AYRI saylanır —
+  // ictimai səhifə (girişsiz, GitHub xəta verəndə) admin panelinin büdcəsini tükəndirə bilməsin.
+  const ghWindows = { admin: { start: 0, n: 0 }, public: { start: 0, n: 0 } }
+  const GH_BUDGET = { admin: 30, public: 12 }
+  async function gh(pathname, ttl, { pool = 'admin', errTtl = 60e3 } = {}) {
     const t = now()
     const hit = ghCache.get(pathname)
     if (hit && t - hit.at < hit.ttl) return hit.data
-    if (t - ghWindow.start >= 3600e3) ghWindow = { start: t, n: 0 }
-    if (ghWindow.n >= 30) return hit ? hit.data : { error: 'rate_limited' }
-    ghWindow.n++
-    let data
-    try {
-      const res = await fetchImpl(`https://api.github.com${pathname}`, {
-        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'site-health-panel', 'X-GitHub-Api-Version': '2022-11-28' },
-        signal: AbortSignal.timeout(6000),
-      })
-      data = res.ok ? await res.json() : { error: res.status === 403 || res.status === 429 ? 'rate_limited' : 'unavailable' }
-    } catch { data = { error: 'unavailable' } }
-    if (ghCache.size > 50) ghCache.delete(ghCache.keys().next().value)
-    ghCache.set(pathname, { at: t, ttl: data.error ? 60e3 : ttl, data })
-    return data
+    if (ghInflight.has(pathname)) return ghInflight.get(pathname)
+    const w = ghWindows[pool] || ghWindows.admin
+    if (t - w.start >= 3600e3) { w.start = t; w.n = 0 }
+    if (w.n >= (GH_BUDGET[pool] || GH_BUDGET.admin)) return hit ? hit.data : { error: 'rate_limited' }
+    w.n++
+    const run = (async () => {
+      let data
+      try {
+        const res = await fetchImpl(`https://api.github.com${pathname}`, {
+          headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'site-health-panel', 'X-GitHub-Api-Version': '2022-11-28' },
+          signal: AbortSignal.timeout(6000),
+        })
+        data = res.ok ? await res.json() : { error: res.status === 403 || res.status === 429 ? 'rate_limited' : 'unavailable' }
+      } catch { data = { error: 'unavailable' } }
+      if (ghCache.size > 50) ghCache.delete(ghCache.keys().next().value)
+      ghCache.set(pathname, { at: t, ttl: data && data.error ? errTtl : ttl, data })
+      return data
+    })()
+    ghInflight.set(pathname, run)
+    try { return await run } finally { ghInflight.delete(pathname) }
   }
   const ghUrl = (u) => (typeof u === 'string' && u.startsWith('https://github.com/') && u.length < 300 ? u : null)
   const str = (v, max = 120) => (typeof v === 'string' ? v.slice(0, max) : null)
@@ -275,6 +288,48 @@ function createSiteHealth({
       sha, repo, state: runsJ.error ? 'unknown' : ciState(runs), reason: runsJ.error || null, runs,
       uptime: issues ? { open: issues.filter((i) => i.state === 'open').length, incidents: issues } : null,
     })
+  })
+
+  // ── İctimai vəziyyət səhifəsi (/status) — GİRİŞSİZ. Yalnız "işləyir / işləmir" + uptime monitorunun
+  //    (.github/workflows/uptime.yml → "uptime" etiketli issue-lar) son 30 gündəki hadisələrinin VAXTLARI.
+  //    Versiya, yaddaş, disk, baza ölçüsü, issue mətni / nömrəsi / keçidi, xəta qrupları — HEÇ BİRİ yoxdur. ──
+  async function uptimeHistory(t) {
+    const windowMs = STATUS_DAYS * DAY
+    const empty = (reason) => ({ state: 'unknown', reason, days: STATUS_DAYS, everyMin: 10, incidents: [], uptimePct: null })
+    if (!build.repo) return empty('not_configured')
+    // since — günün əvvəli (UTC): keş açarı gün ərzində eyni qalır (saatda ≤ 6 sorğu)
+    const since = new Date(Math.floor((t - windowMs) / DAY) * DAY).toISOString()
+    const j = await gh(`/repos/${build.repo}/issues?labels=uptime&state=all&per_page=50&sort=created&direction=desc&since=${since}`, 10 * 60e3, { pool: 'public', errTtl: 5 * 60e3 })
+    if (!Array.isArray(j)) return empty('unavailable')
+    const from = t - windowMs
+    let down = 0, open = false
+    const incidents = []
+    for (const i of j) {
+      if (!i || i.pull_request) continue
+      const start = Date.parse(typeof i.created_at === 'string' ? i.created_at : '')
+      if (!Number.isFinite(start)) continue
+      const closed = i.state === 'closed' ? Date.parse(typeof i.closed_at === 'string' ? i.closed_at : '') : NaN
+      const end = Number.isFinite(closed) ? closed : null
+      if ((end ?? t) < from || start > t) continue
+      if (end == null) open = true
+      down += Math.max(0, Math.min(end ?? t, t) - Math.max(start, from))
+      if (incidents.length < 30) incidents.push({ start: iso(start), end: end == null ? null : iso(end) })
+    }
+    // Aşağı yuvarlaqlaşdırılır: 99.996 → 99.99 ("100%" yalnız həqiqətən hadisə olmayanda)
+    const uptimePct = Math.floor(Math.max(0, 1 - down / windowMs) * 10000) / 100
+    return { state: open ? 'down' : 'ok', reason: null, days: STATUS_DAYS, everyMin: 10, incidents, uptimePct }
+  }
+  r.get('/status', async (req, res) => {
+    res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex' })
+    const t = now()
+    let dbOk = false
+    try { dbOk = ping ? ping() === true : true } catch { dbOk = false }
+    let monitor
+    try { monitor = await uptimeHistory(t) } catch (e) {
+      log.error('public status:', e && e.message)
+      monitor = { state: 'unknown', reason: 'unavailable', days: STATUS_DAYS, everyMin: 10, incidents: [], uptimePct: null }
+    }
+    res.json({ now: iso(t), services: { web: 'ok', api: 'ok', db: dbOk ? 'ok' : 'down' }, monitor })
   })
 
   // ── Brauzer xətaları: qruplar + "həll edildi" ──

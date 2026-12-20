@@ -16,6 +16,7 @@ import Breadcrumb from '../components/Breadcrumb'
 import Icon, { hasIcon } from '../components/Icon'
 import { navGroupLabel, navGroupOf, navLabel } from '../data/navigation'
 import { pathFor } from '../seo/routes'
+import { whatsNewFeedPath } from '../seo/feeds'
 import { isPlainClick } from '../components/PageLink'
 import { pickUi } from '../utils/uiText'
 import { dayLabel } from '../utils/dayLabel'
@@ -35,6 +36,7 @@ const T = {
     tourBtn: 'Turu başlat',
     newPage: 'Yeni bölmə', feature: 'Yeni funksiya', isNew: 'Yeni', open: 'Aç', on: 'Harada',
     count: (n) => `Siyahıda ${n} yenilik`,
+    feed: 'Yenilikləri xəbər oxuyucusu ilə izləyin (Atom)', status: 'Saytın vəziyyəti',
   },
   en: {
     title: 'What’s new',
@@ -45,6 +47,7 @@ const T = {
     tourBtn: 'Start the tour',
     newPage: 'New section', feature: 'New feature', isNew: 'New', open: 'Open', on: 'Where',
     count: (n) => (n === 1 ? '1 update in the list' : `${n} updates in the list`),
+    feed: 'Follow updates in a feed reader (Atom)', status: 'Site status',
   },
   ru: {
     title: 'Что нового',
@@ -55,6 +58,7 @@ const T = {
     tourBtn: 'Начать тур',
     newPage: 'Новый раздел', feature: 'Новая функция', isNew: 'Новое', open: 'Открыть', on: 'Где',
     count: (n) => `Обновлений в списке: ${n}`,
+    feed: 'Следите за обновлениями через ленту новостей', status: 'Состояние сайта',
   },
   ar: {
     title: 'ما الجديد',
@@ -65,6 +69,7 @@ const T = {
     tourBtn: 'ابدأ الجولة',
     newPage: 'قسم جديد', feature: 'ميزة جديدة', isNew: 'جديد', open: 'افتح', on: 'أين',
     count: (n) => `عدد التحديثات في القائمة: ${n}`,
+    feed: 'تابع التحديثات عبر قارئ الخلاصات', status: 'حالة الموقع',
   },
   tr: {
     title: 'Yenilikler',
@@ -75,6 +80,7 @@ const T = {
     tourBtn: 'Turu başlat',
     newPage: 'Yeni bölüm', feature: 'Yeni özellik', isNew: 'Yeni', open: 'Aç', on: 'Nerede',
     count: (n) => `Listede ${n} yenilik`,
+    feed: 'Yenilikleri bir akış okuyucuyla takip edin (Atom)', status: 'Site durumu',
   },
 }
 
@@ -133,6 +139,11 @@ export default function WhatsNewPage({ setPage }) {
       <section className="ui-section ui-section--tight">
         <div className="ui-container ui-container--narrow">
           <p className="wn-count">{t.count(total)}</p>
+          {/* Atom axını (scripts/feeds.mjs → /feeds/whats-new-<dil>.xml) və saytın vəziyyəti (/status) */}
+          <p className="wn-links">
+            <a className="ui-link" href={whatsNewFeedPath(lang)} type="application/atom+xml" data-testid="wn-feed"><Icon name="bell" size={14} /> {t.feed}</a>
+            <a className="ui-link" href={pathFor('status', lang)} onClick={(ev) => go(ev, 'status')} data-testid="wn-status"><Icon name="info" size={14} /> {t.status}</a>
+          </p>
           <ol className="wn-timeline">
             {groups.map((g) => {
               const hid = `wn-d-${g.date}`

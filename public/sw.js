@@ -420,10 +420,17 @@ self.addEventListener('push', (e) => {
       vibrate: isAzan ? [400, 150, 400, 150, 400, 300, 800] : [200, 100, 200],
       timestamp: Date.now(),
       data: { ...m.data, url: m.url },
-      // Yalnız "Qıldınızmı?" üçün düymələr (mətnlər push-un data-sından — 5 dil)
+      // Düymələr (mətnlər push-un data-sından — 5 dil): "Qıldınızmı?" → Qıldım / Sonra;
+      // azan → Qıldım / 10 dəq sonra; "10 dəq sonra" xatırlatması → yalnız Qıldım.
+      // iOS (və düyməsiz brauzerlər) — düymə yoxdur, toxunuş səhifəni açır (feature-detect).
       ...(isCheckin ? { actions: [
         { action: 'prayed', title: m.data.actPrayed || '✅ Qıldım' },
         { action: 'later', title: m.data.actLater || 'Sonra' },
+      ] } : isAzan && m.data.kind === 'azan' && canActions() ? { actions: [
+        { action: 'prayed', title: m.data.actPrayed || '✅ Qıldım' },
+        { action: 'snooze', title: m.data.actSnooze || '⏰ 10 dəq sonra' },
+      ] } : m.data.kind === 'azan-remind' && canActions() ? { actions: [
+        { action: 'prayed', title: m.data.actPrayed || '✅ Qıldım' },
       ] } : {}),
     })
     // Sayt (və ya ana ekrandakı tətbiq) açıqdırsa — oraya xəbər ver:
@@ -440,12 +447,51 @@ self.addEventListener('pushsubscriptionchange', (e) => {
     .then((wins) => wins.forEach((w) => w.postMessage({ type: 'PUSH_RESUBSCRIBE' }))))
 })
 
+/** Bildiriş düymələri dəstəklənirmi? (iOS Safari — yox; Chrome/Edge/Firefox masaüstü, Android — bəli) */
+function canActions() {
+  try { return typeof Notification !== 'undefined' && 'actions' in Notification.prototype && (Notification.maxActions || 0) > 0 } catch (_) { return false }
+}
+
+/** Sakit təsdiq bildirişi: səssiz, titrəməsiz, ~4 saniyədən sonra özü bağlanır */
+async function quietConfirm(tag, title, url) {
+  await self.registration.showNotification(title, {
+    tag, silent: true, renotify: false, requireInteraction: false,
+    icon: '/android-chrome-192x192.png?v=2', badge: '/badge-96x96.png?v=2',
+    data: { url: url || '/prayer' },
+  })
+  await new Promise((r) => setTimeout(r, 4000))
+  const shown = await self.registration.getNotifications({ tag })
+  shown.forEach((n) => n.close())
+}
+
 // ── Notification click ──
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
   const nd = e.notification.data || {}
   if (isCheckinTag(e.notification.tag) && e.action === 'later') return
-  if (isCheckinTag(e.notification.tag) && e.action === 'prayed') {
+  // Azan → "10 dəq sonra": server 10 dəqiqə sonra bir push göndərir (yaddaşda növbə, server/push.js)
+  if (e.action === 'snooze' && nd.kind === 'azan') {
+    e.waitUntil((async () => {
+      let ok = false
+      try {
+        const sub = await self.registration.pushManager.getSubscription()
+        if (sub) {
+          const r = await fetch('/api/push/snooze', {
+            method: 'POST', credentials: 'omit',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
+            body: JSON.stringify({ endpoint: sub.endpoint, prayer: nd.prayer, date: nd.date }),
+          })
+          ok = r.ok
+        }
+      } catch (_) { ok = false }
+      // Alınmadı (oflayn, abunəlik yoxdur) — səhifəni aç ki, istifadəçi özü baxsın
+      if (!ok) return clients.openWindow(nd.url || '/prayer')
+      if (nd.snoozedTitle) await quietConfirm(`snoozed-${nd.prayer}`, nd.snoozedTitle, nd.url)
+    })())
+    return
+  }
+  const isPrayedAction = e.action === 'prayed' && (isCheckinTag(e.notification.tag) || nd.kind === 'azan' || nd.kind === 'azan-remind')
+  if (isPrayedAction) {
     // Pəncərə açmadan qeyd et; açıq səhifə varsa dərhal köçürsün
     e.waitUntil((async () => {
       let ok = false
@@ -454,17 +500,7 @@ self.addEventListener('notificationclick', (e) => {
       for (const w of wins) w.postMessage({ type: 'CHECKIN', prayer: nd.prayer, date: nd.date })
       if (!ok) return clients.openWindow(nd.url || '/prayer')   // IndexedDB yoxdur — saytda qeyd etsin
       // Sakit təsdiq: səssiz, titrəməsiz, bir neçə saniyədən sonra özü bağlanır
-      if (nd.doneTitle) {
-        const tag = `checkin-done-${nd.prayer}`
-        await self.registration.showNotification(nd.doneTitle, {
-          tag, silent: true, renotify: false, requireInteraction: false,
-          icon: '/android-chrome-192x192.png?v=2', badge: '/badge-96x96.png?v=2',
-          data: { url: nd.url || '/prayer' },
-        })
-        await new Promise((r) => setTimeout(r, 4000))
-        const shown = await self.registration.getNotifications({ tag })
-        shown.forEach((n) => n.close())
-      }
+      if (nd.doneTitle) await quietConfirm(`checkin-done-${nd.prayer}`, nd.doneTitle, nd.url)
     })())
     return
   }

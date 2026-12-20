@@ -1586,6 +1586,19 @@ export const META = {
     ar: { t: 'معًا — تحديات جماعية وفصول المعلّمين',
           d: 'اعملوا عملًا صالحًا معًا 7 أو 30 أو 40 يومًا؛ يعطي معلّم القرآن واجبات من قوالب ويعلّمها الطلاب بأنفسهم.' },
   },
+  // Saytın ictimai vəziyyəti (noindex)
+  status: {
+    az: { t: 'Saytın vəziyyəti',
+          d: 'Muslims.cc saytı, serveri və verilənlər bazası hazırda işləyirmi; son 30 gündəki fasilələr və təxmini işləmə vaxtı.' },
+    en: { t: 'Site status',
+          d: 'Whether the Muslims.cc website, server and database are working right now; outages in the last 30 days and approximate uptime.' },
+    ru: { t: 'Состояние сайта',
+          d: 'Работают ли сейчас сайт, сервер и база данных Muslims.cc; перерывы за последние 30 дней и примерное время работы.' },
+    tr: { t: 'Site durumu',
+          d: 'Muslims.cc sitesi, sunucusu ve veritabanı şu anda çalışıyor mu; son 30 gündeki kesintiler ve yaklaşık çalışma süresi.' },
+    ar: { t: 'حالة الموقع',
+          d: 'هل يعمل موقع Muslims.cc وخادمه وقاعدة بياناته الآن؛ الانقطاعات في آخر 30 يومًا ومدة التشغيل التقريبية.' },
+  },
   // K mərhələsi — istifadəçi məzmunu (noindex)
   duawall: {
     az: { t: 'Dua divarı',

@@ -27,7 +27,7 @@ for (const m of ['./auth', './users', './security', './syncKeys', './mailer', '.
   './readTogether', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './adminSso',
-  './prayerRooms', './janaza', './volunteers',
+  './prayerRooms', './janaza', './volunteers', './classWeekly',
   './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok',
   './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity']) require(m)
 // Paket asılılıqları da (server/package.json → npm ci) — image-də yoxdursa bazadan ƏVVƏL çöksün
@@ -167,7 +167,7 @@ app.use('/api', require('./security').createSecurityRouter({
     publicProfile: () => publicProfileRouter, familyDuas: () => familyDuaRouter, duaWall: () => duaWallRouter, mosqueRep: () => mosqueRepRouter, weekly: () => weeklyRouter,
     duaFriend: () => duaFriendRouter, hajjJourney: () => hajjJourneyRouter, welcome, mailCampaigns: () => mailCampaignsRouter, adminPanel: adminSso, adminSecurity,
     trustBox: () => trustBoxRouter,
-    prayerRooms: () => prayerRoomsRouter, janaza: () => janazaRouter, volunteers: () => volunteersRouter },
+    prayerRooms: () => prayerRoomsRouter, janaza: () => janazaRouter, volunteers: () => volunteersRouter, classWeekly: () => classWeeklyRouter },
 }))
 setInterval(() => security.purge(), 3600e3).unref()
 app.use('/api', syncKeysLib.createSyncKeysRouter({
@@ -185,8 +185,10 @@ app.get('/api/admin/analytics', requireAdmin, analytics.handleStats)
 
 // ─── Məzmun API-si (server/content.js) — öz JSON parser-i (1 MB) var ──
 const content = require('./content')
+// Elanların Atom axını (GET /api/feed/announcements.xml) — feed oxuyucuları üçün ayrıca limit
+app.use('/api/feed', limit(60000, 60))
 app.use('/api', content.createContentRouter({
-  db, requireAdmin,
+  db, requireAdmin, publicOrigin: PUBLIC_ORIGIN,
   onChange: ({ collection, id, action, admin }) => console.log(`content ${action} ${collection}/${id} (${admin || '?'})`),
 }))
 
@@ -262,6 +264,13 @@ app.use('/api', challengesRouter)
 app.use('/api/classes', limit(60000, 60))
 const classesRouter = require('./classes').createClassesRouter({ db, requireUser: usersRouter.requireUser, hifzTests: hifzTestRouter })
 app.use('/api', classesRouter)
+// Müəllimin həftəlik sinif xülasəsi (server/classWeekly.js) — classes.js-dən SONRA (cədvəl FK); könüllü, razılıqla;
+// şagirdlər əlifba sırası ilə, rəqəm yalnız paylaşan şagird üçün; "dayandır" HMAC (personal.js sirri)
+app.use('/api/class-weekly', limit(60000, 30))
+const classWeeklyRouter = require('./classWeekly').createClassWeeklyRouter({
+  db, requireUser: usersRouter.requireUser, mailer, publicOrigin: PUBLIC_ORIGIN, secret: () => personalRouter.store.secret(),
+})
+app.use('/api', classWeeklyRouter)
 // Şəxsi təqvim axını (server/calFeed.js): /api/cal/<token>.ics girişsiz (nginx: access_log off); idarə — /api/cal-feed
 app.use('/api/cal-feed', limit(60000, 30))
 app.use('/api/cal', limit(60000, 300))
@@ -310,7 +319,7 @@ app.use('/api', mailCampaignsRouter)
 const i18nSuggestRouter = require('./i18nSuggest').createI18nSuggestRouter({ db, requireAdmin, adminRoleOf: usersStore.adminRole, allowedOrigins: ALLOWED })
 app.use('/api', i18nSuggestRouter)
 setInterval(() => {
-  for (const r of [publicProfileRouter, familyDuaRouter, duaWallRouter, mosqueRepRouter, weeklyRouter, mailCampaignsRouter, i18nSuggestRouter]) {
+  for (const r of [publicProfileRouter, familyDuaRouter, duaWallRouter, mosqueRepRouter, weeklyRouter, classWeeklyRouter, mailCampaignsRouter, i18nSuggestRouter]) {
     try { r.purge() } catch (e) { console.error('community purge:', e && e.message) }
   }
 }, 3600e3).unref()
@@ -349,7 +358,13 @@ const janazaRouter = require('./janaza').createJanazaRouter({ db, requireUser: u
 app.use('/api', janazaRouter)
 // Məscid könüllüləri (server/volunteers.js) — mosque_rep öz məscidi / admin; ictimai yalnız "N / M yer"
 app.use('/api/volunteers', limit(60000, 60))
-const volunteersRouter = require('./volunteers').createVolunteersRouter({ db, requireUser: usersRouter.requireUser, requireEditor, optionalUser })
+// Növbə xatırlatması (könüllü, razılıqla): e-poçt (Resend) və/və ya hesaba bağlı push; "dayandır" keçidi HMAC (personal.js sirri)
+const volunteersRouter = require('./volunteers').createVolunteersRouter({
+  db, requireUser: usersRouter.requireUser, requireEditor, optionalUser, mailer, publicOrigin: PUBLIC_ORIGIN,
+  secret: () => personalRouter.store.secret(),
+  pushSubsOf: (uid) => (webPush.enabled ? personalLib.pushSubsForUser(db, uid) : []),
+  pushSend: (subs, msg, label) => deliver(subs.map((sub) => ({ sub })), msg, label),
+})
 app.use('/api', volunteersRouter)
 setInterval(() => {
   for (const r of [prayerRoomsRouter, janazaRouter, volunteersRouter]) {
@@ -375,8 +390,10 @@ app.use('/api', require('./adminSummary').createAdminSummaryRouter({
 // ─── Sayt sağlamlığı (server/siteHealth.js) — admin paneli: versiya, baza, ehtiyat nüsxə, xəta qrupları, Lighthouse ──
 // /api/admin/health/* — admin+ (ümumi /api/admin limiti); /api/lh-ingest — gecəlik iş, LH_INGEST_TOKEN yoxdursa 404
 app.use('/api/lh-ingest', limit(60000, 10))
+// İctimai /status səhifəsi (GET /api/status) — "işləyir/işləmir" + uptime hadisələrinin vaxtları; keş 60 s (Cloudflare/nginx)
+app.use('/api/status', limit(60000, 30))
 const siteHealthRouter = require('./siteHealth').createSiteHealth({
-  db, dbPath: DB_PATH, requireAdmin, adminRoleOf: usersStore.adminRole, errorStore: clientErrorStore,
+  db, dbPath: DB_PATH, requireAdmin, adminRoleOf: usersStore.adminRole, errorStore: clientErrorStore, ping: () => db.ping(),
   startedAt: Date.now() - Math.round(process.uptime() * 1000), publicOrigin: PUBLIC_ORIGIN,
 })
 app.use('/api', siteHealthRouter)
@@ -404,10 +421,14 @@ try {
 }
 if (!webPush.enabled) console.warn('XƏBƏRDARLIQ: VAPID_* env yoxdur — Web Push göndərişi sönülüdür')
 const PUSH_EXTRA_HOSTS = (process.env.PUSH_EXTRA_HOSTS || '').split(',').map(s => s.trim()).filter(Boolean)
+// Azan bildirişinin "10 dəq sonra" düyməsi — yaddaşda növbə (bazaya yazılmır); göndəriş aşağıda (snoozeTick)
+const pushSnooze = push.createSnoozeQueue()
+app.use('/api/push/snooze', limit(60000, 10))
 app.use('/api', push.createPushRouter({
   store: pushStore,
   publicKey: webPush.enabled ? process.env.VAPID_PUBLIC_KEY : '',
   extraHosts: PUSH_EXTRA_HOSTS,
+  snooze: pushSnooze, allowedOrigins: ALLOWED,
   onChange: () => { tokensLoadedAt = 0 },   // planlayıcı siyahını növbəti dövrdə təzələsin
 }))
 
@@ -898,6 +919,8 @@ async function sendPrayerPush(group, prayer, now, day) {
     const link = lang === 'az' ? '/prayer' : `/${lang}/prayer`
     await deliver(list, {
       notification: { title, body },
+      // sw.js: "Qıldım" / "10 dəq sonra" düymələri (yalnız dəstəkləyən brauzerdə; köhnə SW sadəcə nəzərə almır)
+      data: { ...checkin.azanActionData(lang, prayer, now.dateKey), url: link },
       webpush: {
         // 20 dəqiqədən gec çatan azan bildirişinin mənası yoxdur
         headers: { Urgency: 'high', TTL: '1200' },
@@ -1022,6 +1045,18 @@ async function prayerTick() {
   }
 }
 
+// "10 dəq sonra" xatırlatmaları (server/push.js → createSnoozeQueue) — 15 saniyədə bir
+async function snoozeTick() {
+  if (!webPush.enabled) { pushSnooze.takeDue(); return }
+  for (const x of pushSnooze.takeDue()) {
+    const s = pushStore.get(x.endpoint)
+    if (!s) continue
+    const msg = checkin.buildSnoozeMessage(s.lang, x.prayer, x.date, WEBPUSH_ICONS)
+    if (msg) await deliver([{ sub: { endpoint: s.endpoint, keys: { p256dh: s.keys_p256dh, auth: s.keys_auth } } }], msg, `snooze ${x.prayer}`)
+  }
+}
+setInterval(() => { snoozeTick().catch((e) => console.error('snooze tick:', e && e.message)) }, 15000).unref()
+
 // Hər 20 saniyədən bir yoxla (dəqiqə dəyişən kimi tutsun); başlanğıcda da bir dəfə
 setInterval(prayerTick, 20000)
 prayerTick()
@@ -1145,7 +1180,10 @@ setInterval(() => { personalRouter.scheduler.tick().catch((e) => console.error('
 setInterval(() => { challengesRouter.tick().catch((e) => console.error('challenge tick:', e && e.message)) }, 60000).unref()
 // Həftəlik hesabat (server/weekly.js) — dəqiqədə bir; istifadəçinin seçdiyi gün, öz saat qurşağında 09:00-dan sonra
 setInterval(() => { weeklyRouter.tick().catch((e) => console.error('weekly tick:', e && e.message)) }, 60000).unref()
+setInterval(() => { classWeeklyRouter.tick().catch((e) => console.error('class weekly tick:', e && e.message)) }, 60000).unref()
 setInterval(() => { duaFriendRouter.tick().catch((e) => console.error('dua friend tick:', e && e.message)) }, 5 * 60000).unref()
+// Könüllü növbəsi xatırlatmaları (server/volunteers.js) — dəqiqədə bir
+setInterval(() => { volunteersRouter.tick().catch((e) => console.error('volunteer reminder tick:', e && e.message)) }, 60000).unref()
 // Admin məktubları (server/mailCampaigns.js) — 5 saniyədə bir növbəyə baxır; tick özü məktublar arası ≥ 700 ms gözləyir
 setInterval(() => { mailCampaignsRouter.tick().catch((e) => console.error('campaign tick:', e && e.message)) }, 5000).unref()
 

@@ -43,6 +43,10 @@ export const markAssignment = (id, aid, done) => authFetch(`${K}/${enc(id)}/assi
 export const shareWithTeacher = (id, stats, consent) => authFetch(`${K}/${enc(id)}/share`, { method: 'PUT', body: { stats, ...(consent ? { consent: true } : {}) } })
 export const stopSharingWithTeacher = (id) => authFetch(`${K}/${enc(id)}/share`, { method: 'DELETE' })
 export const createClassTest = (id, body) => authFetch(`${K}/${enc(id)}/tests`, { method: 'POST', body })
+// Müəllimin həftəlik sinif məktubu (server/classWeekly.js) — yalnız müəllim
+export const getClassWeekly = (id) => authFetch(`${K}/${enc(id)}/weekly`)
+export const saveClassWeekly = (id, body, consent) => authFetch(`${K}/${enc(id)}/weekly`, { method: 'PUT', body: { ...body, ...(consent ? { consent: true } : {}) } })
+export const deleteClassWeekly = (id) => authFetch(`${K}/${enc(id)}/weekly`, { method: 'DELETE' })
 
 // ── Ailə Ramazan lövhəsi ──
 const R = '/api/family/ramadan'

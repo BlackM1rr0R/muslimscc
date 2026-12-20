@@ -61,6 +61,9 @@ export const createVolunteerNeed = (body) => authFetch('/api/volunteers', { meth
 export const deleteVolunteerNeed = (id) => authFetch(`/api/volunteers/${enc(id)}`, { method: 'DELETE' })
 export const volunteerSignup = (id, body = {}) => authFetch(`/api/volunteers/${enc(id)}/signup`, { method: 'POST', body })
 export const volunteerCancel = (id) => authFetch(`/api/volunteers/${enc(id)}/signup`, { method: 'DELETE' })
+// Növbə xatırlatması (könüllü, razılıqla): { email, push, lead (60|180|1440), tz, lang, consent? }
+export const setVolunteerReminder = (id, body) => authFetch(`/api/volunteers/${enc(id)}/reminder`, { method: 'PUT', body })
+export const deleteVolunteerReminder = (id) => authFetch(`/api/volunteers/${enc(id)}/reminder`, { method: 'DELETE' })
 
 // ── Admin paneli (editor+) ──
 const adm = (path, opts = {}) => apiFetch(path, { admin: true, ...opts })

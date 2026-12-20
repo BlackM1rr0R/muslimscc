@@ -6,6 +6,7 @@
 //   GET  /api/content/:collection             → [{ id, ...data }]  (createdAt desc)
 //   GET  /api/content/:collection/:id         → { id, ...data } | 404
 //   GET  /api/singletons/:id                  → { id, ...data } | null  (daily|hero|settings)
+//   GET  /api/feed/announcements.xml?lang=    → Atom axını (aktiv elanlar, yalnız həmin dildə; ≤ 30)
 // Admin (sessiya cookie-si, server/auth.js):
 //   POST   /api/admin/content/:collection           addDoc   → 201 { id, ...data }
 //   POST   /api/admin/content/:collection/batch     { items:[...] } (≤200) → 201 { ids }
@@ -84,7 +85,64 @@ function sendCached(req, res, value) {
   return res.send(body)
 }
 
-function createContentRouter({ db, requireAdmin, onChange = () => {} }) {
+// ─── Elanların Atom axını (GET /api/feed/announcements.xml?lang=) ─────
+// Yalnız aktiv elanlar, YALNIZ həmin dildə yazılmış mətn (AnnouncementsPage.pickLang qaydası — başqa dil
+// sızmır), ən yenisi əvvəl, ≤ 30. Mətn XML-escape olunur; keçid yalnız https / sayt daxili yol.
+const FEED_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
+const FEED_MAX = 30
+const FEED_TITLE = { az: 'Muslims.cc — Elanlar', en: 'Muslims.cc — Announcements', ru: 'Muslims.cc — Объявления', tr: 'Muslims.cc — Duyurular', ar: 'Muslims.cc — الإعلانات' }
+const xmlEsc = (s) => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+  .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]))
+const feedText = (v, lang) => {
+  const x = typeof v === 'string' ? v : (v && typeof v === 'object' ? v[lang] : '')
+  return typeof x === 'string' ? x.trim().slice(0, 4000) : ''
+}
+const feedMs = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : (Number.isFinite(Date.parse(v)) ? Date.parse(v) : 0))
+
+/** Elan sənədləri → Atom XML (saf funksiya; tests/unit/server-content.test.js) */
+function announcementsAtom(docs, lang, origin = 'https://muslims.cc') {
+  const l = FEED_LANGS.includes(lang) ? lang : 'az'
+  const pre = l === 'az' ? '' : `/${l}`
+  const page = `${origin}${pre}/announcements`
+  const self = `${origin}/api/feed/announcements.xml?lang=${l}`
+  const safeLink = (u) => {
+    if (typeof u !== 'string' || u.length > 500) return null
+    if (/^\/(?!\/)[^\s<>"']*$/.test(u)) return origin + u
+    try { const x = new URL(u); return x.protocol === 'https:' && !x.username && !x.password ? x.href : null } catch { return null }
+  }
+  const items = (Array.isArray(docs) ? docs : [])
+    .filter((a) => a && a.active !== false)
+    .map((a) => ({ id: String(a.id || ''), title: feedText(a.title, l), body: feedText(a.message, l), ms: feedMs(a.updatedAt) || feedMs(a.createdAt), created: feedMs(a.createdAt), link: safeLink(a.link) }))
+    .filter((a) => a.id && (a.title || a.body))
+    .sort((a, b) => b.created - a.created)
+    .slice(0, FEED_MAX)
+  const updated = new Date(items.reduce((m, a) => Math.max(m, a.ms), 0) || Date.UTC(2026, 0, 1)).toISOString()
+  const entry = (a) => [
+    '  <entry>',
+    `    <id>${xmlEsc(`${origin}/announcements#${a.id}`)}</id>`,
+    `    <title>${xmlEsc(a.title || a.body.slice(0, 80))}</title>`,
+    `    <link rel="alternate" type="text/html" href="${xmlEsc(a.link || page)}"/>`,
+    `    <published>${new Date(a.created || a.ms).toISOString()}</published>`,
+    `    <updated>${new Date(a.ms || a.created).toISOString()}</updated>`,
+    a.body ? `    <content type="text">${xmlEsc(a.body)}</content>` : '',
+    '  </entry>',
+  ].filter(Boolean).join('\n')
+  return [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    `<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${l}">`,
+    `  <id>${xmlEsc(page)}</id>`,
+    `  <title>${xmlEsc(FEED_TITLE[l])}</title>`,
+    `  <link rel="self" type="application/atom+xml" href="${xmlEsc(self)}"/>`,
+    `  <link rel="alternate" type="text/html" href="${xmlEsc(page)}"/>`,
+    `  <updated>${updated}</updated>`,
+    '  <author><name>Muslims.cc</name></author>',
+    ...items.map(entry),
+    '</feed>',
+    '',
+  ].join('\n')
+}
+
+function createContentRouter({ db, requireAdmin, onChange = () => {}, publicOrigin = 'https://muslims.cc' }) {
   const router = express.Router()
   const json = express.json({ limit: '1mb' })
 
@@ -119,6 +177,17 @@ function createContentRouter({ db, requireAdmin, onChange = () => {} }) {
     const doc = db.getDoc(req.params.collection, req.params.id)
     if (!doc) return res.status(404).json({ error: 'Not found' })
     sendCached(req, res, doc)
+  })
+
+  // Atom axını (feed oxuyucuları): dil allowlist-dən, yoxdursa az; ETag + 10 dəq keş
+  router.get('/feed/announcements.xml', (req, res) => {
+    const lang = FEED_LANGS.includes(req.query.lang) ? req.query.lang : 'az'
+    const body = announcementsAtom(db.listDocs('announcements'), lang, publicOrigin)
+    const tag = etagOf(body)
+    res.set({ 'Content-Type': 'application/atom+xml; charset=utf-8', 'Cache-Control': 'public, max-age=600', ETag: tag, 'X-Content-Type-Options': 'nosniff' })
+    const inm = req.headers['if-none-match']
+    if (inm && inm.split(',').map((x) => x.trim()).includes(tag)) return res.status(304).end()
+    res.send(body)
   })
 
   router.get('/singletons/:id', singletonOk, (req, res) => {
@@ -202,5 +271,5 @@ function createContentRouter({ db, requireAdmin, onChange = () => {} }) {
 
 module.exports = {
   PUBLIC_COLLECTIONS, SINGLETONS, SINGLETON_COLLECTION, ID_RE, MAX_DOC_BYTES, MAX_BATCH,
-  validateDocData, createContentRouter, etagOf,
+  validateDocData, createContentRouter, etagOf, announcementsAtom, FEED_LANGS,
 }

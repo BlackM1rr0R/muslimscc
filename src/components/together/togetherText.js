@@ -59,6 +59,7 @@ export const TG = {
       stopShare: 'Paylaşmanı dayandır', shared: 'Müəllimlə paylaşıldı.', stopped: 'Paylaşma dayandırıldı, rəqəmlər silindi.',
       invite: 'Şagirdlər üçün dəvət keçidi', newInvite: 'Yeni dəvət keçidi', inviteNote: 'Keçid siz yenisini yaradana qədər işləyir (ən çox 60 şagird).',
       leave: 'Sinifdən çıx', del: 'Sinfi sil', notFound: 'Sinif tapılmadı və ya siz üzv deyilsiniz.', created: 'Sinif yaradıldı. Dəvət keçidini şagirdlərə göndərin.',
+      wk: { title: 'Həftəlik məktub', lead: 'Hər həftə seçdiyiniz gün e-poçtunuza sinfin qısa xülasəsi gəlir: hər şagirdin həftə ərzində «etdim» işarələdiyi tapşırıq sayı. Şagirdlər əlifba sırası ilədir — sıralama və reytinq yoxdur; rəqəm yalnız sizinlə paylaşmağa razılıq verən şagird üçündür.', on: 'Həftəlik məktubu göndər', day: 'Həftənin günü', consent: 'Razıyam: sinif, seçdiyim gün, saat qurşağım və dilim serverdə şifrəsiz saxlansın — yalnız bu məktub üçün. İstənilən vaxt söndürə və ya məktubdakı keçidlə dayandıra bilərəm.', save: 'Yadda saxla', saved: 'Yadda saxlanıldı.', next: (d) => `Növbəti məktub: ${d}`, verify: 'Məktub üçün əvvəlcə e-poçtunuzu təsdiqləyin.', remove: 'Seçimi sil' },
     },
     ram: {
       title: 'Ailə Ramazan lövhəsi', lead: 'Ramazanda ailə dairəniz üçün: oruclar və Quran səhifələri (yalnız hər üzvün razılığı ilə), ailə xətmi, iftar növbəsi və son on gecə.',
@@ -147,6 +148,7 @@ export const TG = {
       stopShare: 'Stop sharing', shared: 'Shared with the teacher.', stopped: 'Sharing stopped; the numbers were deleted.',
       invite: 'Invite link for students', newInvite: 'New invite link', inviteNote: 'The link works until you create a new one (up to 60 students).',
       leave: 'Leave the class', del: 'Delete the class', notFound: 'The class was not found or you are not a member.', created: 'Class created. Send the invite link to your students.',
+      wk: { title: 'Weekly email', lead: 'Each week, on the day you choose, you get a short summary of the class by email: how many assignments each student marked done that week. Students are listed alphabetically — no ranking or scores; numbers only for students who agreed to share with you.', on: 'Send the weekly email', day: 'Day of the week', consent: 'I agree that the class, the day I choose, my time zone and language are stored on the server unencrypted — only for this email. I can turn it off at any time or stop it with the link in the email.', save: 'Save', saved: 'Saved.', next: (d) => `Next email: ${d}`, verify: 'Confirm your email address first to get this email.', remove: 'Remove this setting' },
     },
     ram: {
       title: 'Family Ramadan board', lead: 'For your family circle in Ramadan: fasts and Quran pages (only with each member’s consent), the family khatm, iftar hosts and the last ten nights.',
@@ -235,6 +237,7 @@ export const TG = {
       stopShare: 'Перестать делиться', shared: 'Отправлено учителю.', stopped: 'Вы перестали делиться; числа удалены.',
       invite: 'Ссылка-приглашение для учеников', newInvite: 'Новая ссылка-приглашение', inviteNote: 'Ссылка действует, пока вы не создадите новую (до 60 учеников).',
       leave: 'Выйти из класса', del: 'Удалить класс', notFound: 'Класс не найден или вы не участник.', created: 'Класс создан. Отправьте ссылку-приглашение ученикам.',
+      wk: { title: 'Еженедельное письмо', lead: 'Каждую неделю в выбранный день на почту приходит короткая сводка по классу: сколько заданий каждый ученик отметил выполненными за неделю. Ученики — по алфавиту, без рейтингов и сравнения; цифры только у учеников, согласившихся делиться с вами.', on: 'Присылать еженедельное письмо', day: 'День недели', consent: 'Я согласен(на), что класс, выбранный день, часовой пояс и язык хранятся на сервере без шифрования — только для этого письма. Я могу выключить его в любой момент или отписаться по ссылке в письме.', save: 'Сохранить', saved: 'Сохранено.', next: (d) => `Следующее письмо: ${d}`, verify: 'Чтобы получать письмо, сначала подтвердите адрес почты.', remove: 'Удалить настройку' },
     },
     ram: {
       title: 'Семейная доска Рамадана', lead: 'Для вашего семейного круга в Рамадан: посты и страницы Корана (только с согласия каждого), семейный хатм, очередь ифтаров и последние десять ночей.',
@@ -323,6 +326,7 @@ export const TG = {
       stopShare: 'Paylaşmayı durdur', shared: 'Öğretmenle paylaşıldı.', stopped: 'Paylaşım durduruldu, sayılar silindi.',
       invite: 'Öğrenciler için davet bağlantısı', newInvite: 'Yeni davet bağlantısı', inviteNote: 'Bağlantı, siz yenisini oluşturana kadar çalışır (en fazla 60 öğrenci).',
       leave: 'Sınıftan ayrıl', del: 'Sınıfı sil', notFound: 'Sınıf bulunamadı veya üye değilsiniz.', created: 'Sınıf oluşturuldu. Davet bağlantısını öğrencilerinize gönderin.',
+      wk: { title: 'Haftalık e-posta', lead: 'Her hafta seçtiğiniz gün e-postanıza sınıfın kısa bir özeti gelir: her öğrencinin o hafta «yaptım» işaretlediği ödev sayısı. Öğrenciler alfabetik sıradadır — sıralama ve puan yok; rakamlar yalnızca sizinle paylaşmayı kabul eden öğrenciler için.', on: 'Haftalık e-postayı gönder', day: 'Haftanın günü', consent: 'Sınıfın, seçtiğim günün, saat dilimimin ve dilimin sunucuda şifrelenmeden — yalnızca bu e-posta için — saklanmasını kabul ediyorum. İstediğim zaman kapatabilir veya e-postadaki bağlantıyla durdurabilirim.', save: 'Kaydet', saved: 'Kaydedildi.', next: (d) => `Sonraki e-posta: ${d}`, verify: 'Bu e-postayı almak için önce e-posta adresinizi doğrulayın.', remove: 'Ayarı sil' },
     },
     ram: {
       title: 'Aile Ramazan panosu', lead: 'Ramazan’da aile çevreniz için: oruçlar ve Kur’an sayfaları (yalnızca her üyenin izniyle), aile hatmi, iftar sırası ve son on gece.',
@@ -411,6 +415,7 @@ export const TG = {
       stopShare: 'أوقف المشاركة', shared: 'تمت المشاركة مع المعلّم.', stopped: 'أُوقفت المشاركة وحُذفت الأرقام.',
       invite: 'رابط دعوة للطلاب', newInvite: 'رابط دعوة جديد', inviteNote: 'يعمل الرابط حتى تنشئ رابطًا جديدًا (حتى 60 طالبًا).',
       leave: 'غادر الفصل', del: 'احذف الفصل', notFound: 'لم يُعثر على الفصل أو أنك لست عضوًا فيه.', created: 'أُنشئ الفصل. أرسل رابط الدعوة إلى طلابك.',
+      wk: { title: 'الرسالة الأسبوعية', lead: 'كل أسبوع في اليوم الذي تختاره يصلك بالبريد ملخّص قصير للفصل: عدد الواجبات التي علّمها كل طالب منجزةً خلال الأسبوع. الطلاب مرتّبون أبجديًا — بلا ترتيب حسب الأداء ولا نقاط؛ والأرقام فقط لمن وافق من الطلاب على مشاركتك.', on: 'أرسل الرسالة الأسبوعية', day: 'يوم الأسبوع', consent: 'أوافق على حفظ الفصل واليوم الذي أختاره ومنطقتي الزمنية ولغتي على الخادم بلا تشفير — لهذه الرسالة فقط. يمكنني إيقافها في أي وقت أو عبر الرابط في الرسالة.', save: 'حفظ', saved: 'تم الحفظ.', next: (d) => `الرسالة التالية: ${d}`, verify: 'أكّد بريدك الإلكتروني أولًا لتصلك هذه الرسالة.', remove: 'احذف هذا الإعداد' },
     },
     ram: {
       title: 'لوحة رمضان العائلية', lead: 'لدائرة عائلتك في رمضان: الصيام وصفحات القرآن (بموافقة كل عضو فقط)، والختمة العائلية، ومناوبة الإفطار، والعشر الأواخر.',
@@ -455,7 +460,7 @@ export function tgError(e, t) {
   const map = {
     consent_required: E.consent, full: E.full, too_many: E.tooMany, invalid_token: E.token, taken: E.taken, not_mine: E.notMine,
     not_ramadan: E.notRamadan, bad_title: E.title, bad_date: E.date, bad_day: E.date, bad_range: E.range, self: E.self, ended: E.ended,
-    bad_name: E.name, owner_only: E.notMine, teacher_only: E.notMine, not_found: E.token,
+    bad_name: E.name, owner_only: E.notMine, teacher_only: E.notMine, not_found: E.token, verify_email: t.cls && t.cls.wk ? t.cls.wk.verify : E.unknown,
   }
   if (c && map[c]) return map[c]
   if (e instanceof TypeError) return E.net

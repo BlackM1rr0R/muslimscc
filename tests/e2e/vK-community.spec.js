@@ -19,7 +19,7 @@ function createK() {
   return {
     profile: null, bodies: [],
     duas: [{ id: 1, author: 'Ana', self: false, body: 'Atam üçün şəfa duası edin', answered: false, answeredAt: null, createdAt: Date.UTC(2026, 10, 17), prayed: 0, prayedByMe: false }],
-    wall: [], mine: [], nextId: 100,
+    wall: [], wallQueries: [], mine: [], nextId: 100,
     mosque: { info: null, announcements: [] },
     weekly: { prefs: null, stats: [] },
   }
@@ -70,7 +70,11 @@ async function attachK(page, S, { owner = true } = {}) {
     }
 
     // ── Dua divarı ──
-    if (p === '/api/dua-wall' && m === 'GET') return json(route, { items: S.wall.filter((x) => x.status === 'approved').map(({ id, body, name, lang, prayed, at }) => ({ id, body, name, lang, prayed, at })), next: null })
+    // v=2 (yeni klient): ictimai "dua etdim" sayı YOXDUR — server/duaWall.js ilə eyni
+    if (p === '/api/dua-wall' && m === 'GET') {
+      S.wallQueries.push(url.searchParams.get('v'))
+      return json(route, { items: S.wall.filter((x) => x.status === 'approved').map(({ id, body, name, lang, prayed, at }) => ({ id, body, name, lang, ...(url.searchParams.get('v') === '2' ? {} : { prayed }), at })), next: null })
+    }
     if (p === '/api/dua-wall' && m === 'POST') {
       if (S.unverified) return json(route, { error: 'verify_email', code: 'verify_email' }, 403)
       const it = { id: S.nextId++, body: b.body, name: b.name || '', lang: b.lang, status: 'pending', reason: null, prayed: 0, createdAt: Date.now(), at: Date.now(), reported: 0, reports: [] }
@@ -80,7 +84,7 @@ async function attachK(page, S, { owner = true } = {}) {
     if (p === '/api/dua-wall/mine') return json(route, { items: S.wall.map((x) => ({ ...x })), today: S.wall.length, limits: { perDay: 3 } })
     if (/^\/api\/dua-wall\/\d+\/report$/.test(p)) return S.unverified ? json(route, { error: 'verify_email', code: 'verify_email' }, 403) : json(route, { ok: true })
     mm = /^\/api\/dua-wall\/(\d+)\/pray$/.exec(p)
-    if (mm) { const it = S.wall.find((x) => x.id === Number(mm[1])); it.prayed++; return json(route, { prayed: it.prayed, already: false }) }
+    if (mm) { const it = S.wall.find((x) => x.id === Number(mm[1])); it.prayed++; return json(route, url.searchParams.get('v') === '2' ? { ok: true, already: false } : { prayed: it.prayed, already: false }) }
     if (p === '/api/admin/dua-wall' && m === 'GET') {
       const st = url.searchParams.get('status') || 'pending'
       return json(route, { items: S.wall.filter((x) => x.status === st), counts: { pending: S.wall.filter((x) => x.status === 'pending').length }, page: 1, reasons: ['personal_info', 'not_dua', 'inappropriate', 'duplicate', 'commercial', 'other'] })
@@ -252,9 +256,19 @@ test('dua divarı: göndər → baxılır → admin təsdiqləyir → divarda �
   await expect(card).toContainText('Anam üçün şəfa duası')
   await expect(card).toContainText('Aynur')
   await card.getByTestId('dw-pray').click()
-  await expect(card.getByTestId('dw-count')).toHaveText('1 dua')
   await expect(card.getByTestId('dw-pray')).toHaveAttribute('aria-pressed', 'true')
+  // Riya: divarda say yoxdur; yeni klient v=2 soruşur
+  await expect(page.getByTestId('dw-count')).toHaveCount(0)
+  expect(S.wallQueries.every((v) => v === '2')).toBe(true)
   expect(await page.evaluate(() => localStorage.getItem('mcc_dua_wall_prayed'))).toContain(String(S.wall[0].id))
+  // Müəllif sayı yalnız özü istəsə görür (susmaya görə gizli; seçim cihazda)
+  await page.reload()
+  const mine = page.getByTestId('dw-mine')
+  await expect(mine.getByTestId('dw-mine-status')).toHaveText('Divarda')
+  await expect(mine.getByTestId('dw-mine-count')).toHaveCount(0)
+  await mine.getByTestId('dw-show-count').check()
+  await expect(mine.getByTestId('dw-mine-count')).toContainText('1 dua')
+  expect(await page.evaluate(() => localStorage.getItem('mcc_dua_wall_show_count'))).toBe('1')
   expectCleanConsole(notAdminNoise(consoleProblems))
 })
 
@@ -335,7 +349,9 @@ test('/en: K bölmələrində azərbaycanca yazı yoxdur', async ({ page, consol
   await expect(page.getByRole('heading', { level: 1, name: 'Dua wall' })).toBeVisible()
   await expect(page.getByTestId('dw-card')).toContainText('Anonymous')
   await expect(page.getByTestId('dw-pray')).toHaveText('I made dua')
-  await expect(page.getByTestId('dw-count')).toHaveText('3 people made dua')
+  await expect(page.getByTestId('dw-count')).toHaveCount(0)
+  await expect(page.getByTestId('dw-mine')).toBeVisible()
+  expect(await page.locator('main').innerText()).not.toMatch(/\d+ people made dua|1 person made dua/)
   expect(await page.locator('main').innerText()).not.toMatch(/\bprayed\b/i)
   expect(await page.locator('main').innerText()).not.toMatch(/[əƏ]/)
   await page.goto('/en/u/ali_k')

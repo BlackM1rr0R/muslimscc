@@ -12,6 +12,8 @@
 //   Hesab təhlükəsizliyi (server/security.js): newSignIn | securityChange | adminSignIn — {time},
 //   {device}, {place}, {event}; "details" sətirləri ayrıca blokda.
 //   Həftəlik hesabat (server/weekly.js): weekly — {date}, {prayers}, {pages}, {dhikr}, {fasts}, {wird}.
+//   Könüllü növbəsi (server/volunteers.js): volunteerShift — {name}, {place}, {date}, {time}.
+//   Müəllimin həftəlik sinif xülasəsi (server/classWeekly.js): classWeekly — {name}, {date}; siyahı vars.body-də.
 //   Xoş gəldin (server/welcome.js): welcome — ayrıca zəngin HTML (renderWelcome), dil 'bi' = en + ar.
 //   Admin məktubu (server/mailCampaigns.js): renderCampaign — düz mətn + **qalın** + https keçidləri, imtina altlığı.
 //   Mətn + sadə HTML; dəyişənlər HTML-escape olunur. Logda alıcı ünvanı və
@@ -94,6 +96,23 @@ const T = {
     ru: { subject: 'Ваша неделя — Muslims.cc', intro: 'Краткий итог 7 дней до {date}. Да примет Аллах!', details: 'Отмечено намазов: {prayers} / 35\nСтраниц Корана (примерно): {pages}\nЗикр: {dhikr}\nДней поста: {fasts}\nВирд выполнен: {wird}%', button: 'Открыть аккаунт', note: 'Цифры посчитаны на вашем устройстве и отправлены только для этого письма. Вы включили еженедельный итог в аккаунте Muslims.cc.', unsub: 'Отключить еженедельный итог', dropEmpty: true },
     tr: { subject: 'Haftanız — Muslims.cc', intro: '{date} tarihinden önceki 7 günün kısa özeti. Allah kabul etsin!', details: 'Kılınan namaz: {prayers} / 35\nKur’an sayfası (yaklaşık): {pages}\nZikir: {dhikr}\nOruç günü: {fasts}\nVird tamamlama: %{wird}', button: 'Hesabımı aç', note: 'Rakamlar cihazınızda hesaplandı ve yalnızca bu e-posta için gönderildi. Haftalık özeti Muslims.cc hesabınızda açtınız.', unsub: 'Haftalık özeti durdur', dropEmpty: true },
     ar: { subject: 'أسبوعك — Muslims.cc', intro: 'هذا ملخّص قصير للأيام السبعة التي سبقت {date}. تقبّل الله منك!', details: 'الصلوات المسجّلة: {prayers} / 35\nصفحات القرآن (تقريبًا): {pages}\nالذكر: {dhikr}\nأيام الصيام: {fasts}\nإتمام الورد: {wird}%', button: 'افتح حسابي', note: 'حُسبت الأرقام على جهازك وأُرسلت لهذه الرسالة فقط. فعّلتَ الملخّص الأسبوعي في حسابك على Muslims.cc.', unsub: 'إيقاف الملخّص الأسبوعي', dropEmpty: true },
+  },
+  // ── Könüllü növbəsi xatırlatması (server/volunteers.js) — {name} ehtiyacın başlığı, {place} məscid, {date}, {time} ──
+  volunteerShift: {
+    az: { subject: 'Xatırlatma: könüllü növbəniz — {date}', intro: '«{name}» üçün yazılmısınız: {place}, {date} {time}. Allah xeyrinizi versin!', button: 'Könüllülər səhifəsini aç', note: 'Bu xatırlatmanı Muslims.cc könüllülər səhifəsində özünüz açmısınız. Gələ bilməyəcəksinizsə, yazılışı orada ləğv edin ki, yer başqasına qalsın.', unsub: 'Bu xatırlatmanı dayandır' },
+    en: { subject: 'Reminder: your volunteer shift — {date}', intro: 'You signed up for “{name}”: {place}, {date} {time}. May Allah reward you!', button: 'Open the volunteers page', note: 'You turned on this reminder on the Muslims.cc volunteers page. If you cannot come, please cancel your sign-up there so the place goes to someone else.', unsub: 'Stop this reminder' },
+    ru: { subject: 'Напоминание: ваша волонтёрская смена — {date}', intro: 'Вы записались на «{name}»: {place}, {date} {time}. Да вознаградит вас Аллах!', button: 'Открыть страницу волонтёров', note: 'Вы сами включили это напоминание на странице волонтёров Muslims.cc. Если не сможете прийти, отмените запись там, чтобы место досталось другому.', unsub: 'Отключить это напоминание' },
+    tr: { subject: 'Hatırlatma: gönüllü göreviniz — {date}', intro: '“{name}” için kaydoldunuz: {place}, {date} {time}. Allah razı olsun!', button: 'Gönüllüler sayfasını aç', note: 'Bu hatırlatmayı Muslims.cc gönüllüler sayfasında kendiniz açtınız. Gelemeyecekseniz yer başkasına kalsın diye kaydınızı oradan iptal edin.', unsub: 'Bu hatırlatmayı durdur' },
+    ar: { subject: 'تذكير: موعد مشاركتك التطوعية — {date}', intro: 'سجّلت في «{name}»: {place}، {date} {time}. جزاك الله خيرًا!', button: 'افتح صفحة المتطوعين', note: 'فعّلتَ هذا التذكير بنفسك في صفحة المتطوعين على Muslims.cc. إن لم تستطع الحضور فألغِ تسجيلك هناك ليذهب المكان لغيرك.', unsub: 'إيقاف هذا التذكير' },
+  },
+  // ── Müəllimin həftəlik sinif xülasəsi (server/classWeekly.js) — {name} sinfin adı, {date}; şagird siyahısı vars.body-də
+  //    (ƏLİFBA sırası ilə, sıralama / reytinq YOX; fərdi rəqəm yalnız paylaşmağa razılıq verən şagird üçün) ──
+  classWeekly: {
+    az: { subject: 'Sinfin həftəsi: {name}', intro: '«{name}» sinfinin {date} tarixinə qədərki 7 günü. Şagirdlər əlifba sırası ilədir.', button: 'Sinfi aç', note: 'Bu məktubu sinfin müəllimi kimi özünüz açmısınız. Rəqəmlər yalnız müəllimlə paylaşmağa razılıq verən şagirdlər üçündür; qalanlarının yalnız adı var.', unsub: 'Həftəlik sinif məktubunu dayandır' },
+    en: { subject: 'Class week: {name}', intro: 'The 7 days of “{name}” before {date}. Students are listed alphabetically.', button: 'Open the class', note: 'You turned on this email as the teacher of the class. Numbers are shown only for students who agreed to share with you; the others are listed by name only.', unsub: 'Stop the weekly class email' },
+    ru: { subject: 'Неделя класса: {name}', intro: '7 дней класса «{name}» до {date}. Ученики — по алфавиту.', button: 'Открыть класс', note: 'Вы включили это письмо как учитель класса. Цифры есть только у учеников, согласившихся делиться с вами; у остальных — только имя.', unsub: 'Отключить еженедельное письмо класса' },
+    tr: { subject: 'Sınıfın haftası: {name}', intro: '“{name}” sınıfının {date} tarihinden önceki 7 günü. Öğrenciler alfabetik sıradadır.', button: 'Sınıfı aç', note: 'Bu e-postayı sınıfın öğretmeni olarak kendiniz açtınız. Rakamlar yalnızca sizinle paylaşmayı kabul eden öğrenciler için; diğerlerinin yalnızca adı var.', unsub: 'Haftalık sınıf e-postasını durdur' },
+    ar: { subject: 'أسبوع الفصل: {name}', intro: 'الأيام السبعة لفصل «{name}» قبل {date}. الطلاب مرتّبون أبجديًا.', button: 'افتح الفصل', note: 'فعّلتَ هذه الرسالة بصفتك معلّم الفصل. تظهر الأرقام فقط للطلاب الذين وافقوا على مشاركتك؛ أما الباقون فبأسمائهم فقط.', unsub: 'إيقاف رسالة الفصل الأسبوعية' },
   },
   // ── Hesab təhlükəsizliyi (server/security.js) — {time}, {device}, {place}, {event}; düymə — "Bu mən deyildim" ──
   newSignIn: {
