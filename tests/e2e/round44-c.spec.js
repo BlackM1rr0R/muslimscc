@@ -99,8 +99,8 @@ test('/widget: ölçü seçimi koda və canlı görünüşə düşür', async ({
   await page.getByTestId('wg-size').getByRole('radio', { name: 'Kiçik' }).click()
   await expect(code).toContainText('data-size="sm"')
   await expect(page.getByTestId('wg-size').getByRole('radio', { name: 'Kiçik' })).toHaveAttribute('aria-checked', 'true')
-  const cls = await page.locator('.wg-preview-host').evaluate((h) => h.shadowRoot?.querySelector('.w')?.className || '')
-  expect(cls.split(' ')).toContain('s')
+  // Canlı görünüş vidceti sonradan çəkir — sinif gələnə qədər gözlə
+  await expect.poll(() => page.locator('.wg-preview-host').evaluate((h) => (h.shadowRoot?.querySelector('.w')?.className || '').split(' '))).toContain('s')
   await page.getByTestId('wg-size').getByRole('radio', { name: 'Böyük' }).click()
   await expect(code).toContainText('data-size="lg"')
   await page.getByTestId('wg-size').getByRole('radio', { name: 'Orta' }).click()
