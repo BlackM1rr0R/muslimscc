@@ -1048,6 +1048,8 @@ html.no-cv .surah-card { content-visibility: visible; }
 .qp-sec .ui-section-head { margin-bottom: var(--space-5); }
 .qp-narrow { max-width: calc(820px + 2 * var(--page-gutter)); }
 .qp-p { max-width: 68ch; margin: 0; color: var(--text-body); font-size: var(--step-0); line-height: 1.75; }
+.qp-braille { max-width: 68ch; margin: var(--space-5) 0 0; color: var(--text-body); font-size: var(--step-0); line-height: 1.75; }
+.qp-braille a { display: inline-block; padding-block: 10px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Quran nədir: solda mətn + ayələr, sağda tərkib qrafiki */
 .qp-about { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: var(--space-6) clamp(24px, 4vw, 56px); align-items: start; }

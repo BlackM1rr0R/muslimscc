@@ -287,7 +287,7 @@ const DOC = {
           'Səhifənin aşağısındakı “Hesabı sil” bölməsində “Hesabı sil” düyməsini basın.',
           'Şifrənizi yazın (şifrəsiz hesabda DELETE sözünü) və “Birdəfəlik sil” düyməsini basın.',
         ] },
-        '**Nə silinir:** hesab, seanslar, passkey-lər, hesaba bağlı şifrəli sinxronizasiya nüsxəsi və serverdə oxunan bütün hesab məlumatı — dərhal və geri qaytarılmadan. **Nə qalır:** adsız ümumi saylar və rol dəyişikliklərinin jurnalı (yalnız hesab nömrəsi). Serverin ehtiyat nüsxələrində köhnə surət üzərinə yazılana qədər, adətən 14 günə qədər qala bilər.',
+        '**Nə silinir:** hesab, seanslar, passkey-lər, hesaba bağlı şifrəli sinxronizasiya nüsxəsi və serverdə oxunan bütün hesab məlumatı — dərhal və geri qaytarılmadan. **Nə qalır:** adsız ümumi saylar və rol dəyişikliklərinin jurnalı (yalnız hesab nömrəsi). Serverin ehtiyat nüsxələrində köhnə surət üzərinə yazılana qədər qala bilər.',
         'Hesabı silmədən ayrı-ayrı qeydləri də silə bilərsiniz: hər bölmənin öz silmə düyməsi var. Hesaba daxil ola bilmirsinizsə, [bizimlə əlaqə saxlayın]({toContact}).',
       ] },
       children: { h: 'Uşaqlar', body: [
@@ -564,7 +564,7 @@ const DOC = {
           'In the “Delete account” section at the bottom of the page, press “Delete account”.',
           'Enter your password (or the word DELETE if your account has no password) and press “Delete permanently”.',
         ] },
-        '**What is deleted:** the account, sessions, passkeys, the encrypted sync copy linked to the account and all readable account data on our server — immediately and for good. **What remains:** nameless totals and the log of role changes (the account number only). An old copy can stay in our server backups until they are overwritten, normally within 14 days.',
+        '**What is deleted:** the account, sessions, passkeys, the encrypted sync copy linked to the account and all readable account data on our server — immediately and for good. **What remains:** nameless totals and the log of role changes (the account number only). An old copy can stay in our server backups until they are overwritten.',
         'You can also delete individual records without deleting the account: each section has its own delete button. If you cannot sign in, [contact us]({toContact}).',
       ] },
       children: { h: 'Children', body: [
@@ -847,7 +847,7 @@ const DOC = {
           // lang-ok[DELETE]: təsdiq sözü (server/users.js) tərcümə olunmur
           'Введите пароль (или слово DELETE, если у аккаунта нет пароля) и подтвердите безвозвратное удаление.',
         ] },
-        '**Что удаляется:** аккаунт, сеансы, ключи доступа, связанная с аккаунтом зашифрованная копия синхронизации и все читаемые данные аккаунта на сервере — сразу и навсегда. **Что остаётся:** обезличенные итоговые числа и журнал изменения ролей (только номер аккаунта). Старая копия может сохраняться в резервных копиях сервера, пока они не будут перезаписаны, обычно до 14 дней.',
+        '**Что удаляется:** аккаунт, сеансы, ключи доступа, связанная с аккаунтом зашифрованная копия синхронизации и все читаемые данные аккаунта на сервере — сразу и навсегда. **Что остаётся:** обезличенные итоговые числа и журнал изменения ролей (только номер аккаунта). Старая копия может сохраняться в резервных копиях сервера, пока они не будут перезаписаны.',
         'Можно удалить и отдельные записи, не удаляя аккаунт: в каждом разделе есть своя кнопка удаления. Если войти не получается, [свяжитесь с нами]({toContact}).',
       ] },
       children: { h: 'Дети', body: [
@@ -1130,7 +1130,7 @@ const DOC = {
           // lang-ok[DELETE]: təsdiq sözü (server/users.js) tərcümə olunmur
           'اكتب كلمة المرور (أو كلمة DELETE إن لم يكن للحساب كلمة مرور) ثم اضغط «احذف نهائيًا».',
         ] },
-        '**ما الذي يُحذف:** الحساب والجلسات ومفاتيح المرور ونسخة المزامنة المشفّرة المرتبطة بالحساب وكل بيانات الحساب المقروءة على الخادم، فورًا ونهائيًا. **ما الذي يبقى:** أعداد إجمالية بلا أسماء وسجل تغيير الأدوار (رقم الحساب فقط). وقد تبقى نسخة قديمة في النسخ الاحتياطية للخادم إلى أن تُستبدل، وذلك عادةً خلال 14 يومًا.',
+        '**ما الذي يُحذف:** الحساب والجلسات ومفاتيح المرور ونسخة المزامنة المشفّرة المرتبطة بالحساب وكل بيانات الحساب المقروءة على الخادم، فورًا ونهائيًا. **ما الذي يبقى:** أعداد إجمالية بلا أسماء وسجل تغيير الأدوار (رقم الحساب فقط). وقد تبقى نسخة قديمة في النسخ الاحتياطية للخادم إلى أن تُستبدل.',
         'ويمكنك أيضًا حذف سجلات بعينها دون حذف الحساب، فلكل قسم زر حذف خاص به. وإن تعذّر عليك الدخول [فتواصل معنا]({toContact}).',
       ] },
       children: { h: 'الأطفال', body: [
@@ -1408,7 +1408,7 @@ const DOC = {
           'Sayfanın altındaki “Hesabı sil” bölümünde “Hesabı sil” düğmesine basın.',
           'Şifrenizi (şifresiz hesapta DELETE kelimesini) yazın ve “Kalıcı olarak sil” düğmesine basın.',
         ] },
-        '**Silinenler:** hesap, oturumlar, geçiş anahtarları, hesaba bağlı şifreli eşitleme kopyası ve sunucudaki tüm okunabilir hesap verileri — hemen ve geri alınamayacak şekilde. **Kalanlar:** isimsiz toplam sayılar ve rol değişikliklerinin kaydı (yalnızca hesap numarası). Eski bir kopya, üzerine yazılana kadar sunucu yedeklerinde genellikle en çok 14 gün kalabilir.',
+        '**Silinenler:** hesap, oturumlar, geçiş anahtarları, hesaba bağlı şifreli eşitleme kopyası ve sunucudaki tüm okunabilir hesap verileri — hemen ve geri alınamayacak şekilde. **Kalanlar:** isimsiz toplam sayılar ve rol değişikliklerinin kaydı (yalnızca hesap numarası). Eski bir kopya, üzerine yazılana kadar sunucu yedeklerinde kalabilir.',
         'Hesabı silmeden tek tek kayıtları da silebilirsiniz: her bölümün kendi silme düğmesi vardır. Giriş yapamıyorsanız [bizimle iletişime geçin]({toContact}).',
       ] },
       children: { h: 'Çocuklar', body: [

@@ -430,7 +430,7 @@ const DOC = {
         { credits: TAFSIR_SOURCES },
       ] },
       audio: { h: 'Qiraət səsləri', body: [
-        'Qiraət səs yazılarının hüquqları qarilərə və ya onların hüquq varislərinə məxsusdur; onlar pulsuz, qeyri-kommersiya yayımı üçün təqdim olunub.',
+        'Qiraət səs yazılarının hüquqları qarilərə və ya onların hüquq varislərinə məxsusdur. {alquran} onları şəxsi və təhsil məqsədli istifadə üçün təqdim edir.',
         { credits: AUDIO },
       ] },
       hadith: { h: 'Hədislər', body: [
@@ -475,7 +475,7 @@ const DOC = {
         { credits: TAFSIR_SOURCES },
       ] },
       audio: { h: 'Recitations', body: [
-        'Rights to the recitation recordings belong to the reciters or their successors in title; they are made available for free, non-commercial distribution.',
+        'Rights to the recitation recordings belong to the reciters or their successors in title. {alquran} provides them for personal and educational use.',
         { credits: AUDIO },
       ] },
       hadith: { h: 'Hadith', body: [
@@ -520,7 +520,7 @@ const DOC = {
         { credits: TAFSIR_SOURCES },
       ] },
       audio: { h: 'Аудиозаписи чтения', body: [
-        'Права на аудиозаписи чтения принадлежат чтецам или их правопреемникам; записи предоставлены для бесплатного некоммерческого распространения.',
+        'Права на аудиозаписи чтения принадлежат чтецам или их правопреемникам. {alquran} предоставляет их для личного и образовательного использования.',
         { credits: AUDIO },
       ] },
       hadith: { h: 'Хадисы', body: [
@@ -565,7 +565,7 @@ const DOC = {
         { credits: TAFSIR_SOURCES },
       ] },
       audio: { h: 'تسجيلات التلاوة', body: [
-        'حقوق تسجيلات التلاوة محفوظة للقرّاء أو لورثتهم، وقد أُتيحت للنشر المجاني غير التجاري.',
+        'حقوق تسجيلات التلاوة محفوظة للقرّاء أو لورثتهم. ويتيحها {alquran} للاستخدام الشخصي والتعليمي.',
         { credits: AUDIO },
       ] },
       hadith: { h: 'الأحاديث', body: [
@@ -610,7 +610,7 @@ const DOC = {
         { credits: TAFSIR_SOURCES },
       ] },
       audio: { h: 'Kıraat kayıtları', body: [
-        'Kıraat kayıtlarının hakları kârilere veya onların hak sahiplerine aittir; ücretsiz ve ticari olmayan yayın için sunulmuştur.',
+        'Kıraat kayıtlarının hakları kârilere veya onların hak sahiplerine aittir. {alquran} bunları kişisel ve eğitim amaçlı kullanım için sunar.',
         { credits: AUDIO },
       ] },
       hadith: { h: 'Hadisler', body: [

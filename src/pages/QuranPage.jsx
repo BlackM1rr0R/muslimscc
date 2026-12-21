@@ -825,6 +825,18 @@ function getMostRead(reads) {
   return num
 }
 
+// Brayl Mushaf: yalnız rəsmi səhifəyə keçid — fayl bizdə saxlanmır (yayım hüququ Kompleksindir)
+const BRAILLE = {
+  link: { az: 'Brayl əlifbası ilə Quran', en: 'The Quran in Braille', ru: 'Коран шрифтом Брайля', ar: 'المصحف بطريقة برايل', tr: 'Braille alfabesiyle Kuran' },
+  note: {
+    az: 'görmə məhdudiyyətli oxucular üçün Kral Fəhd Quran Çapı Kompleksinin rəsmi pulsuz nəşri (BRF və BRL faylları, Hafs qiraəti).',
+    en: 'the official free edition of the King Fahd Quran Printing Complex for blind readers (BRF and BRL files, Hafs recitation).',
+    ru: 'официальное бесплатное издание Комплекса имени короля Фахда по изданию Корана для незрячих читателей (файлы BRF и BRL, чтение Хафса).', // lang-ok: fayl formatlarının adı
+    ar: 'الإصدار الرسمي المجاني من مجمع الملك فهد لطباعة المصحف الشريف للمكفوفين (ملفات BRF وBRL، برواية حفص).', // lang-ok: fayl formatlarının adı
+    tr: 'görme engelli okurlar için Kral Fehd Mushaf Basım Kompleksi’nin resmî ücretsiz baskısı (BRF ve BRL dosyaları, Hafs rivayeti).',
+  },
+}
+
 export default function QuranPage() {
   // lang — interfeys; tlang — tərcümənin və ünvanın dili (/id/quran → 'id',
   // əsas dillərdə ikisi eynidir — src/seo/langs.js)
@@ -2619,6 +2631,10 @@ function QuranGuide({ lang }) {
               )
             })}
           </ul>
+          <p className="qp-braille">
+            <a href="https://qurancomplex.gov.sa/quran-hafs-braille/" target="_blank" rel="noopener noreferrer">{pickUi(BRAILLE.link, lang, 'en')}</a>
+            {' — '}{pickUi(BRAILLE.note, lang, 'en')}
+          </p>
         </div>
       </section>
     </div>
