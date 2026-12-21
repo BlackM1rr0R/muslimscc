@@ -1,16 +1,10 @@
 // ═══════════════════════════════════════════════════════
 // v7.4: müsəlman dünyası atlası, Əndəlus kaşısı, iftar dəvəti, səhabə albomu, hekayə kitabları
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach as reachDefer } from './fixtures.js'
 
 async function reach(page, testId) {
-  const el = page.getByTestId(testId)
-  for (let i = 0; i < 80 && !(await el.count()); i++) {
-    await page.evaluate(() => window.scrollBy(0, 600))
-    await page.waitForTimeout(150)
-  }
-  await el.scrollIntoViewIfNeeded()
-  return el
+  return (await reachDefer(page, testId, { timeout: 40_000 })).first()
 }
 
 test('müsəlman dünyası atlası: Azərbaycan kartı, il dəyişir', async ({ page, consoleProblems }) => {

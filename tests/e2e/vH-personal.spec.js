@@ -7,16 +7,10 @@
 //   • uşaq rejimi: PIN → /aichat bağlıdır (→ /kids), səhv PIN, doğru PIN ilə çıxış
 //   • /en-də azərbaycanca yazı yoxdur; axe (açıq + tünd, ərəbcə RTL)
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach as reachDefer } from './fixtures.js'
 
 async function reach(page, testId) {
-  const el = page.getByTestId(testId).first()
-  for (let i = 0; i < 90 && !(await el.count()); i++) {
-    await page.evaluate(() => window.scrollBy(0, 700))
-    await page.waitForTimeout(120)
-  }
-  await el.scrollIntoViewIfNeeded()
-  return el
+  return (await reachDefer(page, testId, { timeout: 40_000 })).first()
 }
 const seedOnce = (page, data, tag = 'vh-seeded') => page.addInitScript(({ d, tag }) => {
   if (sessionStorage.getItem(tag)) return

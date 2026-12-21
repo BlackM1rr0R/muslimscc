@@ -168,6 +168,12 @@ test('avtomatik sinxronizasiya: iki cihazda oxunan ayələr birləşir, ziddiyy�
   await expect.poll(async () => (await syncOf(pageB))?.version, { timeout: 15000 }).toBe(2)
 
   // A göndərir: 409 → birləşmə → serverin versiyası (2) ilə yenidən → v3
+  // Köhnə sənədin gizlənmə göndərməsi (visibilitychange) buraxılmır: yavaş maşında o da birləşdirib göndərməyə
+  // çatır və açılış dövrü ilə yarışır (puts [2,2] və ya v4) — burada yoxlanan açılış dövrüdür
+  let leaving = true
+  const main = page.mainFrame()
+  page.on('framenavigated', (f) => { if (f === main) leaving = false })
+  await page.route('**/api/sync/*', (route) => (leaving && route.request().method() === 'PUT' ? route.abort() : route.fallback()))
   await page.reload()
   await expect.poll(() => [...fake.store.values()][0].version, { timeout: 15000 }).toBe(3)
   await expect.poll(async () => (await syncOf(page))?.version, { timeout: 15000 }).toBe(3)   // A-nın cavabı yazılıb

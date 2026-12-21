@@ -7,18 +7,12 @@
 //   • /en-də azərbaycanca yazı yoxdur; axe (açıq + tünd)
 // Fatihə fixtures.js-in saxta API-sindən gəlir (7 ayə).
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach as reachDefer } from './fixtures.js'
 import { fakeUserSession } from './userAuth.js'
 import { newBits, setBit, encodeBits, TOTAL } from '../../src/utils/quranLife.js'
 
 async function reach(page, testId) {
-  const el = page.getByTestId(testId).first()
-  for (let i = 0; i < 90 && !(await el.count()); i++) {
-    await page.evaluate(() => window.scrollBy(0, 700))
-    await page.waitForTimeout(120)
-  }
-  await el.scrollIntoViewIfNeeded()
-  return el
+  return (await reachDefer(page, testId, { timeout: 40_000 })).first()
 }
 const lifeCount = (page) => page.evaluate(() => {
   try {

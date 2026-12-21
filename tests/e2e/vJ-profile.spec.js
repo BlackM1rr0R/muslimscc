@@ -7,20 +7,14 @@
 //   • "İslam yolundakı hekayəm" — öz mərhələ əlavə et / sil; kunya (qeydiyyatdan sonrakı addım)
 //   • avatar çərçivəsi — yol mərhələsi; /en-də azərbaycanca yazı yoxdur; axe (açıq + tünd, ərəbcə RTL)
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole, BAKU } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, BAKU, reach as reachDefer } from './fixtures.js'
 import { fakeUserSession } from './userAuth.js'
 import { computeTimes, CALC_METHODS, withAsr } from '../../src/utils/prayCalc.js'
 
 const J = JSON.stringify
 
 async function reach(page, testId) {
-  const el = page.getByTestId(testId).first()
-  for (let i = 0; i < 90 && !(await el.count()); i++) {
-    await page.evaluate(() => window.scrollBy(0, 700))
-    await page.waitForTimeout(120)
-  }
-  await el.scrollIntoViewIfNeeded()
-  return el
+  return (await reachDefer(page, testId, { timeout: 40_000 })).first()
 }
 const seed = (page, data) => page.addInitScript((d) => {
   if (sessionStorage.getItem('vj-seeded')) return
