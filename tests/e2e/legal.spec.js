@@ -31,7 +31,7 @@ test('məxfilik (en): yeni bölmələr, tarix, kukilər, lövbər keçidi, köhn
   await expect(page.locator('#summary')).not.toContainText('No accounts')
   await expect(page.locator('#cookies')).toContainText('__Host-mcc_user')
   await expect(page.locator('#cookies')).toContainText('__Host-mcc_dev')
-  await expect(page.locator('#accountdata tbody tr')).toHaveCount(13)
+  await expect(page.locator('#accountdata tbody tr')).toHaveCount(14)
 
   // "Sync and backups" keçidi (yerli yaddaş qeydində) — eyni səhifədə bölməyə gedir
   await page.locator('#local').getByRole('link', { name: 'Sync and backups' }).click()

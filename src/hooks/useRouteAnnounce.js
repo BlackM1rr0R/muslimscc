@@ -11,9 +11,11 @@
 //   (məs. avtofokus axtarış), ünvanda #hədəf varsa — onda yalnız elan.
 // • Köhnə <main> çıxış animasiyasında qala bilər (AnimatePresence) — tək <main> qalana
 //   və H1 görünənə qədər ~3 s gözlənilir.
+// • Çıxan <main>-dəki fokus dərhal buraxılır: fokuslu element DOM-dan silinəndə brauzer sürüşməni
+//   köhnə səhifənin hündürlüyü qədər dəyişirdi — "geri"də /hadith mövqeyi ~5800 px sürüşürdü.
 // Canlı bölgə document.body-yə JS ilə əlavə olunur (prerender HTML-i dəyişmir).
 // ═══════════════════════════════════════════════════════
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 
 const STEP_MS = 100
 const MAX_TRIES = 30
@@ -55,6 +57,12 @@ function focusBusy(main) {
 
 export default function useRouteAnnounce(pathname, pageKey) {
   const prev = useRef(null)
+  useLayoutEffect(() => {
+    const mains = document.querySelectorAll('main')
+    const a = document.activeElement
+    // Yeni <main> həmişə sonuncudur; əvvəlkilər çıxış animasiyasındadır
+    for (let i = 0; i < mains.length - 1; i++) if (mains[i].contains(a)) { a.blur(); break }
+  }, [pageKey])
   useEffect(() => {
     if (typeof document === 'undefined') return undefined
     const p = prev.current
