@@ -27,6 +27,8 @@ import { currentAsrFactor, MADHAB_EVENT, MADHAB_KEY } from '../utils/madhab'
 export const ENDPOINT_KEY = 'muslim_cc_push_endpoint'
 /** Serverdəki abunəliyə son göndərilən əsr əmsalı ('1' | '2') — yalnız bu cihaz */
 export const ASR_SENT_KEY = 'muslim_cc_push_asr'
+/** Serverə son göndərilən «son açılış günü» (YYYY-MM-DD) — yalnız prefs.back açıq olanda; yalnız bu cihaz */
+export const SEEN_SENT_KEY = 'muslim_cc_push_seen'
 // Köhnə bildiriş açarı (əvvəlki push sisteminin tokeni) — heç nə oxumur, açılışda silinir
 export const OLD_PUSH_KEY = 'muslim_cc_fcm_token'
 const LANG_KEY = 'muslim_cc_lang'
@@ -99,16 +101,23 @@ function currentLang() {
   return readLS(LANG_KEY) || 'az'
 }
 
+/** Cihazın yerli günü 'YYYY-MM-DD' (saat yoxdur) */
+function localDay(d = new Date()) {
+  const z = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`
+}
+
 /** Bildiriş ayarları (NotificationSettingsWidget ilə eyni açar) — yeni
  *  abunəlik yarananda seçimlər ona da köçsün. */
 function serverPrefs() {
   let p = {}
   try { p = JSON.parse(readLS(PREFS_KEY) || '{}') || {} } catch { p = {} }
+  // back — "Qaldığın yerdən davam et" (server/returnPush.js): açıqdırsa YALNIZ bugünkü gün, sönülüdürsə false
   const hour = Number.isInteger(p.ayahHour) ? p.ayahHour : 8
   // checkin — "Qıldınızmı?" xatırlatması (server/checkin.js), susmaya görə sönülü
   // fasting — sünnə orucu xatırlatması (server/fasting.js), susmaya görə sönülü
   // adhkar / jumuah — səhər-axşam zikri və Cümə xatırlatması (server/reminders.js), susmaya görə sönülü
-  return { azan: p.prayer !== false, checkin: p.checkin === true, fasting: p.fasting === true, adhkar: p.adhkar === true, jumuah: p.jumuah === true, eclipse: p.eclipse === true, daily: { ayah: p.ayah === true, hadith: p.hadith === true, hour } }
+  return { azan: p.prayer !== false, checkin: p.checkin === true, fasting: p.fasting === true, adhkar: p.adhkar === true, jumuah: p.jumuah === true, eclipse: p.eclipse === true, back: p.back === true ? localDay() : false, daily: { ayah: p.ayah === true, hadith: p.hadith === true, hour } }
 }
 
 // ─── Əsr əmsalının izlənməsi (serverə nə getdiyi) ───
@@ -145,16 +154,18 @@ async function ensureSubscription({ forceNew = false } = {}) {
 /** Abunəliyi serverə yaz (upsert). */
 async function sendSubscription(sub) {
   const loc = locationPayload()
+  const prefs = serverPrefs()
   await trackAsr(loc, () => apiFetch('/api/push/subscribe', {
     method: 'POST',
     body: {
       subscription: sub.toJSON(),
       lang: currentLang(),
       loc,
-      prefs: serverPrefs(),
+      prefs,
       userAgent: String(navigator.userAgent || '').slice(0, 512),
     },
   }))
+  writeLS(SEEN_SENT_KEY, prefs.back || null)
   const old = readLS(ENDPOINT_KEY)
   writeLS(ENDPOINT_KEY, sub.endpoint)
   // Brauzer abunəliyi dəyişibsə köhnə endpoint serverdə qalmasın
@@ -217,7 +228,26 @@ export function updateTokenPrefs(patch) {
   if ('adhkar' in patch) prefs.adhkar = Boolean(patch.adhkar)
   if ('jumuah' in patch) prefs.jumuah = Boolean(patch.jumuah)
   if ('eclipse' in patch) prefs.eclipse = Boolean(patch.eclipse)   // v6.8: tutulma xəbərdarlığı (server/eclipse.js)
+  if ('back' in patch) return sendSeen(patch.back ? localDay() : false)
   return patchSubscription({ prefs })
+}
+
+/** prefs.back → son açılış günü (və ya false) */
+async function sendSeen(back) {
+  const ok = await patchSubscription({ prefs: { back } })
+  if (ok) writeLS(SEEN_SENT_KEY, back || null)
+  return ok
+}
+
+/**
+ * "Qaldığın yerdən davam et" açıqdırsa — saytın bu gün açıldığını (yalnız günü) bildir; gündə ən çoxu bir sorğu.
+ * Seçim sönülüdürsə heç nə göndərilmir. → Promise<boolean> (sorğu göndərildimi)
+ */
+export function syncPushSeen() {
+  if (typeof window === 'undefined' || !readLS(ENDPOINT_KEY)) return Promise.resolve(false)
+  const back = serverPrefs().back
+  if (!back || readLS(SEEN_SENT_KEY) === back) return Promise.resolve(false)
+  return sendSeen(back)
 }
 
 /**
@@ -245,7 +275,7 @@ export function watchPushAsr({ delay = 1500 } = {}) {
   let t = 0
   const check = () => {
     clearTimeout(t)
-    t = setTimeout(() => { syncPushAsr().catch(() => {}) }, delay)
+    t = setTimeout(() => { syncPushAsr().then(syncPushSeen).catch(() => {}) }, delay)
   }
   const onStorage = (e) => { if (!e || !e.key || e.key === MADHAB_KEY || e.key === ENDPOINT_KEY) check() }
   const onVisible = () => { if (document.visibilityState === 'visible') check() }
@@ -310,4 +340,5 @@ export function getStoredToken() {
 export function clearStoredToken() {
   writeLS(ENDPOINT_KEY, null)
   writeLS(ASR_SENT_KEY, null)
+  writeLS(SEEN_SENT_KEY, null)
 }

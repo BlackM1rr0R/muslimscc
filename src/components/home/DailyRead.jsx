@@ -12,6 +12,7 @@
 //     (ayə, zikr) boş vaxtda yüklənir və varsa repo məlumatının yerini tutur.
 //     Seçim: utils/dailyItems.js → buildDailyRead (təqvim günü — o gün hamı eyni dördlüyü görür).
 //   • Mənbə sətri dilə çevrilir (localizeSource). Ərəb dilində tərcümə göstərilmir.
+//   • «Bu gün 5 dəqiqə» (başlıqdakı düymə → home/DayStories): eyni ayə, hədis və zikr bütöv, ardıcıl; sonda bitir.
 //   • Əvvəlki «Günün xatırlatmaları» zolağının (DailyReminderBar — eyni 4 element, növbə ilə)
 //     və «Günün hekayələri»nin yerinə; «Bu gün» panelindəki hədis/ayə kartları da buraya köçüb.
 //   • Hündürlük CSS-də sabitdir (HomePage.css → .hp-dr): prerender yer tutucusu
@@ -24,7 +25,7 @@
 //     başlıqdakı düymə həmin karta aparır, kartda «edildi» işarəsi var ('daily_small_v1' = günün nömrəsi,
 //     yalnız bu cihaz). «Tam oxu» keçidi və ya zikrin tamamlanması da işarələyir. Yeni mətn yoxdur.
 // ═══════════════════════════════════════════════════════
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '../../contexts/LangContext'
 import Icon from '../Icon'
@@ -43,6 +44,9 @@ import { readSession, sessionCount, nextSession, writeSession } from '../../util
 import { haptic } from '../../hooks/useHaptic'
 import { HeCredit, HeNone } from '../HeCredit'
 import '../../styles/DailyRead.css'
+
+// «Bu gün 5 dəqiqə» — bir ayə, bir hədis, bir zikr ardıcıl, sonra «bu günlük bəsdir»; yalnız düyməyə basanda yüklənir
+const DayStories = lazy(() => import('./DayStories'))
 
 // Nəvəvi hədisləri — dil üzrə kiçik chunk (HomeToday-dakı kimi; ~8 KB gzip)
 const NAWAWI_HOME = {
@@ -68,6 +72,7 @@ function startNawawi(lang) {
 const LABELS = {
   az: {
     title: 'Günün oxusu',
+    five: 'Bu gün 5 dəqiqə', fiveDone: 'bu gün bitib',
     kind: { ayah: 'Günün ayəsi', hadith: 'Günün hədisi', dua: 'Günün duası', dhikr: 'Günün zikri' },
     more: { ayah: 'Ayəni oxu', hadith: 'Tam oxu', dua: 'Daha çox dua', dhikr: 'Zikr sayğacına keç' },
     copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş', shared: 'Keçid kopyalandı',
@@ -76,6 +81,7 @@ const LABELS = {
   },
   en: {
     title: 'Today’s reading',
+    five: '5 minutes today', fiveDone: 'done for today',
     kind: { ayah: 'Verse of the day', hadith: 'Hadith of the day', dua: 'Dua of the day', dhikr: 'Dhikr of the day' },
     more: { ayah: 'Read the verse', hadith: 'Read in full', dua: 'More duas', dhikr: 'Open dhikr counter' },
     copy: 'Copy', copied: 'Copied', share: 'Share', shared: 'Link copied',
@@ -84,6 +90,7 @@ const LABELS = {
   },
   ru: {
     title: 'Чтение дня',
+    five: '5 минут сегодня', fiveDone: 'сегодня завершено',
     kind: { ayah: 'Аят дня', hadith: 'Хадис дня', dua: 'Дуа дня', dhikr: 'Зикр дня' },
     more: { ayah: 'Читать аят', hadith: 'Читать полностью', dua: 'Больше дуа', dhikr: 'Открыть счётчик зикра' },
     copy: 'Копировать', copied: 'Скопировано', share: 'Поделиться', shared: 'Ссылка скопирована',
@@ -92,6 +99,7 @@ const LABELS = {
   },
   ar: {
     title: 'قراءة اليوم',
+    five: '5 دقائق اليوم', fiveDone: 'اكتملت اليوم',
     kind: { ayah: 'آية اليوم', hadith: 'حديث اليوم', dua: 'دعاء اليوم', dhikr: 'ذكر اليوم' },
     more: { ayah: 'اقرأ الآية', hadith: 'اقرأ كاملًا', dua: 'المزيد من الأدعية', dhikr: 'افتح عداد الذكر' },
     copy: 'نسخ', copied: 'تم النسخ', share: 'مشاركة', shared: 'تم نسخ الرابط',
@@ -100,6 +108,7 @@ const LABELS = {
   },
   tr: {
     title: 'Günün okuması',
+    five: 'Bugün 5 dakika', fiveDone: 'bugün tamamlandı',
     kind: { ayah: 'Günün ayeti', hadith: 'Günün hadisi', dua: 'Günün duası', dhikr: 'Günün zikri' },
     more: { ayah: 'Ayeti oku', hadith: 'Tamamını oku', dua: 'Daha fazla dua', dhikr: 'Zikir sayacına git' },
     copy: 'Kopyala', copied: 'Kopyalandı', share: 'Paylaş', shared: 'Bağlantı kopyalandı',
@@ -113,6 +122,9 @@ const ORDER = DAILY_KINDS
 const SMALL_KEY = 'daily_small_v1'
 const readSmall = (day) => { try { return localStorage.getItem(SMALL_KEY) === String(day) } catch { return false } }
 const writeSmall = (day) => { try { if (day == null) localStorage.removeItem(SMALL_KEY); else localStorage.setItem(SMALL_KEY, String(day)) } catch { /* yaddaş bağlıdır */ } }
+// «Bu gün 5 dəqiqə» bu gün sona çatıbmı (günün nömrəsi; yalnız bu cihaz)
+const FIVE_KEY = 'five_min_v1'
+const readFive = (day) => { try { return localStorage.getItem(FIVE_KEY) === String(day) } catch { return false } }
 const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return true } }
 const ICON = { ayah: 'quran', hadith: 'hadith', dua: 'duas', dhikr: 'dhikr' }
 
@@ -154,6 +166,13 @@ export default function DailyRead() {
   const [smallDone, setSmallDone] = useState(false)
   const small = smallOfDay(day)
   useEffect(() => { setSmallDone(readSmall(day)) }, [day])
+  // «Bu gün 5 dəqiqə»
+  const [five, setFive] = useState(false)
+  const [fiveDone, setFiveDone] = useState(false)
+  const fiveBtn = useRef(null)
+  useEffect(() => { setFiveDone(readFive(day)) }, [day])
+  const closeFive = useCallback(() => { setFive(false); requestAnimationFrame(() => fiveBtn.current?.focus({ preventScroll: true })) }, [])
+  const finishFive = () => { try { localStorage.setItem(FIVE_KEY, String(day)) } catch { /* yaddaş bağlıdır */ } setFiveDone(true) }
 
   // Nəvəvi hədisləri (yükləmə render-in əvvəlində başlayıb)
   useEffect(() => {
@@ -341,6 +360,9 @@ export default function DailyRead() {
       <div className="ui-container">
         <div className="hp-dr__head">
           <h2 id="hp-dr-ttl" className="hp-dr__ttl"><Icon name="sparkle" size={18} /> {l.title}</h2>
+          <button ref={fiveBtn} type="button" className="hp-dr__five" onClick={() => setFive(true)} aria-haspopup="dialog" data-testid="dr-five">
+            <Icon name={fiveDone ? 'check' : 'clock'} size={16} /> {l.five}{fiveDone && <span className="ui-sr-only"> — {l.fiveDone}</span>}
+          </button>
           <button type="button" className={`hp-dr__small${smallDone ? ' is-done' : ''}`} onClick={goSmall} data-testid="dr-small">
             <Icon name={smallDone ? 'check' : 'target'} size={14} />
             <span className="hp-dr__small-tx">{smallDone ? l.smallDone : l.small(l.kind[small])}</span>
@@ -349,6 +371,11 @@ export default function DailyRead() {
         <ul className="hp-dr__track">
           {ORDER.map((type) => <li key={type} className="hp-dr__item">{card(type)}</li>)}
         </ul>
+        {five && (
+          <Suspense fallback={null}>
+            <DayStories items={items} lang={lang} trLang={NAWAWI_HOME[lang] ? lang : 'en'} count={count} target={target} onTap={tap} onDone={finishFive} onClose={closeFive} />
+          </Suspense>
+        )}
         {/* Kopyala / paylaş / zikr tamamlandı — ekran oxuyucuya (role=status yox: səhifədəki status-larla toqquşmasın) */}
         <span className="ui-sr-only" aria-live="polite" aria-atomic="true">{status}</span>
       </div>

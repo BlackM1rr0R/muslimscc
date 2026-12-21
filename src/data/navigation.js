@@ -372,6 +372,11 @@ export const NAV_GROUPS = [
   },
 ]
 
+// Sadə menyunun (susmaya görə — utils/navMode, SideNav) öndəki 10 bölməsi; qalanları «Kəşf et»dədir.
+// Seçim: saytın «Əsas» qrupu (ana səhifə, namaz vaxtları, Quran, hədis, dərslər, dualar) olduğu kimi +
+// gündəlik ibadət alətləri (zikr, qiblə), yeni başlayanın ilk ehtiyacı (namazı öyrən) və Ramazan.
+export const NAV_ESSENTIALS = ['home', 'prayer', 'quran', 'hadith', 'learn', 'duas', 'dhikr', 'qibla', 'prayerguide', 'ramadan']
+
 // Başlığın ortasında (900px-dən geniş ekranda) görünən linklər — sahibin
 // tələbi ilə YALNIZ bu beşi: Quran · Namaz · Hədis · AI · Haqqımızda.
 // "Ana səhifə" linki yoxdur (loqo ana səhifəyə aparır); "Əsas" qrupunun

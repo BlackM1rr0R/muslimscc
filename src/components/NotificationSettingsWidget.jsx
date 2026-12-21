@@ -29,6 +29,7 @@ const DEFAULT_PREFS = {
   adhkar: false,    // Səhər/axşam zikri (server/reminders.js) — susmaya görə sönülü
   jumuah: false,    // Cümə: Kəhf + salavat — susmaya görə sönülü
   eclipse: false,   // v6.8: tutulma xəbərdarlığı (server/eclipse.js) — susmaya görə sönülü
+  back: false,      // «Qaldığın yerdən davam et» (server/returnPush.js) — susmaya görə sönülü
   ayah: false,
   hadith: false,   // v6.9: "Günün hədisi" (server/daily-hadith.js) — ayə ilə eyni saatda
   ayahHour: 8,
@@ -62,6 +63,7 @@ const LABELS = {
     typeAdhkar:'Səhər və axşam zikri', typeAdhkarSub:'Sübhdən və əsrdən 30 dəqiqə sonra — Hisnul-Müslim açılır',
     typeJumuah:'Cümə xatırlatması', typeJumuahSub:'Cümə günü saat 09:00 — Kəhf surəsi və salavat',
     typeEclipse:'Tutulma xəbərdarlığı', typeEclipseSub:'Şəhərinizdən görünəcək Ay və Günəş tutulmasından əvvəlki axşam 20:00-da',
+    typeBack:'Qaldığın yerdən davam et', typeBackSub:'Sayt 7 gün açılmasa, həftədə ən çoxu bir dəfə, gündüz. Cavabsız 3 xatırlatmadan sonra dayanır. Bunun üçün serverdə yalnız son açılış günü saxlanılır.',
     typeFasting:'Sünnə orucu xatırlatması',
     typeFastingSub:'Bazar ertəsi, cümə axşamı, ağ günlər, Ərəfə və Aşuradan əvvəlki axşam saat 20:00-da',
     typeHadith:'Günün hədisi',
@@ -109,6 +111,7 @@ const LABELS = {
     typeAdhkar:'Morning and evening adhkar', typeAdhkarSub:'30 minutes after Fajr and Asr — opens Hisn al-Muslim',
     typeJumuah:'Friday reminder', typeJumuahSub:'On Friday at 09:00 — Surah al-Kahf and salawat',
     typeEclipse:'Eclipse alert', typeEclipseSub:'At 20:00 the evening before a lunar or solar eclipse visible from your city',
+    typeBack:'Continue where you left off', typeBackSub:'If you haven’t opened the site for 7 days: at most once a week, in the daytime. Stops after 3 unanswered reminders. For this we store only the day of your last visit.',
     typeFasting:'Sunnah fasting reminder',
     typeFastingSub:'The evening before Mondays, Thursdays, the white days, Arafah and Ashura — at 20:00',
     typeHadith:'Hadith of the day',
@@ -156,6 +159,7 @@ const LABELS = {
     typeAdhkar:'Утренние и вечерние азкары', typeAdhkarSub:'Через 30 минут после фаджра и асра — открывается «Крепость мусульманина»',
     typeJumuah:'Пятничное напоминание', typeJumuahSub:'В пятницу в 09:00 — сура «аль-Кахф» и салават',
     typeEclipse:'Оповещение о затмении', typeEclipseSub:'В 20:00 накануне лунного или солнечного затмения, видимого из вашего города',
+    typeBack:'Продолжить с места остановки', typeBackSub:'Если сайт не открывали 7 дней: не чаще раза в неделю, днём. После 3 напоминаний без ответа прекращается. Для этого на сервере хранится только день последнего посещения.',
     typeFasting:'Напоминание о желательном посте',
     typeFastingSub:'Накануне понедельника, четверга, белых дней, Арафы и Ашуры — в 20:00',
     typeHadith:'Хадис дня',
@@ -203,6 +207,7 @@ const LABELS = {
     typeAdhkar:'أذكار الصباح والمساء', typeAdhkarSub:'بعد الفجر والعصر بثلاثين دقيقة — يُفتح حصن المسلم',
     typeJumuah:'تذكير الجمعة', typeJumuahSub:'يوم الجمعة الساعة 09:00 — سورة الكهف والصلاة على النبي ﷺ',
     typeEclipse:'تنبيه الكسوف والخسوف', typeEclipseSub:'الساعة 20:00 مساء اليوم السابق لخسوف أو كسوف يُرى من مدينتك',
+    typeBack:'تابع من حيث توقفت', typeBackSub:'إذا لم تفتح الموقع 7 أيام: مرة واحدة في الأسبوع على الأكثر وفي النهار. يتوقف بعد 3 تذكيرات دون فتح الموقع. ولهذا نحفظ يوم آخر زيارة فقط.',
     typeFasting:'تذكير بصيام التطوع',
     typeFastingSub:'مساء اليوم السابق للاثنين والخميس والأيام البيض وعرفة وعاشوراء — الساعة 20:00',
     typeHadith:'حديث اليوم',
@@ -250,6 +255,7 @@ const LABELS = {
     typeAdhkar:'Sabah ve akşam zikirleri', typeAdhkarSub:'Sabah ve ikindi ezanından 30 dakika sonra — Hisnu’l-Müslim açılır',
     typeJumuah:'Cuma hatırlatması', typeJumuahSub:'Cuma günü saat 09:00’da — Kehf suresi ve salavat',
     typeEclipse:'Tutulma uyarısı', typeEclipseSub:'Şehrinizden görünecek Ay veya Güneş tutulmasından önceki akşam 20:00’de',
+    typeBack:'Kaldığın yerden devam et', typeBackSub:'Site 7 gün açılmazsa: haftada en çok bir kez, gündüz. Yanıtsız 3 hatırlatmadan sonra durur. Bunun için sunucuda yalnızca son ziyaret günü saklanır.',
     typeFasting:'Nafile oruç hatırlatması',
     typeFastingSub:'Pazartesi, perşembe, eyyâm-ı bîz, Arefe ve Aşure öncesi akşam saat 20:00’de',
     typeHadith:'Günün hadisi',
@@ -568,7 +574,9 @@ export default function NotificationSettingsWidget({ open: openProp, onClose } =
                     on={prefs.jumuah} onClick={setFlag('jumuah')} />
                   <PrefToggle icon="moon" label={l.typeEclipse} sub={l.typeEclipseSub}
                     on={prefs.eclipse} onClick={setFlag('eclipse')} />
-                  {(prefs.adhkar || prefs.jumuah || prefs.eclipse) && !hasToken && (
+                  <PrefToggle icon="clock" label={l.typeBack} sub={l.typeBackSub}
+                    on={prefs.back === true} onClick={setFlag('back')} />
+                  {(prefs.adhkar || prefs.jumuah || prefs.eclipse || prefs.back) && !hasToken && (
                     <div className="notif-ayah-note" role="note">
                       <Icon name="info" size={16} /> <span>{supported ? l.checkinNeedsToken : l.ayahUnsupported}</span>
                     </div>

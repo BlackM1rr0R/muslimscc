@@ -13,7 +13,7 @@
 // yuxarıdakı sakit zolaqdadır.
 // Brend mətnləri yalnız src/config/brand.js-dən oxunur.
 // ═══════════════════════════════════════════════════════
-import { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense, Fragment } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, lazy, Suspense, Fragment } from 'react'
 import RamadanLanterns from '../components/home/RamadanLanterns'
 import DeferRender from '../components/DeferRender'
 import { useLang } from '../contexts/LangContext'
@@ -28,6 +28,7 @@ import CityPicker from '../components/CityPicker'
 import HeroGreeting from '../components/home/HeroGreeting'
 import { lazyWhenIdle } from '../utils/idle'
 import { slotAnchors } from '../utils/sunRail'
+import { setupEligible } from '../utils/firstSetup'
 import { readLayout, visibleIds, LAYOUT_EVENT, LAYOUT_KEY, HOME_SECTIONS, SUN_STOPS } from '../utils/homeLayout'
 // Sadə rejim başlanğıc ekran kimi seçilibsə — ilk açılışda /simple (heç nə render etmir)
 import SimpleStart from '../components/simple/SimpleStart'
@@ -104,7 +105,7 @@ const JumuahCard = lazy(() => import('../components/home/JumuahCard').catch(() =
 // H1: şəxsi ana səhifə — redaktor yalnız düyməyə basanda yüklənir; vird kartı (H2) — bölməyə yaxınlaşanda
 const HomeLayoutEditor = lazy(() => import('../components/my/HomeLayoutEditor'))
 const HomeWird = lazy(() => import('../components/my/HomeWird').catch(() => ({ default: () => null })))
-// Sakit kart (2026-12-17): ilk gəlişdə «Nədən başlamaq istəyirsiniz?» və ya yeni həftədə «Ötən həftəniz» —
+// Sakit kart: ilk gəlişdə 3 suallıq qurulum (dil, şəhər, məqsəd) və ya yeni həftədə «Ötən həftəniz» —
 // eyni anda yalnız biri; yaddaş mount-dan sonra oxunur (components/home/HomeNudge). Boş vaxtda yüklənir.
 const HomeNudge = lazy(lazyWhenIdle(() => import('../components/home/HomeNudge').catch(() => ({ default: () => null }))))
 // Mövzu topluları (Ramazan, Siyər, Həcc, uşaqlar, irs…) — bölməyə yaxınlaşanda
@@ -480,6 +481,10 @@ export default function HomePage({ setPage }) {
   // H1: şəxsi sıra — ilk render-də sinxron oxunur (createRoot, hidrasiya yoxdur → yanıb-sönmə yoxdur)
   const [layout, setLayout] = useState(() => readLayout())
   const [editOpen, setEditOpen] = useState(false)
+  // İlk qurulum kartının (HomeNudge, boş vaxtda yüklənir) yeri əvvəlcədən saxlanır — kart gələndə sıçrayış yoxdur.
+  // layout kimi sinxron oxunur (createRoot, hidrasiya yoxdur); prerender HTML-də (homeBody) bu hissə yoxdur.
+  const [nudgeSlot, setNudgeSlot] = useState(() => setupEligible())
+  const freeNudgeSlot = useCallback(() => setNudgeSlot(false), [])
   // B «Günəş yolu»: faza bölmənin adına yox, GÖRÜNƏN slotun sırasına bağlıdır (şəxsi sıra ilə də
   // səma həmişə irəliləyir): hero — Sübh, n-ci slot — SUN_STOPS[1 + ⌊n·5/N⌋]; hər fazanın ilk slotu
   // id="hs-<faza>" alır (relsin linkləri — components/home/HomeSunRail.jsx)
@@ -688,7 +693,9 @@ export default function HomePage({ setPage }) {
           <Icon name="edit" className="ui-btn__icon" /> {l.customize}
         </button>
       </div>
-      <Suspense fallback={null}><HomeNudge /></Suspense>
+      <div className={nudgeSlot ? 'hn-slot' : undefined}>
+        <Suspense fallback={null}><HomeNudge onEmpty={freeNudgeSlot} /></Suspense>
+      </div>
       {editOpen && (
         <Suspense fallback={null}>
           <HomeLayoutEditor onClose={() => setEditOpen(false)} />

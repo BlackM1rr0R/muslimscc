@@ -26,7 +26,7 @@
 // Ümumi:
 // • Qruplar və bəndlər src/data/navigation.js-dəki NAV_GROUPS-dan gəlir.
 // • Qruplar açılıb-bağlanır; istifadəçinin seçimi localStorage
-//   "qm_sidenav_groups_v2" açarında yadda qalır (try/catch). Susmaya görə
+//   "qm_sidenav_groups_v2" açarında yadda qalır (try/catch). Tam menyuda susmaya görə
 //   HAMISI açıqdır (sahibin qərarı: "hər şey açıq olsun") — istifadəçi
 //   istədiyini yığa bilər, seçimi növbəti gəlişdə də qalır.
 // • Bəndlər həqiqi <a href> linkləridir (Ctrl/orta klik yeni tabda açır,
@@ -45,6 +45,11 @@
 //   ↑/↓ ilə nəticələr arasında, Enter birincini açır, Esc təmizləyir.
 // • Yaddaş yalnız mount-dan sonra oxunur (prerender / ilk render boşdur), boyamadan əvvəl —
 //   əsas siyahı yerindən oynamır; bloklar yumşaq görünür ("hərəkəti azalt"da — animasiyasız).
+//
+// Sadə menyu (2026-12-21; susmaya görə, utils/navMode): öndə 10 əsas bölmə (data/navigation → NAV_ESSENTIALS),
+// qalan bütün qruplar bir «Kəşf et» başlığının içində (susmaya görə yığılı; içindəki qruplar da). Heç bir link
+// itmir — DOM-da qalır, süzgəc hamısını tapır, cari səhifə «Kəşf et»dədirsə o və qrupu özü açılır.
+// «Tam menyunu göstər» — əvvəlki görünüş; seçim cihazda yadda qalır.
 // ═══════════════════════════════════════════════════════
 
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
@@ -52,7 +57,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLang } from '../contexts/LangContext'
 import { applyUiDict } from '../i18n/load'
 import { brandName } from '../config/brand'
-import { NAV_GROUPS, NAV_ITEMS, navGroupOf } from '../data/navigation'
+import { NAV_GROUPS, NAV_ITEMS, NAV_ESSENTIALS, navGroupOf } from '../data/navigation'
 import useNavPersonal from '../hooks/useNavPersonal'
 import useMedia from '../hooks/useMedia'
 import { createRowStore, ACTIVE, OPEN } from '../utils/navRowStore'
@@ -60,6 +65,7 @@ import {
   archivedSet, pinnedList, isPinned, setPinned, setArchived, movePinned,
   recentKeys, buildFilterIndex, filterKeys, MAX_PINS, MAX_RECENT, SHOW_RECENT,
 } from '../utils/navPersonal'
+import { readNavMode, writeNavMode, readDisc, writeDisc, discFor, DISCOVER_KEY, NAV_MODE_EVENT, NAV_MODE_KEY } from '../utils/navMode'
 import { pathFor, parsePath, hasPageInLang, EXTRA_LANGS, EXTRA_CODES } from '../seo/routes'
 import { isOverlayEntry } from '../utils/useBackToClose'
 import Icon, { BrandMark } from './Icon'
@@ -72,6 +78,8 @@ import { useAuthUser } from '../api/userSession'
 // D dəstəsi: "Yeni" nişanı (yalnız mount-dan sonra) və bələdçi tur
 import { useNewBadges } from '../utils/whatsNewSeen'
 import { openTour } from '../utils/tour'
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 // Açar "v2"-dir: sahibin qərarı ilə susmaya görə BÜTÜN qruplar açıq oldu.
 // Köhnə açarda (qm_sidenav_groups) yalnız bir qrup yazılmışdı — onu oxusaydıq,
@@ -99,6 +107,8 @@ const EXPAND_MS = 320
 
 // «Arxiv» qrupunun açarı (NAV_GROUPS-da yoxdur — həmişə ən aşağıda, susmaya görə yığılı)
 const ARCHIVE_KEY = 'archive'
+const GROUP_KEYS = NAV_GROUPS.map(g => g.key)
+const ESSENTIAL = new Set(NAV_ESSENTIALS)
 const ITEM_BY_KEY = Object.fromEntries(NAV_ITEMS.map(it => [it.key, it]))
 // Toxunma ekranında uzun basma (ms) və barmağın "tərpənmədi" sayılan yolu (px)
 const LONG_PRESS_MS = 500
@@ -289,6 +299,11 @@ const LABELS = {
     a11y: 'Əlçatanlıq',
     tour: 'Burada nə edə bilərəm?',
     isNew: 'Yeni',
+    discover: 'Kəşf et',
+    toFull: 'Tam menyunu göstər',
+    toSimple: 'Sadə menyuya keç',
+    isFull: 'Tam menyu göstərilir',
+    isSimple: 'Sadə menyu göstərilir',
   },
   en: {
     sections: 'Sections',
@@ -307,6 +322,11 @@ const LABELS = {
     a11y: 'Accessibility',
     tour: 'What can I do here?',
     isNew: 'New',
+    discover: 'Discover',
+    toFull: 'Show the full menu',
+    toSimple: 'Switch to the simple menu',
+    isFull: 'Full menu shown',
+    isSimple: 'Simple menu shown',
   },
   ru: {
     sections: 'Разделы',
@@ -325,6 +345,11 @@ const LABELS = {
     a11y: 'Доступность',
     tour: 'Что здесь можно делать?',
     isNew: 'Новое',
+    discover: 'Обзор',
+    toFull: 'Показать полное меню',
+    toSimple: 'Перейти к простому меню',
+    isFull: 'Показано полное меню',
+    isSimple: 'Показано простое меню',
   },
   ar: {
     sections: 'الأقسام',
@@ -343,6 +368,11 @@ const LABELS = {
     a11y: 'إمكانية الوصول',
     tour: 'ماذا يمكنني أن أفعل هنا؟',
     isNew: 'جديد',
+    discover: 'اكتشف',
+    toFull: 'عرض القائمة الكاملة',
+    toSimple: 'التبديل إلى القائمة المبسّطة',
+    isFull: 'تُعرض القائمة الكاملة',
+    isSimple: 'تُعرض القائمة المبسّطة',
   },
   tr: {
     sections: 'Bölümler',
@@ -361,6 +391,11 @@ const LABELS = {
     a11y: 'Erişilebilirlik',
     tour: 'Burada neler yapabilirim?',
     isNew: 'Yeni',
+    discover: 'Keşfet',
+    toFull: 'Tam menüyü göster',
+    toSimple: 'Sade menüye geç',
+    isFull: 'Tam menü gösteriliyor',
+    isSimple: 'Sade menü gösteriliyor',
   },
 }
 
@@ -738,6 +773,25 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     return set
   })
 
+  // Sadə / tam menyu — yaddaş mount-dan sonra, boyamadan əvvəl oxunur (ilk render — sadə; prerender ilə eyni)
+  const [navMode, setNavMode] = useState('simple')
+  const simple = navMode === 'simple'
+  // Sadə menyuda açıq olanlar: «Kəşf et» və içindəki qruplar (+ cari səhifənin yeri)
+  const [disc, setDisc] = useState(() => new Set(discFor(currentPage, navGroupOf(currentPage), NAV_ESSENTIALS)))
+  useIsoLayoutEffect(() => {
+    setNavMode(readNavMode())
+    setDisc(prev => new Set([...prev, ...readDisc(GROUP_KEYS)]))
+    const on = (e) => { if (e.type === NAV_MODE_EVENT || e.key === NAV_MODE_KEY || e.key == null) setNavMode(e.detail || readNavMode()) }
+    window.addEventListener(NAV_MODE_EVENT, on)
+    window.addEventListener('storage', on)
+    return () => { window.removeEventListener(NAV_MODE_EVENT, on); window.removeEventListener('storage', on) }
+  }, [])
+  // Cari səhifə görünsün (yaddaşa yazılmır)
+  const revealDisc = (key) => {
+    const need = archived.has(key) ? [] : discFor(key, navGroupOf(key), NAV_ESSENTIALS)
+    setDisc(prev => (need.every(k => prev.has(k)) ? prev : new Set([...prev, ...need])))
+  }
+
   // Menyu: vizual açıq vəziyyət bir kadr gecikir ki, ilk mount-da da
   // (open=true ilə) kənardan sürüşüb gəlmə animasiyası görünsün
   const [shown, setShown] = useState(false)
@@ -892,9 +946,11 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     if (currentGroup) {
       setExpanded(prev => (prev.has(currentGroup) ? prev : new Set(prev).add(currentGroup)))
     }
+    revealDisc(currentPage)
     if (!isRail) return undefined
     const t = window.setTimeout(() => revealCurrent(bodyRef.current), EXPAND_MS)
     return () => window.clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentGroup, currentPage, isRail])
 
   // ── Yan panel: cari sətrin qızılı göstəricisi SÜRÜŞÜR ──
@@ -908,7 +964,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     const measure = () => {
       const box = bodyRef.current
       const cur = box?.querySelector('.qm-sn-group.is-expanded .qm-sn-item.is-current')
-      if (!cur || !cur.offsetHeight) { setInd(p => (p.on ? { ...p, on: false } : p)); return }
+      if (!cur || !cur.offsetHeight || window.getComputedStyle(cur).visibility === 'hidden') { setInd(p => (p.on ? { ...p, on: false } : p)); return }
       // Qutunun məzmununa nisbətən (sürüşmə də nəzərə alınır)
       const b = box.getBoundingClientRect()
       const r = cur.getBoundingClientRect()
@@ -921,7 +977,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     const t2 = window.setTimeout(measure, 900)
     return () => { window.clearTimeout(t1); window.clearTimeout(t2) }
     // prefs/recent/filtering: bərkidilənlər, son açılanlar və süzgəc sətirlərin yerini dəyişir
-  }, [isRail, currentPage, expanded, lang, prefs, recent, filtering])
+  }, [isRail, currentPage, expanded, disc, navMode, lang, prefs, recent, filtering])
   useEffect(() => {
     if (!ind.instant || !ind.on) return undefined
     const r = requestAnimationFrame(() => setInd(p => ({ ...p, instant: false })))
@@ -958,6 +1014,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     if (currentGroup) {
       setExpanded(prev => (prev.has(currentGroup) ? prev : new Set(prev).add(currentGroup)))
     }
+    revealDisc(currentPage)
 
     let raf2 = 0
     const raf1 = requestAnimationFrame(() => {
@@ -1038,6 +1095,21 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     else next.add(key)
     writeStoredGroups([...next])
     setExpanded(next)
+  }
+
+  // Sadə menyuda «Kəşf et» və onun qrupları
+  const toggleDisc = (key) => {
+    const next = new Set(disc)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    writeDisc(next)
+    setDisc(next)
+  }
+  const switchMode = () => {
+    const next = simple ? 'full' : 'simple'
+    writeNavMode(next)
+    setNavMode(next)
+    setStatus(next === 'full' ? l.isFull : l.isSimple)
   }
 
   const onItemClick = (e, key) => {
@@ -1188,6 +1260,12 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     if (!isRail) handOffFocus()
     openTour()
   }
+  const modeBtn = (
+    <button type="button" className="qm-sn-mode" onClick={switchMode} data-testid="sn-mode">
+      <Icon name={simple ? 'list' : 'compass'} size={16} />
+      <span>{simple ? l.toFull : l.toSimple}</span>
+    </button>
+  )
   const tourBtn = (
     <button type="button" className="qm-sn-tour" onClick={startTour} aria-haspopup="dialog">
       <Icon name="tour" size={18} />
@@ -1285,8 +1363,8 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     )
   }
 
-  const renderGroup = (key, label, items, gi, block = 'g', badge = null) => {
-    const isOpen = expanded.has(key)
+  const renderGroup = (key, label, items, gi, block = 'g', badge = null, inDisc = false) => {
+    const isOpen = (inDisc ? disc : expanded).has(key)
     const hasCurrent = items.some(it => it.key === currentPage)
     const listId = `qm-sn-${mode}-${key}`
     return (
@@ -1301,7 +1379,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
             className="qm-sn-group-btn"
             aria-expanded={isOpen}
             aria-controls={listId}
-            onClick={() => toggleGroup(key)}
+            onClick={() => (inDisc ? toggleDisc(key) : toggleGroup(key))}
           >
             <span className="qm-sn-group-label">{label}</span>
             {badge}
@@ -1334,6 +1412,33 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     )
   }
 
+  // Sadə menyu: bir başlıq, içində bütün qruplar (əsas bölmələr və arxivdəkilər çıxılıb)
+  const renderDiscover = () => {
+    const isOpen = disc.has(DISCOVER_KEY)
+    const inside = NAV_GROUPS.map(g => ({ g, items: g.items.filter(it => !ESSENTIAL.has(it.key) && !archived.has(it.key)) })).filter(x => x.items.length)
+    const hasCurrent = inside.some(x => x.items.some(it => it.key === currentPage))
+    const wrapId = `qm-sn-${mode}-discover`
+    return (
+      <div key={DISCOVER_KEY} className={`qm-sn-disc${isOpen ? ' is-open' : ''}`} data-testid="sn-discover">
+        <GroupHeading className="qm-sn-group-h">
+          <button type="button" className="qm-sn-group-btn qm-sn-disc-btn" aria-expanded={isOpen} aria-controls={wrapId} onClick={() => toggleDisc(DISCOVER_KEY)}>
+            <span className="qm-sn-item-icon" aria-hidden="true"><Icon name="compass" size={18} /></span>
+            <span className="qm-sn-group-label">{l.discover}</span>
+            {hasCurrent && !isOpen && <span className="qm-sn-group-dot" aria-hidden="true" />}
+            <svg className="qm-sn-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+        </GroupHeading>
+        <div className="qm-sn-disc-wrap" id={wrapId}>
+          <div className="qm-sn-disc-in">
+            {inside.map(({ g, items }, gi) => renderGroup(g.key, pickUi(g.label, lang) || g.label.en, items, gi, 'g', null, true))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   let groups
   if (filtering) {
     // Süzgəc: bütün bölmələr (arxivdəkilər də) bir düz siyahıda, menyunun sırası ilə
@@ -1353,11 +1458,14 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
     groups = [
       renderShelf('pin', pl.mine, pins),
       renderShelf('rec', pl.recent, recents),
-      ...NAV_GROUPS.map((group, gi) => {
+      ...(simple ? [
+        renderGroup('main', pickUi(NAV_GROUPS[0].label, lang) || NAV_GROUPS[0].label.en, NAV_ESSENTIALS.filter(k => !archived.has(k)).map(k => ITEM_BY_KEY[k]), 0),
+        renderDiscover(),
+      ] : NAV_GROUPS.map((group, gi) => {
         const items = group.items.filter(it => !archived.has(it.key))
         if (!items.length) return null
         return renderGroup(group.key, pickUi(group.label, lang) || group.label.en, items, gi)
-      }),
+      })),
       archivedItems.length > 0 && renderGroup(
         ARCHIVE_KEY, pl.archive, archivedItems, NAV_GROUPS.length, 'arc',
         <span className="qm-sn-count" aria-hidden="true">{archivedItems.length}</span>,
@@ -1451,7 +1559,8 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
             aria-hidden="true"
           />
           {groups}
-          {!filtering && tourBtn}
+          {!filtering && modeBtn}
+            {!filtering && tourBtn}
         </div>
         {/* Hesab — 1024–1439px (başlıqda yer azdır, orada düymə ≥1440px-dədir; SideNav.css) */}
         <div className="qm-sn-rail-foot">
@@ -1557,6 +1666,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
           {/* ── Qruplar ── */}
           <nav className="qm-sn-body" ref={bodyRef} aria-label={l.sections} {...bodyEvents}>
             {groups}
+            {!filtering && modeBtn}
             {!filtering && tourBtn}
           </nav>
 

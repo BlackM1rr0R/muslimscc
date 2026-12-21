@@ -28,6 +28,8 @@ const EXCLUDE_PREFIXES = [
 ]
 const EXCLUDE_KEYS = new Set([
   'muslim_cc_push_endpoint', 'muslim_cc_push_asr',    // bu cihazın bildiriş ünvanı + serverə gedən əsr əmsalı (api/push)
+  'muslim_cc_push_seen',                              // serverə gedən son açılış günü (api/push → syncPushSeen)
+  'qm_sidenav_mode_v1', 'qm_sidenav_disc_v1', 'five_min_v1',  // menyunun görünüşü, «Bu gün 5 dəqiqə» — yalnız bu cihaz
   'last_azan_notif', 'muslim_cc_aichat_rate',          // vaxt damğaları / limit
   'muslim_cc_landing_path', 'muslim_cc_visit_count',
   'muslim_cc_pwa_installed', 'install_dismissed',

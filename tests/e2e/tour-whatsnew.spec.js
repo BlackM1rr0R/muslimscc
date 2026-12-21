@@ -55,6 +55,10 @@ test('/whats-new: tarixli siyahı, keçidlər, "Yeni" nişanı açılandan sonra
 
 test.describe('menyuda "Yeni" nişanı', () => {
   test.skip(!BEDTIME_FRESH, '"bedtime" artıq 30 gündən köhnədir')
+  // Sətir «Kəşf et»in içindədir — nişan burada tam menyuda yoxlanılır (sadə menyu — navigation.spec.js)
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('qm_sidenav_mode_v1', 'full'))
+  })
 
   test('yan panel (desktop): nişan görünür, linkin adı dəyişmir, açandan sonra itir', async ({ page, isMobile }) => {
     test.skip(isMobile, 'yalnız desktop')
@@ -229,6 +233,16 @@ test.describe('ilk gəliş təklifi', () => {
     await offer.getByRole('button', { name: 'No, thanks' }).click()
     await expect(offer).toHaveCount(0)
     expect(await store(page, 'qm_tour_v1')).toMatchObject({ offered: true, dismissed: true })
+  })
+
+  test('ana səhifədə ilk qurulum varsa tur təklif olunmur (yalnız biri)', async ({ page }) => {
+    test.setTimeout(45_000)
+    await page.addInitScript(() => { try { localStorage.removeItem('home_nudge_v1') } catch { /* */ } })
+    await page.goto('/en')
+    await settle(page)
+    await expect(page.getByTestId('home-path')).toBeVisible({ timeout: 15_000 })
+    await page.waitForTimeout(4_000)   // OFFER_DELAY_MS = 3000
+    await expect(page.getByTestId('tour-offer')).toHaveCount(0)
   })
 
   test('"Start the tour" turu açır', async ({ page }) => {

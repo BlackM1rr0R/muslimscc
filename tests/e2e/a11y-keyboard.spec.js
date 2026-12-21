@@ -160,7 +160,7 @@ test('namaz səhifəsi: saat və geri sayım bütöv dəyər kimi oxunur (rəqə
 
 // WCAG 2.2 AA (target-size daxil) + moderate landmark qaydaları — yeni / auditdə düzəldilmiş səhifələr.
 // Yan paneldəki (rail) sətirlər sürüşən qutunun kənarında "qismən örtülü" sayılır — axe-nin
-// sürüşmə konteynerində yalan nəticəsi; onlar 34px-dir, ona görə yalnız rail sətirləri süzülür.
+// sürüşmə konteynerində yalan nəticəsi; onlar 34px («Kəşf et» 44px) -dir, ona görə yalnız rail sətirləri süzülür.
 const WCAG22 = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 const NEW_PAGES = ['/', '/ar', '/prayer', '/qibla', '/dhikr', '/road-to-ramadan', '/last-ten-nights', '/trust-box', '/janaza',
   '/prayer-rooms', '/volunteers', '/share', '/ar/hisnul-muslim/28-10', '/quran/1-al-faatiha', '/ar/quran/1-al-faatiha']
@@ -176,7 +176,7 @@ for (const theme of ['light', 'dark']) {
       const bad = violations
         .filter(v => v.impact === 'critical' || v.impact === 'serious' || ['landmark-unique', 'heading-order', 'empty-table-header'].includes(v.id))
         .flatMap(v => v.nodes
-          .filter(n => !(v.id === 'target-size' && /qm-sn-item/.test(n.html)))
+          .filter(n => !(v.id === 'target-size' && /qm-sn-(item|disc-btn)/.test(n.html)))
           .map(n => `${v.id} · ${n.target.join(' ')} — ${n.html.slice(0, 100)}`))
       expect(bad).toEqual([])
     })

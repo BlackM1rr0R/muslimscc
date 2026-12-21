@@ -1,164 +1,134 @@
 // ═══════════════════════════════════════════════════════
-// DayStories (v5.9) — ana səhifə: günün ayəsi, hədisi, duası və zikri "story" kimi
+// DayStories — «Bu gün 5 dəqiqə» (2026-12-21): bir ayə → bir hədis → bir zikr → «bu günlük bəsdir»
 //
-//   <DayStories lang="az" />
+// Əvvəlki «Günün hekayələri» baxışının (v5.9) yerinə: eyni tam ekran baxış, amma sakit —
+// avtomatik keçid yoxdur, sonda BİTİR: növbəti təklif, sıra (streak), say və ya bildiriş yoxdur.
 //
-// • Məzmun — günün zolağının özü (DailyReminderBar → buildDailyItems: QUOTES, DUAS_DATA,
-//   DHIKRS — mənbələri ilə). Yeni dini mətn YOXDUR; mənbə adı dilə görə (localizeSource).
-// • Dairələr: baxılmayan — qızılı halqa, baxılan — boz (bu gün üçün, localStorage).
-// • Baxış: tam ekran, yuxarıda irəliləmə xətləri, 8 s sonra növbəti; sol/sağ yarıya toxun —
-//   əvvəlki/növbəti, basıb saxla — pauza, aşağı sürüşdür / Esc — bağla, ←/→ klaviatura.
-// • Hərəkət azaldılıbsa — avtomatik keçid yoxdur (yalnız toxunuşla).
+// • Məzmun — «Günün oxusu» blokunun öz elementləri (components/home/DailyRead → buildDailyRead),
+//   burada kəsilmədən, bütöv; mənbə sətri və HadeethEnc istinadı ilə. Yeni dini mətn YOXDUR.
+// • Zikr — həmin blokun sayğacı (eyni yaddaş): say hər iki yerdə eynidir; hədəfə çatmaq şərt deyil.
+// • Brauzerin <dialog>-u: fokus tələsi, Esc; telefonda Geri bağlayır (utils/useBackToClose).
+// • Bu gün bitibsə, girişdəki düymədə ✓ ('five_min_v1' = günün nömrəsi; yalnız bu cihaz).
 // ═══════════════════════════════════════════════════════
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../Icon'
+import AyahAudio from '../AyahAudio'
+import { HeCredit, HeNone } from '../HeCredit'
 import { pickUi } from '../../utils/uiText'
-import { pathFor } from '../../seo/routes'
-import { buildDailyItems, dayNumber } from '../DailyReminderBar'
-import { readDailyPools } from '../../utils/dailyPoolsStore'
 import { localizeSource } from '../../utils/sourceNames'
+import { useBackToClose } from '../../utils/useBackToClose'
 import '../../styles/DayStories.css'
 
 const T = {
-  az: { aria: 'Günün hekayələri', ayah: 'Ayə', hadith: 'Hədis', dua: 'Dua', dhikr: 'Zikr', close: 'Bağla', open: 'Bölməni aç', share: 'Paylaş', copied: 'Kopyalandı', of: '{a} / {b}', today: 'Bu gün' },
-  en: { aria: 'Stories of the day', ayah: 'Ayah', hadith: 'Hadith', dua: 'Dua', dhikr: 'Dhikr', close: 'Close', open: 'Open the section', share: 'Share', copied: 'Copied', of: '{a} / {b}', today: 'Today' },
-  ru: { aria: 'Истории дня', ayah: 'Аят', hadith: 'Хадис', dua: 'Дуа', dhikr: 'Зикр', close: 'Закрыть', open: 'Открыть раздел', share: 'Поделиться', copied: 'Скопировано', of: '{a} / {b}', today: 'Сегодня' },
-  ar: { aria: 'قصص اليوم', ayah: 'آية', hadith: 'حديث', dua: 'دعاء', dhikr: 'ذكر', close: 'إغلاق', open: 'افتح القسم', share: 'مشاركة', copied: 'تم النسخ', of: '{a} / {b}', today: 'اليوم' },
-  tr: { aria: 'Günün hikâyeleri', ayah: 'Âyet', hadith: 'Hadis', dua: 'Dua', dhikr: 'Zikir', close: 'Kapat', open: 'Bölümü aç', share: 'Paylaş', copied: 'Kopyalandı', of: '{a} / {b}', today: 'Bugün' },
+  az: {
+    title: 'Bu gün 5 dəqiqə', close: 'Bağla', next: 'Növbəti', back: 'Geri', finish: 'Bitir', step: (a, b) => `${a} / ${b}`,
+    kind: { ayah: 'Günün ayəsi', hadith: 'Günün hədisi', dhikr: 'Günün zikri' },
+    tap: 'Saymaq üçün toxunun', endTitle: 'Bu günlük bəsdir', endText: 'Bir ayə, bir hədis və bir zikr — günün payı tamamdır. Allah qəbul etsin.', endClose: 'Bağla',
+  },
+  en: {
+    title: '5 minutes today', close: 'Close', next: 'Next', back: 'Back', finish: 'Finish', step: (a, b) => `${a} of ${b}`,
+    kind: { ayah: 'Verse of the day', hadith: 'Hadith of the day', dhikr: 'Dhikr of the day' },
+    tap: 'Tap to count', endTitle: 'That is enough for today', endText: 'One verse, one hadith and one dhikr — today’s portion is complete. May Allah accept it.', endClose: 'Close',
+  },
+  ru: {
+    title: '5 минут сегодня', close: 'Закрыть', next: 'Далее', back: 'Назад', finish: 'Завершить', step: (a, b) => `${a} из ${b}`,
+    kind: { ayah: 'Аят дня', hadith: 'Хадис дня', dhikr: 'Зикр дня' },
+    tap: 'Нажмите, чтобы считать', endTitle: 'На сегодня достаточно', endText: 'Один аят, один хадис и один зикр — доля этого дня завершена. Да примет Аллах.', endClose: 'Закрыть',
+  },
+  ar: {
+    title: '5 دقائق اليوم', close: 'إغلاق', next: 'التالي', back: 'رجوع', finish: 'إنهاء', step: (a, b) => `${a} من ${b}`,
+    kind: { ayah: 'آية اليوم', hadith: 'حديث اليوم', dhikr: 'ذكر اليوم' },
+    tap: 'اضغط للعدّ', endTitle: 'هذا يكفي لليوم', endText: 'آية وحديث وذكر — اكتمل نصيب هذا اليوم. تقبّل الله منك.', endClose: 'إغلاق',
+  },
+  tr: {
+    title: 'Bugün 5 dakika', close: 'Kapat', next: 'Sonraki', back: 'Geri', finish: 'Bitir', step: (a, b) => `${a} / ${b}`,
+    kind: { ayah: 'Günün ayeti', hadith: 'Günün hadisi', dhikr: 'Günün zikri' },
+    tap: 'Saymak için dokunun', endTitle: 'Bugünlük bu kadar yeter', endText: 'Bir ayet, bir hadis ve bir zikir — bugünün payı tamamlandı. Allah kabul etsin.', endClose: 'Kapat',
+  },
 }
-const ICON = { ayah: 'quran', hadith: 'hadith', dua: 'duas', dhikr: 'dhikr' }
-const DUR = 8000
-const seenKey = (day) => `stories_seen:${day}`
-const readSeen = (day) => { try { return new Set(JSON.parse(localStorage.getItem(seenKey(day)) || '[]')) } catch { return new Set() } }
-const reducedNow = () => {
-  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-motion-user') } catch { return false }
-}
+const KINDS = ['ayah', 'hadith', 'dhikr']
+const ICON = { ayah: 'quran', hadith: 'hadith', dhikr: 'dhikr' }
 
-function Viewer({ items, start, lang, t, onClose, onSeen }) {
-  const [i, setI] = useState(start)
-  const [paused, setPaused] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const auto = useMemo(() => !reducedNow(), [])
-  const barRef = useRef(null)
-  const closeRef = useRef(null)
-  const touch = useRef(null)
-  const navigate = useNavigate()
-  const it = items[i]
+/**
+ * items — buildDailyRead nəticəsi; count / target / onTap — DailyRead-in zikr sayğacı;
+ * onDone — sona çatanda (bir dəfə); onClose — bağlananda.
+ */
+export default function DayStories({ items, lang, trLang = lang, count, target, onTap, onDone, onClose }) {
+  const t = pickUi(T, lang, 'en')
+  const ref = useRef(null)
+  const headRef = useRef(null)
+  const bodyRef = useRef(null)
+  const [i, setI] = useState(0)
+  // Hansı elementlər var — açılış anında (hədis chunk-ı yüklənməyibsə o addım yoxdur)
+  const [kinds] = useState(() => KINDS.filter((k) => items[k]))
+  const end = i >= kinds.length
+  const kind = kinds[i]
+  const it = end ? null : items[kind]
+  useBackToClose(true, onClose)
 
-  const next = useCallback(() => setI(x => { if (x >= items.length - 1) { onClose(); return x } return x + 1 }), [items.length, onClose])
-  const prev = useCallback(() => setI(x => Math.max(0, x - 1)), [])
-  useEffect(() => { onSeen(items[i].type); setCopied(false) }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  // İrəliləmə: CSS animasiyası (transform: scaleX) — bitəndə növbəti
   useEffect(() => {
-    const el = barRef.current
-    if (!el || !auto) return undefined
-    const onEnd = () => next()
-    el.addEventListener('animationend', onEnd)
-    return () => el.removeEventListener('animationend', onEnd)
-  }, [i, auto, next])
+    const d = ref.current
+    if (d && !d.open) { try { d.showModal() } catch { d.setAttribute('open', '') } }
+    const onCancel = (e) => { e.preventDefault(); onClose() }
+    d?.addEventListener('cancel', onCancel)
+    return () => d?.removeEventListener('cancel', onCancel)
+  }, [onClose])
 
+  // Hər addımda fokus başlığa (ekran oxuyucu yeni məzmunu oxusun), mətn yuxarıdan başlasın
   useEffect(() => {
-    closeRef.current?.focus({ preventScroll: true })
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
-      else if (e.key === 'ArrowRight') (lang === 'ar' ? prev : next)()
-      else if (e.key === 'ArrowLeft') (lang === 'ar' ? next : prev)()
-    }
-    window.addEventListener('keydown', onKey)
-    const ov = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ov }
-  }, [lang, next, prev, onClose])
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
+    headRef.current?.focus({ preventScroll: true })
+  }, [i])
 
-  const onTap = (e) => {
-    if (e.target.closest('a, button')) return
-    const r = e.currentTarget.getBoundingClientRect()
-    const left = (e.clientX - r.left) < r.width * 0.35
-    const back = lang === 'ar' ? !left : left
-    back ? prev() : next()
-  }
-  const src = it.source ? localizeSource(it.source, lang) : ''
-  const share = async () => {
-    const url = `${window.location.origin}${pathFor(it.page, lang)}`
-    const text = `${it.ar}${it.text ? `\n\n${it.text}` : ''}${src ? `\n— ${src}` : ''}`
-    try { if (navigator.share) { await navigator.share({ text, url }); return } } catch (e) { if (e?.name === 'AbortError') return }
-    try { await navigator.clipboard.writeText(`${text}\n${url}`); setCopied(true) } catch { /* */ }
+  const next = () => {
+    if (i + 1 >= kinds.length) onDone?.()
+    setI(i + 1)
   }
 
-  return createPortal(
-    <div className={`dst dst--${it.type}${paused ? ' is-paused' : ''}`} role="dialog" aria-modal="true" aria-label={t.aria} data-testid="story-viewer"
-      onPointerDown={(e) => { touch.current = { y: e.clientY, t: Date.now() }; setPaused(true) }}
-      onPointerUp={(e) => {
-        setPaused(false)
-        const s = touch.current; touch.current = null
-        if (s && e.clientY - s.y > 90) { onClose(); return }
-        if (s && Date.now() - s.t < 300) onTap(e)
-      }}
-      onPointerCancel={() => setPaused(false)}>
-      <div className="dst__bg" aria-hidden="true"><i /><i /></div>
-      <div className="dst__bars" aria-hidden="true">
-        {items.map((x, k) => (
-          <span key={x.type} className="dst__bar">
-            <b ref={k === i ? barRef : undefined} key={`${k}-${i}`} className={k < i ? 'is-done' : k === i ? (auto ? 'is-run' : 'is-done') : ''} style={{ animationDuration: `${DUR}ms` }} />
-          </span>
-        ))}
-      </div>
-      <header className="dst__top">
-        <span className="dst__kind"><Icon name={ICON[it.type]} size={18} /> {t[it.type]} · {t.today}</span>
-        <span className="dst__count ui-num">{t.of.replace('{a}', i + 1).replace('{b}', items.length)}</span>
-        <button type="button" ref={closeRef} className="dst__x" onClick={onClose} aria-label={t.close}><Icon name="close" size={20} /></button>
-      </header>
-      <div className="dst__body" key={i} aria-live="polite">
-        {it.ar && <p className="dst__ar" lang="ar" dir="rtl">{it.ar}</p>}
-        {it.name && <p className="dst__name">{it.name}</p>}
-        {it.text && <p className="dst__tr">{it.text}</p>}
-        {src && <p className="dst__src">{src}</p>}
-      </div>
-      <footer className="dst__foot">
-        <a className="ui-btn ui-btn--inverse ui-btn--sm" href={pathFor(it.page, lang)}
-          onClick={(e) => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onClose(); navigate(pathFor(it.page, lang)); window.scrollTo(0, 0) }}>{t.open} <Icon name="arrow" size={16} className="ui-flip-rtl" /></a>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm dst__share" onClick={share}><Icon name={copied ? 'check' : 'share'} className="ui-btn__icon" />{copied ? t.copied : t.share}</button>
-      </footer>
-    </div>,
-    document.body,
-  )
-}
-
-export default function DayStories({ lang = 'az' }) {
-  const t = pickUi(T, lang)
-  // Cari dilin hovuzları (zolaqla ortaq yaddaş); hələ yoxdursa — Suspense yer tutucusu (HomePage)
-  const pools = readDailyPools(lang)
-  const day = useMemo(() => dayNumber(), [])
-  const items = useMemo(() => buildDailyItems(lang, day, null, pools).filter(x => ICON[x.type]).slice(0, 4), [lang, day, pools])
-  const [seen, setSeen] = useState(() => new Set())
-  const [open, setOpen] = useState(-1)
-  useEffect(() => { setSeen(readSeen(day)) }, [day])
-  const markSeen = useCallback((type) => {
-    setSeen(s => {
-      if (s.has(type)) return s
-      const n = new Set(s); n.add(type)
-      try { localStorage.setItem(seenKey(day), JSON.stringify([...n])) } catch { /* */ }
-      return n
-    })
-  }, [day])
-  const close = useCallback(() => setOpen(-1), [])
-  if (!items.length) return null
   return (
-    <nav className="dsr" aria-label={t.aria} data-testid="day-stories">
-      <ul className="dsr__list">
-        {items.map((x, k) => (
-          <li key={x.type}>
-            <button type="button" className={`dsr__bubble dsr__bubble--${x.type}${seen.has(x.type) ? ' is-seen' : ''}`} onClick={() => setOpen(k)}>
-              <span className="dsr__ring" aria-hidden="true"><span className="dsr__in"><Icon name={ICON[x.type]} size={24} /></span></span>
-              <span className="dsr__label">{t[x.type]}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {open >= 0 && <Viewer items={items} start={open} lang={lang} t={t} onClose={close} onSeen={markSeen} />}
-    </nav>
+    <dialog ref={ref} className="ui-dialog dst" aria-labelledby="dst-ttl" data-testid="five-minutes" data-step={end ? 'end' : kind}>
+      <header className="dst__top">
+        <p className="dst__name"><Icon name="clock" size={18} /> {t.title}</p>
+        {!end && <span className="dst__count ui-num">{t.step(i + 1, kinds.length)}</span>}
+        <button type="button" className="ui-icon-btn dst__x" onClick={onClose} aria-label={t.close} title={t.close}><Icon name="close" size={20} /></button>
+      </header>
+      <div className="dst__bars" aria-hidden="true">
+        {kinds.map((k, n) => <span key={k} className={n < i || end ? 'is-done' : n === i ? 'is-on' : ''} />)}
+      </div>
+      <div className="dst__body" ref={bodyRef}>
+        {end ? (
+          <div className="dst__end" data-testid="five-end">
+            <span className="dst__end-ic" aria-hidden="true"><Icon name="moonStar" size={34} /></span>
+            <h2 id="dst-ttl" ref={headRef} tabIndex={-1} className="dst__end-ttl">{t.endTitle}</h2>
+            <p className="dst__end-tx">{t.endText}</p>
+            <button type="button" className="ui-btn ui-btn--primary" onClick={onClose} data-testid="five-close">{t.endClose}</button>
+          </div>
+        ) : (
+          <article className="dst__item" key={kind}>
+            <h2 id="dst-ttl" ref={headRef} tabIndex={-1} className="dst__kind"><Icon name={ICON[kind]} size={18} /> {t.kind[kind]}</h2>
+            {it.name && kind === 'hadith' && <p className="dst__sub">{it.name}</p>}
+            {it.ar && <p className="ui-arabic dst__ar" lang="ar" dir="rtl">{it.ar}</p>}
+            {it.name && kind === 'dhikr' && <p className="dst__sub">{it.name}</p>}
+            {it.text && <p className="dst__tx">{it.text}</p>}
+            {it.source && <p className="dst__src">— {localizeSource(it.source, lang)}</p>}
+            {kind === 'hadith' && lang !== 'ar' && it.he && (it.text
+              ? <HeCredit lang={lang} trLang={trLang} id={it.he} className="dst__credit" />
+              : <HeNone lang={lang} className="dst__credit" />)}
+            {kind === 'ayah' && <AyahAudio refText={it.source} className="dst__listen" />}
+            {kind === 'dhikr' && (
+              <button type="button" className="dst__tap" onClick={onTap} data-testid="five-tap">
+                <b className="ui-num">{target ? `${count} / ${target}` : count}</b> <span>{t.tap}</span>
+              </button>
+            )}
+          </article>
+        )}
+      </div>
+      {!end && (
+        <footer className="dst__foot">
+          {i > 0 && <button type="button" className="ui-btn ui-btn--ghost" onClick={() => setI(i - 1)} data-testid="five-back">{t.back}</button>}
+          <button type="button" className="ui-btn ui-btn--primary dst__next" onClick={next} data-testid="five-next">{i + 1 >= kinds.length ? t.finish : t.next}</button>
+        </footer>
+      )}
+    </dialog>
   )
 }

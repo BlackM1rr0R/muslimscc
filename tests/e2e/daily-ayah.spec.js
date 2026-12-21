@@ -69,3 +69,18 @@ test('seçim reload-dan sonra yadda qalır', async ({ page, consoleProblems }) =
   await expect(panel.getByRole('switch', { name: /Günün ayəsi/ })).toHaveAttribute('aria-checked', 'false')
   expectCleanConsole(consoleProblems)
 })
+
+test('«Qaldığın yerdən davam et» — susmaya görə sönülü, şərti yazılıb, seçim yadda qalır', async ({ page, consoleProblems }) => {
+  await page.goto('/')
+  await settle(page)
+  let sw = (await openPanel(page)).getByRole('switch', { name: /Qaldığın yerdən davam et/ })
+  await expect(sw).toHaveAttribute('aria-checked', 'false')
+  await expect(sw).toHaveAccessibleName(/həftədə ən çoxu bir dəfə/i)
+  await sw.click()
+  await expect(sw).toHaveAttribute('aria-checked', 'true')
+  await page.reload()
+  await settle(page)
+  sw = (await openPanel(page)).getByRole('switch', { name: /Qaldığın yerdən davam et/ })
+  await expect(sw).toHaveAttribute('aria-checked', 'true')
+  expectCleanConsole(consoleProblems)
+})

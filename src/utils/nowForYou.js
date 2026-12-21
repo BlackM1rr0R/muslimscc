@@ -10,6 +10,7 @@
 //     tomorrow — { weekday, hijri } (sabah) — sabahkı oruc / cümə üçün
 //     ramadan  — { daysLeft, start } (utils/ramadanPrep.ramadanStatus — Ümmül-Qura) — Ramazana
 //                1…RAMADAN_SOON_DAYS gün qalanda "Ramazana N gün qaldı" → /road-to-ramadan
+//     goal     — ilk qurulumda / redaktorda seçilmiş məqsəd (utils/firstSetup): onun keçidi birinci olur
 //   → [{ id, page, param?, hash?, icon, reason: { kind, … } }]
 //
 // QAYDALAR:
@@ -58,12 +59,25 @@ function nextPrayer(secs, t) {
   return 'fajr'
 }
 
-export function pickNowItems({ secs, times, weekday, hijri, tomorrow, ramadan, max = 3 } = {}) {
+// Seçilmiş məqsəd (utils/firstSetup → home_nudge_v1.g) → daimi bir keçid; siyahıda həmişə birincidir
+export const GOAL_ITEMS = {
+  pray: { id: 'goalPray', page: 'tracker', icon: 'tracker' },
+  learnpray: { id: 'goalLearnpray', page: 'prayerguide', icon: 'prayerguide' },
+  quran: { id: 'goalQuran', page: 'quran', icon: 'quran' },
+  adhkar: { id: 'goalAdhkar', page: 'hisn', hash: 'adhkar', icon: 'dhikr' },
+  learn: { id: 'goalLearn', page: 'learn', icon: 'learn' },
+  new: { id: 'goalNew', page: 'newmuslim', icon: 'newmuslim' },
+}
+
+export function pickNowItems({ secs, times, weekday, hijri, tomorrow, ramadan, goal, max = 3 } = {}) {
   const t = fill(times)
   const s = Number.isFinite(secs) ? secs : 12 * H
   const out = []
   const add = (prio, item) => out.push({ prio, ...item })
   const hm = hijri?.month, hd = hijri?.day
+
+  // ── Seçilmiş məqsəd ──
+  if (Object.hasOwn(GOAL_ITEMS, goal || '')) add(5, { ...GOAL_ITEMS[goal], reason: { kind: 'goal' } })
 
   // ── Mövsüm ──
   if (hm === 9) {
@@ -94,7 +108,7 @@ export function pickNowItems({ secs, times, weekday, hijri, tomorrow, ramadan, m
   if (s >= t.isha || s < t.fajr) add(30, { id: 'bedtime', page: 'bedtime', icon: 'bedtime', reason: { kind: 'after', prayer: 'isha', at: t.isha } })
 
   // ── Ehtiyat: həmişə ən azı bir təklif ──
-  if (!out.length) {
+  if (!out.some((x) => x.reason.kind !== 'goal')) {
     const k = nextPrayer(s, t)
     add(90, { id: 'focus', page: 'focus', icon: 'focus', reason: { kind: 'next', prayer: k, at: t[k] } })
   }

@@ -126,3 +126,25 @@ describe('köhnə bildiriş açarı', () => {
     expect(mem.has(push.OLD_PUSH_KEY)).toBe(false)
   })
 })
+
+describe('syncPushSeen — «Qaldığın yerdən davam et»', () => {
+  const on = () => mem.set('muslim_cc_notif_prefs', JSON.stringify({ back: true }))
+  it('seçim sönülüdürsə (susmaya görə) və ya abunəlik yoxdursa heç nə göndərilmir', async () => {
+    mem.set(push.ENDPOINT_KEY, EP)
+    expect(await push.syncPushSeen()).toBe(false)
+    mem.clear(); on()
+    expect(await push.syncPushSeen()).toBe(false)
+    expect(calls).toHaveLength(0)
+  })
+  it('açıqdırsa gündə bir sorğu, yalnız gün; söndürəndə false gedir və açar silinir', async () => {
+    mem.set(push.ENDPOINT_KEY, EP); on()
+    expect(await push.syncPushSeen()).toBe(true)
+    expect(await push.syncPushSeen()).toBe(false)
+    expect(patches()).toHaveLength(1)
+    expect(patches()[0].body).toEqual({ endpoint: EP, prefs: { back: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) } })
+    await push.updateTokenPrefs({ back: false })
+    expect(patches()[1].body.prefs).toEqual({ back: false })
+    expect(mem.has(push.SEEN_SENT_KEY)).toBe(false)
+    expect(isBackupKey(push.SEEN_SENT_KEY)).toBe(false)
+  })
+})

@@ -120,3 +120,14 @@ describe('nowForYou: Ramazan geri sayımı (ana səhifə, 60 gün əvvəldən)',
     expect(r.length).toBeLessThanOrEqual(3)
   })
 })
+
+describe('nowForYou: seçilmiş məqsəd', () => {
+  it('məqsədin keçidi birincidir, vaxt təklifi də qalır; tanınmayan məqsəd nəzərə alınmır', () => {
+    const r = pickNowItems(base({ secs: at('06:10'), goal: 'learnpray' }))
+    expect(r[0]).toMatchObject({ id: 'goalLearnpray', page: 'prayerguide', reason: { kind: 'goal' } })
+    expect(r.map((x) => x.id)).toContain('morning')
+    expect(ids({ goal: 'adhkar' })).toEqual(['goalAdhkar', 'focus'])
+    expect(ids({ goal: 'toString' })).not.toContain(undefined)
+    expect(ids({ goal: 'x' })).toEqual(ids({}))
+  })
+})
