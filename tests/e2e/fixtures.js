@@ -372,7 +372,7 @@ export const test = base.extend({
     await page.route((u) => u.pathname === '/api/prayer.ics', (route) => route.fulfill({ contentType: 'text/calendar', body: 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//muslims.cc//e2e//EN\r\nEND:VCALENDAR\r\n' }))
     await page.route((u) => u.pathname === '/api/prayer.json', (route) => route.fulfill({ json: { days: [] } }))
     // Analitika mayakı və brauzer xəta hesabatı — klient navigator.webdriver-də göndərmir; yenə də canlıya getməsin
-    await page.route((u) => u.pathname === '/api/a' || u.pathname === '/api/client-error' || u.pathname === '/api/v', (route) => route.fulfill({ status: 204 }))
+    await page.route((u) => u.pathname === '/api/a' || u.pathname === '/api/client-error' || u.pathname === '/api/v' || u.pathname === '/api/q', (route) => route.fulfill({ status: 204 }))
     // Sayt sürəti (server/webVitals.js → GET /api/admin/vitals) — admin statistika bölməsinin altındakı panel
     await page.route((u) => u.pathname === '/api/admin/vitals', (route) => route.fulfill({ json: { days: 28, from: '2026-01-01', to: '2026-01-28', total: {}, groups: [], thresholds: { LCP: [2500, 4000], INP: [200, 500], CLS: [0.1, 0.25] } } }))
     await use(page)

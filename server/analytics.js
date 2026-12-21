@@ -28,11 +28,14 @@
 //      cəmlərdən, səhifə/ölçü siyahılarından çıxarılır; seriyada 0 + excluded:true,
 //      "excluded" massivində isə qeydə alınmış (sayılmayan) xam rəqəmlər göstərilir.
 //      Məlumat silinmir — gün geri qaytarıla bilər.
+//   • analytics_entries: gün × səhifə → həmin gün ziyarətçinin İLK açdığı səhifə sayı (giriş / daxili keçid payı üçün).
+//     Klientdən yeni məlumat ALINMIR: "bu gün ilk dəfə görünən heş" bayrağından çıxır, fərdi zəncir saxlanmır.
 //   • Saxlama müddəti: 400 gün (köhnə günlər avtomatik silinir).
 //
 // API:
 //   POST /api/a                    — mayak (sendBeacon), gövdə {p, r, l} → 204
 //   GET  /api/admin/analytics?from=YYYY-MM-DD&to=YYYY-MM-DD[&compare=1]  — yalnız admin
+//   GET  /api/admin/analytics/pages?days=28|90 — yalnız admin: bölmə üzrə istifadə (pagesUsage; bütün marşrutlar üçün)
 //        compare=1 → + prev (əvvəlki eyni uzunluqlu dövr) + pageSeries (top səhifələrin günlük baxışı)
 //
 // İstifadə (server.js):
@@ -80,6 +83,12 @@ const SCHEMA = `
     key   TEXT NOT NULL,
     count INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (day, kind, key)
+  ) WITHOUT ROWID;
+  CREATE TABLE IF NOT EXISTS analytics_entries (
+    day   TEXT NOT NULL,
+    path  TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, path)
   ) WITHOUT ROWID;
 `
 
@@ -208,6 +217,13 @@ function normalizePath(p) {
   return { path, lang }
 }
 
+/**
+ * Saxlanan yolların bölmə açarı (SQL): '/quran/2-al-baqara' → '/quran/*', '/quran' → '/quran'.
+ * Hesab alt səhifələri (/account/verify) olduğu kimi. Detal səhifələri (ləqəb, otaq id-si də) ayrıca GÖSTƏRİLMİR.
+ */
+const SECTION_SQL = `CASE WHEN path LIKE '/account/%' OR instr(substr(path, 2), '/') = 0 THEN path
+  ELSE substr(path, 1, instr(substr(path, 2), '/')) || '/*' END`
+
 /** Referrer → yalnız domen (www. atılır); daxili / yararsız → null */
 function referrerDomain(r, ownHosts = []) {
   if (typeof r !== 'string' || !r || r.length > 1000) return null
@@ -315,6 +331,20 @@ function createAnalytics(opts = {}) {
     pruneDays: raw.prepare('DELETE FROM analytics_days WHERE day < ?'),
     prunePaths: raw.prepare('DELETE FROM analytics_daily WHERE day < ?'),
     pruneDims: raw.prepare('DELETE FROM analytics_dim WHERE day < ?'),
+    entry: raw.prepare(`INSERT INTO analytics_entries (day, path, count) VALUES (?, ?, 1)
+      ON CONFLICT(day, path) DO UPDATE SET count = count + 1`),
+    pruneEntries: raw.prepare('DELETE FROM analytics_entries WHERE day < ?'),
+    // Bölmə × 28 günlük pəncərə (0 — son 28 gün, 1 — ondan əvvəlki 28, 2 — qalan günlər)
+    usage: raw.prepare(`SELECT ${SECTION_SQL} AS key, SUM(views) AS views, SUM(visitors) AS visitors,
+        SUM(CASE WHEN day >= ?3 THEN views ELSE 0 END) AS recent,
+        SUM(CASE WHEN day >= ?4 AND day < ?3 THEN views ELSE 0 END) AS prev, MAX(day) AS last
+      FROM analytics_daily WHERE day BETWEEN ?1 AND ?2 AND ${NOT_EXCLUDED} GROUP BY 1`),
+    entryRows: raw.prepare(`SELECT ${SECTION_SQL} AS key, SUM(count) AS n FROM analytics_entries
+      WHERE day BETWEEN ? AND ? AND ${NOT_EXCLUDED} GROUP BY 1`),
+    visitorRows: raw.prepare(`SELECT ${SECTION_SQL} AS key, SUM(visitors) AS n FROM analytics_daily
+      WHERE day BETWEEN ? AND ? AND ${NOT_EXCLUDED} GROUP BY 1`),
+    entryFirst: raw.prepare('SELECT MIN(day) AS d FROM analytics_entries'),
+    dataFirst: raw.prepare('SELECT MIN(day) AS d FROM analytics_days'),
     pruneExcluded: raw.prepare('DELETE FROM analytics_excluded_days WHERE day < ?'),
     series: raw.prepare('SELECT day, views, visitors FROM analytics_days WHERE day BETWEEN ? AND ? ORDER BY day'),
     excluded: raw.prepare('SELECT day, reason FROM analytics_excluded_days WHERE day BETWEEN ? AND ? ORDER BY day'),
@@ -342,7 +372,7 @@ function createAnalytics(opts = {}) {
 
   function prune(today) {
     const cutoff = addDays(today, -(retentionDays - 1))
-    tx(() => { st.pruneDays.run(cutoff); st.prunePaths.run(cutoff); st.pruneDims.run(cutoff); st.pruneExcluded.run(cutoff) })
+    tx(() => { st.pruneDays.run(cutoff); st.prunePaths.run(cutoff); st.pruneDims.run(cutoff); st.pruneEntries.run(cutoff); st.pruneExcluded.run(cutoff) })
   }
 
   function rollover(day) {
@@ -396,6 +426,7 @@ function createAnalytics(opts = {}) {
     tx(() => {
       st.day.run(day, newVisitor)
       st.path.run(day, p, newPathVisitor)
+      if (newVisitor) st.entry.run(day, p)
       st.dim.run(day, 'lang', lang)
       st.dim.run(day, 'device', deviceClass(ua))
       st.dim.run(day, 'browser', browserFamily(ua))
@@ -506,6 +537,54 @@ function createAnalytics(opts = {}) {
     }
   }
 
+  /**
+   * Bölmələrin istifadəsi — "az istifadə olunan səhifələr" cədvəli üçün (yalnız cəmlər).
+   * Bu gün yarımçıqdır, ona görə aralıq DÜNƏN bitir. Sıfır baxışlı marşrutları klient əlavə edir (routes.js orada).
+   * → { from, to, days, dataFrom, counted: { total, recent, prev }, entriesFrom, items: [{ key, views, visitors, recent, prev, last, entries, entryBase }] }
+   *   recent/prev — son 28 / ondan əvvəlki 28 günün baxışı; counted — həmin aralıqlarda SAYILAN gün sayı
+   *   (statistikanın başladığı günə qədər və çıxarılmış günlər sayılmır);
+   *   entries — günün ilk səhifəsi olma sayı, entryBase — entriesFrom-dan bəri həmin bölmənin ziyarətçiləri.
+   */
+  function pagesUsage({ days = 90 } = {}) {
+    const to = addDays(dayOf(now()), -1)
+    const from = addDays(to, -(days - 1))
+    const recentFrom = addDays(to, -27)
+    const prevFrom = addDays(to, -55) < from ? from : addDays(to, -55)
+    const dataFrom = st.dataFirst.get().d || null
+    const out = new Set(st.excluded.all(from, to).map((r) => r.day))
+    const counted = { total: 0, recent: 0, prev: 0 }
+    for (let d = from; d <= to; d = addDays(d, 1)) {
+      if (!dataFrom || d < dataFrom || out.has(d)) continue
+      counted.total++
+      if (d >= recentFrom) counted.recent++
+      else if (d >= prevFrom) counted.prev++
+    }
+    // Bölgü yeni başlayıb: giriş payı yalnız entriesFrom-dan bəri olan ziyarətçilərə görə hesablanır.
+    // İlk günün əvvəli qeydsizdir (yeniləmə günün ortasında) — ertəsi gündən sayılır
+    const first = st.entryFirst.get().d
+    const entriesFrom = first ? [from, addDays(first, 1)].sort()[1] : null
+    const ent = new Map(), base = new Map()
+    if (entriesFrom && entriesFrom <= to) {
+      for (const r of st.entryRows.all(entriesFrom, to)) ent.set(r.key, Number(r.n))
+      for (const r of st.visitorRows.all(entriesFrom, to)) base.set(r.key, Number(r.n))
+    }
+    const items = st.usage.all(from, to, recentFrom, prevFrom).map((r) => ({
+      key: r.key, views: Number(r.views), visitors: Number(r.visitors), recent: Number(r.recent), prev: Number(r.prev), last: r.last,
+      entries: ent.get(r.key) || 0, entryBase: base.get(r.key) || 0,
+    })).sort((a, b) => b.views - a.views || (a.key < b.key ? -1 : 1))
+    return { from, to, days, dataFrom, counted, entriesFrom: entriesFrom && entriesFrom <= to ? entriesFrom : null, items }
+  }
+
+  function handlePages(req, res) {
+    try {
+      const n = Number((req.query || {}).days)
+      return send(res, 200, pagesUsage({ days: n === 28 ? 28 : 90 }))
+    } catch (e) {
+      console.error('analytics pages:', e && e.message)
+      return send(res, 500, { error: 'Server error' })
+    }
+  }
+
   function handleStats(req, res) {
     try {
       const q = req.query || Object.fromEntries(new URL(req.url || '/', 'http://x').searchParams)
@@ -530,6 +609,8 @@ function createAnalytics(opts = {}) {
     handleStats,
     record,
     stats,
+    pagesUsage,
+    handlePages,
     prune: () => prune(dayOf(now())),
     /** Testlər üçün: yaddaşdakı vəziyyətin ölçüləri (məzmun yox). */
     _mem: () => ({ day: mem.day, visitors: mem.views.size, rateKeys: rate.size }),
@@ -547,9 +628,10 @@ function migrate(db, opts = {}) {
 const notReady = (res) => send(res, 503, { error: 'analytics not initialised' })
 const handleCollect = (req, res) => (instance ? instance.handleCollect(req, res) : notReady(res))
 const handleStats = (req, res) => (instance ? instance.handleStats(req, res) : notReady(res))
+const handlePages = (req, res) => (instance ? instance.handlePages(req, res) : notReady(res))
 
 module.exports = {
-  migrate, handleCollect, handleStats, createAnalytics,
+  migrate, handleCollect, handleStats, handlePages, createAnalytics, LANGS,
   // saf köməkçilər — testlər üçün
   normalizePath, referrerDomain, isAiReferrer, AI_REFERRERS, deviceClass, browserFamily, isBot, optedOut, validDay, dayOf, addDays,
   clientHintsBot, isSecure,

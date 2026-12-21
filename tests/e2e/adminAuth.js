@@ -82,6 +82,9 @@ export async function fakeAdminSession(page, mode = 'site', opts = {}) {
     if (pathname === '/api/admin/notification-history') return route.fulfill({ json: [] })
     // Panelin xülasəsi (server/adminSummary.js) — susmaya görə boş: nişan yoxdur, kartlar "—"; spec-lər öz saxtasını qoya bilər
     if (pathname === '/api/admin/summary') return route.fulfill({ json: EMPTY_SUMMARY })
+    // Statistika bölməsinin öz panelləri — susmaya görə boş (admin-insights.spec.js öz cavabını qoyur)
+    if (pathname === '/api/admin/analytics/pages') return route.fulfill({ json: { from: '2026-01-01', to: '2026-03-31', days: 90, dataFrom: null, counted: { total: 0, recent: 0, prev: 0 }, entriesFrom: null, items: [] } })
+    if (pathname === '/api/admin/search-misses') return route.fulfill({ json: { from: '2026-01-01', to: '2026-01-28', days: 28, lang: '', minShow: 5, items: [], languages: [], hidden: 0 } })
     // Məzmun yazıları — testdə heç nə yazılmır, sadəcə uğur
     if (pathname.startsWith('/api/admin/content/') || pathname.startsWith('/api/admin/singletons/')) {
       return route.fulfill({ status: method === 'POST' ? 201 : 200, json: { id: 'test-id', ...(req.postDataJSON() || {}) } })

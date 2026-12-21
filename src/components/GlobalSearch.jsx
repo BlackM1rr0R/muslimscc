@@ -19,7 +19,9 @@ import '../styles/GlobalSearch.css'
 import { pickUi } from '../utils/uiText'
 // D dəstəsi: hələ açılmamış yeni səhifələrin "Yeni" nişanı (mount-dan sonra)
 import { useNewBadges } from '../utils/whatsNewSeen'
-import { buildTerms, fuzzyPages, mergeKeys, pathQuery } from '../utils/didYouMean'
+import { buildTerms, fuzzyPages, isNearMiss, mergeKeys, pathQuery } from '../utils/didYouMean'
+// Heç nə tapılmayan sorğu — anonim sayğac (statistika qaydaları ilə; server/searchMisses.js)
+import { reportSearchMiss } from '../api/searchMiss'
 import { POPULAR_PAGES } from '../data/nextSteps'
 
 // ═══════════════════════════════════════════════════════
@@ -56,6 +58,7 @@ const RECENT_KEY = 'qm_recent_searches'
 const RECENT_MAX = 5
 const ALL_CAP = 5          // "Hamısı" görünüşündə hər qrupdan
 const PAGE_SIZE = 20       // qrup filtrində bir dəfəyə
+const MISS_SETTLE_MS = 1500 // nəticəsiz sorğu bu qədər dəyişməyəndə "tapılmadı" sayılır (yarımçıq söz yox)
 const DEBOUNCE_MS = 350    // Quran nəşrini yükləməzdən əvvəl gözləmə
 const OPT_ID = 'gs-opt-'
 
@@ -782,6 +785,12 @@ function SearchDialog({ onClose, setPage, initialQuery }) {
     () => (noResults ? suggestFrom(trimmed, lang, pageEntries, 3) : []),
     [noResults, trimmed, lang, pageEntries],
   )
+  // Tam indeks və Quran mətni oxunub, yazı dayanıb, nəticə 0-dır və bölmə adının hərf səhvi deyil → anonim sayılır
+  useEffect(() => {
+    if (!noResults || deferredQuery !== query) return undefined
+    const id = setTimeout(() => { if (!isNearMiss(query, pageTerms(lang))) reportSearchMiss(query, lang) }, MISS_SETTLE_MS)
+    return () => clearTimeout(id)
+  }, [noResults, deferredQuery, query, lang])
   const pageLink = (k) => (
     <a key={k} className="gs-chip gs-chip-soft gs-page-chip" href={pathFor(k, lang)} data-key={k}
       onClick={(e) => { if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); close(); if (typeof setPage === 'function') setPage(k) }}>

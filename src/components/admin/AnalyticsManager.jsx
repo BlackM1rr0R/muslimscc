@@ -18,6 +18,9 @@ import Icon from '../Icon'
 import ExcludedDaysNote from './ExcludedDaysNote'
 // Sayt sürəti (Core Web Vitals) — öz sahə ölçümümüz, yalnız cəmlər (server/webVitals.js)
 import WebVitalsPanel from './WebVitalsPanel'
+// Bütün marşrutların istifadəsi və axtarışda tapılmayan sözlər — öz sorğuları, yalnız cəmlər
+import PageUsagePanel from './PageUsagePanel'
+import SearchMissesPanel from './SearchMissesPanel'
 import '../../styles/AnalyticsManager.css'
 import { pickUi } from '../../utils/uiText'
 
@@ -521,6 +524,8 @@ export default function AnalyticsManager() {
         </div>
       )}
 
+      <PageUsagePanel />
+      <SearchMissesPanel />
       <WebVitalsPanel />
     </div>
   )

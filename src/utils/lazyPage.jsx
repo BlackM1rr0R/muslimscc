@@ -23,5 +23,7 @@ export function lazyPage(factory) {
     return Loaded ? <Loaded {...props} /> : <Lazy {...props} />
   }
   Page.preload = () => preload().then((m) => { Page.loaded = true; return m })
+  // Niyyət ilə əvvəlcədən yükləmə (utils/linkPrefetch) — withChunkRetry-siz: alınmasa səhifə YENİLƏNMİR
+  Page.prefetch = () => (promise || factory().then((m) => { Loaded = m.default; promise = promise || Promise.resolve(m); Page.loaded = true }))
   return Page
 }

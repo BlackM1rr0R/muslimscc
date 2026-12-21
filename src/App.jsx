@@ -32,6 +32,7 @@ import { lazyWhenIdle, whenIdle } from './utils/idle'
 import { usePageviews } from './api/analytics'
 import { withChunkRetry } from './utils/chunkRetry'
 import { lazyPage } from './utils/lazyPage'
+import { initLinkPrefetch } from './utils/linkPrefetch'
 import { readA11yPrefs, countActiveA11y } from './utils/a11yPrefs'
 import { markRouteLoading, withViewTransition, routeCommitted, leavePage } from './utils/wow'
 // Dizayn v6: tək Motion konteksti (LazyMotion — xüsusiyyətlər boş vaxtda, ayrıca chunk)
@@ -59,6 +60,8 @@ const lazy = (factory) => {
   }
   const Comp = reactLazy(preload)
   Comp.preload = preload
+  // Niyyət (siçan, fokus) ilə əvvəlcədən yükləmə: withChunkRetry-siz — alınmasa səhifə YENİLƏNMİR
+  Comp.prefetch = () => (promise || factory().then((m) => { promise = promise || Promise.resolve(m); Comp.loaded = true }))
   return Comp
 }
 
@@ -522,6 +525,15 @@ function AppInner() {
       )
     } else withViewTransition(go)
   }
+
+  // Linkə niyyət (siçan dayananda, klaviatura fokusu) → həmin səhifənin chunk-ı kliki gözləmədən başlayır (utils/linkPrefetch).
+  // Kilidli uşaq rejimi və idarə paneli istisnadır; detal → eyni bölmə onsuz da yüklüdür.
+  const prefetchRef = useRef(null)
+  prefetchRef.current = (path) => {
+    const r = parsePath(path)
+    return !r.known || r.key === page || r.key === 'admin' || isKidLocked() ? null : pageElement(r.key)?.type
+  }
+  useEffect(() => initLinkPrefetch((path) => prefetchRef.current(path)), [])
 
   // Skip link: <main>-ə fokus (hash dəyişmir)
   // Səhifə keçidi/hidratasiya anında <main> qısa müddət yox ola və ya fokus qəbul etməyə

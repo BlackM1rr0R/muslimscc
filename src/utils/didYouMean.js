@@ -92,6 +92,26 @@ export function fuzzyPages(query, pages, max = 4) {
 }
 
 /**
+ * Sorğu saytda OLAN bölmənin hərf səhvi ilə yazılışıdırmı? ("zakaat", "namz", "qurann")
+ * fuzzyPages-dən qat-qat sərtdir (təklif səxavətli ola bilər, statistika yox): HƏR söz bir səhifə sözünə
+ * 1 hərf (9+ hərfdə 2) yaxındır və ya onunla başlayır. "Tapılmayanlar" siyahısına belə sorğu düşmür (GlobalSearch).
+ */
+export function isNearMiss(query, pages) {
+  const words = wordsOf(query).filter(w => !STOP.has(w))
+  if (!words.length) return false
+  const terms = new Set(pages.flatMap(p => p.terms))
+  return words.every(w => {
+    if (terms.has(w)) return true
+    if (w.length < 4) return false
+    const lim = w.length <= 8 ? 1 : 2
+    for (const t of terms) {
+      if (t.length >= 4 && (w.startsWith(t) || editDistance(w, t, lim) <= lim)) return true
+    }
+    return false
+  })
+}
+
+/**
  * Səhifələrin söz dəstləri: [{ key, texts: [başlıqlar, ünvan, açar sözlər] }] → [{ key, terms }].
  * Ümumi qısa sözlər (STOP) atılır.
  */
