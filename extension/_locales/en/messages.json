@@ -1,0 +1,170 @@
+{
+  "extName": {
+    "message": "Muslims.cc: prayer times and daily ayah"
+  },
+  "extDesc": {
+    "message": "Next prayer, today’s times, the Hijri date and a daily ayah. Works offline and collects no data."
+  },
+  "extDescNewtab": {
+    "message": "Replaces your new tab page: next prayer, today’s times, Hijri date and a daily ayah. Works offline and collects no data."
+  },
+  "actionTitle": {
+    "message": "Prayer times"
+  },
+  "pageTitle": {
+    "message": "Today · Muslims.cc"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "fullView": {
+    "message": "Full view"
+  },
+  "nextPrayer": {
+    "message": "Next prayer"
+  },
+  "tomorrow": {
+    "message": "tomorrow"
+  },
+  "timeLeft": {
+    "message": "Time left"
+  },
+  "todayTimes": {
+    "message": "Today’s times"
+  },
+  "noTimes": {
+    "message": "The times could not be calculated for this place."
+  },
+  "dailyAyah": {
+    "message": "Ayah of the day"
+  },
+  "translation": {
+    "message": "Translation"
+  },
+  "readOnSite": {
+    "message": "Read on the site"
+  },
+  "openOnSite": {
+    "message": "Open on the site"
+  },
+  "linkPrayer": {
+    "message": "Prayer times"
+  },
+  "linkQuran": {
+    "message": "Quran"
+  },
+  "linkHadith": {
+    "message": "Hadith"
+  },
+  "linkDuas": {
+    "message": "Duas"
+  },
+  "linkQibla": {
+    "message": "Qibla"
+  },
+  "chooseCity": {
+    "message": "Choose your city"
+  },
+  "chooseCityLead": {
+    "message": "Times are calculated on this device and your choice is never sent anywhere."
+  },
+  "city": {
+    "message": "City"
+  },
+  "pickFromList": {
+    "message": "Pick from the list"
+  },
+  "place": {
+    "message": "Place"
+  },
+  "myPlace": {
+    "message": "My place"
+  },
+  "currentPlace": {
+    "message": "Selected place"
+  },
+  "noPlace": {
+    "message": "not chosen yet"
+  },
+  "otherPlace": {
+    "message": "City not in the list?"
+  },
+  "locate": {
+    "message": "Use my location"
+  },
+  "locateNote": {
+    "message": "The browser asks for permission only when you press this button. The coordinates stay on this device."
+  },
+  "locating": {
+    "message": "Finding your location…"
+  },
+  "locateFailed": {
+    "message": "Could not find your location. Pick a city from the list or enter coordinates."
+  },
+  "manual": {
+    "message": "Enter coordinates by hand"
+  },
+  "placeName": {
+    "message": "Place name (optional)"
+  },
+  "latitude": {
+    "message": "Latitude"
+  },
+  "longitude": {
+    "message": "Longitude"
+  },
+  "timezone": {
+    "message": "Time zone"
+  },
+  "savePlace": {
+    "message": "Save this place"
+  },
+  "badCoords": {
+    "message": "Latitude must be between −90 and 90, longitude between −180 and 180."
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "notSaved": {
+    "message": "Could not save: browser storage is unavailable."
+  },
+  "language": {
+    "message": "Language"
+  },
+  "languageAuto": {
+    "message": "Browser language"
+  },
+  "theme": {
+    "message": "Appearance"
+  },
+  "themeAuto": {
+    "message": "Match system"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "asr": {
+    "message": "Asr time"
+  },
+  "asrStandard": {
+    "message": "Shafii, Maliki, Hanbali"
+  },
+  "asrHanafi": {
+    "message": "Hanafi"
+  },
+  "about": {
+    "message": "About"
+  },
+  "calcNote": {
+    "message": "These are calculated times and can differ by a few minutes. Prefer the timetable of your local mosque."
+  },
+  "hijriNote": {
+    "message": "The Hijri date follows the Umm al-Qura calendar and can differ by a day depending on the crescent sighting."
+  },
+  "privacyNote": {
+    "message": "The extension makes no network requests, keeps no statistics and collects no data. Your choices are stored only in this browser."
+  }
+}

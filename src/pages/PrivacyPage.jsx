@@ -26,6 +26,8 @@ import { pickUi } from '../utils/uiText'
 //     Instagram: server/instagram.js, TikTok: server/tiktok.js (yalnız saytın açıq məzmunu)
 //   • nginx access log (statik, /api/a, /share, /api/cal/, SSE loglanmır) — Docker json-file, 10 MB × 3 fayl
 // Yer tutucular və işarələmə: components/LegalDocument.jsx (NAMES — xidmət və texniki adlar).
+//   • hesabın silinməsi (#deletion): server/users.js /auth/delete, infra/backup.sh (KEEP_DAYS). Bu ünvan Google Play-in
+//     "account deletion URL" sahəsidir (docs/PLAY-STORE.md) — lövbərin adını DƏYİŞMƏ.
 // ═══════════════════════════════════════════════════════
 
 const DOC = {
@@ -275,6 +277,16 @@ const DOC = {
           'nəzarət orqanına şikayət etmək.',
         ] },
         'Hesabınız varsa, bunların çoxunu hesab səhifəsində özünüz edə bilərsiniz: məlumatınızı görmək və yükləmək ("Mənim məlumatlarım"), görünən adınızı və şifrənizi düzəltmək, ayrı-ayrı qeydləri və ya bütün hesabı silmək. Hesab yoxdursa, çox vaxt sizi tanımırıq və məlumatın çoxu onsuz da yalnız cihazınızdadır — onu brauzerdə özünüz silə bilərsiniz. Bildiriş qeydini "Söndür" düyməsi ilə dərhal silə bilərsiniz. Digər sorğular üçün [bizimlə əlaqə saxlayın]({toContact}).',
+      ] },
+      deletion: { h: 'Hesabın və məlumatın silinməsi', body: [
+        '{brand} hesabınızı və ona bağlı məlumatı istədiyiniz vaxt özünüz silə bilərsiniz. Bunun üçün tətbiqin quraşdırılması lazım deyil, brauzer kifayətdir:',
+        { ul: [
+          '[Hesab səhifəsini](https://muslims.cc/account) açın və daxil olun (şifrəni unutmusunuzsa, giriş səhifəsində bərpa edin).',
+          'Səhifənin aşağısındakı “Hesabı sil” bölməsində “Hesabı sil” düyməsini basın.',
+          'Şifrənizi yazın (şifrəsiz hesabda DELETE sözünü) və “Birdəfəlik sil” düyməsini basın.',
+        ] },
+        '**Nə silinir:** hesab, seanslar, passkey-lər, hesaba bağlı şifrəli sinxronizasiya nüsxəsi və serverdə oxunan bütün hesab məlumatı — dərhal və geri qaytarılmadan. **Nə qalır:** adsız ümumi saylar və rol dəyişikliklərinin jurnalı (yalnız hesab nömrəsi). Serverin ehtiyat nüsxələrində köhnə surət üzərinə yazılana qədər, adətən 14 günə qədər qala bilər.',
+        'Hesabı silmədən ayrı-ayrı qeydləri də silə bilərsiniz: hər bölmənin öz silmə düyməsi var. Hesaba daxil ola bilmirsinizsə, [bizimlə əlaqə saxlayın]({toContact}).',
       ] },
       children: { h: 'Uşaqlar', body: [
         'Sayt bütün yaşlar üçün nəzərdə tutulub və uşaqlar üçün bölməsi var; o bölmə hesabsız işləyir və uşaq barədə serverimizə heç nə göndərmir. Profillər və uşaq rejiminin kilidi valideynə uşaq üçün öz hesabının içində ayrıca yer qurmağa imkan verir; onlar cihazda və ya şifrəli sinxronizasiyada qalır. Uşaqların hesabdan, icma funksiyalarından, AI köməkçidən və bildirişlərdən valideynin nəzarəti ilə istifadə etməsini tövsiyə edirik.',
@@ -540,6 +552,16 @@ const DOC = {
           'lodge a complaint with a supervisory authority.',
         ] },
         'If you have an account, you can do most of this yourself on your account page: see and download your data (“My data”), correct your display name and password, and delete individual records or the whole account. Without an account we usually cannot identify you, and most data is only on your device anyway — you can delete it yourself in your browser. You can delete your notification record instantly with the “Disable” button. For anything else, [get in touch]({toContact}).',
+      ] },
+      deletion: { h: 'Deleting your account and data', body: [
+        'You can delete your {brand} account and the data linked to it yourself at any time. You do not need the app installed for this; a browser is enough:',
+        { ul: [
+          'Open your [account page](https://muslims.cc/en/account) and sign in (if you forgot your password, reset it on the sign-in page).',
+          'In the “Delete account” section at the bottom of the page, press “Delete account”.',
+          'Enter your password (or the word DELETE if your account has no password) and press “Delete permanently”.',
+        ] },
+        '**What is deleted:** the account, sessions, passkeys, the encrypted sync copy linked to the account and all readable account data on our server — immediately and for good. **What remains:** nameless totals and the log of role changes (the account number only). An old copy can stay in our server backups until they are overwritten, normally within 14 days.',
+        'You can also delete individual records without deleting the account: each section has its own delete button. If you cannot sign in, [contact us]({toContact}).',
       ] },
       children: { h: 'Children', body: [
         'The site is meant for all ages and includes a section for children, which works without an account and sends nothing about the child to our server. Profiles and the kid-mode lock let a parent set up a space for a child inside the parent’s own account; they stay on the device or in the encrypted sync. We recommend that children use accounts, community features, the AI assistant and notifications only under a parent’s supervision.',
@@ -810,6 +832,18 @@ const DOC = {
         ] },
         'Если у вас есть аккаунт, большую часть этого можно сделать самому на странице аккаунта: посмотреть и скачать свои данные («Мои данные»), исправить отображаемое имя и пароль, удалить отдельные записи или весь аккаунт. Без аккаунта мы обычно не можем вас идентифицировать, а большая часть данных и так находится только на вашем устройстве — её можно удалить в браузере самостоятельно. Запись об уведомлениях удаляется сразу кнопкой «Отключить». По остальным вопросам [свяжитесь с нами]({toContact}).',
       ] },
+      deletion: { h: 'Удаление аккаунта и данных', body: [
+        'Вы можете сами в любое время удалить аккаунт {brand} и связанные с ним данные. Приложение для этого не нужно, достаточно браузера:',
+        { ul: [
+          // lang-ok[account]: səhifənin ünvanı
+          'Откройте [страницу аккаунта](https://muslims.cc/ru/account) и войдите (если забыли пароль, восстановите его на странице входа).',
+          'В разделе «Удалить аккаунт» внизу страницы нажмите «Удалить аккаунт».',
+          // lang-ok[DELETE]: təsdiq sözü (server/users.js) tərcümə olunmur
+          'Введите пароль (или слово DELETE, если у аккаунта нет пароля) и подтвердите безвозвратное удаление.',
+        ] },
+        '**Что удаляется:** аккаунт, сеансы, ключи доступа, связанная с аккаунтом зашифрованная копия синхронизации и все читаемые данные аккаунта на сервере — сразу и навсегда. **Что остаётся:** обезличенные итоговые числа и журнал изменения ролей (только номер аккаунта). Старая копия может сохраняться в резервных копиях сервера, пока они не будут перезаписаны, обычно до 14 дней.',
+        'Можно удалить и отдельные записи, не удаляя аккаунт: в каждом разделе есть своя кнопка удаления. Если войти не получается, [свяжитесь с нами]({toContact}).',
+      ] },
       children: { h: 'Дети', body: [
         'Сайт предназначен для любого возраста, в нём есть раздел для детей: он работает без аккаунта и ничего не отправляет на сервер о ребёнке. Профили и замок детского режима позволяют родителю устроить для ребёнка отдельное пространство внутри своего аккаунта; они остаются на устройстве или в зашифрованной синхронизации. Рекомендуем, чтобы дети пользовались аккаунтами, функциями сообщества, ИИ-помощником и уведомлениями под присмотром родителей.',
       ] },
@@ -1079,6 +1113,18 @@ const DOC = {
         ] },
         'إن كان لديك حساب فيمكنك فعل معظم ذلك بنفسك في صفحة حسابك: الاطلاع على بياناتك وتنزيلها («بياناتي»)، وتصحيح اسمك الظاهر وكلمة المرور، وحذف سجلات بعينها أو الحساب كله. ومن دون حساب فإننا في الغالب لا نستطيع التعرّف عليك، ومعظم البيانات موجود أصلًا على جهازك وحده — ويمكنك حذفه بنفسك من المتصفح. ويمكنك حذف سجل الإشعارات فورًا بزر «إيقاف». ولأي طلب آخر [تواصل معنا]({toContact}).',
       ] },
+      deletion: { h: 'حذف الحساب والبيانات', body: [
+        'يمكنك حذف حسابك في {brand} والبيانات المرتبطة به بنفسك في أي وقت. ولا يلزم تثبيت التطبيق لذلك، فالمتصفح يكفي:',
+        { ul: [
+          // lang-ok[account]: səhifənin ünvanı
+          'افتح [صفحة الحساب](https://muslims.cc/ar/account) وسجّل الدخول (إن نسيت كلمة المرور فاستعدها من صفحة الدخول).',
+          'في قسم «حذف الحساب» أسفل الصفحة اضغط «حذف الحساب».',
+          // lang-ok[DELETE]: təsdiq sözü (server/users.js) tərcümə olunmur
+          'اكتب كلمة المرور (أو كلمة DELETE إن لم يكن للحساب كلمة مرور) ثم اضغط «احذف نهائيًا».',
+        ] },
+        '**ما الذي يُحذف:** الحساب والجلسات ومفاتيح المرور ونسخة المزامنة المشفّرة المرتبطة بالحساب وكل بيانات الحساب المقروءة على الخادم، فورًا ونهائيًا. **ما الذي يبقى:** أعداد إجمالية بلا أسماء وسجل تغيير الأدوار (رقم الحساب فقط). وقد تبقى نسخة قديمة في النسخ الاحتياطية للخادم إلى أن تُستبدل، وذلك عادةً خلال 14 يومًا.',
+        'ويمكنك أيضًا حذف سجلات بعينها دون حذف الحساب، فلكل قسم زر حذف خاص به. وإن تعذّر عليك الدخول [فتواصل معنا]({toContact}).',
+      ] },
       children: { h: 'الأطفال', body: [
         'الموقع موجّه لجميع الأعمار، وفيه قسم خاص بالأطفال يعمل دون حساب ولا يرسل إلى خادمنا شيئًا عن الطفل. وتتيح الملفات الشخصية وقفل وضع الأطفال للوالد إعداد مساحة لطفله داخل حسابه هو، وتبقى على الجهاز أو في المزامنة المشفّرة. ونوصي بأن يستخدم الأطفال الحسابات وميزات المجتمع والمساعد الذكي والإشعارات تحت إشراف الوالدين.',
       ] },
@@ -1344,6 +1390,16 @@ const DOC = {
           'denetim makamına şikâyette bulunmak.',
         ] },
         'Hesabınız varsa bunların çoğunu hesap sayfanızda kendiniz yapabilirsiniz: verilerinizi görmek ve indirmek ("Verilerim"), görünen adınızı ve şifrenizi düzeltmek, tek tek kayıtları veya tüm hesabı silmek. Hesabınız yoksa çoğu zaman sizi tanıyamayız; verilerin büyük kısmı zaten yalnızca cihazınızdadır ve tarayıcıdan kendiniz silebilirsiniz. Bildirim kaydınızı “Kapat” düğmesiyle hemen silebilirsiniz. Diğer talepler için [bizimle iletişime geçin]({toContact}).',
+      ] },
+      deletion: { h: 'Hesabın ve verilerin silinmesi', body: [
+        '{brand} hesabınızı ve ona bağlı verileri istediğiniz zaman kendiniz silebilirsiniz. Bunun için uygulamanın kurulu olması gerekmez, tarayıcı yeterlidir:',
+        { ul: [
+          '[Hesap sayfanızı](https://muslims.cc/tr/account) açın ve giriş yapın (şifrenizi unuttuysanız giriş sayfasından sıfırlayın).',
+          'Sayfanın altındaki “Hesabı sil” bölümünde “Hesabı sil” düğmesine basın.',
+          'Şifrenizi (şifresiz hesapta DELETE kelimesini) yazın ve “Kalıcı olarak sil” düğmesine basın.',
+        ] },
+        '**Silinenler:** hesap, oturumlar, geçiş anahtarları, hesaba bağlı şifreli eşitleme kopyası ve sunucudaki tüm okunabilir hesap verileri — hemen ve geri alınamayacak şekilde. **Kalanlar:** isimsiz toplam sayılar ve rol değişikliklerinin kaydı (yalnızca hesap numarası). Eski bir kopya, üzerine yazılana kadar sunucu yedeklerinde genellikle en çok 14 gün kalabilir.',
+        'Hesabı silmeden tek tek kayıtları da silebilirsiniz: her bölümün kendi silme düğmesi vardır. Giriş yapamıyorsanız [bizimle iletişime geçin]({toContact}).',
       ] },
       children: { h: 'Çocuklar', body: [
         'Site her yaştan kullanıcıya yöneliktir ve çocuklar için bir bölüm içerir; bu bölüm hesapsız çalışır ve çocuk hakkında sunucumuza hiçbir şey göndermez. Profiller ve çocuk modu kilidi, ebeveynin kendi hesabının içinde çocuğu için ayrı bir alan kurmasını sağlar; bunlar cihazda veya şifreli eşitlemede kalır. Çocukların hesapları, topluluk özelliklerini, yapay zekâ asistanını ve bildirimleri ebeveyn gözetiminde kullanmasını öneririz.',

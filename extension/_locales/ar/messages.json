@@ -1,0 +1,170 @@
+{
+  "extName": {
+    "message": "Muslims.cc: مواقيت الصلاة وآية اليوم"
+  },
+  "extDesc": {
+    "message": "الصلاة القادمة ومواقيت اليوم والتاريخ الهجري وآية اليوم. تعمل دون إنترنت ولا تجمع أي بيانات."
+  },
+  "extDescNewtab": {
+    "message": "تستبدل صفحة علامة التبويب الجديدة: الصلاة القادمة والمواقيت والتاريخ الهجري وآية اليوم. دون إنترنت ودون جمع بيانات."
+  },
+  "actionTitle": {
+    "message": "مواقيت الصلاة"
+  },
+  "pageTitle": {
+    "message": "اليوم · Muslims.cc"
+  },
+  "settings": {
+    "message": "الإعدادات"
+  },
+  "fullView": {
+    "message": "العرض الكامل"
+  },
+  "nextPrayer": {
+    "message": "الصلاة القادمة"
+  },
+  "tomorrow": {
+    "message": "غدًا"
+  },
+  "timeLeft": {
+    "message": "الوقت المتبقي"
+  },
+  "todayTimes": {
+    "message": "مواقيت اليوم"
+  },
+  "noTimes": {
+    "message": "تعذّر حساب المواقيت لهذا المكان."
+  },
+  "dailyAyah": {
+    "message": "آية اليوم"
+  },
+  "translation": {
+    "message": "الترجمة"
+  },
+  "readOnSite": {
+    "message": "اقرأ في الموقع"
+  },
+  "openOnSite": {
+    "message": "افتح في الموقع"
+  },
+  "linkPrayer": {
+    "message": "مواقيت الصلاة"
+  },
+  "linkQuran": {
+    "message": "القرآن"
+  },
+  "linkHadith": {
+    "message": "الأحاديث"
+  },
+  "linkDuas": {
+    "message": "الأدعية"
+  },
+  "linkQibla": {
+    "message": "القبلة"
+  },
+  "chooseCity": {
+    "message": "اختر مدينتك"
+  },
+  "chooseCityLead": {
+    "message": "تُحسب المواقيت على هذا الجهاز، ولا يُرسل اختيارك إلى أي مكان."
+  },
+  "city": {
+    "message": "المدينة"
+  },
+  "pickFromList": {
+    "message": "اختر من القائمة"
+  },
+  "place": {
+    "message": "المكان"
+  },
+  "myPlace": {
+    "message": "مكاني"
+  },
+  "currentPlace": {
+    "message": "المكان المختار"
+  },
+  "noPlace": {
+    "message": "لم يُختر بعد"
+  },
+  "otherPlace": {
+    "message": "المدينة غير موجودة في القائمة؟"
+  },
+  "locate": {
+    "message": "تحديد موقعي"
+  },
+  "locateNote": {
+    "message": "يطلب المتصفح الإذن عند ضغط هذا الزر فقط، وتبقى الإحداثيات على هذا الجهاز."
+  },
+  "locating": {
+    "message": "جارٍ تحديد الموقع…"
+  },
+  "locateFailed": {
+    "message": "تعذّر تحديد الموقع. اختر مدينة من القائمة أو اكتب الإحداثيات."
+  },
+  "manual": {
+    "message": "كتابة الإحداثيات يدويًا"
+  },
+  "placeName": {
+    "message": "اسم المكان (اختياري)"
+  },
+  "latitude": {
+    "message": "خط العرض"
+  },
+  "longitude": {
+    "message": "خط الطول"
+  },
+  "timezone": {
+    "message": "المنطقة الزمنية"
+  },
+  "savePlace": {
+    "message": "حفظ هذا المكان"
+  },
+  "badCoords": {
+    "message": "يجب أن يكون خط العرض بين −90 و90 وخط الطول بين −180 و180."
+  },
+  "saved": {
+    "message": "تم الحفظ."
+  },
+  "notSaved": {
+    "message": "تعذّر الحفظ: تخزين المتصفح غير متاح."
+  },
+  "language": {
+    "message": "اللغة"
+  },
+  "languageAuto": {
+    "message": "لغة المتصفح"
+  },
+  "theme": {
+    "message": "المظهر"
+  },
+  "themeAuto": {
+    "message": "حسب النظام"
+  },
+  "themeLight": {
+    "message": "فاتح"
+  },
+  "themeDark": {
+    "message": "داكن"
+  },
+  "asr": {
+    "message": "وقت العصر"
+  },
+  "asrStandard": {
+    "message": "الشافعي والمالكي والحنبلي"
+  },
+  "asrHanafi": {
+    "message": "الحنفي"
+  },
+  "about": {
+    "message": "حول الإضافة"
+  },
+  "calcNote": {
+    "message": "هذه مواقيت محسوبة وقد تختلف بضع دقائق، فاعتمد جدول مسجدك المحلي."
+  },
+  "hijriNote": {
+    "message": "التاريخ الهجري وفق تقويم أم القرى، وقد يختلف يومًا بحسب رؤية الهلال."
+  },
+  "privacyNote": {
+    "message": "لا تتصل الإضافة بالإنترنت ولا تحتفظ بإحصاءات ولا تجمع أي بيانات. تُحفظ اختياراتك في هذا المتصفح فقط."
+  }
+}

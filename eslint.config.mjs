@@ -14,6 +14,7 @@ export default [
       'test-results/**', 'playwright-report/**', 'blob-report/**',
       'scripts/.icon-preview/**',
       '.claude/**',              // agentlərin git worktree-ləri (.claude/worktrees)
+      'extension/dist/**',       // brauzer əlavəsinin build nəticəsi
       'server/eclipse-lib.js',   // avtomatik yığılır (scripts/build-server-eclipse.mjs)
     ],
   },
@@ -44,6 +45,12 @@ export default [
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
     },
+  },
+
+  // ── Brauzer əlavəsi (extension/, React-sız) ──
+  {
+    files: ['extension/src/**/*.js'],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.browser } },
   },
 
   // ── Server (Node, CommonJS) ──

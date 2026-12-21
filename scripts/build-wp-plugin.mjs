@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // WordPress plagini → zip — node scripts/build-wp-plugin.mjs
 //

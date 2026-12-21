@@ -1,0 +1,170 @@
+{
+  "extName": {
+    "message": "Muslims.cc: namaz vakitleri ve günün ayeti"
+  },
+  "extDesc": {
+    "message": "Sıradaki namaz, bugünün vakitleri, hicri tarih ve günün ayeti. İnternetsiz çalışır, veri toplamaz."
+  },
+  "extDescNewtab": {
+    "message": "Yeni sekme sayfasını değiştirir: sıradaki namaz, vakitler, hicri tarih ve günün ayeti. İnternetsiz çalışır, veri toplamaz."
+  },
+  "actionTitle": {
+    "message": "Namaz vakitleri"
+  },
+  "pageTitle": {
+    "message": "Bugün · Muslims.cc"
+  },
+  "settings": {
+    "message": "Ayarlar"
+  },
+  "fullView": {
+    "message": "Geniş görünüm"
+  },
+  "nextPrayer": {
+    "message": "Sıradaki namaz"
+  },
+  "tomorrow": {
+    "message": "yarın"
+  },
+  "timeLeft": {
+    "message": "Kalan süre"
+  },
+  "todayTimes": {
+    "message": "Bugünün vakitleri"
+  },
+  "noTimes": {
+    "message": "Bu yer için vakitler hesaplanamadı."
+  },
+  "dailyAyah": {
+    "message": "Günün ayeti"
+  },
+  "translation": {
+    "message": "Meal"
+  },
+  "readOnSite": {
+    "message": "Sitede oku"
+  },
+  "openOnSite": {
+    "message": "Sitede aç"
+  },
+  "linkPrayer": {
+    "message": "Namaz vakitleri"
+  },
+  "linkQuran": {
+    "message": "Kur’an"
+  },
+  "linkHadith": {
+    "message": "Hadisler"
+  },
+  "linkDuas": {
+    "message": "Dualar"
+  },
+  "linkQibla": {
+    "message": "Kıble"
+  },
+  "chooseCity": {
+    "message": "Şehrinizi seçin"
+  },
+  "chooseCityLead": {
+    "message": "Vakitler bu cihazda hesaplanır, seçiminiz hiçbir yere gönderilmez."
+  },
+  "city": {
+    "message": "Şehir"
+  },
+  "pickFromList": {
+    "message": "Listeden seçin"
+  },
+  "place": {
+    "message": "Yer"
+  },
+  "myPlace": {
+    "message": "Seçtiğim yer"
+  },
+  "currentPlace": {
+    "message": "Seçili yer"
+  },
+  "noPlace": {
+    "message": "henüz seçilmedi"
+  },
+  "otherPlace": {
+    "message": "Şehir listede yok mu?"
+  },
+  "locate": {
+    "message": "Konumumu bul"
+  },
+  "locateNote": {
+    "message": "Tarayıcı yalnızca bu düğmeye bastığınızda izin ister. Koordinatlar bu cihazda kalır."
+  },
+  "locating": {
+    "message": "Konum bulunuyor…"
+  },
+  "locateFailed": {
+    "message": "Konum bulunamadı. Listeden şehir seçin veya koordinatları yazın."
+  },
+  "manual": {
+    "message": "Koordinatları elle yazın"
+  },
+  "placeName": {
+    "message": "Yerin adı (isteğe bağlı)"
+  },
+  "latitude": {
+    "message": "Enlem"
+  },
+  "longitude": {
+    "message": "Boylam"
+  },
+  "timezone": {
+    "message": "Saat dilimi"
+  },
+  "savePlace": {
+    "message": "Bu yeri kaydet"
+  },
+  "badCoords": {
+    "message": "Enlem −90 ile 90, boylam −180 ile 180 arasında olmalıdır."
+  },
+  "saved": {
+    "message": "Kaydedildi."
+  },
+  "notSaved": {
+    "message": "Kaydedilemedi: tarayıcı depolaması kapalı."
+  },
+  "language": {
+    "message": "Dil"
+  },
+  "languageAuto": {
+    "message": "Tarayıcı dili"
+  },
+  "theme": {
+    "message": "Görünüm"
+  },
+  "themeAuto": {
+    "message": "Sisteme uygun"
+  },
+  "themeLight": {
+    "message": "Açık"
+  },
+  "themeDark": {
+    "message": "Koyu"
+  },
+  "asr": {
+    "message": "İkindi vakti"
+  },
+  "asrStandard": {
+    "message": "Şafii, Maliki, Hanbeli"
+  },
+  "asrHanafi": {
+    "message": "Hanefi"
+  },
+  "about": {
+    "message": "Hakkında"
+  },
+  "calcNote": {
+    "message": "Bunlar hesaplanmış vakitlerdir, birkaç dakika farklı olabilir. Yerel caminizin takvimini esas alın."
+  },
+  "hijriNote": {
+    "message": "Hicri tarih Ümmü’l-Kurâ takvimine göredir; hilalin görülmesine göre bir gün farklı olabilir."
+  },
+  "privacyNote": {
+    "message": "Eklenti internete bağlanmaz, istatistik tutmaz ve veri toplamaz. Seçimleriniz yalnızca bu tarayıcıda saklanır."
+  }
+}

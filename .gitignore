@@ -74,3 +74,9 @@ scripts/.og-pages.json
 
 # agent git worktrees
 .claude/worktrees/
+
+# Android (Google Play, twa/) — imza açarı və yığılmış fayllar heç vaxt commit edilmir
+*.keystore
+*.jks
+*.aab
+*.apk

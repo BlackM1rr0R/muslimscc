@@ -33,6 +33,10 @@ test('məxfilik (en): yeni bölmələr, tarix, kukilər, lövbər keçidi, köhn
   await expect(page.locator('#cookies')).toContainText('__Host-mcc_dev')
   await expect(page.locator('#accountdata tbody tr')).toHaveCount(14)
 
+  // Google Play "account deletion URL": /en/privacy#deletion — addımlar və hesab səhifəsinə keçid
+  await expect(page.locator('#deletion li')).toHaveCount(3)
+  await expect(page.locator('#deletion').getByRole('link', { name: 'account page' })).toHaveAttribute('href', 'https://muslims.cc/en/account')
+
   // "Sync and backups" keçidi (yerli yaddaş qeydində) — eyni səhifədə bölməyə gedir
   await page.locator('#local').getByRole('link', { name: 'Sync and backups' }).click()
   await expect(page).toHaveURL(/#sync$/)

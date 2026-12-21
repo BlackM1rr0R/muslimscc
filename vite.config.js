@@ -6,6 +6,7 @@ import { pathToFileURL } from 'url'
 import { execFileSync } from 'child_process'
 // Əlavə dillərin interfeys lüğəti — 5 dilli obyektlərin qeydiyyatı (src/utils/uiText.js)
 import uiDictPlugin from './scripts/vite-ui-dict-plugin.mjs'
+import { buildAssetLinks } from './scripts/assetlinks.mjs'
 
 // ── PERFORMANS: "virtual:daily-pools/<dil>" ──
 // NƏ: ana səhifənin "Günün xatırlatmaları" zolağı (DailyReminderBar) üçün
@@ -278,6 +279,20 @@ function versionFilePlugin() {
   }
 }
 
+// Google Play tətbiqi (TWA): /.well-known/assetlinks.json — yalnız barmaq izi verilibsə (scripts/assetlinks.mjs)
+function assetLinksPlugin() {
+  return {
+    name: 'muslims-assetlinks',
+    apply: 'build',
+    generateBundle() {
+      const fingerprints = process.env.TWA_SHA256_FINGERPRINTS ?? loadEnv('production', process.cwd(), 'TWA_').TWA_SHA256_FINGERPRINTS
+      const { packageId } = JSON.parse(fs.readFileSync(path.resolve('twa/twa-manifest.json'), 'utf8'))
+      const source = buildAssetLinks({ packageId, fingerprints })
+      if (source) this.emitFile({ type: 'asset', fileName: '.well-known/assetlinks.json', source })
+    },
+  }
+}
+
 const driveUpper = (p) => p.replace(/^[a-z]:/, (d) => d.toUpperCase())
 // Windows: proses "c:\…" qovluğunda başlayanda bəzi modul id-ləri "c:/…", bəziləri
 // "C:/…" olur → eyni fayl iki modul (React, LangContext, push.js…) — sayt açılmır.
@@ -288,7 +303,7 @@ if (process.platform === 'win32' && /^[a-z]:/.test(process.cwd())) process.chdir
 const ADMIN_PATH_BUILD = process.env.VITE_ADMIN_PATH || loadEnv('production', process.cwd(), 'VITE_ADMIN_PATH').VITE_ADMIN_PATH || ''
 
 export default defineConfig({
-  plugins: [uiDictPlugin(), react(), dailyPoolsPlugin(), hadithLangPlugin(), nawawiHomePlugin(), seoMetaPlugin(), uiDictPartsPlugin(), versionFilePlugin(), entryClosurePlugin()],
+  plugins: [uiDictPlugin(), react(), dailyPoolsPlugin(), hadithLangPlugin(), nawawiHomePlugin(), seoMetaPlugin(), uiDictPartsPlugin(), versionFilePlugin(), assetLinksPlugin(), entryClosurePlugin()],
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __ADMIN_PATH__: JSON.stringify(ADMIN_PATH_BUILD), __BUILD_INFO__: JSON.stringify(BUILD_INFO) },
 
   // Yalnız bir React nüsxəsi olsun deyə

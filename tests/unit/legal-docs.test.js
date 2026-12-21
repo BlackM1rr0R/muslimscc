@@ -37,7 +37,7 @@ function shape(html) {
 describe('Məxfilik siyasəti — 5 dil', () => {
   it('bütün dillərdə eyni bölmələr, eyni sayda siyahı bəndi və cədvəl sətri', () => {
     const en = shape(render(PrivacyPage, 'en'))
-    expect(en.map(s => s.id)).toEqual(expect.arrayContaining(['summary', 'local', 'sync', 'cookies', 'analytics', 'account', 'email', 'accountdata', 'community', 'push', 'telegram', 'ai', 'location', 'feedback', 'embeds', 'thirdparty', 'children', 'contact']))
+    expect(en.map(s => s.id)).toEqual(expect.arrayContaining(['summary', 'local', 'sync', 'cookies', 'analytics', 'account', 'email', 'accountdata', 'community', 'push', 'telegram', 'ai', 'location', 'feedback', 'embeds', 'thirdparty', 'deletion', 'children', 'contact']))
     expect(new Set(en.map(s => s.id)).size).toBe(en.length)
     for (const lang of LANGS) expect(shape(render(PrivacyPage, lang)), lang).toEqual(en)
   })

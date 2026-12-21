@@ -1,0 +1,77 @@
+{
+  "packageId": "cc.muslims.app",
+  "host": "muslims.cc",
+  "name": "Muslims.cc",
+  "launcherName": "Muslims.cc",
+  "display": "standalone",
+  "themeColor": "#FFFFFF",
+  "themeColorDark": "#0A1016",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#0A1016",
+  "navigationDividerColor": "#FFFFFF",
+  "navigationDividerColorDark": "#0A1016",
+  "backgroundColor": "#FFFFFF",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://muslims.cc/android-chrome-512x512.png?v=2",
+  "maskableIconUrl": "https://muslims.cc/maskable-512x512.png?v=2",
+  "monochromeIconUrl": "https://muslims.cc/badge-96x96.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Namaz vaxtları",
+      "shortName": "Namaz",
+      "url": "/prayer",
+      "chosenIconUrl": "https://muslims.cc/android-chrome-192x192.png?v=2"
+    },
+    {
+      "name": "Quran oxu",
+      "shortName": "Quran",
+      "url": "/quran",
+      "chosenIconUrl": "https://muslims.cc/android-chrome-192x192.png?v=2"
+    },
+    {
+      "name": "Hədislər",
+      "shortName": "Hədis",
+      "url": "/hadith",
+      "chosenIconUrl": "https://muslims.cc/android-chrome-192x192.png?v=2"
+    },
+    {
+      "name": "Dualar və əzkar",
+      "shortName": "Dua",
+      "url": "/duas",
+      "chosenIconUrl": "https://muslims.cc/android-chrome-192x192.png?v=2"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://muslims.cc/site.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://muslims.cc/",
+  "minSdkVersion": 24,
+  "orientation": "portrait-primary",
+  "shareTarget": {
+    "action": "/share",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}
