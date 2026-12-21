@@ -66,6 +66,10 @@ describe('gün hesabı yerli təqvimlə', () => {
     expect(boardPhase(s, '2027-02-08')).toEqual({ phase: 'ramadan', day: 1 })
     expect(boardPhase(s, '2027-03-08')).toEqual({ phase: 'ramadan', day: 29 })
     expect(boardPhase(s, '2027-03-09')).toEqual({ phase: 'after', day: null })
+    // Bakıda 00:30 — server hələ dünənki (UTC) gündədir
+    expect(boardPhase({ ...s, today: '2027-02-07', phase: 'before', hijriDay: null }, '2027-02-08')).toEqual({ phase: 'ramadan', day: 1 })
+    // cihazın saatı səhvdir — serverin dediyi
+    expect(boardPhase({ ...s, today: '2027-02-12', phase: 'ramadan', hijriDay: 5 }, '2026-12-21')).toEqual({ phase: 'ramadan', day: 5 })
     expect(boardPhase({ phase: 'ramadan', hijriDay: 3 }, '2027-02-10')).toEqual({ phase: 'ramadan', day: 3 })
   })
 })

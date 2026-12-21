@@ -77,7 +77,7 @@ html[lang="ar"] .rp-table thead th { letter-spacing: 0; text-transform: none; }
 /* Yalnız bu səhifə açıq olanda (RamadanPage <html>-ə .rp-print-on qoyur): SPA-da CSS qalır, əvvəl bu qayda
    /ramadan-dan sonra başqa səhifələrin çapını boş çıxarırdı. Bütün ay bir A4 vərəqdə. */
 @media print {
-  html.rp-print-on { background: #fff !important; }
+  html.rp-print-on, html.rp-print-on body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; }
   html.rp-print-on body * { visibility: hidden !important; }
   html.rp-print-on .rp-print, html.rp-print-on .rp-print * { visibility: visible !important; }
   html.rp-print-on .rp-print {
@@ -100,7 +100,7 @@ html[lang="ar"] .rp-table thead th { letter-spacing: 0; text-transform: none; }
     color: #000 !important;
     background: #fff !important;
     border: 1px solid #777 !important;
-    padding: 1.1mm 1.5mm !important;
+    padding: .7mm 1.5mm !important;
     height: auto !important;
     position: static !important;
     box-shadow: none !important;
@@ -123,8 +123,8 @@ html[lang="ar"] .rp-table thead th { letter-spacing: 0; text-transform: none; }
 
 /* ── Məscid üçün çap: sahələr, çap başlığı, paylaşılan keçid ── */
 .rp-sheet-head { display: none; }
-.rp-sheet-name { margin: 0; font-family: var(--font-display); font-size: 18pt; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.rp-sheet-line { margin: 1mm 0 0; font-size: 11pt; overflow-wrap: anywhere; }
+.rp-sheet-name { margin: 0; font-family: var(--font-display); font-size: 16pt; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.rp-sheet-line { margin: 1mm 0 0; font-size: 10pt; line-height: 1.3; overflow-wrap: anywhere; }
 .rp-sheet-meta { margin: 2mm 0 0; font-size: 8pt; line-height: 1.35; }
 .rp-title:focus { outline: none; }
 .rp-sheet { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-pad); scroll-margin-top: 90px; }

@@ -91,7 +91,16 @@ test('məscid üçün çap: ad və sətir, bir A4 vərəq, paylaşma keçidi ş�
   await expect(form).toBeHidden()
   if (!isMobile) {
     const pdf = (await page.pdf({ format: 'A4', preferCSSPageSize: true })).toString('latin1')
-    expect((pdf.match(/\/Type\s*\/Page\b/g) || []).length).toBe(1)
+    const pages = (s) => (s.match(/\/Type\s*\/Page\b/g) || []).length
+    expect(pages(pdf)).toBe(1)
+    // Ən uzun ad və sətir (enli hərflərlə) — yenə bir vərəq
+    await page.emulateMedia({ media: null })
+    await form.getByLabel('Mosque name (optional)').fill('W'.repeat(80))
+    await form.getByLabel('Short line (optional)').fill('W'.repeat(120))
+    expect(JSON.parse(await ls(page, 'muslim_cc_imsakiyya_v1'))).toEqual({ n: 'W'.repeat(60), l: 'W'.repeat(90) })
+    expect(pages((await page.pdf({ format: 'A4', preferCSSPageSize: true })).toString('latin1'))).toBe(1)
+    await form.getByLabel('Mosque name (optional)').fill('Test Mosque & Centre')
+    await form.getByLabel('Short line (optional)').fill(evil)
   }
   await page.emulateMedia({ media: null })
 
