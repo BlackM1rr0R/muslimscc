@@ -16,7 +16,10 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
 import { pathFor } from '../seo/routes'
-import { shortName } from '../seo/meta'
+// Hüquqi səhifələrin adları (Footer ilə eyni yüngül modul) — əvvəl seo/meta.js (bütün səhifələrin
+// SEO mətnləri, 5 dil) bu chunk-a düşürdü; mətn eynidir (meta.js shortName = LEGAL_TITLES)
+import { LEGAL_TITLES } from '../components/legalLinks'
+import { tr } from '../config/brand'
 import Icon from '../components/Icon'
 import { AuthShell, AuthHead, AuthMessage, EmailField, PasswordField, useAuthText } from '../components/account/AuthUi'
 import { useAuthUser, hasLoginHint } from '../api/userSession'
@@ -424,9 +427,9 @@ export default function LoginPage({ mode = 'login' }) {
         {isSignup && (
           <p className="acc-legal">
             {l.legal}{' '}
-            <a className="ui-link" href={pathFor('terms', siteLang)}>{shortName('terms', lang)}</a>
+            <a className="ui-link" href={pathFor('terms', siteLang)}>{tr(LEGAL_TITLES.terms, lang)}</a>
             {' · '}
-            <a className="ui-link" href={pathFor('privacy', siteLang)}>{shortName('privacy', lang)}</a>
+            <a className="ui-link" href={pathFor('privacy', siteLang)}>{tr(LEGAL_TITLES.privacy, lang)}</a>
           </p>
         )}
       </form>

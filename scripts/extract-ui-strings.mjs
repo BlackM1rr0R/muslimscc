@@ -170,6 +170,14 @@ function uiFiles() {
   return files
 }
 
+/** Bir mənbə faylının (kod mətni) tərcümə olunan interfeys yazıları — extractUiStrings ilə eyni qayda (ui-dict-split.mjs). */
+export function stringsInSource(src, parsed = null) {
+  const ast = parsed || espree.parse(src, { ecmaVersion: 'latest', sourceType: 'module', ecmaFeatures: { jsx: true } })
+  const out = []
+  visit(ast, out)
+  return out.filter(isUiText)
+}
+
 export function extractUiStrings() {
   const files = uiFiles()
   const all = new Set()

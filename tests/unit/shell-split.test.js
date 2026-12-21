@@ -24,8 +24,11 @@ describe('Seo.jsx — head yazıcısı tənbəldir', () => {
   })
   it('seoApply.js applySeo və applySelfSeo ixrac edir (Seo.jsx-in çağırdığı imza)', () => {
     const src = read('src/seo/seoApply.js')
-    expect(src).toMatch(/export function applySeo\(page, lang, param, detail, bootNotFound = false\)/)
-    expect(src).toMatch(/export function applySelfSeo\(page, lang, s\)/)
+    expect(src).toMatch(/export function applySeo\(page, lang, param, detail, bootNotFound = false, pages\)/)
+    expect(src).toMatch(/export function applySelfSeo\(page, lang, s, meta\)/)
+    // 2026-12-20: bütöv meta.js (bütün dillər) seoApply chunk-ına düşmür — cari dilin cədvəli ötürülür
+    expect(staticImports(src).some(p => p.replace(/\.js$/, '') === './meta')).toBe(false)
+    expect(seo).toMatch(/loadSeoMeta\(lang\)/)
     // prerender.mjs ilə eyni: sayt sxemi yalnız ana səhifədə
     expect(src).toMatch(/const SITE_JSONLD_PAGES = \['home'\]/)
     expect(read('scripts/prerender.mjs')).toMatch(/const SITE_JSONLD_PAGES = \['home'\]/)

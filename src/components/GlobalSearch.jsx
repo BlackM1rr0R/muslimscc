@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue, Fragment } from 'react'
 import { useLang } from '../contexts/LangContext'
 import { INDEXABLE, ALL_LANGS, LANGS as BASE_LANGS, pathFor } from '../seo/routes'
-import { META, shortName, descFor } from '../seo/meta'
+// Səhifələrin SEO adı/təsviri — yalnız cari dilin cədvəli (seo/metaStore.js; əvvəl bütöv meta.js — ~82 KB gzip)
+import { loadSeoMeta, seoMetaSync } from '../seo/metaStore'
 import { NAV_GROUPS, navLabel } from '../data/navigation'
 import { SURAH_AZ } from '../data/surahNamesAz'
 import {
@@ -244,8 +245,9 @@ function loadData(lang) {
 
 const pickLabel = (obj, lang) => (obj && (pickUi(obj, lang) || obj.en)) || ''
 
-/** Saytın indekslənən səhifələri — başlıq navigation.js-dən, təsvir meta.js-dən. */
-function buildPages(lang) {
+/** Saytın indekslənən səhifələri — başlıq navigation.js-dən, təsvir meta.js-dən (meta — cari dilin cədvəli, yoxdursa null). */
+function buildPages(lang, meta = seoMetaSync(lang)) {
+  const META = meta ? meta.META : {}
   const info = {}
   for (const g of NAV_GROUPS || []) {
     for (const it of g.items || []) {
@@ -254,12 +256,12 @@ function buildPages(lang) {
   }
   const pages = []
   for (const p of INDEXABLE) {
-    const title = navLabel(p.key, lang) || (META[p.key] ? shortName(p.key, lang) : '')
+    const title = navLabel(p.key, lang) || (META[p.key] ? meta.shortName(p.key, lang) : '')
     if (!title) continue
     pages.push({
       key: p.key,
       title,
-      desc: META[p.key] ? descFor(p.key, lang) : '',
+      desc: META[p.key] ? meta.descFor(p.key, lang) : '',
       group: info[p.key]?.group || '',
       icon: info[p.key]?.icon || '',
       keywords: pickLabel(PAGE_KEYWORDS[p.key], lang),
@@ -281,10 +283,14 @@ function ensureIndex(lang, data) {
   if (indexCache.has(key)) return Promise.resolve(indexCache.get(key))
   let job = indexJobs.get(key)
   if (!job) {
-    const sources = data
-      ? buildSources(data, lang, buildPages(lang))
-      : { page: buildSources({}, lang, buildPages(lang)).page }
-    job = buildIndexAsync(sources).then(
+    // SEO cədvəli (adətən artıq yüklənib) — yüklənməsə, səhifələr yalnız naviqasiya adı ilə axtarılır
+    job = loadSeoMeta(lang).catch(() => null).then((meta) => {
+      const pages = buildPages(lang, meta)
+      const sources = data
+        ? buildSources(data, lang, pages)
+        : { page: buildSources({}, lang, pages).page }
+      return buildIndexAsync(sources)
+    }).then(
       (idx) => { indexCache.set(key, idx); indexJobs.delete(key); return idx },
       (err) => { indexJobs.delete(key); throw err },
     )
@@ -299,11 +305,14 @@ function ensureIndex(lang, data) {
 const termsCache = new Map()
 function pageTerms(lang) {
   if (!termsCache.has(lang)) {
+    // ensureIndex-dən sonra çağırılır — cari dilin SEO cədvəli artıq yüklənib
+    const meta = seoMetaSync(lang)
+    const META = meta ? meta.META : {}
     const path = Object.fromEntries(INDEXABLE.map(p => [p.key, p.path]))
     // Başlıq 5 əsas dilin hamısında: ünvana latınca "namaz", "abdest" yazan rus/ərəb dilli ziyarətçi də tapsın
     termsCache.set(lang, buildTerms(buildPages(lang).map(p => ({
       key: p.key,
-      texts: [p.title, META[p.key] ? shortName(p.key, lang) : '', ...BASE_LANGS.map(l => navLabel(p.key, l)), path[p.key] || '', p.keywords],
+      texts: [p.title, META[p.key] ? meta.shortName(p.key, lang) : '', ...BASE_LANGS.map(l => navLabel(p.key, l)), path[p.key] || '', p.keywords],
     }))))
   }
   return termsCache.get(lang)

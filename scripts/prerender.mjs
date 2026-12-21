@@ -410,10 +410,30 @@ function makePreloader() {
     // PERFORMANS: əlavə dilin interfeys lüğəti (src/i18n/<dil>.json, ~130 KB gzip)
     // main.jsx-də İLK RENDER-DƏN ƏVVƏL gözlənilir — əsas paketlə PARALEL yüklənsin
     // (əks halda əvvəl main.js, sonra lüğət: ardıcıl iki gediş-gəliş)
-    const dk = `src/i18n/${lang}.json`
-    if (manifest[dk]) lines.push(`<link rel="modulepreload" crossorigin href="/${manifest[dk].file}" />`)
+    // 2026-12-20: indekslənən səhifədə bütöv lüğət ƏVƏZİNƏ iki kiçik hissə (vite.config.js → uiDictPartsPlugin,
+    // src/i18n/load.js → applyUiDictBoot): qabıq + bu səhifə (~30–55 KB gzip əvəzinə ~650 KB). crossorigin —
+    // fetch()-in susmaya görə "same-origin" etimadnaməsi ilə uyğun gəlsin (preload təkrar yüklənməsin).
+    const dict = uiDictParts(lang, modules[key])
+    if (dict) for (const f of dict) lines.push(`<link rel="preload" as="fetch" crossorigin href="/${f}" />`)
+    else {
+      const dk = `src/i18n/${lang}.json`
+      if (manifest[dk]) lines.push(`<link rel="modulepreload" crossorigin href="/${manifest[dk].file}" />`)
+    }
     return lines.map(l => '    ' + l).join('\n')
   }
+}
+
+/** Əlavə dil + səhifə modulu → lüğət hissələrinin faylları ([qabıq, səhifə?]) və ya null (hissəsiz — bütöv lüğət). */
+let uiDictManifest
+function uiDictParts(lang, src) {
+  if (uiDictManifest === undefined) {
+    const p = path.join(DIST, '.vite', 'ui-dict.json')
+    try { uiDictManifest = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null } catch { uiDictManifest = null }
+  }
+  const m = src && path.basename(src).replace(/\.\w+$/, '')
+  const l = uiDictManifest?.langs?.[lang]
+  if (!l || !m || !uiDictManifest.modules.includes(m)) return null
+  return [l.shell, l.pages[m]].filter(Boolean)
 }
 
 const preloadFor = makePreloader()
@@ -638,6 +658,9 @@ function precompress(dir) {
     const p = path.join(dir, ent.name)
     if (ent.isDirectory()) { if (!ent.name.startsWith('.')) n += precompress(p); continue }
     if (!COMPRESSIBLE.test(ent.name)) continue
+    // Əlavə dillərin səhifə lüğət hissələri (~5 300 kiçik JSON, vite.config.js → uiDictPartsPlugin): .gz surəti
+    // web image-ini ~25 MB böyüdərdi — onları nginx dinamik gzip ilə sıxır (qabıq hissəsi .gz-li qalır)
+    if (/^ui-[a-z]{2}-(?!shell-).+\.json$/.test(ent.name)) continue
     const buf = fs.readFileSync(p)
     if (buf.length < 1024) continue
     const gz = zlib.gzipSync(buf, { level: 9 })

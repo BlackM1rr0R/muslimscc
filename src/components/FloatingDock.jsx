@@ -198,25 +198,35 @@ export default function FloatingDock({ page }) {
   // Oxuyarkən məzmunu örtməsin: aşağı sürüşdürəndə düymə kənara çəkilir,
   // yuxarı sürüşdürəndə qayıdır. Səhifənin başında həmişə görünür;
   // klaviatura fokusu və açıq menyu onu yenə göstərir (CSS: :focus-within).
+  // PERFORMANS (2026-12-20): window.scrollY oxumaq layout-u məcbur edir (Chrome — UpdateStyleAndLayout).
+  // Əvvəl o rAF-in içində (və mount-da) oxunurdu: rAF kadrın style/layout-undan ƏVVƏL işləyir, həmin
+  // kadrda React DOM-a yazıbsa — məcburi layout (/quran yüklənəndə CPU ×4-də 80–550 ms self-time).
+  // İndi oxu kadr çəkiləndən SONRA gedir (rAF → setTimeout 0): layout hazırdır, oxu ucuzdur.
+  // Sürüşmə hadisələri bir oxuya yığılır (kadr başına ən çox bir dəfə). Davranış eynidir.
   useEffect(() => {
     if (isAdmin) return undefined
-    let lastY = window.scrollY
+    let lastY = null
     let frame = 0
-    const onScroll = () => {
-      if (frame) return
-      frame = requestAnimationFrame(() => {
-        frame = 0
-        const y = window.scrollY
-        const dy = y - lastY
-        if (Math.abs(dy) < 6) return
-        lastY = y
-        setScrollHidden(dy > 0 && y > SHOW_NEAR_TOP_PX)
-      })
+    let timer = 0
+    const read = () => {
+      timer = 0
+      const y = window.scrollY
+      if (lastY === null) { lastY = y; return }
+      const dy = y - lastY
+      if (Math.abs(dy) < 6) return
+      lastY = y
+      setScrollHidden(dy > 0 && y > SHOW_NEAR_TOP_PX)
     }
-    window.addEventListener('scroll', onScroll, { passive: true })
+    const afterFrame = () => {
+      if (frame || timer) return
+      frame = requestAnimationFrame(() => { frame = 0; timer = setTimeout(read, 0) })
+    }
+    afterFrame() // başlanğıc mövqe — kadrdan sonra
+    window.addEventListener('scroll', afterFrame, { passive: true })
     return () => {
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', afterFrame)
       if (frame) cancelAnimationFrame(frame)
+      if (timer) clearTimeout(timer)
     }
   }, [isAdmin])
 

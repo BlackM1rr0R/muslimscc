@@ -377,6 +377,12 @@ function Header({ currentPage, setPage }) {
     setLangOpen(false);
   }, []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  // ☰-yə toxunuş/hover/fokus: chunk-ı əvvəlcədən yüklə + park olunmuş menyunu "isit" (SideNav.jsx →
+  // .is-parked, content-visibility) — klikə qədər onun layout-u hazır olsun, açılış kadrı ağırlaşmasın
+  const warmDrawer = useCallback(() => {
+    SideNav.preload().catch(() => {});
+    window.dispatchEvent(new Event("qm-drawer-warm"));
+  }, []);
 
   // PERFORMANS (v5.3): telefonda menyu boş vaxtda əvvəlcədən qurulur — ilk ☰
   // toxunuşunda 60+ sətir + ikon render olunub animasiyanın ilk kadrlarını
@@ -672,7 +678,9 @@ function Header({ currentPage, setPage }) {
               type="button"
               className={`hdr-btn hdr-burger${menuOpen ? " is-open" : ""}`}
               onClick={() => (menuOpen ? closeMenu() : openMenu())}
-              onPointerDown={() => { SideNav.preload().catch(() => {}); }}
+              onPointerDown={warmDrawer}
+              onPointerEnter={warmDrawer}
+              onFocus={warmDrawer}
               aria-label={l.menu}
               title={l.menu}
               aria-haspopup="dialog"

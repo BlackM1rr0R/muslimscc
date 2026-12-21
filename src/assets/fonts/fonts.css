@@ -470,6 +470,50 @@
   unicode-range: U+011E-011F, U+0130, U+015E-015F, U+018F, U+0259;
 }
 
+/* ── Ərəb sözlərinin elmi transliterasiyası üçün kiçik alt-dəst (2026-12-20) ──
+   NƏ: Ā ā Ī ī Ū ū Ḥ ḥ Ṣ ṣ Ḍ ḍ Ṭ ṭ Ẓ ẓ Ḏ ḏ Ṯ ṯ Ḫ ḫ Ġ ġ ẕ ʾ ʿ üçün Inter (6 KB) alt-dəsti —
+   inter-latin-ext-var.woff2-dən fontTools ilə (pyftsubset, dəyişən wght oxu və OpenType xüsusiyyətləri saxlanılıb;
+   OFL 1.1 alt-dəstə icazə verir).
+   NİYƏ: dua/hədis transliterasiyası ("Subḥānallāh", "ṭāghūt") ana səhifə, /duas, /tawheed, ru/tr/en
+   səhifələrində bütöv latin-ext faylını (83 KB) yükləyirdi — səhifədə adətən yalnız bu hərflər olur
+   (ölçülüb: 20 səhifədə görünən latin-ext hərfləri yalnız bunlardır). Əvvəlki cəhd pis çıxmışdı, çünki
+   GİZLİ menyunun mətni ("Rabbanā") hər səhifədə yükləmə + relayout yaradırdı — indi bağlı menyu
+   content-visibility ilə render olunmur (SideNav.jsx → is-parked), yükləmə yalnız görünən mətndə olur.
+   Bu bloklar latin-ext və az alt-dəstindən SONRA durmalıdır (son yazılan qalib gəlir). Başqa latin-ext
+   hərfi olarsa, tam latin-ext faylı yenə yüklənir. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./inter-translit-var.woff2) format('woff2');
+  unicode-range: U+0100-0101, U+0120-0121, U+012A-012B, U+016A-016B, U+02BE-02BF, U+1E0C-1E0F, U+1E24-1E25, U+1E2A-1E2B, U+1E62-1E63, U+1E6C-1E6F, U+1E92-1E95;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./inter-translit-var.woff2) format('woff2');
+  unicode-range: U+0100-0101, U+0120-0121, U+012A-012B, U+016A-016B, U+02BE-02BF, U+1E0C-1E0F, U+1E24-1E25, U+1E2A-1E2B, U+1E62-1E63, U+1E6C-1E6F, U+1E92-1E95;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(./inter-translit-var.woff2) format('woff2');
+  unicode-range: U+0100-0101, U+0120-0121, U+012A-012B, U+016A-016B, U+02BE-02BF, U+1E0C-1E0F, U+1E24-1E25, U+1E2A-1E2B, U+1E62-1E63, U+1E6C-1E6F, U+1E92-1E95;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./inter-translit-var.woff2) format('woff2');
+  unicode-range: U+0100-0101, U+0120-0121, U+012A-012B, U+016A-016B, U+02BE-02BF, U+1E0C-1E0F, U+1E24-1E25, U+1E2A-1E2B, U+1E62-1E63, U+1E6C-1E6F, U+1E92-1E95;
+}
+
 /* ── Ərəb şrifti seçimi (v5.3, Əlçatanlıq → "Ərəb şrifti") ──
    Yalnız istifadəçi seçəndə yüklənir (html[data-ar-font] → --font-arabic);
    standart Amiri-dir. Scheherazade New (SIL) və Noto Naskh Arabic — OFL 1.1. */

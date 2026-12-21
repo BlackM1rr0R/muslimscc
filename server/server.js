@@ -29,7 +29,7 @@ for (const m of ['./auth', './users', './security', './syncKeys', './mailer', '.
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './adminSso',
   './prayerRooms', './janaza', './volunteers', './classWeekly',
   './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok',
-  './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity']) require(m)
+  './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity', './webVitals']) require(m)
 // Paket asılılıqları da (server/package.json → npm ci) — image-də yoxdursa bazadan ƏVVƏL çöksün
 for (const m of ['@simplewebauthn/server']) require(m)
 // sharp (Instagram kartları, server/instagramCard.js) yalnız YOXLANIR (require.resolve) — libvips IG sönülüdürsə yüklənmir;
@@ -182,6 +182,12 @@ const analytics = require('./analytics')
 analytics.migrate(db, { allowedOrigins: ALLOWED })
 app.post('/api/a', analytics.handleCollect)
 app.get('/api/admin/analytics', requireAdmin, analytics.handleStats)
+
+// ─── Sayt sürəti (Core Web Vitals) — yalnız cəmlər, ~10% nümunə (server/webVitals.js) ──
+const webVitals = require('./webVitals')
+webVitals.migrate(db, { allowedOrigins: ALLOWED })
+app.post('/api/v', webVitals.handleCollect)
+app.get('/api/admin/vitals', requireAdmin, webVitals.handleStats)
 
 // ─── Məzmun API-si (server/content.js) — öz JSON parser-i (1 MB) var ──
 const content = require('./content')

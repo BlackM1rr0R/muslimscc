@@ -11,7 +11,7 @@
 // tests/unit/profile-seo.test.js
 // ═══════════════════════════════════════════════════════
 import { SITE, DEFAULT_LANG, pathFor } from './routes.js'
-import { titleFor, descFor, fitDesc, fitTitle } from './meta.js'
+import { fitDesc, fitTitle } from './metaCore.js'
 
 export const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1'
 export const ROBOTS_NOINDEX = 'noindex, nofollow'
@@ -24,8 +24,10 @@ export const profileIndexable = (profile) => Boolean(profile && typeof profile.h
 /**
  * state = { status: 'loading' | 'ok' | 'missing', profile } → { robots, title, desc, canonical, jsonLd }
  * canonical / jsonLd yalnız indekslənən profildə (qalanlarında null).
+ * meta — { titleFor, descFor }: brauzerdə seo/metaStore.js (cari dilin cədvəli), Node-da seo/meta.js.
  */
-export function profileSeo(state, lang = DEFAULT_LANG) {
+export function profileSeo(state, lang = DEFAULT_LANG, meta) {
+  const { titleFor, descFor } = meta
   if (!state || state.status !== 'ok' || !state.profile) {
     const nf = state && state.status === 'missing'
     return {

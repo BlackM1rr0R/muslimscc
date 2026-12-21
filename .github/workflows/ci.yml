@@ -61,6 +61,8 @@ jobs:
         run: node scripts/check-motion.mjs
       - name: CSP (inline skript hash-i nginx siyasətindədir)
         run: node scripts/check-csp.mjs
+      - name: Pozulmuş UTF-8 (yeni U+FFFD simvolu yoxdur)
+        run: node scripts/check-replacement-chars.mjs
       - name: ESLint (hook qaydaları, istifadəsiz kod)
         run: npm run lint
       # server-inline.test.js əsl server.js-i işə salır — server/ asılılıqları (express, cors…) lazımdır
@@ -105,7 +107,12 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: dist, path: dist.tar.zst, retention-days: 3, compression-level: 0 }
 
-  # ── 2) Real brauzerdə e2e (kompüter + telefon) — 12 paralel maşın ──
+  # ── 2) Real brauzerdə e2e (kompüter + telefon) — 14 paralel maşın ──
+  # 2026-12-20 balans: a11y-all.spec yalnız kompüterdədir (mobil testləri test.skip ilə, AMMA page fikstürü
+  # qurulandan sonra keçilirdi) — shard 1/2 = kompüter (hamısı real), 2/2 = mobil (hamısı boş) idi, qaranlıq 1/2
+  # 10–13.7 dəq ilə ən uzun maşın idi. İndi: a11y-all.spec.js --project desktop, tema üzrə 1 maşın (119 test);
+  # başqa fayllardakı "a11y (light|dark)" testləri və a11y.spec 12 adi hissəyə keçdi. Test dəsti eynidir
+  # (yalnız həmişə keçilən 238 mobil a11y-all testi siyahıdan çıxdı) — `--list` ilə yoxlanılıb.
   # Playwright --shard testləri SAYA görə bölür, vaxta görə yox. Ağır a11y-all (hər səhifədə axe) tema üzrə
   # iki ayrı maşında; a11y.spec qaranlıq a11y maşınında. Qalanı 10 hissədə: 2026-11-18 (run 44392783483)
   # 4 hissənin cəmi 30.9 dəq test vaxtı idi (8.0/9.7/5.8/7.4) → 10 hissədə ~3.1 dəq orta, ən ağırı ~4 dəq.
@@ -120,13 +127,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: ['1/10', '2/10', '3/10', '4/10', '5/10', '6/10', '7/10', '8/10', '9/10', '10/10']
+        name: ['1/12', '2/12', '3/12', '4/12', '5/12', '6/12', '7/12', '8/12', '9/12', '10/12', '11/12', '12/12']
         include:
-          # 2026-11-19: a11y qaranlıq + a11y.spec 7.3 dəq, işıqlı 5.8 dəq idi — hər biri 2 hissəyə
-          - { name: 'a11y işıqlı 1/2', grep: 'a11y \(light\)', shard: '1/2' }
-          - { name: 'a11y işıqlı 2/2', grep: 'a11y \(light\)', shard: '2/2' }
-          - { name: 'a11y qaranlıq + a11y.spec 1/2', grep: 'a11y \(dark\)|a11y\.spec', shard: '1/2' }
-          - { name: 'a11y qaranlıq + a11y.spec 2/2', grep: 'a11y \(dark\)|a11y\.spec', shard: '2/2' }
+          - { name: 'a11y-all işıqlı', grep: 'a11y \(light\)' }
+          - { name: 'a11y-all qaranlıq', grep: 'a11y \(dark\)' }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -149,11 +153,11 @@ jobs:
         # kitabxanaları var, çatmasa testlər özü yıxılır
         run: timeout 120 npx playwright install --with-deps chromium || npx playwright install chromium
       - name: E2E testləri
-        env: { G: '${{ matrix.grep }}', N: '${{ matrix.name }}', SH: '${{ matrix.shard }}' }
-        # a11y maşınları: --grep (+ öz --shard-ı); qalan 10 hissə: a11y-siz, --shard <N>
+        env: { G: '${{ matrix.grep }}', N: '${{ matrix.name }}' }
+        # a11y-all maşınları: yalnız a11y-all.spec.js, kompüter, bir tema; qalan 12 hissə: a11y-all-sız, --shard <N>
         run: |
-          if [ -n "$G" ]; then set -- --grep "$G" --shard "$SH"
-          else set -- --grep-invert 'a11y \((light|dark)\)|a11y\.spec' --shard "$N"; fi
+          if [ -n "$G" ]; then set -- a11y-all.spec.js --project desktop --grep "$G"
+          else set -- --grep-invert 'a11y-all\.spec' --shard "$N"; fi
           echo "npx playwright test $*"
           npx playwright test "$@"
       - name: Hesabat (yıxılanda)

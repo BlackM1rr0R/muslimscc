@@ -20,6 +20,7 @@ import { getPublicProfile, reportProfile, HANDLE_RE } from '../api/community'
 import { stampName } from '../components/SpiritualPassport'
 import { setSelfSeo } from '../seo/Seo'
 import { profileSeo } from '../seo/profileSeo'
+import { loadSeoMeta } from '../seo/metaStore'
 import '../styles/ReadTogether.css'
 import '../styles/Account.css'
 import '../styles/Community.css'
@@ -51,8 +52,12 @@ export default function PublicProfilePage({ setPage }) {
   // <head>: başlıq, təsvir, canonical; robots — yalnız profil var və sahibi icazə veribsə "index"
   useEffect(() => {
     if (!handle) return undefined
-    setSelfSeo({ page: 'publicprofile', param: handle, lang: siteLang, ...profileSeo(state, siteLang) })
-    return () => setSelfSeo(null)
+    let alive = true
+    // title/description cədvəli — yalnız cari dil (seo/metaStore.js, adətən artıq yüklənib)
+    loadSeoMeta(siteLang).then((meta) => {
+      if (alive) setSelfSeo({ page: 'publicprofile', param: handle, lang: siteLang, ...profileSeo(state, siteLang, meta) })
+    }).catch(() => { /* chunk yüklənmədi — serverin noindex head-i qalır */ })
+    return () => { alive = false; setSelfSeo(null) }
   }, [state, handle, siteLang])
 
   if (state.status === 'missing') return <Suspense fallback={null}><NotFoundPage setPage={setPage} /></Suspense>

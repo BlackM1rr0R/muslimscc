@@ -86,6 +86,10 @@ const OPEN_SEARCH_EVENT = 'qm-open-search'
 
 // FloatingDock.jsx bu hadisə ilə paneli açır: detail = 'ai' | 'a11y' | 'notif'
 const OPEN_DOCK_EVENT = 'qm-dock-open'
+// ☰-yə toxunuş/hover/fokus (Header.jsx göndərir, eyni ad) — park olunmuş menyunu açılışdan əvvəl "isit"
+const DRAWER_WARM_EVENT = 'qm-drawer-warm'
+// Bağlanış animasiyası (SideNav.css → --qm-sn-close 260ms) bitəndən sonra; isidilib açılmayanda da
+const DRAWER_REPARK_MS = 1200
 
 // LangContext-in dil tərcihi açarı (dəyişmir) — menyudan dil seçiləndə yazılır
 const LANG_PREF_KEY = 'muslim_cc_lang'
@@ -737,6 +741,27 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
   // Menyu: vizual açıq vəziyyət bir kadr gecikir ki, ilk mount-da da
   // (open=true ilə) kənardan sürüşüb gəlmə animasiyası görünsün
   const [shown, setShown] = useState(false)
+
+  // PERFORMANS (2026-12-20): bağlı menyu "park" olunur — .is-parked → content-visibility: hidden.
+  // Telefonda menyu boş vaxtda əvvəlcədən qurulur (Header.jsx, açılış axıcı olsun), amma onun ~1 900
+  // DOM düyünü bağlı ikən də hər tam layout-a (şrift gələndə, ünvan zolağı, rem dəyişəndə) qatılırdı:
+  // /quran-da CPU ×4-də tam relayout ~1.4 s → ~0.3 s (ölçülüb). Gizli menyunun mətni də
+  // (məs. "Rabbanā") latin-ext şriftini (83 KB) yükləyirdi. DOM və vəziyyət qalır — yalnız render atlanır.
+  // ☰-yə barmaq/siçan toxunanda və ya fokusda ("qm-drawer-warm") park götürülür ki, açılış kadrında
+  // layout hazır olsun; açılmasa, bir azdan yenə park olunur. Bağlananda — animasiya bitəndən sonra.
+  const [parked, setParked] = useState(true)
+  useEffect(() => { if (open) setParked(false) }, [open])
+  useEffect(() => {
+    if (isRail || open || parked) return undefined
+    const t = setTimeout(() => setParked(true), DRAWER_REPARK_MS)
+    return () => clearTimeout(t)
+  }, [open, parked, isRail])
+  useEffect(() => {
+    if (isRail) return undefined
+    const warm = () => setParked(false)
+    window.addEventListener(DRAWER_WARM_EVENT, warm)
+    return () => window.removeEventListener(DRAWER_WARM_EVENT, warm)
+  }, [isRail])
 
   const panelRef = useRef(null)
   const bodyRef = useRef(null)
@@ -1461,7 +1486,7 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
 
   return (
     <div
-      className={`qm-sn qm-sn--drawer${visible ? ' is-open' : ''}`}
+      className={`qm-sn qm-sn--drawer${visible ? ' is-open' : ''}${!open && !shown && parked ? ' is-parked' : ''}`}
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div className="qm-sn-backdrop" onClick={() => onClose?.()} aria-hidden="true" />

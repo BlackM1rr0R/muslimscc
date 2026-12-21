@@ -3,6 +3,8 @@ import { DETAILS, urlFor, pathFor, canonicalLang } from './routes'
 import { useLang } from '../contexts/LangContext'
 import { loadDetail } from './detailLoaders'
 import { whenIdle } from '../utils/idle'
+// Cari dilin title/description cədvəli (~15 KB gzip; əvvəl seoApply bütöv meta.js-i — ~82 KB — gətirirdi)
+import { loadSeoMeta } from './metaStore'
 
 // ═══════════════════════════════════════════════════════
 // <head>-i cari səhifəyə uyğun yeniləyir.
@@ -34,7 +36,12 @@ function loadApply() {
   }
   return applyPromise
 }
-if (typeof window !== 'undefined') whenIdle({ delay: 3000 }).then(() => loadApply()).catch(() => {})
+if (typeof window !== 'undefined') {
+  whenIdle({ delay: 3000 }).then(() => {
+    loadApply().catch(() => {})
+    loadSeoMeta(document.documentElement.getAttribute('lang') || 'az').catch(() => {})
+  }).catch(() => {})
+}
 
 // ── Serverin verdiyi HTML (modul yüklənəndə, React <head>-ə toxunmamış oxunur) ──
 // • Prerender olunmuş səhifə: <head> artıq bu URL üçün düzgündür (title, canonical, hreflang,
@@ -82,9 +89,9 @@ export function setSelfSeo(state) {
 
 /** Öz head-ini idarə edən detal — yazılan anda cari selfState (bu səhifə üçündürsə) ilə. */
 function applySelf(page, lang, param) {
-  loadApply().then((m) => {
+  Promise.all([loadApply(), loadSeoMeta(lang)]).then(([m, meta]) => {
     const s = selfState && selfState.page === page && selfState.param === param ? selfState : null
-    m.applySelfSeo(page, lang, s)
+    m.applySelfSeo(page, lang, s, meta)
   }).catch(() => { /* chunk yüklənmədi — serverin noindex head-i qalır */ })
 }
 
@@ -101,8 +108,8 @@ export default function Seo({ page, lang, param = null }) {
     // detail.js + yalnız bu növün məlumatı (hədis səhifəsində hədislər və s.) — detailLoaders.js.
     // Chunk yüklənmədisə (null) — heç olmasa canonical/hreflang düzgün olsun
     const detail = param == null ? Promise.resolve(null) : loadDetail(page).catch(() => null)
-    Promise.all([loadApply(), detail])
-      .then(([m, d]) => { if (!cancelled) m.applySeo(page, lang, param, d, bootNotFound) })
+    Promise.all([loadApply(), detail, loadSeoMeta(lang)])
+      .then(([m, d, meta]) => { if (!cancelled) m.applySeo(page, lang, param, d, bootNotFound, meta) })
       .catch(() => { /* seoApply chunk-ı yüklənmədi — əvvəlki head qalır */ })
     return () => { cancelled = true }
   }, [page, lang, param, dictLang])

@@ -11,7 +11,8 @@
 // ═══════════════════════════════════════════════════════
 import { feedLinksFor } from './feeds'
 import { SITE, LANGS, LOCALES, DETAILS, NOINDEX_KEYS, urlFor, pathFor, seoLangsFor, canonicalLang, xDefaultLang, uiLang, detailNoindex } from './routes'
-import { titleFor, descFor, fitDesc, ogImageFor, OG_ALT } from './meta'
+// title/description — YALNIZ cari dilin cədvəli (seo/metaStore.js; Seo.jsx yükləyib `meta` kimi ötürür)
+import { fitDesc, ogImageFor, OG_ALT } from './metaCore.js'
 import { brandName } from '../config/brand'
 import { siteSchema } from './siteSchema'
 import { pageJsonLd } from './pageJsonLd'
@@ -79,9 +80,9 @@ function setJsonLd(data, group = 'page-jsonld') {
  * Öz head-ini idarə edən detal (/u/<ləqəb>). s — Seo.jsx-in selfState-i (bu səhifə üçündürsə), yoxsa null:
  * səhifə hələ yazmayıbsa — noindex, canonical/hreflang/sxem yoxdur.
  */
-export function applySelfSeo(page, lang, s) {
-  const title = s?.title || titleFor(page, lang)
-  const desc = s?.desc || descFor(page, lang)
+export function applySelfSeo(page, lang, s, meta) {
+  const title = s?.title || meta.titleFor(page, lang)
+  const desc = s?.desc || meta.descFor(page, lang)
   document.title = title
   setMeta('name', 'description', desc)
   setMeta('name', 'robots', s?.robots || ROBOTS_NOINDEX)
@@ -108,11 +109,12 @@ export function applySelfSeo(page, lang, s) {
 /**
  * <head>-i səhifəyə uyğun yaz. detail — ./detail.js modulu (detal səhifəsində).
  * bootNotFound — server bu URL-ə 404 qabığı verib və hələ həmin URL-dəyik (Seo.jsx hesablayır).
+ * pages — cari dilin SEO cədvəli (seo/metaStore.js → loadSeoMeta: titleFor, descFor).
  */
-export function applySeo(page, lang, param, detail, bootNotFound = false) {
+export function applySeo(page, lang, param, detail, bootNotFound = false, pages) {
   const meta = detail ? detail.detailMeta(page, lang, param) : null
-  const title = meta ? detail.titleForDetail(page, lang, param) : titleFor(page, lang)
-  const desc = meta ? fitDesc(meta.d) : descFor(page, lang)
+  const title = meta ? detail.titleForDetail(page, lang, param) : pages.titleFor(page, lang)
+  const desc = meta ? fitDesc(meta.d) : pages.descFor(page, lang)
   const canonical = urlFor(page, canonicalLang(page, lang, param), DETAILS[page]?.noindex ? undefined : (param ?? undefined))
   // Tanınmayan ünvan (404): indekslənmir, canonical/hreflang/sxem yazılmır —
   // əks halda Google onu ana səhifənin dublikatı ("soft-404") sayardı

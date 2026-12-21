@@ -38,6 +38,7 @@ import { markRouteLoading, withViewTransition, routeCommitted, leavePage } from 
 // və <main> keçidi (AnimatePresence; View Transition ilə növbələşir — src/motion/PageTransition)
 import MotionProvider from './motion/MotionProvider'
 import PageTransition from './motion/PageTransition'
+import UiDictGate from './i18n/UiDictGate'
 
 // Bütün tənbəl modullar (səhifələr, widget-lər) chunk xətasında bir dəfə
 // avtomatik yenilənir (utils/chunkRetry.js — deploydan sonra köhnə tabda
@@ -732,6 +733,8 @@ function AppInner() {
           məzmun gələndə aşağı itələnirdi: Lighthouse masaüstü /quran-da
           CLS 0.528 (bal 5/100). Hündür səhifələrdə heç nə dəyişmir. */}
       <PageTransition pageKey={page} back={isBack} id={MAIN_ID} tabIndex={-1} style={MAIN_STYLE}>
+        {/* Əlavə dil, ilk açılışdan dərhal sonra başqa səhifə: bütöv lüğəti gözlə (i18n/UiDictGate.jsx) */}
+        <UiDictGate page={page} />
         {renderPage()}
       </PageTransition>
     </Suspense>
