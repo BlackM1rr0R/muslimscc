@@ -97,16 +97,16 @@ function validLoc(l) {
   return out
 }
 
-/** prefs: { azan, checkin, fasting, adhkar, jumuah, eclipse: bool, back: 'YYYY-MM-DD' (son açılış günü — server/returnPush.js) | false, daily:{ ayah:bool, hadith:bool, hour:0..23 } } — yararsızdırsa undefined. */
+/** prefs: { azan, checkin, fasting, adhkar, jumuah, eclipse, road: bool, back: 'YYYY-MM-DD' (son açılış günü — server/returnPush.js) | false, daily:{ ayah:bool, hadith:bool, hour:0..23 } } — yararsızdırsa undefined. */
 function validPrefs(p) {
   if (p == null) return {}
   if (typeof p !== 'object' || Array.isArray(p)) return undefined
-  if (Object.keys(p).some((k) => !['azan', 'checkin', 'fasting', 'adhkar', 'jumuah', 'eclipse', 'back', 'daily'].includes(k))) return undefined
+  if (Object.keys(p).some((k) => !['azan', 'checkin', 'fasting', 'adhkar', 'jumuah', 'eclipse', 'road', 'back', 'daily'].includes(k))) return undefined
   const out = {}
   if ('azan' in p) { if (typeof p.azan !== 'boolean') return undefined; out.azan = p.azan }
   if ('checkin' in p) { if (typeof p.checkin !== 'boolean') return undefined; out.checkin = p.checkin }
   if ('fasting' in p) { if (typeof p.fasting !== 'boolean') return undefined; out.fasting = p.fasting }
-  for (const k of ['adhkar', 'jumuah', 'eclipse']) if (k in p) { if (typeof p[k] !== 'boolean') return undefined; out[k] = p[k] }
+  for (const k of ['adhkar', 'jumuah', 'eclipse', 'road']) if (k in p) { if (typeof p[k] !== 'boolean') return undefined; out[k] = p[k] }
   if ('back' in p) { if (p.back !== false && !snoozeDateOk(p.back)) return undefined; out.back = p.back }
   if ('daily' in p) {
     const d = p.daily

@@ -39,10 +39,14 @@ test('yol: geri sayım, bugünkü addım mənbəli dua ilə, işarə yadda qalı
   await expect(quote).toContainText('Abu Dawud 2357')
   await expect(today.getByRole('link', { name: /Sunnahs of suhoor and iftar/ })).toHaveAttribute('href', '/en/ramadan#rp-g-suhoor-iftar')
 
-  await expect(page.getByTestId('rpp-progress')).toContainText('0 of 86 steps done')
+  // "Ramazana 30 gün" mərhələsi: buraxılan günlərin sayı yazılmır, yalnız edilənlər
+  await expect(page.getByTestId('rpp-stage').getByRole('heading', { name: '30 days to Ramadan' })).toBeVisible()
+  await expect(page.getByTestId('rpp-stage-day')).toHaveText('Day 26 of 30')
+  await expect(page.getByTestId('rpp-pending')).toHaveCount(0)
+  await expect(page.getByTestId('rpp-progress')).toHaveText('Steps done: 0')
   await today.getByLabel('I did this step').check()
   await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toHaveCount(1)
-  await expect(page.getByTestId('rpp-progress')).toContainText('1 of 86 steps done')
+  await expect(page.getByTestId('rpp-progress')).toHaveText('Steps done: 1')
   expect((await store(page)).r['1448']).toEqual({ 5: '2027-02-03' })
 
   // Gələcək addım kilidli (işarə qutusu yoxdur), sabahkı — "Ramadan guide: Zakat al-Fitr"

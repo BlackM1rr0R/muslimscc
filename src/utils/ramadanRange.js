@@ -61,3 +61,18 @@ export function ramadanRangesInYear(gy) {
 
 /** Gün aralığa düşürmü (sətir müqayisəsi — ISO tarix) */
 export const inRange = (day, r) => typeof day === 'string' && !!r && day >= r.s && day <= r.e
+
+/**
+ * Ailə Ramazan lövhəsinin vəziyyəti istifadəçinin YERLİ günü ilə (server mövsümü UTC günündən hesablayır —
+ * Bakıda 00:00–04:00 arası bir gün geri qalırdı). season — { start, end, today, … }, today — 'YYYY-MM-DD'.
+ * Qurşaq fərqi bir gündən çox ola bilməz: fərq böyükdürsə cihazın saatı səhvdir — serverin dediyi qalır.
+ * → { phase: 'before' | 'ramadan' | 'after', day }
+ */
+export function boardPhase(season, today) {
+  const s = parseGKey(season?.start), t = parseGKey(today)
+  const srv = parseGKey(season?.today)
+  if (!s || !t || !season.end || (srv && Math.abs(gDiffDays(srv, t)) > 1)) return { phase: season?.phase || null, day: season?.hijriDay || null }
+  if (today < season.start) return { phase: 'before', day: null }
+  if (today > season.end) return { phase: 'after', day: null }
+  return { phase: 'ramadan', day: gDiffDays(s, t) + 1 }
+}

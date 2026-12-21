@@ -27,6 +27,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePrayerLocation, locationSig, asrOf } from '../utils/prayerLocation'
 import { METHOD_ABUBAKR, aladhanMethodQuery, computeTimes, CALC_METHODS, tzOffsetHours, withAsr } from '../utils/prayCalc'
+import { dstShiftMs } from '../utils/tzShift'
 
 export const PRAYER_KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
 
@@ -295,7 +296,11 @@ export default function usePrayerTimes(locOverride) {
   const next = useMemo(() => {
     if (!prayers.length) return null
     const nowMs = clock.secs * 1000 + clock.ms
-    const epochOf = (min, extraDays = 0) => clock.epoch + (min * 60 + extraDays * 86400) * 1000 - nowMs
+    // Bu gecə yay/qış saatına keçid varsa real an divar saatı fərqindən 1 saat fərqlənir (utils/tzShift)
+    const epochOf = (min, extraDays = 0) => {
+      const at = clock.epoch + (min * 60 + extraDays * 86400) * 1000 - nowMs
+      return at + dstShiftMs(loc.tz, clock.epoch, at)
+    }
     const fard = prayers.filter(p => FARD.includes(p.key))
     for (let i = 0; i < fard.length; i++) {
       const p = fard[i]
@@ -318,7 +323,7 @@ export default function usePrayerTimes(locOverride) {
       key: 'fajr', adhan: fajrAdhan, inMs: at - clock.epoch, at,
       prevAt: isha == null ? null : epochOf(isha), tomorrow: true,
     }
-  }, [prayers, clock, nextDay])
+  }, [prayers, clock, nextDay, loc.tz])
 
   // Bugünkü namazların hamısı keçibsə sabahın vaxtlarını da gətir
   const needTomorrow = !!next?.tomorrow

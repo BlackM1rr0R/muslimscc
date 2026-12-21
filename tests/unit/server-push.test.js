@@ -79,6 +79,9 @@ describe('endpoint və açar validasiyası', () => {
     expect(push.validPrefs({ fasting: true })).toEqual({ fasting: true })
     expect(push.validPrefs({ adhkar: true, jumuah: false })).toEqual({ adhkar: true, jumuah: false })
     expect(push.validPrefs({ adhkar: 'yes' })).toBeUndefined()
+    // "Ramazana 30 gün" (server/ramadanRoad.js) — yalnız bool
+    expect(push.validPrefs({ road: true })).toEqual({ road: true })
+    expect(push.validPrefs({ road: 'yes' })).toBeUndefined()
     expect(push.validPrefs({ checkin: false, fasting: false })).toEqual({ checkin: false, fasting: false })
     expect(push.validPrefs({ fasting: 'yes' })).toBeUndefined()
     expect(push.validPrefs({ fasting: 1 })).toBeUndefined()

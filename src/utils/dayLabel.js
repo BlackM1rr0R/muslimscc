@@ -3,17 +3,21 @@
 // yaradılır (siyahılarda hər element üçün Intl obyekti yaradılmır — mobil CPU). Chrome-un yığcam
 // ICU-sunda "az" lokalı yoxdur — azərbaycanca ay adları əl ilə (CharityPage ilə eyni qısaltmalar).
 // ═══════════════════════════════════════════════════════
+import { uiDateLocale } from './uiText'
+
 const AZ_MONTHS_SHORT = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek']
 const LOCALES = { en: 'en-GB', ru: 'ru-RU', tr: 'tr-TR', ar: 'ar-u-nu-latn' }
 const FMT = new Map()
 
 function formatter(lang) {
-  if (!FMT.has(lang)) {
+  // Əlavə dildə interfeys "en"-dir, tarix isə həmin dilin lokalı ilə (əvvəl /de, /id … səhifələrində ingiliscə qalırdı)
+  const loc = (lang === 'en' && uiDateLocale()) || LOCALES[lang] || 'en-GB'
+  if (!FMT.has(loc)) {
     let f = null
-    try { f = new Intl.DateTimeFormat(LOCALES[lang] || 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) } catch { f = null }
-    FMT.set(lang, f)
+    try { f = new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) } catch { f = null }
+    FMT.set(loc, f)
   }
-  return FMT.get(lang)
+  return FMT.get(loc)
 }
 
 export function dayLabel(key, lang) {

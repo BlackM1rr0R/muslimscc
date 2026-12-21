@@ -45,10 +45,13 @@ export function todayIn(tz, now = Date.now()) {
   return fromLocalDate(new Date(now))
 }
 
-/** Bu gün Ramazandırsa — bu gün; deyilsə — gələn Ramazanın 1-i. */
-export function defaultIftarDate(today) {
+/** Bu gün Ramazandırsa — bu gün (iftarı keçibsə, Ramazan davam edirsə — sabah); deyilsə — gələn Ramazanın 1-i. */
+export function defaultIftarDate(today, passed = false) {
   const h = gregorianToHijri(today)
-  if (h.month === RAMADAN_MONTH) return today
+  if (h.month === RAMADAN_MONTH) {
+    const next = addGDays(today, 1)
+    return passed && gregorianToHijri(next).month === RAMADAN_MONTH ? next : today
+  }
   const year = h.month < RAMADAN_MONTH ? h.year : h.year + 1
   return hijriToGregorian({ year, month: RAMADAN_MONTH, day: 1 })
     // ehtiyat: 29 günlük axtarış (hicri çevirmə alınmasa)

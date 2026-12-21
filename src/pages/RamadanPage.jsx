@@ -4,7 +4,10 @@
 // • Mənbə: aladhan.com /v1/hijriCalendar/{hicri il}/9 (utils/ramadan.js) —
 //   imsak, sübh, günəş, zöhr, əsr, iftar (məğrib), işa. Ramazandan kənar
 //   gələn Ramazanın cədvəli göstərilir.
-// • Bu gün vurğulanır; "Cədvəli çap et" → sadə qara-ağ cədvəl (@media print).
+// • Bu gün vurğulanır; "Cədvəli çap et" → sadə qara-ağ cədvəl, bütün ay bir A4 vərəqdə (@media print,
+//   yalnız <html class="rp-print-on"> — bu səhifə açıq olanda; başqa səhifələrin çapına təsir etmir).
+// • Məscid öz adını və qısa sətir yaza bilər (components/ramadan/ImsakiyyaSheet): mətn yalnız cihazda və ya
+//   paylaşılan keçidin #hissəsindədir. Keçidlə açanda istifadəçinin öz şəhəri DƏYİŞMİR.
 // • Yuxarıda RamadanCard (Ramazanda geri sayım; ?ramadan=preview — sınaq).
 // • Cədvəlin altında "Ramazan bələdçisi" (data/ramadanGuide.js — LessonBlocks ilə)
 //   və 30 günlük xətm planı (gündə bir cüz; localStorage 'muslim_cc_ramadan_khatm_v1').
@@ -35,6 +38,13 @@ import { isPlainClick } from '../components/PageLink'
 import LessonBlocks from '../components/lesson/LessonBlocks'
 import { ChartFigure, ProgressRing, StatTile, AreaChart } from '../components/viz'
 import { RAMADAN_GUIDE, RAMADAN_SOURCES, JUZ_RANGES } from '../data/ramadanGuide'
+import { SheetForm, SheetHead, SharedNotice, imsText } from '../components/ramadan/ImsakiyyaSheet'
+import { parseSheetHash, readSheet, writeSheet } from '../utils/imsakiyya'
+import { locationForShared } from '../utils/prayerLocation'
+import { ramadanRange } from '../utils/ramadanRange'
+import { taraweehTonight } from '../utils/taraweeh'
+import { KHATM_KEY, sanitizeKhatm, khatmDone, withDone, todayJuzList } from '../utils/ramadanKhatm'
+import '../styles/ReadTogether.css'
 import '../styles/LessonsPage.css'
 import '../styles/RamadanPage.css'
 import '../styles/ToolsMotion.css'
@@ -110,32 +120,28 @@ const azOrd = (n) => n + (n % 10 ? AZ_ORD_UNIT[n % 10] : AZ_ORD_TEN[n / 10] || '
 const ordFill = (o, lang, n) => lang === 'az' ? pick(o, lang).replace('{n}-ci', azOrd(n)) : fill(pick(o, lang), n)
 
 // ── Xətm planı (localStorage) ──
-const KHATM_KEY = 'muslim_cc_ramadan_khatm_v1'
 function loadKhatm() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KHATM_KEY))
-    const arr = Array.isArray(raw) ? raw : Array.isArray(raw?.done) ? raw.done : []
-    return arr.filter(n => Number.isInteger(n) && n >= 1 && n <= 30)
-  } catch { return [] }
+  try { return sanitizeKhatm(JSON.parse(localStorage.getItem(KHATM_KEY))) } catch { return { done: [] } }
 }
-function saveKhatm(done) {
-  try { localStorage.setItem(KHATM_KEY, JSON.stringify({ done })) } catch { /* yaddaş bağlıdır */ }
+function saveKhatm(k) {
+  try { localStorage.setItem(KHATM_KEY, JSON.stringify(k)) } catch { /* yaddaş bağlıdır */ }
 }
 
-function KhatmPlan({ lang, todayJuz }) {
-  const [done, setDone] = useState(loadKhatm)
+function KhatmPlan({ lang, todayJuz, monthDays, year, inRamadan }) {
+  const [khatm, setKhatm] = useState(loadKhatm)
+  const done = khatmDone(khatm, year, inRamadan)   // yeni Ramazanda keçən ilin işarələri göstərilmir
+  const setDone = (next) => { const k = withDone(khatm, next, year, inRamadan); setKhatm(k); saveKhatm(k) }
   const set = new Set(done)
+  const todaySet = todayJuzList(todayJuz, monthDays)
   const toggle = (n) => {
     const next = set.has(n) ? done.filter(x => x !== n) : [...done, n].sort((a, b) => a - b)
     if (!set.has(n)) ummahAdd('juz')
     setDone(next)
-    saveKhatm(next)
   }
   const reset = () => {
     if (!done.length) return
     if (typeof window !== 'undefined' && !window.confirm(pick(GT.confirmReset, lang))) return
     setDone([])
-    saveKhatm([])
   }
   return (
     <section className="ui-card rp-khatm" aria-labelledby="rp-khatm-title" data-testid="khatm-plan" data-reveal>
@@ -161,7 +167,7 @@ function KhatmPlan({ lang, todayJuz }) {
         {JUZ_RANGES.map(([from, to], i) => {
           const n = i + 1
           const checked = set.has(n)
-          const isToday = todayJuz === n
+          const isToday = todaySet.includes(n)
           const surah = Number(from.split(':')[0])
           return (
             <li key={n} className={`rp-juz${checked ? ' is-done' : ''}${isToday ? ' is-today' : ''}`}>
@@ -205,13 +211,13 @@ function GuideLink({ link, lang }) {
   )
 }
 
-function RamadanGuide({ lang, todayJuz }) {
+function RamadanGuide({ lang, todayJuz, ...khatm }) {
   // v3.2: hazırda oxunan bölmə — çip vurğulanır və zolaqda görünən yerə sürüşdürülür
   const [active, setActive] = useState(null)
   const navRef = useRef(null)
   // #rp-g-<bölmə> ilə gəlinibsə (məs. /road-to-ramadan-dan SPA keçidi) — bölməyə sürüşdür
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1))
+    const id = window.location.hash.slice(1)   // bölmə id-ləri ASCII-dir
     if (!id.startsWith('rp-g-')) return undefined
     const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 60)
     return () => clearTimeout(t)
@@ -265,7 +271,7 @@ function RamadanGuide({ lang, todayJuz }) {
           </ul>
         </nav>
 
-        <KhatmPlan lang={lang} todayJuz={todayJuz} />
+        <KhatmPlan lang={lang} todayJuz={todayJuz} {...khatm} />
 
         <div className="ls-article rp-guide__article">
           {RAMADAN_GUIDE.map(s => (
@@ -409,9 +415,42 @@ function DayCards({ calendar, todayDate, todayRef, lang }) {
 
 export default function RamadanPage({ setPage }) {
   const { lang } = useLang()
-  const st = useRamadan({ alwaysCalendar: true })
+  // Paylaşılan imsakiyyə (#imsakiyya?…) — mount-dan sonra oxunur; istifadəçinin öz şəhəri dəyişmir
+  const [shared, setShared] = useState(null)
+  const [sheet, setSheet] = useState(null)   // məscidin adı + sətir (null — yaddaş hələ oxunmayıb)
+  useEffect(() => {
+    const read = () => {
+      const x = parseSheetHash(window.location.hash)
+      const l = locationForShared(x)
+      setShared(l ? { loc: l, sheet: x.sheet } : null)
+    }
+    setSheet(readSheet())
+    read()
+    window.addEventListener('hashchange', read)
+    document.documentElement.classList.add('rp-print-on')
+    return () => { window.removeEventListener('hashchange', read); document.documentElement.classList.remove('rp-print-on') }
+  }, [])
+  const showOwnCity = () => {
+    try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search) } catch { /* köhnə brauzer */ }
+    setShared(null)
+    document.getElementById('rp-table-title')?.focus({ preventScroll: true })   // düymə silinir — fokus itməsin
+  }
+  const st = useRamadan({ alwaysCalendar: true, loc: shared?.loc })
   const { calendar, calError, calLoading, reloadCalendar, year, loc, clock, preview, day } = st
   const city = loc.city?.[lang] || loc.city?.en || ''
+  const inRamadan = st.phase?.phase === 'ramadan'
+  // Şəvvalda (bayram) cədvəl artıq gələn ilindir — gündəliklər isə hələ indicə bitən Ramazanındır
+  const logYear = st.hijri?.month === 10 && !preview ? st.hijri.year : year
+  const logDays = logYear !== year ? (ramadanRange(logYear)?.days || 30) : calendar?.length === 29 ? 29 : 30
+  const tonight = taraweehTonight({ day: inRamadan ? st.phase.day : null, daysLeft: preview ? null : st.daysLeft, hour: Math.floor(clock.secs / 3600), nights: logDays })
+  const headSheet = shared ? shared.sheet : sheet || { n: '', l: '' }
+  const goSheet = (e) => {
+    if (!isPlainClick(e)) return
+    e.preventDefault()
+    const el = document.getElementById('imsakiyya-print')
+    el?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    el?.querySelector('h3')?.focus({ preventScroll: true })
+  }
   const title = pick(TXT.title, lang)
 
   // Vurğulanan gün: real tarix; önizləmədə simulyasiya olunan gün
@@ -456,13 +495,12 @@ export default function RamadanPage({ setPage }) {
       <section className="ui-section ui-section--tight rp-main">
         <div className="ui-container rp-stack">
           <RamadanCard state={st} />
-          <CrescentPath key={year || 'x'} lang={lang} year={year || 'x'} today={st.phase?.phase === 'ramadan' ? st.phase.day : null}
-            started={st.phase?.phase === 'ramadan' || st.phase?.phase === 'eid'}
-            monthDays={st.calendar?.length === 29 ? 29 : 30} onNavigate={setPage} />
+          <CrescentPath key={logYear || 'x'} lang={lang} year={logYear || 'x'} today={inRamadan ? st.phase.day : null}
+            started={inRamadan || st.phase?.phase === 'eid' || logYear !== year}
+            monthDays={logDays} onNavigate={setPage} />
           {/* J4: təravih gündəliyi (Ramazan "Wrapped" bunu da göstərir) */}
           <Suspense fallback={null}>
-            <TaraweehLog key={`tw-${year || 'x'}`} lang={lang} year={year || 'x'} today={st.phase?.phase === 'ramadan' ? st.phase.day : null}
-              nightsInMonth={st.calendar?.length === 29 ? 29 : 30} />
+            <TaraweehLog key={`tw-${logYear || 'x'}`} lang={lang} year={logYear || 'x'} tonight={tonight} nightsInMonth={logDays} />
           </Suspense>
           {/* Ramazana hazırlıq yolu və son 10 gecənin planı (/road-to-ramadan, /last-ten-nights) */}
           <nav className="rp-prep-links" aria-label={navLabel('ramadanprep', lang)} data-testid="rp-prep-links">
@@ -474,18 +512,29 @@ export default function RamadanPage({ setPage }) {
                 <Icon name="arrow" size={16} className="ui-link__arrow ui-flip-rtl" />
               </a>
             ))}
+            {sheet && !shared && (
+              <a href="#imsakiyya-print" className="ui-card ui-card--interactive rp-guide-link" onClick={goSheet} data-testid="ims-jump">
+                <Icon name="mosques" size={20} className="rp-guide-link__icon" />
+                <span>{imsText(lang).title}</span>
+                <Icon name="arrow" size={16} className="ui-link__arrow ui-flip-rtl" />
+              </a>
+            )}
           </nav>
 
+          {shared && <SharedNotice sheet={shared.sheet} city={city} lang={lang} onOwn={showOwnCity} />}
+
           <div className="rp-print">
+            <SheetHead sheet={headSheet} loc={loc} lang={lang}
+              dates={calendar?.length ? `${formatGregorian(calendar[0].date, lang)} – ${formatGregorian(calendar.at(-1).date, lang)}` : ''} />
             <div className="rp-toolbar" data-reveal>
               <div className="rp-toolbar-head">
-                <h2 className="rp-title" id="rp-table-title">
+                <h2 className="rp-title" id="rp-table-title" tabIndex={-1}>
                   {year ? pick(TXT.tableOf, lang).replace('{y}', year) : title}
                   {city && <span className="rp-title-city"> · {city}</span>}
                 </h2>
               </div>
               <div className="rp-actions">
-                <CityPicker triggerId="ramadan-city-trigger" />
+                {!shared && <CityPicker triggerId="ramadan-city-trigger" />}
                 {/* v6: görünüş sekmələri — hap yayla sürüşür (AnimatedTabs, layoutId) */}
                 <AnimatedTabs className="rp-view" idBase="rp-v" size="sm" label={pick(TXT.viewAs, lang)} value={view} onChange={setView}
                   tabs={['cards', 'table'].map(v => ({ id: v, icon: <Icon name={v === 'cards' ? 'widget' : 'list'} size={15} />, label: pick(v === 'cards' ? TXT.vCards : TXT.vTable, lang) }))} />
@@ -557,6 +606,11 @@ export default function RamadanPage({ setPage }) {
             </>)}
             <p className="rp-note">{pick(TXT.note, lang)}</p>
           </div>
+
+          {sheet && !shared && (
+            <SheetForm sheet={sheet} onChange={(v) => setSheet(writeSheet(v))} loc={loc} city={city} path={pathFor('ramadan', lang)} lang={lang}
+              disabled={!calendar} onPrint={() => window.print()} title={`${year ? pick(TXT.tableOf, lang).replace('{y}', year) : title} · ${city}`} />
+          )}
         </div>
       </section>
 
@@ -584,7 +638,8 @@ export default function RamadanPage({ setPage }) {
         </Suspense>
       </DeferRender>
 
-      <RamadanGuide lang={lang} todayJuz={day?.number >= 1 && day.number <= 30 ? day.number : null} />
+      <RamadanGuide lang={lang} todayJuz={day?.number >= 1 && day.number <= 30 ? day.number : null}
+        monthDays={logDays} year={year} inRamadan={inRamadan} />
     </div>
   )
 }

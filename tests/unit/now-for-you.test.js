@@ -27,6 +27,26 @@ describe('nowForYou: köməkçilər', () => {
   })
 })
 
+describe('nowForYou: Ramazanın sərhədləri', () => {
+  const h = (month, day) => ({ year: 1448, month, day })
+  const eve = (hijri, tomorrow, secs = at('20:00')) => ids({ secs, hijri, tomorrow: { weekday: 1, hijri: tomorrow } })
+  it('ilk təravih Ramazandan əvvəlki axşamdır (məğribdən sonra)', () => {
+    expect(eve(h(8, 30), h(9, 1))).toContain('taraweeh')
+    expect(eve(h(8, 30), h(9, 1), at('14:00'))).not.toContain('taraweeh')
+    expect(eve(h(8, 28), h(8, 29))).not.toContain('taraweeh')
+  })
+  it('son günün axşamı bayram gecəsidir — təravih təklif olunmur', () => {
+    expect(eve(h(9, 28), h(9, 29))).toContain('taraweeh')
+    expect(eve(h(9, 29), h(10, 1))).not.toContain('taraweeh')
+  })
+  it('Ramazandan bir-iki gün əvvəl sünnə orucu təklif olunmur', () => {
+    const fasts = (l) => l.filter((x) => /fast/i.test(x))
+    expect(fasts(eve(h(8, 20), h(8, 21)))).not.toEqual([])      // adi bazar ertəsi — təklif var
+    expect(fasts(eve(h(8, 28), h(8, 29)))).toEqual([])
+    expect(fasts(eve(h(8, 29), h(8, 30)))).toEqual([])
+  })
+})
+
 describe('nowForYou: günün vaxtı', () => {
   it('sübhdən sonra, səhər — səhər rejimi (/morning-routine)', () => {
     const r = pickNowItems(base({ secs: at('06:10') }))

@@ -48,6 +48,8 @@ const fill = (times) => {
 const FAST_ORDER = ['arafah', 'ashura', 'tasua', 'bid', 'shawwal', 'mon', 'thu']
 const fastReasons = (h, wd) => {
   if (!h) return []
+  // Şabanın 29–30-u: Ramazandan bir-iki gün əvvəl oruc təklif olunmur (server/fasting.js → isExcluded ilə eyni)
+  if (h.month === 8 && h.day >= 29) return []
   // fastStatus həftə gününü Date-dən oxuyur — yalnız getDay lazımdır
   const st = fastStatus(h, { getDay: () => wd })
   return Array.isArray(st) ? FAST_ORDER.filter((r) => st.includes(r)) : []
@@ -82,8 +84,11 @@ export function pickNowItems({ secs, times, weekday, hijri, tomorrow, ramadan, g
   // ── Mövsüm ──
   if (hm === 9) {
     if (s < t.maghrib) add(10, { id: 'iftar', page: 'ramadan', icon: 'ramadan', reason: { kind: 'iftar', prayer: 'maghrib', at: t.maghrib } })
-    else add(10, { id: 'taraweeh', page: 'ramadan', hash: 'taraweeh-log', icon: 'moonStar', reason: { kind: 'hijri' } })
+    // Ramazanın son günü axşamı artıq bayram gecəsidir — təravih təklif olunmur
+    else if (tomorrow?.hijri?.month !== 10) add(10, { id: 'taraweeh', page: 'ramadan', hash: 'taraweeh-log', icon: 'moonStar', reason: { kind: 'hijri' } })
   }
+  // İlk təravih Ramazandan ƏVVƏLKİ axşamdır (Şabanın son günü, məğribdən sonra)
+  if (hm === 8 && tomorrow?.hijri?.month === 9 && s >= t.maghrib) add(14, { id: 'taraweeh', page: 'ramadan', hash: 'taraweeh-log', icon: 'moonStar', reason: { kind: 'hijri' } })
   // Ramazana 1…60 gün: gözlənilən başlanğıc (hilalın görülməsinə bağlıdır) → Ramazana hazırlıq yolu
   const rd = ramadan?.daysLeft
   if (hm !== 9 && Number.isInteger(rd) && rd >= 1 && rd <= RAMADAN_SOON_DAYS && ramadan.start) {

@@ -14,7 +14,7 @@ import { feature } from 'topojson-client'
 import landUrl from 'world-atlas/land-110m.json?url'
 import Icon from './Icon'
 import { pickUi } from '../utils/uiText'
-import { fastingGrid, fastLength, ramadanDays } from '../utils/fastingMap'
+import { fastingGrid, fastLength, ramadanDays, ramadanDayIndex } from '../utils/fastingMap'
 import { worldPoints } from '../data/worldCities'
 import { getPrayerLocation } from '../utils/prayerLocation'
 import { G_MONTHS } from '../utils/hijri'
@@ -77,7 +77,7 @@ export default function FastingWorldMap({ lang = 'az' }) {
   const months = pickUi(G_MONTHS, lang)
   const ram = useMemo(() => ramadanDays(new Date()), [])
   const loc = useMemo(() => (typeof window === 'undefined' ? null : getPrayerLocation()), [])
-  const todayIdx = useMemo(() => { const i = ram.days.findIndex(d => Date.now() - d.dayStart < 86400000 && Date.now() >= d.dayStart); return i >= 0 ? i : 0 }, [ram])
+  const todayIdx = useMemo(() => ramadanDayIndex(ram.days), [ram])
   const [idx, setIdx] = useState(todayIdx)
   const [land, setLand] = useState(null)
   const [pt, setPt] = useState(null)

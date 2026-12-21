@@ -3,6 +3,8 @@
 //
 // • Tarix: utils/ramadanPrep → utils/ramadanRange (Ümmül-Qura); Ramazanın başlanğıcı əl ilə yazılmır.
 //   Hər il işləyir: Ramazan bitəndə yol növbəti Ramazana qurulur.
+// • Son 30 gün — "Ramazana 30 gün" mərhələsi (StageHead): günün nömrəsi, 30 xanalı zolaq, istəyə bağlı bildiriş
+//   (RoadPush → server/ramadanRoad.js). Buraxılan günlər sayılmır və qeyd olunmur — əvvəlki addımlar sadəcə açıq qalır.
 // • Yol: Ramazandan ROAD_DAYS gün əvvəl açılır, hər günə bir kiçik addım (keçid saytın mövcud alətinə:
 //   qəza izləyicisi, xətm, sədəqə, yatma ardıcıllığı, Ramazan bələdçisinin bölmələri …).
 // • Son 10 gecə: gecə-gecə siyahı (qiyam, Quran, dua, sədəqə, istiğfar), tək gecələr vurğulanır;
@@ -17,6 +19,7 @@ import Breadcrumb from '../components/Breadcrumb'
 import Icon from '../components/Icon'
 import LessonBlocks from '../components/lesson/LessonBlocks'
 import RoadDial from '../components/ramadanPrep/RoadDial'
+import RoadPush from '../components/ramadanPrep/RoadPush'
 import { PrepLinks, GuideQuote, PrepSwitch, guideBlock, guideSection } from '../components/ramadanPrep/PrepParts'
 import { T, STEP_TEXT, NIGHT_TEXT } from '../components/ramadanPrep/prepText'
 import { navGroupLabel } from '../data/navigation'
@@ -27,7 +30,7 @@ import { loadQada } from '../utils/qada'
 import {
   ramadanStatus, roadPlan, roadPhase, roadDate, lastTenStatus, nightEvening, isOddNight, lastNightOf, TEN_NIGHTS,
   NIGHT_ITEMS, ROAD_DAYS, readPrep, writePrep, markRoad, markNight, roadDone, nightDone, nightCount,
-  PREP_KEY, PREP_EVENT, localDay,
+  PREP_KEY, PREP_EVENT, localDay, STAGE_DAYS, stageOf,
 } from '../utils/ramadanPrep'
 import '../styles/LessonsPage.css'
 import '../styles/RamadanPrep.css'
@@ -119,6 +122,22 @@ function RoadStep({ step, lang, t, state, doneDay, onToggle, date, testId, full,
   )
 }
 
+// "Ramazana 30 gün": gün N / 30 və zolaq (dekorativ — mətn yanında yazılıb)
+function StageHead({ t, stage, done }) {
+  return (
+    <header className="rpp-stage" data-testid="rpp-stage">
+      <h2 className="rpp-stage__h">{t.stage}</h2>
+      <p className="rpp-stage__day ui-num" data-testid="rpp-stage-day">{t.stageDay(stage.day)}</p>
+      <div className="rpp-stage__strip" aria-hidden="true">
+        {Array.from({ length: STAGE_DAYS }, (_, i) => (
+          <i key={i} className={`${done[STAGE_DAYS - i] ? 'is-done' : ''}${i + 1 === stage.day ? ' is-today' : ''}`} />
+        ))}
+      </div>
+      <p className="rpp-stage__lead">{t.stageLead}</p>
+    </header>
+  )
+}
+
 function RoadView({ lang, t, st, store, say }) {
   const [all, setAll] = useState(false)
   const [qadaOwed, setQadaOwed] = useState(0)
@@ -137,6 +156,7 @@ function RoadView({ lang, t, st, store, say }) {
       <section className="ui-card rpp-early" aria-labelledby="rpp-early-h" data-testid="rpp-early">
         <h2 id="rpp-early-h" className="rpp-h2"><Icon name="ramadanprep" size={22} /> {t.earlyTitle}</h2>
         <p>{t.earlyText(dayLabel(opens, lang))}</p>
+        <RoadPush t={t} />
         <PrepLinks links={[{ to: 'qada' }, { to: 'ramadan', hash: 'rp-g-virtues' }, { to: 'learn', param: 'sunnah-fasts', label: STEP_TEXT['fasts-lesson'].links[0].label }]} lang={lang} />
         <h3 className="rpp-h3">{t.preview}</h3>
         <ol className="rpp-road">
@@ -171,21 +191,31 @@ function RoadView({ lang, t, st, store, say }) {
   const upcoming = plan.filter((s) => s.n < dl)
   const shown = all ? plan : upcoming.slice(0, 6)
   const pending = earlierOpen.length
+  const stage = stageOf(dl, done)
 
   return (
     <div className="rpp-roadwrap">
       <section className="rpp-today" aria-labelledby="rpp-today-h" data-testid="rpp-today">
-        <p className="rpp-today__kicker" role="heading" aria-level={2}><Icon name="sparkle" size={16} /> <span id="rpp-today-h">{t.today}</span></p>
+        {stage && <StageHead t={t} stage={stage} done={done} />}
+        <p className="rpp-today__kicker" role="heading" aria-level={stage ? 3 : 2}><Icon name="sparkle" size={16} /> <span id="rpp-today-h">{t.today}</span></p>
         <ol className="rpp-road rpp-road--today">
           {todayStep && (
             <RoadStep step={todayStep} lang={lang} t={t} state="today" doneDay={done[todayStep.n]} onToggle={toggle}
               date={roadDate(st.range, todayStep.n)} testId="rpp-today-step" full qadaOwed={qadaOwed} />
           )}
         </ol>
-        <p className="rpp-progress-line" data-testid="rpp-progress">
-          <span className="rpp-bar" aria-hidden="true"><i style={{ transform: `scaleX(${opened ? doneN / opened : 0})` }} /></span>
-          <span className="ui-num">{t.progress(doneN, opened)}</span>
-        </p>
+        {stage ? (
+          <p className="rpp-progress-line ui-num" data-testid="rpp-progress">{t.stageDone(stage.done)}</p>
+        ) : (
+          <>
+            <p className="rpp-progress-line" data-testid="rpp-progress">
+              <span className="rpp-bar" aria-hidden="true"><i style={{ transform: `scaleX(${opened ? doneN / opened : 0})` }} /></span>
+              <span className="ui-num">{t.progress(doneN, opened)}</span>
+            </p>
+            <p className="rpp-muted rpp-stage-from" data-testid="rpp-stage-from">{t.stageFrom(dayLabel(roadDate(st.range, STAGE_DAYS), lang))}</p>
+          </>
+        )}
+        <RoadPush t={t} />
       </section>
 
       <section className="rpp-roadsec" aria-labelledby="rpp-road-h">
@@ -196,7 +226,7 @@ function RoadView({ lang, t, st, store, say }) {
             <Icon name={all ? 'arrowUp' : 'list'} size={16} className="ui-btn__icon" /> {all ? t.showLess : t.showAll}
           </button>
         </div>
-        {!all && pending > 0 && <p className="rpp-muted" data-testid="rpp-pending">{t.earlier(pending)}</p>}
+        {!all && !stage && pending > 0 && <p className="rpp-muted" data-testid="rpp-pending">{t.earlier(pending)}</p>}
         <ol className="rpp-road" id="rpp-road-list" data-testid="rpp-road">
           {shown.filter((s) => s.n !== dl).map((s) => {
             const state = s.n > dl ? 'past' : s.n === dl ? 'today' : 'future'

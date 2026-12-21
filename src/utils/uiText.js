@@ -110,6 +110,9 @@ export function setUiDateLocale(lang, locale) {
   dateLocale = lang ? dateLocaleFor(lang, locale) : null
 }
 
+/** Aktiv əlavə dilin tarix lokalı (yoxdursa null) — Intl.DateTimeFormat-ı özü quran modullar üçün (utils/dayLabel). */
+export const uiDateLocale = () => dateLocale
+
 /** Tək sətrin tərcüməsi (lüğətdə yoxdursa — şablonla; o da yoxdursa — olduğu kimi). */
 export function txt(s) {
   if (!dict || typeof s !== 'string') return s
@@ -150,7 +153,9 @@ function buildTpl() {
 // yazı), ya da qısa addır (≤ 3 söz, cümlə durğusu yoxdur); üstəlik ən azı bir dəyər lövbərli olmalı
 // və ya şablonun öz sabit mətni uzun olmalıdır (≥ 8 hərf). Uyğun gəlmirsə — sətir ingiliscə qalır.
 const NUMISH = /^[\s\d.,:/%×+\-–—()$€£°]*\d[\s\d.,:/%×+\-–—()$€£°]*$/u
-const anchored = (x) => NUMISH.test(x) || (typeof dict[x] === 'string' && !!dict[x])
+// Lokallaşdırılmış qısa tarix ili ilə ("27. Feb. 2027", "8 de mar. de 2027") — içindəki nöqtə cümlə durğusu deyil
+const DATEISH = (x) => x.length <= 32 && /\p{Nd}{4}/u.test(x) && !/[;!?:]/.test(x) && x.trim().split(/\s+/).length <= 6
+const anchored = (x) => NUMISH.test(x) || DATEISH(x) || (typeof dict[x] === 'string' && !!dict[x])
 const shortName = (x) => !/[.;!?]/.test(x) && x.trim().split(/\s+/).length <= 3
 function tplAccept(t, m) {
   let anchor = false

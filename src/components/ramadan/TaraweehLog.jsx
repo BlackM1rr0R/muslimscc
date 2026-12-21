@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════
 // TaraweehLog (J4) — Ramazan gecələri üçün sadə təravih qeydi (/ramadan, Hilal yolunun altında)
 //
-//   <TaraweehLog lang="az" year={1448} today={12} />
+//   <TaraweehLog lang="az" year={1448} tonight={13} />   (utils/taraweeh → taraweehTonight)
 //
 // • Gecəyə toxunuş — qeyd / sil. Rəkət sayı istəyə bağlıdır (8 · 20 · başqa) — yalnız istifadəçinin
 //   öz qeydidir; sayt heç bir say barədə hökm vermir.
@@ -51,7 +51,7 @@ const T = {
   },
 }
 
-export default function TaraweehLog({ lang = 'az', year = 'x', today = null, nightsInMonth = 30 }) {
+export default function TaraweehLog({ lang = 'az', year = 'x', tonight = null, nightsInMonth = 30 }) {
   const t = pickUi(T, lang, 'en')
   const [state, setState] = useState(() => (typeof window === 'undefined' ? {} : readTaraweeh()))
   const [mode, setMode] = useState('none')   // 'none' | '8' | '20' | 'other'
@@ -67,7 +67,6 @@ export default function TaraweehLog({ lang = 'az', year = 'x', today = null, nig
   const valid = /^\d{3,4}$/.test(String(year))
   const nights = (valid && state[String(year)]) || {}
   const stats = yearStats(state, year)
-  const tonight = Number.isInteger(today) && today >= 1 && today < 30 ? today + 1 : null
   const rakFor = () => (mode === '8' ? 8 : mode === '20' ? 20 : mode === 'other' ? normRakat(other) || 0 : 0)
   const toggle = (n) => {
     if (!valid) return

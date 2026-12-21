@@ -22,6 +22,10 @@ describe('defaultIftarDate', () => {
     expect(gregorianToHijri(addGDays(d, -1)).month).toBe(8)
     expect(d.year).toBe(2027)
   })
+  it('bugünkü iftar keçibsə — sabah; son gün — yenə bu gün', () => {
+    expect(defaultIftarDate({ year: 2027, month: 2, day: 10 }, true)).toMatchObject({ year: 2027, month: 2, day: 11 })
+    expect(defaultIftarDate({ year: 2027, month: 3, day: 8 }, true)).toMatchObject({ year: 2027, month: 3, day: 8 })
+  })
   it('Ramazan içində — bu gün', () => {
     const first = defaultIftarDate({ year: 2026, month: 11, day: 17 })
     const mid = addGDays(first, 10)

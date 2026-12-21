@@ -59,6 +59,27 @@
 .rpp-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--accent)); transform-origin: left center; transition: transform var(--dur-3) var(--ease-out); }
 [dir="rtl"] .rpp-bar i { transform-origin: right center; }
 
+/* ── "Ramazana 30 gün" mərhələsi və bildiriş açarı ── */
+.rpp-stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; margin-bottom: var(--space-4); padding: var(--card-pad);
+  border: 1px solid var(--accent-line); border-radius: var(--radius-lg); background: var(--surface-1); }
+.rpp-stage__h { margin: 0; font-family: var(--font-display); font-size: var(--step-2); line-height: var(--lh-snug); color: var(--text-strong); }
+.rpp-stage__day { margin: 0; font-weight: 600; color: var(--accent-text); }
+.rpp-stage__strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; margin-block: 6px; }
+.rpp-stage__strip i { height: 12px; border-radius: 3px; background: var(--surface-3, var(--line)); }
+.rpp-stage__strip i.is-done { background: var(--brand); }
+.rpp-stage__strip i.is-today { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rpp-stage__lead { grid-column: 1 / -1; margin: 0; font-size: var(--step--1); color: var(--text-secondary); }
+@media (max-width: 479.98px) { .rpp-stage { grid-template-columns: minmax(0, 1fr); } .rpp-stage__strip { grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 5px; } }
+.rpp-stage-from { margin-top: var(--space-2); }
+.rpp-push { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-0); }
+.rpp-push__icon { flex-shrink: 0; color: var(--brand); }
+.rpp-push__text { flex: 1 1 220px; min-width: 0; }
+.rpp-push__text p { margin: 2px 0 0; font-size: var(--step--1); color: var(--text-secondary); }
+.rpp-push__h { margin: 0; font-size: var(--step-0); color: var(--text-strong); }
+.rpp-push .rpp-push__msg { color: var(--text-strong); }
+.rpp-push .ui-btn { min-height: 44px; }
+
 /* ── Yol (zaman xətti) ── */
 .rpp-roadsec__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
 .rpp-roadsec__head .rpp-h2 { margin: 0; }

@@ -26,6 +26,9 @@ import {
 import '../styles/RamadanCard.css'
 import { pickUi } from '../utils/uiText'
 import { localizeSource } from '../utils/sourceNames'
+import { locationSig } from '../utils/prayerLocation'
+import { gregorianToHijri } from '../utils/hijri'
+import { dstShiftMs } from '../utils/tzShift'
 
 export const RC_TXT = {
   month:     { az: 'Ramazan', en: 'Ramadan', ru: 'Рамадан', ar: 'رمضان', tr: 'Ramazan' }, // lang-ok: ayın adı az və tr-də eyni yazılır
@@ -71,17 +74,27 @@ function readPreview() {
   return parseRamadanMode(window.location.search)
 }
 
+/** 'DD-MM-YYYY' → Ümmül-Qura { day, month, year } | null */
+function umqHijri(dateKey) {
+  const [day, month, year] = String(dateKey || '').split('-').map(Number)
+  try { return day && month && year ? gregorianToHijri({ year, month, day }) : null } catch { return null }
+}
+
 /**
  * Ramazan rejiminin bütün vəziyyəti (kart və /ramadan səhifəsi üçün ortaq).
  * opts.alwaysCalendar — səhifə imsakiyyəni Ramazandan kənar da göstərir.
+ * opts.loc — başqa yer (paylaşılan imsakiyyə keçidi); yoxdursa istifadəçinin şəhəri.
  */
-export function useRamadan({ alwaysCalendar = false } = {}) {
-  const pt = usePrayerTimes()
+export function useRamadan({ alwaysCalendar = false, loc: locOverride } = {}) {
+  const raw = usePrayerTimes(locOverride)
+  // aladhan hicri tarixi verməyibsə (şəbəkə xətası) — saytın Ümmül-Qura təqvimi: əks halda bir uğursuz
+  // sorğu bütün sessiyada Ramazan kartını gizlədirdi
+  const pt = raw.hijri || raw.loading ? raw : { ...raw, hijri: umqHijri(raw.date) }
   const loc = pt.location
   const [preview] = useState(readPreview)
   const phase = ramadanPhase(pt.hijri, preview)
   const year = ramadanYearFor(pt.hijri)
-  const sig = `${year}|${loc.lat},${loc.lng},${loc.method}`
+  const sig = `${year}|${locationSig(loc)}`   // əsr əmsalı (məzhəb) da daxil
 
   // ── İmsakiyyə (bütöv Ramazan ayı) ──
   const needCal = !!year && (alwaysCalendar || phase.phase === 'ramadan' || phase.phase === 'before')
@@ -141,6 +154,10 @@ export function useRamadan({ alwaysCalendar = false } = {}) {
   }, [phase.phase, phase.day, calendar, calError, clock.dateKey, preview, pt.prayers])
 
   const event = day?.today ? nextFastEvent(clock.secs, day.today, day.isLast ? null : day.tomorrow) : null
+  if (event) {   // saat dəyişən gecə (yay/qış vaxtı) — real qalan müddət
+    const now = Date.now()
+    event.secsLeft += dstShiftMs(loc.tz, now, now + event.secsLeft * 1000) / 1000
+  }
   const progress = day?.today ? fastProgress(clock.secs, day.today) : null
 
   // ── Ramazana neçə gün ──
@@ -153,6 +170,7 @@ export function useRamadan({ alwaysCalendar = false } = {}) {
     reloadCalendar: () => setReloadKey(k => k + 1),
     clock, day, event, progress, firstDay, daysLeft,
     hijri: normHijri(pt.hijri),
+    firstTimes: calendar?.[0]?.times || null,
   }
 }
 
@@ -220,7 +238,7 @@ export default function RamadanCard({ onOpenTimetable, className = '', state }) 
   const own = useRamadan()
   const s = state || own
   const { lang } = useLang()
-  const { phase, loc, preview, day, event, progress, hijri, daysLeft, firstDay } = s
+  const { phase, loc, preview, day, event, progress, hijri, daysLeft, firstDay, firstTimes, calError } = s
   const city = loc.city?.[lang] || loc.city?.en || ''
   const badge = preview ? <span className="ui-badge ui-badge--accent rc-badge">{pick(RC_TXT.preview, lang)}</span> : null
   const cls = (v) => `rc rc--${v} ui-enter-rise ${className}`.trim()
@@ -235,6 +253,12 @@ export default function RamadanCard({ onOpenTimetable, className = '', state }) 
           <span className="ui-eyebrow">{pick(RC_TXT.soonCap, lang)}</span>
           <h2 className="rc-soon-title" id="rc-soon-title">{daysUntilLabel(daysLeft, lang)}</h2>
           <p className="rc-soon-text">{pick(RC_TXT.soonText, lang).replace('{d}', formatGregorian(firstDay, lang))}{city && ` · ${city}`}</p>
+          {/* Ramazandan əvvəlki gün: ilk səhurun sonu — bu gecə lazımdır */}
+          {daysLeft === 1 && firstTimes?.imsak && (
+            <p className="rc-soon-text" data-testid="ramadan-first-imsak">
+              {pick(RC_TXT.suhoor, lang)} ({pick(RC_TXT.imsak, lang)}), {pick(RC_TXT.tomorrow, lang)}: <b className="ui-num">{firstTimes.imsak}</b>
+            </p>
+          )}
         </div>
         {badge}
         {onOpenTimetable && (
@@ -263,6 +287,8 @@ export default function RamadanCard({ onOpenTimetable, className = '', state }) 
   }
 
   if (phase.phase !== 'ramadan' || !day) return null
+  // Nə imsakiyyə, nə bugünkü vaxtlar alındı (şəbəkə yoxdur) — boş skelet əbədi qalmasın
+  if (!day.today && calError) return null
 
   // ── Ramazan ──
   const t = day.today
