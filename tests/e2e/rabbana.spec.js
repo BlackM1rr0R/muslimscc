@@ -116,7 +116,8 @@ test('silkələmə: yalnız toxunma ekranında; devicemotion yeni dua çıxarır
 test('Dualar səhifəsindən keçid', async ({ page }) => {
   await page.goto('/en/duas')
   await settle(page)
-  const link = page.locator('a[href="/en/rabbana-duas"]').first()
+  // Yan menyuda da eyni link var (sadə menyuda «Kəşf et»in içində gizlidir) — səhifənin öz linki götürülür
+  const link = page.locator('main a[href="/en/rabbana-duas"]').first()
   await link.scrollIntoViewIfNeeded()
   await link.click()
   await expect(page.getByRole('heading', { level: 1, name: 'Rabbanā duas' })).toBeVisible()
