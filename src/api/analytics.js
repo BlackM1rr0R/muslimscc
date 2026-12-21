@@ -82,6 +82,9 @@ function engage() {
   if (pending !== null) { const p = pending; pending = null; send(p) }
 }
 
+/** Anonim statistika göndərilməməlidir? — başqa mayaklar da (searchMiss.js) EYNİ qaydaya tabedir */
+export const statsDisabled = (pathname = '') => disabled() || isAdminPath(String(pathname))
+
 /** Bir baxış göndər (insan hərəkətindən sonra; o vaxta qədər son yol gözləyir). pathname — location.pathname. */
 export function trackPageview(pathname) {
   if (disabled() || typeof pathname !== 'string' || isAdminPath(pathname)) return

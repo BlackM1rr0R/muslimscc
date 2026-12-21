@@ -234,3 +234,17 @@ html[lang="ar"] .an-kpi dt { letter-spacing: 0; }
 .wv-badge--ni, .wv-cell--ni { color: var(--warn); }
 .wv-badge--poor, .wv-cell--poor { color: var(--bad); }
 .wv-cell { font-weight: 600; }
+
+/* ── Səhifələrin istifadəsi / axtarışda tapılmayanlar (PageUsagePanel, SearchMissesPanel) ── */
+.pu-n { margin-inline-start: 4px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+.pu-scroll { max-height: 560px; }
+.pu-table { min-width: 720px; }
+.pu-table tbody th { min-width: 190px; }
+.pu-name { display: inline-block; padding-block: 2px; color: var(--text-strong); font-weight: 600; }
+.pu-path { display: block; font-size: var(--step--2); color: var(--text-tertiary); }
+.pu-all { margin-top: var(--space-3); }
+.pu-tips { margin: 0; padding-inline-start: 1.2em; max-width: 70ch; font-size: var(--step--1); line-height: 1.6; color: var(--text-secondary); }
+.pu-tips li + li { margin-top: var(--space-2); }
+.sm-table tbody th { min-width: 150px; }
+.sm-lang { width: auto; min-width: 150px; max-width: 100%; }
+.sm-note { margin-top: var(--space-3); }
