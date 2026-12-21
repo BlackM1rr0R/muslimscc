@@ -133,7 +133,7 @@ import '../styles/HomePage.css'
 // PERFORMANS: AdminPage.css (47 KB) yox — yalnız ana səhifənin istifadə etdiyi
 // .video-* qaydaları (HomeVideo.css, ~1.8 KB gzip; bax faylın başlığı)
 import '../styles/HomeVideo.css'
-import { pickUi } from '../utils/uiText'
+import { pickUi, txt } from '../utils/uiText'
 import { HERO_T } from '../components/home/heroText'
 // Dizayn v6 (src/motion): kafellərdə kursor işığı
 import SpotlightCard from '../motion/SpotlightCard'
@@ -653,7 +653,7 @@ export default function HomePage({ setPage }) {
                 </span>
               </h1>
 
-              <p className="hp-hero-sub">{tr(BRAND.tagline, lang)}</p>
+              <p className="hp-hero-sub">{txt(tr(BRAND.tagline, lang))}</p>
 
               <div className="hp-hero-btns">
                 <button type="button" className="ui-btn ui-btn--primary ui-btn--lg" onClick={()=>goTo('prayer')}><Icon name="prayer" className="ui-btn__icon" /> {l.btnTimes}</button>

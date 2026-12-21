@@ -41,7 +41,9 @@ const FILES = ['src/App.jsx', 'src/data/navigation.js', 'src/seo/meta.js', 'src/
   // Fondakı vərəqin başlığında namaza qalan vaxt: "{0}: {1} left" (txt() ilə tərcümə olunur)
   'src/utils/titleCountdown.js',
   // "Day {0} of Ramadan" / "{0} days until Ramadan" (txt() ilə tərcümə olunur)
-  'src/utils/ramadan.js']
+  'src/utils/ramadan.js',
+  // Saytın bir sətirlik təqdimatı — BRAND.tagline (ana səhifə və footer: txt(tr(BRAND.tagline, lang)))
+  'src/config/brand.js']
 const CORE = new Set(['az', 'en', 'ru', 'ar', 'tr'])
 
 function walkDir(d, out) {

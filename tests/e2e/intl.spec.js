@@ -1,6 +1,7 @@
 // Əlavə dillər (src/seo/langs.js): /id/quran — interfeys ingiliscə, tərcümə
 // həmin dilin rəsmi nəşrindən; bu dildə olmayan səhifə ingiliscəyə keçir
-import { test, expect, expectCleanConsole, settle } from './fixtures.js'
+import fs from 'node:fs'
+import { test, expect, expectCleanConsole, reach, settle } from './fixtures.js'
 import { EXTRA_LANGS, EXTRA_CODES } from '../../src/seo/langs.js'
 
 // İnterfeysi hələ tərcümə olunmamış əlavə dillər (yalnız Quran) — lüğətlər artdıqca testlər sınmasın
@@ -102,5 +103,18 @@ test('indoneziyaca interfeys (ui: true): menyu, başlıq və səhifə yazıları
   await page.goto('/en/prayer')
   await settle(page)
   await expect(page.locator('h1')).toHaveText('Prayer Times')
+  expectCleanConsole(consoleProblems)
+})
+
+test('ana səhifənin qısa təsviri (hero və footer) əlavə dildə tərcümədir', async ({ page, consoleProblems }) => {
+  const KEY = 'Quran, prayer times, hadith, duas and dhikr — a free, ad-free Islamic platform' // BRAND.tagline.en (brand.js import.meta işlədir — Playwright yükləyə bilmir)
+  for (const code of ['de', 'ur']) {
+    const want = JSON.parse(fs.readFileSync(`src/i18n/${code}.json`, 'utf8'))[KEY]
+    await page.goto(`/${code}`)
+    await settle(page)
+    await expect(page.locator('.hp-hero-sub')).toHaveText(want)
+    await reach(page, page.locator('.ft-desc'))
+    await expect(page.locator('.ft-desc')).toHaveText(want)
+  }
   expectCleanConsole(consoleProblems)
 })

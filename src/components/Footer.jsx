@@ -8,7 +8,7 @@ import LangMarquee, { MARQUEE_LANGS } from './LangMarquee'
 import DeferRender from './DeferRender'
 import { LEGAL_KEYS, LEGAL_TITLES, legalPath, isRouted } from './legalLinks'
 import '../styles/Footer.css'
-import { pickUi } from '../utils/uiText'
+import { pickUi, txt } from '../utils/uiText'
 
 // "Məlumatlarım" (ehtiyat nüsxə / bərpa) — dialoq yalnız açılanda yüklənir
 const BackupDialog = lazy(() => import('./BackupDialog'))
@@ -97,7 +97,7 @@ function Footer({ setPage }) {
                   : brand}
               </span>
             </a>
-            <p className="ft-desc">{tr(BRAND.tagline, lang)}</p>
+            <p className="ft-desc">{txt(tr(BRAND.tagline, lang))}</p>
             <div className="ft-arabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
           </div>
 
