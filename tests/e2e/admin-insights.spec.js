@@ -117,8 +117,12 @@ test.describe('niyyət ilə əvvəlcədən yükləmə', () => {
     test.skip(Boolean(isMobile), 'siçan niyyəti yalnız masaüstündə')
     const { link, seen } = await openPage(page)
     expect(zakatChunk(seen)).toBe(false)
-    await link.hover()
-    await expect.poll(() => zakatChunk(seen)).toBe(true)
+    // Tənbəl bölmələr yüklənəndə footer sürüşə bilər və link siçanın altından çıxar — siçan yenidən gətirilir
+    await expect(async () => {
+      await page.mouse.move(0, 0)
+      await link.hover()
+      await expect.poll(() => zakatChunk(seen), { timeout: 1000 }).toBe(true)
+    }).toPass({ timeout: 15_000 })
     await expect(page).toHaveURL(/\/$/)
     await link.click()
     await expect(page).toHaveURL(/\/zakat$/)
