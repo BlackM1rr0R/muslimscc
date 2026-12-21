@@ -26,7 +26,7 @@ for (const m of ['./auth', './users', './security', './syncKeys', './mailer', '.
   './prompts', './ai-utils', './prayer-utils', './daily-ayah', './checkin', './fasting', './reminders', './prayCalc', './eclipse', './eclipse-lib', './daily-hadith', './daily-hadith-data', './personal', './hijri',
   './readTogether', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './quranMeaning',
-  './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './adminSso',
+  './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './ramadanRoad', './adminSso',
   './prayerRooms', './janaza', './volunteers', './classWeekly',
   './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok',
   './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity', './webVitals']) require(m)
@@ -684,7 +684,7 @@ function loadAllSubscribers() {
     out.push({
       id: s.endpoint, sub: { endpoint: s.endpoint, keys: s.keys },
       lang: s.lang, loc: s.loc, azan: s.prefs.azan, daily: s.prefs.daily, checkin: s.prefs.checkin,
-      fasting: s.prefs.fasting, adhkar: s.prefs.adhkar, jumuah: s.prefs.jumuah, eclipse: s.prefs.eclipse,
+      fasting: s.prefs.fasting, adhkar: s.prefs.adhkar, jumuah: s.prefs.jumuah, eclipse: s.prefs.eclipse, road: s.prefs.road,
     })
   }
   return out
@@ -816,6 +816,7 @@ const checkin = require('./checkin')       // "Qıldınızmı?" xatırlatması (
 const fasting = require('./fasting')       // Sünnə orucu xatırlatması (aşağıda)
 const eclipse = require('./eclipse')       // Tutulma xəbərdarlığı (v6.8, aşağıda)
 const reminders = require('./reminders')   // Səhər/axşam zikri + Cümə xatırlatması (aşağıda)
+const ramadanRoad = require('./ramadanRoad')   // "Ramazana 30 gün" — gündəlik addım (aşağıda)
 const { newId } = require('./db')
 const prayCalc = require('./prayCalc')   // Azərbaycan: Əbu Bəkr məscidinin cədvəli
 const TOKENS_TTL_MS = 10 * 60 * 1000   // abunəçi siyahısı 10 dəqiqədə bir təzələnir
@@ -874,6 +875,7 @@ async function loadTokens() {
       adhkar: reminders.normFlag(d.adhkar),      // Səhər/axşam zikri (server/reminders.js) — susmaya görə sönülü
       jumuah: reminders.normFlag(d.jumuah),      // Cümə: Kəhf + salavat — susmaya görə sönülü
       eclipse: eclipse.normEclipse(d.eclipse),   // Tutulma xəbərdarlığı (server/eclipse.js) — susmaya görə sönülü
+      road: ramadanRoad.normRoad(d.road),        // Ramazana 30 gün (server/ramadanRoad.js) — susmaya görə sönülü
     })
   }
   tokenGroups = groups
@@ -994,6 +996,14 @@ async function sendReminderPush(group, kind, now) {
   }
 }
 
+// ── "Ramazana 30 gün" (server/ramadanRoad.js) — yerli 10:00, yalnız road:true olanlara və son 30 gündə ──
+async function sendRoadPush(group, road, now) {
+  for (const [lang, list] of groupByLang(group.entries.filter(e => e.road))) {
+    const msg = ramadanRoad.buildRoadMessage(lang, road, now.dateKey, WEBPUSH_ICONS)
+    if (msg) await deliver(list, msg, `road ${road.daysLeft} [${lang} · ${group.loc.tz}]`)
+  }
+}
+
 let tickBusy = false
 async function prayerTick() {
   if (tickBusy) return
@@ -1019,6 +1029,11 @@ async function prayerTick() {
       if (now.friday && now.hhmm === reminders.JUMUAH_HHMM && group.entries.some(e => e.jumuah)) {
         const jk = `${key}|${now.dateKey}|jumuah`
         if (sentKeys.claim(jk)) { await sendReminderPush(group, 'jumuah', now) }
+      }
+      // Ramazana 30 gün — gündə ən çoxu bir dəfə (namaz vaxtlarından asılı deyil)
+      if (ramadanRoad.isDueNow(now.hhmm) && group.entries.some(e => e.road)) {
+        const road = ramadanRoad.roadForDay(now.dateKey)
+        if (road && sentKeys.claim(`${key}|${now.dateKey}|road`)) { await sendRoadPush(group, road, now) }
       }
       const day = await timesFor(key, group.loc, now)
       if (!day) continue

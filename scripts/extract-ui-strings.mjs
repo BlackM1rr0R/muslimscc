@@ -39,7 +39,9 @@ const FILES = ['src/App.jsx', 'src/data/navigation.js', 'src/seo/meta.js', 'src/
   // B2: "1 verse" / "{0} verses" — ayahCountText-in en ifadəsi (txt() ilə tərcümə olunur)
   'src/utils/quranText.js',
   // Fondakı vərəqin başlığında namaza qalan vaxt: "{0}: {1} left" (txt() ilə tərcümə olunur)
-  'src/utils/titleCountdown.js']
+  'src/utils/titleCountdown.js',
+  // "Day {0} of Ramadan" / "{0} days until Ramadan" (txt() ilə tərcümə olunur)
+  'src/utils/ramadan.js']
 const CORE = new Set(['az', 'en', 'ru', 'ar', 'tr'])
 
 function walkDir(d, out) {

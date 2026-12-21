@@ -11,8 +11,11 @@
 //   "Ramazana N gün" kartı; ?ramadan=eid — bayram kartı. Yalnız UI-dir.
 // ═══════════════════════════════════════════════════════
 
+import { txt } from './uiText'
 import { METHOD_ABUBAKR, aladhanMethodQuery, computeTimes, CALC_METHODS, tzOffsetHours, withAsr } from './prayCalc'
 import { asrOfLoc } from './madhab'
+import { ramadanRange } from './ramadanRange'
+import { addGDays, parseGKey } from './hijri'
 
 export const SHABAN = 8
 export const RAMADAN = 9
@@ -183,7 +186,7 @@ export function ramadanDayLabel(n, lang) {
     case 'ru': return `${n}-й день Рамадана`
     case 'tr': return `Ramazan'ın ${n}. günü`
     case 'ar': return `اليوم ${n} من رمضان`
-    default: return `Day ${n} of Ramadan`
+    default: return txt(`Day ${n} of Ramadan`)   // əlavə dillər: lüğətdən (utils/uiText)
   }
 }
 
@@ -194,7 +197,7 @@ export function daysUntilLabel(n, lang) {
     case 'ru': return `До Рамадана ${n} ${ruPlural(n, 'день', 'дня', 'дней')}`
     case 'tr': return `Ramazan'a ${n} gün kaldı`
     case 'ar': return n === 1 ? 'يوم واحد حتى رمضان' : n === 2 ? 'يومان حتى رمضان' : `${n} ${n <= 10 ? 'أيام' : 'يومًا'} حتى رمضان`
-    default: return n === 1 ? '1 day until Ramadan' : `${n} days until Ramadan`
+    default: return txt(n === 1 ? '1 day until Ramadan' : `${n} days until Ramadan`)
   }
 }
 
@@ -259,7 +262,23 @@ export function applyLocalTimes(cal, loc) {
   })
 }
 
-/** Ramazan ayının imsakiyyəsi (normalizeCalendar formatında); xətada atır. */
+/**
+ * Şəbəkə (aladhan) əlçatmazdırsa — Azərbaycan cədvəlinin şəbəkəsiz variantı: günlər saytın Ümmül-Qura
+ * təqvimindən (aladhan ilə eyni: 1447–1451 yoxlanılıb), vaxtlar yerli hesabdan. Başqa metodlarda null —
+ * yerli hesab orada aladhan-dan bir neçə dəqiqə fərqlənə bilər, təxmini vaxt göstərilmir.
+ */
+export function localRamadanCalendar(year, loc) {
+  if (Number(loc?.method) !== METHOD_ABUBAKR) return null
+  const r = ramadanRange(year)
+  const s = r && parseGKey(r.s)
+  if (!s) return null
+  return applyLocalTimes(Array.from({ length: r.days }, (_, i) => {
+    const g = addGDays(s, i)
+    return { day: i + 1, date: `${pad2(g.day)}-${pad2(g.month)}-${g.year}`, times: {} }
+  }), loc)
+}
+
+/** Ramazan ayının imsakiyyəsi (normalizeCalendar formatında); xətada atır (Azərbaycanda — yerli hesab). */
 export function loadRamadanCalendar(year, loc, timeoutMs = 15000) {
   const cached = readCalendarCache(year, loc)
   if (cached) return Promise.resolve(cached)
@@ -275,6 +294,11 @@ export function loadRamadanCalendar(year, loc, timeoutMs = 15000) {
       mem.set(key, cal)
       try { sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify(cal)) } catch { /* */ }
       return cal
+    })
+    .catch(e => {
+      const cal = localRamadanCalendar(year, loc)
+      if (!cal) throw e
+      return cal   // keşə yazılmır — növbəti açılışda şəbəkə yenidən yoxlanılır
     })
     .finally(() => { clearTimeout(timer); inflight.delete(key) })
   inflight.set(key, p)

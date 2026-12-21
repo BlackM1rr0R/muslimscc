@@ -46,6 +46,12 @@ export function fastingGrid(dayStart, step = 2, latMin = -60, latMax = 66) {
   return { hours, kinds, rows, cols, step, latMin, latMax }
 }
 
+/** Bu günün (cihazın yerli təqvim günü) Ramazan siyahısında indeksi; Ramazan deyilsə 0 */
+export function ramadanDayIndex(days, now = new Date()) {
+  const t = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.max(0, days.findIndex((d) => d.dayStart === t))
+}
+
 /** Cari (və ya keçibsə — növbəti) Ramazanın günləri: [{ day, dayStart (UTC gün başlanğıcı ms) }] */
 export function ramadanDays(now = new Date()) {
   const h = gregorianToHijri({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() })

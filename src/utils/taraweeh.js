@@ -58,6 +58,16 @@ export function setNight(state, year, night, rakat, storage = safeStorage()) {
   return all
 }
 
+/**
+ * Bu gecənin nömrəsi (1…nights) | null. N-ci gecə (N−1)-ci günün axşamı başlayır: Ramazandan əvvəlki gün → 1.
+ * Gecə yarısından saat 04:00-a qədər hələ əvvəlki axşamın gecəsidir (ramadanPrep → NIGHT_SHIFT_H ilə eyni hədd).
+ *   day — Ramazanın günü (Ramazanda deyilsə null); daysLeft — Ramazana qalan gün
+ */
+export function taraweehTonight({ day = null, daysLeft = null, hour = 12, nights = 30 } = {}) {
+  const n = Number.isInteger(day) && day >= 1 ? (hour < 4 ? day : day + 1) : daysLeft === 1 && hour >= 4 ? 1 : null
+  return n && n <= nights ? n : null
+}
+
 /** Bir Ramazanın xülasəsi: { nights, rakats (yalnız say yazılan gecələr), counted } */
 export function yearStats(state, year) {
   const n = sanitizeTaraweeh(state)[String(year)] || {}

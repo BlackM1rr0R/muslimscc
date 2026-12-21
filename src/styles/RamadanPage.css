@@ -74,37 +74,75 @@ html[lang="ar"] .rp-table thead th { letter-spacing: 0; text-transform: none; }
 }
 
 /* ── Çap: yalnız imsakiyyə, qara-ağ ── */
+/* Yalnız bu səhifə açıq olanda (RamadanPage <html>-ə .rp-print-on qoyur): SPA-da CSS qalır, əvvəl bu qayda
+   /ramadan-dan sonra başqa səhifələrin çapını boş çıxarırdı. Bütün ay bir A4 vərəqdə. */
 @media print {
-  @page { margin: 12mm; }
-  body * { visibility: hidden !important; }
-  .rp-print, .rp-print * { visibility: visible !important; }
-  .rp-print {
+  html.rp-print-on { background: #fff !important; }
+  html.rp-print-on body * { visibility: hidden !important; }
+  html.rp-print-on .rp-print, html.rp-print-on .rp-print * { visibility: visible !important; }
+  html.rp-print-on .rp-print {
+    page: rp-sheet;
     position: absolute;
     inset-inline: 0;
     top: 0;
-    gap: 6mm;
+    gap: 3mm;
     color: #000;
     background: #fff;
   }
-  .rp-print .ui-card { box-shadow: none !important; border: 0 !important; background: #fff !important; padding: 0 !important; }
-  .rp-actions, .rp-toolbar .ui-icon-tile, .rp-today { display: none !important; }
-  .rp-title, .rp-title-city { color: #000 !important; font-size: 16pt; }
-  .rp-scroll { overflow: visible !important; max-height: none !important; }
-  .rp-table { font-size: 9.5pt; color: #000 !important; border-collapse: collapse; }
-  .rp-table th, .rp-table td {
+  html.rp-print-on .rp-print * { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+  .rp-print-on .rp-actions, .rp-print-on .rp-today, .rp-print-on .rp-days { display: none !important; }
+  .rp-print-on .rp-print .rp-sheet-head { display: block; text-align: center; }
+  .rp-print-on .rp-title, .rp-print-on .rp-title-city { color: #000 !important; font-size: 14pt; }
+  .rp-print-on .rp-toolbar { justify-content: center; }
+  .rp-print-on .rp-scroll { display: block !important; overflow: visible !important; max-height: none !important; border: 0 !important; box-shadow: none !important; }
+  .rp-print-on .rp-table { width: 100%; font-size: 9pt; line-height: 1.2; color: #000 !important; border-collapse: collapse; }
+  .rp-print-on .rp-table tbody tr > *, .rp-print-on .rp-table thead tr > * {
     color: #000 !important;
     background: #fff !important;
-    border: 1px solid #000 !important;
-    padding: 3px 6px;
+    border: 1px solid #777 !important;
+    padding: 1.1mm 1.5mm !important;
+    height: auto !important;
     position: static !important;
     box-shadow: none !important;
   }
-  .rp-table thead th { font-weight: 700; text-transform: none; letter-spacing: 0; }
-  .rp-table tr.is-today > * { font-weight: 700; }
-  .rp-table tr { break-inside: avoid; }
-  .rp-wd { color: #000 !important; }
-  .rp-note { color: #000 !important; font-size: 8pt; }
+  .rp-print-on .rp-table thead th { font-size: 8pt; font-weight: 700; text-transform: none; letter-spacing: 0; white-space: normal; }
+  .rp-print-on .rp-table tr { break-inside: avoid; }
+  .rp-print-on .rp-wd { color: #000 !important; }
+  .rp-print-on .rp-note { color: #000 !important; font-size: 7.5pt; max-width: none; }
 }
+@media print {
+  @supports selector(:has(a)) {
+    html.rp-print-on body *:not(:has(.rp-print)):not(.rp-print):not(.rp-print *) { display: none !important; }
+    html.rp-print-on body *:has(.rp-print) { margin: 0 !important; padding: 0 !important; min-height: 0 !important; border: 0 !important; box-shadow: none !important; background: #fff !important; display: block !important; width: auto !important; max-width: none !important; transform: none !important; }
+    html.rp-print-on .rp-print { position: static; }
+  }
+}
+
+/* Adlı səhifə — başqa modulların ümumi @page qaydası (məs. üfüqi sertifikat) bu vərəqə təsir etmir */
+@page rp-sheet { size: A4 portrait; margin: 10mm; }
+
+/* ── Məscid üçün çap: sahələr, çap başlığı, paylaşılan keçid ── */
+.rp-sheet-head { display: none; }
+.rp-sheet-name { margin: 0; font-family: var(--font-display); font-size: 18pt; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.rp-sheet-line { margin: 1mm 0 0; font-size: 11pt; overflow-wrap: anywhere; }
+.rp-sheet-meta { margin: 2mm 0 0; font-size: 8pt; line-height: 1.35; }
+.rp-title:focus { outline: none; }
+.rp-sheet { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-pad); scroll-margin-top: 90px; }
+.rp-sheet > * { margin: 0; }
+.rp-sheet__title { display: flex; align-items: center; gap: 8px; font-size: var(--step-1); color: var(--text-strong); outline: none; }
+.rp-sheet__title svg { flex-shrink: 0; color: var(--brand); }
+.rp-sheet__lead { color: var(--text-secondary); }
+.rp-sheet__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); }
+.rp-sheet__fields .ui-input { min-height: 44px; }
+.rp-sheet__note { color: var(--text-tertiary); font-size: var(--step--2); max-width: 80ch; }
+.rp-shared { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-4); }
+.rp-shared > svg { flex-shrink: 0; color: var(--brand); }
+.rp-shared__text { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.rp-shared__text p { margin: 0; color: var(--text-secondary); }
+.rp-shared__text .rp-shared__h { color: var(--text-strong); font-weight: 600; }
+.rp-shared__text .rp-shared__name { color: var(--text-strong); }
+.rp-shared__text .rp-shared__by { font-size: var(--step--2); color: var(--text-tertiary); }
+.rp-shared .ui-btn { min-height: 44px; }
 
 /* ═══════════════════════════════════════════════════════
    Ramazan bələdçisi (cədvəlin altında) — bloklar LessonsPage.css-dən
@@ -383,10 +421,6 @@ html[dir="rtl"] .rp-juz__range { text-align: end; }
   .rp-actions > .rp-view { flex: 1 1 auto; }
   .rp-view .mo-tab { flex: 1 1 0; }
   .rp-actions > .rp-today-btn { flex: 0 0 auto; }
-}
-@media print {
-  .rp-days { display: none !important; }
-  .rp-scroll--print-only { display: block !important; }
 }
 
 /* ══ Dizayn v4 — hərəkət (prefiks rp-v4) ═══════════════════════════

@@ -171,6 +171,17 @@ export function locationForCitySlug(slug) {
   return c ? fromCity(c, false) : null
 }
 
+/**
+ * Paylaşılan imsakiyyə keçidindəki yer (utils/imsakiyya → parseSheetHash) — istifadəçinin seçiminə TOXUNMADAN.
+ * { city: id } və ya { place: { lat, lng, tz, country, name } }; asr keçiddəndir. Yararsızdırsa null.
+ */
+export function locationForShared(x) {
+  const c = x?.city ? CITY_BY_ID.get(x.city) : null
+  const p = !c && x?.place && validTz(x.place.tz) ? sanitizePlace(x.place) : null
+  const loc = c ? fromCity(c, false) : p ? fromCustom(p) : null
+  return loc && { ...loc, asr: x.asr === 2 ? 2 : 1 }
+}
+
 function fromCustom(p) {
   return {
     id: CUSTOM_ID,

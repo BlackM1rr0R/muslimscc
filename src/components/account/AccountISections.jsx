@@ -9,6 +9,8 @@ import Icon from '../Icon'
 import { pickUi } from '../../utils/uiText'
 import { pathFor } from '../../seo/routes'
 import CopyLink from '../readroom/CopyLink'
+import { boardPhase } from '../../utils/ramadanRange'
+import { localDay } from '../../utils/journeyStore'
 import { TG, tgError } from '../together/togetherText'
 import { Confirm, Msg, challengeName, fmtDay, fmtMs, nf } from '../together/tgUi'
 import {
@@ -226,7 +228,8 @@ function FamilyRamadanSection({ t, lang }) {
       </Card>
     )
   }
-  const phase = s.phase === 'ramadan' && s.hijriDay ? t.ram.dayOf(s.hijriDay) : s.phase === 'after' ? t.ram.after : t.ram.before
+  const now = boardPhase(s, localDay())   // yerli gün (serverinki UTC-dir)
+  const phase = now.phase === 'ramadan' && now.day ? t.ram.dayOf(now.day) : now.phase === 'after' ? t.ram.after : t.ram.before
   return (
     <Card id="family-ramadan" icon="ramadan" title={t.ram.title} lead={t.ram.lead} testId="family-ramadan">
       <p className="rt-badge tg-phase">{phase}</p>

@@ -108,7 +108,9 @@ function serverPrefs() {
   // checkin — "Qıldınızmı?" xatırlatması (server/checkin.js), susmaya görə sönülü
   // fasting — sünnə orucu xatırlatması (server/fasting.js), susmaya görə sönülü
   // adhkar / jumuah — səhər-axşam zikri və Cümə xatırlatması (server/reminders.js), susmaya görə sönülü
-  return { azan: p.prayer !== false, checkin: p.checkin === true, fasting: p.fasting === true, adhkar: p.adhkar === true, jumuah: p.jumuah === true, eclipse: p.eclipse === true, daily: { ayah: p.ayah === true, hadith: p.hadith === true, hour } }
+  // road — "Ramazana 30 gün" (server/ramadanRoad.js), sönülü; yalnız açıq olanda göndərilir — deploy zamanı
+  // hələ köhnə server cavab verirsə, naməlum açara görə bütün abunəliyi rədd etməsin
+  return { azan: p.prayer !== false, checkin: p.checkin === true, fasting: p.fasting === true, adhkar: p.adhkar === true, jumuah: p.jumuah === true, eclipse: p.eclipse === true, ...(p.road === true ? { road: true } : {}), daily: { ayah: p.ayah === true, hadith: p.hadith === true, hour } }
 }
 
 // ─── Əsr əmsalının izlənməsi (serverə nə getdiyi) ───
@@ -217,6 +219,7 @@ export function updateTokenPrefs(patch) {
   if ('adhkar' in patch) prefs.adhkar = Boolean(patch.adhkar)
   if ('jumuah' in patch) prefs.jumuah = Boolean(patch.jumuah)
   if ('eclipse' in patch) prefs.eclipse = Boolean(patch.eclipse)   // v6.8: tutulma xəbərdarlığı (server/eclipse.js)
+  if ('road' in patch) prefs.road = Boolean(patch.road)   // Ramazana 30 gün (server/ramadanRoad.js)
   return patchSubscription({ prefs })
 }
 

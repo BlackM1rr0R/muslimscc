@@ -140,7 +140,7 @@ test('/ramadan: bələdçi bölmələri, bu günün cüzü və xətm planı yadd
   await plan.getByRole('checkbox', { name: '1-ci cüz oxundu', exact: true }).check()
   await plan.getByRole('checkbox', { name: '3-cü cüz oxundu', exact: true }).check()
   await expect(page.getByTestId('khatm-count')).toHaveText('2 / 30 cüz oxunub')
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('muslim_cc_ramadan_khatm_v1')))).toEqual({ done: [1, 3] })
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('muslim_cc_ramadan_khatm_v1')))).toEqual({ done: [1, 3], y: 1448 })
 
   await page.reload()
   await settle(page)

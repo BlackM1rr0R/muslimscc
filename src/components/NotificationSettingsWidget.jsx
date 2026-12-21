@@ -15,6 +15,7 @@ import Icon from './Icon'
 import '../styles/NotificationSettingsWidget.css'
 import { showLocalNotification } from '../utils/notify'
 import { pickUi } from '../utils/uiText'
+import { ROAD_PREF_EVENT } from '../utils/ramadanPrep'
 
 const PREFS_KEY = 'muslim_cc_notif_prefs'
 
@@ -28,6 +29,7 @@ const DEFAULT_PREFS = {
   fasting: false,   // Sünnə orucu xatırlatması — serverə yazılır (prefs.fasting), susmaya görə sönülü
   adhkar: false,    // Səhər/axşam zikri (server/reminders.js) — susmaya görə sönülü
   jumuah: false,    // Cümə: Kəhf + salavat — susmaya görə sönülü
+  road: false,      // "Ramazana 30 gün" (server/ramadanRoad.js) — susmaya görə sönülü; /road-to-ramadan-da da açılır
   eclipse: false,   // v6.8: tutulma xəbərdarlığı (server/eclipse.js) — susmaya görə sönülü
   ayah: false,
   hadith: false,   // v6.9: "Günün hədisi" (server/daily-hadith.js) — ayə ilə eyni saatda
@@ -61,6 +63,7 @@ const LABELS = {
     checkinNeedsToken:'Xatırlatma üçün əvvəlcə yuxarıdan bildirişlərə icazə verin. Seçiminiz yadda qalacaq.',
     typeAdhkar:'Səhər və axşam zikri', typeAdhkarSub:'Sübhdən və əsrdən 30 dəqiqə sonra — Hisnul-Müslim açılır',
     typeJumuah:'Cümə xatırlatması', typeJumuahSub:'Cümə günü saat 09:00 — Kəhf surəsi və salavat',
+    typeRoad:'Ramazana 30 gün', typeRoadSub:'Ramazandan əvvəlki 30 gündə saat 10:00-da bir kiçik addım',
     typeEclipse:'Tutulma xəbərdarlığı', typeEclipseSub:'Şəhərinizdən görünəcək Ay və Günəş tutulmasından əvvəlki axşam 20:00-da',
     typeFasting:'Sünnə orucu xatırlatması',
     typeFastingSub:'Bazar ertəsi, cümə axşamı, ağ günlər, Ərəfə və Aşuradan əvvəlki axşam saat 20:00-da',
@@ -108,6 +111,7 @@ const LABELS = {
     checkinNeedsToken:'To get the reminder, allow notifications above first. Your choice will be saved.',
     typeAdhkar:'Morning and evening adhkar', typeAdhkarSub:'30 minutes after Fajr and Asr — opens Hisn al-Muslim',
     typeJumuah:'Friday reminder', typeJumuahSub:'On Friday at 09:00 — Surah al-Kahf and salawat',
+    typeRoad:'30 days to Ramadan', typeRoadSub:'One small step at 10:00 on each of the 30 days before Ramadan',
     typeEclipse:'Eclipse alert', typeEclipseSub:'At 20:00 the evening before a lunar or solar eclipse visible from your city',
     typeFasting:'Sunnah fasting reminder',
     typeFastingSub:'The evening before Mondays, Thursdays, the white days, Arafah and Ashura — at 20:00',
@@ -155,6 +159,7 @@ const LABELS = {
     checkinNeedsToken:'Чтобы получать напоминание, сначала разрешите уведомления выше. Ваш выбор сохранится.',
     typeAdhkar:'Утренние и вечерние азкары', typeAdhkarSub:'Через 30 минут после фаджра и асра — открывается «Крепость мусульманина»',
     typeJumuah:'Пятничное напоминание', typeJumuahSub:'В пятницу в 09:00 — сура «аль-Кахф» и салават',
+    typeRoad:'30 дней до Рамадана', typeRoadSub:'Один небольшой шаг в 10:00 в каждый из 30 дней перед Рамаданом',
     typeEclipse:'Оповещение о затмении', typeEclipseSub:'В 20:00 накануне лунного или солнечного затмения, видимого из вашего города',
     typeFasting:'Напоминание о желательном посте',
     typeFastingSub:'Накануне понедельника, четверга, белых дней, Арафы и Ашуры — в 20:00',
@@ -202,6 +207,7 @@ const LABELS = {
     checkinNeedsToken:'لتلقي التذكير، اسمح بالإشعارات أعلاه أولاً. سيُحفظ اختيارك.',
     typeAdhkar:'أذكار الصباح والمساء', typeAdhkarSub:'بعد الفجر والعصر بثلاثين دقيقة — يُفتح حصن المسلم',
     typeJumuah:'تذكير الجمعة', typeJumuahSub:'يوم الجمعة الساعة 09:00 — سورة الكهف والصلاة على النبي ﷺ',
+    typeRoad:'30 يومًا إلى رمضان', typeRoadSub:'خطوة صغيرة الساعة 10:00 في كل يوم من الأيام الثلاثين قبل رمضان',
     typeEclipse:'تنبيه الكسوف والخسوف', typeEclipseSub:'الساعة 20:00 مساء اليوم السابق لخسوف أو كسوف يُرى من مدينتك',
     typeFasting:'تذكير بصيام التطوع',
     typeFastingSub:'مساء اليوم السابق للاثنين والخميس والأيام البيض وعرفة وعاشوراء — الساعة 20:00',
@@ -249,6 +255,7 @@ const LABELS = {
     checkinNeedsToken:'Hatırlatma için önce yukarıdan bildirimlere izin verin. Seçiminiz kaydedilecek.',
     typeAdhkar:'Sabah ve akşam zikirleri', typeAdhkarSub:'Sabah ve ikindi ezanından 30 dakika sonra — Hisnu’l-Müslim açılır',
     typeJumuah:'Cuma hatırlatması', typeJumuahSub:'Cuma günü saat 09:00’da — Kehf suresi ve salavat',
+    typeRoad:'Ramazan’a 30 gün', typeRoadSub:'Ramazan’dan önceki 30 günde saat 10:00’da küçük bir adım',
     typeEclipse:'Tutulma uyarısı', typeEclipseSub:'Şehrinizden görünecek Ay veya Güneş tutulmasından önceki akşam 20:00’de',
     typeFasting:'Nafile oruç hatırlatması',
     typeFastingSub:'Pazartesi, perşembe, eyyâm-ı bîz, Arefe ve Aşure öncesi akşam saat 20:00’de',
@@ -328,6 +335,13 @@ export default function NotificationSettingsWidget({ open: openProp, onClose } =
   useEffect(() => {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)) } catch {}
   }, [prefs])
+
+  // /road-to-ramadan-dakı açar (components/ramadanPrep/RoadPush) eyni seçimi dəyişəndə — panel köhnə dəyəri geri yazmasın
+  useEffect(() => {
+    const onRoad = (e) => setPrefs(p => ({ ...p, ...e.detail }))
+    window.addEventListener(ROAD_PREF_EVENT, onRoad)
+    return () => window.removeEventListener(ROAD_PREF_EVENT, onRoad)
+  }, [])
 
   // Escape ilə bağlama
   useEffect(() => {
@@ -568,7 +582,9 @@ export default function NotificationSettingsWidget({ open: openProp, onClose } =
                     on={prefs.jumuah} onClick={setFlag('jumuah')} />
                   <PrefToggle icon="moon" label={l.typeEclipse} sub={l.typeEclipseSub}
                     on={prefs.eclipse} onClick={setFlag('eclipse')} />
-                  {(prefs.adhkar || prefs.jumuah || prefs.eclipse) && !hasToken && (
+                  <PrefToggle icon="ramadanprep" label={l.typeRoad} sub={l.typeRoadSub}
+                    on={prefs.road === true} onClick={setFlag('road')} />
+                  {(prefs.adhkar || prefs.jumuah || prefs.eclipse || prefs.road) && !hasToken && (
                     <div className="notif-ayah-note" role="note">
                       <Icon name="info" size={16} /> <span>{supported ? l.checkinNeedsToken : l.ayahUnsupported}</span>
                     </div>

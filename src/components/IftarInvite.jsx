@@ -18,6 +18,7 @@ import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
 import { getPrayerLocation, searchCities } from '../utils/prayerLocation'
 import { gKey, parseGKey } from '../utils/hijri'
+import { toSecs, tzNow } from '../utils/ramadan'
 import { canShareFile, preopenWindow, saveBlob } from '../utils/quoteCard'
 import { logIftarInvite, todayKey } from '../utils/iftarLog'
 import {
@@ -134,7 +135,12 @@ export default function IftarInvite() {
   const { lang } = useLang()
   const u = pickUi(T, lang, 'en')
   const [loc, setLoc] = useState(() => getPrayerLocation())
-  const [dateKey, setDateKey] = useState(() => gKey(defaultIftarDate(todayIn(getPrayerLocation().tz))))
+  const [dateKey, setDateKey] = useState(() => {
+    const l = getPrayerLocation(), today = todayIn(l.tz)
+    // Bu günün iftarı artıq keçibsə — sabah
+    const secs = tzNow(l.tz).secs, m = toSecs(iftarTime(today, l))
+    return gKey(defaultIftarDate(today, m != null && secs >= m))
+  })
   const [hosts, setHosts] = useState(readHost)
   const [remember, setRemember] = useState(() => !!readHost())
   const [guests, setGuests] = useState('')

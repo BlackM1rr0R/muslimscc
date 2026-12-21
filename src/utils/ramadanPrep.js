@@ -19,6 +19,10 @@ export const PREP_KEY = 'ramadan_prep_v1'
 export const PREP_EVENT = 'mcc-ramadan-prep'
 /** Yol Ramazandan bu qədər gün əvvəl açılır (hər gün bir addım) */
 export const ROAD_DAYS = 90
+/** Yolun son mərhələsi — "Ramazana 30 gün" (server/ramadanRoad.js → STAGE_DAYS ilə eyni) */
+export const STAGE_DAYS = 30
+/** Bildiriş seçimi (muslim_cc_notif_prefs → road) dəyişdi: detail — dəyişən seçimlər */
+export const ROAD_PREF_EVENT = 'mcc-road-pref'
 /** Son 10 gecənin işləri (sıra — səhifədəki sıra) */
 export const NIGHT_ITEMS = ['qiyam', 'quran', 'dua', 'sadaqah', 'istighfar']
 export const FIRST_NIGHT = 21
@@ -102,6 +106,17 @@ export function roadPhase(st) {
   if (!st) return null
   if (st.phase === 'ramadan') return 'ramadan'
   return st.daysLeft > ROAD_DAYS ? 'early' : 'road'
+}
+
+/**
+ * "Ramazana 30 gün" mərhələsi: { day: 1…30, done } | null (mərhələdən kənar).
+ * done — bu mərhələdə edilmiş addımların sayı (yalnız açılmış günlər). Buraxılan günlər SAYILMIR.
+ */
+export function stageOf(daysLeft, done = {}) {
+  if (!Number.isInteger(daysLeft) || daysLeft < 1 || daysLeft > STAGE_DAYS) return null
+  let n = 0
+  for (let d = STAGE_DAYS; d >= daysLeft; d--) if (done[d]) n++
+  return { day: STAGE_DAYS - daysLeft + 1, done: n }
 }
 
 // ── Son 10 gecə ──
