@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Hisnul-Müslim mənbə (təxric) yoxlaması — public/data/hisn/{ar,en,az,ru,tr}.json
 //

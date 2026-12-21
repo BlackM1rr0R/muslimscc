@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // WordPress.org readme.txt yoxlayıcısı — node scripts/check-wp-readme.mjs
 //

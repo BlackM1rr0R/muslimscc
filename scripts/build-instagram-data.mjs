@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Instagram avtoposterinin 3-cü yuvası (dua / Allahın adı) üçün siyahı — server/instagram-data.js yaradır
 //

@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Namaz bələdçisinin işarəli transliterasiyası — src/data/prayerTranslit.gen.js
 //

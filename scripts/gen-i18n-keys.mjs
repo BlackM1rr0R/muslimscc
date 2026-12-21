@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Tərcümə təklifləri üçün açar siyahısı → server/i18nKeys.js (AVTOMATİK yazılır)
 //

@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // DİL TƏMİZLİYİ YOXLAYICISI — node scripts/check-lang.mjs
 //

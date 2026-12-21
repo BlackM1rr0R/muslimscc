@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // WordPress.org kataloq şəkilləri → wordpress/assets/ — node scripts/gen-wp-assets.mjs
 //
