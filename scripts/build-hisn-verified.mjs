@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Hisnul-Müslim — hisnmuslim.com ilə tutuşdurulmuş (yoxlanmış) zikrlərin siyahısı
 //

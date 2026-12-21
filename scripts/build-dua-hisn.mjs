@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Dualar (src/data/duas.js) ↔ Hisnul-Müslim (public/data/hisn/ar.json) — mənbə uyğunluğu
 //

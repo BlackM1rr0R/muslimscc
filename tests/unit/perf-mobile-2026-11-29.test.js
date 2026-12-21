@@ -39,7 +39,7 @@ describe('ayahWindow — oxuyucunun hissə-hissə render-i', () => {
 
   it('QuranPage kartları shownN ilə kəsir və keçidlər ensureAyah çağırır', () => {
     const src = read('src/pages/QuranPage.jsx')
-    expect(src).toContain('viewVerses?.slice(0, shownN).map(')
+    expect(src).toContain('cardVerses?.slice(0, shownN).map(')
     // goToAyah və səsin izləməsi (followAyah) qurulmamış kartı əvvəlcə qurur
     expect(src.match(/if \(!document\.getElementById\(`ayah-\$\{n\}`\)\) ensureAyah\(n\)/g)).toHaveLength(2)
     // Sonradan əlavə olunan kartlar oxuma yerinin müşahidəçisinə də düşür

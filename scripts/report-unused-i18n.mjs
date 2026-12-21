@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Əlavə dillərin lüğətində (src/i18n/<dil>.json) artıq İSTİFADƏ OLUNMAYAN açarlar — yalnız HESABAT.
 // CI-ni yıxmır (həmişə exit 0): köhnəlmiş açar zərərsizdir, amma hər dil faylını (və image-i) şişirdir,

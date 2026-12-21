@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // U+FFFD ("əvəzedici simvol") yoxlaması — UTF-8 pozulmasının izi (yarımçıq kəsilmiş çoxbaytlı simvol,
 // səhv kodlaşdırma ilə oxunub-yazılmış fayl). Mətn fayllarında YENİ U+FFFD çıxanda yıxılır.

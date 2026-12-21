@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Hədislərin AI tərcüməsi — II mərhələ (44 əlavə dil) üçün İŞ QOVLUĞUNU hazırlayır. Tərcümə ETMİR.
 //
