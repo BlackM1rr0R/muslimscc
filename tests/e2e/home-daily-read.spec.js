@@ -216,3 +216,60 @@ for (const theme of ['light', 'dark']) {
     expect(await serious(page, ['[data-testid="home-daily-read"]']), `/en (${theme})`).toEqual([])
   })
 }
+
+// «Bu gün 5 dəqiqə» (components/home/DayStories): ayə → hədis → zikr → sakit son; təkrar təklif yoxdur
+test('«Bu gün 5 dəqiqə»: üç addım, eyni məzmun və sayğac, sonda bitir', async ({ page, consoleProblems }) => {
+  await page.clock.setFixedTime(DAY1)
+  await page.goto('/')
+  await settle(page)
+  const b = await ready(page)
+  const openBtn = b.getByTestId('dr-five')
+  await openBtn.click()
+  const dlg = page.getByTestId('five-minutes')
+  await expect(dlg).toBeVisible()
+  await expect(dlg).toHaveAttribute('data-step', 'ayah')
+  await expect(dlg.getByRole('heading', { level: 2, name: 'Günün ayəsi' })).toBeFocused()
+  await expect(dlg.locator('.dst__src')).toHaveText(/^— \S/)
+  await dlg.getByTestId('five-next').click()
+  await expect(dlg).toHaveAttribute('data-step', 'hadith')
+  await expect(dlg.getByRole('heading', { level: 2, name: 'Günün hədisi' })).toBeFocused()
+  await dlg.getByTestId('five-back').click()
+  await expect(dlg).toHaveAttribute('data-step', 'ayah')
+  await dlg.getByTestId('five-next').click()
+  await dlg.getByTestId('five-next').click()
+  await expect(dlg).toHaveAttribute('data-step', 'dhikr')
+  await dlg.getByTestId('five-tap').click()
+  await expect(dlg.getByTestId('five-tap')).toContainText(/^1 \//)
+  await dlg.getByTestId('five-next').click()
+  await expect(dlg.getByTestId('five-end').getByRole('heading', { name: 'Bu günlük bəsdir' })).toBeFocused()
+  // Son həqiqətən sondur: başqa səhifəyə keçid və ya «davam et» yoxdur
+  await expect(dlg.getByRole('link')).toHaveCount(0)
+  await expect(dlg.getByTestId('five-next')).toHaveCount(0)
+  await dlg.getByTestId('five-close').click()
+  await expect(dlg).toHaveCount(0)
+  await expect(openBtn).toBeFocused()
+  await expect(b.getByTestId('dr-tap')).toHaveAccessibleName(/toxunun\s+1 \/ \d+$/)
+  expect(await page.evaluate(() => Number(localStorage.getItem('five_min_v1')))).toBeGreaterThan(20_000)
+  // Esc bağlayır
+  await openBtn.click()
+  await expect(dlg).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dlg).toHaveCount(0)
+  expectCleanConsole(consoleProblems)
+})
+
+for (const theme of ['light', 'dark']) {
+  test(`«5 dəqiqə» — /ar RTL, axe (${theme})`, async ({ page }) => {
+    await page.addInitScript((th) => { localStorage.setItem('muslim_cc_theme', th) }, theme)
+    await page.goto('/ar')
+    await settle(page)
+    const b = await ready(page)
+    await b.getByTestId('dr-five').click()
+    const dlg = page.getByTestId('five-minutes')
+    for (const step of ['ayah', 'hadith', 'dhikr', 'end']) {
+      await expect(dlg).toHaveAttribute('data-step', step)
+      expect(await serious(page, ['[data-testid="five-minutes"]']), `${step} (${theme})`).toEqual([])
+      if (step !== 'end') await dlg.getByTestId('five-next').click()
+    }
+  })
+}

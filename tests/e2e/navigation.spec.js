@@ -7,7 +7,43 @@ import { test, expect, expectCleanConsole, settle } from './fixtures.js'
 test.describe('kompüter', () => {
   test.skip(({ isMobile }) => isMobile, 'yalnız geniş ekran')
 
-  test('yan paneldə bütün bölmələr açıqdır və keçid işləyir', async ({ page, consoleProblems }) => {
+  test('sadə menyu: əsas bölmələr öndə, qalanı «Kəşf et»də; tam menyu seçilir və yadda qalır', async ({ page, consoleProblems }) => {
+    await page.goto('/')
+    await settle(page)
+    const rail = page.getByRole('navigation', { name: 'Bölmələr', exact: true })
+    for (const n of ['Quran', 'Hədis', 'Namaz vaxtları']) await expect(rail.getByRole('link', { name: n, exact: true })).toBeVisible()
+    const disc = rail.getByTestId('sn-discover').getByRole('button', { name: 'Kəşf et' }).first()
+    await expect(disc).toHaveAttribute('aria-expanded', 'false')
+    // Yığılı bölmələrin linkləri HTML-də qalır (əlçatan ünvan, daxili keçidlər), amma görünmür və Tab sırasında deyil
+    const hist = rail.locator('.qm-sn-disc a[href="/quran-history"]')
+    await expect(hist).toHaveCount(1)
+    await expect(hist).toBeHidden()
+    await disc.click()
+    await expect(disc).toHaveAttribute('aria-expanded', 'true')
+    const grp = rail.getByTestId('sn-discover').getByRole('button', { name: 'Quran', exact: true })
+    await expect(grp).toHaveAttribute('aria-expanded', 'false')
+    await grp.click()
+    await expect(hist).toBeVisible()
+    await hist.click()
+    await expect(page).toHaveURL(/\/quran-history$/)
+    // Cari səhifənin qrupu yeni yükləmədə də açıqdır
+    await page.reload()
+    await settle(page)
+    await expect(rail.locator('.qm-sn-disc a[href="/quran-history"]')).toBeVisible()
+
+    await rail.getByTestId('sn-mode').click()
+    await expect(rail.getByTestId('sn-live')).toHaveText('Tam menyu göstərilir')
+    await expect(rail.getByTestId('sn-discover')).toHaveCount(0)
+    await page.reload()
+    await settle(page)
+    await expect(rail.getByTestId('sn-discover')).toHaveCount(0)
+    await rail.getByTestId('sn-mode').click()
+    await expect(rail.getByTestId('sn-discover')).toHaveCount(1)
+    expectCleanConsole(consoleProblems)
+  })
+
+  test('tam menyu: yan paneldə bütün bölmələr açıqdır və keçid işləyir', async ({ page, consoleProblems }) => {
+    await page.addInitScript(() => localStorage.setItem('qm_sidenav_mode_v1', 'full'))
     await page.goto('/')
     await settle(page)
     const rail = page.getByRole('navigation', { name: 'Bölmələr', exact: true })
@@ -187,7 +223,8 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
     await filter.press('Escape')
     await expect(filter).toHaveValue('')
     await expect(railOf(page).getByRole('button', { name: 'Arxiv', exact: true })).toHaveCount(0)
-    await expect(railOf(page).getByRole('list', { name: 'Quran', exact: true }).getByRole('link', { name, exact: true })).toBeVisible()
+    // Qrupuna qayıtdı («Kəşf et» → Quran; başqa səhifədə yığılı ola bilər)
+    await expect(railOf(page).locator('.qm-sn-disc a[href="/quran-history"]')).toHaveCount(1)
     expectCleanConsole(consoleProblems)
   })
 

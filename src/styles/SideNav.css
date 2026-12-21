@@ -1223,6 +1223,31 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line, transparent);
   font-family: var(--font-label); font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: .02em;
 }
+/* ── «Kəşf et» (sadə menyu): bütün qruplar bir başlığın içində.
+   Öz sinifləri var — içindəki bağlı qruplar .is-expanded qaydasına düşməsin ── */
+.qm-sn-disc { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+.qm-sn-disc-btn { gap: 11px; min-height: 44px; padding: 8px 10px; color: var(--text-strong); font-size: 14px; }
+.qm-sn-disc-btn .qm-sn-item-icon { color: var(--accent); }
+.qm-sn-disc:not(.is-open) .qm-sn-disc-btn .qm-sn-chevron { transform: rotate(-90deg); }
+[dir="rtl"] .qm-sn-disc:not(.is-open) .qm-sn-disc-btn .qm-sn-chevron { transform: rotate(90deg); }
+.qm-sn-disc.is-open .qm-sn-disc-btn .qm-sn-chevron { transform: none; }
+.qm-sn-disc-wrap {
+  display: grid; grid-template-rows: 0fr; visibility: hidden;
+  transition: grid-template-rows 0.26s var(--qm-sn-ease), visibility 0s linear 0.26s;
+}
+.qm-sn-disc.is-open .qm-sn-disc-wrap {
+  grid-template-rows: 1fr; visibility: inherit;
+  transition: grid-template-rows 0.26s var(--qm-sn-ease), visibility 0s linear 0s;
+}
+.qm-sn-disc-in { min-height: 0; overflow: hidden; padding-inline-start: 6px; }
+.qm-sn-mode {
+  display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); min-height: 44px; margin: 12px 8px 0; padding: 8px 12px;
+  border: 0; border-radius: var(--radius-sm, 10px); background: transparent; color: var(--text-secondary);
+  font: inherit; font-size: var(--step--1); font-weight: 600; text-align: start; cursor: pointer;
+}
+.qm-sn-mode svg { flex-shrink: 0; }
+.qm-sn-mode:focus-visible, .qm-sn-disc-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .qm-sn-mode:hover { background: var(--surface-2); color: var(--text-strong); } }
 .qm-sn-tour {
   display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); margin: 8px 8px 12px; min-height: 44px;
   padding: 8px 12px; border: 1px dashed var(--line-strong, var(--line)); border-radius: var(--radius-sm, 10px);

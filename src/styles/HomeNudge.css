@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════
-   Ana səhifənin sakit kartı (components/home/HomeNudge.jsx): «Nədən başlamaq istəyirsiniz?» və
+   Ana səhifənin sakit kartı (components/home/HomeNudge.jsx): ilk qurulum (dil, şəhər, məqsəd) və
    «Ötən həftəniz». Səhifə axınındadır (üzmür). Yalnız token rəngləri — açıq / tünd avtomatik;
    RTL məntiqi xassələrlə; 360 px-də bir sütun. Hərəkət yoxdur (yalnız hover rəngi).
    ═══════════════════════════════════════════════════════ */
@@ -30,10 +30,33 @@
 .hn__note { display: flex; align-items: center; gap: 6px; color: var(--text-tertiary); font-size: var(--step--2); }
 .hn__note svg { flex: none; }
 
-/* Məqsədlər: telefonda bir sütun, geniş ekranda 2 / 4 */
-.hn__goals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 8px; }
-@media (min-width: 640px) { .hn__goals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1100px) { .hn__goals { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Dil sualı: toxunma hədəfi 44px; telefonda 2 sütun */
+.hn__langs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 640px) { .hn__langs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hn__lang, .hn__more select {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; min-height: 48px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-1);
+  color: var(--text-strong); font: inherit; font-weight: 600; text-align: start; cursor: pointer;
+}
+.hn__more { display: block; }
+.hn__more select { color: var(--text-secondary); font-weight: 500; }
+.hn__lang.is-current { border-color: var(--brand); color: var(--brand); }
+.hn__lang:focus-visible, .hn__more select:focus-visible { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 2px; }
+@media (hover: hover) { .hn__lang:hover { background: var(--surface-2); } }
+
+/* Şəhər sualı */
+.hn__city { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 4px; }
+
+/* Məqsədlər: telefonda 2 sütun (yalnız ad), geniş ekranda 2 / 3 (izahla) */
+.hn__goals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hn__goals > li { display: grid; }
+@media (max-width: 639.98px) {
+  .hn__goal-hint { display: none; }
+  .hn .hn__goal { padding: 8px; gap: 8px; }
+  .hn .hn__goal-name { font-size: var(--step--1); overflow-wrap: anywhere; }
+}
+@media (min-width: 1200px) { .hn__goals { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .hn__goal {
   display: flex;
   align-items: center;
@@ -59,7 +82,9 @@
 .hn__goal-name { color: var(--text-strong); font-weight: 600; font-size: var(--step-0); line-height: 1.3; }
 .hn__goal-hint { color: var(--text-tertiary); font-size: var(--step--2); line-height: 1.4; }
 
-.hn__foot { display: flex; justify-content: flex-end; }
+.hn__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: auto; }
+.hn__foot .ui-btn { min-height: 44px; }
+.hn__back { margin-inline-end: auto; }
 
 /* Seçimdən sonra: növbəti addım */
 .hn__next { display: flex; flex-direction: column; gap: 8px; }

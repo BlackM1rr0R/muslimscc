@@ -18,7 +18,7 @@ import { pickUi } from '../utils/uiText'
 //   • icma lövhələri: prayerRooms.js, janaza.js, volunteers.js; qrup otaqları: groups.js; əmanət: trustBox.js
 //   • statistika: server/analytics.js + src/api/analytics.js (iframe-də sayılmır; AI referrer — yalnız domen)
 //   • sayt sürəti: server/webVitals.js + src/utils/webVitals.js (açılışların ~10%-i, yalnız gündəlik cəmlər, 90 gün)
-//   • push: server/push.js (prefs), checkin.js (cavab cihazda), personal_push_links; Telegram: telegramBot.js
+//   • push: server/push.js (prefs), returnPush.js (son açılış günü — yalnız seçim açıqdırsa), checkin.js (cavab cihazda), personal_push_links; Telegram: telegramBot.js
 //     (token yoxdursa tam sönülü); AI: server.js /api/ask-ai, quranMeaning.js, feedback.js (kind 'ai')
 //   • yer: prayerLocation.js, weather.js (Open-Meteo), sightings.js (1°), ummah.js (2°, yaddaş 10 dəq)
 //   • xəta hesabatları: clientErrors.js, csp.js (yalnız yaddaş); paylaşma: ShareTargetPage + nginx access_log off
@@ -168,6 +168,7 @@ const DOC = {
           'brauzerin texniki təsviri (brauzerin və əməliyyat sisteminin adı, versiyası);',
           'interfeys diliniz;',
           'seçdiyiniz namaz yeri: koordinatlar, saat qurşağı, şəhər adı və namaz vaxtının hesablama metodu (siyahıdan şəhər seçmisinizsə — şəhərin mərkəzi; "yerimi təyin et" ilə xüsusi yer seçmisinizsə — həmin yerin təxmini koordinatları);',
+          'yalnız «Qaldığın yerdən davam et» xatırlatmasını açmısınızsa — saytı son açdığınız gün (yalnız tarix, saatsız) və göndərilmiş xatırlatmaların sayı; xatırlatmanı söndürəndən sonra silinir;',
           'bildiriş seçimləriniz və qeydin yaradılma/yenilənmə vaxtı.',
         ] },
         '**Nə üçün:** serverimiz hər abunəçiyə öz şəhərinin azan vaxtında bildiriş göndərir, üstəlik yalnız sizin açdığınız əlavə xatırlatmaları (məsələn, "Qıldınızmı?", səhər və axşam zikrləri, Cümə, sünnə orucları, tutulmalar, günün ayəsi və ya hədisi); həmçinin bütün abunəçilərə ümumi elanlar göndərilə bilər. "Qıldınızmı?" sualına cavabınız cihazınızda qalır və bizə heç vaxt göndərilmir.',
@@ -447,6 +448,7 @@ const DOC = {
           'a technical description of your browser (user agent: browser and operating system name and version);',
           'your interface language;',
           'your chosen prayer location: coordinates, time zone, city name and prayer-time calculation method (the city centre if you picked a city from the list; approximate coordinates if you set a custom location with “locate me”);',
+          'only if you turned on “Continue where you left off” — the day you last opened the site (date only, no time) and how many of these reminders were sent; deleted after you turn it off;',
           'your notification choices and when the record was created/updated.',
         ] },
         '**Why:** our server sends each subscriber a notification at the adhan time of their own city, plus only the optional reminders you switch on (for example “Did you pray?”, morning and evening adhkar, Jumuah, sunnah fasts, eclipses, the verse or hadith of the day); general announcements may also be sent to all subscribers. Your answer to “Did you pray?” stays on your device and is never sent to us.',
@@ -726,6 +728,7 @@ const DOC = {
           'техническое описание браузера (название и версия браузера и операционной системы);',
           'язык интерфейса;',
           'выбранное место для намаза: координаты, часовой пояс, название города и метод расчёта времени (если город выбран из списка — центр города; если своё место задано кнопкой «определить моё место» — приблизительные координаты этого места);',
+          'только если вы включили «Продолжить с места остановки» — день последнего открытия сайта (только дата, без времени) и число отправленных напоминаний; удаляется после отключения;',
           'ваш выбор уведомлений и время создания/обновления записи.',
         ] },
         '**Зачем:** сервер отправляет каждому подписчику уведомление во время азана в его городе и только те дополнительные напоминания, которые вы включили (например, «Вы совершили намаз?», утренние и вечерние азкары, пятница, сунна-посты, затмения, аят или хадис дня); также всем подписчикам могут приходить общие объявления. Ваш ответ на «Вы совершили намаз?» остаётся на устройстве и нам не отправляется.',
@@ -1008,6 +1011,7 @@ const DOC = {
           'وصفاً تقنياً لمتصفحك (اسم المتصفح ونظام التشغيل وإصدارهما)؛',
           'لغة الواجهة؛',
           'موقع الصلاة الذي اخترته: الإحداثيات والمنطقة الزمنية واسم المدينة وطريقة حساب المواقيت (مركز المدينة إذا اخترتها من القائمة؛ والإحداثيات التقريبية إذا حدّدت موقعاً مخصّصاً بزر «حدّد موقعي»)؛',
+          'فقط إذا فعّلت «تابع من حيث توقفت» — يوم آخر فتح للموقع (التاريخ فقط دون الوقت) وعدد هذه التذكيرات المرسلة؛ ويُحذف بعد إيقافها؛',
           'اختياراتك للإشعارات ووقت إنشاء السجل وتحديثه.',
         ] },
         '**الغرض:** يرسل خادمنا إلى كل مشترك إشعارًا عند وقت الأذان في مدينته، ولا يرسل من التذكيرات الإضافية إلا ما فعّلته (مثل «هل صلّيت؟» وأذكار الصباح والمساء والجمعة وصيام السنة والكسوف وآية اليوم أو حديثه)؛ وقد تُرسَل أيضًا إعلانات عامة إلى جميع المشتركين. وجوابك عن «هل صلّيت؟» يبقى على جهازك ولا يُرسل إلينا أبدًا.',
@@ -1288,6 +1292,7 @@ const DOC = {
           'tarayıcınızın teknik tanımı (user agent: tarayıcı ve işletim sisteminin adı ve sürümü);',
           'arayüz diliniz;',
           'seçtiğiniz namaz konumu: koordinatlar, saat dilimi, şehir adı ve vakit hesaplama yöntemi (listeden şehir seçtiyseniz şehir merkezi; “konumumu bul” ile özel konum seçtiyseniz o yerin yaklaşık koordinatları);',
+          'yalnızca «Kaldığın yerden devam et» hatırlatmasını açtıysanız — siteyi son açtığınız gün (yalnızca tarih, saat yok) ve gönderilen hatırlatma sayısı; kapattıktan sonra silinir;',
           'bildirim tercihleriniz ve kaydın oluşturulma/güncellenme zamanı.',
         ] },
         '**Neden:** sunucumuz her aboneye kendi şehrinin ezan vaktinde bildirim gönderir, ayrıca yalnızca sizin açtığınız ek hatırlatmaları (örneğin “Namazınızı kıldınız mı?”, sabah ve akşam zikirleri, cuma, sünnet oruçları, tutulmalar, günün ayeti veya hadisi); tüm abonelere genel duyurular da gönderilebilir. “Namazınızı kıldınız mı?” sorusuna cevabınız cihazınızda kalır ve bize asla gönderilmez.',

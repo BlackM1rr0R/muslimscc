@@ -1193,6 +1193,10 @@ html.a11y-reduce-motion .hp-kalima::after { animation: none !important; }
 /* max-width + sarma: uzun tərcümə (ta) 360px-də ekrandan çıxıb hər iki kənardan kəsilirdi */
 .hp-custom__btn { min-height: 40px; max-width: 100%; white-space: normal; text-align: center; }
 
+/* İlk qurulum kartının saxlanan yeri (components/home/HomeNudge → ən hündür sual; 360 / 700 / 1200 / 1280px-də yoxlanılır) */
+.hn-slot { min-height: 390px; }
+@media (min-width: 1200px) { .hn-slot { min-height: 356px; } }
+
 /* ── "İndi sizin üçün" (components/home/NowForYou) ──
    Hündürlük sabitdir (başlıq 34px + sıra 88px) — yer tutucu, 1, 2 və ya 3 təklif eyni yeri
    tutur (CLS yoxdur). Telefonda üfüqi sürüşən sıra, ≥ 760px-də 3 sütun. */

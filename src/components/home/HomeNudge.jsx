@@ -1,22 +1,24 @@
 // ═══════════════════════════════════════════════════════
 // Ana səhifənin sakit kartı (məzmunun içində, üzmür, fokus oğurlamır) — eyni anda YALNIZ biri:
-//   • «Nədən başlamaq istəyirsiniz?» — ilk gəlişdə bir dəfə: 4 məqsəd (namaz / Quran / əsaslar /
-//     İslamda yeniyəm). Seçim ana səhifənin bölmə sırasını dəyişir (utils/homeNudge → applyGoal →
-//     homeLayout.saveLayout — H1 redaktorunun yaddaşı) və bir növbəti addım + bir əlavə keçid təklif edir.
-//     «İndi yox» — bir daha göstərilmir. Redaktorda («Ana səhifəni fərdiləşdir») dəyişdirilə bilər.
+//   • İlk gəliş qurulumu — bir dəfə, 3 qısa sual: dil → şəhər (CityPicker) → məqsəd. Hər sual ayrıca
+//     keçilir, ✕ hamısını bağlayır (bir daha göstərilmir). Kimə göstərilir — utils/firstSetup.
+//     Məqsəd bölmə sırasını (utils/homeNudge → applyGoal → homeLayout.saveLayout) və «İndi sizin üçün»ün
+//     birinci təklifini dəyişir, sonra bir növbəti addım + bir əlavə keçid. Redaktorda dəyişdirilə bilər.
 //   • «Ötən həftəniz» — yeni həftənin ilk gəlişində (keçən həftədə qeyd varsa): öz rəqəmləriniz və
 //     bir yumşaq təklif. Heç kimlə müqayisə, danlaq yoxdur; bağlanır, həftədə bir dəfə.
 // Yaddaş YALNIZ mount-dan sonra oxunur (ilk render — boş; prerender ilə eyni). Üzən promptlardan
 // (promptCoordinator) deyil — səhifənin axınındadır, heç nəyi örtmür.
 // tests/e2e/home-retention.spec.js
 // ═══════════════════════════════════════════════════════
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '../../contexts/LangContext'
 import { pickUi } from '../../utils/uiText'
-import { pathFor } from '../../seo/routes'
+import { pathFor, EXTRA_LANGS, EXTRA_CODES } from '../../seo/routes'
 import { isPlainClick } from '../PageLink'
 import Icon from '../Icon'
+import CityPicker from '../CityPicker'
+import { claimPrompt, releasePrompt } from '../../utils/promptCoordinator'
 import { readLayout, saveLayout } from '../../utils/homeLayout'
 import { GOALS, GOAL_STEPS, applyGoal, pickNudge, writeNudge, readNudge, weekStart, recapSuggestion } from '../../utils/homeNudge'
 import { fmtNum, fmtDate } from '../../utils/localeFormat'
@@ -72,28 +74,59 @@ function useLink() {
   }
 }
 
+// Dil dəyişəndə ünvan (və əlavə dildə bütün ağac) dəyişir — kart yenidən qurulanda fokus başlığa qayıtsın
+let refocus = false
+
+const BASE_LANGS = [['az', 'Azərbaycanca'], ['en', 'English'], ['ru', 'Русский'], ['ar', 'العربية'], ['tr', 'Türkçe']]
+
 function PathCard({ onClose }) {
-  const { lang } = useLang()
+  const { lang, siteLang = lang, setLang } = useLang()
   const t = pickUi(PATH_TXT, lang, 'en')
   const link = useLink()
+  const [step, setStep] = useState(() => readNudge().s)
   const [goal, setGoal] = useState(null)
   const [msg, setMsg] = useState('')
   const headRef = useRef(null)
+  const cityId = useId()
 
-  // İlk göstərilişin vaxtı — kart 24 saatdan sonra (seçilməsə də) bir daha çıxmır
-  useEffect(() => { if (!readNudge().pAt) writeNudge({ pAt: Date.now() }) }, [])
+  useEffect(() => {
+    // İlk göstərilişin vaxtı — kart 24 saatdan sonra (seçilməsə də) bir daha çıxmır
+    if (!readNudge().pAt) writeNudge({ pAt: Date.now() })
+    // Bu sessiyada başqa "xahiş" (quraşdırma, bildiriş icazəsi, tur) çıxmasın: sorğu yeri tutulur və dərhal
+    // buraxılır — təcili elanlar isə bağlanmır (utils/promptCoordinator)
+    if (claimPrompt('setup', { ask: true })) releasePrompt('setup')
+  }, [])
+  // Dil dəyişəndə: əsas dillərdə kart yerində qalır (siteLang dəyişir), əlavə dildə yenidən qurulur (mount)
+  useEffect(() => {
+    if (!refocus) return undefined
+    const id = setTimeout(() => { refocus = false; headRef.current?.focus() }, 60)
+    return () => clearTimeout(id)
+  }, [siteLang])
 
+  // Düymələr dəyişir — fokus yeni başlığa (klaviatura və ekran oxuyucu itməsin)
+  const focusHead = () => requestAnimationFrame(() => headRef.current?.focus())
+  const goStep = (n) => { writeNudge({ s: n }); setStep(n); focusHead() }
+  const chooseLang = (code) => {
+    if (!code) return
+    if (code !== siteLang) refocus = true
+    writeNudge({ s: 1 })
+    setStep(1)
+    if (code !== siteLang) setLang(code)
+    else {
+      try { localStorage.setItem('muslim_cc_lang', code) } catch { /* yaddaş bağlıdır */ }
+      focusHead()
+    }
+  }
   const choose = (g) => {
     saveLayout(applyGoal(readLayout(), g))
     writeNudge({ g, pd: true })
     setGoal(g)
     setMsg(t.chosen(t.goals[g]))
-    // Düymələr yox olur — fokus yeni başlığa (klaviatura itməsin)
-    requestAnimationFrame(() => headRef.current?.focus())
+    focusHead()
   }
   const skip = () => { writeNudge({ pd: true }); onClose() }
 
-  const step = (s, primary) => {
+  const nextLink = (s, primary) => {
     const label = t.steps[s.id]
     const cls = primary ? 'ui-btn ui-btn--primary ui-btn--sm hn-step' : 'ui-link hn-also'
     const arrow = <Icon name="arrow" size={14} className="ui-link__arrow ui-flip-rtl" />
@@ -103,18 +136,53 @@ function PathCard({ onClose }) {
     return <a className={cls} {...link(s.page, s.hash)} data-testid={`hn-step-${s.id}`}>{label} {arrow}</a>
   }
 
+  const title = goal ? t.doneTitle : [t.langTitle, t.cityTitle, t.title][step]
+  const langs = EXTRA_LANGS[siteLang] ? [[siteLang, EXTRA_LANGS[siteLang].name], ...BASE_LANGS] : BASE_LANGS
   return (
-    <section className="ui-card hn hn--path" aria-labelledby="hn-path-ttl" data-testid="home-path">
+    <section className="ui-card hn hn--path" aria-labelledby="hn-path-ttl" data-testid="home-path" data-step={goal ? 'done' : step}>
       <div className="hn__head">
         <div className="hn__head-tx">
-          <span className="ui-eyebrow">{t.ey}</span>
-          <h2 id="hn-path-ttl" ref={headRef} tabIndex={-1} className="hn__title">{goal ? t.doneTitle : t.title}</h2>
+          <span className="ui-eyebrow">{t.ey}{!goal && <> · {t.step(step + 1)}</>}</span>
+          <h2 id="hn-path-ttl" ref={headRef} tabIndex={-1} className="hn__title">{title}</h2>
         </div>
-        <button type="button" className="ui-icon-btn hn__x" onClick={goal ? onClose : skip} aria-label={t.close} title={t.close} data-testid="hn-close">
+        <button type="button" className="ui-icon-btn hn__x" onClick={goal ? onClose : skip} aria-label={goal ? t.close : t.dismiss} title={goal ? t.close : t.dismiss} data-testid="hn-close">
           <Icon name="close" size={18} />
         </button>
       </div>
-      {!goal ? (
+      {!goal && step === 0 && (
+        <>
+          <p className="hn__lead">{t.langLead}</p>
+          <ul className="hn__langs">
+            {langs.map(([code, name]) => (
+              <li key={code}>
+                <button type="button" className={`hn__lang${code === siteLang ? ' is-current' : ''}`} aria-pressed={code === siteLang}
+                  lang={code} onClick={() => chooseLang(code)} data-testid={`hn-lang-${code}`}>
+                  {name}{code === siteLang && <Icon name="check" size={16} strokeWidth={2.2} />}
+                </button>
+              </li>
+            ))}
+            <li>
+              <label className="hn__more">
+                <span className="ui-sr-only">{t.moreLangs}</span>
+                <select value="" onChange={(e) => chooseLang(e.target.value)} data-testid="hn-lang-more">
+                  <option value="" disabled>{t.moreLangs}…</option>
+                  {EXTRA_CODES.map((c) => <option key={c} value={c} lang={c}>{EXTRA_LANGS[c].name}</option>)}
+                </select>
+              </label>
+            </li>
+          </ul>
+        </>
+      )}
+      {!goal && step === 1 && (
+        <>
+          <p className="hn__lead">{t.cityLead}</p>
+          <div className="hn__city" role="group" aria-labelledby={cityId}>
+            <span id={cityId} className="hn__next-cap">{t.cityNow}:</span>
+            <CityPicker className="hn__city-btn" />
+          </div>
+        </>
+      )}
+      {!goal && step === 2 && (
         <>
           <p className="hn__lead">{t.lead}</p>
           <ul className="hn__goals">
@@ -130,18 +198,23 @@ function PathCard({ onClose }) {
               </li>
             ))}
           </ul>
-          <div className="hn__foot">
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={skip} data-testid="hn-skip">{t.skip}</button>
-          </div>
         </>
-      ) : (
+      )}
+      {!goal && (
+        <div className="hn__foot">
+          {step > 0 && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm hn__back" onClick={() => goStep(step - 1)} data-testid="hn-back">{t.back}</button>}
+          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => (step < 2 ? goStep(step + 1) : skip())} data-testid="hn-skip">{t.skipStep}</button>
+          {step === 1 && <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" onClick={() => goStep(2)} data-testid="hn-next-step">{t.cont}</button>}
+        </div>
+      )}
+      {goal && (
         <div className="hn__next" data-testid="hn-next">
           <p className="hn__next-l"><Icon name={GOAL_ICON[goal]} size={16} /> {t.goals[goal]}</p>
           <div className="hn__next-row">
             <span className="hn__next-cap">{t.next}:</span>
-            {step(GOAL_STEPS[goal][0], true)}
+            {nextLink(GOAL_STEPS[goal][0], true)}
           </div>
-          {GOAL_STEPS[goal][1] && <p className="hn__next-also">{t.also}: {step(GOAL_STEPS[goal][1], false)}</p>}
+          {GOAL_STEPS[goal][1] && <p className="hn__next-also">{t.also}: {nextLink(GOAL_STEPS[goal][1], false)}</p>}
           <p className="hn__note"><Icon name="info" size={14} /> {t.later}</p>
         </div>
       )}
@@ -201,17 +274,22 @@ function RecapCard({ stats, weeklyOn, onClose }) {
   )
 }
 
-export default function HomeNudge() {
+// onEmpty — göstərəcək kart yoxdur / bağlandı: HomePage saxladığı yeri (.hn-slot) buraxır
+export default function HomeNudge({ onEmpty }) {
   // İlk render — heç nə (prerender / yer tutucu ilə eyni); seçim mount-dan sonra
   const [nudge, setNudge] = useState(null)
   useEffect(() => {
-    try { setNudge(pickNudge()) } catch { setNudge(null) }
-  }, [])
+    let n = null
+    try { n = pickNudge() } catch { n = null }
+    setNudge(n)
+    if (n?.kind !== 'path') onEmpty?.()
+  }, [onEmpty])
   if (!nudge || !nudge.kind) return null
   // Kart yox olur — fokus kartın içində idisə, qonşu «fərdiləşdir» düyməsinə keçir (itmir)
   const close = () => {
     const inside = document.activeElement?.closest?.('.hn-wrap')
     setNudge(null)
+    onEmpty?.()
     if (inside) requestAnimationFrame(() => document.querySelector('[data-testid="home-customize"]')?.focus())
   }
   return (

@@ -12,6 +12,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { markSeen } from '../../utils/whatsNewSeen'
 import { TOUR_EVENT, readTourState, writeTourState } from '../../utils/tour'
+import { setupOwnsFirstVisit } from '../../utils/firstSetup'
 import { visitCount } from '../../utils/promptCoordinator'
 
 const NONE = { default: () => null }
@@ -50,7 +51,8 @@ export default function TourHost({ page, setPage }) {
 
   return (
     <>
-      {offer && !open && !NO_OFFER.has(page) && (
+      {/* Ana səhifədəki ilk qurulum kartı (HomeNudge) göstərilirsə / göstərilibsə — tur təklif olunmur: yalnız biri */}
+      {offer && !open && !NO_OFFER.has(page) && !setupOwnsFirstVisit(page) && (
         <Suspense fallback={null}>
           <TourOffer onStart={start} onDismiss={dismissOffer} />
         </Suspense>

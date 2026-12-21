@@ -70,6 +70,11 @@ describe('endpoint və açar validasiyası', () => {
     expect(push.validPrefs({ daily: { hour: 24 } })).toBeUndefined()
     expect(push.validPrefs({ azan: 'yes' })).toBeUndefined()
     expect(push.validPrefs({ admin: true })).toBeUndefined()
+    // back — yalnız bugünkü gün (±1, saat qurşağı) və ya false (server/returnPush.js)
+    const today = new Date().toISOString().slice(0, 10)
+    expect(push.validPrefs({ back: today })).toEqual({ back: today })
+    expect(push.validPrefs({ back: false })).toEqual({ back: false })
+    for (const bad of [true, '2020-01-01', `${today}T10:00`, 5]) expect(push.validPrefs({ back: bad })).toBeUndefined()
     // Sünnə orucu xatırlatması (server/fasting.js) — yalnız bool
     expect(push.validPrefs({ fasting: true })).toEqual({ fasting: true })
     expect(push.validPrefs({ adhkar: true, jumuah: false })).toEqual({ adhkar: true, jumuah: false })

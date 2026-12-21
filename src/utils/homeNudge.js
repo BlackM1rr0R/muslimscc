@@ -1,30 +1,30 @@
 // ═══════════════════════════════════════════════════════
 // Ana səhifənin iki sakit kartının məntiqi (saf funksiyalar + localStorage, React-sız):
-//   1) «Yolunuzu seçin» — ilk gəlişdə BİR DƏFƏ (24 saat ərzində), istənilən an bağlanır.
-//      Seçim ana səhifənin bölmə sırasını dəyişir (utils/homeLayout → saveLayout, H1 redaktorunun
+//   1) İlk gəliş qurulumu — dil, şəhər, məqsəd; BİR DƏFƏ (24 saat ərzində), istənilən an bağlanır
+//      (kimə göstərilir: utils/firstSetup). Məqsədin seçimi ana səhifənin bölmə
+//      sırasını dəyişir (utils/homeLayout → saveLayout, H1 redaktorunun
 //      yaddaşı) və bir növbəti addım təklif edir. Sonra redaktordan dəyişdirilə bilər.
 //   2) «Ötən həftəniz» — yeni həftənin (bazar ertəsi) ilk gəlişində, keçən həftədə qeyd varsa:
 //      YALNIZ bu cihazın rəqəmləri (utils/weeklyReport → computeWeekly), heç kimlə müqayisə yoxdur.
 // Eyni anda yalnız biri göstərilir (pickNudge): yol kartı önəmlidir.
 //
-//   home_nudge_v1 = { g: 'pray'|'quran'|'learn'|'new'|null, pAt: ms (yol kartının ilk göstərilişi),
-//                     pd: true (seçilib / bağlanıb), w: 'YYYY-MM-DD' (son görülən həftənin bazar ertəsi) }
+//   home_nudge_v1 — utils/firstSetup.js
 // Cihaza aiddir (profil / sinxronizasiya yoxdur): bölmə sırasının özü home_layout_v1-dədir (sinxronlanır).
 // tests/unit/home-nudge.test.js
 // ═══════════════════════════════════════════════════════
 import { sanitizeLayout } from './homeLayout'
+import { NUDGE_KEY, NUDGE_EVENT, GOALS, sanitizeNudge, readNudge, writeNudge, pathEligible, setupEligible } from './firstSetup'
 import { computeWeekly, dayKey, addDays, readLocalWeekly } from './weeklyReport'
 
-export const NUDGE_KEY = 'home_nudge_v1'
-export const NUDGE_EVENT = 'mcc-homenudge'
-export const GOALS = ['pray', 'quran', 'learn', 'new']
-const PATH_WINDOW_MS = 24 * 3600e3
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+// Vəziyyət (oxu / yaz), məqsədlər və «kimə göstərilir» qaydası — kiçik modulda (TourHost da işlədir)
+export { NUDGE_KEY, NUDGE_EVENT, GOALS, sanitizeNudge, readNudge, writeNudge, pathEligible }
 
 // Məqsəd → yuxarı qalxan bölmələr (HOME_SECTIONS id-ləri)
 export const GOAL_SECTIONS = {
   pray: ['myday', 'now', 'today'],
+  learnpray: ['now', 'start', 'collections'],
   quran: ['wird', 'today', 'myday'],
+  adhkar: ['now', 'myday', 'today'],
   learn: ['start', 'collections', 'quick'],
   new: ['start', 'collections', 'quick'],
 }
@@ -32,36 +32,15 @@ export const GOAL_SECTIONS = {
 // Məqsəd → bir əsas addım + bir əlavə keçid. kind: 'link' (səhifə, hash) | 'notif' (xatırlatma paneli)
 export const GOAL_STEPS = {
   pray: [{ id: 'reminders', kind: 'notif' }, { id: 'tracker', kind: 'link', page: 'tracker' }],
+  learnpray: [{ id: 'prayerguide', kind: 'link', page: 'prayerguide' }, { id: 'reminders', kind: 'notif' }],
   quran: [{ id: 'wird', kind: 'link', page: 'dailytracker', hash: '#wird' }, { id: 'khatm', kind: 'link', page: 'khatm' }],
+  adhkar: [{ id: 'adhkar', kind: 'link', page: 'hisn', hash: '#adhkar' }, { id: 'dhikr', kind: 'link', page: 'dhikr' }],
   learn: [{ id: 'learnpath', kind: 'link', page: 'learn' }, { id: 'together', kind: 'link', page: 'together' }],
   new: [{ id: 'newmuslim', kind: 'link', page: 'newmuslim' }, { id: 'prayerguide', kind: 'link', page: 'prayerguide' }],
 }
 
 const ls = () => { try { return globalThis.localStorage } catch { return null } }
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
-
-export function sanitizeNudge(raw) {
-  let o = raw
-  if (typeof raw === 'string') { try { o = JSON.parse(raw) } catch { o = null } }
-  o = obj(o)
-  return {
-    g: GOALS.includes(o.g) ? o.g : null,
-    pAt: Number.isFinite(o.pAt) && o.pAt > 0 ? o.pAt : 0,
-    pd: o.pd === true,
-    w: typeof o.w === 'string' && DATE_RE.test(o.w) ? o.w : '',
-  }
-}
-
-export function readNudge(storage = ls()) {
-  try { return sanitizeNudge(storage?.getItem(NUDGE_KEY)) } catch { return sanitizeNudge(null) }
-}
-
-export function writeNudge(patch, storage = ls()) {
-  const next = sanitizeNudge({ ...readNudge(storage), ...obj(patch) })
-  try { storage?.setItem(NUDGE_KEY, JSON.stringify(next)) } catch { /* yaddaş bağlıdır — yalnız bu səhifədə */ }
-  try { window.dispatchEvent(new CustomEvent(NUDGE_EVENT)) } catch { /* SSR */ }
-  return next
-}
 
 /**
  * Məqsədə görə bölmə sırası: məqsədin bölmələri yuxarı qalxır və görünən olur; qalanların sırası qorunur.
@@ -76,14 +55,6 @@ export function applyGoal(layout, goal) {
   const o = [...keepFirst, ...ids, ...rest]
   const h = l.s.h.filter((id) => !ids.includes(id))
   return sanitizeLayout({ ...l, s: { o, h } })
-}
-
-/** Yol kartı göstərilsinmi: seçilməyib/bağlanmayıb və ilk göstərilişdən 24 saat keçməyib; fərdi sırası olan köhnə istifadəçiyə yox */
-export function pathEligible(state, { now = Date.now(), hasLayout = false } = {}) {
-  const s = sanitizeNudge(state)
-  if (s.pd || s.g) return false
-  if (!s.pAt) return !hasLayout
-  return now - s.pAt < PATH_WINDOW_MS && now >= s.pAt
 }
 
 /** Yerli həftənin bazar ertəsi (YYYY-MM-DD) */
@@ -121,11 +92,9 @@ export function recapSuggestion(stats, { weeklyOn = false } = {}) {
  * Hansı kart: 'path' | 'recap' | null — eyni anda yalnız biri.
  * Qaytarır: { kind, stats? }
  */
-export function pickNudge(storage = ls(), now = new Date()) {
+export function pickNudge(storage = ls(), now = new Date(), env = {}) {
   const st = readNudge(storage)
-  let hasLayout = false
-  try { hasLayout = Boolean(storage?.getItem('home_layout_v1')) } catch { hasLayout = false }
-  if (pathEligible(st, { now: now.getTime(), hasLayout })) return { kind: 'path' }
+  if (setupEligible(storage, { now: now.getTime(), ...env })) return { kind: 'path' }
   if (recapEligible(st, now)) {
     const stats = lastWeekStats(storage, now)
     if (stats) return { kind: 'recap', stats, weeklyOn: Boolean(readLocalWeekly(storage)) }

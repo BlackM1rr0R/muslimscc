@@ -181,6 +181,20 @@
   cursor: pointer;
   transition: background-color var(--dur-1, 150ms) ease, color var(--dur-1, 150ms) ease;
 }
+/* «Bu gün 5 dəqiqə» — başlıq sırasında (hündürlük dəyişmir: 44px hədəf mənfi kənarla sıraya sığır) */
+.hp-dr__five {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-block: -6px; margin-inline-start: auto; padding: 0 12px;
+  border: 1px solid var(--brand); border-radius: var(--radius-pill); background: var(--brand-soft); color: var(--brand);
+  font: inherit; font-size: var(--step--1); font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.hp-dr__five svg { flex: none; }
+.hp-dr__five:focus-visible { outline: 2px solid var(--focus-ring, var(--brand)); outline-offset: 2px; }
+@media (min-width: 640px) { .hp-dr__five { margin-inline-start: 4px; } }
+/* Telefonda «kiçik addım» yalnız ikondur (yazısı ekran oxuyucuya qalır) — vurğulanan kartın özü görünür */
+@media (max-width: 639.98px) {
+  .hp-dr__head .hp-dr__small { flex: none; width: 44px; margin-inline-start: 0; padding: 0; justify-content: center; }
+  .hp-dr__small-tx { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
 .hp-dr__small svg { flex: none; color: var(--accent); }
 .hp-dr__small.is-done, .hp-dr__small.is-done svg { color: var(--brand); }
 .hp-dr__small-tx { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

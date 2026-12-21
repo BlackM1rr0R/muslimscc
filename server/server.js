@@ -25,7 +25,7 @@ if (!OPENROUTER_KEY) { console.error('FATAL: env dəyişəni yoxdur → OPENROUT
 for (const m of ['./auth', './users', './security', './syncKeys', './mailer', './analytics', './csp', './clientErrors', './ummah', './sightings', './content', './feedback', './groups', './sync', './ics', './push',
   './prompts', './ai-utils', './prayer-utils', './daily-ayah', './checkin', './fasting', './reminders', './prayCalc', './eclipse', './eclipse-lib', './daily-hadith', './daily-hadith-data', './personal', './hijri',
   './readTogether', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
-  './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './quranMeaning',
+  './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './returnPush', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './adminSso',
   './prayerRooms', './janaza', './volunteers', './classWeekly',
   './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './pinterest',
@@ -707,7 +707,7 @@ function loadAllSubscribers() {
     out.push({
       id: s.endpoint, sub: { endpoint: s.endpoint, keys: s.keys },
       lang: s.lang, loc: s.loc, azan: s.prefs.azan, daily: s.prefs.daily, checkin: s.prefs.checkin,
-      fasting: s.prefs.fasting, adhkar: s.prefs.adhkar, jumuah: s.prefs.jumuah, eclipse: s.prefs.eclipse,
+      fasting: s.prefs.fasting, adhkar: s.prefs.adhkar, jumuah: s.prefs.jumuah, eclipse: s.prefs.eclipse, back: s.prefs.back,
     })
   }
   return out
@@ -879,6 +879,10 @@ const dayTimes = new Map()       // `${locKey}|${dateKey}` → { times, tomorrow
 // və ya eyni dəqiqədə yenidən başlayanda eyni push iki dəfə getməsin
 const pushClaims = require('./pushClaims').createPushClaims(db)
 setInterval(() => { try { pushClaims.purge() } catch (e) { console.error('push claims purge:', e && e.message) } }, 3600e3).unref()
+// "Qaldığın yerdən davam et" (könüllü, həftədə ən çoxu bir) — server/returnPush.js
+const returnPushLib = require('./returnPush')
+const returnPush = returnPushLib.createReturnPush(db)
+setInterval(() => { try { returnPush.purge(loadAllSubscribers()) } catch (e) { console.error('return push purge:', e && e.message) } }, 3600e3).unref()
 const sentKeys = pushClaims.set()   // `${locKey}|${dateKey}|${prayer}`
 
 async function loadTokens() {
@@ -897,6 +901,7 @@ async function loadTokens() {
       adhkar: reminders.normFlag(d.adhkar),      // Səhər/axşam zikri (server/reminders.js) — susmaya görə sönülü
       jumuah: reminders.normFlag(d.jumuah),      // Cümə: Kəhf + salavat — susmaya görə sönülü
       eclipse: eclipse.normEclipse(d.eclipse),   // Tutulma xəbərdarlığı (server/eclipse.js) — susmaya görə sönülü
+      back: returnPushLib.normBack(d.back),      // Son açılış günü (server/returnPush.js) — susmaya görə sönülü
     })
   }
   tokenGroups = groups
@@ -1042,6 +1047,10 @@ async function prayerTick() {
       if (now.friday && now.hhmm === reminders.JUMUAH_HHMM && group.entries.some(e => e.jumuah)) {
         const jk = `${key}|${now.dateKey}|jumuah`
         if (sentKeys.claim(jk)) { await sendReminderPush(group, 'jumuah', now) }
+      }
+      // Qayıdış xatırlatması — yerli 11:00–11:59; namaz vaxtlarından asılı deyil, xətası azanı dayandırmır
+      if (webPush.enabled) {
+        try { await returnPush.run(group.entries, now, { fresh: (id) => pushStore.get(id)?.prefs.back, deliver, icons: WEBPUSH_ICONS }) } catch (e) { console.error('return push:', e && e.message) }
       }
       const day = await timesFor(key, group.loc, now)
       if (!day) continue
