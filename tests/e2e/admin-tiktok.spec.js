@@ -58,6 +58,7 @@ test.describe('admin TikTok — dərcin təsdiqi', () => {
   test('hesab adı, boş görünmə, bağlı duet, açıqlama qaydaları, bəyannamə → dəqiq seçimlərlə dərc', async ({ page }) => {
     const state = await fakeTikTok(page)
     await page.goto(`${ADMIN_PANEL}?tiktok=open`)
+    await page.getByTestId('tt-api-toggle').click()
     const ap = page.getByTestId('tt-approval')
     await expect(ap).toBeVisible()
     await expect(ap.getByTestId('tt-ap-nickname')).toHaveText('muslims.cc')

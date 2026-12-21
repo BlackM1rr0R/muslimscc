@@ -1,4 +1,5 @@
 // ═══════════════════════════════════════════════════════
+// 2026-12-21: TikTok tətbiqi rədd etdi → əsas görünüş "Əl ilə paylaş" (TikTokManual.jsx); aşağıdakı API hissəsi "API bağlantısı"nda yığılıb.
 // Admin: TikTok yükləyicisi (server/tiktok.js, docs/TIKTOK.md) — gündə 3 video (hədis, dua / ad, Quran passajı)
 //   GET  /api/admin/tiktok             — vəziyyət, hesab, bu günün videosu, son yükləmələr (admin / superadmin)
 //   GET  /api/tiktok/connect           — bir dəfəlik qoşulma: TikTok-un razılıq səhifəsinə yönləndirmə (yalnız superadmin)
@@ -16,13 +17,14 @@ import { pickUi } from '../../utils/uiText'
 import { apiFetch } from '../../api/http'
 import { AdminHeader, AdminEmpty, AdminAlert, AdminSwitch, SectionTitle } from './AdminUi'
 import { Confirm } from '../community/CommunityUi'
+import TikTokManual from './TikTokManual'
 import '../../styles/ReadTogether.css'
 import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
 const T = {
   az: {
     // lang-ok[reel]: Instagram-ın video formatının adı (Reels)
-    title: 'TikTok', lead: 'Gündə üç video (hədis, dua və ya Allahın adı, Quran ayələri — Instagram-dakı ilə eyni) TikTok-a göndərilir — yalnız saytın açıq məzmunu, mənbəsi ilə.',
+    title: 'TikTok', lead: 'Gündə üç video (hədis, dua və ya Allahın adı, Quran ayələri — Instagram-dakı ilə eyni) TikTok üçün hazırlanır — yalnız saytın açıq məzmunu, mənbəsi ilə.',
     loading: 'Yüklənir...', loadErr: 'Məlumatı yükləmək olmadı.', status: 'Vəziyyət', on: 'Açıqdır', off: 'Sönülüdür',
     reasons: { disabled: 'TIKTOK_ENABLED=1 təyin edilməyib', missing_credentials: 'TIKTOK_CLIENT_KEY və ya TIKTOK_CLIENT_SECRET yoxdur', bad_format: 'Tətbiq açarı yararsızdır' },
     mode: 'Rejim', modes: { inbox: 'Qaralama — video TikTok-un Gələnlər qutusuna düşür, dərci tətbiqdə özünüz edirsiniz', direct: 'Birbaşa dərc' },
@@ -40,10 +42,10 @@ const T = {
     caption: 'Mətn (caption)', captionInbox: 'TikTok-da dərc etməzdən əvvəl bu mətni yapışdırın (qaralama rejimində mətn avtomatik qoyulmur).', copy: 'Kopyala', copied: 'Kopyalandı',
     postNow: 'İndi göndər', postAsk: 'Bu günün videosu indi TikTok-a göndərilsin?', postSent: 'Göndərildi — nəticə bir neçə dəqiqəyə burada görünəcək.', postErr: 'Göndəriş başlamadı.',
     recent: 'Son göndərişlər', none: 'Hələ göndəriş yoxdur.',
-    audit: 'Qeyd: TikTok yoxlamasından (audit) keçməmiş tətbiq birbaşa dərcdə yalnız "Yalnız mən" görünməsi ilə paylaşa bilər. Ona görə susmaya görə qaralama rejimidir. Hamıya açıq birbaşa dərc üçün tətbiqi TikTok yoxlamasına göndərin (docs/TIKTOK.md).',
+    api: 'API bağlantısı', audit: '21 dekabr 2026: TikTok tətbiqimizi rədd etdi, çünki tətbiq yalnız saytın öz hesabı üçündür, TikTok isə şəxsi istifadə üçün tətbiqləri qəbul etmir. Ona görə videoları əl ilə paylaşırıq. Bu bölmə yalnız TikTok qaydanı dəyişsə lazım olacaq.',
   },
   en: {
-    title: 'TikTok', lead: 'Three videos a day (a hadith, a dua or a Name of Allah, and Quran verses — the same as on Instagram) are sent to TikTok — only the site’s public content, with its source.',
+    title: 'TikTok', lead: 'Three videos a day (a hadith, a dua or a Name of Allah, and Quran verses — the same as on Instagram) are prepared for TikTok — only the site’s public content, with its source.',
     loading: 'Loading...', loadErr: 'Could not load the data.', status: 'Status', on: 'On', off: 'Off',
     reasons: { disabled: 'TIKTOK_ENABLED=1 is not set', missing_credentials: 'TIKTOK_CLIENT_KEY or TIKTOK_CLIENT_SECRET is missing', bad_format: 'The app key is invalid' },
     mode: 'Mode', modes: { inbox: 'Draft — the video lands in your TikTok inbox and you post it in the app', direct: 'Direct post' },
@@ -61,10 +63,10 @@ const T = {
     caption: 'Caption', captionInbox: 'Paste this text in TikTok before posting (in draft mode the caption is not filled in automatically).', copy: 'Copy', copied: 'Copied',
     postNow: 'Send now', postAsk: 'Send today’s video to TikTok now?', postSent: 'Sent — the result will appear here in a few minutes.', postErr: 'Sending did not start.',
     recent: 'Recent uploads', none: 'Nothing has been sent yet.',
-    audit: 'Note: an app that has not passed the TikTok audit can direct-post only with “Only me” visibility. That is why draft mode is the default. For public direct posting, submit the app for the TikTok audit (docs/TIKTOK.md).',
+    api: 'API connection', audit: '21 December 2026: TikTok rejected our app because it is only for the site’s own account, and TikTok does not accept apps for personal use. That is why we post the videos by hand. This section is only needed if TikTok changes that rule.',
   },
   ru: {
-    title: 'TikTok', lead: 'Три видео в день (хадис, дуа или имя Аллаха и аяты Корана — те же, что в Instagram) отправляются в TikTok — только открытое содержимое сайта, с источником.',
+    title: 'TikTok', lead: 'Три видео в день (хадис, дуа или имя Аллаха и аяты Корана — те же, что в Instagram) готовятся для TikTok — только открытое содержимое сайта, с источником.',
     loading: 'Загрузка...', loadErr: 'Не удалось загрузить данные.', status: 'Состояние', on: 'Включено', off: 'Выключено',
     // lang-ok: api.env dəyişənlərinin adları tərcümə olunmur
     reasons: { disabled: 'TIKTOK_ENABLED=1 не задан', missing_credentials: 'Нет TIKTOK_CLIENT_KEY или TIKTOK_CLIENT_SECRET', bad_format: 'Ключ приложения недействителен' },
@@ -85,10 +87,10 @@ const T = {
     postNow: 'Отправить сейчас', postAsk: 'Отправить видео дня в TikTok сейчас?', postSent: 'Отправлено — результат появится здесь через несколько минут.', postErr: 'Отправка не началась.',
     recent: 'Последние отправки', none: 'Ещё ничего не отправлено.',
     // lang-ok[docs,md]: путь к файлу документации
-    audit: 'Примечание: приложение без проверки TikTok (аудита) может публиковать напрямую только с видимостью «Только я». Поэтому по умолчанию — режим черновика. Для открытой прямой публикации отправьте приложение на проверку TikTok (docs/TIKTOK.md).',
+    api: 'Подключение через API', audit: '21 декабря 2026 года TikTok отклонил наше приложение: оно только для аккаунта самого сайта, а приложения для личного использования TikTok не принимает. Поэтому мы публикуем видео вручную. Этот раздел понадобится, только если TikTok изменит правило.',
   },
   tr: {
-    title: 'TikTok', lead: 'Günde üç video (hadis, dua veya Allah’ın ismi ve Kur’an ayetleri — Instagram’dakiyle aynı) TikTok’a gönderilir — yalnızca sitenin açık içeriği, kaynağıyla.',
+    title: 'TikTok', lead: 'Günde üç video (hadis, dua veya Allah’ın ismi ve Kur’an ayetleri — Instagram’dakiyle aynı) TikTok için hazırlanır — yalnızca sitenin açık içeriği, kaynağıyla.',
     loading: 'Yükleniyor...', loadErr: 'Veriler yüklenemedi.', status: 'Durum', on: 'Açık', off: 'Kapalı',
     reasons: { disabled: 'TIKTOK_ENABLED=1 ayarlanmamış', missing_credentials: 'TIKTOK_CLIENT_KEY veya TIKTOK_CLIENT_SECRET yok', bad_format: 'Uygulama anahtarı geçersiz' },
     mode: 'Mod', modes: { inbox: 'Taslak — video TikTok gelen kutunuza düşer, paylaşımı uygulamada siz yaparsınız', direct: 'Doğrudan paylaşım' },
@@ -106,10 +108,10 @@ const T = {
     caption: 'Açıklama metni', captionInbox: 'Paylaşmadan önce bu metni TikTok’a yapıştırın (taslak modunda metin otomatik eklenmez).', copy: 'Kopyala', copied: 'Kopyalandı',
     postNow: 'Şimdi gönder', postAsk: 'Bugünün videosu şimdi TikTok’a gönderilsin mi?', postSent: 'Gönderildi — sonuç birkaç dakika içinde burada görünecek.', postErr: 'Gönderim başlamadı.',
     recent: 'Son gönderimler', none: 'Henüz gönderim yok.',
-    audit: 'Not: TikTok denetiminden geçmemiş bir uygulama doğrudan paylaşımda yalnızca “Yalnızca ben” görünürlüğüyle paylaşabilir. Bu yüzden varsayılan taslak modudur. Herkese açık doğrudan paylaşım için uygulamayı TikTok denetimine gönderin (docs/TIKTOK.md).',
+    api: 'API bağlantısı', audit: '21 Aralık 2026: TikTok uygulamamızı reddetti; çünkü uygulama yalnızca sitenin kendi hesabı içindir ve TikTok kişisel kullanım için uygulama kabul etmiyor. Bu yüzden videoları elle paylaşıyoruz. Bu bölüm yalnızca TikTok kuralını değiştirirse gerekir.',
   },
   ar: {
-    title: 'تيك توك', lead: 'تُرسل ثلاثة فيديوهات يوميًا (حديث، ودعاء أو اسم من أسماء الله، وآيات من القرآن — نفس ما في إنستغرام) إلى تيك توك — محتوى الموقع العام فقط، مع مصدره.',
+    title: 'تيك توك', lead: 'تُجهَّز ثلاثة فيديوهات يوميًا (حديث، ودعاء أو اسم من أسماء الله، وآيات من القرآن — نفس ما في إنستغرام) لتيك توك — محتوى الموقع العام فقط، مع مصدره.',
     loading: 'جارٍ التحميل...', loadErr: 'تعذّر تحميل البيانات.', status: 'الحالة', on: 'مفعّل', off: 'معطّل',
     // lang-ok: أسماء متغيرات api.env لا تُترجم
     reasons: { disabled: 'لم يُضبط TIKTOK_ENABLED=1', missing_credentials: 'لا يوجد TIKTOK_CLIENT_KEY أو TIKTOK_CLIENT_SECRET', bad_format: 'مفتاح التطبيق غير صالح' },
@@ -130,7 +132,7 @@ const T = {
     postNow: 'أرسل الآن', postAsk: 'هل تريد إرسال فيديو اليوم إلى تيك توك الآن؟', postSent: 'تم الإرسال — ستظهر النتيجة هنا خلال دقائق.', postErr: 'لم يبدأ الإرسال.',
     recent: 'آخر الإرسالات', none: 'لم يُرسل شيء بعد.',
     // lang-ok: مسار ملف التوثيق
-    audit: 'ملاحظة: التطبيق الذي لم يجتز مراجعة تيك توك لا يستطيع النشر المباشر إلا بظهور «أنا فقط». لذلك وضع المسودة هو الافتراضي. للنشر المباشر العام أرسل التطبيق لمراجعة تيك توك (docs/TIKTOK.md).',
+    api: 'الاتصال عبر API', audit: '21 ديسمبر 2026: رفض تيك توك تطبيقنا لأنه مخصّص لحساب الموقع نفسه فقط، وتيك توك لا يقبل التطبيقات ذات الاستخدام الشخصي. لذلك ننشر الفيديوهات يدويًا. ولن يلزم هذا القسم إلا إذا غيّر تيك توك هذه القاعدة.',
   },
 }
 
@@ -274,19 +276,34 @@ function readResult() {
 export default function TikTokManager({ superAdmin = false }) {
   const { lang } = useLang()
   const l = pickUi(T, lang, 'en')
-  const [data, setData] = useState(null)
-  const [failed, setFailed] = useState(false)
   const [result] = useState(readResult)
-  const load = useCallback(() => {
-    setFailed(false)
-    return apiFetch('/api/admin/tiktok', { admin: true }).then(setData).catch(() => { setFailed(true); setData(null) })
-  }, [])
-  useEffect(() => { load() }, [load])
+  const [apiOpen, setApiOpen] = useState(Boolean(result))        // TikTok-dan qayıdanda nəticə görünsün
 
   return (
     <div data-testid="admin-tiktok">
       <AdminHeader icon="tiktok" title={l.title} sub={l.lead} />
       {result && (result === 'connected' ? <p className="rt-note" role="status" data-testid="tt-result">{l.results[result]}</p> : <AdminAlert>{l.results[result]}</AdminAlert>)}
+      <TikTokManual />
+      <details className="admin-section tt-api" open={apiOpen} onToggle={(e) => setApiOpen(e.currentTarget.open)} data-testid="tt-api">
+        <summary data-testid="tt-api-toggle">{l.api}</summary>
+        <p className="admin-section-lead" data-testid="tt-audit">{l.audit}</p>
+        {apiOpen && <Api l={l} lang={lang} superAdmin={superAdmin} />}
+      </details>
+    </div>
+  )
+}
+
+/** Köhnə API bağlantısı (docs/TIKTOK.md) — yalnız bölmə açılanda yüklənir (Approval TikTok-a sorğu göndərir). */
+function Api({ l, lang, superAdmin }) {
+  const [data, setData] = useState(null)
+  const [failed, setFailed] = useState(false)
+  const load = useCallback(() => {
+    setFailed(false)
+    return apiFetch('/api/admin/tiktok', { admin: true }).then(setData).catch(() => { setFailed(true); setData(null) })
+  }, [])
+  useEffect(() => { load() }, [load])
+  return (
+    <>
       {failed && <AdminAlert>{l.loadErr}</AdminAlert>}
       {!data && !failed && <AdminEmpty icon="tiktok" busy>{l.loading}</AdminEmpty>}
       {data && <Status l={l} lang={lang} data={data} superAdmin={superAdmin} onChange={load} />}
@@ -297,8 +314,7 @@ export default function TikTokManager({ superAdmin = false }) {
         ? <Slots l={l} data={data} superAdmin={superAdmin} onDone={load} />
         : <Today l={l} data={data} superAdmin={superAdmin} onDone={load} />)}
       {data && data.enabled && <Recent l={l} lang={lang} posts={data.posts} />}
-      {data && <p className="admin-section-lead" data-testid="tt-audit">{l.audit}</p>}
-    </div>
+    </>
   )
 }
 

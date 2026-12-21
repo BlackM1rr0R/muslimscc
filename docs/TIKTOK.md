@@ -1,4 +1,38 @@
-# TikTok yükləyicisi
+# TikTok
+
+## Vəziyyət (2026-12-21): videolar ƏL İLƏ paylaşılır
+
+TikTok istehsal (Production) tətbiqini **rədd etdi**, çünki tətbiq yalnız sahibin öz hesabı üçündür. Bu, TikTok-un yazılı qaydasıdır:
+
+- https://developers.tiktok.com/doc/app-review-guidelines — "Apps must not be for private or personal use."
+- https://developers.tiktok.com/doc/content-sharing-guidelines — "API Clients must not be limited to test applications and should be
+  intended for a wide audience, not limited to internal groups/private use."
+
+Tətbiqin təsvirini dəyişib yenidən göndərmək olmaz: istifadə məqsədi həqiqətən budur, onu gizlətmək yanlış məlumat olardı. API yolu
+yalnız TikTok bu qaydanı dəyişsə (və ya saytın hər istifadəçiyə açıq real TikTok funksiyası olsa) yenidən mənalıdır.
+
+### Əl ilə paylaşma — hər gün
+
+Admin → **TikTok** → **Əl ilə paylaş**. TikTok qoşulması, açar və `TIKTOK_ENABLED` **lazım deyil**.
+
+1. Videolar Bakı vaxtı ilə təxminən 06:30-da hazır olur (`.github/workflows/ig-reel.yml`, Instagram ilə eyni fayllar).
+2. **Telefonda:** *Mətni kopyala* → *Paylaş* → siyahıdan TikTok → mətni yapışdırın → dərc edin. ("Hazırdır — bir də basın" yazılsa,
+   düyməyə ikinci dəfə toxunun.)
+   **Kompüterdə:** *Videonu endir* → *TikTok-un yükləmə səhifəsini aç* (https://www.tiktok.com/upload) → faylı seçin → mətni yapışdırın.
+3. Videonun altında **Paylaşdım** işarəsini qoyun. İşarə bazadadır — bütün cihazlarda və adminlərdə görünür. API haçansa açılsa,
+   işarəli video avtomatik göndərilmir.
+
+| Marşrut | Rol | |
+|---|---|---|
+| `GET /api/admin/tiktok/manual` | admin+ | günün 3 videosu, mətn, işarələr |
+| `GET /api/admin/tiktok/manual/video/:name` (`?dl=1` — endirmə) | admin+ | MP4 (Range ilə) |
+| `POST /api/admin/tiktok/manual` `{day, slot, posted}` | admin+ | "Paylaşdım" işarəsi (`tiktok_manual` cədvəli, 180 gün) |
+
+---
+
+Aşağıdakılar **API yolu** haqqındadır — hazırda istifadə olunmur, paneldə "API qoşulması" altında yığılıb.
+
+## API yükləyicisi
 
 Kod: `server/tiktok.js` (OAuth qoşulması, token, planlayıcı, yükləmə, admin API), `src/components/admin/TikTokManager.jsx`
 (admin bölməsi "TikTok"). Test: `tests/unit/server-tiktok.test.js`.
@@ -42,7 +76,7 @@ Açarlar olsa da hesab admin panelindən **qoşulmayana** qədər heç nə gönd
    daxil olun → *Authorize*. Panelə "TikTok hesabı qoşuldu" ilə qayıdırsınız. Bu, bir dəfəlikdir (aşağıda "Token").
 8. **Sınaq.** Bu günün videosu hazırdırsa, paneldə **İndi göndər** → bir neçə dəqiqəyə TikTok tətbiqində *Gələnlər (Inbox)*
    bildirişi gəlir → aç → paneldəki **mətni kopyalayıb yapışdırın** → *Post*.
-9. **Sonra (istəyə bağlı) — audit.** Birbaşa dərc üçün: tətbiqdə *Content Posting API → Direct Post* açın, `video.publish`
+9. **RƏDD EDİLİB (2026-12-21, yuxarıda "Vəziyyət") — audit.** Birbaşa dərc üçün: tətbiqdə *Content Posting API → Direct Post* açın, `video.publish`
    scope-u əlavə edin, tətbiqi **audit**ə göndərin (TikTok-un yoxlaması; ingiliscə təsvir, scope əsaslandırması və demo video
    ssenarisi — **docs/TIKTOK-AUDIT.md**). api.env-ə `TIKTOK_MODE=direct` (təsdiq axını `TIKTOK_APPROVAL=1` direct-də susmaya
    görə açıqdır), paneldən **Yenidən qoş** (yeni scope üçün). Bu andan planlayıcı **heç nə avtomatik dərc etmir** — hər gün

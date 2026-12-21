@@ -925,3 +925,58 @@ describe('tiktok — təsdiq axını: planlayıcı və dərc', () => {
     } finally { await srv.close() }
   })
 })
+
+// 2026-12-21: TikTok istehsal tətbiqini rədd etdi — videolar əl ilə paylaşılır (docs/TIKTOK.md)
+describe('tiktok — əl ilə paylaşım', () => {
+  const requireAdmin = (req, res, next) => { req.adminUser = { id: 'a1', via: 'session' }; next() }
+  const app = (m, role) => { const a = express(); a.use('/api', m.adminRouter({ requireAdmin, adminRoleOf: () => role })); return listen(a) }
+  const post = (srv, body) => fetch(`${srv.url}/api/admin/tiktok/manual`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) })
+
+  it('TIKTOK_ENABLED olmadan işləyir: videolar, mətn, endirmə, "Paylaşdım"; TikTok-a sorğu getmir', async () => {
+    const { db, cardDir } = setup()
+    putReel(cardDir)
+    const f = fakeFetch()
+    const m = tt.createTikTok({ db, env: {}, cardDir, fetchImpl: f, now: () => T0, log: silent() })
+    const srv = await app(m, 'admin')
+    try {
+      const d = await (await fetch(`${srv.url}/api/admin/tiktok/manual`)).json()
+      expect(d.day).toBe(DAY)
+      expect(d.items.map((x) => [x.slot, Boolean(x.file), x.posted])).toEqual([['hadith', false, false], ['extra', false, false], ['ayah', true, false]])
+      expect(d.items[2].caption).toContain('#muslimscc')
+      const v = await fetch(`${srv.url}/api/admin/tiktok/manual/video/${d.items[2].file}`, { headers: { Range: 'bytes=0-99' } })
+      expect(v.status).toBe(206)
+      expect(v.headers.get('content-disposition')).toBe(null)
+      const dl = await fetch(`${srv.url}/api/admin/tiktok/manual/video/${d.items[2].file}?dl=1`)
+      expect(dl.headers.get('content-disposition')).toBe(`attachment; filename="muslimscc-${DAY}-reel.mp4"`)
+      expect((await dl.arrayBuffer()).byteLength).toBe(8192)
+      for (const p of ['..%2Ftest.db', `${DAY}-reel.json`, '2026-11-24-reel.mp4']) expect((await fetch(`${srv.url}/api/admin/tiktok/manual/video/${p}`)).status, p).toBe(404)
+      expect((await post(srv)).status).toBe(400)
+      expect((await post(srv, { day: DAY, slot: 'x', posted: true })).status).toBe(400)
+      expect((await post(srv, { day: '2026-11-20', slot: 'ayah', posted: true })).status).toBe(400)
+      expect((await post(srv, { day: DAY, slot: 'ayah', posted: true })).status).toBe(200)
+      expect((await m.manualData()).items[2].posted).toBe(true)
+      expect((await post(srv, { day: DAY, slot: 'ayah', posted: false })).status).toBe(200)
+      expect((await m.manualData()).items[2].posted).toBe(false)
+    } finally { await srv.close() }
+    expect(f.api()).toHaveLength(0)
+    const ed = await app(m, 'editor')
+    try {
+      expect((await fetch(`${ed.url}/api/admin/tiktok/manual`)).status).toBe(403)
+      expect((await fetch(`${ed.url}/api/admin/tiktok/manual/video/${DAY}-reel.mp4`)).status).toBe(403)
+    } finally { await ed.close() }
+  })
+
+  it('əl ilə paylaşılmış videonu API bir də göndərmir; 180 gündən köhnə işarə silinir', async () => {
+    const { db, cardDir } = setup()
+    putReel(cardDir)
+    const f = fakeFetch()
+    const m = mk(db, cardDir, { fetchImpl: f })
+    await connect(m)
+    expect(m.setManual({ day: DAY, slot: 'ayah', posted: true })).toMatchObject({ ok: true })
+    expect(await m.tick()).toBe(0)
+    expect(await m.postNow('ayah')).toEqual({ error: 'already' })
+    expect(f.path('/v2/post/publish/inbox/video/init/')).toHaveLength(0)
+    m.purge(T0 + 181 * 864e5)
+    expect((await m.manualData()).items[2].posted).toBe(false)
+  })
+})

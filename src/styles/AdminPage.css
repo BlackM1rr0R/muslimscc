@@ -1523,6 +1523,19 @@ button.admin-stat-card:active { transform: scale(0.98); }
 .tt-ap-caption { min-height: 160px; resize: vertical; font-size: 14px; }
 .tt-ap-decl { margin: 0; color: var(--text-secondary); font-size: 13px; }
 .tt-ap-decl a { color: inherit; text-decoration: underline; }
+/* TikTok "Əl ilə paylaş" (TikTokManual.jsx) və YouTube / Pinterest (SocialPublishManager.jsx) */
+.tt-tap { --ui-btn-h: 44px; }
+.tt-manual-items { margin-top: 16px; }
+.tt-manual-acts { display: grid; gap: 8px; }
+.tt-manual-cap { max-height: 180px; overflow: auto; }
+.tt-manual-tick { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text-strong); font-weight: 600; cursor: pointer; }
+.tt-manual-tick input { width: 22px; height: 22px; flex: none; accent-color: var(--brand); }
+.tt-api > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-strong); font-weight: 600; list-style: none; }
+.tt-api > summary::-webkit-details-marker { display: none; }
+.tt-api > summary::before { content: '+'; width: 20px; text-align: center; color: var(--text-secondary); }
+.tt-api[open] > summary::before { content: '−'; }
+.sp-gap { margin-top: 12px; }
+.sp-card { width: 100%; height: auto; border-radius: var(--radius-sm); }
 
 /* ══ Qabıq v7 (2026-12): qruplu menyu, yığılan yan menyu, telefonda çekməcə + alt panel, Ctrl K axtarış,
    "Diqqət tələb edir", istifadəçilər cədvəli və kartı (AdminPage.jsx, AdminSearch.jsx, AdminAttention.jsx, UserManager.jsx) ══ */

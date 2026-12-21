@@ -28,7 +28,7 @@ for (const m of ['./auth', './users', './security', './syncKeys', './mailer', '.
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './adminSso',
   './prayerRooms', './janaza', './volunteers', './classWeekly',
-  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok',
+  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './pinterest',
   './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity', './webVitals']) require(m)
 // Paket asılılıqları da (server/package.json → npm ci) — image-də yoxdursa bazadan ƏVVƏL çöksün
 for (const m of ['@simplewebauthn/server']) require(m)
@@ -84,6 +84,9 @@ app.use('/api/telegram', limit(60000, 600))
 app.use('/api/ig', limit(60000, 60))
 // TikTok (server/tiktok.js): bir dəfəlik OAuth qoşulması (connect / callback) və PULL_FROM_URL video ünvanı
 app.use('/api/tiktok', limit(60000, 30))
+// YouTube / Pinterest (server/youtube.js, server/pinterest.js): yalnız OAuth qoşulması (connect / callback)
+app.use('/api/youtube', limit(60000, 30))
+app.use('/api/pinterest', limit(60000, 30))
 // Tərcümə təklifləri (server/i18nSuggest.js) — girişsiz POST; modulun öz IP heşi limiti də var (10 dəq 10, gündə 60)
 app.use('/api/i18n', limit(60000, 20))
 
@@ -481,7 +484,27 @@ if (tiktok.enabled) {
     tiktok.refreshTick().catch((e) => console.error('tiktok refresh:', e && e.message))
     try { tiktok.purge() } catch (e) { console.error('tiktok purge:', e && e.message) }
   }, 3600e3).unref()
+} else {
+  // API sönülüdür, amma əl ilə paylaşımın "Paylaşdım" işarələri yazılır — köhnələri (180 gün) saatda bir yoxlanıb silinir
+  setInterval(() => { try { tiktok.purge() } catch (e) { console.error('tiktok purge:', e && e.message) } }, 3600e3).unref()
 }
+
+// ─── YouTube Shorts (docs/YOUTUBE.md) və Pinterest (docs/PINTEREST.md) — api.env-də açarlar yoxdursa tam sönülüdür (404, şəbəkə yoxdur).
+// Videolar / mətn TikTok modulundan, kartlar Instagram modulundan götürülür; onların cədvəlinə toxunulmur.
+const youtube = require('./youtube').createYouTube({ db, media: tiktok, env: process.env, publicOrigin: PUBLIC_ORIGIN, adminPath: process.env.ADMIN_PATH || undefined })
+const pinterest = require('./pinterest').createPinterest({ db, cards: instagram, env: process.env, publicOrigin: PUBLIC_ORIGIN, adminPath: process.env.ADMIN_PATH || undefined })
+for (const m of [youtube, pinterest]) {
+  app.use('/api', m.router)
+  app.use('/api', m.adminRouter({ requireAdmin, adminRoleOf: usersStore.adminRole }))
+  if (m.enabled) {
+    setInterval(() => {
+      m.keepAlive().catch((e) => console.error('social refresh:', e && e.message))
+      try { m.purge() } catch (e) { console.error('social purge:', e && e.message) }
+    }, 3600e3).unref()
+  }
+}
+// Pinterest-də planlayıcı yoxdur (hər pini sahib seçir); YouTube-da yalnız paneldəki "Hər gün avtomatik" açarı açıqdırsa yükləyir
+if (youtube.enabled) setInterval(() => { youtube.tick().catch((e) => console.error('youtube tick:', e && e.message)) }, 60000).unref()
 
 app.use(express.json())
 
