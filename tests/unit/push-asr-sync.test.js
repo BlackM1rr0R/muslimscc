@@ -147,4 +147,10 @@ describe('syncPushSeen — «Qaldığın yerdən davam et»', () => {
     expect(mem.has(push.SEEN_SENT_KEY)).toBe(false)
     expect(isBackupKey(push.SEEN_SENT_KEY)).toBe(false)
   })
+  it('söndürmə serverə çatmamışdısa növbəti açılışda bir dəfə təkrar göndərilir', async () => {
+    mem.set(push.ENDPOINT_KEY, EP); mem.set(push.SEEN_SENT_KEY, '2026-12-01')
+    expect(await push.syncPushSeen()).toBe(true)
+    expect(patches()[0].body.prefs).toEqual({ back: false })
+    expect(await push.syncPushSeen()).toBe(false)
+  })
 })

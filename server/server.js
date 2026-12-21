@@ -73,7 +73,10 @@ app.use('/api/send-notification', limit(60000, 5))
 // Admin məzmun yazıları (məs. SeedManager 50 sənədi ardıcıl yazır) — daha geniş limit
 app.use(/^\/api\/admin\/(content|singletons)(\/|$)/, limit(60000, 300))
 // Baş adminin məktub bölməsi (server/mailCampaigns.js) — irəliləyiş sorğusu (polling) üçün ayrıca limit
-app.use(/^\/api\/admin(?!\/(content|singletons|mail)(\/|$))/, limit(60000, 30))
+// Önizləmə videoları (Range sorğuları) və Pinterest kartları ayrıca limitdə — paneli 429-a salmasın
+const ADMIN_MEDIA = 'tiktok\\/(?:manual\\/)?video|pinterest\\/card'
+app.use(new RegExp(`^\\/api\\/admin\\/(?:${ADMIN_MEDIA})(?:\\/|$)`), limit(60000, 120))
+app.use(new RegExp(`^\\/api\\/admin(?!\\/(?:content|singletons|mail|${ADMIN_MEDIA})(?:\\/|$))`), limit(60000, 30))
 app.use('/api/admin/mail', limit(60000, 90))
 app.use('/api/content', limit(60000, 300))
 app.use('/api/singletons', limit(60000, 300))

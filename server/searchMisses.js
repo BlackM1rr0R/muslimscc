@@ -7,7 +7,8 @@
 // Məxfilik (dəyişmə — PrivacyPage "Ziyarət statistikası"):
 //   • Kuki, ID, hesab, IP, brauzer, saat YAZILMIR. Bazada yalnız gün × dil × sorğu → say.
 //   • IP yaddaşda: 1 dəqiqəlik sorğu limiti + bir gün üçün gündəlik təsadüfi duzla HMAC (server/ipKey.js).
-//     HMAC-a görə eyni şəbəkədən eyni sorğu gündə BİR dəfə sayılır — bir nəfər həddi təkbaşına keçə bilməsin.
+//     HMAC-a görə eyni şəbəkədən eyni sorğu gündə BİR dəfə sayılır — üstəlik hədd üçün ən azı bir gündə 2 fərqli şəbəkə lazımdır (tam zəmanət deyil: proses yenidən
+//     başlayanda duz da yenilənir).
 //     Duz diskə yazılmır, gün dəyişəndə yenilənir.
 //   • Şəxsi ola bilən sorğu (e-poçt, ünvan/sayt, uzun rəqəm, sənəd nömrəsi, uzun cümlə) QƏBUL EDİLMİR —
 //     kəsilmir, bütöv atılır (isPersonal; klientdə eyni qayda, server klientə güvənmir).
@@ -102,17 +103,21 @@ function readBody(req, max) {
 }
 
 /**
- * opts: db, now, minShow (5), rateMax (IP başına dəqiqədə, 20), maxPerVisitorDay (bir şəbəkədən gündə fərqli sorğu, 40),
+ * opts: db, now, minShow (5), rateMax (IP başına dəqiqədə, 20), maxPerVisitorDay (bir şəbəkədən gündə fərqli sorğu, 10),
  *       maxNewPerDay (gündə yeni sətir, 500), maxRows (cəmi sətir, 20 000), retentionDays (90), belowMinDays (7), allowedOrigins
  */
 function createSearchMisses(opts = {}) {
   const {
-    db, now = () => Date.now(), minShow = MIN_SHOW, rateMax = 20, rateWindowMs = 60e3, maxPerVisitorDay = 40,
+    db, now = () => Date.now(), minShow = MIN_SHOW, rateMax = 20, rateWindowMs = 60e3, maxPerVisitorDay = 10,
     maxNewPerDay = 500, maxRows = 20000, retentionDays = 90, belowMinDays = 7, allowedOrigins = null,
   } = opts
   if (!db) throw new Error('searchMisses: db lazımdır')
   const raw = db.raw || db
   raw.exec(SCHEMA)
+  // Hədd: cəmi ≥ minShow VƏ ən azı bir gündə 2 fərqli şəbəkə — bir nəfər hər gün təkrarlasa da görünmür
+  const PEAK = Math.min(2, minShow)
+  const shown = `SUM(count) >= ? AND MAX(count) >= ${PEAK}`
+  const rare = `(SUM(count) < ? OR MAX(count) < ${PEAK})`
   const st = {
     has: raw.prepare('SELECT 1 AS x FROM search_misses_daily WHERE day = ? AND lang = ? AND q = ?'),
     bump: raw.prepare(`INSERT INTO search_misses_daily (day, lang, q, count) VALUES (?, ?, ?, 1)
@@ -121,13 +126,13 @@ function createSearchMisses(opts = {}) {
     all: raw.prepare('SELECT COUNT(*) AS n FROM search_misses_daily'),
     pruneOld: raw.prepare('DELETE FROM search_misses_daily WHERE day < ?'),
     pruneRare: raw.prepare(`DELETE FROM search_misses_daily WHERE day < ? AND (lang, q) IN
-      (SELECT lang, q FROM search_misses_daily GROUP BY lang, q HAVING SUM(count) < ?)`),
+      (SELECT lang, q FROM search_misses_daily GROUP BY lang, q HAVING ${rare})`),
     list: raw.prepare(`SELECT lang, q, SUM(count) AS count, COUNT(*) AS days, MAX(day) AS last FROM search_misses_daily
-      WHERE day BETWEEN ? AND ? AND (? = '' OR lang = ?) GROUP BY lang, q HAVING SUM(count) >= ? ORDER BY count DESC, last DESC, q ASC LIMIT ?`),
+      WHERE day BETWEEN ? AND ? AND (? = '' OR lang = ?) GROUP BY lang, q HAVING ${shown} ORDER BY count DESC, last DESC, q ASC LIMIT ?`),
     byLang: raw.prepare(`SELECT lang, COUNT(*) AS n, SUM(c) AS count FROM (SELECT lang, q, SUM(count) AS c FROM search_misses_daily
-      WHERE day BETWEEN ? AND ? GROUP BY lang, q HAVING SUM(count) >= ?) GROUP BY lang ORDER BY count DESC, lang ASC`),
+      WHERE day BETWEEN ? AND ? GROUP BY lang, q HAVING ${shown}) GROUP BY lang ORDER BY count DESC, lang ASC`),
     hidden: raw.prepare(`SELECT COUNT(*) AS n FROM (SELECT 1 FROM search_misses_daily
-      WHERE day BETWEEN ? AND ? AND (? = '' OR lang = ?) GROUP BY lang, q HAVING SUM(count) < ?)`),
+      WHERE day BETWEEN ? AND ? AND (? = '' OR lang = ?) GROUP BY lang, q HAVING ${rare})`),
   }
 
   // Gündəlik yaddaş vəziyyəti — heç vaxt diskə yazılmır
@@ -148,6 +153,10 @@ function createSearchMisses(opts = {}) {
     mem.newToday = Number(st.ofDay.get(day).n)
     prune()
   }
+  // IP yaddaşda pəncərədən artıq qalmasın (PrivacyPage: "bir dəqiqə") — sorğu gəlməsə də dəqiqədə bir təmizlənir
+  const sweep = () => { const t = now(); for (const [k, v] of rate) if (v.reset <= t) rate.delete(k); rollover(dayOf(now())) }
+  setInterval(sweep, 60e3).unref()
+
   function limited(ip, t) {
     if (rate.size > 50000) for (const [k, v] of rate) if (v.reset <= t) rate.delete(k)
     let e = rate.get(ip)

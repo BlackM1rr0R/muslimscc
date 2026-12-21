@@ -62,6 +62,17 @@ describe('record + stats', () => {
     expect(sm.stats({ days: 28, lang: 'en' }).hidden).toBe(0)
   })
 
+  it('bir şəbəkə hər gün təkrar axtarsa da söz görünmür və 7 gündən sonra silinir', () => {
+    for (let d = 0; d < 5; d++) { sm.record({ ip: '1.1.1.1', lang: 'az', q: 'ad soyad' }); t += 86400e3 }
+    const s = sm.stats({ days: 28 })
+    expect(s.items).toEqual([])
+    expect(s.languages).toEqual([])
+    expect(s.hidden).toBe(1)
+    t += 7 * 86400e3
+    sm.prune()
+    expect(rows()).toEqual([])
+  })
+
   it('həddi keçməyən sətir 7 gündən sonra, qalanı 90 gündən sonra silinir (trafik olmasa da)', () => {
     hit('nafilə', 2); hit('istixarə', 4)
     t += 6 * 86400e3

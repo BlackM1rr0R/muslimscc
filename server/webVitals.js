@@ -136,6 +136,10 @@ function createWebVitals(opts = {}) {
   const rate = new Map()
   const mem = { day: '', groups: new Set() }
 
+  // IP yaddaşda pəncərədən artıq qalmasın (PrivacyPage: "bir dəqiqə") — sorğu gəlməsə də dəqiqədə bir təmizlənir
+  const sweep = () => { const t = now(); for (const [k, v] of rate) if (v.reset <= t) rate.delete(k) }
+  setInterval(sweep, 60e3).unref()
+
   function limited(ip, t) {
     if (rate.size > 50000) for (const [k, v] of rate) if (v.reset <= t) rate.delete(k)
     let e = rate.get(ip)

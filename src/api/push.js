@@ -249,6 +249,8 @@ async function sendSeen(back) {
 export function syncPushSeen() {
   if (typeof window === 'undefined' || !readLS(ENDPOINT_KEY)) return Promise.resolve(false)
   const back = serverPrefs().back
+  // Söndürmə serverə çatmayıbsa (şəbəkə yox idi) — indi təkrar et; açar yalnız uğurda silinir
+  if (!back && readLS(SEEN_SENT_KEY)) return sendSeen(false)
   if (!back || readLS(SEEN_SENT_KEY) === back) return Promise.resolve(false)
   return sendSeen(back)
 }

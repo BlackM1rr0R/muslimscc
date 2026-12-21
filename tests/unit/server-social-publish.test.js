@@ -244,14 +244,14 @@ describe('youtube', () => {
     expect(l.of('init')).toHaveLength(1)
     expect((await m2.status()).items[0].post).toMatchObject({ status: 'failed', error: 'uploadLimitExceeded' })
   })
-  it('proses yükləmə ortasında öldü → 15 dəqiqədən sonra "unknown", yalnız sahib təkrar edə bilər', async () => {
+  it('proses yükləmə ortasında öldü → 30 dəqiqədən sonra "unknown", yalnız sahib təkrar edə bilər', async () => {
     let t = T0
     const f = google()
     const m = mkYt(setup(), { fetchImpl: f, clock: () => t })
     await connect(m)
     m.setAuto({ on: true, privacy: 'public' })
     expect(m.uploadNow(GOOD).ok).toBe(true)                                // run() çağırılmır
-    t += 16 * 60e3
+    t += 31 * 60e3
     expect(await m.tick()).toBe(0)
     expect((await m.status()).items[0].post).toMatchObject({ status: 'unknown', error: 'interrupted' })
     expect(f.of('init')).toHaveLength(0)
