@@ -1,5 +1,13 @@
 # TikTok app review (audit) — muslims.cc
 
+> **STATUS 2026-12-21: REJECTED. Do not resubmit.** TikTok rejected the production app because it is only for the owner's own account.
+> The rules say so: "Apps must not be for private or personal use."
+> (https://developers.tiktok.com/doc/app-review-guidelines) and "API Clients must not be limited to test applications and should be
+> intended for a wide audience, not limited to internal groups/private use."
+> (https://developers.tiktok.com/doc/content-sharing-guidelines).
+> The text below described the use truthfully and stays as a record of what was submitted. It must not be reworded to hide that the
+> tool is owner-only. Videos are now posted by hand: docs/TIKTOK.md, first section.
+
 Material for the TikTok developer portal (*Manage apps → muslims.cc → Submit for review*). Technical details: docs/TIKTOK.md.
 Code: `server/tiktok.js`, `src/components/admin/TikTokManager.jsx`.
 

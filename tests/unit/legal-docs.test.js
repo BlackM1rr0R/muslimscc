@@ -54,10 +54,10 @@ describe('Məxfilik siyasəti — 5 dil', () => {
     }
   })
 
-  it('son yenilənmə tarixi BRAND.legal.effectiveDate (2026-11-25)', () => {
-    expect(BRAND.legal.effectiveDate).toBe('2026-11-25')
-    expect(render(PrivacyPage, 'en')).toContain('<time dateTime="2026-11-25">25 November 2026</time>')
-    expect(render(PrivacyPage, 'az')).toContain('25 noyabr 2026')
+  it('son yenilənmə tarixi BRAND.legal.effectiveDate (2026-12-21)', () => {
+    expect(BRAND.legal.effectiveDate).toBe('2026-12-21')
+    expect(render(PrivacyPage, 'en')).toContain('<time dateTime="2026-12-21">21 December 2026</time>')
+    expect(render(PrivacyPage, 'az')).toContain('21 dekabr 2026')
   })
 
   it('kodla uyğun iddialar: hesab istəyə bağlıdır, iki giriş kukisi, Resend, ixrac; köhnə "hesab yoxdur" yoxdur', () => {

@@ -22,7 +22,7 @@ test('məxfilik (en): yeni bölmələr, tarix, kukilər, lövbər keçidi, köhn
   await page.goto('/en/privacy')
   await settle(page)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy Policy')
-  await expect(page.locator('.lg-updated time')).toHaveAttribute('datetime', '2026-11-25')
+  await expect(page.locator('.lg-updated time')).toHaveAttribute('datetime', '2026-12-21')
   const article = page.locator('.lg-article')
   for (const h of ['Your account', 'Sync and backups', 'Emails', 'Account features that store readable data', 'Error reports and feedback', 'Widgets, sharing and Instagram']) {
     await expect(article.getByRole('heading', { level: 2, name: h, exact: true })).toHaveCount(1)
@@ -58,7 +58,7 @@ test('məxfilik: ərəbcə RTL, azərbaycanca tarix; 360px-də daşma yoxdur', a
 
   await page.goto('/privacy')
   await settle(page)
-  await expect(page.locator('.lg-updated time')).toHaveText('25 noyabr 2026')
+  await expect(page.locator('.lg-updated time')).toHaveText('21 dekabr 2026')
   await expect(page.locator('#summary')).toContainText('Hesab istəyə bağlıdır.')
   over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(over, 'az 360px').toBeLessThanOrEqual(1)

@@ -133,7 +133,7 @@ const RX_LATIN_WORD = /(?<![\p{L}\p{M}])[A-Za-zÀ-ÖØ-öø-ɏḀ-ỿ][A-Za-zÀ-
 // ru və ar mətnində icazəli latın sözləri (qısaltmalar, brendlər, vahidlər)
 const LATIN_OK = new Set([
   'pdf', 'sms', 'gps', 'qr', 'ai', 'id', 'url', 'ok', 'wi-fi', 'wifi', 'ios', 'android', 'google', 'youtube',
-  'instagram', 'facebook', 'whatsapp', 'telegram', 'tiktok', 'twitter', 'x', 'muslims', 'cc',
+  'instagram', 'facebook', 'whatsapp', 'telegram', 'tiktok', 'pinterest', 'twitter', 'x', 'muslims', 'cc',
   'muslims.cc', 'km', 'kg', 'g', 'm', 'h', 'min', 'am', 'pm', 'gmt', 'utc', 'i', 'ii', 'iii', 'iv', 'v', 'vi',
   'vii', 'viii', 'ix', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi', 'xvii', 'xviii', 'xix', 'xx', 'xxi', 'azn',
   'usd', 'eur', 'try', 'rub', 'sar', 'api', 'apple', 'play', 'store', 'outlook', 'natural', 'earth', 'app', 'claude', 'anthropic', 'ics',

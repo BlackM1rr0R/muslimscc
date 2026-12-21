@@ -34,6 +34,9 @@
 //   ilə "tutan" proses göndərir (köhnə tiktok_posts cədvəlindəki günlük sətir ayə yuvası sayılır — ikinci dəfə getmir).
 //   Inbox rejimində TikTok-un limiti (24 saatda ≤ 5 gözləyən qaralama) — sayılır, dolubsa yuva atlanır (bir dəfə loglanır). Xəta → 2 / 5 / 15 / 30 dəq fasilə (≤ 5 cəhd); avtorizasiya xətası → planlayıcı dayanır,
 //   BİR dəfə loglanır, bazada qeyd olunur (yenidən qoşulana qədər). Gündəlik limit / konfiqurasiya xətası → o gün atlanır.
+// • ƏL İLƏ PAYLAŞIM (2026-12-21: TikTok istehsal tətbiqini rədd etdi — docs/TIKTOK.md): GET /api/admin/tiktok/manual, .../manual/video/:ad
+//   (?dl=1 — endirmə), POST .../manual ({ day, slot, posted } — "Paylaşdım" işarəsi). TikTok qoşulması, açarlar və TIKTOK_ENABLED
+//   LAZIM DEYİL — CI-nin artıq çəkdiyi fayllar oxunur, TikTok-a sorğu getmir. İşarələnmiş yuvanı planlayıcı / API bir də göndərmir.
 // • Məzmun: yalnız saytın açıq məzmunu (ayə mətni alquran.cloud-dan, dəyişdirilmir) — caption instagram.js-in reel
 //   caption-u ilə eyni qayda (ingiliscə, mənbə, qari, keçid, ≤ 5 heşteq). İstifadəçi məlumatı YOXDUR (cədvəllər users-ə
 //   bağlı deyil, ixraca / xülasəyə düşmür).
@@ -327,6 +330,8 @@ function createTikTok(opts = {}) {
     updated_at INTEGER NOT NULL,
     UNIQUE (day, slot)
   )`)
+  // Əl ilə paylaşım: "Paylaşdım" işarəsi (yalnız gün + yuva; kim işarələyib — admin_audit jurnalında)
+  raw.exec('CREATE TABLE IF NOT EXISTS tiktok_manual (day TEXT NOT NULL, slot TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (day, slot)) WITHOUT ROWID')
   raw.exec('CREATE TABLE IF NOT EXISTS tiktok_state (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID')
   const q = {
     claim: raw.prepare(`INSERT OR IGNORE INTO tiktok_slot_posts (day, slot, kind, mode, status, attempts, created_at, updated_at) VALUES (?, ?, ?, ?, 'claimed', 1, ?, ?)`),
@@ -351,6 +356,10 @@ function createTikTok(opts = {}) {
     recent: raw.prepare('SELECT day, slot, kind, mode, item, caption, status, attempts, error, created_at, updated_at FROM tiktok_slot_posts ORDER BY day DESC, id DESC LIMIT ?'),
     purge: raw.prepare('DELETE FROM tiktok_slot_posts WHERE created_at < ?'),
     purgeLegacy: raw.prepare('DELETE FROM tiktok_posts WHERE created_at < ?'),
+    manGet: raw.prepare('SELECT at FROM tiktok_manual WHERE day = ? AND slot = ?'),
+    manSet: raw.prepare('INSERT OR IGNORE INTO tiktok_manual (day, slot, at) VALUES (?, ?, ?)'),
+    manDel: raw.prepare('DELETE FROM tiktok_manual WHERE day = ? AND slot = ?'),
+    manPurge: raw.prepare('DELETE FROM tiktok_manual WHERE at < ?'),
     stGet: raw.prepare('SELECT v, at FROM tiktok_state WHERE k = ?'),
     stSet: raw.prepare('INSERT INTO tiktok_state (k, v, at) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, at = excluded.at'),
     stClaim: raw.prepare('INSERT OR IGNORE INTO tiktok_state (k, v, at) VALUES (?, ?, ?)'),
@@ -788,6 +797,7 @@ function createTikTok(opts = {}) {
   function claimRow(day, slot = 'ayah') {
     const t = now()
     if (slot === 'ayah' && q.legacy.get(day)) return null
+    if (q.manGet.get(day, slot)) return null                    // sahib əl ilə paylaşıb — ikinci dəfə getməsin
     if (q.claim.run(day, slot, slotKind(slot, day), cfg.mode, t, t).changes === 1) return q.get.get(day, slot)
     const row = q.get.get(day, slot)
     if (!row || !['retry', 'claimed'].includes(row.status)) return null
@@ -820,6 +830,7 @@ function createTikTok(opts = {}) {
         if (!time || authBlocked()) continue
         const sm = toMin(time)
         if (cur < sm || cur > sm + CATCHUP_MIN) continue
+        if (q.manGet.get(t.dateKey, slot)) continue              // əl ilə paylaşılıb
         const done = q.get.get(t.dateKey, slot)
         if (cfg.approval) {
           // Təsdiq axını: heç vaxt avtomatik dərc yoxdur. Yarımçıq qalmış təsdiqli dərc (proses öldü) — yenidən "təsdiq gözləyir".
@@ -913,7 +924,7 @@ function createTikTok(opts = {}) {
       if (!mi) continue
       const row = todayRow(day, slot)
       const legacy = Boolean(row && !row.slot)
-      const approvable = !legacy && (!row || APPROVABLE.includes(row.status))
+      const approvable = !legacy && !q.manGet.get(day, slot) && (!row || APPROVABLE.includes(row.status))
       let caption = row && row.caption ? row.caption : null
       if (!caption && approvable) { try { caption = (await captionFor(day, mi)).caption } catch { caption = null } }
       const ch = choiceOf(day, slot)
@@ -956,6 +967,7 @@ function createTikTok(opts = {}) {
       const mi = mediaInfo(day, slot)
       if (!mi) return { error: 'reel_missing', slot }
       if (ci.maxSec && mi.durationMs / 1000 > ci.maxSec) return { error: 'duration_too_long', slot }
+      if (q.manGet.get(day, slot)) return { error: 'already', slot }
       const row = todayRow(day, slot)
       if (row && (!row.slot || !APPROVABLE.includes(row.status))) return { error: 'already', slot }
       jobs.push({ slot, caption: validCaption(caps[slot]) })
@@ -989,6 +1001,34 @@ function createTikTok(opts = {}) {
     return { ok: true, slots: taken.map((x) => x.slot), run }
   }
 
+  // ── Əl ilə paylaşım (TikTok API-siz; cfg.enabled-dən asılı DEYİL) ──
+  async function manualData() {
+    const day = nowAt(TZ, now()).dateKey
+    const items = await Promise.all(SLOT_KEYS.map(async (slot) => {
+      const mi = mediaInfo(day, slot)
+      const row = todayRow(day, slot)
+      const man = q.manGet.get(day, slot)
+      let caption = null
+      if (mi) { try { caption = (await captionFor(day, mi)).caption } catch (e) { log.warn(`TikTok: ${day} ${slot} — əl ilə paylaşım üçün mətn hazırlanmadı (${(e && e.code) || 'error'})`) } }
+      return {
+        slot, kind: (mi && mi.kind) || slotKind(slot, day), file: mi ? mi.file : null, size: mi ? mi.size : null, durationMs: mi ? mi.durationMs : null,
+        ref: (mi && mi.ref) || null, caption, posted: Boolean(man), postedAt: man ? man.at : null,
+        viaApi: Boolean(row && ['processing', 'sent', 'published'].includes(row.status)),
+      }
+    }))
+    return { day, timezone: TZ, items }
+  }
+  /** "Paylaşdım" işarəsi: yalnız bu gün və ya dünən (gecə yarısı açıq qalmış səhifə). → { ok } | { error } */
+  function setManual({ day, slot, posted } = {}) {
+    if (typeof slot !== 'string' || !SLOT_KEYS.includes(slot)) return { error: 'bad_slot' }
+    if (typeof posted !== 'boolean') return { error: 'bad_param' }
+    const t = now()
+    if (typeof day !== 'string' || ![nowAt(TZ, t).dateKey, nowAt(TZ, t - 864e5).dateKey].includes(day)) return { error: 'bad_day' }
+    if (posted) q.manSet.run(day, slot, t)
+    else q.manDel.run(day, slot)
+    return { ok: true, day, slot, posted }
+  }
+
   /** Saatda bir: gündə bir dəfə token yeniləməsi (refresh zənciri təzə qalsın) + köhnə sətirlər. */
   async function refreshTick() {
     if (!cfg.enabled || authBlocked()) return false
@@ -1002,6 +1042,7 @@ function createTikTok(opts = {}) {
   function purge(t = now()) {
     let n = 0
     try { n += q.purge.run(t - ROW_TTL_MS).changes + q.purgeLegacy.run(t - ROW_TTL_MS).changes } catch (e) { log.error('TikTok purge:', e && e.message) }
+    try { n += q.manPurge.run(t - ROW_TTL_MS).changes } catch { /* */ }
     try { n += q.stPurge.run(t - 3 * 864e5).changes } catch { /* */ }
     return n
   }
@@ -1161,7 +1202,35 @@ function createTikTok(opts = {}) {
     }
     const bodyOf = (req) => (req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {})
 
+    const sendVideo = (req, res, download = false) => {
+      const name = String(req.params.name || '')
+      const m = REEL.VIDEO_MP4_RE.exec(name)
+      if (!m || !(m[2] ? textInfo(m[1], m[2]) : reelInfo(m[1]))) return notFound(res)
+      return res.sendFile(name, {
+        root: cardDir, dotfiles: 'deny', acceptRanges: true, cacheControl: false, etag: true, lastModified: true,
+        headers: {
+          'Content-Type': 'video/mp4', 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff',
+          ...(download ? { 'Content-Disposition': `attachment; filename="muslimscc-${name}"` } : {}),   // name — sərt regex-dən keçib
+        },
+      }, (e) => { if (e && !res.headersSent) notFound(res) })
+    }
+
     r.get('/admin/tiktok', requireAdmin, adminOnly, (req, res) => res.json(status()))
+
+    // Əl ilə paylaşım: TikTok qoşulması / TIKTOK_ENABLED tələb olunmur (yalnız saytın öz faylları), admin+
+    r.get('/admin/tiktok/manual', requireAdmin, adminOnly, async (req, res) => {
+      if (!allow(`ml:${req.adminUser.id}`, 240)) return err(res, 429, 'rate_limited')
+      try { return res.json(await manualData()) } catch (e) {
+        log.error('TikTok manual:', e && (e.code || e.message))
+        return err(res, 500, 'error')
+      }
+    })
+    r.post('/admin/tiktok/manual', requireAdmin, adminOnly, json, (req, res) => {
+      if (!allow(`mt:${req.adminUser.id}`, 120)) return err(res, 429, 'rate_limited')
+      const out = setManual(bodyOf(req))
+      return out.error ? err(res, 400, out.error) : res.json(out)
+    })
+    r.get('/admin/tiktok/manual/video/:name', requireAdmin, adminOnly, (req, res) => sendVideo(req, res, req.query.dl === '1'))
 
     // Bir dəfəlik qoşulma: brauzer naviqasiyası (admin kukisi SameSite=Strict — başqa saytdan keçiddə gəlmir; üstəlik
     // Sec-Fetch-Site: cross-site rədd edilir) → TikTok-un razılıq səhifəsinə 302
@@ -1189,16 +1258,7 @@ function createTikTok(opts = {}) {
       }
     })
     // Videonun önizləməsi (yalnız admin sessiyası; sərt ad regex-i + mövcud, yararlı fayl — qovluq keçidi yoxdur)
-    r.get('/admin/tiktok/video/:name', requireAdmin, adminOnly, superOnly, (req, res) => {
-      if (!cfg.enabled) return notFound(res)
-      const name = String(req.params.name || '')
-      const m = REEL.VIDEO_MP4_RE.exec(name)
-      if (!m || !(m[2] ? textInfo(m[1], m[2]) : reelInfo(m[1]))) return notFound(res)
-      return res.sendFile(name, {
-        root: cardDir, dotfiles: 'deny', acceptRanges: true, cacheControl: false, etag: true, lastModified: true,
-        headers: { 'Content-Type': 'video/mp4', 'Cache-Control': 'no-store, private', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' },
-      }, (e) => { if (e && !res.headersSent) notFound(res) })
-    })
+    r.get('/admin/tiktok/video/:name', requireAdmin, adminOnly, superOnly, (req, res) => (cfg.enabled ? sendVideo(req, res) : notFound(res)))
     // Açıq təsdiq: { confirm: true, slots, captions, choice } → TƏZƏ creator_info ilə yoxlama → Direct Post (arxa planda), 202
     const bigJson = express.json({ limit: '32kb' })
     r.post('/admin/tiktok/publish', requireAdmin, adminOnly, superOnly, bigJson, async (req, res) => {
@@ -1253,7 +1313,7 @@ function createTikTok(opts = {}) {
 
   return {
     enabled: cfg.enabled, config: cfg, router, adminRouter, tick, followTick, refreshTick, purge, postNow, status, reelInfo, mediaInfo, textInfo, captionFor, pendingCount,
-    approvalData, approvePublish, connectUrl, handleCallback, disconnect, ready, cardDir, _q: q, _refresh: refresh, _tokenRecord: tokenRecord,
+    manualData, setManual, approvalData, approvePublish, connectUrl, handleCallback, disconnect, ready, cardDir, _q: q, _refresh: refresh, _tokenRecord: tokenRecord,
   }
 }
 
