@@ -250,7 +250,6 @@ const P = {
   // Vərəq çevrilir (mushafda vərəq səsi): açıq səhifə + qalxan künc
   pageTurn: <><path d="M5.5 3.5h9l4 4v13h-13z" /><path d="M14.5 3.5v4h4" /><path d="M8.5 12.5c1.8-.8 3.7-.8 5.5 0M8.5 16c1.2-.5 2.5-.5 3.7 0" /></>,
   // Tam ekran (kinetik ayə görünüşü)
-  expand: <><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></>,
   film: <><rect x="3.5" y="4" width="17" height="16" rx="2.5" /><path d="M7.5 4v16M16.5 4v16M3.5 9h4M3.5 15h4M16.5 9h4M16.5 15h4" /></>,
   leaf: <><path d="M5 19c0-8.5 5-13.5 14.5-14 .3 9.3-4.5 14.5-12.5 14.5z" /><path d="M5 19.5c2.5-4.5 5.5-7.5 9-9.5" /></>,
   bolt: <path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" />,
