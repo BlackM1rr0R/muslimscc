@@ -25,7 +25,7 @@ export const MT_LABEL = {
 // Əlavə dilin öz AI tərcüməsi (ərəbcədən) public/data/hadith-mt/<dil>.json-dadır: { src: 'ai', label, t: { id: mətn } }
 // (scripts/build-hadith-mt.mjs --extra). Dil YALNIZ fayl repoya düşəndən sonra MT2_LANGS-ə əlavə olunur (əks halda
 // brauzer mövcud olmayan faylı istəyərdi). Siyahıda olmayan əlavə dil əvvəlki kimidir: ingiliscə AI tərcüməsi + etiket.
-export const MT2_LANGS = []
+export const MT2_LANGS = ['bn', 'de', 'es', 'fa', 'fr', 'ha', 'hi', 'id', 'ms', 'pt', 'sw', 'ur']
 // Faylın etiketi (həmin dildə) — yüklənəndə qeyd olunur (utils/hadithData.js); qeyd olunmayıbsa ingiliscə etiket
 const MT2_LABEL = {}
 export function setMtLabel(lang, text, langs = MT2_LANGS) {

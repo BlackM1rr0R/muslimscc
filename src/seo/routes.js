@@ -76,10 +76,14 @@ export function hadithIndexLangs(id) {
 const hadithLangs = (key, param) => (key === 'hadith' && param != null && param !== '' ? hadithIndexLangs(param) : null)
 /** hreflang / sitemap dilləri — səhifə (və detal parametri) üçün */
 export const seoLangsFor = (key, param) => onlyLangs(key, param) || hadithLangs(key, param) || (isCoreDetail(key, param) ? LANGS : langsFor(key))
-/** Detalın bu dil versiyası indekslənmirmi? (hədis — tərcüməsiz dil; robots noindex, hreflang yoxdur) */
+/**
+ * Detalın bu dil versiyası indekslənmirmi? (hədis — tərcüməsiz dil; robots noindex, hreflang yoxdur)
+ * Əlavə dildə hədis HƏMİŞƏ noindex: canonical onsuz da /en-dir, səhifədə isə həmin dilin AI tərcüməsi ola bilər
+ * (II mərhələ, public/data/hadith-mt) — AI tərcüməli versiya indekslənmir (sahibin qərarı, 2026-12-14).
+ */
 export const detailNoindex = (key, lang, param) => {
   const h = hadithLangs(key, param)
-  return !!h && LANGS.includes(lang) && !h.includes(lang)
+  return !!h && (LANGS.includes(lang) ? !h.includes(lang) : true)
 }
 /** canonical-ın dili: əlavə dildə əsas-məzmunlu detal → ingiliscə səhifə; tək dilli detal → həmin dil */
 export const canonicalLang = (key, lang, param) => {

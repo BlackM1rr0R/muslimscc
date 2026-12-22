@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 // Hədislərin AI tərcüməsi — II mərhələ (44 əlavə dil) hazırlığı: birləşmə, etiket, iş qovluğu, yoxlama
 import { describe, it, expect } from 'vitest'
 import { MT2_LANGS, MT_LABEL, mergeExtraList, mtLabel, mtLabelLang, setMtLabel, hadithTr } from '../../src/utils/hadithMt.js'
@@ -25,18 +26,32 @@ describe('mergeExtraList', () => {
 })
 
 describe('etiket', () => {
-  it('hazırda heç bir dil aktiv deyil (fayllar hələ yoxdur — 404 olmasın)', () => {
-    expect(MT2_LANGS).toEqual([])
+  it('hər aktiv dilin faylı var: öz etiketi, ərəbcədən AI tərcüməsi, boş mətn yox (404 olmasın)', () => {
+    for (const l of MT2_LANGS) {
+      const f = `public/data/hadith-mt/${l}.json`
+      expect(fs.existsSync(f), f).toBe(true)
+      const d = JSON.parse(fs.readFileSync(f, 'utf8'))
+      expect(d.src, l).toBe('ai')
+      expect(d.from, l).toBe('ar')
+      expect(d.label.trim(), l).not.toBe('')
+      expect(d.label, l).not.toBe(MT_LABEL.en)
+      const t = Object.values(d.t)
+      expect(t.length, l).toBeGreaterThan(300)
+      for (const x of t) expect(x.trim() && !/[<>]/.test(x), `${l}: ${x.slice(0, 40)}`).toBeTruthy()
+    }
+    // faylı olan, amma siyahıda olmayan dil — unudulub
+    const files = fs.readdirSync('public/data/hadith-mt').map(f => f.replace(/\.json$/, ''))
+    expect(files.sort()).toEqual([...MT2_LANGS].sort())
   })
   it('qeyd olunmayan əlavə dil — ingiliscə etiket', () => {
-    expect(mtLabel('de')).toBe(MT_LABEL.en)
-    expect(mtLabelLang('de')).toBe('en')
+    expect(mtLabel('xx')).toBe(MT_LABEL.en)
+    expect(mtLabelLang('xx')).toBe('en')
     expect(mtLabel('ar')).toBe('')
     expect(mtLabel('az')).toBe(MT_LABEL.az)
   })
   it('setMtLabel yalnız aktiv dildə işləyir', () => {
-    setMtLabel('fr', 'Traduction IA — l’original est en arabe')      // aktiv deyil — heç nə
-    expect(mtLabel('fr')).toBe(MT_LABEL.en)
+    setMtLabel('xx', 'XX AI')      // aktiv deyil — heç nə
+    expect(mtLabel('xx')).toBe(MT_LABEL.en)
     setMtLabel('sv', 'AI-översättning — originalet är på arabiska', ['sv'])
     expect(mtLabel('sv')).toBe('AI-översättning — originalet är på arabiska')
     expect(mtLabelLang('sv')).toBe('sv')
