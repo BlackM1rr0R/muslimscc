@@ -28,6 +28,7 @@ import SurahArt from '../components/quran/SurahArt'
 import UnwanFrame from '../components/quran/UnwanFrame'
 import { atmosSceneOf } from '../data/surahAtmosphere'
 import { readAtmosOn, writeAtmosOn } from '../utils/quranAtmos'
+import { readCandleOn, writeCandleOn, CANDLE_LABELS } from '../utils/candleLight'
 // Batch Q: məlumatdan doğan rozet, kart dalğası, infoqrafika, gecə səması (lazy — components/quran/viz)
 import useSurahGridFx from '../components/quran/viz/useSurahGridFx'
 import { REVELATION_ORDER } from '../data/surahRevelation'
@@ -625,6 +626,8 @@ const warmReader = () => {
   return readerWarm
 }
 const SurahNightSky = lazy(() => import('../components/quran/viz/SurahNightSky'))
+// Şam işığı (gecə oxusu) — yalnız açılanda yüklənir
+const CandleLight = lazy(() => import('../components/quran/CandleLight'))
 // Surə atmosferi — yalnız səhnəsi olan surədə və seçim açıq olanda yüklənir
 const SurahAtmosphere = lazy(() => import('../components/quran/SurahAtmosphere'))
 const ATMOS_LABELS = {
@@ -1459,6 +1462,10 @@ export default function QuranPage() {
   const [atmosOn, setAtmosOn] = useState(true)
   useEffect(() => { setAtmosOn(readAtmosOn()) }, [])
   const toggleAtmos = useCallback(() => { haptic(); const next = !atmosOn; writeAtmosOn(next); setAtmosOn(next) }, [atmosOn])
+  // Şam işığı: susmaya görə sönülü; seçim mount-dan SONRA oxunur (prerender ilə eyni ilk render)
+  const [candleOn, setCandleOn] = useState(false)
+  useEffect(() => { setCandleOn(readCandleOn()) }, [])
+  const toggleCandle = useCallback(() => { haptic(); const next = !candleOn; writeCandleOn(next); setCandleOn(next) }, [candleOn])
   const shareAyah = useCallback(async (verse) => {
     haptic()
     const sNum = selectedRef.current
@@ -1722,9 +1729,15 @@ export default function QuranPage() {
     const hasAtmos = !!atmosSceneOf(selected)
     const showAtmos = hasAtmos && atmosOn && ready
     const al = pickUi(ATMOS_LABELS, lang)
+    const candleL = pickUi(CANDLE_LABELS, lang)
     return (
       <div className={`quran-reader${showAtmos ? ' has-atmos' : ''}${parCols ? ' is-parallel' : ''}`} ref={readerRef}>
         {showAtmos && <Suspense fallback={null}><SurahAtmosphere key={selected} n={selected} /></Suspense>}
+        {candleOn && ready && (
+          <Suspense fallback={null}>
+            <CandleLight key={selected} rootRef={listRef} itemSelector="[data-ayah]" activeSelector=".ayah-card.is-playing" raise />
+          </Suspense>
+        )}
         <div className="reader-toolbar" ref={toolbarRef}>
           <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm reader-back" onClick={closeReader}>
             <DirArrow back /> {stripArrows(t.backBtn)}
@@ -1766,6 +1779,11 @@ export default function QuranPage() {
                 <Icon name="sparkle" size={16} /><span className="ctrl-memo__label">{al.label}</span>
               </button>
             )}
+            {/* Şam işığı — gecə oxusu: kənarlar qaralır, oxunan / ortadakı ayə isti işıqda (CandleLight) */}
+            <button type="button" className={`ctrl-btn ctrl-memo ctrl-candle ${candleOn ? 'active' : ''}`} aria-pressed={candleOn}
+              disabled={!ready} title={candleL.hint} aria-label={`${candleL.label} — ${candleL.hint}`} onClick={toggleCandle} data-testid="candle-toggle">
+              <Icon name="candle" size={16} /><span className="ctrl-memo__label">{candleL.label}</span>
+            </button>
             {/* dir="ltr": ərəbcədə "A−" bidi qaydası ilə "−A" kimi görünürdü.
                 Həddə çatanda düymə söndürülür (əvvəl basılırdı, heç nə olmurdu) */}
             {/* Əlçatan ad görünən yazını da daşıyır (WCAG 2.5.3 "Label in Name" —

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AmbientSound from '../components/AmbientSound'
 import HeroOrnament from '../components/HeroOrnament'
@@ -24,6 +24,10 @@ import useMushafCurl from '../components/quran/useMushafCurl'
 import { recordAyahs, pageAyahs } from '../utils/quranLife'
 import MushafRecite from '../components/quran/MushafRecite'
 import { MushafSheet, useMushafPage } from '../components/quran/MushafSheet'
+import { readPageSound, writePageSound, playPageTurn } from '../utils/pageTurnSound'
+import { readCandleOn, writeCandleOn, CANDLE_LABELS } from '../utils/candleLight'
+// Şam işığı qatı — yalnız açılanda yüklənir
+const CandleLight = lazy(() => import('../components/quran/CandleLight'))
 
 // v3: hero rəqəmləri və "Mushafın quruluşu" bölməsi.
 // 604 səhifə / 30 cüz — src/data/mushafIndex.js; 60 hizb, 240 rübʿ — ənənəvi bölgü
@@ -56,6 +60,14 @@ const MP_TXT = {
     { i: 'touch', t: { az: '«Söz-söz» rejimində sözə toxunun: tərcümə, oxunuş və kök açılır.', en: 'In “Word by word” mode tap a word: translation, transliteration and root open.', ru: 'В режиме «Пословно» нажмите на слово: откроются перевод, транслитерация и корень.', ar: 'في وضع «كلمة كلمة» اضغط على الكلمة لترى معناها ونطقها وجذرها.', tr: '“Kelime kelime” modunda kelimeye dokunun: anlamı, okunuşu ve kökü açılır.' } },
     { i: 'hifz', t: { az: 'Son açdığınız səhifə yadda qalır — növbəti dəfə oradan davam edin.', en: 'The last page you opened is remembered — continue from there next time.', ru: 'Последняя открытая страница запоминается — в следующий раз продолжите с неё.', ar: 'تُحفظ آخر صفحة فتحتها لتكمل منها لاحقًا.', tr: 'Son açtığınız sayfa hatırlanır — bir dahaki sefere oradan devam edin.' } },
   ],
+}
+// Vərəq səsi çipi (utils/pageTurnSound)
+const PAGE_SOUND_L = {
+  az: { label: 'Vərəq səsi', hint: 'Vərəq çevriləndə yumşaq kağız səsi (cihazda yaradılır)' },
+  en: { label: 'Page-turn sound', hint: 'A soft paper sound when a page turns (made on the device)' },
+  ru: { label: 'Звук страницы', hint: 'Мягкий шелест бумаги при перелистывании (создаётся на устройстве)' },
+  tr: { label: 'Sayfa sesi', hint: 'Sayfa çevrilince yumuşak kâğıt sesi (cihazda üretilir)' },
+  ar: { label: 'صوت تقليب الصفحة', hint: 'صوت ورق خفيف عند تقليب الصفحة (يُولَّد على الجهاز)' },
 }
 const pk = (o, lang) => (o == null ? '' : typeof o === 'string' ? o : (o[lang] !== undefined ? o[lang] : o.az))
 
@@ -333,6 +345,18 @@ export default function MushafPage() {
   const [inputErr, setInputErr] = useState(false)
   const stageRef = useRef(null)
   const statusRef = useRef(null)
+  // Vərəq səsi və şam işığı — cihaz seçimləri; prerender ilə eyni ilk render üçün mount-dan SONRA oxunur
+  const [pageSound, setPageSound] = useState(false)
+  const [candle, setCandle] = useState(false)
+  const pageSoundRef = useRef(false)
+  pageSoundRef.current = pageSound
+  useEffect(() => { setPageSound(readPageSound()); setCandle(readCandleOn()) }, [])
+  const togglePageSound = () => {
+    const v = !pageSound
+    writePageSound(v); setPageSound(v)
+    if (v) playPageTurn()   // açanda nümunə (istifadəçi jesti — AudioContext açılır)
+  }
+  const toggleCandle = () => { const v = !candle; writeCandleOn(v); setCandle(v); haptic() }
 
   // URL (?p=) → səhifə (Geri/İrəli düymələri, link)
   useEffect(() => {
@@ -341,12 +365,14 @@ export default function MushafPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search])
 
-  const goTo = useCallback((p, { instant = false } = {}) => {
+  const goTo = useCallback((p, { instant = false, speed = 0 } = {}) => {
     const n = clampPage(p)
     setSel(null)
     // instant: vərəq artıq barmaqla çevrilib — ikinci (düymə) animasiyası olmasın
     setTurn(instant ? '' : n > page ? 'next' : n < page ? 'prev' : '')
-    if (n !== page) playSound('page')
+    // Vərəq səsi seçilibsə — yalnız o (ümumi "Səs" çipinin vərəq səsi ilə ikiqat çalınmır).
+    // Barmaqla çevirmədə goTo vərəq yerinə oturanda çağırılır — səs çevrilmənin sonundadır
+    if (n !== page) { if (pageSoundRef.current) playPageTurn(speed); else playSound('page') }
     setPage(n)
     const search = `?p=${n}`
     if (window.location.search !== search) {
@@ -408,7 +434,7 @@ export default function MushafPage() {
     stageRef, spread, reduced,
     canNext: pR < lastStart, canPrev: pR > 1,
     onBegin: (dir, box) => { setSel(null); setCurl({ dir, box }) },
-    onCommit: (dir) => { setCurl(null); goTo(curlTarget(dir), { instant: !reduced }); haptic(10) },
+    onCommit: (dir, speed) => { setCurl(null); goTo(curlTarget(dir), { instant: !reduced, speed }); haptic(10) },
     onCancel: () => setCurl(null),
   })
   // Qat altındakı (under) və qanadın arxasındakı (back) səhifələr:
@@ -527,6 +553,14 @@ export default function MushafPage() {
                 <Icon name="group" size={16} /> {L.together}
               </a>
               <SoundToggle lang={lang} />
+              <button type="button" className="ui-chip" aria-pressed={pageSound} onClick={togglePageSound}
+                title={pickUi(PAGE_SOUND_L, lang, 'en').hint} data-testid="mp-page-sound">
+                <Icon name="pageTurn" size={16} /> {pickUi(PAGE_SOUND_L, lang, 'en').label}
+              </button>
+              <button type="button" className="ui-chip" aria-pressed={candle} onClick={toggleCandle}
+                title={pickUi(CANDLE_LABELS, lang, 'en').hint} data-testid="candle-toggle">
+                <Icon name="candle" size={16} /> {pickUi(CANDLE_LABELS, lang, 'en').label}
+              </button>
               <AmbientSound lang={lang} />
               {wide && (
                 <button type="button" className="ui-chip" aria-pressed={prefs.spread} onClick={() => togglePref('spread')}>
@@ -609,6 +643,11 @@ export default function MushafPage() {
           </div>
 
           <p className="mp-source">{L.source}</p>
+          {candle && (
+            <Suspense fallback={null}>
+              <CandleLight rootRef={stageRef} itemSelector=".mp-line" activeSelector=".mp-word.is-rc-word" />
+            </Suspense>
+          )}
         </div>
       </div>
 

@@ -241,6 +241,12 @@ const P = {
   link: <><path d="M10 14a4 4 0 0 0 5.7 0l3.2-3.2a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3.2 3.2a4 4 0 0 0 5.7 5.7l1-1" /></>,
   image: <><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="m20.5 16-4.5-4.5-8.5 8" /></>,
   volume: <><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.2 6.3a8.3 8.3 0 0 1 0 11.4" /></>,
+  // Şam (gecə oxusu — CandleLight): alov + şam gövdəsi + altlıq
+  candle: <><path d="M12 2.8c1.6 1.8 2.3 3.1 2.3 4.3a2.3 2.3 0 0 1-4.6 0c0-1.2.7-2.5 2.3-4.3z" /><path d="M12 9.4v1.1" /><rect x="9" y="10.5" width="6" height="8.5" rx="1" /><path d="M6 21h12" /></>,
+  // Vərəq çevrilir (mushafda vərəq səsi): açıq səhifə + qalxan künc
+  pageTurn: <><path d="M5.5 3.5h9l4 4v13h-13z" /><path d="M14.5 3.5v4h4" /><path d="M8.5 12.5c1.8-.8 3.7-.8 5.5 0M8.5 16c1.2-.5 2.5-.5 3.7 0" /></>,
+  // Tam ekran (kinetik ayə görünüşü)
+  expand: <><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></>,
   film: <><rect x="3.5" y="4" width="17" height="16" rx="2.5" /><path d="M7.5 4v16M16.5 4v16M3.5 9h4M3.5 15h4M16.5 9h4M16.5 15h4" /></>,
   leaf: <><path d="M5 19c0-8.5 5-13.5 14.5-14 .3 9.3-4.5 14.5-12.5 14.5z" /><path d="M5 19.5c2.5-4.5 5.5-7.5 9-9.5" /></>,
   bolt: <path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" />,

@@ -35,7 +35,7 @@ export const PERSONAL_PREFERENCE_KEYS = [
   'mushaf_last_page', 'nawawi40_last_v1', 'hisn_last_v1', 'hadithlib_last_v1', 'hajjguide:last',
   // Quran / hədis oxu ayarları
   'quran_translation', 'quran_tafsir', 'quran_tafsir_compare', 'quran_font_scale', 'quran_parallel',
-  'quran_compare', 'quran_atmos', 'quran_breath', 'mushaf_prefs', 'mushaf_recite_auto',
+  'quran_compare', 'quran_atmos', 'quran_breath', 'quran_candle', 'mushaf_prefs', 'mushaf_recite_auto', 'mushaf_page_sound',
   'hadithlib_tr_v1', 'hadeethenc_clang_v1', 'nawawi40_fs_v1', 'learn:fontScale', 'qm_paper_prefs',
   // namaz vaxtları və görünüş
   'muslim_cc_selected_city', 'muslim_cc_custom_city', 'muslim_cc_recent_cities', 'muslim_cc_ptheme',

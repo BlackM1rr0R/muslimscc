@@ -11,12 +11,19 @@
 // • Vurğu rAF ilə audio.currentTime-dan; sözə toxunuş — həmin sözdən oxu.
 // • Səs dalğası yalnız oxunarkən (transform: scaleY), dayananda dayanır.
 // • Esc / "Bağla" — səs dayanır. Stillər: src/styles/KaraokeAyah.css
+// • "Tam ekran" (kinetik görünüş): canlı səma fonunda (html[data-sky], QuranZen-in .qz-sky qatı)
+//   ayənin Uthmani sözləri qiraətlə bir-bir görünür (opacity + scale; "bulanıqdan" keçid — sözün
+//   aria-hidden surəti text-shadow ilə, yalnız opacity dəyişir). Vaxt və səs — eyni audio/rAF;
+//   heç nə yenidən yüklənmir. Mətn API-dən gəldiyi kimidir (dəyişdirilmir). Tərcümə (varsa) son
+//   sözdə görünür. Hərəkəti azalt: sözlər yerində durur, yalnız oxunan vurğulanır. Esc — tam ekrandan çıx.
 // ═══════════════════════════════════════════════════════
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '../Icon'
-import { buildKaraoke, wordAt } from '../../utils/karaoke'
+import { buildKaraoke, wordAt, kineticState, kineticSize, kineticShowTranslation } from '../../utils/karaoke'
+import { useReduced } from '../../motion/reduced'
 import { canRecordVideo, recordAyahVideo } from '../../utils/ayahVideo'
+import '../../styles/QuranZen.css'
 import '../../styles/KaraokeAyah.css'
 import { pickUi } from '../../utils/uiText'
 
@@ -40,6 +47,16 @@ const T = {
   ar: { title: 'التلاوة كلمةً كلمة', reciter: 'مشاري العفاسي', play: 'استمع', pause: 'إيقاف', again: 'من البداية', close: 'إغلاق', loading: 'جارٍ التحميل…', err: 'تعذّر تحميل توقيت الكلمات. تحقّق من الاتصال وحاول مجددًا.', hint: 'المس كلمة لتبدأ التلاوة منها', src: 'توقيت الكلمات: Quran.com' },
 }
 
+// Kinetik tam ekran
+const KIN = {
+  az: { open: 'Tam ekran', hint: 'Sözlər qiraətlə bir-bir görünür', exit: 'Tam ekrandan çıx', label: 'Ayə tam ekranda' },
+  en: { open: 'Full screen', hint: 'Words appear one by one with the recitation', exit: 'Exit full screen', label: 'Verse in full screen' },
+  ru: { open: 'Во весь экран', hint: 'Слова появляются одно за другим вместе с чтением', exit: 'Выйти из полноэкранного режима', label: 'Аят во весь экран' },
+  tr: { open: 'Tam ekran', hint: 'Kelimeler tilavetle birlikte tek tek belirir', exit: 'Tam ekrandan çık', label: 'Ayet tam ekranda' },
+  ar: { open: 'ملء الشاشة', hint: 'تظهر الكلمات واحدةً تلو الأخرى مع التلاوة', exit: 'الخروج من ملء الشاشة', label: 'الآية بملء الشاشة' },
+}
+const STARS = Array.from({ length: 28 }, (_, i) => ({ left: `${(i * 37) % 100}%`, top: `${(i * 23) % 72}%`, '--d': `${(i % 7) * 0.6}s` }))
+
 export default function KaraokeAyah({ surah, ayah, lang = 'az', translation = '', onClose }) {
   const t = pickUi(T, lang)
   const v = pickUi(VID, lang)
@@ -49,6 +66,14 @@ export default function KaraokeAyah({ surah, ayah, lang = 'az', translation = ''
   const [cur, setCur] = useState(-1)
   const audioRef = useRef(null)
   const closeRef = useRef(null)
+  const k = pickUi(KIN, lang)
+  const reduced = useReduced()
+  const [kin, setKin] = useState(false)
+  const kinRef = useRef(false)
+  kinRef.current = kin
+  const kinBtnRef = useRef(null)
+  const kinExitRef = useRef(null)
+  const kinStageRef = useRef(null)
 
   useEffect(() => {
     const key = `${surah}:${ayah}`
@@ -79,7 +104,11 @@ export default function KaraokeAyah({ surah, ayah, lang = 'az', translation = ''
 
   useEffect(() => {
     closeRef.current?.focus()
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    // Esc: tam ekran açıqdırsa — əvvəlcə ondan çıx
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      if (kinRef.current) { e.preventDefault(); setKin(false); requestAnimationFrame(() => kinBtnRef.current?.focus()) } else onClose()
+    }
     window.addEventListener('keydown', onKey)
     const a = audioRef.current
     return () => { window.removeEventListener('keydown', onKey); try { a?.pause() } catch { /* yox */ } }
@@ -95,11 +124,31 @@ export default function KaraokeAyah({ surah, ayah, lang = 'az', translation = ''
     const a = audioRef.current
     if (state === 'playing') { a?.pause(); setState('paused') } else play()
   }
+  const again = () => { setCur(-1); play(0) }
+  // Tam ekran: açanda qiraət başlayır (dayanıbsa davam edir, bitibsə əvvəldən)
+  const openKin = () => {
+    setKin(true)
+    if (state === 'playing' || !data) return
+    // Bitibsə və ya heç başlamayıbsa — əvvəldən, yarıda dayanıbsa — davam
+    if (cur < 0 || cur >= data.words.length) again(); else play()
+  }
+  const closeKin = () => { setKin(false); requestAnimationFrame(() => kinBtnRef.current?.focus()) }
+  useEffect(() => {
+    if (!kin) return
+    kinExitRef.current?.focus()
+  }, [kin])
+  // Uzun ayə: oxunan söz görünən yerdə qalsın (yalnız səhnə daşırsa; söz başına bir oxu)
+  useEffect(() => {
+    if (!kin) return
+    const st = kinStageRef.current
+    if (!st || st.scrollHeight <= st.clientHeight + 2) return
+    st.querySelector('.kar-kin__w.is-on')?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+  }, [kin, cur, reduced])
 
   return createPortal(
     <div className="kar" role="dialog" aria-modal="true" aria-labelledby="kar-title" data-testid="karaoke"
       onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="kar__card">
+      <div className="kar__card" inert={kin ? '' : undefined} aria-hidden={kin || undefined}>
         <header className="kar__head">
           <div>
             <h2 id="kar-title" className="kar__title">{t.title}</h2>
@@ -127,8 +176,11 @@ export default function KaraokeAyah({ surah, ayah, lang = 'az', translation = ''
               <button type="button" className="ui-btn ui-btn--primary" onClick={toggle} data-testid="karaoke-play">
                 <Icon name={state === 'playing' ? 'pause' : 'play'} className="ui-btn__icon" /> {state === 'playing' ? t.pause : t.play}
               </button>
-              <button type="button" className="ui-btn ui-btn--ghost" onClick={() => { setCur(-1); play(0) }}>
+              <button type="button" className="ui-btn ui-btn--ghost" onClick={again}>
                 <Icon name="refresh" className="ui-btn__icon" /> {t.again}
+              </button>
+              <button type="button" ref={kinBtnRef} className="ui-btn ui-btn--secondary" onClick={openKin} title={k.hint} data-testid="karaoke-kinetic-open">
+                <Icon name="expand" className="ui-btn__icon" /> {k.open}
               </button>
               {canRecordVideo() && (
                 <button type="button" className="ui-btn ui-btn--secondary" disabled={typeof vid === 'number'} data-testid="karaoke-video"
@@ -160,6 +212,47 @@ export default function KaraokeAyah({ surah, ayah, lang = 'az', translation = ''
           </>
         )}
       </div>
+
+      {kin && data && (
+        <div className={`kar-kin${reduced ? ' is-still' : ''}`} role="group" aria-label={k.label} data-testid="karaoke-kinetic" data-size={kineticSize(data.words.length)}>
+          <div className="qz-sky kar-kin__sky" aria-hidden="true">
+            <div className="qz-stars">{STARS.map((st, i) => <i key={i} style={st} />)}</div>
+            <div className="qz-glow" />
+          </div>
+          <header className="kar-kin__top">
+            <span className="kar-kin__ref"><span className="ui-num">{surah}:{ayah}</span> · {t.reciter}</span>
+            <button type="button" ref={kinExitRef} className="qz-x" onClick={closeKin} aria-label={k.exit} title={k.exit} data-testid="karaoke-kinetic-exit">
+              <Icon name="close" size={18} />
+            </button>
+          </header>
+          <div className="kar-kin__stage" ref={kinStageRef}>
+            <div className="kar-kin__inner">
+              <p className={`kar-kin__ayah ui-arabic${cur < 0 && state !== 'playing' ? ' is-idle' : ''}`} lang="ar" dir="rtl">
+                {data.words.map((w, i) => (
+                  <span key={w.pos}>
+                    {i > 0 ? ' ' : null}
+                    <span className={`kar-kin__w is-${kineticState(i, cur)}`} style={{ '--i': i % 6 }}>
+                      <span className="kar-kin__blur" aria-hidden="true">{w.text}</span>
+                      <span className="kar-kin__t">{w.text}</span>
+                    </span>
+                  </span>
+                ))}
+              </p>
+              {translation && lang !== 'ar' && (
+                <p className={`kar-kin__tr${reduced || kineticShowTranslation(cur, data.words.length) ? ' is-shown' : ''}`}>{translation}</p>
+              )}
+            </div>
+          </div>
+          <footer className="kar-kin__foot">
+            <button type="button" className="qz-btn" onClick={again} aria-label={t.again} title={t.again}>
+              <Icon name="refresh" size={20} />
+            </button>
+            <button type="button" className="qz-play" onClick={toggle} aria-label={state === 'playing' ? t.pause : t.play} data-testid="karaoke-kinetic-play">
+              <Icon name={state === 'playing' ? 'pause' : 'play'} size={28} />
+            </button>
+          </footer>
+        </div>
+      )}
     </div>,
     document.body,
   )

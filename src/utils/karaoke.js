@@ -27,3 +27,20 @@ export function wordAt(words, ms) {
   return cur
 }
 
+
+// ── Kinetik tam ekran (KaraokeAyah → "Tam ekran"): sözlər qiraətlə bir-bir görünür ──
+
+/** Sözün vəziyyəti: 'done' (oxunub), 'on' (indi oxunur), 'next' (hələ gəlməyib) */
+export function kineticState(i, cur) {
+  return i < cur ? 'done' : i === cur ? 'on' : 'next'
+}
+
+/** Söz sayı → ölçü pilləsi (uzun ayə ekrana sığsın): 'xl' ≤ 8, 'l' ≤ 20, 'm' ≤ 45, 's' */
+export function kineticSize(n) {
+  return n <= 8 ? 'xl' : n <= 20 ? 'l' : n <= 45 ? 'm' : 's'
+}
+
+/** Tərcümə sətri nə vaxt görünür: son söz başlayanda (və ya ayə bitəndə) */
+export function kineticShowTranslation(cur, count) {
+  return count > 0 && cur >= count - 1
+}

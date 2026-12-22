@@ -24,7 +24,8 @@ const relRect = (el, base) => {
 }
 
 /**
- * opts: { stageRef, spread, canNext, canPrev, reduced, onBegin(dir, box), onCommit(dir), onCancel() }
+ * opts: { stageRef, spread, canNext, canPrev, reduced, onBegin(dir, box), onCommit(dir, speed), onCancel() }
+ * speed — buraxılan anın sürəti (px/ms, mütləq qiymət; vərəq səsi üçün — utils/pageTurnSound)
  * Layer ref-ləri (under, flap, shade, gloss) — refs obyektində; onBegin-dən sonra
  * React layer-i qurur, birinci rAF kadrı onları tapır.
  */
@@ -63,7 +64,7 @@ export default function useMushafCurl(opts) {
     g.current = null
     if (raf.current) { cancelAnimationFrame(raf.current); raf.current = 0 }
     if (!s) return
-    if (complete) o.current.onCommit(s.dir)
+    if (complete) o.current.onCommit(s.dir, Math.abs(s.v0 || 0))
     else o.current.onCancel()
   }, [])
 
@@ -72,6 +73,7 @@ export default function useMushafCurl(opts) {
     const s = g.current
     if (!s) return
     s.anim = true
+    s.v0 = v0
     if (o.current.reduced || !s.box) { finish(complete); return }
     const target = complete ? { x: s.o.x + s.dir * 2 * s.box.leaf.w, y: s.o.y } : { x: s.o.x, y: s.o.y }
     // Atma sürəti yayın başlanğıc sürəti olur (yalnız hərəkət istiqamətinə uyğundursa)

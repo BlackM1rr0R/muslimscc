@@ -31,3 +31,28 @@ describe('wordAt', () => {
     expect(wordAt(words, 9000)).toBe(3)
   })
 })
+
+// Kinetik tam ekran (KaraokeAyah → "Tam ekran")
+import { kineticState, kineticSize, kineticShowTranslation } from '../../src/utils/karaoke'
+describe('kinetik görünüş', () => {
+  it('sözün vəziyyəti', () => {
+    expect(kineticState(0, -1)).toBe('next')
+    expect(kineticState(2, 2)).toBe('on')
+    expect(kineticState(1, 2)).toBe('done')
+    expect(kineticState(3, 2)).toBe('next')
+  })
+  it('ölçü pilləsi söz sayına görə', () => {
+    expect(kineticSize(4)).toBe('xl')
+    expect(kineticSize(8)).toBe('xl')
+    expect(kineticSize(9)).toBe('l')
+    expect(kineticSize(45)).toBe('m')
+    expect(kineticSize(128)).toBe('s')
+  })
+  it('tərcümə son sözdə və ayə bitəndə görünür', () => {
+    expect(kineticShowTranslation(-1, 5)).toBe(false)
+    expect(kineticShowTranslation(3, 5)).toBe(false)
+    expect(kineticShowTranslation(4, 5)).toBe(true)
+    expect(kineticShowTranslation(5, 5)).toBe(true)
+    expect(kineticShowTranslation(0, 0)).toBe(false)
+  })
+})

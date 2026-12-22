@@ -27,3 +27,49 @@
   html:not(.a11y-reduce-motion) .kar__wave.is-playing i { animation: kar-wave 900ms ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -73ms); }
 }
 @keyframes kar-wave { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+
+/* ══ Kinetik tam ekran ("Tam ekran"): sözlər qiraətlə bir-bir görünür ══
+   Fon — QuranZen-in canlı səma qatı (.qz-sky, html[data-sky]); keçidlər yalnız opacity/transform.
+   "Bulanıqdan" görünmə: sözün aria-hidden surəti (.kar-kin__blur) — rəngsiz hərf + text-shadow
+   (statik bulanıq), görünəndə yalnız onun opacity-si sönür. */
+/* --qz-dim: QuranZen-in gecə qaralması (.qz-sky::after) burada yoxdur — təyin olunmasa qat qapqara olur */
+.kar-kin { --qz-dim: 0; position: fixed; inset: 0; z-index: 1; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  color: #fff8e6; overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.kar-kin__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 6px; }
+.kar-kin__ref { font-size: .85rem; color: rgba(255, 248, 230, .82); }
+.kar-kin__stage { overflow-y: auto; overscroll-behavior: contain; display: grid; padding: 12px clamp(16px, 5vw, 56px); }
+.kar-kin__inner { margin: auto; width: 100%; max-width: 1000px; display: grid; gap: clamp(16px, 3vh, 28px); text-align: center; }
+.kar-kin__ayah { margin: 0; font-family: var(--font-arabic); line-height: 2; text-align: center; color: #fff8e6;
+  font-size: clamp(2.2rem, 1.2rem + 5vw, 4.6rem); }
+.kar-kin[data-size="l"] .kar-kin__ayah { font-size: clamp(1.9rem, 1.1rem + 3.6vw, 3.6rem); }
+.kar-kin[data-size="m"] .kar-kin__ayah { font-size: clamp(1.6rem, 1rem + 2.6vw, 2.8rem); }
+.kar-kin[data-size="s"] .kar-kin__ayah { font-size: clamp(1.35rem, .95rem + 1.6vw, 2.1rem); line-height: 1.9; }
+.kar-kin__w { position: relative; display: inline-block; padding: 0 .06em; transform-origin: 50% 60%;
+  transition: opacity .5s cubic-bezier(.22, 1, .36, 1), transform .6s cubic-bezier(.22, 1, .36, 1); }
+.kar-kin__t { position: relative; transition: color .3s ease; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
+.kar-kin__blur { position: absolute; inset: 0; padding: inherit; color: transparent; text-shadow: 0 0 .22em rgba(255, 236, 190, .95);
+  opacity: 0; pointer-events: none; transition: opacity .55s ease; }
+/* hələ gəlməyib: görünmür, bir az kiçik və aşağıda */
+.kar-kin__w.is-next { opacity: 0; transform: translate3d(0, .25em, 0) scale(.82); }
+.kar-kin__w.is-next .kar-kin__blur { opacity: 1; }
+/* dayanıb, heç oxunmayıb — ayə solğun kölgə kimi görünür (boş ekran olmasın) */
+.kar-kin__ayah.is-idle .kar-kin__w.is-next { opacity: .28; transform: none; }
+.kar-kin__w.is-on { opacity: 1; transform: scale(1.08); }
+.kar-kin__w.is-on .kar-kin__t { color: #ffd77a; text-shadow: 0 0 28px rgba(255, 205, 110, .55), 0 2px 24px rgba(0, 0, 0, .35); }
+.kar-kin__w.is-done { opacity: 1; transform: none; }
+.kar-kin__tr { margin: 0 auto; max-width: 62ch; font-size: clamp(1rem, .9rem + .45vw, 1.25rem); line-height: 1.7; color: rgba(255, 255, 255, .88);
+  opacity: 0; transform: translate3d(0, 10px, 0); transition: opacity .9s ease .15s, transform .9s cubic-bezier(.22, 1, .36, 1) .15s; }
+.kar-kin__tr.is-shown { opacity: 1; transform: none; }
+.kar-kin__foot { display: flex; justify-content: center; align-items: center; gap: clamp(18px, 6vw, 40px); padding: 10px 16px 24px; }
+.kar-kin .qz-x:focus-visible, .kar-kin .qz-btn:focus-visible, .kar-kin .qz-play:focus-visible { outline: 3px solid #ffd77a; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-motion-user) .kar-kin { animation: kar-kin-in .45s cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes kar-kin-in { from { opacity: 0; } }
+
+/* Hərəkəti azalt: sözlər yerindədir, yalnız oxunan rənglə vurğulanır; tərcümə dərhal görünür */
+.kar-kin.is-still .kar-kin__w, .kar-kin.is-still .kar-kin__tr { transition: none; transform: none !important; }
+.kar-kin.is-still .kar-kin__w.is-next { opacity: .62; }
+.kar-kin.is-still .kar-kin__blur { display: none; }
+.kar-kin.is-still .kar-kin__w.is-on { transform: none; }
