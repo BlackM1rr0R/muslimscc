@@ -1,0 +1,33 @@
+/* ═══════════════════════════════════════════════════════
+   Hind-Pakistan (IndoPak) yazısı (/quran oxuyucusu) — components/quran/IndoPak.jsx ilə TƏNBƏL
+   yüklənir: şrift və bu stillər yalnız oxucu "IndoPak" seçəndə gəlir (qalanlar üçün xərc yoxdur).
+   Şrift: DigitalKhatt IndoPak (dəyişən, OFL 1.1, dəyişdirilməyib) — lisenziya:
+   src/assets/fonts/DigitalKhattIndoPak-OFL.txt; mətnin mənbəyi: public/data/quran-indopak/SOURCE.txt
+   ═══════════════════════════════════════════════════════ */
+@font-face {
+  font-family: 'DigitalKhatt IndoPak';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../assets/fonts/DigitalKhattIndoPak-VF.woff2) format('woff2');
+}
+
+/* Mətn məhz bu şrift üçün kodlanıb — başqa şriftə düşsə işarələr pozulur, ona görə ehtiyat yalnız ümumi */
+.ayah-arabic[data-script="indopak"],
+.basmalah-ar[data-script="indopak"] {
+  font-family: 'DigitalKhatt IndoPak', serif;
+  font-weight: 400;
+  /* IndoPak yazısında işarələr şaquli çox yer tutur — sətir arası bir qədər geniş */
+  line-height: 2.35;
+  word-spacing: 0.04em;
+}
+.basmalah-ar[data-script="indopak"] { line-height: 1.9; }
+
+/* ── Qeyd və mənbə (yazı seçicisinin altında) ── */
+.ip-note { margin: 6px 0 0; font-size: 0.8125rem; line-height: 1.55; color: var(--text-muted); }
+.ip-note__status:empty { display: none; }
+.ip-note__error { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text); }
+.ip-note__list { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.ip-note__list li { display: flex; gap: 6px; align-items: flex-start; }
+.ip-note__list li > svg { flex: none; margin-top: 3px; }
+.ip-note a { color: var(--accent-text); }

@@ -1796,3 +1796,9 @@ html.no-cv .surah-card { content-visibility: visible; }
 .qp-history__more { margin: var(--space-4) 0 0; }
 .qp-history__more a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; color: var(--brand); }
 @media (min-width: 1100px) { .qp-history__more { grid-column: 2; } }
+
+/* ── Yazı seçimi (Osmani / Hind-Pakistan) — bəsmələ kartından əvvəl; IndoPak şrifti: styles/IndoPak.css (tənbəl) ── */
+.qp-script { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 var(--space-3, 12px); }
+.qp-script__label { font-family: var(--font-label); font-size: var(--step--1); font-weight: 600; color: var(--text-secondary); }
+.qp-script__seg > button { padding-inline: 12px; }
+.qp-script .ip-note { flex-basis: 100%; }

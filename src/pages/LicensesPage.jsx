@@ -51,6 +51,18 @@ const QURAN_TEXT = [
       tr: 'Kur’an’ın Arapça metni (Osmanî ve sade yazım) Tanzil projesinden alınmıştır ve değiştirilmeden gösterilir. Güncellemeler için: tanzil.net.',
     },
   },
+  // Oxuyucunun "Yazı: Hind-Pakistan" seçimi — public/data/quran-indopak/SOURCE.txt, scripts/build-quran-indopak.mjs
+  {
+    name: 'DigitalKhatt IndoPak', url: 'https://qul.tarteel.ai/resources/quran-script/digital-khatt-indopak-script-ayah-by-ayah', license: 'CC BY 4.0', licenseUrl: CC_BY_4,
+    by: 'Amine Anane & DigitalKhatt contributors · Tarteel (QUL)',
+    note: {
+      az: 'Oxuyucuda "Hind-Pakistan" yazısı seçiləndə ayələr DigitalKhatt layihəsinin Hind-Pakistan mətni ilə göstərilir: hərflər dəyişdirilmədən yalnız ayələrə bölünüb, 113 surənin ayə sayı saytın mətni ilə yoxlanılıb. Fatihə bu mushafda fərqli nömrələndiyi üçün Osmani yazısında qalır. Şrift — DigitalKhatt IndoPak (SIL OFL 1.1, dəyişdirilməyib).',
+      en: 'When a reader chooses the IndoPak script, the verses are shown in the IndoPak text of the DigitalKhatt project: the letters are unchanged, the text is only split into verses, and the verse counts of 113 surahs are checked against the site’s text. Al-Fatiha is numbered differently in this mushaf, so it stays in the Uthmani script. Font: DigitalKhatt IndoPak (SIL OFL 1.1, unmodified).',
+      ru: 'Когда читатель выбирает индо-пакистанское письмо, аяты показываются индо-пакистанским текстом проекта {dk}: буквы не изменены, текст лишь разделён на аяты, число аятов 113 сур сверено с текстом сайта. В этом мусхафе «Аль-Фатиха» пронумерована иначе, поэтому она остаётся в письме Усмани. Шрифт — {dk} (лицензия {ofl}, без изменений).',
+      ar: 'إذا اختار القارئ الرسم الهندي الباكستاني عُرضت الآيات بالنص الهندي الباكستاني من مشروع {dk}: لم تُغيَّر الحروف، وإنما قُسِّم النص إلى آيات فقط، وطوبق عدد آيات 113 سورة مع نص الموقع. وتبقى الفاتحة بالرسم العثماني لاختلاف ترقيمها في هذا المصحف. والخط: {dk} (رخصة {ofl}، دون تعديل).',
+      tr: 'Okuyucu Hint-Pakistan yazısını seçtiğinde ayetler DigitalKhatt projesinin Hint-Pakistan metniyle gösterilir: harfler değiştirilmemiş, metin yalnızca ayetlere bölünmüştür; 113 surenin ayet sayıları sitenin metniyle karşılaştırılmıştır. Fâtiha bu mushafta farklı numaralandığı için Osmanî yazıyla kalır. Yazı tipi: DigitalKhatt IndoPak (SIL OFL 1.1, değiştirilmemiş).',
+    },
+  },
   {
     name: 'AlQuran Cloud API', url: 'https://alquran.cloud/',
     note: {
@@ -400,6 +412,7 @@ const FONTS = [
   { name: 'Noto Naskh Arabic', url: 'https://notofonts.github.io/', license: 'SIL OFL 1.1', licenseUrl: OFL, by: 'Google / Noto' },
   { name: 'IBM Plex Sans Arabic', url: 'https://github.com/IBM/plex', license: 'SIL OFL 1.1', licenseUrl: OFL, by: 'IBM Corp.' },
   { name: 'Aref Ruqaa', url: 'https://github.com/aliftype/aref-ruqaa', license: 'SIL OFL 1.1', licenseUrl: OFL, by: 'Khaled Hosny / Abdullah Aref' },
+  { name: 'DigitalKhatt IndoPak', url: 'https://github.com/DigitalKhatt/indopakfont', license: 'SIL OFL 1.1', licenseUrl: OFL, by: 'Amine Anane & DigitalKhatt contributors' },
   { name: 'Reem Kufi', url: 'https://github.com/aliftype/reem-kufi', license: 'SIL OFL 1.1', licenseUrl: OFL, by: 'Khaled Hosny / Santiago Orozco' },
 ]
 

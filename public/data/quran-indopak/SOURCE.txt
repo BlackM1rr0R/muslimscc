@@ -1,0 +1,42 @@
+IndoPak (South Asian) script of the Quran — muslims.cc /quran reader, "Script: IndoPak"
+
+TEXT
+  DigitalKhatt IndoPak Quran text
+  by Amine Anane and DigitalKhatt contributors (sponsored by Tarteel)
+  Source file: https://github.com/DigitalKhatt/digitalkhatt-js
+    apps/site-angular/src/app/services/quran_text_indopak_15.ts
+    commit 17ea160e96c4d7cc35a126963868209ee09516e1
+    sha256 35310a914f08379e370592d5d28ecae6224bba570cda1e97bab093d23f4cd3df
+  The same script is published by the Quranic Universal Library (QUL) under
+  Creative Commons Attribution 4.0 International (CC BY 4.0):
+    https://qul.tarteel.ai/resources/quran-script/digital-khatt-indopak-script-ayah-by-ayah
+    https://creativecommons.org/licenses/by/4.0/
+  The repository itself is MIT-licensed.
+
+WHAT WAS DONE (scripts/build-quran-indopak.mjs)
+  The letters are NOT changed. The source is laid out by mushaf page and line;
+  the script joins the lines with a space, splits the text into verses after
+  each end-of-verse sign with its number (U+06DD + digits, with the pause mark
+  that follows it), drops the surah title lines and keeps the Basmala line of
+  each surah separately (none in At-Tawbah).
+  Checks: for surahs 2–114 the verse count and the order of the printed verse
+  numbers 1…N match the site's data (src/seo/surahMeta.js,
+  seo-data/quran/quran-uthmani.json) — 6229 verses. The letter skeleton of every
+  verse was compared with quran.com's IndoPak edition
+  (https://api.quran.com/api/v4/quran/verses/indopak): 6228 identical; 21:88
+  differs only in the known spelling of نُۨجِي (one written nun).
+
+AL-FATIHA IS NOT INCLUDED
+  In this mushaf the Basmala of Al-Fatiha is an unnumbered heading and verse 6
+  ends at «عَلَيْهِمْ» (marked as a disputed verse end), so its numbering differs
+  from the Kufan count the site uses (1:1 = Basmala). We do not renumber the
+  verses ourselves; the reader shows Al-Fatiha in the Uthmani script.
+
+FONT
+  DigitalKhatt IndoPak (variable, DigitalKhattIndoPak-VF.woff2), unmodified
+  Copyright (c) 2024 DigitalKhatt contributors
+  SIL Open Font License 1.1 — full text: src/assets/fonts/DigitalKhattIndoPak-OFL.txt
+  https://openfontlicense.org/
+  Source: same repository and commit,
+    apps/site-angular/src/assets/fonts/opentype/DigitalKhattIndoPak-VF.woff2
+    sha256 9f0f946050df015d9166706d7795f08dc43e092b8d2e9c739b1b935fe9bc820f

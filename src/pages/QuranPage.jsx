@@ -54,6 +54,8 @@ import { diffWords } from '../utils/wordDiff'
 // Paralel tərcümə: seçim yaddaşı (kiçik); seçici, yükləyici və stillər — tənbəl komponentdə
 import { readParallel, writeParallel, defaultKeys } from '../utils/quranParallel'
 import { readTajweedOn, writeTajweedOn } from '../utils/tajweed'
+// Yazı seçimi (Osmani / Hind-Pakistan): yaddaş və məlumat yükləyicisi kiçikdir; şrift, stillər və qeyd — tənbəl hissədə
+import { readQuranScript, writeQuranScript, indopakSupported, fetchIndopak, DEFAULT_SCRIPT } from '../utils/quranScript'
 import '../styles/QuranPage.css'
 import { pickUi } from '../utils/uiText'
 
@@ -661,6 +663,17 @@ const WordMenu = lazy(loadWordMenu)
 // Təcvid rəngləri (opt-in): sorğu, rəng açarı və stillər tənbəl hissədədir (components/quran/Tajweed)
 const loadTajweed = () => import('../components/quran/Tajweed')
 const TajweedLegend = lazy(loadTajweed)
+// Hind-Pakistan (IndoPak) yazısı (opt-in): şrift, stillər və qeyd tənbəl hissədədir (components/quran/IndoPak)
+const loadIndoPak = () => import('../components/quran/IndoPak')
+const IndoPakNote = lazy(loadIndoPak)
+const SCRIPT_LBL = {
+  // lang-ok[Banqladeşdə]: ölkənin azərbaycanca adı (Banqladeş)
+  az: { label: 'Yazı', uthmani: 'Osmani', indopak: 'Hind-Pakistan', hint: 'Hind-Pakistan yazısı Pakistan, Hindistan və Banqladeşdə oxucuların adət etdiyi yazıdır' },
+  en: { label: 'Script', uthmani: 'Uthmani', indopak: 'IndoPak', hint: 'The IndoPak script is the one readers in Pakistan, India and Bangladesh are used to' },
+  ru: { label: 'Письмо', uthmani: 'Усмани', indopak: 'Индо-пакистанское', hint: 'Индо-пакистанское письмо привычно читателям Пакистана, Индии и Бангладеш' },
+  ar: { label: 'الرسم', uthmani: 'العثماني', indopak: 'الهندي الباكستاني', hint: 'الرسم الهندي الباكستاني هو الذي اعتاده القرّاء في باكستان والهند وبنغلاديش' },
+  tr: { label: 'Yazı', uthmani: 'Osmanî', indopak: 'Hint-Pakistan', hint: 'Hint-Pakistan yazısı Pakistan, Hindistan ve Bangladeş’teki okuyucuların alışık olduğu yazıdır' },
+}
 const TAJ_LBL = {
   az: { label: 'Təcvid', hint: 'Təcvid qaydalarını rənglə göstər' },
   en: { label: 'Tajweed', hint: 'Show the tajweed rules in colour' },
@@ -716,7 +729,7 @@ const AyahCard = memo(function AyahCard({ verse, surahNum, lang, trLang = lang, 
         {parCols ? (
           // Paralel: bir grid sətri — ərəb + hər tərcümə öz sütununda (enlər bütün kartlarda eyni)
           <div className="par-row" style={{ '--par-n': parCols.length }} onClick={onParClick} data-testid="par-row">
-            <p className="ayah-arabic" lang="ar" dir="rtl" data-tajweed={verse.tj ? '' : undefined}>{verse.tj ? <TajweedSegs segs={verse.tj} /> : verse.ar}</p>
+            <p className="ayah-arabic" lang="ar" dir="rtl" data-tajweed={verse.tj ? '' : undefined} data-script={verse.ip ? 'indopak' : undefined}>{verse.tj ? <TajweedSegs segs={verse.tj} /> : verse.ar}</p>
             {parCols.map((c, j) => {
               const text = verse.par?.[j]
               return (
@@ -729,7 +742,7 @@ const AyahCard = memo(function AyahCard({ verse, surahNum, lang, trLang = lang, 
               )
             })}
           </div>
-        ) : <p className="ayah-arabic" lang="ar" data-tajweed={verse.tj ? '' : undefined}>{verse.tj ? <TajweedSegs segs={verse.tj} /> : verse.ar}</p>}
+        ) : <p className="ayah-arabic" lang="ar" data-tajweed={verse.tj ? '' : undefined} data-script={verse.ip ? 'indopak' : undefined}>{verse.tj ? <TajweedSegs segs={verse.tj} /> : verse.ar}</p>}
         {note?.t ? (
           <button type="button" className="ayah-note" onClick={(e) => onWordMenu?.(verse.n, e.currentTarget, 'note')}
             aria-label={`${pickUi(NOTE_LBL, lang, 'en')} — ${numLabel}: ${note.t}`}>
@@ -1024,9 +1037,39 @@ export default function QuranPage() {
   const tajStatus = tajId ? (taj.id === tajId ? taj.status : 'loading') : ''
   const toggleTajweed = useCallback(() => { haptic(); setTajOn(on => { writeTajweedOn(!on); return !on }) }, [])
   const retryTajweed = useCallback(() => setTajAttempt(a => a + 1), [])
-  const cardVerses = useMemo(() => (tajRows && viewVerses
-    ? viewVerses.map(v => (tajRows[v.n - 1] ? { ...v, tj: tajRows[v.n - 1] } : v))
-    : viewVerses), [tajRows, viewVerses])
+  // ── Yazı: Osmani (susmaya görə) / Hind-Pakistan. Seçim mount-dan SONRA oxunur (prerender ilə eyni ilk render).
+  // IndoPak mətni surə üzrə public/data/quran-indopak-dan (yalnız seçiləndə); Fatihədə yoxdur, təcvid
+  // açıqdırsa Osmani qalır (rənglər Osmani nəşrinindir). Xəta → Osmani mətn + qeyd ──
+  const [script, setScript] = useState(DEFAULT_SCRIPT)
+  useEffect(() => { setScript(readQuranScript()) }, [])
+  const ipWanted = script === 'indopak'
+  const [ip, setIp] = useState({ id: '', rows: null, status: '' })
+  const [ipAttempt, setIpAttempt] = useState(0)
+  const ipId = ipWanted && tajTotal && indopakSupported(selected) ? `${selected}|${tajTotal}|${ipAttempt}` : ''
+  // Şrift və stillər seçimlə birlikdə (surə gözlənilmir)
+  useEffect(() => { if (ipWanted) loadIndoPak().catch(() => {}) }, [ipWanted])
+  useEffect(() => {
+    if (!ipId) return undefined
+    const ctrl = new AbortController()
+    setIp({ id: ipId, rows: null, status: 'loading' })
+    Promise.all([fetchIndopak(selected, tajTotal, ctrl.signal), loadIndoPak()])
+      .then(([rows]) => { if (!ctrl.signal.aborted) startTransition(() => setIp({ id: ipId, rows, status: 'ok' })) })
+      .catch(() => { if (!ctrl.signal.aborted) setIp({ id: ipId, rows: null, status: 'error' }) })
+    return () => ctrl.abort()
+  }, [ipId]) // eslint-disable-line react-hooks/exhaustive-deps -- selected/tajTotal ipId-nin içindədir
+  const ipRows = ipId && ip.id === ipId ? ip.rows : null
+  const ipActive = !!ipRows && !tajOn
+  const ipStatus = !ipWanted ? '' : !surahReady ? '' : !indopakSupported(selected) ? 'unsupported'
+    : tajOn ? 'tajweed' : ipId && ip.id === ipId ? ip.status : 'loading'
+  const chooseScript = useCallback((v) => { haptic(); setScript(writeQuranScript(v)) }, [])
+  const retryIndoPak = useCallback(() => setIpAttempt(a => a + 1), [])
+  const scl = pickUi(SCRIPT_LBL, lang, 'en')
+  const cardVerses = useMemo(() => {
+    if (tajRows && viewVerses) return viewVerses.map(v => (tajRows[v.n - 1] ? { ...v, tj: tajRows[v.n - 1] } : v))
+    // ip: true → kartda data-script="indopak" (şrift). Mətn faylın özüdür (hərflər dəyişmir)
+    if (ipActive && viewVerses) return viewVerses.map(v => (ipRows.ayahs[v.n - 1] ? { ...v, ar: ipRows.ayahs[v.n - 1], ip: true } : v))
+    return viewVerses
+  }, [tajRows, ipActive, ipRows, viewVerses])
   const tjl = pickUi(TAJ_LBL, lang, 'en')
   const cl = pickUi(CMP_LABELS, lang, 'en')
   const setCompare = (k) => { haptic(); const next = { ...readCompare(), [lang]: k }; if (!k) delete next[lang]; try { localStorage.setItem(CMP_KEY, JSON.stringify(next)) } catch { /* */ } setCmpChoices(next) }
@@ -1490,14 +1533,18 @@ export default function QuranPage() {
   const { notes, save: saveNote, remove: removeNote } = useQuranNotes()
   const [wordMenu, setWordMenu] = useState(null)
   const closeWordMenu = useCallback(() => setWordMenu(null), [])
-  useWordPress(listRef, setWordMenu, { prefetch: loadWordMenu, active: ready })
+  // IndoPak yazısında sözlərin bölgüsü Osmani mətnindən (Quran.com söz nömrələri) fərqlidir — uzun basma
+  // söndürülür, «…» menyusu isə Osmani mətninin sözləri ilə açılır (el: null — mətndə vurğu yoxdur)
+  const ipActiveRef = useRef(false)
+  ipActiveRef.current = ipActive
+  useWordPress(listRef, setWordMenu, { prefetch: loadWordMenu, active: ready && !ipActive })
   const onWordMenu = useCallback((n, btn, action) => {
     loadWordMenu()
     setWordMenu(cur => {
       if (cur && cur.a === n && cur.returnFocus === btn) return null
       const r = btn.getBoundingClientRect()
       return {
-        mode: 'list', a: n, pos: 1, el: document.querySelector(`#ayah-${n} .ayah-arabic`),
+        mode: 'list', a: n, pos: 1, el: ipActiveRef.current ? null : document.querySelector(`#ayah-${n} .ayah-arabic`),
         anchor: { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, x: r.left, y: r.top,
         returnFocus: btn, focus: true, action,
       }
@@ -1946,10 +1993,32 @@ export default function QuranPage() {
                   keys={par.keys} onKeys={setParKeys} onCols={onParCols} />
               </Suspense>
             )}
+            {/* Yazı seçimi: Osmani / Hind-Pakistan (yadda qalır; IndoPak şrifti yalnız seçiləndə yüklənir) */}
+            <div className="qp-script" data-testid="script-select">
+              <span className="qp-script__label" id="qp-script-lbl">{scl.label}</span>
+              <SegGroup id="qp-script">
+              <div className="ui-segmented qp-script__seg seg-pill-host" role="group" aria-labelledby="qp-script-lbl" aria-describedby="qp-script-hint" data-wow-off="">
+                {['uthmani', 'indopak'].map(k => (
+                  <button type="button" key={k} aria-pressed={script === k} onClick={() => chooseScript(k)}
+                    data-testid={`script-${k}`} title={k === 'indopak' ? scl.hint : undefined}>
+                    <SegPill on={script === k} />{scl[k]}
+                  </button>
+                ))}
+              </div>
+              </SegGroup>
+              <span className="ui-sr-only" id="qp-script-hint">{scl.hint}</span>
+              {ipWanted && (
+                <Suspense fallback={null}>
+                  <IndoPakNote lang={lang} status={ipStatus} onRetry={retryIndoPak} />
+                </Suspense>
+              )}
+            </div>
             {/* Fatihədə Bəsmələ 1-ci ayənin özüdür, Tövbədə isə oxunmur */}
             {hasSeparateBasmala(surah.number) && (
               <div className="reader-basmalah" data-reveal="fade">
-                <span className="basmalah-ar" lang="ar">{BASMALA_DISPLAY}</span>
+                {ipActive && ipRows.basmala
+                  ? <span className="basmalah-ar" lang="ar" data-script="indopak">{ipRows.basmala}</span>
+                  : <span className="basmalah-ar" lang="ar">{BASMALA_DISPLAY}</span>}
                 {/* Əlavə dildə — həmin nəşrin öz tərcüməsi (Fatihə 1:1, src/seo/langs.js) */}
                 {lang !== 'ar' && (extra
                   ? <span className="basmalah-tr" lang={tlang} dir={dirOf(tlang)}>{EXTRA_LANGS[tlang].basmala}</span>

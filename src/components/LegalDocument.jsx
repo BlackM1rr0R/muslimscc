@@ -145,6 +145,7 @@ export const NAMES = {
   nginx: 'nginx',
   docker: 'Docker',
   tanzil: 'Tanzil',
+  dk: 'DigitalKhatt IndoPak',
   letsencrypt: 'Let’s Encrypt',
   odbl: 'ODbL',
   ccby4: 'CC BY 4.0',
