@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // ═══════════════════════════════════════════════════════
 // Rəng palitralarının kontrast cədvəli (WCAG 2.1 AA)
 //
