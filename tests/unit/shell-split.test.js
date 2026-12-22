@@ -114,7 +114,7 @@ describe('CSS kaskadı — tənbəl SideNav.css', () => {
 describe('/hadith — məlumat kritik yolu tutmur', () => {
   it('prerender hədis modulunu yalnız AŞAĞI prioritetlə preload edir; HadithPage hero-nu məlumatsız çəkir', () => {
     const pre = read('scripts/prerender.mjs')
-    expect(pre).toMatch(/const hk = `virtual:hadiths\/\$\{lang\}\.js`/)
+    expect(pre).toMatch(/const hk = `virtual:hadiths\/\$\{base\}-head\.js`/)
     expect(pre).toContain('<link rel="modulepreload" fetchpriority="low" crossorigin href="/${manifest[hk].file}" />')
     expect(pre).not.toMatch(/<link rel="modulepreload" crossorigin href="\/\$\{manifest\[hk\]\.file\}"/)
     const page = read('src/pages/HadithPage.jsx')

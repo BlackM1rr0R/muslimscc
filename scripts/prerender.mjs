@@ -235,7 +235,7 @@ function renderPage(template, key, lang, noindex = false, param = null) {
   // Statik məzmun (detal və siyahı səhifələri + ana səhifənin ilk ekranı) — <div id="root"> içinə;
   // React (main.jsx → createRoot) yüklənəndə onu tətbiqlə əvəz edir
   const body = notFound || noindex ? '' : staticBodyFor(key, lang, param)
-  html = html.replace(/[ \t]*<!--PERF:PRELOAD-->/, () => preloadFor(key, lang) + (notFound || noindex ? '' : staticPreloadFor(key, lang, param)))
+  html = html.replace(/[ \t]*<!--PERF:PRELOAD-->/, () => preloadFor(key, lang, notFound ? null : param) + (notFound || noindex ? '' : staticPreloadFor(key, lang, param)))
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(title)}</title>`)
   html = html.replace(/<html([^>]*)\slang="[^"]*"/i, '<html$1')
   html = html.replace(/<html([^>]*)>/i, `<html$1 lang="${lang}" dir="${dir}">`)
@@ -360,6 +360,8 @@ const FONT_PRELOAD = {
   sr: ['inter-latin-var', 'inter-cyrillic-var'],
 }
 
+// Öz hədis modulu olan dillər (vite.config.js → HADITH_LANGS); qalanları ingilis modulunu işlədir
+const HADITH_BASE_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
 function makePreloader() {
   const manifest = readManifest()
   if (!manifest) return () => ''
@@ -382,7 +384,7 @@ function makePreloader() {
       manifest[k].file.endsWith('.js')) || null
   }
 
-  return (key, lang) => {
+  return (key, lang, param = null) => {
     const lines = []
     // Siyahıda olmayan əlavə dil (latın əlifbalı) — ingiliscənin latın dəsti
     for (const base of FONT_PRELOAD[lang] || FONT_PRELOAD.en) {
@@ -403,9 +405,21 @@ function makePreloader() {
     // (2026-11-24): əvvəl adi modulepreload kimi index.js/CSS/səhifə chunk-ı ilə bant genişliyi
     // uğrunda yarışırdı. Preload-suz isə /hadith/<id>-in öz hədisi ~1 s GEC görünürdü (ölçülüb) —
     // aşağı prioritet ikisinin ortasıdır. Hero məlumatı gözləmir (pages/HadithPage.jsx → HadithHero).
+    // 2026-12-22: modul hissələrə bölünüb — ilk ekran yalnız "baş"ı (chunk "hadiths-<dil>-head", ~15–20 KB gzip)
+    // gözləyir; əlavə dildə siyahı ingilis modulundandır (utils/hadithData.js → baseOf) — onun başı.
+    // /hadith/<id>: başda olmayan hədisin hissəsi də (vite.config.js → .vite/hadith-parts.json) — əks halda o, başdan
+    // SONRA istənir (ardıcıl gediş-gəliş). Əlavə dil: tərcümə faylı /data/hadith-he/<dil>.json (utils/hadithData.js →
+    // loadExtraMap, fetch — crossorigin: fetch()-in "same-origin" etimadnaməsi ilə uyğun gəlsin).
     if (key === 'hadith') {
-      const hk = `virtual:hadiths/${lang}.js`
+      const base = HADITH_BASE_LANGS.includes(lang) ? lang : 'en'
+      const hk = `virtual:hadiths/${base}-head.js`
       if (manifest[hk]) lines.push(`<link rel="modulepreload" fetchpriority="low" crossorigin href="/${manifest[hk].file}" />`)
+      const k = param != null ? hadithParts()?.[base]?.[param] : null
+      const pk = k ? `virtual:hadiths/${base}-${k}.js` : null
+      if (pk && manifest[pk]) lines.push(`<link rel="modulepreload" fetchpriority="low" crossorigin href="/${manifest[pk].file}" />`)
+      if (base !== lang && fs.existsSync(path.join(DIST, 'data', 'hadith-he', `${lang}.json`))) {
+        lines.push(`<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="/data/hadith-he/${lang}.json" />`)
+      }
     }
     // PERFORMANS: əlavə dilin interfeys lüğəti (src/i18n/<dil>.json, ~130 KB gzip)
     // main.jsx-də İLK RENDER-DƏN ƏVVƏL gözlənilir — əsas paketlə PARALEL yüklənsin
@@ -421,6 +435,16 @@ function makePreloader() {
     }
     return lines.map(l => '    ' + l).join('\n')
   }
+}
+
+/** /hadith/<id> → hissə nömrəsi: { <dil>: { <id>: k } } (vite.config.js → hadithLangPlugin; yoxdursa null). */
+let hadithPartsMap
+function hadithParts() {
+  if (hadithPartsMap === undefined) {
+    const p = path.join(DIST, '.vite', 'hadith-parts.json')
+    try { hadithPartsMap = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null } catch { hadithPartsMap = null }
+  }
+  return hadithPartsMap
 }
 
 /** Əlavə dil + səhifə modulu → lüğət hissələrinin faylları ([qabıq, səhifə?]) və ya null (hissəsiz — bütöv lüğət). */

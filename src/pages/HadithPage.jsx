@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef, useCallback, useDeferredValue, memo, lazy, Suspense } from 'react'
+import { useState, useMemo, useEffect, useRef, useCallback, useDeferredValue, useReducer, memo, lazy, Suspense } from 'react'
 import ReportErrorButton from '../components/ReportErrorButton'
 import HadithFullDialog from '../components/HadithFullDialog'
 import ShareCardButton from '../components/ShareCardButton'
@@ -15,8 +15,8 @@ import { useLang } from '../contexts/LangContext'
 import { brandName } from '../config/brand'
 import { T } from '../data/i18n'
 // PERFORMANS: bütöv data/hadiths.js (5 dil) əvəzinə yalnız cari dilin
-// build-zamanı hazırlanmış təkrarsız siyahısı (utils/hadithData.js)
-import { useHadithData, loadHadithData, loadHadithKeys, hadithLangOf } from '../utils/hadithData'
+// build-zamanı hazırlanmış təkrarsız siyahısı (utils/hadithData.js); ilk ekran — yalnız onun "başı"
+import { useHadithData, loadHadithKeys, hadithLangOf, peekHadithData, prefetchHadithData, loadHadithHead, readHadithHead, readHadithFocus } from '../utils/hadithData'
 import { whenIdle } from '../utils/idle'
 import { localizeSource } from '../utils/sourceNames'
 import { customHadithKeyHashes, dedupeList } from '../utils/uniqueHadiths'
@@ -605,6 +605,16 @@ function HadithHero({ lang }) {
   )
 }
 
+/** Baş rejimində qalaktikanın yeri (Suspense fallback-ı ilə eyni hündürlük); görünəndə bütöv siyahını yükləməyə başlayır. */
+function GalaxyWait({ lang, onReady }) {
+  useEffect(() => {
+    let alive = true
+    prefetchHadithData(lang).then(() => { if (alive) onReady() }, () => {})
+    return () => { alive = false }
+  }, [lang, onReady])
+  return <div style={{ minHeight: 700 }} />
+}
+
 /** Siyahı gələnə qədər — görünən sahə hündürlüyündə yer (footer yuxarıdan "tullanmasın", CLS yox). */
 function HadithBodyWait() {
   return (
@@ -620,8 +630,10 @@ export default function HadithPage({ setPage }) {
   const dl = hadithLangOf(siteLang || lang)
   // react-router-in ilk (açılış) ünvanının açarı "default"-dur; sonrakı keçidlərin açarı təsadüfidir
   const landing = useLocation().key === 'default'
-  if (!landing) useHadithData(dl) // eslint-disable-line react-hooks/rules-of-hooks -- şərt bir render boyu sabitdir: SPA keçidi — əvvəlki kimi bütöv gözlə
-  else loadHadithData(dl).catch(() => {}) // açılış: yükləməni dərhal başlat (siyahı aşağıda gözləyir)
+  // 2026-12-22: bütöv siyahı (~230 KB gzip) yox, yalnız "baş" (ilk 24 hədis + say + qısa xülasə, ~15–20 KB gzip) gözlənilir
+  // (utils/hadithData.js); bütöv siyahı HadithBody-də sonra / lazım olanda yüklənir.
+  if (!landing) { if (!peekHadithData(dl)) readHadithHead(dl) } // SPA keçidi: köhnə səhifə baş gələnə qədər qalır (startTransition)
+  else loadHadithHead(dl).catch(() => {}) // açılış: yükləməni dərhal başlat (siyahı aşağıda gözləyir)
   return (
     <>
       <HadithHero lang={lang} />
@@ -638,7 +650,26 @@ function HadithBody({ setPage }) {
   const cats = CATS_MAP[lang] || CATS_EN
   // Cari dilin hədisləri (hazır deyilsə Suspense gözləyir — bax utils/hadithData.js); trLang — tərcümənin dili
   const trLang = hadithLangOf(siteLang || lang)
-  const hadithData = useHadithData(trLang)
+  // ── PERFORMANS (2026-12-22): "baş" rejimi (partial) ──
+  // Bütöv siyahı hələ yoxdursa ilk ekran onun BAŞI ilə çəkilir: ilk 24 hədis (= ilk partiya, BATCH), ümumi say,
+  // alias cədvəli və hər hədisin qısa xülasəsi (stat: id, mənbə, dərəcə — diaqram və sevimlilərin sayı üçün);
+  // /hadith/<id>-də həmçinin həmin hədisin hissəsi (focusRows). Ekran bütöv siyahı ilə çəkilənlə EYNİDİR.
+  // Bütöv siyahı boş vaxtda (whenIdle) yüklənir; ondan əvvəl süzgəc / axtarış / "Sevimlilər" / növbəti partiya
+  // istənərsə, gecikdirilmiş (useDeferredValue / startTransition) render onu gözləyir — köhnə ekran qalır, sonra nəticə.
+  const routeLoc = useLocation()
+  const focusId = parsePath(routeLoc.pathname).param
+  const [, bump] = useReducer(x => x + 1, 0)
+  const full = peekHadithData(trLang)
+  const head = full ? null : readHadithHead(trLang)
+  const focusRows = full || focusId == null ? null : readHadithFocus(trLang, focusId)
+  const partial = !full
+  const hadithData = full || head
+  useEffect(() => {
+    if (!partial) return undefined
+    let alive = true
+    whenIdle().then(() => prefetchHadithData(trLang)).then(() => { if (alive) bump() }, () => { /* lazım olanda yenidən cəhd */ })
+    return () => { alive = false }
+  }, [partial, trLang])
   // Kateqoriya İNDEKSLƏ saxlanılır: əvvəl adla idi və dil dəyişəndə ("Namaz" →
   // "Prayer") heç bir çip seçilmiş görünmürdü. Filtrlər sessionStorage-də —
   // geri qayıdanda (useInfiniteList-in mövqe yaddaşı ilə birlikdə) bərpa olunur.
@@ -691,6 +722,8 @@ function HadithBody({ setPage }) {
   // göstərilir (itmir).
   const [staticKeysOf, setStaticKeysOf] = useState(null)
   const needKeys = customHadiths.length > 0 && !staticKeysOf
+  // Baş rejimində admin hədisləri birləşdirilmir: birləşmə bütöv yerli siyahı ilə aparılmalıdır (bütöv gələndə görünür)
+  const keysOf0 = partial ? null : staticKeysOf
   useEffect(() => {
     if (!needKeys) return undefined
     let alive = true
@@ -762,7 +795,7 @@ function HadithBody({ setPage }) {
   // Yerli siyahı təkrarsız (utils/uniqueHadiths): 2000 qeyddə eyni hədis
   // bir neçə id ilə təkrarlanır — hər hədis bir dəfə göstərilir
   // (build zamanı hesablanıb: uniqueHadithsFor(HADITHS, lang) ilə eyni siyahı)
-  const staticList = hadithData.list
+  const staticList = useMemo(() => (focusRows ? hadithData.list.concat(focusRows) : hadithData.list), [hadithData, focusRows])
 
   // Admin hədislərini əvvəl göstər. Admin paneli yerli hədisləri
   // serverə "toxum" kimi köçürə bilir — belə surət yerli hədislə bir
@@ -772,9 +805,9 @@ function HadithBody({ setPage }) {
   const list = useMemo(() => {
     // Açarlar hələ yüklənməyibsə admin hədisləri bir anlıq gözləyir (yerli
     // nüsxə ilə birləşmədən ikinci kart kimi görünməsinlər)
-    const all = [...(staticKeysOf ? customForLang : []), ...staticList].map(h => ({ ...h, _ids: [h.id] }))
+    const all = [...(keysOf0 ? customForLang : []), ...staticList].map(h => ({ ...h, _ids: [h.id] }))
     // Açarlar həşlənmiş formadadır (hər iki tərəf eyni hashKey ilə) — müqayisə eynidir
-    const keysOf = (h) => (h._custom ? customHadithKeyHashes(h.ar, h._az, h.source) : (staticKeysOf ? staticKeysOf(h.id) : []))
+    const keysOf = (h) => (h._custom ? customHadithKeyHashes(h.ar, h._az, h.source) : (keysOf0 ? keysOf0(h.id) : []))
     return dedupeList(all, keysOf, {
       onDuplicate: (kept, dup) => {
         kept._ids.push(dup.id)
@@ -785,7 +818,7 @@ function HadithBody({ setPage }) {
         if (kept._custom && !dup._custom && dup.g) { kept.g = dup.g; kept.gb = dup.gb; kept.ga = dup.ga }
       },
     }).items
-  }, [customForLang, staticList, staticKeysOf])
+  }, [customForLang, staticList, keysOf0])
 
   // Axtarış indeksi — hər hədis üçün bir dəfə (hər hərfdə yenidən yox).
   // Mənbə həm orijinal ("Buxari"), həm cari dildəki yazılışla ("Bukhari") tapılır.
@@ -802,10 +835,13 @@ function HadithBody({ setPage }) {
   const dCat = useDeferredValue(safeCat)
   const dShowFavs = useDeferredValue(showFavs)
   const dGradeF = useDeferredValue(gradeF)
+  // Baş rejimində axtarış da gecikdirilmiş dəyərlə: təcili render baş siyahısını süzməsin (yarımçıq nəticə görünməsin)
+  const dQuery = useDeferredValue(query)
+  const q0 = partial ? dQuery : query
   const favFilter = dShowFavs ? favSet : null
   const filterBy = useCallback((cat, favs, grade) => {
-    const q = fold(query.trim())
-    const qa = foldAr(query.trim())
+    const q = fold(q0.trim())
+    const qa = foldAr(q0.trim())
     const enCat = cat > 0 ? CATS_EN[cat].toLowerCase() : null
     return list.filter((h, i) => {
       if (favs && !idsOf(h).some(id => favs.has(id))) return false
@@ -813,11 +849,12 @@ function HadithBody({ setPage }) {
       if (grade !== 'all' && gradeGroup(h.g) !== grade) return false
       return !q || index[i].hay.includes(q) || (qa && index[i].ar.includes(qa))
     })
-  }, [list, index, query])
+  }, [list, index, q0])
   const filtered = useMemo(() => filterBy(dCat, favFilter, dGradeF), [filterBy, dCat, favFilter, dGradeF])
 
   // Sevimlilər çipindəki say — yalnız siyahıda həqiqətən olan hədislər
-  const favCount = useMemo(() => list.filter(isFav).length, [list, isFav])
+  // (baş rejimində — bütün siyahının id-ləri ilə: admin hədisləri hələ birləşdirilməyib, hər sətrin id-si bir dənədir)
+  const favCount = useMemo(() => (partial ? head.stat.reduce((n, s) => n + (favSet.has(s.id) ? 1 : 0), 0) : list.filter(isFav).length), [partial, head, favSet, list, isFav])
 
   // Telefonda çip zolağı yapışqandır (sticky) — onun altı; kompüterdə başlıq.
   const countRef = useRef(null)
@@ -826,9 +863,9 @@ function HadithBody({ setPage }) {
   // Sonsuz sürüşmə: filtr/axtarış/dil/"Sevimlilər" dəyişəndə siyahı əvvəldən
   // başlayır və (siyahının ortasında idisə) nəticələrin əvvəlinə qalxır
   const inf = useInfiniteList({
-    total: filtered.length,
+    total: partial ? head.total : filtered.length,
     batch: BATCH,
-    resetKey: `${lang}|${dCat}|${dShowFavs ? 1 : 0}|${dGradeF}|${query.trim()}`,
+    resetKey: `${lang}|${dCat}|${dShowFavs ? 1 : 0}|${dGradeF}|${q0.trim()}`,
     storageKey: 'hadith',
     onReset: () => {
       const el = countRef.current
@@ -850,6 +887,12 @@ function HadithBody({ setPage }) {
       requestAnimationFrame(fix)
     },
   })
+  // Baş kifayət etmir (süzgəc, axtarış, "Sevimlilər", növbəti partiya və ya bərpa olunan vəziyyət) — bütöv siyahını
+  // gözlə. Şərt yalnız gecikdirilmiş dəyərlərdən və keçidlə (startTransition) artan saydan asılıdır: React köhnə
+  // ekranı saxlayır (Suspense fallback göstərmir); yalnız açılışda bərpa olunan vəziyyət spinner göstərir (əvvəlki kimi).
+  if (partial && (dCat !== 0 || dShowFavs || dGradeF !== 'all' || q0.trim() !== '' || inf.count > head.list.length)) {
+    useHadithData(trLang) // eslint-disable-line react-hooks/rules-of-hooks -- hook deyil: hazır deyilsə vəd atır (Suspense)
+  }
   const visible = filtered.slice(0, inf.count)
   // Tam mətn pəncərəsi: əvvəlki/növbəti — görünən siyahıda tam mətni olanlar
   const [fullId, setFullId] = useState(null)
@@ -861,12 +904,10 @@ function HadithBody({ setPage }) {
   const fullIdx = fullNav.indexOf(fullId)
   // v6.9: sevimliləri əzbərləmə (Leitner) — yalnız "Sevimlilər" görünəndə
   const [memOpen, setMemOpen] = useState(false)
-  const favItems = useMemo(() => (showFavs ? list.filter(isFav) : []), [showFavs, list, isFav])
+  const favItems = useMemo(() => (showFavs && !partial ? list.filter(isFav) : []), [showFavs, partial, list, isFav])
   // Hər renderdə (pəncərə bağlananda yenilənsin) — yalnız sevimlilər görünəndə
   const memStat = favItems.length ? memorizeStatus(favItems.map(h => h.id), lang) : null
   // v6.8: /hadith/<id> — həmin hədis siyahının üstündə ayrıca (statik SEO səhifəsi ilə eyni məzmun)
-  const routeLoc = useLocation()
-  const focusId = parsePath(routeLoc.pathname).param
   const focus = useMemo(() => (focusId ? list.find(h => idsOf(h).some(id => String(id) === String(focusId))) : null), [focusId, list])
   const focusSid = focus ? (siteIdOf(focus) ?? focus.id) : null
   useEffect(() => { if (focusSid != null) recordHadithRead({ src: 'site', id: focusSid, lang }) }, [focusSid, lang])
@@ -905,20 +946,31 @@ function HadithBody({ setPage }) {
     setRollKey(k => k + 1)
     setRandomId(id)
   }, [filtered, filterBy, dCat, safeCat, dShowFavs, showFavs, dGradeF, gradeF, favSet, list, focusSid])
+  // Baş rejimində təsadüfi hədis bütöv siyahıdan seçilməlidir — basılıbsa, bütöv gələn kimi göstərilir
+  const [wantRandom, setWantRandom] = useState(false)
+  const onRandom = useCallback(() => {
+    if (!partial) { showRandom(); return }
+    setWantRandom(true)
+    prefetchHadithData(trLang).then(() => bump(), () => setWantRandom(false))
+  }, [partial, showRandom, trLang])
+  useEffect(() => {
+    if (wantRandom && !partial) { setWantRandom(false); showRandom() }
+  }, [wantRandom, partial, showRandom])
   const randomSaid = randomHadith
     ? `${ru.said(pageIdOf(randomHadith))}. ${sayFirst(lang === 'ar' || !randomHadith.text ? shortMatn(randomHadith) : randomHadith.text)}`
     : ''
 
-  const countText = hadithCount(filtered.length, lang)
+  const countText = hadithCount(partial ? head.total : filtered.length, lang)
 
   return (
     <>
-      <HadithAbout u={u} lang={lang} list={staticList} />
+      <HadithAbout u={u} lang={lang} list={partial ? head.stat : staticList} />
 
       <DeferRender height="700px" idle={false} rootMargin="300px 0px">
         <Suspense fallback={<div style={{ minHeight: 700 }} />}>
-          <HadithGalaxy list={staticList} cats={cats} catsEn={CATS_EN} lang={lang} sourceOf={(s) => localizeSource(s, lang)}
-            onPickCat={(i) => { setCatIdx(i); setShowFavs(false); requestAnimationFrame(() => barRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }} />
+          {/* Qalaktika bütöv siyahı ilə çəkilir — baş rejimində eyni yer tutucu (CLS yox), bütöv gələndə qalaktika */}
+          {partial ? <GalaxyWait lang={trLang} onReady={bump} /> : <HadithGalaxy list={staticList} cats={cats} catsEn={CATS_EN} lang={lang} sourceOf={(s) => localizeSource(s, lang)}
+            onPickCat={(i) => { setCatIdx(i); setShowFavs(false); requestAnimationFrame(() => barRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }} />}
         </Suspense>
       </DeferRender>
 
@@ -927,7 +979,7 @@ function HadithBody({ setPage }) {
           <div className="hadith-random">
             <div className="hadith-random__bar">
               <button type="button" ref={randomBtnRef} className="ui-btn ui-btn--secondary hadith-random__btn" data-testid="hadith-random"
-                aria-label={randomHadith ? ru.nextAria : ru.aria} aria-controls={randomHadith ? 'hadith-random-card' : undefined} onClick={showRandom}>
+                aria-label={randomHadith ? ru.nextAria : ru.aria} aria-controls={randomHadith ? 'hadith-random-card' : undefined} onClick={onRandom}>
                 <span key={rollKey} className={`hadith-random__die${rollKey ? ' is-rolling' : ''}`} aria-hidden="true"><Icon name="dice" size={20} /></span>
                 <span>{randomHadith ? ru.next : ru.btn}</span>
               </button>

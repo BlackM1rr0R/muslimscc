@@ -286,3 +286,57 @@ export function reviveHadithMergeKeys(raw) {
   const keyMap = new Map(Object.entries(raw).map(([id, ks]) => [Number(id), ks]))
   return (id) => keyMap.get(id) || []
 }
+
+// ═══════════════════════════════════════════════════════
+// PERFORMANS (2026-12-22): dil modulu HİSSƏLƏRƏ bölünür (build zamanı)
+//
+// NƏ: buildHadithLangData()-nın nəticəsi (bir dilin bütöv siyahısı, ~230 KB gzip) iki növ modula bölünür:
+//   • "baş" (virtual:hadiths/<dil>-head, ~15–20 KB gzip): siyahının İLK HADITH_HEAD sətri (= /hadith-in ilk
+//     partiyası, pages/HadithPage.jsx → BATCH), ümumi say, alias cədvəli və HƏR sətrin qısa xülasəsi
+//     stat: [[id, source, g, gb], …] (dərəcə/toplu diaqramı, sevimlilərin sayı, /hadith/<id>-in hansı hissədə olduğu).
+//   • HADITH_PARTS ədəd "hissə" (virtual:hadiths/<dil>-<k>, k = 1..HADITH_PARTS): qalan sətirlər, ardıcıl, bərabər sayda.
+// NİYƏ: yavaş 4G-də /hadith-in ilk ekranı bütöv modulu (~230 KB gzip) gözləyirdi (ölçülüb: ilk kart ~16 s).
+// İndi ilk ekran yalnız başı, /hadith/<id> isə baş + həmin sətrin hissəsini gözləyir; bütöv siyahı
+// (süzgəc, axtarış, sonsuz sürüşmə, təsadüfi hədis, qalaktika) sonra / lazım olanda yüklənir.
+// Mətnlər, dərəcələr, tərcümələr DƏYİŞMİR: baş + hissələr = buildHadithLangData()-nın siyahısı, sətir-sətir eyni
+// (tests/unit/hadith-lang-data.test.js).
+// ═══════════════════════════════════════════════════════
+
+export const HADITH_HEAD = 24
+export const HADITH_PARTS = 6
+
+/** buildHadithLangData() nəticəsi → { head, parts: [[sətir, …], …] } (JSON-a yazıla bilən). */
+export function splitHadithLangData(data, headN = HADITH_HEAD, partsN = HADITH_PARTS) {
+  const rows = data.list
+  const rest = rows.slice(headN)
+  const size = Math.max(1, Math.ceil(rest.length / partsN))
+  const parts = Array.from({ length: partsN }, (_, k) => rest.slice(k * size, (k + 1) * size))
+  const head = {
+    list: rows.slice(0, headN),
+    total: rows.length,
+    size,
+    parts: partsN,
+    // 0 — yoxdur (JSON-da qısa); revive undefined-a qaytarır
+    stat: rows.map(h => [h.id, h.source || '', h.g || 0, h.gb || 0]),
+    aliases: data.aliases,
+  }
+  return { head, parts }
+}
+
+/** Sıradakı mövqe → hissə nömrəsi (0 — baş). */
+export const hadithPartOf = (head, i) => (i < head.list.length ? 0 : 1 + Math.floor((i - head.list.length) / head.size))
+
+/** Sətirləri runtime formasına çevir (ərəbcədə yazılmamış text = ar). */
+export const reviveHadithRows = (rows) => rows.map(h => ('text' in h ? h : { ...h, text: h.ar }))
+
+/** splitHadithLangData().head → runtime forması. */
+export function reviveHadithHead(raw) {
+  return {
+    list: reviveHadithRows(raw.list),
+    total: raw.total,
+    size: raw.size,
+    parts: raw.parts,
+    stat: raw.stat.map(([id, source, g, gb]) => ({ id, source, ...(g ? { g } : {}), ...(gb ? { gb } : {}) })),
+    aliases: new Map(raw.aliases),
+  }
+}

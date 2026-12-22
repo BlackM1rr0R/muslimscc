@@ -75,7 +75,15 @@ const HADITH_PREFIX = 'virtual:hadiths/'
 const HADITH_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
 // + "virtual:hadiths/keys" — admin hədisləri ilə birləşmə üçün açar həşləri (dildən asılı
 // deyil, ~31 KB gzip; yalnız /hadith-də ilk boyamadan sonra yüklənir)
-const HADITH_MODS = [...HADITH_LANGS, 'keys']
+// 2026-12-22: dil modulu HİSSƏLƏRƏ bölünür (utils/uniqueHadiths.js → splitHadithLangData):
+//   "virtual:hadiths/<dil>-head" — ilk ekran (ilk 24 sətir + say + alias + qısa xülasə, ~15–20 KB gzip)
+//   "virtual:hadiths/<dil>-<k>"  — qalan sətirlər, k = 1..HADITH_PARTS (hər biri ~35–40 KB gzip)
+// Yükləyici src/utils/hadithData.js (statik import() çağırışları; Vite hər modul üçün ayrıca chunk yaradır,
+// ad "hadiths-<dil>-head" / "hadiths-<dil>-<k>").
+// Hissə sayı uniqueHadiths.js-dəki HADITH_PARTS-dır — burada da yazılıb (build zamanı yoxlanılır:
+// fərqlidirsə build dayanır; tests/unit/hadith-split.test.js də yoxlayır).
+const HADITH_PARTS_N = 6
+const HADITH_MODS = [...HADITH_LANGS.flatMap(l => [`${l}-head`, ...Array.from({ length: HADITH_PARTS_N }, (_, k) => `${l}-${k + 1}`)]), 'keys']
 function hadithLangPlugin() {
   const files = ['src/data/hadiths.js', 'src/utils/uniqueHadiths.js', 'src/data/hadithGrades.js', 'src/utils/hadithGrade.js'].map(f => path.resolve(f))
   const load = (f) => import(pathToFileURL(f).href + '?t=' + Date.now())
@@ -85,25 +93,44 @@ function hadithLangPlugin() {
     buildStart() { cache = null },
     resolveId(id) {
       if (!id.startsWith(HADITH_PREFIX)) return null
-      const lang = id.slice(HADITH_PREFIX.length)
-      return HADITH_MODS.includes(lang) ? '\0' + id + '.js' : null
+      const mod = id.slice(HADITH_PREFIX.length)
+      return HADITH_MODS.includes(mod) ? '\0' + id + '.js' : null
     },
     async load(id) {
       if (!id.startsWith('\0' + HADITH_PREFIX)) return null
-      const lang = id.slice(1 + HADITH_PREFIX.length, -3)
+      const mod = id.slice(1 + HADITH_PREFIX.length, -3)
       files.forEach(f => this.addWatchFile(f))
       if (!cache) {
-        const [{ HADITHS, HADITH_MERGED }, { buildHadithLangData, buildHadithMergeKeys }, { SUNAN_GRADES }] = await Promise.all(files.slice(0, 3).map(load))
-        cache = { HADITHS, HADITH_MERGED, buildHadithLangData, buildHadithMergeKeys, SUNAN_GRADES }
+        const [{ HADITHS, HADITH_MERGED }, { buildHadithLangData, buildHadithMergeKeys, splitHadithLangData, HADITH_PARTS }, { SUNAN_GRADES }] = await Promise.all(files.slice(0, 3).map(load))
+        if (HADITH_PARTS !== HADITH_PARTS_N) throw new Error(`HADITH_PARTS (${HADITH_PARTS}) ≠ vite.config.js HADITH_PARTS_N (${HADITH_PARTS_N})`)
+        cache = { HADITHS, HADITH_MERGED, buildHadithLangData, buildHadithMergeKeys, splitHadithLangData, SUNAN_GRADES, split: new Map() }
       }
+      // JSON.parse böyük obyekt literalından tez parse olunur (V8 tövsiyəsi)
+      const out = (data) => `export default JSON.parse(${JSON.stringify(JSON.stringify(data))})`
+      if (mod === 'keys') return out(cache.buildHadithMergeKeys(cache.HADITHS))
+      const [lang, part] = mod.split('-')
       // AI tərcüməsi (HE olmayan hədislər, etiketlə göstərilir) — src/data/hadithMt/<dil>.json (scripts/build-hadith-mt.mjs)
       const mtFile = path.resolve('src/data/hadithMt', `${lang}.json`)
-      const mt = fs.existsSync(mtFile) ? (this.addWatchFile(mtFile), JSON.parse(fs.readFileSync(mtFile, 'utf8'))) : {}
-      const data = lang === 'keys'
-        ? cache.buildHadithMergeKeys(cache.HADITHS)
-        : cache.buildHadithLangData(cache.HADITHS, lang, cache.SUNAN_GRADES, cache.HADITH_MERGED, mt)
-      // JSON.parse böyük obyekt literalından tez parse olunur (V8 tövsiyəsi)
-      return `export default JSON.parse(${JSON.stringify(JSON.stringify(data))})`
+      const hasMt = fs.existsSync(mtFile)
+      if (hasMt) this.addWatchFile(mtFile)
+      if (!cache.split.has(lang)) {
+        const mt = hasMt ? JSON.parse(fs.readFileSync(mtFile, 'utf8')) : {}
+        cache.split.set(lang, cache.splitHadithLangData(cache.buildHadithLangData(cache.HADITHS, lang, cache.SUNAN_GRADES, cache.HADITH_MERGED, mt)))
+      }
+      const sp = cache.split.get(lang)
+      return out(part === 'head' ? sp.head : sp.parts[Number(part) - 1])
+    },
+    // /hadith/<id> → hədisin hissəsi: { <dil>: { <id>: k } } (yalnız k ≥ 1). Prerender həmin hissəni HTML-də
+    // aşağı prioritetlə preload edir (scripts/prerender.mjs) — baş gələnə qədər gözləmədən. .vite/ — nginx vermir.
+    generateBundle() {
+      if (!cache?.split) return
+      const parts = {}
+      for (const [lang, sp] of cache.split) {
+        const m = {}
+        sp.parts.forEach((rows, k) => rows.forEach(r => { m[r.id] = k + 1 }))
+        parts[lang] = m
+      }
+      this.emitFile({ type: 'asset', fileName: '.vite/hadith-parts.json', source: JSON.stringify(parts) })
     },
     handleHotUpdate({ file, server }) {
       if (!files.includes(path.resolve(file)) && !path.resolve(file).startsWith(path.resolve('src/data/hadithMt'))) return
