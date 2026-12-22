@@ -12,6 +12,7 @@ import { pickUi } from '../utils/uiText'
 import Icon from './Icon'
 // Stillər öz faylındadır (2026-11-25: giriş CSS-indən köçürüldü — yalnız bu komponentlə yüklənir)
 import '../styles/AyahAudio.css'
+import { trackMedia } from '../utils/mediaBusy'
 
 const L = {
   az: { play: 'Ayəni dinlə', pause: 'Dayandır' },
@@ -44,7 +45,7 @@ function stop() {
 
 function play(id, s, a) {
   if (!audio) {
-    audio = new Audio()
+    audio = trackMedia(new Audio())
     audio.preload = 'none'
     audio.addEventListener('ended', () => { current = ''; emit() })
     audio.addEventListener('pause', emit)

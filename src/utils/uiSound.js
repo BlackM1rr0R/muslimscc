@@ -7,10 +7,22 @@
 // Səs faylı YOXDUR — hamısı WebAudio ilə sintez olunur (0 bayt trafik).
 // Seçim: localStorage 'muslim_cc_sounds' = '1'. "Hərəkəti azalt"dan asılı deyil.
 // AudioContext yalnız ilk istifadəçi jestində yaradılır (brauzer siyasəti).
+//
+// İnterfeys səsləri (ayrıca seçim, susmaya görə SÖNÜLÜ — Əlçatanlıq paneli):
+//   open / close — dialoq və vərəq açılır / bağlanır   toggle — açar   confirm — yumşaq təsdiq
+// Hamısı "sakit tıqqıltı"dan yüksək deyil (UI_PEAK). Qiraət, azan və ya dua səsi oxunanda
+// heç vaxt çalınmır (utils/mediaBusy). Seçim: 'muslim_cc_ui_sounds' = '1'.
+// Avtomatik qoşulma (dialoq, açar, forma) — utils/uiSoundFx.js (yalnız seçim açıq olanda yüklənir).
 // ═══════════════════════════════════════════════════════
+import { isMediaBusy } from './mediaBusy'
+import { uiSoundsOn, writeUiSounds } from './uiSoundPref'
+
+export { UI_SOUND_KEY, uiSoundsOn, onUiSoundsChange } from './uiSoundPref'
 
 export const SOUND_KEY = 'muslim_cc_sounds'
 const EVT = 'qm-sounds-change'
+/** İnterfeys səsinin ən yüksək həcmi (muncuq "tık"ı 0.35-dir) */
+export const UI_PEAK = 0.05
 let ctx = null
 
 export function soundsOn() {
@@ -99,3 +111,63 @@ export function playSound(kind, force = false) {
     }
   }
 }
+
+// ── İnterfeys səsləri ──
+
+export function setUiSoundsOn(on) {
+  writeUiSounds(on)
+  if (on) playUi('toggle')     // açanda nümunə
+}
+
+/**
+ * Səsin "reseptı" (saf): peak — ən yüksək həcm (≤ UI_PEAK), dur — saniyə,
+ * tones — [tezlik Hz, nisbi həcm, gecikmə s, son tezlik Hz]
+ */
+export function uiSoundSpec(kind) {
+  switch (kind) {
+    // Yuxarı qalxan yumşaq "pıt" — açılış
+    case 'open': return { peak: 0.04, dur: 0.14, tones: [[520, 1, 0, 780]] }
+    // Aşağı enən — bağlanış
+    case 'close': return { peak: 0.035, dur: 0.12, tones: [[700, 1, 0, 470]] }
+    // Qısa taxta tıqqıltısı — açar
+    case 'toggle': return { peak: 0.045, dur: 0.06, tones: [[1500, 0.7, 0, 1500], [2400, 0.3, 0, 2400]] }
+    // İki notlu yumşaq təsdiq (kvarta)
+    case 'confirm': return { peak: 0.05, dur: 0.38, tones: [[660, 0.6, 0, 660], [880, 0.5, 0.09, 880]] }
+    default: return null
+  }
+}
+
+let lastUi = 0
+export const UI_GAP_MS = 90
+
+/** İnterfeys səsi: seçim açıqdırsa, səs oxunmursa və son səsdən UI_GAP_MS keçibsə */
+export function playUi(kind, now = Date.now()) {
+  if (!uiSoundsOn() || isMediaBusy()) return false
+  const spec = uiSoundSpec(kind)
+  if (!spec || now - lastUi < UI_GAP_MS) return false
+  const ac = audio()
+  if (!ac) return false
+  lastUi = now
+  try {
+    if (ac.state === 'suspended') ac.resume?.()
+    const t = ac.currentTime
+    const out = ac.createGain()
+    out.connect(ac.destination)
+    const peak = Math.min(UI_PEAK, spec.peak)
+    out.gain.setValueAtTime(0.0001, t)
+    out.gain.exponentialRampToValueAtTime(peak, t + 0.006)
+    out.gain.exponentialRampToValueAtTime(0.0001, t + spec.dur)
+    for (const [f, g, dl, f2] of spec.tones) {
+      const o = ac.createOscillator(), og = ac.createGain()
+      o.type = 'sine'
+      o.frequency.setValueAtTime(f, t + dl)
+      if (f2 && f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + dl + spec.dur * 0.8)
+      og.gain.value = g
+      o.connect(og).connect(out); o.start(t + dl); o.stop(t + dl + spec.dur + 0.05)
+    }
+  } catch { return false }
+  return true
+}
+
+/** testlər üçün */
+export function _resetUiSound() { lastUi = 0 }

@@ -34,6 +34,8 @@ import { withChunkRetry } from './utils/chunkRetry'
 import { lazyPage } from './utils/lazyPage'
 import { initLinkPrefetch } from './utils/linkPrefetch'
 import { readA11yPrefs, countActiveA11y } from './utils/a11yPrefs'
+import { ptrEligible } from './utils/pullRefresh'
+import { uiSoundsOn, onUiSoundsChange } from './utils/uiSoundPref'
 import { markRouteLoading, withViewTransition, routeCommitted, leavePage } from './utils/wow'
 // Dizayn v6: tək Motion konteksti (LazyMotion — xüsusiyyətlər boş vaxtda, ayrıca chunk)
 // və <main> keçidi (AnimatePresence; View Transition ilə növbələşir — src/motion/PageTransition)
@@ -303,6 +305,31 @@ const FloatingDock = lazyPage(() => import('./components/FloatingDock'))
 // "Növbəti addım" — səhifənin sonunda 2–3 əlaqəli bölmə (src/data/nextSteps.js). Ekranın altındadır
 // (<main> ən azı ekran hündürlüyündədir) — boş vaxtda yüklənir, ilk ekranla yarışmır, CLS yaratmır.
 const NextSteps = lazy(lazyWhenIdle(() => import('./components/nextSteps/NextSteps'), { delay: 0 }))
+// Quraşdırılmış PWA + toxunuş: "aşağı çək — yenilə" hilalı (components/PullToRefresh).
+// Yoxlama mount-dan sonradır (prerender HTML-i eyni qalır); chunk yalnız uyğun cihazda yüklənir.
+const PullToRefresh = lazy(() => import('./components/PullToRefresh'))
+function PtrHost() {
+  const [on, setOn] = useState(false)
+  useEffect(() => { setOn(ptrEligible()) }, [])
+  return on ? <Suspense fallback={null}><PullToRefresh /></Suspense> : null
+}
+// İnterfeys səsləri (dialoq, açar, təsdiq) — yalnız istifadəçi Əlçatanlıq panelində açıbsa (utils/uiSoundFx)
+function UiSoundHost() {
+  useEffect(() => {
+    let alive = true
+    let stop = null
+    const apply = (on) => {
+      if (on && !stop) {
+        import('./utils/uiSoundFx').then((m) => { if (alive && !stop && uiSoundsOn()) stop = m.startUiSoundFx() }).catch(() => {})
+      } else if (!on && stop) { stop(); stop = null }
+    }
+    apply(uiSoundsOn())
+    const off = onUiSoundsChange(apply)
+    return () => { alive = false; off(); stop?.() }
+  }, [])
+  return null
+}
+
 // ≥1024px — yan panel (globals.css, SideNav.css ilə eyni sərhəd)
 const WIDE_MQ = '(min-width: 1024px)'
 
@@ -826,6 +853,8 @@ function AppInner() {
           yeni səhifənin "Yeni" nişanı götürülmür. Host adi importdur; tur öz Suspense-i ilə yüklənir. */}
       <TourHost page={page} setPage={navigate} />
       <I18nFixHost page={page} />
+      <PtrHost />
+      <UiSoundHost />
     </>
   )
 }

@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════
-// "Bu səhifə necə işləyir?" köməkçisi — hər səhifədə (başlıqdakı ⓘ düyməsi
-// və ya klaviaturada "?" açır). Heç bir səhifəyə ayrıca mətn yazmadan
+// "Bu səhifə necə işləyir?" köməkçisi — hər səhifədə (başlıqdakı ⓘ düyməsi;
+// "?" klaviatura qısayolları pəncərəsini açır, oradan da bura keçid var). Heç bir səhifəyə ayrıca mətn yazmadan
 // avtomatik qurulur:
 //   • başlıq + bir cümlə: bölmənin adı (navigation.js) və SEO təsviri
 //     (seo/meta.js descFor — 49 dildə var)
@@ -41,6 +41,9 @@ const FIX = {
   tr: { fix: 'Çeviri düzeltmesi öner', fixHint: 'Bu dildeki bir yazı yanlışsa veya tuhaf duruyorsa, ona dokunun ve daha iyisini yazın.' },
 }
 
+// Klaviatura qısayolları pəncərəsi (yalnız klaviaturalı cihazda göstərilir — incə göstərici)
+const KBD = { az: 'Klaviatura qısayolları', en: 'Keyboard shortcuts', ru: 'Сочетания клавиш', ar: 'اختصارات لوحة المفاتيح', tr: 'Klavye kısayolları' }
+
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 function plainClick(e) {
@@ -63,7 +66,7 @@ function readPage() {
   return { heads: uniq, how }
 }
 
-export default function PageHelp({ page, onClose, onNavigate }) {
+export default function PageHelp({ page, onClose, onNavigate, onShortcuts }) {
   const { lang } = useLang()
   const l = pickUi(L, lang)
   // Yalnız əlavə dilin lüğəti yüklənibsə (az/en/ru/ar/tr-də yoxdur)
@@ -73,6 +76,8 @@ export default function PageHelp({ page, onClose, onNavigate }) {
   useBackToClose(true, onClose)
 
   const info = useMemo(() => readPage(), [])
+  // Klaviatura qısayolları düyməsi — yalnız siçanlı / klaviaturalı cihazda (pəncərə klientdə açılır)
+  const fine = useMemo(() => { try { return window.matchMedia('(hover: hover) and (pointer: fine)').matches } catch { return false } }, [])
   const group = navGroupOf(page)
   const related = useMemo(() => {
     const g = NAV_GROUPS.find(x => x.key === group)
@@ -164,6 +169,15 @@ export default function PageHelp({ page, onClose, onNavigate }) {
             </button>
             <p className="vx-help__how">{l.tourHint}</p>
           </section>
+
+          {onShortcuts && fine && (
+            <section className="vx-help__sec">
+              <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm vx-help__tour" aria-haspopup="dialog" aria-keyshortcuts="Shift+Slash"
+                onClick={() => { onClose(); requestAnimationFrame(onShortcuts) }}>
+                <Icon name="keyboard" size={16} className="ui-btn__icon" /> {pickUi(KBD, lang)} <kbd className="ui-kbd" aria-hidden="true">?</kbd>
+              </button>
+            </section>
+          )}
 
           {/* Tərcüməni düzəlt (I18nFixHost): pəncərə bağlanır, sonra seçim rejimi açılır */}
           {fix && (

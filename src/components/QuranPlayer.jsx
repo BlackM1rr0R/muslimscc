@@ -40,6 +40,7 @@ import {
   isCorsAudioUrl, preferCors, breathSupported, motionReduced, primeBreath, breathRunning, routeElement,
   getAnalyser, onBreathState, readBreathOn, writeBreathOn,
 } from '../utils/quranBreath'
+import { trackMedia } from '../utils/mediaBusy'
 
 export const PLAYER_LABELS = {
   az: {
@@ -232,7 +233,7 @@ export function useQuranPlayer({ surahNumber, verses, lang, onFollow, onSurahEnd
       }
     }
     function makeEl() {
-      const el = new Audio()
+      const el = trackMedia(new Audio())
       el.preload = 'auto'
       el.addEventListener('ended', () => { if (el === curEl()) onEnded() })
       el.addEventListener('error', () => { if (el === curEl() && el._qkey) onError(el) })

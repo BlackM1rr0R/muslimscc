@@ -42,6 +42,7 @@ import LayoutFeatures from '../motion/LayoutFeatures'
 import AnimatedTabs from '../motion/AnimatedTabs'
 import PresenceSwap from '../motion/PresenceSwap'
 import { SPRING } from '../motion/presets'
+import useSoftRefresh from '../hooks/useSoftRefresh'
 
 // İmsakiyyə səhifəsi (/ramadan) marşrutlara qoşulubsa kartda ona keçid görünür
 const HAS_RAMADAN_PAGE = PAGES.some(p => p.key === 'ramadan')
@@ -609,6 +610,8 @@ export default function PrayerPage({ setPage }) {
   const vm = vIdx != null ? (vIdx % 12) + 1 : null
   const isCurMonth = monthOff === 0
   const month = usePrayerMonth(loc, vy || null, vm || null)
+  // PWA-da "aşağı çək — yenilə": səhifə yenidən yüklənmir — bugünkü vaxtlar və ay cədvəli yenilənir
+  useSoftRefresh(() => { pt.reload(); month.reload() })
   const monthLabel = vm ? monthName(vm, vy, lang) : ''
   // "Növbəti 7 gün" yalnız bu ayda mənalıdır (ayın sonunda 7-dən az ola bilər)
   const weekMode = monthView === 'week' && isCurMonth

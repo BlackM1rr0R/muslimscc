@@ -8,6 +8,8 @@ import Icon from './Icon'
 import PalettePicker from './theme/PalettePicker'
 import '../styles/AccessibilityPanel.css'
 import { pickUi } from '../utils/uiText'
+import { uiSoundsOn, setUiSoundsOn, onUiSoundsChange } from '../utils/uiSound'
+import { openShortcuts } from '../utils/shortcuts'
 
 // ═══════════════════════════════════════════════════════
 // Əlçatanlıq panelinin UI-si — TƏNBƏL yüklənir (AccessibilityWidget.jsx →
@@ -40,6 +42,15 @@ const AR_FONTS = [
   { key: 'scheherazade', family: "'Scheherazade New', 'Amiri', serif" },
   { key: 'naskh', family: "'Noto Naskh Arabic', 'Amiri', serif" },
 ]
+
+// İnterfeys səsləri (utils/uiSound — ayrıca seçim, susmaya görə sönülü) və qısayollar pəncərəsi
+const EXTRA_UI = {
+  az: { uiSounds: 'İnterfeys səsləri', uiSoundsSub: 'Pəncərə, açar və təsdiq üçün sakit səslər', kbd: 'Klaviatura qısayolları', kbdSub: 'Bütün qısayolların siyahısı' },
+  en: { uiSounds: 'Interface sounds', uiSoundsSub: 'Quiet sounds for windows, switches and confirmations', kbd: 'Keyboard shortcuts', kbdSub: 'The list of all shortcuts' },
+  ru: { uiSounds: 'Звуки интерфейса', uiSoundsSub: 'Тихие звуки для окон, переключателей и подтверждений', kbd: 'Сочетания клавиш', kbdSub: 'Список всех сочетаний' },
+  ar: { uiSounds: 'أصوات الواجهة', uiSoundsSub: 'أصوات هادئة للنوافذ والمفاتيح والتأكيد', kbd: 'اختصارات لوحة المفاتيح', kbdSub: 'قائمة بكل الاختصارات' },
+  tr: { uiSounds: 'Arayüz sesleri', uiSoundsSub: 'Pencereler, anahtarlar ve onaylar için sessiz sesler', kbd: 'Klavye kısayolları', kbdSub: 'Tüm kısayolların listesi' },
+}
 
 const LABELS = {
   az: {
@@ -221,6 +232,10 @@ export default function AccessibilityPanel({ open, setOpen, controlled, setOpenS
   const { lang, siteLang = lang } = useLang()
   const l = pickUi(LABELS, lang)
   const ar = pickUi(AR_UI, lang, 'en')
+  const x = pickUi(EXTRA_UI, lang)
+  // İnterfeys səsləri — öz açarı (muslim_cc_ui_sounds), mount-dan sonra oxunur
+  const [uiSnd, setUiSnd] = useState(false)
+  useEffect(() => { setUiSnd(uiSoundsOn()); return onUiSoundsChange(setUiSnd) }, [])
   // Şəhər seçilibmi — yalnız mount-dan sonra (yaddaş); "Namaz vaxtına görə" üçün ipucu
   const [noCity, setNoCity] = useState(false)
   useEffect(() => {
@@ -494,6 +509,17 @@ export default function AccessibilityPanel({ open, setOpen, controlled, setOpenS
                 <div className="a11y-section-title"><Icon name="touch" size={15} /> {l.interactionGroup}</div>
                 <Toggle icon="touch" label={l.largerTargets} sub={l.largerTargetsSub} on={prefs.largerTargets} onClick={() => toggle('largerTargets')} />
                 <Toggle icon="volume" label={l.readAloud} sub={l.readAloudSub} on={prefs.readAloud} onClick={() => toggle('readAloud')} />
+                <Toggle icon="bell" label={x.uiSounds} sub={x.uiSoundsSub} on={uiSnd} testId="a11y-ui-sounds"
+                  onClick={() => { const v = !uiSnd; setUiSnd(v); setUiSoundsOn(v) }} />
+                <button type="button" className="a11y-toggle a11y-kbd-row" aria-haspopup="dialog" data-testid="a11y-shortcuts"
+                  onClick={() => { setOpen(false); requestAnimationFrame(openShortcuts) }}>
+                  <span className="a11y-toggle-icon" aria-hidden="true"><Icon name="keyboard" size={18} /></span>
+                  <span className="a11y-toggle-text">
+                    <span className="a11y-toggle-label">{x.kbd}</span>
+                    <span className="a11y-toggle-sub">{x.kbdSub}</span>
+                  </span>
+                  <kbd className="ui-kbd" aria-hidden="true">?</kbd>
+                </button>
               </section>
 
               {/* ─── MOTION ─── */}
@@ -515,9 +541,9 @@ export default function AccessibilityPanel({ open, setOpen, controlled, setOpenS
   )
 }
 
-function Toggle({ icon, label, sub, on, onClick }) {
+function Toggle({ icon, label, sub, on, onClick, testId }) {
   return (
-    <button className={`a11y-toggle ${on ? 'on' : ''}`} onClick={onClick} role="switch" aria-checked={on}>
+    <button className={`a11y-toggle ${on ? 'on' : ''}`} onClick={onClick} role="switch" aria-checked={on} data-testid={testId}>
       <span className="a11y-toggle-icon" aria-hidden="true"><Icon name={icon} size={18} /></span>
       <span className="a11y-toggle-text">
         <span className="a11y-toggle-label">{label}</span>

@@ -39,7 +39,7 @@ export const PERSONAL_PREFERENCE_KEYS = [
   'hadithlib_tr_v1', 'hadeethenc_clang_v1', 'nawawi40_fs_v1', 'learn:fontScale', 'qm_paper_prefs',
   // namaz vaxtları və görünüş
   'muslim_cc_selected_city', 'muslim_cc_custom_city', 'muslim_cc_recent_cities', 'muslim_cc_ptheme',
-  'muslim_cc_notif_prefs', 'muslim_cc_a11y_prefs_v2', 'muslim_cc_sounds',
+  'muslim_cc_notif_prefs', 'muslim_cc_a11y_prefs_v2', 'muslim_cc_sounds', 'muslim_cc_ui_sounds',
 ]
 
 /**

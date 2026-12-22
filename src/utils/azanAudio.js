@@ -13,6 +13,7 @@
 // Səs: "The Adhan — Muslim Call to Prayer", ifa: Aaqib Azeez,
 // Wikimedia Commons, CC BY-SA 4.0 (atribusiya: /licenses).
 // ═══════════════════════════════════════════════════════
+import { trackMedia } from './mediaBusy'
 
 export const AZAN_URL = '/audio/azan.mp3'
 const PREFS_KEY = 'muslim_cc_notif_prefs'
@@ -55,7 +56,7 @@ export async function playAzan(key = 'azan', { force = false } = {}) {
   lastAt = now
   try {
     if (!audio) {
-      audio = new Audio(AZAN_URL)
+      audio = trackMedia(new Audio(AZAN_URL))
       audio.preload = 'auto'
       audio.addEventListener('play', emit)
       audio.addEventListener('pause', emit)

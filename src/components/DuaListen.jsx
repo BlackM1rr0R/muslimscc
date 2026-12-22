@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import Icon from './Icon'
 import { pickUi } from '../utils/uiText'
 import '../styles/DuaListen.css'
+import { trackMedia } from '../utils/mediaBusy'
 
 const T = {
   az: { play: 'Dinlə', stop: 'Dayandır', loading: 'Yüklənir…', src: 'Səs: hisnmuslim.com', err: 'Səs açılmadı' },
@@ -29,7 +30,7 @@ const listeners = new Set()
 const emit = () => listeners.forEach(fn => fn(current))
 function play(key, id) {
   if (!audio) {
-    audio = new Audio()
+    audio = trackMedia(new Audio())
     audio.preload = 'none'
     audio.addEventListener('ended', () => { current = null; emit() })
     audio.addEventListener('error', () => { if (current) { current = { ...current, err: true }; emit() } })

@@ -17,6 +17,7 @@ import Icon from '../Icon'
 import { pickUi } from '../../utils/uiText'
 import { buildPageTimings, pageVerses, wordAtMs, startOf } from '../../utils/mushafRecite'
 import '../../styles/MushafRecite.css'
+import { trackMedia } from '../../utils/mediaBusy'
 
 const API = 'https://api.quran.com/api/v4'
 const T = {
@@ -96,7 +97,7 @@ export default function MushafRecite({ pages, words, stageRef, lang = 'az', wbw 
   const ensureAudio = () => {
     const S = R.current
     if (S.audio) return S.audio
-    const a = new Audio(); a.preload = 'auto'
+    const a = trackMedia(new Audio()); a.preload = 'auto'
     a.addEventListener('ended', () => {
       const L = live.current
       if (S.idx + 1 < S.queue.length) { playIdx(S.idx + 1); return }

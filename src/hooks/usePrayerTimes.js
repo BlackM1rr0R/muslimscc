@@ -379,7 +379,8 @@ export default function usePrayerTimes(locOverride) {
     return () => clearTimeout(id)
   }, [next, loc.tz])
 
-  const reload = useCallback(() => setReloadKey(k => k + 1), [])
+  // Yenidən cəhd / "aşağı çək — yenilə": məlumat yenidən yüklənir və saat dərhal təzələnir
+  const reload = useCallback(() => { setReloadKey(k => k + 1); setClock(cityClock(loc.tz)) }, [loc.tz])
 
   return {
     loading: !today && (pending || !error),

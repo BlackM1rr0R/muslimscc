@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../Icon'
 import { RECITERS } from '../../utils/quranAudio'
+import { trackMedia } from '../../utils/mediaBusy'
 
 const ALAFASY = RECITERS.find(r => r.id === 'alafasy') || RECITERS[0]
 
@@ -58,7 +59,7 @@ export default function PrayerAudio({ zikr, t, className = '' }) {
     posRef.current = { track, alt }
     const src = tracks[track]?.[alt]
     if (!src) { if (aliveRef.current) setState('error'); audioRef.current = null; return }
-    const a = audioRef.current || new Audio()
+    const a = audioRef.current || trackMedia(new Audio())
     audioRef.current = a
     a.preload = 'auto'
     a.onplaying = () => aliveRef.current && setState('playing')

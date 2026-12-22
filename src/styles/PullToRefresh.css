@@ -1,0 +1,47 @@
+/* "Aşağı çək — yenilə" hilalı (components/PullToRefresh.jsx). Yalnız quraşdırılmış PWA + toxunuş.
+   Çəkmə zamanı JS yalnız transform / opacity yazır; burada keçid və "yenilənir" nəbzi. */
+
+/* Brauzerin öz overscroll-u (iOS rezin sıçrayışı, Android parıltısı) göstərici ilə yarışmasın */
+html.qm-ptr-on,
+html.qm-ptr-on body { overscroll-behavior-y: none; }
+
+.qm-ptr {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 50%;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  color: var(--brand);
+  box-shadow: var(--shadow-3, 0 6px 18px rgb(0 0 0 / .14));
+  transform: translate3d(-50%, -64px, 0);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform .28s var(--ease-out, ease), opacity .2s ease;
+}
+/* Barmaq çəkərkən — keçid yox, birbaşa izləyir */
+.qm-ptr.is-drag { transition: none; }
+.qm-ptr__fill { fill: var(--accent, var(--brand)); transition: transform .12s linear; }
+.qm-ptr.is-drag .qm-ptr__fill { transition: none; }
+.qm-ptr svg { overflow: visible; transition: transform .22s var(--ease-spring, ease); }
+.qm-ptr.is-ready svg { transform: scale(1.12); }
+.qm-ptr.is-busy svg { animation: qm-ptr-glow 1.1s ease-in-out infinite; }
+@keyframes qm-ptr-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .55; transform: scale(.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qm-ptr, .qm-ptr svg, .qm-ptr__fill { transition: none; }
+  .qm-ptr.is-busy svg { animation: none; }
+}
+html.a11y-motion-user .qm-ptr,
+html.a11y-motion-user .qm-ptr svg,
+html.a11y-motion-user .qm-ptr__fill { transition: none; }
+html.a11y-motion-user .qm-ptr.is-busy svg { animation: none; }

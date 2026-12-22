@@ -13,6 +13,7 @@ import HeaderAccount from "./HeaderAccount";
 import "../styles/Header.css";
 import { pickUi } from '../utils/uiText'
 import { lazyWhenIdle, whenIdle } from '../utils/idle'
+import { seqStep, isHelpKey, OPEN_SHORTCUTS_EVENT } from '../utils/shortcuts'
 
 // ═══════════════════════════════════════════════════════
 // Header — sahibin qərarları: #5 (geniş ekran) və #7 (dar ekran).
@@ -61,6 +62,8 @@ const GlobalSearch = lazy(loadSearch);
 const NONE = { default: () => null };
 const loadHelp = () => import("./PageHelp");
 const PageHelp = lazy(() => loadHelp().catch(() => NONE));
+// Klaviatura qısayolları pəncərəsi ("?") — yalnız açılanda yüklənir
+const KeyboardShortcuts = lazy(() => import("./KeyboardShortcuts").catch(() => NONE));
 // PERFORMANS (2026-11-29): dialoqların chunk-u klikdə yüklənirdi — telefonda (hover yoxdur,
 // pointerenter toxunuşla eyni anda gəlir) açılışa CPU ×4-də +100–250 ms gözləmə əlavə edirdi.
 // İndi səhifə sakitləşəndən sonra boş vaxtda əvvəlcədən yüklənir (≈17 KB gzip, bir dəfə; keşdən).
@@ -271,6 +274,10 @@ function Header({ currentPage, setPage }) {
   const HijriBadge = useIdleComponent(loadHijriBadge, sacred);
   const MiniQibla = useIdleComponent(loadQibla, env.narrow);
   const closeHelp = useCallback(() => setHelpOpen(false), []);
+  const [kbdOpen, setKbdOpen] = useState(false);
+  const closeKbd = useCallback(() => setKbdOpen(false), []);
+  const openHelp = useCallback(() => setHelpOpen(true), []);
+  const openKbd = useCallback(() => setKbdOpen(true), []);
   useEffect(() => {
     let alive = true;
     // Qənaət rejimində (saveData) əvvəlcədən yükləmə yoxdur — klikdə yüklənir
@@ -278,15 +285,20 @@ function Header({ currentPage, setPage }) {
     whenIdle({ delay: 4000, timeout: 4000 }).then(() => { if (alive) warmDialogs(); });
     return () => { alive = false; };
   }, []);
-  // "?" (Shift+/) — köməkçini aç (yazı sahəsində deyilsə)
+  // "?" (Shift+/) — klaviatura qısayolları pəncərəsi (yazı sahəsində deyilsə, başqa dialoq açıq deyilsə).
+  // Səhifə köməkçisi ⓘ düyməsindədir; qısayollar pəncərəsindən də açılır.
+  useEffect(() => {
+    window.addEventListener(OPEN_SHORTCUTS_EVENT, openKbd);
+    return () => window.removeEventListener(OPEN_SHORTCUTS_EVENT, openKbd);
+  }, [openKbd]);
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== "?" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!isHelpKey(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (document.querySelector('[role="dialog"], dialog[open]')) return;
       e.preventDefault();
-      setHelpOpen(true);
+      setKbdOpen(true);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -451,6 +463,25 @@ function Header({ currentPage, setPage }) {
     return () => window.removeEventListener(OPEN_SEARCH_EVENT, onOpen);
   }, [openSearch]);
 
+  // "g" sonra q / p / h — Quran, namaz vaxtları, hədis (utils/shortcuts.js; yazı sahəsində və dialoqda yox)
+  const goRef = useRef(goTo);
+  goRef.current = goTo;
+  useEffect(() => {
+    let st = null;
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.isComposing || e.repeat) return;
+      const r = seqStep(st, {
+        key: e.key, code: e.code, ctrl: e.ctrlKey, meta: e.metaKey, alt: e.altKey, at: Date.now(),
+        typing: isTypingTarget(e.target),
+        dialog: Boolean(document.querySelector('[role="dialog"][aria-modal="true"], dialog[open]')),
+      });
+      st = r.state;
+      if (r.go) { e.preventDefault(); goRef.current(r.go); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   // Klaviatura: Ctrl+K / ⌘K hər yerdə, "/" yalnız yazı sahəsindən kənarda
   useEffect(() => {
     const onKey = (e) => {
@@ -573,10 +604,9 @@ function Header({ currentPage, setPage }) {
                 onClick={() => setHelpOpen(true)}
                 onPointerDown={warmDialogs}
                 aria-label={l.help}
-                title={l.help + " (?)"}
+                title={l.help}
                 aria-haspopup="dialog"
                 aria-expanded={helpOpen}
-                aria-keyshortcuts="Shift+Slash"
               >
                 <Icon name="info" size={20} />
               </button>
@@ -714,7 +744,12 @@ function Header({ currentPage, setPage }) {
           position:fixed uşaqları öz qutusuna həbs edərdi */}
       {helpOpen && (
         <Suspense fallback={null}>
-          <PageHelp page={currentPage} onClose={closeHelp} onNavigate={goTo} />
+          <PageHelp page={currentPage} onClose={closeHelp} onNavigate={goTo} onShortcuts={openKbd} />
+        </Suspense>
+      )}
+      {kbdOpen && (
+        <Suspense fallback={null}>
+          <KeyboardShortcuts onClose={closeKbd} onPageHelp={openHelp} />
         </Suspense>
       )}
 

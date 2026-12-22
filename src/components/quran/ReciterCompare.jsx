@@ -17,6 +17,7 @@ import { getReciter } from '../../utils/quranAudio'
 import { COMPARE_RECITERS, parseRecitation, verseWords, peaksOf, wordDurations, wordAtTime } from '../../utils/reciterCompare'
 import { SURAH_TABLE } from '../../data/mushafIndex'
 import '../../styles/ReciterCompare.css'
+import { trackMedia } from '../../utils/mediaBusy'
 
 const T = {
   az: { ey: 'Qiraət', title: 'Qiraətçiləri müqayisə et', lead: 'Eyni ayə beş qarinin səsində. Zaman ərəb yazısı kimi sağdan sola axır və hamısı eyni miqyasdadır — kim hansı sözü nə qədər uzadır, görünür. Sözə toxunun.',
@@ -104,7 +105,7 @@ export default function ReciterCompare({ lang = 'az', surahName = (n) => SURAH_T
     const r = data?.recs[i]
     if (!r?.url) { if (chain) next(i); return }
     let el = audioRef.current
-    if (!el) { el = new Audio(); el.preload = 'auto'; audioRef.current = el }
+    if (!el) { el = trackMedia(new Audio()); el.preload = 'auto'; audioRef.current = el }
     el.pause(); el.src = r.url; el.currentTime = 0
     queue.current = chain ? i : null
     let raf = 0
