@@ -5,14 +5,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SURAH_TABLE } from '../src/data/mushafIndex.js'
 import { NAMES_99 } from '../src/data/names99.js'
 import { OG_HADITH_BOOKS } from '../src/seo/ogCards.js'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = {
-  quran: SURAH_TABLE.map(([, , ayahs, , ar, en], i) => ({ n: i + 1, ar, en, ayahs })),
+  // 2026-12-22: surə kartları scripts/gen-og-cards.mjs-dədir (ayə mətni ilə, public/og/c/s<n>.jpg)
+  quran: [],
   names: NAMES_99.map(x => ({ n: x.n, ar: x.ar, en: x.tr })),
   hadith: Object.entries(OG_HADITH_BOOKS).map(([key, b]) => ({ key, ar: b.ar, en: b.en })),
 }
 fs.writeFileSync(path.join(ROOT, 'scripts', '.og-pages.json'), JSON.stringify(out))
-console.log('✓', out.quran.length, 'surə,', out.names.length, 'ad,', out.hadith.length, 'hədis toplusu')
+console.log('✓', out.names.length, 'ad,', out.hadith.length, 'hədis toplusu')

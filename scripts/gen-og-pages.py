@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 v5.9 — hər surə və Allahın hər adı üçün paylaşma kartı (og:image), 1200x630.
-  public/og/quran-<n>.png  (114)     public/og/names-<n>.png  (99)
+  public/og/names-<n>.png  (99)   [surə kartları 2026-12-22-dən: scripts/gen-og-cards.mjs → public/og/c/s<n>.jpg]
   public/og/hadith-<toplu>.png (8, 2026-12-20) — hədis səhifələri üçün toplunun kartı (mətn yox, yalnız ad)
   Yalnız hədis kartları: python scripts/gen-og-pages.py --hadith
 
@@ -136,7 +136,9 @@ def main():
         hs = [f for f in os.listdir(OUT) if f.startswith('hadith-')]
         print(f'✓ {len(hs)} hədis kartı, {sum(os.path.getsize(os.path.join(OUT, f)) for f in hs) / 1024:.0f} KB')
         return
-    for s in data['quran']:
+    # 2026-12-22: surə kartları scripts/gen-og-cards.mjs-dədir (public/og/c/s<n>.jpg — ilk ayələrin ərəb mətni ilə);
+    # .og-pages.json-da quran siyahısı artıq boşdur
+    for s in data.get('quran', []):
         card(s['ar'], s['en'], s['n'], 'القرآن الكريم', f"{s['ayahs']} آية", os.path.join(OUT, f"quran-{s['n']}.png"))
     for x in data['names']:
         card(x['ar'], x['en'], x['n'], 'أسماء الله الحسنى', '', os.path.join(OUT, f"names-{x['n']}.png"))

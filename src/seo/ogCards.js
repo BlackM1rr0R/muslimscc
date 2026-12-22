@@ -1,8 +1,10 @@
 // ═══════════════════════════════════════════════════════
 // Səhifəyə xas paylaşma kartları (og:image) — public/og/ (scripts/gen-og-pages.mjs → gen-og-pages.py)
-//   • surə və Allahın adı: hər biri öz kartı (quran-<n>.png, names-<n>.png, v5.9)
-//   • hədis (2026-12-20): hər hədisə ayrıca kart YOX (672 × ~35 KB ≈ 23 MB image-ə düşərdi) — topluya görə
-//     8 kart (hadith-<toplu>.png, cəmi ~0.3 MB). Kartda hədis mətni yoxdur: yalnız toplunun adı.
+//   • Allahın adı: hər biri öz kartı (names-<n>.png, v5.9)
+//   • 2026-12-22: hər hədis və hər surə — mətnli kart (scripts/gen-og-cards.mjs → public/og/c/h<id>.jpg, s<n>.jpg;
+//     prerender onu scripts/og-card-content.mjs → freshCardFile ilə ÖNCƏ yoxlayır). Bu fayldakı hədis toplusu kartı
+//     (hadith-<toplu>.png, 8 fayl) — ehtiyat: hədisin kartı yoxdursa / köhnəlibsə (məs. mətndə U+FFFD).
+//     Köhnə surə kartları (quran-<n>.png) silinib.
 // prerender (scripts/prerender.mjs) og:image-i buradan seçir; fayl yoxdursa saytın ümumi kartı qalır.
 // ═══════════════════════════════════════════════════════
 import { BOOK_AZ } from '../utils/hadithBooks.js'
@@ -33,7 +35,7 @@ export function hadithBookOf(sourceAz) {
 
 /** Səhifənin kart faylının adı (public/og/ daxilində) və ya null. */
 export function ogCardFile(key, param, sourceAz) {
-  if ((key === 'quran' || key === 'names') && Number.isInteger(param)) return `${key}-${param}.png`
+  if (key === 'names' && Number.isInteger(param)) return `names-${param}.png`
   if (key === 'hadith') {
     const b = hadithBookOf(sourceAz)
     return b ? `hadith-${b}.png` : null

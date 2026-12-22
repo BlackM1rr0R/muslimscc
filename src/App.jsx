@@ -278,6 +278,8 @@ const BadgeToast = lazy(lazyWhenIdle(() => import('./components/BadgeToast')))
 const AzanMoment = lazy(lazyWhenIdle(() => import('./components/AzanMoment')))
 // v5.8: mətni seçəndə Kopyala · Şəkil kartı · Paylaş
 const SelectShare = lazy(lazyWhenIdle(() => import('./components/SelectShare')))
+// 2026-12-22: ayə / hədis keçidinin önbaxışı (hover, klaviatura fokusu, uzun basış); kartın özü ilk ehtiyacda yüklənir
+const LinkPreviewHost = lazy(lazyWhenIdle(() => import('./components/LinkPreviewHost')))
 // v5.8: bayram günlərində bayram görünüşü (utils/eid)
 const EidMode = lazy(lazyWhenIdle(() => import('./components/EidMode')))
 // P3: "Kimsə sizin üçün dua etdi" — yalnız gizli dua dostuna qoşulan cihazda serverə soruşur
@@ -843,6 +845,7 @@ function AppInner() {
         <BadgeToast />
         <AzanMoment />
         <SelectShare />
+        <LinkPreviewHost />
         <EidMode />
         <DuaFriendNotice />
         <AppBadgeSync />

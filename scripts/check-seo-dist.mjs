@@ -8,7 +8,10 @@
 //     dist-də var və hədəfin hreflang dəsti EYNİDİR (reciprocity). noindex səhifədə hreflang/sxem yoxdur.
 //   • robots: indekslənən səhifə "index", noindex açarı "noindex"; 404.html (+ en/ru/ar/tr) — noindex, canonical yox.
 //   • <title>: U+200F (RLM) və ya dırnaq (&quot; / ") yoxdur — hədis mətninin işarələri başlığa sızmasın;
-//     hədis detalları nümunə ilə yox, HAMISI (hər faylın ilk 16 KB-ı) yoxlanılır.
+//     hədis detalları nümunə ilə yox, HAMISI (hər faylın ilk 32 KB-ı) yoxlanılır.
+//   • paylaşma kartı (og:image): hər nümunə səhifədə og:image (mütləq URL) + og:image:width/height 1200×630 +
+//     twitter:card summary_large_image, şəkil faylı dist-də var; hədis və surə səhifəsi təzə mətnli kartı
+//     (scripts/gen-og-cards.mjs → /og/c/…) göstərir — hədislər HAMISI, surələr nümunə dillərdə.
 // İşə salma: node scripts/check-seo-dist.mjs [dist]   (lead/CI build-dən sonra)
 // ═══════════════════════════════════════════════════════
 import fs from 'node:fs'
@@ -17,6 +20,8 @@ import { fileURLToPath } from 'node:url'
 import {
   SITE, LANGS, DEFAULT_LANG, PAGES, DETAILS, pathFor, detailParams, detailLangs, langsFor, seoLangsFor, canonicalLang, xDefaultLang, detailNoindex,
 } from '../src/seo/routes.js'
+import * as detailData from '../src/seo/detailData.js'
+import { hadithCardContent, surahCardContent, readCardManifest, freshCardFile } from './og-card-content.mjs'
 
 // Öz 404.html-i olan dil prefiksləri — scripts/prerender.mjs → NOT_FOUND_LANGS ilə eyni
 const NOT_FOUND_LANGS = LANGS.filter(l => l !== DEFAULT_LANG)
@@ -114,6 +119,26 @@ export function titleProblems(title) {
   return errs
 }
 
+// ── Paylaşma kartı (og:image) ──
+const metaContent = (html, attr, key) => (new RegExp(`<meta\\s+${attr}="${key}"\\s+content="([^"]*)"`, 'i').exec(html) || [])[1]
+/**
+ * og:image teqləri → xəta siyahısı. card — gözlənilən mətnli kart (public/og/-ə nisbi, məs. "c/h1.jpg") və ya null.
+ * fileExists(rel) — dist-də /og/… faylı varmı.
+ */
+export function ogProblems(html, { card = null, fileExists = () => true } = {}) {
+  const errs = []
+  const img = metaContent(html, 'property', 'og:image')
+  if (!img) return ['og:image yoxdur']
+  if (!img.startsWith(`${SITE}/`)) errs.push(`og:image mütləq URL deyil: ${img}`)
+  if (metaContent(html, 'property', 'og:image:width') !== '1200' || metaContent(html, 'property', 'og:image:height') !== '630') errs.push('og:image:width/height 1200×630 deyil')
+  if (metaContent(html, 'name', 'twitter:card') !== 'summary_large_image') errs.push('twitter:card summary_large_image deyil')
+  if (metaContent(html, 'name', 'twitter:image') !== img) errs.push('twitter:image og:image ilə eyni deyil')
+  const rel = img.slice(SITE.length + 1)
+  if (rel && !fileExists(rel)) errs.push(`og:image faylı dist-də yoxdur: ${rel}`)
+  if (card && rel !== `og/${card}`) errs.push(`og:image mətnli kart deyil: ${rel} ≠ og/${card}`)
+  return errs
+}
+
 /** Bir səhifə → xəta siyahısı (hreflang hədəflərinin qarşılıqlılığı ayrıca — checkReciprocity). */
 export function checkPage(html, key, lang, param = null) {
   const errs = []
@@ -176,11 +201,33 @@ export function run(dist) {
   const read = (f) => { if (!cache.has(f)) cache.set(f, fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null); return cache.get(f) }
   const errors = []
   const list = sample()
+  const manifest = readCardManifest()
+  const distFile = new Map()
+  const fileExists = (rel) => {
+    if (!distFile.has(rel)) distFile.set(rel, fs.existsSync(path.join(dist, rel)))
+    return distFile.get(rel)
+  }
+  const cardOf = new Map()
+  const expectCard = (key, param) => {
+    if (param == null || (key !== 'hadith' && key !== 'quran')) return null
+    const k = `${key}:${param}`
+    if (!cardOf.has(k)) {
+      const c = key === 'hadith' ? hadithCardContent(detailData.hadithInfo(param, 'en')) : surahCardContent(Number(param))
+      // Manifest həşi indiki məzmuna bərabərdirsə səhifə həmin kartı göstərməli, fayl isə dist-də olmalıdır
+      cardOf.set(k, freshCardFile(c, manifest, () => true))
+    }
+    return cardOf.get(k)
+  }
+  let textCards = 0
   for (const [key, lang, param] of list) {
     const url = SITE + pathFor(key, lang, param ?? undefined)
     const html = read(fileFor(dist, url))
     if (html == null) { errors.push(`${url}: dist faylı yoxdur`); continue }
     for (const e of checkPage(html, key, lang, param)) errors.push(`${url}: ${e}`)
+    // og:image teqləri; təzə mətnli kartı olan hədis / surə həmin kartı göstərir (fayl dist-də — public/og/c commit olunub)
+    const card = expectCard(key, param)
+    for (const e of ogProblems(html, { card, fileExists })) errors.push(`${url}: ${e}`)
+    if (card) textCards++
     // Qarşılıqlılıq: hər hreflang hədəfi mövcuddur və eyni dəsti göstərir
     const mine = parseHead(html).alts.map(a => `${a.lang}=${a.href}`).sort().join('|')
     for (const a of parseHead(html).alts) {
@@ -201,7 +248,7 @@ export function run(dist) {
   }
   // Bütün hədis başlıqları (nümunə 3 hədis götürür, problem isə ayrı-ayrı hədislərin mətnindədir)
   if (DETAILS.hadith) {
-    const buf = Buffer.alloc(16384)
+    const buf = Buffer.alloc(32768)
     for (const param of detailParams('hadith')) {
       for (const l of detailLangs('hadith')) {
         const url = SITE + pathFor('hadith', l, param)
@@ -210,23 +257,30 @@ export function run(dist) {
         const fd = fs.openSync(f, 'r')
         const n = fs.readSync(fd, buf, 0, buf.length, 0)
         fs.closeSync(fd)
-        const title = (/<title>([\s\S]*?)<\/title>/i.exec(buf.toString('utf8', 0, n)) || [])[1] || ''
+        const head = buf.toString('utf8', 0, n)
+        const title = (/<title>([\s\S]*?)<\/title>/i.exec(head) || [])[1] || ''
         for (const e of titleProblems(title)) errors.push(`${url}: ${e}`)
+        // Hər hədisin paylaşma kartı (og teqləri <head>-in əvvəlindədir; buferdə </head> yoxdursa keçilir)
+        if (head.includes('</head>')) {
+          const card = expectCard('hadith', param)
+          for (const e of ogProblems(head, { card, fileExists })) errors.push(`${url}: ${e}`)
+          if (card) textCards++
+        }
       }
     }
   }
   // llms.txt / llms-full.txt / IndexNow açarı
   for (const f of ['llms.txt', 'llms-full.txt', 'seo-manifest.json']) if (!fs.existsSync(path.join(dist, f))) errors.push(`${f} yoxdur`)
-  return { errors, checked: list.length, files: cache.size }
+  return { errors, checked: list.length, files: cache.size, textCards }
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dist = path.resolve(process.argv[2] || 'dist')
   const t0 = Date.now()
-  const { errors, checked, files } = run(dist)
+  const { errors, checked, files, textCards } = run(dist)
   const uniq = [...new Set(errors)]
   for (const e of uniq.slice(0, 200)) console.error('✗ ' + e)
   if (uniq.length > 200) console.error(`… və daha ${uniq.length - 200} xəta`)
-  console.log(`SEO dist yoxlaması: ${checked} səhifə, ${files} fayl oxundu, ${uniq.length} xəta, ${((Date.now() - t0) / 1000).toFixed(1)} san.`)
+  console.log(`SEO dist yoxlaması: ${checked} səhifə, ${files} fayl oxundu, ${textCards} mətnli og kartı, ${uniq.length} xəta, ${((Date.now() - t0) / 1000).toFixed(1)} san.`)
   process.exit(uniq.length ? 1 : 0)
 }

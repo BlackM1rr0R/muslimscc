@@ -150,6 +150,26 @@ export function readHadithFocus(lang, id) {
   throw p
 }
 
+/**
+ * Bir hədisin sətri (keçid önbaxışı — components/LinkPreviewCard): bütöv siyahı artıq varsa ondan, yoxsa baş və
+ * lazım olsa yalnız həmin sətrin hissəsi (6 hissənin biri). Atılmış təkrar id (aliases) saxlanılan id-yə çevrilir.
+ * → Promise<sətir | null>
+ */
+export async function loadHadithRow(lang, id) {
+  const l = hadithLangOf(lang)
+  const find = (list, x) => list.find(h => String(h.id) === String(x)) || null
+  // URL-dəki id sətirdir, alias cədvəlinin açarları isə datadakı tipdədir (rəqəm / sətir)
+  const root = (aliases) => { for (const k of [id, String(id), Number(id)]) if (aliases.has(k)) return aliases.get(k); return id }
+  const full = cache.get(l)
+  if (full) return find(full.list, root(full.aliases))
+  const head = await loadHadithHead(l)
+  const target = root(head.aliases)
+  const inHead = find(head.list, target)
+  if (inHead) return inHead
+  const rows = await loadFocusRows(l, target)
+  return rows ? find(rows, target) : null
+}
+
 /** Dilin hədis məlumatı: { lang, list, aliases: Map } (baş + bütün hissələr, paralel). */
 export function loadHadithData(lang) {
   const l = hadithLangOf(lang)

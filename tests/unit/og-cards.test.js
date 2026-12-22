@@ -27,7 +27,8 @@ describe('hadithBookOf', () => {
 
 describe('ogCardFile', () => {
   it('surə / ad / hədis / digər', () => {
-    expect(ogCardFile('quran', 2)).toBe('quran-2.png')
+    // surə kartı 2026-12-22-dən mətnlidir (scripts/gen-og-cards.mjs → og/c/s<n>.jpg, tests/unit/og-text-cards.test.js)
+    expect(ogCardFile('quran', 2)).toBeNull()
     expect(ogCardFile('names', 99)).toBe('names-99.png')
     expect(ogCardFile('hadith', '1', 'Buxari 8')).toBe('hadith-bukhari.png')
     expect(ogCardFile('hadith', '1', 'Hakim 1')).toBeNull()

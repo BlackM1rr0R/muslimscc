@@ -49,6 +49,7 @@ import { feedLinksFor } from '../src/seo/feeds.js'
 import { writeWhatsNewFeeds } from './feeds.mjs'
 import * as detailData from '../src/seo/detailData.js'
 import { ogCardFile } from '../src/seo/ogCards.js'
+import { hadithCardContent, surahCardContent, readCardManifest, freshCardFile } from './og-card-content.mjs'
 import { buildSeoManifest } from './indexnow.mjs'
 import { stripComments } from './shell-min.mjs'
 import { criticalCss, htmlClasses } from './critical-css.mjs'
@@ -213,6 +214,24 @@ function uiDictFor(lang) {
  * Google ilkin HTML-də noindex görəndə JS-i render etmir; qərarı səhifə özü verir
  * (src/seo/profileSeo.js). Sitemap-a düşmür (PAGES-də noindex qalır).
  */
+// Mətnli paylaşma kartları (scripts/gen-og-cards.mjs): param → fayl | null; hər param bir dəfə (50 dil eyni kartı alır)
+const OG_MANIFEST = readCardManifest()
+const ogExistsCache = new Map()
+const ogExists = (f) => {
+  if (!ogExistsCache.has(f)) ogExistsCache.set(f, fs.existsSync(path.join(ROOT, 'public', 'og', f)))
+  return ogExistsCache.get(f)
+}
+const ogTextCards = new Map()
+function ogTextCard(key, param) {
+  if (param == null || (key !== 'hadith' && key !== 'quran')) return null
+  const k = `${key}:${param}`
+  if (!ogTextCards.has(k)) {
+    const content = key === 'hadith' ? hadithCardContent(detailData.hadithInfo(param, 'en')) : surahCardContent(Number(param))
+    ogTextCards.set(k, freshCardFile(content, OG_MANIFEST, ogExists))
+  }
+  return ogTextCards.get(k)
+}
+
 function renderPage(template, key, lang, noindex = false, param = null) {
   // Əlavə dilin interfeys lüğəti (src/i18n/<dil>.json) — title/description və
   // noscript naviqasiyası tərcümə olunsun (brauzerdə main.jsx eyni lüğəti yükləyir)
@@ -261,17 +280,20 @@ function renderPage(template, key, lang, noindex = false, param = null) {
   )
   // Paylaşım kartı səhifənin dilində (og-image-<dil>.png, az = og-image.png)
   const ogAlt = OG_ALT[uiLang(lang)] || OG_ALT.az
-  // v5.9: surə və Allahın adlarının öz kartı (public/og/, scripts/gen-og-pages.py) — dildən asılı deyil;
-  // 2026-12-20: hədis səhifəsi — toplunun kartı (src/seo/ogCards.js, 8 fayl)
-  const ogFile = ogCardFile(key, param, key === 'hadith' ? detailData.hadithInfo(param, 'az')?.source : null)
-  const ogPage = ogFile && fs.existsSync(path.join(ROOT, 'public', 'og', ogFile))
+  // v5.9: Allahın adlarının öz kartı (public/og/, scripts/gen-og-pages.py) — dildən asılı deyil;
+  // 2026-12-22: hər hədis və surə — mətnli kart (public/og/c/, scripts/gen-og-cards.mjs), yalnız TƏZƏDİRSƏ
+  //   (manifestdəki həş = indiki məzmun); yoxsa hədis — toplunun kartı (src/seo/ogCards.js), surə — ümumi kart.
+  const textCard = notFound ? null : ogTextCard(key, param)
+  const ogFile = textCard || ogCardFile(key, param, key === 'hadith' ? detailData.hadithInfo(param, 'az')?.source : null)
+  const ogPage = ogFile && ogExists(ogFile)
   const ogImg = ogPage ? `${ogImageFor(lang).replace(/\/[^/]+$/, '')}/og/${ogFile}` : ogImageFor(lang)
   html = replaceMeta(html, 'property', 'og:image', ogImg)
-  html = replaceMeta(html, 'property', 'og:image:alt', ogAlt)
+  // Mətnli kartın alt-ı — səhifənin başlığı (hansı hədis / surə olduğunu deyir); qalanlarında saytın ümumi təsviri
+  html = replaceMeta(html, 'property', 'og:image:alt', textCard && ogPage ? title : ogAlt)
   html = replaceMeta(html, 'name', 'twitter:title', title)
   html = replaceMeta(html, 'name', 'twitter:description', desc)
   html = replaceMeta(html, 'name', 'twitter:image', ogImg)
-  html = replaceMeta(html, 'name', 'twitter:image:alt', ogAlt)
+  html = replaceMeta(html, 'name', 'twitter:image:alt', textCard && ogPage ? title : ogAlt)
 
   if (body) html = html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`)
   // Ana səhifənin statik ilk ekranı: yalnız onun kritik CSS-i inline (homeCriticalFor, aşağıda)

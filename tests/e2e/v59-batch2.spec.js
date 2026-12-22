@@ -40,7 +40,8 @@ test('Hicrət 3D: kətan, addımlar, mənbə və növbəti', async ({ page }) =>
 })
 
 test('Paylaşma şəkli: surə və ad səhifələrində öz kartı, şəkil verilir', async ({ request }) => {
-  for (const [url, img] of [['/quran/2-al-baqara', '/og/quran-2.png'], ['/en/names/2-al-ahad', '/og/names-2.png']]) {
+  // Surə: mətnli kart (scripts/gen-og-cards.mjs, 2026-12-22)
+  for (const [url, img] of [['/quran/2-al-baqara', '/og/c/s2.jpg'], ['/en/names/2-al-ahad', '/og/names-2.png']]) {
     const res = await request.get(`${url}/index.html`)   // vite preview kataloq index-ini vermir (nginx verir)
     if (res.status() !== 200) continue        // prerender yoxdursa (yalnız vite build) — keç
     const html = await res.text()

@@ -66,9 +66,10 @@ function writeCache(key, d) {
 /**
  * Ayəni gətir: { ar, text, ref, tname }. ref — kartdakı istinad
  * ("Bəqərə 2:255"; en: "Al-Baqara 2:255"; ar: "البقرة 2:255").
+ * edition — tərcümə nəşrini açıq ver (keçid önbaxışı: əlavə dilin QuranPage-dəki nəşri); boş — VERSE_EDITIONS.
  */
-export async function fetchAyah(s, a, lang, signal) {
-  const edition = lang === 'ar' ? '' : (pickUi(VERSE_EDITIONS, lang, 'en'))
+export async function fetchAyah(s, a, lang, signal, edition0 = '') {
+  const edition = lang === 'ar' ? '' : (edition0 || pickUi(VERSE_EDITIONS, lang, 'en'))
   const key = `${s}:${a}_${edition || 'ar'}`
   const cached = readCache(key)
   if (cached) return cached
