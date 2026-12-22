@@ -8,7 +8,7 @@ import '../styles/FloatingDock.css'
 import { AnimatePresence, m, useMotionValue, useTransform } from 'motion/react'
 import { SPRING, DUR, exitT, dockScale, staggerDelay } from '../motion/presets'
 import { isFinePointer, isReduced } from '../motion/reduced'
-import { pickUi } from '../utils/uiText'
+import { pickUi, txt } from '../utils/uiText'
 
 // ═══════════════════════════════════════════════════════
 // FloatingDock — sağ aşağıda TƏK üzən düymə
@@ -293,7 +293,7 @@ export default function FloatingDock({ page }) {
   const items = [
     showAI && {
       key: 'ai',
-      label: tr(BRAND.aiName, lang),
+      label: txt(tr(BRAND.aiName, lang)),
       icon: <Icon name="aichat" size={20} />,
       badge: unread ? { dot: true, sr: l.unread } : null,
     },

@@ -11,7 +11,7 @@ import AIMarkdown from '../components/AIMarkdown'
 import AIRating from '../components/AIRating'
 import { askAI } from '../utils/aiStream'
 import '../styles/AIChatPage.css'
-import { pickUi } from '../utils/uiText'
+import { pickUi, txt } from '../utils/uiText'
 
 // v6 Motion (21st.dev "animated list" ideyası): yeni mesaj balonu yayla qalxır (bouncy, kiçik element),
 // "yazır" balonu da eyni key ilə cavaba çevrilir — DOM dəyişmir, giriş təkrarlanmır.
@@ -428,7 +428,7 @@ export default function AIChatPage() {
           <div className="aic-chat-head">
             <span className="aic-avatar aic-avatar--lg" aria-hidden="true"><Icon name="aichat" size={20} /></span>
             <div className="aic-chat-id">
-              <span className="aic-chat-name"><span className="aic-status-dot" aria-hidden="true" /> {tr(BRAND.aiName, lang)}</span>
+              <span className="aic-chat-name"><span className="aic-status-dot" aria-hidden="true" /> {txt(tr(BRAND.aiName, lang))}</span>
             </div>
             {messages.length > 0 && (
               <button type="button" onClick={handleClear} className="ui-btn ui-btn--ghost ui-btn--sm aic-clear-btn">
@@ -485,7 +485,7 @@ export default function AIChatPage() {
                     <m.div key={i} className={`aic-msg aic-msg-${msg.role} aic-msg--mo`} data-wow-off="" initial={MSG_IN} animate={MSG_SHOW}>
                       {msg.role === 'assistant' && <span className="aic-avatar" aria-hidden="true"><Icon name="aichat" size={16} /></span>}
                       <div className="aic-bubble">
-                        <span className="ui-sr-only">{msg.role === 'assistant' ? tr(BRAND.aiName, lang) : l.you}: </span>
+                        <span className="ui-sr-only">{msg.role === 'assistant' ? txt(tr(BRAND.aiName, lang)) : l.you}: </span>
                         <div className="aic-content">
                           {msg.role === 'assistant'
                             ? <AIMarkdown text={msg.content} tail={msg.pending ? <span className="ai-cursor" aria-hidden="true" /> : null} />
@@ -583,7 +583,7 @@ export default function AIChatPage() {
         <ul className="aic-caps">
           {v.caps.map((c, i) => <li key={i}><Icon name={CAP_ICONS[i]} size={15} /> {c}</li>)}
         </ul>
-        <p className="aic-disclaimer"><Icon name="shield" size={16} /> <span>{tr(BRAND.aiDisclaimer, lang)}</span></p>
+        <p className="aic-disclaimer"><Icon name="shield" size={16} /> <span>{txt(tr(BRAND.aiDisclaimer, lang))}</span></p>
       </div>
     </div>
   )

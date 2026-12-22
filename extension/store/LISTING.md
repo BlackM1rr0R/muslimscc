@@ -5,7 +5,7 @@ Ad və qısa təsvir paketin `_locales` fayllarından gəlir. Aşağıdakılar m
 - Category: Tools (Chrome) / Productivity (Edge)
 - Website: https://muslims.cc
 - Mature content: no
-- Privacy policy: `PRIVACY.md` mətninin yerləşdiriləcəyi açıq ünvan
+- Privacy policy: https://muslims.cc/extension/privacy
 
 ## Detailed description, English
 

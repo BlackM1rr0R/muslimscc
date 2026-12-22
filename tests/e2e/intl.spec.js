@@ -118,3 +118,12 @@ test('ana səhifənin qısa təsviri (hero və footer) əlavə dildə tərcümə
   }
   expectCleanConsole(consoleProblems)
 })
+
+test('AI köməkçi: ad və "fətva deyil" xəbərdarlığı əlavə dildə tərcümədir', async ({ page, consoleProblems }) => {
+  const de = JSON.parse(fs.readFileSync('src/i18n/de.json', 'utf8'))
+  await page.goto('/de/aichat')
+  await settle(page)
+  await expect(page.locator('main .aic-chat-name')).toContainText(de['AI Assistant'])
+  await expect(page.locator('main .aic-disclaimer')).toHaveText(de['AI answers are general information, not a fatwa. For religious rulings, please consult a trusted scholar.'])
+  expectCleanConsole(consoleProblems)
+})

@@ -31,7 +31,7 @@ Testlər: `npx playwright test tests/e2e/extension.spec.js --project=desktop`, `
 1. **Chrome Web Store:** [qeydiyyat](https://developer.chrome.com/docs/webstore/register) — birdəfəlik ödəniş var (məbləğ qeydiyyat ekranında göstərilir). Hesabın e-poçtu sonradan dəyişmir.
 2. **Edge Add-ons:** [qeydiyyat](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/create-dev-account) — ödəniş yoxdur. Eyni zip yaraya bilər.
 3. `extension/dist/muslimscc-extension-1.0.0.zip` faylını yükləyin.
-4. Mətnlər `extension/store/LISTING.md`, məxfilik bəyanatı `extension/store/PRIVACY.md` faylındadır. Məxfilik bəyanatı üçün açıq internet ünvanı lazımdır: mətni saytda yerləşdirməyi mənə tapşıra bilərsiniz.
+4. Mətnlər `extension/store/LISTING.md`, məxfilik bəyanatı `extension/store/PRIVACY.md` faylındadır. Məxfilik bəyanatının açıq ünvanı: https://muslims.cc/extension/privacy (mənbə `public/extension/privacy/index.html`; `PRIVACY.md` dəyişəndə onu da yeniləyin).
 5. 1280×800 ekran şəkilləri: "Geniş görünüş"ün və ayarların şəklini çəkmək kifayətdir.
 
 Yeni versiya: `extension/manifest.base.json` → `version` artırılır, zip yenidən yığılır və yüklənir.

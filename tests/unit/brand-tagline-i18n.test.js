@@ -29,7 +29,18 @@ describe('BRAND.tagline — əlavə dillər', () => {
     expect(txt(tr(BRAND.tagline, 'en'))).toBe(KEY)
   })
 
+  it('AI köməkçinin adı və "fətva deyil" xəbərdarlığı da 44 dildədir', () => {
+    for (const f of DICTS) {
+      const d = load(f)
+      // ad bəzi dillərdə ingiliscə kimi yazılır (tl: "AI Assistant") — yalnız mövcudluğu yoxlanır
+      expect(d[BRAND.aiName.en], f).toBeTruthy()
+      expect(d[BRAND.aiDisclaimer.en], f).not.toBe(BRAND.aiDisclaimer.en)
+      expect(d[BRAND.aiDisclaimer.en], f).toMatch(/fat|فت|ফত|ফতোৱা|ፈትዋ|ফতোয়া|फ़तवा|ਫ਼ਤਵਾ|ફતવો|ಫತ್ವಾ|ഫത്‌വ|ఫత్వా|ஃபத்வா|ฟัตวา|ហ្វាតវ៉ា|ファトワー|法特瓦|ෆත්වා|фатв|фетв|fetv|fetua|پەتىۋا|فەتوا/i)
+    }
+  })
+
   it('tərcümə olunacaq yazıların siyahısına düşür (yeni dil / dəyişiklik unudulmasın)', () => {
-    expect(extractUiStrings()).toContain(KEY)
+    const all = extractUiStrings()
+    for (const k of [KEY, BRAND.aiName.en, BRAND.aiDisclaimer.en]) expect(all).toContain(k)
   })
 })
