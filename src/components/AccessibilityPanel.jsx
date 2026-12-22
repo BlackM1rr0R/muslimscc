@@ -5,6 +5,7 @@ import { pathFor } from '../seo/routes'
 import { getPrayerCityId } from '../utils/prayerLocation'
 import { DEFAULT_PREFS } from '../utils/a11yPrefs'
 import Icon from './Icon'
+import PalettePicker from './theme/PalettePicker'
 import '../styles/AccessibilityPanel.css'
 import { pickUi } from '../utils/uiText'
 
@@ -455,6 +456,9 @@ export default function AccessibilityPanel({ open, setOpen, controlled, setOpenS
                     </p>
                   )}
                 </div>
+
+                {/* Rəng palitrası (İznik, Əndəlus, Səmərqənd, Gecə qızılı) + OLED qara — utils/palette.js */}
+                <PalettePicker />
 
                 <div className="a11y-sub-label">{l.saturation} — <strong>{prefs.saturation}%</strong></div>
                 {/* --a11y-fill: zolağın dolu (yaşıl) hissəsi — rəng CSS-dədir */}

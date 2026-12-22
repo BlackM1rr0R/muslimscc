@@ -16,6 +16,7 @@
 import { getPrayerCityId, getPrayerLocation, subscribePrayerLocation } from './prayerLocation'
 import { computeTimes, tzOffsetHours, CALC_METHODS, METHOD_ABUBAKR } from './prayCalc'
 import { decidePrayerTheme, writePrayerThemeCache, THEME_SYNC_EVENT } from './prayerThemeCore'
+import { themeColorFor } from './palette'
 
 const HOUR = 3600000
 
@@ -68,7 +69,7 @@ export function applySiteDark(dark, animate) {
   const set = () => {
     if (dark) root.setAttribute('data-theme', 'dark')
     else root.removeAttribute('data-theme')
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0a1016' : '#f7f5ef')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColorFor(dark, root))
     try { window.dispatchEvent(new CustomEvent(THEME_SYNC_EVENT, { detail: { dark } })) } catch { /* köhnə brauzer */ }
   }
   const changed = (root.getAttribute('data-theme') === 'dark') !== dark

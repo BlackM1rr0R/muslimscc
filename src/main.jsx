@@ -6,6 +6,10 @@ import App, { preloadInitialPage } from './App.jsx'
 // Əvvəl index.html-də render-blocking Google Fonts <link>-i idi.
 import './assets/fonts/fonts.css'
 import './styles/globals.css'
+// Rəng palitraları (İznik, Əndəlus, Səmərqənd, Gecə qızılı) + OLED qara — tokenləri globals.css-dən SONRA yenidən təyin edir
+import './styles/palettes.css'
+// Mehrab tağı: kartın tağlı başı (.ui-arch) və bölmə ayırıcısı (.ui-arch-div)
+import './styles/arch.css'
 import './styles/heroes.css'
 // Hərəkət tokenləri, toxunuş rəyi, səhifə keçidi və mobil UI dəsti (.m-row, .m-check …)
 import './styles/motion.css'

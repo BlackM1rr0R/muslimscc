@@ -44,6 +44,7 @@ import DeferRender from '../components/DeferRender'
 import { recordHadithRead } from '../utils/hadithLastRead'
 import { randomHadithPool, pickRandomId } from '../utils/randomHadith'
 import { HADITH_IDS } from '../seo/hadithIds'
+import { EmptyArt } from '../components/ornament/EmptyState'
 // v6.0: Hədis qalaktikası — hər hədis bir ulduz, mövzular bürc (bölməyə yaxınlaşanda)
 const HadithGalaxy = lazy(() => import('../components/HadithGalaxy'))
 
@@ -500,7 +501,7 @@ function HadithAbout({ u, lang, list }) {
   return (
     <section className="ui-section ui-section--tight hadith-about-wrap" aria-label={u.aboutSum}>
       <div className="ui-container">
-        <details className="hadith-about" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <details className="hadith-about ui-arch" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
           <summary className="hadith-about__sum">
             <span className="ui-icon-tile ui-icon-tile--sm" aria-hidden="true"><Icon name="books" /></span>
             <span className="hadith-about__sumtext">{u.aboutSum}</span>
@@ -1070,9 +1071,12 @@ function HadithBody({ setPage }) {
             {visible.length === 0
               ? (
                 <div className="ui-card ui-card--sunken hadith-empty" data-reveal="scale">
-                  <span className="ui-icon-tile ui-icon-tile--lg ui-icon-tile--neutral">
-                    {dShowFavs ? <HeartIcon /> : <Icon name="hadith" />}
-                  </span>
+                  {/* Sevimlilər boşdur — həndəsi illüstrasiya; axtarışın nəticəsi yoxdursa — sadə ikon */}
+                  {dShowFavs && !search ? <EmptyArt icon="hadith" /> : (
+                    <span className="ui-icon-tile ui-icon-tile--lg ui-icon-tile--neutral">
+                      {dShowFavs ? <HeartIcon /> : <Icon name="hadith" />}
+                    </span>
+                  )}
                   <p className="hadith-empty__title">{t.noResult}</p>
                   {dShowFavs && !search && <p className="hadith-empty__text">{u.favEmpty}</p>}
                   {dShowFavs && !search && (

@@ -1,0 +1,59 @@
+/* Boş vəziyyətin həndəsi illüstrasiyası (components/ornament/EmptyState.jsx) — .ui-empty üzərində.
+   Hərəkət: yalnız transform/opacity, bütöv qatlarda (kompozitor). Canlı varlıq yoxdur. */
+.ui-empty--art { gap: 10px; padding-block: 28px 36px; }
+.es-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 2px;
+  color: var(--accent);
+  flex: none;
+}
+.es-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.es-art path, .es-art polygon, .es-art circle { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.es-art__arch { color: var(--line-strong); }
+.es-art__arch .es-art__arch-in { stroke: var(--accent-line); stroke-dasharray: 2 4; }
+.es-art__rot { color: var(--accent); opacity: .85; }
+.es-art__rot polygon:last-of-type { stroke: var(--brand); opacity: .55; }
+.es-art__rot circle { stroke: var(--accent-line); }
+.es-art .es-art__dot { fill: var(--accent); stroke: none; }
+.es-art__glow {
+  position: absolute;
+  inset: 26%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+}
+.es-art__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--brand);
+}
+/* İlk görünüş — hamısında bir dəfə (açılış) */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion) .es-art__rot { animation: es-art-in 900ms cubic-bezier(.22, 1, .36, 1) both; }
+  html:not(.a11y-reduce-motion) .es-art__icon { animation: es-art-pop 600ms cubic-bezier(.34, 1.56, .64, 1) 200ms both; }
+}
+/* Siçanlı ekranda: ulduz həlqəsi çox yavaş fırlanır, işıq "nəfəs alır" (sonsuz, yalnız transform/opacity).
+   Toxunma ekranında sonsuz animasiya yoxdur (mobil performans — DESIGN.md §7.3). */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html:not(.a11y-reduce-motion) .es-art__rot { animation: es-art-in 900ms cubic-bezier(.22, 1, .36, 1) both, es-art-spin 90s linear 900ms infinite; }
+  html:not(.a11y-reduce-motion) .es-art__glow { animation: es-art-breathe 6s ease-in-out infinite alternate; }
+}
+@keyframes es-art-in { from { opacity: 0; transform: scale(.82) rotate(-22deg); } }
+@keyframes es-art-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes es-art-spin { to { transform: rotate(360deg); } }
+@keyframes es-art-breathe { from { opacity: .45; transform: scale(.92); } to { opacity: 1; transform: scale(1.06); } }
+@media (forced-colors: active) { .es-art { color: CanvasText; } .es-art__glow { display: none; } }
+/* Kiçik variant (compact) */
+.ui-empty--art-sm { padding-block: 16px 20px; }
+.ui-empty--art-sm .es-art { width: 76px; height: 76px; }
+.ui-empty--art-sm .es-art__icon { width: 34px; height: 34px; }
+.ui-empty--art-sm .es-art__icon svg { width: 18px; height: 18px; }

@@ -57,6 +57,7 @@ import { readTajweedOn, writeTajweedOn } from '../utils/tajweed'
 // Yazı seçimi (Osmani / Hind-Pakistan): yaddaş və məlumat yükləyicisi kiçikdir; şrift, stillər və qeyd — tənbəl hissədə
 import { readQuranScript, writeQuranScript, indopakSupported, fetchIndopak, DEFAULT_SCRIPT } from '../utils/quranScript'
 import '../styles/QuranPage.css'
+import EmptyState from '../components/ornament/EmptyState'
 import { pickUi } from '../utils/uiText'
 
 // 5 dilli sahə: { az, en, … } → cari dil ('' — qəsdən boş, məs. ərəbcədə məna təkrarlanmır)
@@ -2304,7 +2305,7 @@ export default function QuranPage() {
                   })}
                 </ul>
               </>
-            ) : <QEmpty icon="hifz">{xl.savedEmpty}</QEmpty>}
+            ) : <EmptyState icon="hifz" text={xl.savedEmpty} card role="status" className="qp-empty-art" testId="quran-saved-empty" />}
             <QuranNotes notes={notes} onRemove={removeNote} lang={lang} labelOf={noteLabelOf} nameOf={noteNameOf}
               hrefOf={(s, a) => `${pathFor('quran', tlang, s)}?a=${a}`} onOpen={openSurah} />
             </>

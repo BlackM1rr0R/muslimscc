@@ -923,3 +923,6 @@
 .pp-qiyam__ic { color: #f3dc9a; display: grid; place-items: center; }
 .pp-qiyam__txt { display: grid; flex: 1; min-width: 0; font-size: .9rem; }
 .pp-qiyam__txt span { opacity: .8; font-size: .82rem; }
+
+/* Mehrab tağlı baş (styles/arch.css → .ui-arch): künclərdə başlıq kəsilməsin — üstə tağın hündürlüyü əlavə olunur */
+.pp-times.ui-arch { padding-top: var(--arch-rise); }

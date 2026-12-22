@@ -266,8 +266,10 @@ html.qm-vt-card::view-transition-new(qm-card-glyph) { height: 100%; width: 100%;
      rejimdə hero və CTA işıqları axşam (indiqo) tonundadır.
    • html[data-season="ramadan"]: qızılı vurğu güclənir — hero xətti,
      mehrab, aktiv link, CTA işığı qızılı; "eid" və "hajj" — yüngül qızılı.
+   • Rəng palitrası və ya OLED seçilibsə (styles/palettes.css) gecə mavisi onların
+     səthlərini əzmir — istifadəçinin öz seçimi qalib gəlir.
    ══════════════════════════════════════════════════════════ */
-html[data-daypart="night"][data-theme="dark"] {
+html[data-daypart="night"][data-theme="dark"]:not([data-palette]):not([data-oled]) {
   --surface-0: #08101c;
   --surface-1: #0e1727;
   --surface-2: #142033;

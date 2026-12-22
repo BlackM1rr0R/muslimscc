@@ -14,6 +14,7 @@ import { useLang } from '../contexts/LangContext'
 import HeroOrnament from '../components/HeroOrnament'
 import Breadcrumb from '../components/Breadcrumb'
 import Icon from '../components/Icon'
+import EmptyState from '../components/ornament/EmptyState'
 import RelatedLinks from '../components/RelatedLinks'
 import { navGroupLabel, navGroupOf } from '../data/navigation'
 import { pickUi } from '../utils/uiText'
@@ -292,7 +293,7 @@ export default function JariyahJournalPage({ setPage }) {
 
           <section aria-labelledby="jrj-list-title" className="jrj-list-wrap">
             <h2 className="ui-title ui-title--sm" id="jrj-list-title" tabIndex={-1} ref={listHeadRef}>{t.list}</h2>
-            {ready && list.length === 0 && <p className="jrj-muted">{t.empty}</p>}
+            {ready && list.length === 0 && <EmptyState icon="jariyah" text={t.empty} card testId="jrj-empty" />}
             {list.length > 0 && (
               <ul className="jrj-list">
                 {list.map((x) => (

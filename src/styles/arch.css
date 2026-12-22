@@ -1,0 +1,73 @@
+/* ══════════════════════════════════════════════════════════════════
+   MEHRAB TAĞI — kartın tağlı başı (.ui-arch) və incə bölmə ayırıcısı (.ui-arch-div)
+
+   Forma utils/archShape.js-dəndir (Osmanlı «pencî» kemeri, utils/arches.js); maskanın
+   data-URI-si archMaskUri(100, 12) ilə eynidir (tests/unit/arch-shape.test.js yoxlayır).
+
+   .ui-arch — kartın yuxarı kənarı tağ əyrisi ilə kəsilir (CSS mask, eni boyu uzanır):
+     • --arch-rise   tağın hündürlüyü (360px-də ~14px, genişdə 26px-ə qədər);
+     • künclərdə məzmun kəsilməsin deyə kart üst boşluğuna --arch-rise ƏLAVƏ etməlidir
+       (hər istifadə yerində: məs. .pp-times.ui-arch { padding-top: var(--arch-rise) });
+     • əyri boyunca nazik xətt (::after, --arch-line) — iki maskanın fərqi (subtract);
+     • mask kölgəni də kəsir: kölgəli kartda işlətmə (və ya kölgəni sil).
+   Simmetrikdir — RTL-də eynidir. Animasiya yoxdur.
+   ══════════════════════════════════════════════════════════════════ */
+.ui-arch {
+  --arch-rise: clamp(14px, 3.2vw, 26px);
+  --arch-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M100 12A60 12.17 0 0 0 50 0A60 12.17 0 0 0 0 12Z'/%3E%3C/svg%3E");
+  position: relative;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  -webkit-mask: var(--arch-mask) top / 100% var(--arch-rise) no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--arch-rise) + 1px) no-repeat;
+  mask: var(--arch-mask) top / 100% var(--arch-rise) no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--arch-rise) + 1px) no-repeat;
+}
+.ui-arch::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--arch-rise);
+  background: var(--arch-line, var(--line-strong));
+  pointer-events: none;
+  -webkit-mask-image: var(--arch-mask), var(--arch-mask);
+  -webkit-mask-position: 0 0, 0 1.5px;
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-composite: source-out;
+  mask-image: var(--arch-mask), var(--arch-mask);
+  mask-position: 0 0, 0 1.5px;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: subtract;
+}
+/* Yüksək kontrast / rəngləri tərsinə çevirmə / Windows yüksək kontrast — forma sadə qalır */
+@media (forced-colors: active) { .ui-arch { -webkit-mask: none; mask: none; } .ui-arch::after { display: none; } }
+
+/* ── Bölmə ayırıcısı (components/ornament/ArchDivider.jsx) ──
+   İki tərəfdə incə xətt, ortada kiçik mehrab nişanı və 8 guşəli ulduz. Bəzəkdir (aria-hidden). */
+.ui-arch-div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto clamp(14px, 2vw, 22px);
+  color: var(--accent);
+  pointer-events: none;
+}
+.ui-arch-div--start { margin-inline: 0 auto; max-width: 260px; }
+.ui-arch-div::before,
+.ui-arch-div::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  min-width: 16px;
+  background: linear-gradient(90deg, transparent, var(--accent-line));
+}
+.ui-arch-div::after { background: linear-gradient(90deg, var(--accent-line), transparent); }
+.ui-arch-div--start::before { display: none; }
+.ui-arch-div svg { flex: none; width: 46px; height: 24px; overflow: visible; }
+.ui-arch-div path, .ui-arch-div polygon { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ui-arch-div .ui-arch-div__star { stroke: var(--brand); opacity: .8; }
+@media (forced-colors: active) { .ui-arch-div { color: CanvasText; } }
+[dir="rtl"] .ui-arch-div::before { background: linear-gradient(270deg, transparent, var(--accent-line)); }
+[dir="rtl"] .ui-arch-div::after { background: linear-gradient(270deg, var(--accent-line), transparent); }

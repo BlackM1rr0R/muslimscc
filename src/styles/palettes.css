@@ -1,0 +1,270 @@
+/* ══════════════════════════════════════════════════════════════════
+   RƏNG PALİTRALARI (İslam sənətindən) + OLED qara — html[data-palette], html[data-oled]
+
+   Yeni sistem DEYİL: yalnız globals.css-in SEMANTİK tokenləri (--surface-*, --text-*,
+   --line*, --brand*, --accent*) yenidən təyin olunur — köhnə adlar (--primary, --bg …)
+   onlara alias olduğu üçün avtomatik keçir. Hər palitranın işıqlı və tünd variantı var;
+   işıqlı/tünd seçimi (LangContext, əlçatanlıq paneli) əvvəlki kimi qalır.
+   Sepiya (data-theme="sepia") öz kağız rəngindədir — palitra ona toxunmur.
+
+   Atributu ilk boyamadan ƏVVƏL index.html-in tema skripti qoyur (açarlar:
+   'muslim_cc_palette', 'muslim_cc_oled' — src/utils/palette.js). Kontrast (WCAG AA)
+   cədvəli: node scripts/palette-contrast.mjs (tests/unit/palette.test.js da yoxlayır).
+   Seçicilərin forması skriptin oxuduğu formadır — dəyişsəniz, skripti də dəyişin.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── İznik — firuzəyi və kobalt, ağ çini üstündə ── */
+html[data-palette="iznik"]:not([data-theme="dark"]):not([data-theme="sepia"]) {
+  --surface-0: #f3f7fa;
+  --surface-1: #ffffff;
+  --surface-2: #e8f0f5;
+  --surface-3: #dae6ee;
+  --surface-raised: #ffffff;
+  --surface-inverse: #0d2a52;
+  --text-strong: #0b1a33;
+  --text-body: #16253f;
+  --text-secondary: #3a4b63;
+  --text-tertiary: #4f5f76;
+  --line: #d3e0ea;
+  --line-strong: #b3c6d6;
+  --brand: #1b4fa0;
+  --brand-hover: #153f82;
+  --brand-strong: #0e2d61;
+  --brand-soft: rgba(27, 79, 160, 0.07);
+  --brand-soft-2: rgba(27, 79, 160, 0.12);
+  --brand-line: rgba(27, 79, 160, 0.22);
+  --on-brand: #ffffff;
+  --accent: #0d8086;
+  --accent-text: #0a666b;
+  --accent-soft: rgba(13, 128, 134, 0.10);
+  --accent-line: rgba(13, 128, 134, 0.30);
+  --accent-deco: #5cc0c2;
+  --accent-fill: #0a666b;
+  --on-accent: #ffffff;
+}
+html[data-theme="dark"][data-palette="iznik"] {
+  --surface-0: #07121c;
+  --surface-1: #0c1a27;
+  --surface-2: #122333;
+  --surface-3: #1a2e41;
+  --surface-raised: #122333;
+  --surface-inverse: #06192e;
+  --text-strong: #eef4f8;
+  --text-body: #dce6ee;
+  --text-secondary: #aebccb;
+  --text-tertiary: #8d9db0;
+  --line: #1f3347;
+  --line-strong: #2d4660;
+  --brand: #5fd0d6;
+  --brand-hover: #86dde1;
+  --brand-strong: #b5ecee;
+  --brand-soft: rgba(95, 208, 214, 0.10);
+  --brand-soft-2: rgba(95, 208, 214, 0.17);
+  --brand-line: rgba(95, 208, 214, 0.28);
+  --on-brand: #04201f;
+  --accent: #8fb0ff;
+  --accent-text: #9fbcff;
+  --accent-soft: rgba(143, 176, 255, 0.12);
+  --accent-line: rgba(143, 176, 255, 0.32);
+  --accent-deco: #6f93e8;
+  --accent-fill: #9fbcff;
+  --on-accent: #0a1633;
+}
+
+/* ── Əndəlus — terrakota, oxra və krem (Kordova, Qırnata) ── */
+html[data-palette="andalus"]:not([data-theme="dark"]):not([data-theme="sepia"]) {
+  --surface-0: #f7efe2;
+  --surface-1: #fffaf2;
+  --surface-2: #f1e5d2;
+  --surface-3: #e9d9c0;
+  --surface-raised: #fffaf2;
+  --surface-inverse: #4a1f12;
+  --text-strong: #2a1810;
+  --text-body: #3b261a;
+  --text-secondary: #5c4333;
+  --text-tertiary: #6b5040;
+  --line: #e6d6bd;
+  --line-strong: #d2bb98;
+  --brand: #a13d1c;
+  --brand-hover: #85321a;
+  --brand-strong: #6a2512;
+  --brand-soft: rgba(161, 61, 28, 0.07);
+  --brand-soft-2: rgba(161, 61, 28, 0.12);
+  --brand-line: rgba(161, 61, 28, 0.22);
+  --on-brand: #ffffff;
+  --accent: #a86f14;
+  --accent-text: #845509;
+  --accent-soft: rgba(168, 111, 20, 0.10);
+  --accent-line: rgba(168, 111, 20, 0.30);
+  --accent-deco: #dcae5c;
+  --accent-fill: #845509;
+  --on-accent: #ffffff;
+}
+html[data-theme="dark"][data-palette="andalus"] {
+  --surface-0: #140d09;
+  --surface-1: #1c130e;
+  --surface-2: #261a13;
+  --surface-3: #31231a;
+  --surface-raised: #261a13;
+  --surface-inverse: #2a120a;
+  --text-strong: #f6ece0;
+  --text-body: #e8dccd;
+  --text-secondary: #bfae9c;
+  --text-tertiary: #a59482;
+  --line: #3a2a1f;
+  --line-strong: #4f3a2b;
+  --brand: #f0936b;
+  --brand-hover: #f5ad8d;
+  --brand-strong: #f9cdb8;
+  --brand-soft: rgba(240, 147, 107, 0.10);
+  --brand-soft-2: rgba(240, 147, 107, 0.17);
+  --brand-line: rgba(240, 147, 107, 0.28);
+  --on-brand: #2a0f05;
+  --accent: #e2b052;
+  --accent-text: #e8bd66;
+  --accent-soft: rgba(226, 176, 82, 0.12);
+  --accent-line: rgba(226, 176, 82, 0.32);
+  --accent-deco: #c79a43;
+  --accent-fill: #e2b052;
+  --on-accent: #1f1403;
+}
+
+/* ── Səmərqənd — lacivərd (lazurit) və qızıl (Registan, Şahi-Zində) ── */
+html[data-palette="samarkand"]:not([data-theme="dark"]):not([data-theme="sepia"]) {
+  --surface-0: #f2f4fa;
+  --surface-1: #ffffff;
+  --surface-2: #e8ecf6;
+  --surface-3: #dbe1f0;
+  --surface-raised: #ffffff;
+  --surface-inverse: #142466;
+  --text-strong: #0d1433;
+  --text-body: #19223f;
+  --text-secondary: #3f4866;
+  --text-tertiary: #535c7a;
+  --line: #d8ddec;
+  --line-strong: #b9c1da;
+  --brand: #1e3a9a;
+  --brand-hover: #182f7e;
+  --brand-strong: #0f1f5c;
+  --brand-soft: rgba(30, 58, 154, 0.07);
+  --brand-soft-2: rgba(30, 58, 154, 0.12);
+  --brand-line: rgba(30, 58, 154, 0.22);
+  --on-brand: #ffffff;
+  --accent: #a87c1c;
+  --accent-text: #7f5d0e;
+  --accent-soft: rgba(168, 124, 28, 0.10);
+  --accent-line: rgba(168, 124, 28, 0.30);
+  --accent-deco: #d9b45e;
+  --accent-fill: #7f5d0e;
+  --on-accent: #ffffff;
+}
+html[data-theme="dark"][data-palette="samarkand"] {
+  --surface-0: #0a1030;
+  --surface-1: #10183d;
+  --surface-2: #17214b;
+  --surface-3: #1f2b5a;
+  --surface-raised: #17214b;
+  --surface-inverse: #070c26;
+  --text-strong: #f1f0f8;
+  --text-body: #e0e1ee;
+  --text-secondary: #b3b8d0;
+  --text-tertiary: #9ca2bf;
+  --line: #253263;
+  --line-strong: #344379;
+  --brand: #9db2ff;
+  --brand-hover: #b8c7ff;
+  --brand-strong: #d2dcff;
+  --brand-soft: rgba(157, 178, 255, 0.10);
+  --brand-soft-2: rgba(157, 178, 255, 0.17);
+  --brand-line: rgba(157, 178, 255, 0.28);
+  --on-brand: #0a1238;
+  --accent: #e6c46a;
+  --accent-text: #ebcd7c;
+  --accent-soft: rgba(230, 196, 106, 0.12);
+  --accent-line: rgba(230, 196, 106, 0.32);
+  --accent-deco: #c9a54e;
+  --accent-fill: #e6c46a;
+  --on-accent: #1d1604;
+}
+
+/* ── Gecə qızılı — dərin gecə mavisi və qızıl (işıqlıda: fil sümüyü + mavi + qızıl) ── */
+html[data-palette="nightgold"]:not([data-theme="dark"]):not([data-theme="sepia"]) {
+  --surface-0: #f8f5ec;
+  --surface-1: #fffdf7;
+  --surface-2: #f0ebdd;
+  --surface-3: #e6dfcb;
+  --surface-raised: #fffdf7;
+  --surface-inverse: #0e1631;
+  --text-strong: #0e1631;
+  --text-body: #1b2440;
+  --text-secondary: #434a63;
+  --text-tertiary: #555b72;
+  --line: #e3dccb;
+  --line-strong: #cfc5ac;
+  --brand: #1c2b5a;
+  --brand-hover: #142048;
+  --brand-strong: #0c1533;
+  --brand-soft: rgba(28, 43, 90, 0.07);
+  --brand-soft-2: rgba(28, 43, 90, 0.12);
+  --brand-line: rgba(28, 43, 90, 0.22);
+  --on-brand: #ffffff;
+  --accent: #a17818;
+  --accent-text: #7a590c;
+  --accent-soft: rgba(161, 120, 24, 0.10);
+  --accent-line: rgba(161, 120, 24, 0.30);
+  --accent-deco: #d4b25c;
+  --accent-fill: #7a590c;
+  --on-accent: #ffffff;
+}
+html[data-theme="dark"][data-palette="nightgold"] {
+  --surface-0: #050a18;
+  --surface-1: #0b1226;
+  --surface-2: #111a33;
+  --surface-3: #182341;
+  --surface-raised: #111a33;
+  --surface-inverse: #03070f;
+  --text-strong: #f6f0de;
+  --text-body: #e6dfca;
+  --text-secondary: #bdb59d;
+  --text-tertiary: #a39c84;
+  --line: #1d2846;
+  --line-strong: #2b3860;
+  --brand: #e5c26b;
+  --brand-hover: #efd28c;
+  --brand-strong: #f6e2ad;
+  --brand-soft: rgba(229, 194, 107, 0.10);
+  --brand-soft-2: rgba(229, 194, 107, 0.17);
+  --brand-line: rgba(229, 194, 107, 0.28);
+  --on-brand: #1a1405;
+  --accent: #e5c26b;
+  --accent-text: #e9ca7c;
+  --accent-soft: rgba(229, 194, 107, 0.12);
+  --accent-line: rgba(229, 194, 107, 0.32);
+  --accent-deco: #b8953f;
+  --accent-fill: #e5c26b;
+  --on-accent: #1a1405;
+}
+
+/* ── OLED: həqiqi qara fon (yalnız tünd rejimdə) ──
+   Fon #000, kartlar azca qaldırılmış boz — OLED ekranda qara piksel sönür (enerji, gecə gözə
+   rahat). Palitranın brend/vurğu rəngləri qalır, yalnız səthlər və xətlər dəyişir — ona görə
+   bu blok palitralardan SONRA durur (eyni spesifiklik, sıra qalib gəlir). Xam --night-*
+   tokenləri də qaradır: bəzi səhifələr onları birbaşa oxuyur. */
+html[data-theme="dark"][data-oled] {
+  --night-950: #000000;
+  --night-900: #000000;
+  --night-850: #0b0b0d;
+  --night-800: #141417;
+  --night-700: #1d1d21;
+  --night-600: #34343a;
+  --night-500: #25252a;
+  --surface-0: #000000;
+  --surface-1: #0b0b0d;
+  --surface-2: #141417;
+  --surface-3: #1d1d21;
+  --surface-raised: #141417;
+  --surface-inverse: #0b0b0d;
+  --line: #25252a;
+  --line-strong: #34343a;
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}

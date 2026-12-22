@@ -22,6 +22,8 @@ import { copyText, dayIndex, shareOrCopy } from '../components/reader/share'
 import { pickUi } from '../utils/uiText'
 // Dizayn v6 (src/motion): hero rəqəmləri sayğacla (kartların girişi data-reveal-dadır, toxunulmur)
 import NumberTicker from '../motion/NumberTicker'
+import { EmptyArt } from '../components/ornament/EmptyState'
+import ArchDivider from '../components/ornament/ArchDivider'
 
 // ── Kateqoriya tərcümələri ──────────────────────────────
 const CAT_LABELS = {
@@ -470,6 +472,7 @@ export default function DuasPage({ setPage }) {
       <section className="ui-section ui-section--tight duas-occ" aria-labelledby="duas-occ-h">
         <div className="ui-container">
           <div className="ui-section-head">
+            <ArchDivider align="start" />
             <h2 className="ui-title ui-title--sm" id="duas-occ-h">{x.occTitle}</h2>
             <p className="ui-lead">{x.occLead}</p>
           </div>
@@ -638,9 +641,12 @@ export default function DuasPage({ setPage }) {
 
             {filtered.length === 0 && (
               <div className="duas-empty" data-reveal="fade">
-                <span className="ui-icon-tile ui-icon-tile--lg ui-icon-tile--neutral">
-                  <Icon name={showFavs && !query.trim() ? 'donate' : 'search'} />
-                </span>
+                {/* Sevimlilər boşdur — həndəsi illüstrasiya; axtarışın nəticəsi yoxdursa — sadə ikon */}
+                {showFavs && !query.trim() ? <EmptyArt icon="duas" /> : (
+                  <span className="ui-icon-tile ui-icon-tile--lg ui-icon-tile--neutral">
+                    <Icon name="search" />
+                  </span>
+                )}
                 <p>{showFavs && !query.trim() ? ui.emptyFav : ui.notFound}</p>
               </div>
             )}

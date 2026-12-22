@@ -782,7 +782,7 @@ export default function PrayerPage({ setPage }) {
             </div>
 
             <div className="prayer-right">
-              <div className="pp-times ui-card ui-card--flush" data-reveal>
+              <div className="pp-times ui-card ui-card--flush ui-arch" data-reveal>
                 <div className="pp-times-head">
                   <h2 className="pp-times-title">{TXT.todayTimes[lk]}</h2>
                   <span className="pp-times-head-r">

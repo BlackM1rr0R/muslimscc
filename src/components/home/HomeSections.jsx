@@ -13,6 +13,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '../Icon'
+import ArchDivider from '../ornament/ArchDivider'
 import { StatTile } from '../viz'
 import NumberTicker from '../../motion/NumberTicker'
 import { haptic } from '../../hooks/useHaptic'
@@ -181,6 +182,8 @@ export function StartSection({ lang, l, goTo, cv }) {
     <section className="ui-section ui-section--tight hp-start ui-cv" style={cv} aria-labelledby="hp-start-ttl">
       <div className="ui-container">
         <div className="ui-section-head" data-anim="blur">
+          {/* İncə mehrab ayırıcısı — bölmənin başlanğıcı (bəzək) */}
+          <ArchDivider align="start" />
           <span className="ui-eyebrow">{l.startEy}</span>
           <h2 id="hp-start-ttl" className="ui-title">{l.startTitle}</h2>
           <p className="ui-lead">{l.startSub}</p>

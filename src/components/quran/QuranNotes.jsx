@@ -6,6 +6,7 @@
 // ═══════════════════════════════════════════════════════
 import { useMemo, useState } from 'react'
 import Icon from '../Icon'
+import EmptyState from '../ornament/EmptyState'
 import { isPlainClick } from '../PageLink'
 import '../../styles/QuranNotes.css'
 import { pickUi } from '../../utils/uiText'
@@ -110,7 +111,7 @@ export default function QuranNotes({ notes, onRemove, labelOf, nameOf, hrefOf, o
           </div>
         </div>
       )}
-      {!total ? <p className="qn__empty">{t.none}</p> : !list.length ? <p className="qn__empty" role="status">{t.notFound}</p> : (
+      {!total ? <EmptyState icon="edit" text={t.none} compact testId="qn-empty" /> : !list.length ? <p className="qn__empty" role="status">{t.notFound}</p> : (
         <ul className="qn__list" role="list">
           {list.map(n => {
             const label = labelOf(n.s, n.a)

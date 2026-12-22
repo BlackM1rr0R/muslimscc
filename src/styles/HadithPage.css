@@ -508,3 +508,6 @@
 /* a11y (2026-12-20): proqramla fokuslanan başlıq / fokus kartı — siçan fokusunda çərçivə yox, klaviaturada var */
 #hadith-h1:focus, .hadith-focus:focus { outline: none; }
 #hadith-h1:focus-visible, .hadith-focus:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 4px; border-radius: 6px; }
+
+/* Mehrab tağlı baş (styles/arch.css → .ui-arch) — üstə tağın hündürlüyü əlavə olunur */
+.hadith-about.ui-arch { padding-top: var(--arch-rise); }

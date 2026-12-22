@@ -4,6 +4,7 @@ import HeroOrnament from '../components/HeroOrnament'
 import { useLang } from '../contexts/LangContext'
 import { haptic } from '../hooks/useHaptic'
 import Icon from '../components/Icon'
+import EmptyState from '../components/ornament/EmptyState'
 import Breadcrumb from '../components/Breadcrumb'
 import { navGroupLabel, navGroupOf } from '../data/navigation'
 import LessonBlocks, { pick } from '../components/lesson/LessonBlocks'
@@ -477,11 +478,12 @@ export default function DuaJournalPage({ setPage }) {
                 </div>
               )}
               {tabList.length === 0 && (
-                <div className="ui-empty dua-empty" key={`empty-${tab}`} data-reveal="fade">
-                  <Icon name={tab === 'active' ? 'duajournal' : 'sparkle'} />
-                  <strong>{tab === 'active' ? t.noActive : t.noAnswered}</strong>
-                  <p>{tab === 'active' ? v.emptyActive : v.emptyAnswered}</p>
-                </div>
+                <EmptyState
+                  key={`empty-${tab}`} className="dua-empty" data-reveal="fade" testId="dj-empty"
+                  icon={tab === 'active' ? 'duajournal' : 'sparkle'}
+                  title={tab === 'active' ? t.noActive : t.noAnswered}
+                  text={tab === 'active' ? v.emptyActive : v.emptyAnswered}
+                />
               )}
               {list.map((dua, i) => (
                 <article

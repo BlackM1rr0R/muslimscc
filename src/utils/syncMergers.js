@@ -391,7 +391,8 @@ function latestOf(a, b, field) {
 }
 
 /** Cihaz tərcihləri: hər iki tərəf dəyişibsə ziddiyyət deyil (avtomatik yolda bu cihazınkı qalır) */
-export const PREFERENCE_KEYS = new Set(['muslim_cc_lang', 'muslim_cc_theme', ...PERSONAL_PREFERENCE_KEYS])
+// muslim_cc_palette / muslim_cc_oled — rəng palitrası və OLED qara (utils/palette.js)
+export const PREFERENCE_KEYS = new Set(['muslim_cc_lang', 'muslim_cc_theme', 'muslim_cc_palette', 'muslim_cc_oled', ...PERSONAL_PREFERENCE_KEYS])
 
 // 2-ci dəstə: sevimlilər, hifz/öyrənmə irəliləyişi, Quran statistikası, qəza, oruc (utils/syncMergersPersonal).
 // Yalnız hələ birləşdiricisi olmayan açarlar əlavə olunur — burada yazılan üstündür.

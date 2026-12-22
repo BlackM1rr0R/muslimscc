@@ -5,6 +5,7 @@ import { browserLang, canAutoRedirect } from '../utils/browserLang'
 import { applyUiDict } from '../i18n/load'
 import { uiDictLang } from '../utils/uiText'
 import { cachedPrayerDark, THEME_SYNC_EVENT } from '../utils/prayerThemeCore'
+import { themeColorFor } from '../utils/palette'
 
 const LangCtx = createContext(null)
 
@@ -180,8 +181,9 @@ export function LangProvider({ children }) {
       document.documentElement.removeAttribute('data-theme')
     }
     // Brauzer zolağının rəngi başlıqla eyni olsun — səhifə fonu (--surface-0):
-    // işıqlı #f7f5ef (fil sümüyü), qaranlıq #0a1016. index.html skripti ilə EYNİ.
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0a1016' : '#f7f5ef')
+    // işıqlı #f7f5ef (fil sümüyü), qaranlıq #0a1016. index.html skripti ilə EYNİ;
+    // palitra / OLED seçilibsə — onun fonu (utils/palette.js)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColorFor(dark))
   }, [dark])
 
   // Sistem rejimi canlı dəyişəndə (telefon axşam avtomatik qaranlığa keçir)
