@@ -1,55 +1,93 @@
-/* Ana səhifə: "Muslims.cc ilə bir gün" (components/home/DayStory.jsx)
-   Səma qatları yalnız opacity, disk yalnız transform ilə dəyişir. */
-.ds__wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: start; }
-.ds__stage { position: sticky; top: calc(var(--header-h, 64px) + 24px); display: grid; gap: 12px; }
-.ds__sky { position: relative; aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden; background: #0b1a33; box-shadow: var(--shadow-3); isolation: isolate; }
-.ds__layer { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; z-index: -1; }
+/* Ana səhifə: "Muslims.cc ilə bir gün" (components/home/DayStory.jsx) — tam ekran sürüşmə hekayəsi.
+   Səhnə yapışqandır (100svh), kartlar onun üstündən keçir. Səma qatları yalnız opacity, günəş qolu yalnız
+   rotate ilə dəyişir. animation-timeline varsa — sürüşməyə bağlı (aşağıda @supports), yoxsa data-step sinifləri. */
+.ds { padding-bottom: 0; }
+.ds__city { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 10px 0 0; color: var(--text-secondary); font-size: .95rem; }
+.ds__change { font-weight: 700; color: var(--link, var(--accent-strong, #8a6418)); text-decoration: underline; text-underline-offset: 3px; }
+.ds__track { position: relative; margin-top: clamp(12px, 3vw, 28px); }
+.ds__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.ds__sky { position: absolute; inset: 0; background: #0b1a33; isolation: isolate; container-type: size; }
+[dir="rtl"] .ds__sky { transform: scaleX(-1); }
+.ds__layer { position: absolute; inset: 0; opacity: 0; transition: opacity 900ms ease; }
 .ds__layer.is-on { opacity: 1; }
-.ds__layer--0 { background: linear-gradient(180deg, #1b2b55 0%, #6c5a8e 55%, #f2a774 100%); }
-.ds__layer--1 { background: linear-gradient(180deg, #3d8fd6 0%, #8cc4ee 60%, #e6f1f7 100%); }
-.ds__layer--2 { background: linear-gradient(180deg, #5d9bd0 0%, #e8c88d 70%, #f3d9a6 100%); }
-.ds__layer--3 { background: linear-gradient(180deg, #2a2f63 0%, #b05a6b 55%, #f08a4b 100%); }
-.ds__layer--4 { background: linear-gradient(180deg, #050b1d 0%, #0f1f45 70%, #1b2d5c 100%); }
-/* Günəş/ay — mərkəzdən fırlanan qolun ucunda (yalnız transform) */
-.ds__orb { position: absolute; left: 50%; top: 92%; width: 0; height: 0; transform: rotate(var(--deg, 0deg)); transition: transform 1100ms cubic-bezier(.22, 1, .36, 1); }
-.ds__orb::before { content: ''; position: absolute; left: -26px; top: calc(-26px - 62cqh); width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fff7d6, #ffd36a 60%, #f4a83a); box-shadow: 0 0 40px 10px rgba(255, 210, 110, .45); transform: rotate(calc(var(--deg, 0deg) * -1)); transition: transform 1100ms cubic-bezier(.22, 1, .36, 1), background-color .6s; }
-.ds__sky { container-type: size; }
-.ds[data-step="4"] .ds__orb::before { background: radial-gradient(circle at 65% 35%, transparent 38%, #f3ecd2 40%); box-shadow: 0 0 30px 4px rgba(240, 230, 200, .3); }
-.ds__stars { position: absolute; inset: 0 0 35% 0; opacity: 0; transition: opacity 900ms ease;
-  background-image: radial-gradient(1.5px 1.5px at 12% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 45%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 15%, #fff, transparent), radial-gradient(1px 1px at 70% 38%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 22%, #fff, transparent), radial-gradient(1px 1px at 42% 28%, #fff, transparent), radial-gradient(1px 1px at 92% 50%, #fff, transparent); }
-.ds[data-step="0"] .ds__stars { opacity: .5; }
+.ds__layer--0 { z-index: 0; opacity: 1; background: linear-gradient(180deg, #1b2b55 0%, #6c5a8e 55%, #f2a774 100%); }
+.ds__layer--1 { z-index: 1; background: linear-gradient(180deg, #3d8fd6 0%, #8cc4ee 60%, #e6f1f7 100%); }
+.ds__layer--2 { z-index: 2; background: linear-gradient(180deg, #5d9bd0 0%, #e8c88d 70%, #f3d9a6 100%); }
+.ds__layer--3 { z-index: 3; background: linear-gradient(180deg, #2a2f63 0%, #b05a6b 55%, #f08a4b 100%); }
+.ds__layer--4 { z-index: 4; background: linear-gradient(180deg, #050b1d 0%, #0f1f45 70%, #1b2d5c 100%); }
+.ds__stars { position: absolute; z-index: 5; inset: 0 0 35% 0; opacity: .55; transition: opacity 900ms ease;
+  background-image: radial-gradient(1.5px 1.5px at 12% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 45%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 15%, #fff, transparent), radial-gradient(1px 1px at 70% 38%, #fff, transparent), radial-gradient(1.5px 1.5px at 85% 22%, #fff, transparent), radial-gradient(1px 1px at 42% 28%, #fff, transparent), radial-gradient(1px 1px at 92% 50%, #fff, transparent), radial-gradient(1px 1px at 20% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 64% 52%, #fff, transparent), radial-gradient(1px 1px at 6% 40%, #fff, transparent); }
+.ds[data-step="1"] .ds__stars, .ds[data-step="2"] .ds__stars, .ds[data-step="3"] .ds__stars { opacity: 0; }
 .ds[data-step="4"] .ds__stars { opacity: 1; }
+/* Günəş — üfüqün ortasından çıxan qolun ucunda (yalnız rotate) */
+.ds__arm { position: absolute; z-index: 6; left: 50%; top: 86%; width: 0; height: 0; rotate: var(--deg, -78deg); transition: rotate 1100ms cubic-bezier(.22, 1, .36, 1); }
+.ds__sun { position: absolute; left: -30px; top: calc(-30px - min(64cqh, 44cqw)); width: 60px; height: 60px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fff7d6, #ffd36a 60%, #f4a83a); box-shadow: 0 0 48px 14px rgba(255, 210, 110, .45); }
+.ds__moon { position: absolute; z-index: 6; top: 16%; left: 70%; width: 54px; height: 54px; border-radius: 50%; opacity: 0; transition: opacity 900ms ease;
+  background: radial-gradient(circle at 66% 34%, transparent 40%, #f3ecd2 42%); filter: drop-shadow(0 0 14px rgba(240, 230, 200, .45)); }
+.ds[data-step="4"] .ds__moon { opacity: 1; }
+/* İşada günəş görünmür (dar ekranda qövsün ucu üfüqdən yuxarıda qalırdı) */
+.ds__sun { transition: opacity 900ms ease; }
+.ds[data-step="4"] .ds__sun { opacity: 0; }
 /* Üfüqdə məscid silueti */
-.ds__ground { position: absolute; inset: auto 0 0 0; height: 30%; background: #0b1426;
+.ds__ground { position: absolute; z-index: 7; inset: auto 0 0 0; height: 22%; background: #0b1426;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 90 Q100 70 200 88 T400 84 V120 H0Z M150 88 V52 Q150 30 175 22 Q200 30 200 52 V88Z M230 88 V18 h6 V88Z M236 18 l-3 -10 l-3 10Z' fill='%23000'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 90 Q100 70 200 88 T400 84 V120 H0Z M150 88 V52 Q150 30 175 22 Q200 30 200 52 V88Z M230 88 V18 h6 V88Z M236 18 l-3 -10 l-3 10Z' fill='%23000'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
-.ds__label { position: absolute; inset-inline-start: 18px; top: 14px; padding: 4px 12px; border-radius: 99px; background: rgba(0, 0, 0, .32); color: #fff; font-weight: 800; font-size: .9rem; }
-.ds__ticks { display: flex; justify-content: space-between; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: .78rem; color: var(--text-muted); }
-.ds__ticks li { position: relative; padding-top: 10px; flex: 1; text-align: center; }
-.ds__ticks li::before { content: ''; position: absolute; top: 0; inset-inline: 10%; height: 3px; border-radius: 3px; background: var(--border); }
-.ds__ticks li.is-done::before, .ds__ticks li.is-on::before { background: var(--accent, #c79a3a); }
-.ds__ticks li.is-on { color: var(--text-strong); font-weight: 800; }
-.ds__steps { margin: 0; padding: 0; list-style: none; display: grid; }
-/* Aktiv olmayan addım opacity ilə yox, rəng tokenləri ilə sönükləşir — mətn AA kontrastda, düymə tam görünür */
-.ds__step { min-height: 46vh; display: grid; align-content: center; justify-items: start; gap: 12px; }
-.ds__step:last-child { min-height: 50vh; }
-.ds__time { font-family: var(--font-display); font-size: var(--step-3, 2rem); line-height: 1.1; color: var(--text-secondary); transition: color 500ms ease; }
-.ds__text { margin: 0; font-size: 1.08rem; line-height: 1.6; color: var(--text-secondary); max-width: 36ch; }
-.ds__step.is-on .ds__time { color: var(--text-strong); }
+/* Səhnənin altında beş vaxt — irəliləyiş */
+.ds__ticks { position: absolute; z-index: 8; inset: auto 0 0 0; display: flex; justify-content: center; gap: 4px; margin: 0 auto; padding: 0 12px 14px; max-width: 760px; list-style: none; font-size: .78rem; color: rgba(255, 255, 255, .72); }
+.ds__ticks li { position: relative; flex: 1; display: grid; justify-items: center; gap: 1px; padding-top: 10px; text-align: center; }
+.ds__ticks li::before { content: ''; position: absolute; top: 0; inset-inline: 10%; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .28); }
+.ds__ticks li.is-done::before, .ds__ticks li.is-on::before { background: #f0c75e; }
+.ds__ticks li.is-on { color: #fff; font-weight: 800; }
+.ds__ticks time { font-variant-numeric: tabular-nums; opacity: .9; }
+/* Kartlar səhnənin üstündən keçir */
+.ds__steps { position: relative; z-index: 1; margin: -100svh 0 0; padding: 0; list-style: none; }
+.ds__step { min-height: 100svh; display: grid; align-items: center; justify-items: end; padding: 0 clamp(16px, 6vw, 96px); box-sizing: border-box; }
+.ds__card { width: min(420px, 100%); display: grid; justify-items: start; gap: 10px; padding: clamp(18px, 2.4vw, 28px); border-radius: 22px;
+  background: color-mix(in srgb, var(--surface-1, #fff) 92%, transparent); color: var(--text-body); box-shadow: var(--shadow-3, 0 10px 30px rgba(0, 0, 0, .25)); border: 1px solid var(--border); }
+.ds__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ds__time { margin: 0; font-family: var(--font-display); font-size: var(--step-3, 2rem); line-height: 1.1; color: var(--text-strong); }
+.ds__badge { padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 800; background: var(--accent-soft, #f6ecd4); color: var(--accent-strong, #7a5512); }
+.ds__clock { display: flex; align-items: baseline; gap: 10px; margin: 0; color: var(--text-secondary); font-size: .9rem; }
+.ds__clock time, .ds__clock-ph { font-size: clamp(1.9rem, 4.2vw, 2.6rem); font-weight: 800; line-height: 1; color: var(--text-strong); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.ds__clock-ph { opacity: .35; }
+.ds__text { margin: 0; font-size: 1.05rem; line-height: 1.6; color: var(--text-secondary); max-width: 38ch; }
 .ds__step.is-on .ds__text { color: var(--text-body); }
+
+/* Sürüşməyə bağlı rejim (Chrome/Edge 115+, Safari 26+): səma, günəş, ay, ulduzlar səhnənin view-timeline-ı ilə */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.a11y-reduce-motion) .ds__step > * { animation: ds-in linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    html:not(.a11y-reduce-motion) .ds__track { view-timeline: --ds-day block; }
+    html:not(.a11y-reduce-motion) .ds__layer:not(.ds__layer--0),
+    html:not(.a11y-reduce-motion) .ds__stars, html:not(.a11y-reduce-motion) .ds__moon, html:not(.a11y-reduce-motion) .ds__arm {
+      transition: none; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --ds-day; }
+    html:not(.a11y-reduce-motion) .ds__layer:not(.ds__layer--0) { animation-name: ds-fade; }
+    html:not(.a11y-reduce-motion) .ds__layer--1 { animation-range: contain 0% contain 25%; }
+    html:not(.a11y-reduce-motion) .ds__layer--2 { animation-range: contain 25% contain 50%; }
+    html:not(.a11y-reduce-motion) .ds__layer--3 { animation-range: contain 50% contain 75%; }
+    html:not(.a11y-reduce-motion) .ds__layer--4 { animation-range: contain 75% contain 100%; }
+    html:not(.a11y-reduce-motion) .ds__arm { animation-name: ds-sun; animation-range: contain 0% contain 100%; }
+    html:not(.a11y-reduce-motion) .ds__stars { animation-name: ds-stars; animation-range: contain 0% contain 100%; }
+    html:not(.a11y-reduce-motion) .ds__moon { animation-name: ds-fade; animation-range: contain 80% contain 100%; }
+    html:not(.a11y-reduce-motion) .ds__sun { transition: none; animation: ds-sunset linear both; animation-timeline: --ds-day; animation-range: contain 75% contain 92%; }
+    html:not(.a11y-reduce-motion) .ds__card { animation: ds-in linear both; animation-timeline: view(); animation-range: entry 5% cover 35%; }
   }
 }
-@keyframes ds-in { from { opacity: 0; transform: translate3d(0, 28px, 0); } }
+@keyframes ds-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ds-sun { 0% { rotate: -78deg; } 25% { rotate: 0deg; } 50% { rotate: 42deg; } 75% { rotate: 80deg; } 100% { rotate: 110deg; } }
+@keyframes ds-sunset { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ds-stars { 0% { opacity: .55; } 15% { opacity: 0; } 80% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes ds-in { from { opacity: 0; transform: translate3d(0, 36px, 0); } }
+
 @media (max-width: 767.98px) {
-  .ds__wrap { grid-template-columns: 1fr; gap: 0; }
-  .ds__stage { top: calc(var(--header-h, 56px) + 8px); z-index: 1; }
-  .ds__sky { aspect-ratio: 16 / 9; border-radius: 18px; }
-  .ds__step { min-height: 40vh; }
+  .ds__step { justify-items: center; align-items: end; padding: 0 14px 22svh; }
+  .ds__card { gap: 8px; padding: 16px 18px; border-radius: 18px; }
+  .ds__text { font-size: .98rem; }
+  .ds__ticks { font-size: .7rem; padding-bottom: 10px; }
+  .ds__sun { width: 46px; height: 46px; left: -23px; top: calc(-23px - min(58cqh, 40cqw)); }
+  .ds__moon { width: 42px; height: 42px; left: 66%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ds__layer, .ds__orb, .ds__orb::before, .ds__stars, .ds__time { transition: none; }
+  .ds__layer, .ds__arm, .ds__stars, .ds__moon, .ds__sun { transition: none; }
 }
-html.a11y-reduce-motion .ds__layer, html.a11y-reduce-motion .ds__orb, html.a11y-reduce-motion .ds__orb::before, html.a11y-reduce-motion .ds__time { transition: none; }
+html.a11y-reduce-motion .ds__layer, html.a11y-reduce-motion .ds__arm, html.a11y-reduce-motion .ds__stars, html.a11y-reduce-motion .ds__moon, html.a11y-reduce-motion .ds__sun { transition: none; }

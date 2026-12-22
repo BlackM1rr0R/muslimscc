@@ -87,7 +87,7 @@ const HeroBannerDisplay = lazy(() => import('../components/HeroBannerDisplay'))
 // Günün təddəbür sualı — ekranın altında, şəbəkəsiz (məlumat faylın özündədir)
 // v5.7: ~46 KB (gzip) məlumat — yalnız bölməyə yaxınlaşanda (DeferRender), boş vaxtda yox
 const TadabburCard = lazy(() => import('../components/TadabburCard'))
-// v5.8: "bir gün" sürüşmə hekayəsi — bölməyə yaxınlaşanda
+// v5.8: "bir gün" sürüşmə hekayəsi — bölməyə yaxınlaşanda (v6: tam ekran səma + şəhərin namaz vaxtları)
 const DayStory = lazy(() => import('../components/home/DayStory'))
 // v5.9 "Günün hekayələri" (story dairələri) ana səhifədən çıxarıldı (2026-12-11): eyni dördlük
 // indi ən yuxarıdakı «Günün oxusu» blokundadır — səhifədə iki nüsxə olmasın.
@@ -573,8 +573,9 @@ export default function HomePage({ setPage }) {
     daystory: (
       <>
       {/* ═══ BİR GÜN — sürüşdükcə açılan hekayə (Sübh → İşa) ═══ */}
-      <DeferRender height="1600px" idle={false} rootMargin="600px 0px">
-        <Suspense fallback={<div style={{ minHeight: 1600 }} />}>
+      {/* v6: tam ekran səhnə (5 × 100svh) — yer tutucu təxminən eyni hündürlükdədir */}
+      <DeferRender height="calc(500svh + 340px)" idle={false} rootMargin="600px 0px">
+        <Suspense fallback={<div style={{ minHeight: 'calc(500svh + 340px)' }} />}>
           <DayStory lang={lang} onNavigate={goTo} />
         </Suspense>
       </DeferRender>

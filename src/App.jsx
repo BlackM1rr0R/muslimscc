@@ -154,6 +154,8 @@ const BadgirPage = lazy(() => import('./pages/BadgirPage'))
 const UniverseToKaabaPage = lazy(() => import('./pages/UniverseToKaabaPage'))
 const CordobaPage = lazy(() => import('./pages/CordobaPage'))
 const RoundCityPage = lazy(() => import('./pages/RoundCityPage'))
+// İslam memarlığı vitrini: xəritə + zaman xətti (data/architecture.js)
+const ArchitecturePage = lazy(() => import('./pages/ArchitecturePage'))
 const UnderDomePage = lazy(() => import('./pages/UnderDomePage'))
 const WaterClockPage = lazy(() => import('./pages/WaterClockPage'))
 const NashtifanPage = lazy(() => import('./pages/NashtifanPage'))
@@ -613,6 +615,7 @@ function AppInner() {
       case 'universetokaaba': return <UniverseToKaabaPage setPage={navigate} />
       case 'cordoba': return <CordobaPage setPage={navigate} />
       case 'roundcity': return <RoundCityPage setPage={navigate} />
+      case 'architecture': return <ArchitecturePage setPage={navigate} />
       case 'underdome': return <UnderDomePage setPage={navigate} />
       case 'waterclock': return <WaterClockPage setPage={navigate} />
       case 'nashtifan': return <NashtifanPage setPage={navigate} />

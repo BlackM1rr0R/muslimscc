@@ -13,11 +13,10 @@
 //   həmişə öndə: qlobus günəşlə birlikdə fırlanır; barmaqla/siçanla çevirmək olur.
 // • Canlı rejimdə hər 30 saniyədə yenilənir. Stillər: src/styles/AdhanWave.css
 // ═══════════════════════════════════════════════════════
-import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { geoEqualEarth, geoOrthographic, geoPath, geoCircle, geoGraticule10, geoDistance } from 'd3-geo'
-import { feature } from 'topojson-client'
-import landUrl from 'world-atlas/land-110m.json?url'
 import Icon from '../Icon'
+import { loadLand } from './landShape'
 import { worldPoints } from '../../data/worldCities'
 import { antisolar, subsolar, adhanAt } from '../../utils/solar'
 import '../../styles/AdhanWave.css'
@@ -26,15 +25,15 @@ import { useLang } from '../../contexts/LangContext'
 
 const W = 960, H = 470
 const T = {
-  az: { title: 'Azan heç vaxt susmur', lead: 'Günəş yer kürəsi boyunca hərəkət etdikcə hər an haradasa azan oxunur. Parlayan nöqtələr — indi azan oxunan şəhərlər.', play: '24 saatı oynat', live: 'Canlı', now: (n) => `İndi ${n} şəhərdə azan`, names: { fajr: 'Sübh', dhuhr: 'Zöhr', maghrib: 'Məğrib', isha: 'İşa' }, legend: { night: 'gecə', deep: 'sübhdən əvvəl / işadan sonra', noon: 'zöhr xətti' }, utc: 'UTC', map: 'Xəritə', globe: 'Qlobus', view: 'Görünüş' },
-  en: { title: 'The adhan never falls silent', lead: 'As the sun moves across the globe, the adhan is being called somewhere every moment. Glowing dots are cities where the adhan is being called now.', play: 'Play 24 hours', live: 'Live', now: (n) => `Adhan in ${n} cities now`, names: { fajr: 'Fajr', dhuhr: 'Dhuhr', maghrib: 'Maghrib', isha: 'Isha' }, legend: { night: 'night', deep: 'before Fajr / after Isha', noon: 'Dhuhr line' }, utc: 'UTC', map: 'Map', globe: 'Globe', view: 'View' },
-  ru: { title: 'Азан никогда не умолкает', lead: 'Солнце движется вокруг Земли — и каждое мгновение где-то звучит азан. Светящиеся точки — города, где азан звучит сейчас.', play: 'Проиграть сутки', live: 'Сейчас', now: (n) => `Азан сейчас в ${n} городах`, names: { fajr: 'Фаджр', dhuhr: 'Зухр', maghrib: 'Магриб', isha: 'Иша' }, legend: { night: 'ночь', deep: 'до Фаджра / после Иша', noon: 'линия Зухра' }, utc: 'UTC', map: 'Карта', globe: 'Глобус', view: 'Вид' },
-  tr: { title: 'Ezan hiç susmaz', lead: 'Güneş dünyanın üzerinde ilerledikçe her an bir yerde ezan okunur. Parlayan noktalar — şu an ezan okunan şehirler.', play: '24 saati oynat', live: 'Canlı', now: (n) => `Şu an ${n} şehirde ezan`, names: { fajr: 'Sabah', dhuhr: 'Öğle', maghrib: 'Akşam', isha: 'Yatsı' }, legend: { night: 'gece', deep: 'sabahtan önce / yatsıdan sonra', noon: 'öğle hattı' }, utc: 'UTC', map: 'Harita', globe: 'Küre', view: 'Görünüm' },
-  ar: { title: 'الأذان لا يسكت أبدًا', lead: 'مع سير الشمس حول الأرض يُرفع الأذان في مكان ما في كل لحظة. النقاط المضيئة مدن يُرفع فيها الأذان الآن.', play: 'شغّل 24 ساعة', live: 'مباشر', now: (n) => `الأذان الآن في ${n} مدينة`, names: { fajr: 'الفجر', dhuhr: 'الظهر', maghrib: 'المغرب', isha: 'العشاء' }, legend: { night: 'الليل', deep: 'قبل الفجر / بعد العشاء', noon: 'خط الظهر' }, utc: 'UTC', map: 'خريطة', globe: 'كرة أرضية', view: 'العرض' },
+  az: { title: 'Azan heç vaxt susmur', lead: 'Günəş yer kürəsi boyunca hərəkət etdikcə hər an haradasa azan oxunur. Parlayan nöqtələr — indi azan oxunan şəhərlər.', play: '24 saatı oynat', live: 'Canlı', now: (n) => `İndi ${n} şəhərdə azan`, names: { fajr: 'Sübh', dhuhr: 'Zöhr', maghrib: 'Məğrib', isha: 'İşa' }, legend: { night: 'gecə', deep: 'sübhdən əvvəl / işadan sonra', noon: 'zöhr xətti' }, utc: 'UTC', map: 'Xəritə', globe: 'Qlobus', view: 'Görünüş', full: 'Tam ekran' },
+  en: { title: 'The adhan never falls silent', lead: 'As the sun moves across the globe, the adhan is being called somewhere every moment. Glowing dots are cities where the adhan is being called now.', play: 'Play 24 hours', live: 'Live', now: (n) => `Adhan in ${n} cities now`, names: { fajr: 'Fajr', dhuhr: 'Dhuhr', maghrib: 'Maghrib', isha: 'Isha' }, legend: { night: 'night', deep: 'before Fajr / after Isha', noon: 'Dhuhr line' }, utc: 'UTC', map: 'Map', globe: 'Globe', view: 'View', full: 'Full screen' },
+  ru: { title: 'Азан никогда не умолкает', lead: 'Солнце движется вокруг Земли — и каждое мгновение где-то звучит азан. Светящиеся точки — города, где азан звучит сейчас.', play: 'Проиграть сутки', live: 'Сейчас', now: (n) => `Азан сейчас в ${n} городах`, names: { fajr: 'Фаджр', dhuhr: 'Зухр', maghrib: 'Магриб', isha: 'Иша' }, legend: { night: 'ночь', deep: 'до Фаджра / после Иша', noon: 'линия Зухра' }, utc: 'UTC', map: 'Карта', globe: 'Глобус', view: 'Вид', full: 'Во весь экран' },
+  tr: { title: 'Ezan hiç susmaz', lead: 'Güneş dünyanın üzerinde ilerledikçe her an bir yerde ezan okunur. Parlayan noktalar — şu an ezan okunan şehirler.', play: '24 saati oynat', live: 'Canlı', now: (n) => `Şu an ${n} şehirde ezan`, names: { fajr: 'Sabah', dhuhr: 'Öğle', maghrib: 'Akşam', isha: 'Yatsı' }, legend: { night: 'gece', deep: 'sabahtan önce / yatsıdan sonra', noon: 'öğle hattı' }, utc: 'UTC', map: 'Harita', globe: 'Küre', view: 'Görünüm', full: 'Tam ekran' },
+  ar: { title: 'الأذان لا يسكت أبدًا', lead: 'مع سير الشمس حول الأرض يُرفع الأذان في مكان ما في كل لحظة. النقاط المضيئة مدن يُرفع فيها الأذان الآن.', play: 'شغّل 24 ساعة', live: 'مباشر', now: (n) => `الأذان الآن في ${n} مدينة`, names: { fajr: 'الفجر', dhuhr: 'الظهر', maghrib: 'المغرب', isha: 'العشاء' }, legend: { night: 'الليل', deep: 'قبل الفجر / بعد العشاء', noon: 'خط الظهر' }, utc: 'UTC', map: 'خريطة', globe: 'كرة أرضية', view: 'العرض', full: 'ملء الشاشة' },
 }
 const MODE_KEY = 'aw_mode_v1'
-let landCache = null
-const loadLand = () => (landCache ||= fetch(landUrl).then(r => r.json()).then(t => feature(t, t.objects.land)))
+// Tam ekran qlobus — ayrı chunk, yalnız düyməyə basanda (utils/adhanGlobe + canvas)
+const AdhanGlobe = lazy(() => import('./AdhanGlobe'))
 const reduced = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-reduce-motion'))
 
 // INP: memo — xəritənin render-i (d3 quru yolu + bütün şəhərlərin azan hesabı) CPU ×4-də ~0.4–0.5 s-dir;
@@ -49,6 +48,7 @@ export default memo(function AdhanWave({ lang = 'az' }) {
   const raf = useRef(0)
   const points = useMemo(() => worldPoints(), [])
   const [mode, setMode] = useState(() => { try { return localStorage.getItem(MODE_KEY) === 'globe' ? 'globe' : 'map' } catch { return 'map' } })
+  const [full, setFull] = useState(false)
   const [drag, setDrag] = useState([0, 0]) // istifadəçinin çevirdiyi bucaq (uzunluq, enlik)
   const dragRef = useRef(null)
   const flat = useMemo(() => geoEqualEarth().fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' }), [])
@@ -108,6 +108,7 @@ export default memo(function AdhanWave({ lang = 'az' }) {
         <span className="aw__title">{t.title}</span>
         <span className="aw__lead">{t.lead}</span>
       </figcaption>
+      <div className="aw__tools">
       <div className="aw__modes" role="group" aria-label={t.view}>
         {['map', 'globe'].map(m => (
           <button key={m} type="button" className={`aw__mode${mode === m ? ' is-on' : ''}`} aria-pressed={mode === m} onClick={() => pick(m)} data-testid={`aw-${m}`}>
@@ -115,6 +116,11 @@ export default memo(function AdhanWave({ lang = 'az' }) {
           </button>
         ))}
       </div>
+      <button type="button" className="ui-btn ui-btn--primary ui-btn--sm aw__full" onClick={() => setFull(true)} aria-haspopup="dialog" data-testid="aw-full">
+        <Icon name="expand" className="ui-btn__icon" /> {t.full}
+      </button>
+      </div>
+      {full && <Suspense fallback={null}><AdhanGlobe lang={lang} onClose={() => setFull(false)} /></Suspense>}
       <svg className={`aw__svg${isGlobe ? ' aw__svg--globe' : ''}`} viewBox={`0 0 ${W} ${H}`}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} role="img" aria-label={`${t.now(calling.length)} · ${time} ${t.utc}`}>
         {isGlobe && (

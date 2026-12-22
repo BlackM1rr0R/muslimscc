@@ -102,6 +102,8 @@ import { BG_T } from '../src/components/badgir/badgirText.js'
 import { UV_T } from '../src/components/universe/uvText.js'
 import { CORD_T } from '../src/components/cordoba/cordobaText.js'
 import { RC_T } from '../src/components/roundcity/rcText.js'
+import { ARCH_T } from '../src/components/architecture/archText.js'
+import { ARCH_ITEMS, ARCH_PLACES, timelineLayout, yearOf } from '../src/data/architecture.js'
 import { UD_T } from '../src/components/underdome/udText.js'
 import { WC_T } from '../src/components/waterclock/waterClockText.js'
 import { WC_SRC } from '../src/components/waterclock/waterClockModel.js'
@@ -1213,6 +1215,21 @@ function nashtifanBody(lang) {
   )
 }
 
+// ═══ İslam memarlığı (/architecture, 2026-12-22) — xəritədəki/zaman xəttindəki səhifələr, səhifədə yazılan tarixlə ═══
+function architectureBody(lang) {
+  const t = ARCH_T[lang] || ARCH_T.en
+  const place = (it) => esc(ARCH_PLACES[it.place].name[lang] || ARCH_PLACES[it.place].name.en)
+  const link = (it) => `<a href="${pathFor(it.page, lang)}">${esc(shortName(it.page, lang))}</a>`
+  return shell(lang,
+    histCrumbs(lang, 'architecture') +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    sec(t.timelineTitle, `<p>${esc(t.timelineLead)}</p><ol>${timelineLayout().items.map(it => `<li><strong>${esc(it.when)}</strong> — ${link(it)} (${place(it)})</li>`).join('')}</ol>`) +
+    sec(t.undatedTitle, `<ul>${ARCH_ITEMS.filter(it => yearOf(it) == null).map(it => `<li>${link(it)} (${place(it)})</li>`).join('')}</ul>`) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['history', 'holyplaces', 'mosques']),
+  )
+}
+
 function mostarBridgeBody(lang) {
   const t = MOST_T[lang] || MOST_T.en
   return shell(lang,
@@ -1734,6 +1751,7 @@ function staticBodyCore(key, lang, param = null) {
   if (key === 'waterclock') return param == null ? waterClockBody(lang) : ''
   if (key === 'nashtifan') return param == null ? nashtifanBody(lang) : ''
   if (key === 'mostarbridge') return param == null ? mostarBridgeBody(lang) : ''
+  if (key === 'architecture') return param == null ? architectureBody(lang) : ''
   if (key === 'hejazrailway') return param == null ? hejazRailwayBody(lang) : ''
   if (key === 'ulughbeg') return param == null ? ulughBegBody(lang) : ''
   if (key === 'silkroad') return param == null ? silkRoadBody(lang) : ''

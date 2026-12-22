@@ -1,0 +1,84 @@
+/* /architecture — «İslam memarlığı» (pages/ArchitecturePage.jsx, components/architecture) */
+.arc-sub { margin: 4px 0 14px; color: var(--text-secondary); }
+.arc-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Xəritə */
+.arc-map { display: grid; gap: 14px; }
+.arc-map__frame { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: #cfe3f1; aspect-ratio: 1000 / 560; }
+[data-theme="dark"] .arc-map__frame { background: #0f2238; }
+.arc-map__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.arc-map__sea { fill: #cfe3f1; }
+.arc-map__grat { fill: none; stroke: rgba(40, 80, 120, .12); stroke-width: .6; }
+.arc-map__land { fill: #efe6d2; stroke: #c9b68e; stroke-width: .6; }
+[data-theme="dark"] .arc-map__sea { fill: #0f2238; }
+[data-theme="dark"] .arc-map__grat { stroke: rgba(255, 255, 255, .06); }
+[data-theme="dark"] .arc-map__land { fill: #2a3b4f; stroke: #3e5670; }
+.arc-map__loading { position: absolute; inset-inline-start: 12px; bottom: 10px; font-size: .8rem; color: var(--text-secondary); }
+.arc-map__pins { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.arc-map__pins > li { position: absolute; width: 0; height: 0; }
+.arc-pin { position: absolute; left: 0; top: 0; translate: -50% -50%; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-strong); font: inherit; min-width: 28px; min-height: 28px; justify-content: center; }
+.arc-pin__dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: .66rem; font-weight: 800; color: #fff;
+  background: #a8742a; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 2px 6px rgba(0, 0, 0, .3); transition: scale .2s ease, background-color .2s ease; }
+[data-theme="dark"] .arc-pin__dot { background: #e0b25c; color: #1a1406; box-shadow: 0 0 0 3px rgba(15, 34, 56, .9), 0 2px 6px rgba(0, 0, 0, .5); }
+.arc-pin__name { position: absolute; inset-inline-start: calc(50% + 14px); top: 50%; translate: 0 -50%; white-space: nowrap; padding: 2px 8px; border-radius: 8px; font-size: .78rem; font-weight: 700;
+  background: var(--surface-1); color: var(--text-strong); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.arc-pin:hover .arc-pin__name, .arc-pin:focus-visible .arc-pin__name, .arc-pin.is-on .arc-pin__name, .arc-pin.is-hi .arc-pin__name { opacity: 1; }
+.arc-pin.is-on, .arc-pin.is-hi, .arc-pin:hover, .arc-pin:focus-visible { z-index: 2; }
+.arc-pin.is-on .arc-pin__dot, .arc-pin.is-hi .arc-pin__dot { scale: 1.35; background: #1f6f5c; color: #fff; }
+.arc-pin:focus-visible { outline: none; }
+.arc-pin:focus-visible .arc-pin__dot { outline: 3px solid var(--focus-ring, #c79a3a); outline-offset: 3px; }
+.arc-panel__hint { margin: 0; color: var(--text-secondary); }
+.arc-panel__card { padding: 14px 16px; display: grid; gap: 10px; }
+.arc-panel__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.arc-panel__title { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 1.1rem; }
+.arc-panel__meta { color: var(--text-secondary); font-size: .85rem; }
+.arc-panel__x { margin-inline-start: auto; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: none; color: inherit; cursor: pointer; }
+.arc-panel__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.arc-panel__link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); color: var(--text-strong); text-decoration: none; font-weight: 700; }
+.arc-panel__link > span { flex: 1; display: grid; }
+.arc-panel__link small { font-weight: 600; color: var(--text-secondary); }
+.arc-panel__link:hover { background: var(--surface-3, var(--surface-2)); }
+
+/* Zaman xətti */
+.arc-tl { overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 8px; border-radius: 16px; }
+.arc-tl:focus-visible { outline: 3px solid var(--focus-ring, #c79a3a); outline-offset: 2px; }
+.arc-tl__track { position: relative; min-width: 1180px; padding: 0 60px 0 12px; height: calc(56px + var(--lanes, 4) * 96px); }
+.arc-tl__axis { position: absolute; inset: auto 60px 0 12px; height: 40px; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--border-strong, var(--border)); }
+.arc-tl__axis li { position: absolute; left: var(--x); top: -2px; height: 8px; border-inline-start: 2px solid var(--border-strong, var(--border)); }
+.arc-tl__axis span { position: absolute; top: 12px; translate: -50% 0; font-size: .78rem; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.arc-tl__items { position: absolute; inset: 0 60px 40px 12px; margin: 0; padding: 0; list-style: none; }
+.arc-tl__item { position: absolute; left: var(--x); bottom: calc(var(--lane) * 96px + 4px); width: 112px; height: 86px; }
+/* Oxa qədər dik xətt və nöqtə */
+.arc-tl__item::before { content: ''; position: absolute; left: 0; top: 100%; height: calc(var(--lane) * 96px + 4px); border-inline-start: 1px dashed var(--border-strong, var(--border)); }
+.arc-tl__item::after { content: ''; position: absolute; left: -5px; top: calc(100% + var(--lane) * 96px - 1px); width: 10px; height: 10px; border-radius: 50%; background: var(--arc-c); box-shadow: 0 0 0 2px var(--surface-1, #fff); }
+.arc-tl__item--sacred { --arc-c: #1f6f5c; }
+.arc-tl__item--elements { --arc-c: #a8742a; }
+.arc-tl__item--city { --arc-c: #3a64a8; }
+[data-theme="dark"] .arc-tl__item--sacred { --arc-c: #5cc4a6; }
+[data-theme="dark"] .arc-tl__item--elements { --arc-c: #e0b25c; }
+[data-theme="dark"] .arc-tl__item--city { --arc-c: #86aef0; }
+.arc-tl__link { box-sizing: border-box; height: 100%; overflow: hidden; display: grid; align-content: start; gap: 1px; padding: 6px 8px; border-radius: 10px; border-inline-start: 3px solid var(--arc-c); background: var(--surface-1); box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+  color: var(--text-strong); text-decoration: none; font-size: .76rem; line-height: 1.25; }
+.arc-tl__link:hover, .arc-tl__link:focus-visible { background: var(--surface-2); z-index: 2; position: relative; }
+.arc-tl__year { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-strong); font-size: .8rem; }
+.arc-tl__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-weight: 700; overflow-wrap: anywhere; }
+.arc-tl__name svg { vertical-align: -3px; margin-inline-end: 3px; }
+.arc-tl__place { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[dir="rtl"] .arc-tl__name, [dir="rtl"] .arc-tl__place { direction: rtl; text-align: right; }
+
+.arc-undated { margin-top: 18px; }
+.arc-undated__h { margin: 0; font-size: 1rem; }
+.arc-undated__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.arc-undated__link { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.arc-note { display: flex; gap: 8px; align-items: flex-start; margin: 16px 0 0; font-size: .86rem; color: var(--text-secondary); }
+.arc-note svg { flex: none; margin-top: 2px; }
+
+@media (max-width: 767.98px) {
+  .arc-map__frame { border-radius: 14px; }
+  .arc-pin { min-width: 32px; min-height: 32px; }
+  .arc-pin__dot { width: 14px; height: 14px; font-size: .58rem; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 1px 4px rgba(0, 0, 0, .3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arc-pin__dot, .arc-pin__name { transition: none; }
+}
+html.a11y-reduce-motion .arc-pin__dot, html.a11y-reduce-motion .arc-pin__name { transition: none; }

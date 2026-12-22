@@ -96,6 +96,8 @@ const P = {
   makkahthennow: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M12 4v16" /><path d="M8 12.5h8V17H8z" /><path d="m6 8 1.5-1.5M18 8l-1.5-1.5" /></>,
   earthenmosques: <><path d="M3 20.5h18" /><path d="M5 20.5V11l1.5-3L8 11v9.5M10.5 20.5V8L12 4.5 13.5 8v12.5M16 20.5V11l1.5-3 1.5 3v9.5" /><path d="M8 13h2.5M13.5 13H16M4 14.5h1M19 14.5h1M4 17h1M19 17h1" /></>,
   hammam: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6a7 7 0 0 1 14 0v6" /><circle cx="9.5" cy="11" r=".6" /><circle cx="12" cy="9.8" r=".6" /><circle cx="14.5" cy="11" r=".6" /><path d="M9 4.5c-.8-.9.8-1.6 0-2.5M12 4.5c-.8-.9.8-1.6 0-2.5M15 4.5c-.8-.9.8-1.6 0-2.5" /></>,
+  // Memarlıq vitrini (/architecture): tağlı portal, üstündə günbəz və kiçik minarə
+  architecture: <><path d="M3 20.5h18" /><path d="M5 20.5v-8h14v8" /><path d="M9.5 20.5v-4a2.5 2.5 0 0 1 5 0v4" /><path d="M7 12.5a5 5 0 0 1 10 0" /><path d="M12 7.5V5.5" /><path d="M20 20.5V9l.75-1.5L21.5 9" /></>,
   mihrab: <><path d="M4 20.5h16" /><path d="M5.5 20.5V4.5h13v16" /><path d="M8.5 20.5V12a3.5 3.5 0 0 1 7 0v8.5" /><path d="M12 8.5V7" /></>,
   // Tövhid (/tawheed): dairə içində tək dik xətt — «bir» (canlı təsviri yoxdur)
   tawheed: <><circle cx="12" cy="12" r="8.5" /><path d="M12 6.5v11" /><path d="M9.5 17.5h5" /></>,
@@ -212,6 +214,8 @@ const P = {
   tiktok: <><path d="M13.5 3.5v11.25a3.75 3.75 0 1 1-3.75-3.75" /><path d="M13.5 3.5c.4 2.6 2.3 4.5 5 4.75" /></>,
 
   // ── İnterfeys (üzən panellər, dialoqlar, bildirişlər — 2-ci mərhələ) ──
+  // Tam ekran: dörd küncə açılan oxlar
+  expand: <><path d="M4 9.5V4h5.5M20 9.5V4h-5.5M4 14.5V20h5.5M20 14.5V20h-5.5" /><path d="m4 4 5 5M20 4l-5 5M4 20l5-5M20 20l-5-5" /></>,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,

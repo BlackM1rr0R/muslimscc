@@ -263,6 +263,9 @@ export const NAV_GROUPS = [
     items: [
       { key: 'history', icon: '📜',
         label: { az: 'İslam tarixi', en: 'Islamic History', ru: 'История ислама', ar: 'التاريخ الإسلامي', tr: 'İslam Tarihi' } },
+      // Memarlıq vitrini: aşağıdakı memarlıq/irs səhifələri bir xəritədə və zaman xəttində
+      { key: 'architecture', icon: '🕌',
+        label: { az: 'İslam memarlığı', en: 'Islamic architecture', ru: 'Исламская архитектура', ar: 'العمارة الإسلامية', tr: 'İslam mimarisi' } },
       // Elm tarixi: sinus rübü (müvəqqitin aləti) və günbəzin akustikası
       { key: 'sinequadrant', icon: '📐',
         label: { az: 'Sinus rübü', en: 'The sine quadrant', ru: 'Синус-квадрант', ar: 'الربع المجيّب', tr: 'Rubu tahtası' } },

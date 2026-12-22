@@ -212,6 +212,8 @@ export const PAGES = [
   { key: 'qurangame',    path: 'qurangame',    priority: 0.75, changefreq: 'monthly' },
   { key: 'glossary',     path: 'glossary',     priority: 0.75, changefreq: 'monthly' },
   { key: 'history',      path: 'history',      priority: 0.85, changefreq: 'monthly' },
+  // İslam memarlığı — memarlıq/irs səhifələri xəritədə və zaman xəttində (data/architecture.js; statik blok seo-body.mjs-də)
+  { key: 'architecture', path: 'architecture', priority: 0.75, changefreq: 'monthly' },
   // Müvəqqitin aləti: sinus rübü — bugünkü əsr alətin həndəsəsi ilə (components/sinequadrant; statik blok seo-body.mjs-də)
   { key: 'sinequadrant', path: 'sine-quadrant', priority: 0.70, changefreq: 'monthly' },
   // Günbəzin akustikası — saytın azanı üç məkanda, sintetik əks-səda (components/domeacoustics; statik blok seo-body.mjs-də)

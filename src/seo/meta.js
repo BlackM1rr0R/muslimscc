@@ -640,6 +640,20 @@ export const META = {
           d: 'مرّر من الكون المرصود إلى درب التبانة والمجموعة الشمسية والأرض والجزيرة العربية ومكة والكعبة. عرض المشهد ومصدره في كل مرحلة، ونموذج تخطيطي.' },
   },
 
+  // İslam memarlığı (/architecture): memarlıq və irs səhifələri xəritədə və zaman xəttində
+  architecture: {
+    az: { t: 'İslam memarlığı — xəritə və zaman xətti',
+          d: 'Peyğəmbər məscidindən Cennedəki torpaq məscidə: Qübbətüs-Səxra, Kordova, Mostar körpüsü, karvansaralar, hamamlar, badgirlər və başqaları bir xəritədə və əsrlər üzrə zaman xəttində. Hər tarix öz səhifəsindəndir.' },
+    en: { t: 'Islamic Architecture — a Map and a Timeline',
+          d: 'From the Prophet’s Mosque to the earthen mosque of Djenné: the Dome of the Rock, Córdoba, the Mostar bridge, caravanserais, hammams, wind catchers and more on one map and a century timeline. Every date comes from its own page.' },
+    ru: { t: 'Исламская архитектура — карта и лента времени',
+          d: 'От Мечети Пророка до глиняной мечети Дженне: Купол Скалы, Кордова, Мостарский мост, караван-сараи, хаммамы, бадгиры и другое — на одной карте и ленте времени по векам. Каждая дата — со своей страницы.' },
+    tr: { t: 'İslam Mimarisi — Harita ve Zaman Çizelgesi',
+          d: 'Mescid-i Nebevî’den Cenne’deki topraktan camiye: Kubbetüssahre, Kurtuba, Mostar Köprüsü, kervansaraylar, hamamlar, bâdgîrler ve dahası tek haritada ve yüzyıllara göre zaman çizelgesinde. Her tarih kendi sayfasından.' },
+    ar: { t: 'العمارة الإسلامية — خريطة وخط زمني',
+          d: 'من المسجد النبوي إلى المسجد الطيني في جينيه: قبة الصخرة وقرطبة وجسر موستار والخانات والحمّامات والبادكيرات وغيرها على خريطة واحدة وخط زمني بالقرون. كل تاريخ من صفحته.' },
+  },
+
   cordoba: {
     az: { t: 'Kordova Böyük Məscidi — sütunlar meşəsində 3D gəzinti',
           d: 'Kordova məscidinin ikiqat qırmızı-ağ tağları altında gəzin: I Əbdürrəhmandan vəzir Mənsura qədər dörd mərhələ, zalın planı və sütunların sayı — mənbələri ilə, sxematik model.' },

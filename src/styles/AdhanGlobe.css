@@ -1,0 +1,35 @@
+/* ══ Azan qlobusu — tam ekran (components/prayer/AdhanGlobe.jsx) ══
+   Açıq rejimdə — açıq səma fonu, tünd mətn; tünd rejimdə — gecə fonu. Qlobusun öz rəngləri hər iki rejimdə eynidir. */
+.agl { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  color: #12233a; background: radial-gradient(120% 90% at 30% 20%, #f4f8fd 0%, #dbe8f5 55%, #c3d6ea 100%); overflow: auto; }
+[data-theme="dark"] .agl { color: #e8eef8; background: radial-gradient(120% 90% at 30% 20%, #142346 0%, #0a1430 55%, #040917 100%); }
+.agl::backdrop { background: rgba(3, 8, 20, .6); }
+.agl__inner { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "head head" "stage side"; gap: 12px 24px; padding: clamp(12px, 2.5vw, 28px); box-sizing: border-box; height: 100%; }
+.agl__head { grid-area: head; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.agl__title { margin: 0; font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 1.9rem); line-height: 1.2; }
+.agl__lead { margin: 6px 0 0; max-width: 62ch; font-size: .95rem; line-height: 1.55; opacity: .88; }
+.agl__close { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.agl__close:focus-visible, .agl__canvas:focus-visible, .agl__seg:focus-visible { outline: 3px solid var(--focus-ring, #c79a3a); outline-offset: 3px; }
+.agl__stage { grid-area: stage; display: grid; place-items: center; min-height: 0; min-width: 0; }
+.agl__canvas { display: block; max-width: 100%; max-height: 100%; border-radius: 50%; cursor: grab; touch-action: none; }
+.agl__canvas:active { cursor: grabbing; }
+.agl__side { grid-area: side; display: grid; align-content: start; gap: 12px; font-size: .9rem; min-width: 0; }
+.agl__ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.agl__speed { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(127, 140, 160, .2); }
+.agl__seg { border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; background: none; color: inherit; min-height: 32px; }
+.agl__seg.is-on { background: #fff; color: #12233a; box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.agl__clock { margin: 0; font-weight: 800; font-size: 1.6rem; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.agl__legend, .agl__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.agl__list { display: grid; gap: 4px; max-height: 220px; overflow: auto; }
+.agl__legend li, .agl__list li { display: inline-flex; align-items: center; gap: 6px; }
+.agl__legend i { width: 18px; height: 4px; border-radius: 2px; display: inline-block; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.agl__list i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); }
+.agl__sub { margin: 6px 0 0; font-size: 1rem; }
+.agl__now { margin: 0; font-weight: 700; }
+.agl__hint, .agl__note { margin: 0; font-size: .82rem; line-height: 1.5; opacity: .85; }
+@media (max-width: 767.98px) {
+  .agl__inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "head" "stage" "side"; height: auto; }
+  .agl__stage { height: min(92vw, 62dvh); }
+  .agl__lead { font-size: .88rem; }
+}

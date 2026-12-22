@@ -168,6 +168,9 @@ function ruPlural(n, one, few, many) {
 
 // "Əlaqəli bölmələr" — məzmunu təkrarlamırıq, keçid veririk
 const RELATED = [
+  // Memarlıq vitrini — aşağıdakı memarlıq/irs səhifələrinin hamısı bir xəritədə və zaman xəttində
+  { page: 'architecture', title: { az: 'İslam memarlığı', en: 'Islamic architecture', ru: 'Исламская архитектура', ar: 'العمارة الإسلامية', tr: 'İslam mimarisi' },
+    text: { az: 'Memarlıq səhifələri xəritədə və əsrlər üzrə zaman xəttində', en: 'The architecture pages on a map and a century timeline', ru: 'Страницы об архитектуре на карте и ленте времени по векам', ar: 'صفحات العمارة على خريطة وخط زمني بالقرون', tr: 'Mimari sayfaları haritada ve yüzyıllara göre zaman çizelgesinde' } },
   { page: 'cordoba', title: { az: 'Kordova: sütunlar meşəsi', en: 'Córdoba: a forest of columns', ru: 'Кордова: лес колонн', ar: 'قرطبة: غابة الأعمدة', tr: 'Kurtuba: sütunlar ormanı' },
     text: { az: 'İkiqat tağların altında 3D gəzinti', en: 'A 3D walk beneath the two-tiered arches', ru: 'Объёмная прогулка под двухъярусными арками', ar: 'جولة ثلاثية الأبعاد تحت الأقواس المزدوجة', tr: 'İki katlı kemerlerin altında 3D yürüyüş' } },
   { page: 'roundcity', title: { az: 'Bağdadın dairəvi şəhəri', en: 'The Round City of Baghdad', ru: 'Круглый город Багдада', ar: 'مدينة بغداد المدوّرة', tr: 'Bağdat’ın yuvarlak şehri' },
