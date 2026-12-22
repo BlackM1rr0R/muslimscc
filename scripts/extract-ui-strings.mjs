@@ -43,7 +43,9 @@ const FILES = ['src/App.jsx', 'src/data/navigation.js', 'src/seo/meta.js', 'src/
   // "Day {0} of Ramadan" / "{0} days until Ramadan" (txt() ilə tərcümə olunur)
   'src/utils/ramadan.js',
   // Saytın bir sətirlik təqdimatı — BRAND.tagline (ana səhifə və footer: txt(tr(BRAND.tagline, lang)))
-  'src/config/brand.js']
+  'src/config/brand.js',
+  // Şam işığı rejiminin adı və izahı (QuranPage / MushafPage: pickUi(CANDLE_LABELS, lang))
+  'src/utils/candleLight.js']
 const CORE = new Set(['az', 'en', 'ru', 'ar', 'tr'])
 
 function walkDir(d, out) {
