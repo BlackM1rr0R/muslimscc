@@ -79,5 +79,19 @@ export function hadithTr(h, lang, trLang) {
   return t ? { kind: 'mt', text: t, lang: h.mtLang || l } : null
 }
 
+/**
+ * Hədisin bu dildə ÖZ tərcüməsi varmı? (sahibin qərarı, 2026-12-24: tərcüməsi olmayan hədis siyahılarda göstərilmir)
+ * Ərəbcə — həmişə bəli. HE və ya etiketli AI tərcüməsi — yalnız HƏMİN dildə (trLang || lang) olarsa; başqa dilə
+ * düşmə (məs. /de-də ingiliscə AI tərcüməsi) sayılmır. Admin hədisi (_custom) öz mətni ilə göstərilir.
+ */
+export function hasOwnTr(h, lang, trLang) {
+  if (!h) return false
+  if (h._custom || lang === 'ar') return true
+  const l = trLang || lang
+  if (l === 'ar') return true
+  const tr = hadithTr(h, lang, l)
+  return !!tr && tr.lang === l
+}
+
 /** Mətn çıxışı (paylaşma, bildiriş): tərcümə + etiket sətri. tr — hadithTr nəticəsi. */
 export const mtWithLabel = (tr) => (tr?.kind === 'mt' ? `${tr.text}\n— ${mtLabel(tr.lang)}` : tr?.text || '')
