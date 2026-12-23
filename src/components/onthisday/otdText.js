@@ -1,0 +1,61 @@
+// «Tarixdə bu gün» — interfeys mətnləri (5 əsas dil). Hadisələrin özü data/onThisDay.js-dədir.
+// Say ifadələri bütöv cümlədir (TEAM.md): «In 3 days», «1 lunar year ago».
+const ruN = (n, one, few, many) => (n % 10 === 1 && n % 100 !== 11 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many)
+
+export const OTD_T = {
+  az: {
+    ey: 'İslam tarixi', title: 'Tarixdə bu gün', sub: 'Hicri təqvimlə — saytın öz səhifələrində günü və ayı yazılan hadisələr.',
+    todayIs: (d) => `Bu gün: ${d}`, none: 'Saytda bugünkü hicri tarixə düşən hadisə yoxdur.',
+    nearest: 'Ən yaxın hadisə', inDays: (n) => (n === 1 ? 'Sabah' : `${n} gün sonra`),
+    died: (n) => `${n} vəfat etdi`, born: (n) => `${n} doğuldu`,
+    ago: (n) => `${n} qəməri il əvvəl`, open: 'Ətraflı', all: 'Bütün tarixlər',
+    calNote: 'Ümmül-Qura təqviminə görə; ölkənizdə tarix bir gün fərqlənə bilər.',
+    listTitle: 'Tarixdə bu gün — hicri təqvimlə',
+    listLead: 'Aşağıdakı hər hadisənin hicri günü və ayı saytın səhifələrindən birində yazılıb; hər biri həmin səhifəyə aparır. Günü saytda yazılmayan hadisələr siyahıda yoxdur.',
+    todayMark: 'Bu gün', srcNote: 'Mənbə: hər hadisənin öz səhifəsi. Mənbələr fərqlənəndə — səhifədəki kimi «… görə».', loading: 'Yüklənir…',
+  },
+  en: {
+    ey: 'Islamic history', title: 'On this day', sub: 'By the Hijri calendar — events whose day and month are written on the site’s own pages.',
+    todayIs: (d) => `Today: ${d}`, none: 'No event on the site falls on today’s Hijri date.',
+    nearest: 'The nearest event', inDays: (n) => (n === 1 ? 'Tomorrow' : `In ${n} days`),
+    died: (n) => `${n} passed away`, born: (n) => `${n} was born`,
+    ago: (n) => (n === 1 ? '1 lunar year ago' : `${n} lunar years ago`), open: 'Read more', all: 'All dates',
+    calNote: 'By the Umm al-Qura calendar; the date in your country may differ by a day.',
+    listTitle: 'On this day in Islamic history — by the Hijri calendar',
+    listLead: 'Every event below has its Hijri day and month written on one of the site’s pages, and each links to that page. Events whose day is not written on the site are not listed.',
+    todayMark: 'Today', srcNote: 'Source: each event’s own page. Where sources differ, it says “according to …” as the page does.', loading: 'Loading…',
+  },
+  ru: {
+    ey: 'История ислама', title: 'В этот день', sub: 'По календарю хиджры — события, день и месяц которых написаны на страницах самого сайта.',
+    todayIs: (d) => `Сегодня: ${d}`, none: 'На сегодняшнюю дату хиджры на сайте нет события.',
+    nearest: 'Ближайшее событие', inDays: (n) => (n === 1 ? 'Завтра' : `Через ${n} ${ruN(n, 'день', 'дня', 'дней')}`),
+    died: (n) => `Скончался ${n}`, born: (n) => `Родился ${n}`,
+    ago: (n) => `${n} ${ruN(n, 'лунный год', 'лунных года', 'лунных лет')} назад`, open: 'Подробнее', all: 'Все даты',
+    calNote: 'По календарю Умм аль-Кура; в вашей стране дата может отличаться на день.',
+    listTitle: 'В этот день в истории ислама — по календарю хиджры',
+    listLead: 'У каждого события ниже день и месяц хиджры написаны на одной из страниц сайта, и каждое ведёт на эту страницу. События, день которых на сайте не указан, сюда не включены.',
+    todayMark: 'Сегодня', srcNote: 'Источник: страница каждого события. Где источники расходятся — «по словам …», как на странице.', loading: 'Загрузка…',
+  },
+  tr: {
+    ey: 'İslam tarihi', title: 'Tarihte bugün', sub: 'Hicri takvimle — günü ve ayı sitenin kendi sayfalarında yazan olaylar.',
+    todayIs: (d) => `Bugün: ${d}`, none: 'Sitede bugünün hicri tarihine denk gelen bir olay yok.',
+    nearest: 'En yakın olay', inDays: (n) => (n === 1 ? 'Yarın' : `${n} gün sonra`),
+    died: (n) => `${n} vefat etti`, born: (n) => `${n} doğdu`,
+    ago: (n) => `${n} kamerî yıl önce`, open: 'Ayrıntılar', all: 'Bütün tarihler',
+    calNote: 'Ümmü’l-Kurâ takvimine göre; ülkenizde tarih bir gün farklı olabilir.',
+    listTitle: 'Tarihte bugün — hicri takvimle',
+    listLead: 'Aşağıdaki her olayın hicri günü ve ayı sitenin sayfalarından birinde yazılıdır; her biri o sayfaya götürür. Günü sitede yazılmayan olaylar listede yoktur.',
+    todayMark: 'Bugün', srcNote: 'Kaynak: her olayın kendi sayfası. Kaynaklar farklıysa sayfadaki gibi «… göre».', loading: 'Yükleniyor…',
+  },
+  ar: {
+    ey: 'التاريخ الإسلامي', title: 'في مثل هذا اليوم', sub: 'بالتقويم الهجري — أحداث كُتب يومها وشهرها في صفحات الموقع نفسه.',
+    todayIs: (d) => `اليوم: ${d}`, none: 'لا يوجد في الموقع حدث يوافق التاريخ الهجري لهذا اليوم.',
+    nearest: 'أقرب حدث', inDays: (n) => (n === 1 ? 'غدًا' : n === 2 ? 'بعد يومين' : n <= 10 ? `بعد ${n} أيام` : `بعد ${n} يومًا`),
+    died: (n) => `وفاة ${n}`, born: (n) => `مولد ${n}`,
+    ago: (n) => (n === 1 ? 'قبل سنة قمرية واحدة' : n === 2 ? 'قبل سنتين قمريتين' : n % 100 >= 3 && n % 100 <= 10 ? `قبل ${n} سنوات قمرية` : `قبل ${n} سنة قمرية`), open: 'المزيد', all: 'كل التواريخ',
+    calNote: 'بحسب تقويم أم القرى؛ وقد يختلف التاريخ في بلدك بيوم.',
+    listTitle: 'في مثل هذا اليوم من التاريخ الإسلامي — بالتقويم الهجري',
+    listLead: 'كل حدث أدناه كُتب يومه وشهره الهجريان في إحدى صفحات الموقع، وكل واحد يقود إلى تلك الصفحة. والأحداث التي لم يُكتب يومها في الموقع ليست في القائمة.',
+    todayMark: 'اليوم', srcNote: 'المصدر: صفحة كل حدث. وحيث تختلف المصادر يُذكر «كما قال …» كما في الصفحة.', loading: 'جارٍ التحميل…',
+  },
+}

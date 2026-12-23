@@ -191,6 +191,8 @@ const QuranRootsPage = lazy(() => import('./pages/QuranRootsPage'))
 const RevelationOrderPage = lazy(() => import('./pages/RevelationOrderPage'))
 const QuranHistoryPage = lazy(() => import('./pages/QuranHistoryPage'))
 const QuranProphetsPage = lazy(() => import('./pages/QuranProphetsPage'))
+// Quranda adı keçən yerlər: xəritə + ayələr (data/quranPlaces.js)
+const QuranPlacesPage = lazy(() => import('./pages/QuranPlacesPage'))
 // Kisva yaxından + Hilyə-i Şərif (vizual səhifələr, mənbəli)
 const KiswaPage = lazy(() => import('./pages/KiswaPage'))
 const HilyePage = lazy(() => import('./pages/HilyePage'))
@@ -679,6 +681,7 @@ function AppInner() {
       case 'revelationorder': return <RevelationOrderPage setPage={navigate} />
       case 'quranhistory':  return <QuranHistoryPage setPage={navigate} />
       case 'quranprophets': return <QuranProphetsPage setPage={navigate} />
+      case 'quranplaces': return <QuranPlacesPage setPage={navigate} />
       case 'kiswa':      return <KiswaPage setPage={navigate} />
       case 'hilye':      return <HilyePage setPage={navigate} />
       case 'quranmeaning': return <QuranMeaningPage setPage={navigate} />

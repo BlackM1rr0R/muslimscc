@@ -21,11 +21,11 @@ import { pathFor } from '../../seo/routes'
 import '../../styles/ProphetPlacesMap.css'
 
 const T = {
-  az: { title: 'Quranda adı keçən yerlər', lead: 'Quranın özünün adını çəkdiyi yerlər və orada xatırlanan peyğəmbərlər — hər birinin yanında ayəsi. Peyğəmbəri seçin.', all: 'Hamısı', approx: 'yeri təxminidir', place: 'Yer', none: 'Quranda bu peyğəmbər adı çəkilən bir yerlə birgə xatırlanmır.' },
-  en: { title: 'Places named in the Quran', lead: 'Places the Quran itself names, and the prophets mentioned there — each with its ayah. Pick a prophet.', all: 'All', approx: 'location approximate', place: 'Place', none: 'The Quran does not mention this prophet together with a named place.' },
-  ru: { title: 'Места, названные в Коране', lead: 'Места, которые называет сам Коран, и пророки, упомянутые в связи с ними, — с аятами. Выберите пророка.', all: 'Все', approx: 'место приблизительно', place: 'Место', none: 'Коран не упоминает этого пророка вместе с названным местом.' },
-  ar: { title: 'أماكن ذُكرت في القرآن', lead: 'أماكن سمّاها القرآن نفسه، والأنبياء المذكورون فيها — مع الآية. اختر نبيًا.', all: 'الكل', approx: 'الموضع تقريبي', place: 'المكان', none: 'لم يُذكر هذا النبي في القرآن مع اسم مكان محدد.' },
-  tr: { title: 'Kur’an’da adı geçen yerler', lead: 'Kur’an’ın bizzat adını verdiği yerler ve orada anılan peygamberler — her birinin âyetiyle. Bir peygamber seçin.', all: 'Hepsi', approx: 'yeri yaklaşıktır', place: 'Yer', none: 'Kur’an bu peygamberi adı verilen bir yerle birlikte anmaz.' },
+  az: { more: 'Bütün yerlər və ayələri xəritədə', title: 'Quranda adı keçən yerlər', lead: 'Quranın özünün adını çəkdiyi yerlər və orada xatırlanan peyğəmbərlər — hər birinin yanında ayəsi. Peyğəmbəri seçin.', all: 'Hamısı', approx: 'yeri təxminidir', place: 'Yer', none: 'Quranda bu peyğəmbər adı çəkilən bir yerlə birgə xatırlanmır.' },
+  en: { more: 'All the places and their ayahs on a map', title: 'Places named in the Quran', lead: 'Places the Quran itself names, and the prophets mentioned there — each with its ayah. Pick a prophet.', all: 'All', approx: 'location approximate', place: 'Place', none: 'The Quran does not mention this prophet together with a named place.' },
+  ru: { more: 'Все места и их аяты на карте', title: 'Места, названные в Коране', lead: 'Места, которые называет сам Коран, и пророки, упомянутые в связи с ними, — с аятами. Выберите пророка.', all: 'Все', approx: 'место приблизительно', place: 'Место', none: 'Коран не упоминает этого пророка вместе с названным местом.' },
+  ar: { more: 'كل الأماكن وآياتها على الخريطة', title: 'أماكن ذُكرت في القرآن', lead: 'أماكن سمّاها القرآن نفسه، والأنبياء المذكورون فيها — مع الآية. اختر نبيًا.', all: 'الكل', approx: 'الموضع تقريبي', place: 'المكان', none: 'لم يُذكر هذا النبي في القرآن مع اسم مكان محدد.' },
+  tr: { more: 'Bütün yerler ve âyetleri haritada', title: 'Kur’an’da adı geçen yerler', lead: 'Kur’an’ın bizzat adını verdiği yerler ve orada anılan peygamberler — her birinin âyetiyle. Bir peygamber seçin.', all: 'Hepsi', approx: 'yeri yaklaşıktır', place: 'Yer', none: 'Kur’an bu peygamberi adı verilen bir yerle birlikte anmaz.' },
 }
 const W = 640, H = 600
 // Etiketin yeri [dx, dy, anchor] — yaxın nöqtələr (Mədyən–Tur, Misir) üst-üstə düşməsin
@@ -81,6 +81,8 @@ export default function ProphetPlacesMap({ lang = 'az', prophets = [] }) {
           }) : <li className="ppm__none">{t.none}</li>}
         </ul>
       </div>
+      {/* Ayrıca səhifə: Quranda adı keçən bütün yerlər, hər birinin bütün ayələri (/quran-places) */}
+      <p className="ppm__more"><a className="ui-link" href={pathFor('quranplaces', lang)} data-testid="ppm-more"><Icon name="quranplaces" size={16} /> {t.more} <Icon name="arrow" size={13} className="ui-flip-rtl" /></a></p>
     </figure>
   )
 }

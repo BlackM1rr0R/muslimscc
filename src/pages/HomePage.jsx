@@ -58,9 +58,12 @@ const CV = {
   cta:   { '--cv-h': '420px' },
   coll:  { '--cv-h': '440px' },
   awd:   { '--cv-h': '520px' },
+  otd:   { '--cv-h': '560px' },
 }
 // «Günün Quran sözü» (components/home/ArabicWordOfDay) — öz chunk-ı, bölməyə yaxınlaşanda
 const ArabicWordOfDay = lazy(() => import('../components/home/ArabicWordOfDay'))
+// «Tarixdə bu gün» hicri təqvimlə (components/onthisday) — öz chunk-ı və CSS-i, bölməyə yaxınlaşanda
+const OnThisDayCard = lazy(() => import('../components/onthisday/OnThisDayCard'))
 // «Günün oxusu» (günün ayəsi, hədisi, duası, zikri — 2026-12-11, əvvəlki «Günün xatırlatmaları» zolağının
 // yerinə) — tənbəl yüklənir; yer tutucu (skeleton) hündürlüyü əvvəlcədən saxlayır.
 // Hovuzlar YALNIZ cari dildə (utils/dailyPoolsStore → "daily-pools-<dil>" chunk-ı, ~15 KB gzip) —
@@ -568,6 +571,11 @@ export default function HomePage({ setPage }) {
     arabicword: (
       <DeferRender height={CV.awd['--cv-h']} idle={false} rootMargin={NEAR}>
         <Suspense fallback={<Ph h={CV.awd} />}><ArabicWordOfDay /></Suspense>
+      </DeferRender>
+    ),
+    onthisday: (
+      <DeferRender height={CV.otd['--cv-h']} idle={false} rootMargin={NEAR}>
+        <Suspense fallback={<Ph h={CV.otd} />}><OnThisDayCard /></Suspense>
       </DeferRender>
     ),
     daystory: (

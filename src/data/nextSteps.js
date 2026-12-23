@@ -35,7 +35,7 @@ export const OWN_RELATED = new Set([
   'makkahthennow', 'earthenmosques', 'mihrab', 'astrolabe', 'squarekufic', 'tawheed',
   'deenlevels', 'minbar', 'bimaristan', 'baytalhikma', 'domeoftherock', 'nabawiexpansion',
   'seerah', 'sahaba', 'scholars', 'muhasabah', 'revelationorder', 'quranhistory',
-  'quranprophets', 'kiswa', 'hilye', 'quranmeaning', 'jariyah', 'debts', 'units', 'hijri', 'books',
+  'quranprophets', 'quranplaces', 'kiswa', 'hilye', 'quranmeaning', 'jariyah', 'debts', 'units', 'hijri', 'books',
   // öz bölməsi başqa adla: qp-related, pt RELATED, duas-related, zakat-rel, holy-related,
   // QuranGame relTitle, hg-related, inh-related, hs-related, ch-guide-links
   'quran', 'prayer', 'duas', 'zakat', 'holyplaces', 'qurangame', 'hajjguide', 'inheritance',

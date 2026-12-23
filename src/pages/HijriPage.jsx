@@ -22,6 +22,8 @@ import { pickUi } from '../utils/uiText'
 import PresenceSwap from '../motion/PresenceSwap'
 // v5.9: hicri doğum günü (bölməyə yaxınlaşanda)
 const HijriBirthday = lazy(() => import('../components/calendar/HijriBirthday'))
+// «Tarixdə bu gün» — saytda hicri günü yazılan hadisələr (components/onthisday; ana səhifə kartı buraya aparır)
+const OnThisDayList = lazy(() => import('../components/onthisday/OnThisDayList'))
 
 // v5.6: Ramazanın 33 illik dövrü (spiral təkər) — ayrıca chunk
 const RamadanWheel = lazy(() => import('../components/calendar/RamadanWheel'))
@@ -293,6 +295,15 @@ export default function HijriPage({ setPage }) {
           <HijriBirthday lang={lk} />
         </Suspense>
       </DeferRender>
+
+      {/* #on-this-day — ana səhifənin «Tarixdə bu gün» kartının «Bütün tarixlər» keçidi */}
+      <div id="on-this-day">
+        <DeferRender height="1400px" rootMargin="400px 0px">
+          <Suspense fallback={<div style={{ minHeight: 1400 }} />}>
+            <OnThisDayList />
+          </Suspense>
+        </DeferRender>
+      </div>
 
       {/* Bu gecənin ayı — astronomik faza, növbəti bədr və təzə ay */}
       <section className="ui-section ui-section--tight hj-moon">

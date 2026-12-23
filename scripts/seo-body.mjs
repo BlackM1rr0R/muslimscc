@@ -62,6 +62,8 @@ import { QH_SCENES, QH_CITIES, parseQhSource, bukhariLinks } from '../src/data/q
 import { QH_T } from '../src/components/quranhistory/quranHistoryText.js'
 import { QURAN_PROPHETS } from '../src/data/quranProphets.js'
 import { QP_T } from '../src/components/quranprophets/quranProphetsText.js'
+import { QPL_T } from '../src/components/quranplaces/qpText.js'
+import { QP_PLACES, placeRefs, partName } from '../src/data/quranPlaces.js'
 import { decodeLocations } from '../src/utils/quranRoots.js'
 import { getSurahLocal } from '../src/data/surahNamesAz.js'
 import { ayahCountText } from '../src/utils/quranText.js'
@@ -858,6 +860,24 @@ function quranProphetsBody(lang) {
   )
 }
 
+// ═══ Quranda adı keçən yerlər (/quran-places, 2026-12-23) — səhifədəki eyni yerlər, qeydlər və ayə keçidləri ═══
+// Ərəbcə ayə mətni statik bloka yazılmır (səhifə baytları ×50 dil) — keçidlər Quran oxuyucusunadır.
+function quranPlacesBody(lang) {
+  const t = QPL_T[lang] || QPL_T.en
+  const N = (o) => esc(o[lang] || o.en)
+  const badge = (p) => (p.loc === 'exact' ? t.legendExact : p.loc === 'area' ? t.legendArea : t.noPin) + (p.disputed ? ` · ${t.legendDisputed}` : '')
+  const refs = (rs) => rs.map(r => { const [s, a] = r.split(':'); return `<a href="${pathFor('quran', lang, Number(s))}?a=${a}">${r}</a>` }).join(' ')
+  const item = (p) => `<li id="${p.id}"><h2>${N(p.name)} — ${esc(t.ayahs(placeRefs(p).length))}</h2><p><small>${esc(badge(p))}</small></p><p>${N(p.note)}</p>` +
+    p.parts.map(x => `<p><span lang="ar" dir="rtl">${esc(x.ar)}</span>${x.name ? ` — ${N(partName(p, x))}` : ''}: ${refs(x.refs)}</p>`).join('') + '</li>'
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('quran', lang), href: pathFor('quran', lang) }, { name: shortName('quranplaces', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<ol>${QP_PLACES.map(item).join('')}</ol>` +
+    `<p><small>${esc(t.method)}</small></p><p><small>${esc(t.mapNote)}</small></p>` +
+    relLinks(lang, ['quran', 'quranprophets', 'history', 'architecture']),
+  )
+}
+
 // ═══ Rabbanā duaları (/rabbana-duas, 2026-11-28) — səhifədəki eyni dualar ═══
 // Ərəbcə hissə ayənin öz mətnindən (rabbanaSpans.gen.js), tərcümə — səhifədəki nəşr (bütün ayə);
 // ərəbcədə tərcümə yoxdur. Hər dua Quran oxuyucusunda həmin ayəyə link; #d-<s>-<a> səhifədəki lövbərdir.
@@ -1239,7 +1259,7 @@ function architectureBody(lang) {
     sec(t.timelineTitle, `<p>${esc(t.timelineLead)}</p><ol>${timelineLayout().items.map(it => `<li><strong>${esc(it.when)}</strong> — ${link(it)} (${place(it)})</li>`).join('')}</ol>`) +
     sec(t.undatedTitle, `<ul>${ARCH_ITEMS.filter(it => yearOf(it) == null).map(it => `<li>${link(it)} (${place(it)})</li>`).join('')}</ul>`) +
     `<p><small>${esc(t.note)}</small></p>` +
-    relLinks(lang, ['history', 'holyplaces', 'mosques']),
+    relLinks(lang, ['history', 'holyplaces', 'mosques', 'quranplaces']),
   )
 }
 
@@ -1738,6 +1758,7 @@ function staticBodyCore(key, lang, param = null) {
   if (key === 'revelationorder') return param == null ? revelationOrderBody(lang) : ''
   if (key === 'quranhistory') return param == null ? quranHistoryBody(lang) : ''
   if (key === 'quranprophets') return param == null ? quranProphetsBody(lang) : ''
+  if (key === 'quranplaces') return param == null ? quranPlacesBody(lang) : ''
   if (key === 'rabbana') return param == null ? rabbanaBody(lang) : ''
   if (key === 'kiswa') return param == null ? kiswaBody(lang) : ''
   if (key === 'hilye') return param == null ? hilyeBody(lang) : ''

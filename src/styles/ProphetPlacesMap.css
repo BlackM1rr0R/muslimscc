@@ -31,3 +31,5 @@
 @media (max-width: 767.98px) { .ppm__body { grid-template-columns: 1fr; } .ppm__list { max-height: none; } }
 @media (prefers-reduced-motion: reduce) { .ppm__pt.is-on .ppm__halo { animation: none; } }
 html.a11y-reduce-motion .ppm__pt.is-on .ppm__halo { animation: none; }
+.ppm__more { margin: 12px 0 0; }
+.ppm__more a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }

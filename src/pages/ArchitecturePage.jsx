@@ -22,6 +22,8 @@ import { pickUi } from '../utils/uiText'
 import '../styles/ArchitecturePage.css'
 
 const RELATED = [
+  { page: 'quranplaces', title: { az: 'Quranda adı keçən yerlər', en: 'Places named in the Quran', ru: 'Места, названные в Коране', ar: 'أماكن سمّاها القرآن', tr: 'Kur’an’da adı geçen yerler' },
+    text: { az: 'Xəritədə — adının keçdiyi ayələrlə', en: 'On a map — with the ayahs that name them', ru: 'На карте — с аятами, где они названы', ar: 'على الخريطة مع الآيات التي ذكرتها', tr: 'Haritada — adlarının geçtiği âyetlerle' } },
   { page: 'history', title: { az: 'İslam tarixi', en: 'Islamic history', ru: 'История ислама', ar: 'التاريخ الإسلامي', tr: 'İslam tarihi' },
     text: { az: 'Dövrlər, elm və ixtiralar', en: 'Eras, science and inventions', ru: 'Эпохи, наука и изобретения', ar: 'العصور والعلوم والاختراعات', tr: 'Dönemler, bilim ve icatlar' } },
   { page: 'holyplaces', title: { az: 'Müqəddəs yerlər', en: 'Holy places', ru: 'Святые места', ar: 'الأماكن المقدسة', tr: 'Kutsal yerler' },

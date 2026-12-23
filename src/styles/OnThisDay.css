@@ -1,0 +1,38 @@
+/* «Tarixdə bu gün» — ana səhifə kartı və /hijri-converter siyahısı (components/onthisday) */
+.otd-card { display: grid; gap: 12px; padding: var(--space-5, 20px); min-height: 220px; }
+.otd-card--sk { display: block; }
+.otd-card__sk { display: block; width: 100%; height: 180px; border-radius: var(--radius-md, 12px); }
+.otd-card__date { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--brand); }
+.otd-card__date svg { flex: none; }
+.otd-card__next { margin: 0; color: var(--text-secondary); }
+.otd-card__next strong { display: block; margin-top: 4px; color: var(--text-strong); }
+.otd-card__foot { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.otd-card__foot a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.otd-card__foot small { color: var(--text-secondary); }
+
+.otd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.otd-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.otd-item__ic { color: var(--brand); flex: none; }
+.otd-item__body { min-width: 0; }
+.otd-item__title { margin: 0; font-weight: 700; color: var(--text-strong); overflow-wrap: anywhere; }
+.otd-item__meta { margin: 2px 0 0; font-size: .86rem; color: var(--text-secondary); }
+.otd-item__meta em { font-style: normal; font-weight: 600; }
+.otd-item__link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; white-space: nowrap; }
+@media (max-width: 479.98px) {
+  .otd-item { grid-template-columns: auto minmax(0, 1fr); }
+  .otd-item__link { grid-column: 2; min-height: 36px; }
+}
+
+/* Tam siyahı: ay kartları */
+.otd-months { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.otd-month { padding: 14px 16px; }
+.otd-month__h { margin: 0 0 10px; font-size: 1.05rem; color: var(--brand); }
+.otd-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.otd-day { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: start; border-radius: 14px; }
+.otd-day__d { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-strong); }
+.otd-day__body { display: grid; gap: 6px; min-width: 0; }
+.otd-day__mark { justify-self: start; }
+.otd-day.is-today .otd-day__d, .otd-day.is-next .otd-day__d { background: var(--brand); border-color: var(--brand); color: var(--on-brand, #fff); }
+.otd-day.is-today { box-shadow: 0 0 0 2px var(--brand); padding: 6px; }
+.otd-note { display: flex; gap: 8px; align-items: flex-start; margin: 16px 0 0; font-size: .86rem; color: var(--text-secondary); }
+.otd-note svg { flex: none; margin-top: 2px; }

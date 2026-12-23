@@ -1,0 +1,92 @@
+/* /quran-places — «Quranda adı keçən yerlər» (pages/QuranPlacesPage.jsx, components/quranplaces) */
+.qp-sub { margin: 4px 0 14px; color: var(--text-secondary); }
+.qp-note { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; font-size: .86rem; color: var(--text-secondary); }
+.qp-note svg { flex: none; margin-top: 2px; }
+
+/* Yerlərin siyahısı */
+.qp-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.qp-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.qp-chip small { color: var(--text-secondary); font-weight: 600; }
+.qp-chip[aria-pressed="true"] small { color: inherit; }
+.qp-chip__mark { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #1f6f5c; }
+.qp-chip--area .qp-chip__mark { background: none; border: 2px dashed #a8742a; }
+.qp-chip--none .qp-chip__mark { background: none; border: 2px solid var(--text-secondary); }
+[data-theme="dark"] .qp-chip__mark { background: #5cc4a6; }
+[data-theme="dark"] .qp-chip--area .qp-chip__mark { background: none; border-color: #e0b25c; }
+[data-theme="dark"] .qp-chip--none .qp-chip__mark { background: none; }
+
+/* Xəritə */
+.qpm__frame { position: relative; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: #cfe3f1; aspect-ratio: 800 / 820; max-width: 760px; margin-inline: auto; direction: ltr; }
+[data-theme="dark"] .qpm__frame { background: #0f2238; }
+.qpm__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.qpm__sea { fill: #cfe3f1; }
+.qpm__grat { fill: none; stroke: rgba(40, 80, 120, .12); stroke-width: .6; }
+.qpm__land { fill: #efe6d2; stroke: #c9b68e; stroke-width: .6; }
+.qpm__area { fill: rgba(168, 116, 42, .14); stroke: #a8742a; stroke-width: 1.4; stroke-dasharray: 5 4; transition: fill .2s ease; }
+.qpm__area.is-on { fill: rgba(31, 111, 92, .22); stroke: #1f6f5c; }
+[data-theme="dark"] .qpm__sea { fill: #0f2238; }
+[data-theme="dark"] .qpm__grat { stroke: rgba(255, 255, 255, .06); }
+[data-theme="dark"] .qpm__land { fill: #2a3b4f; stroke: #3e5670; }
+[data-theme="dark"] .qpm__area { fill: rgba(224, 178, 92, .14); stroke: #e0b25c; }
+[data-theme="dark"] .qpm__area.is-on { fill: rgba(92, 196, 166, .22); stroke: #5cc4a6; }
+.qpm__loading { position: absolute; left: 12px; bottom: 10px; font-size: .8rem; color: var(--text-secondary); }
+.qpm__pins { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.qpm__pins > li { position: absolute; width: 0; height: 0; }
+.qpm-pin { position: absolute; left: 0; top: 0; translate: -50% -50%; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--text-strong); font: inherit; }
+.qpm-pin__dot { width: 14px; height: 14px; border-radius: 50%; background: #1f6f5c; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85), 0 2px 6px rgba(0, 0, 0, .3); transition: scale .2s ease; }
+.qpm-pin--area .qpm-pin__dot { width: 12px; height: 12px; background: #fff; border: 3px solid #a8742a; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+[data-theme="dark"] .qpm-pin__dot { background: #5cc4a6; box-shadow: 0 0 0 3px rgba(15, 34, 56, .9), 0 2px 6px rgba(0, 0, 0, .5); }
+[data-theme="dark"] .qpm-pin--area .qpm-pin__dot { background: #0f2238; border-color: #e0b25c; }
+.qpm-pin__name { position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; padding: 1px 7px; border-radius: 8px; font-size: .74rem; font-weight: 700; line-height: 1.5;
+  background: var(--surface-1); color: var(--text-strong); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); pointer-events: none; }
+.qpm-pin--e .qpm-pin__name { left: calc(50% + 10px); }
+.qpm-pin--w .qpm-pin__name { right: calc(50% + 10px); }
+.qpm-pin--n .qpm-pin__name { left: 50%; top: auto; bottom: calc(50% + 10px); translate: -50% 0; }
+.qpm-pin.is-disputed .qpm-pin__name { font-style: italic; }
+.qpm-pin.is-on, .qpm-pin:hover, .qpm-pin:focus-visible { z-index: 2; }
+.qpm-pin.is-on .qpm-pin__dot { scale: 1.4; }
+.qpm-pin.is-on .qpm-pin__name { background: #1f6f5c; color: #fff; }
+[data-theme="dark"] .qpm-pin.is-on .qpm-pin__name { background: #5cc4a6; color: #08211b; }
+.qpm-pin:focus-visible { outline: none; }
+.qpm-pin:focus-visible .qpm-pin__dot { outline: 3px solid var(--focus-ring, #c79a3a); outline-offset: 3px; }
+
+.qp-legend { list-style: none; margin: 12px auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: .86rem; color: var(--text-secondary); max-width: 760px; }
+.qp-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.qp-legend__k { width: 12px; height: 12px; border-radius: 50%; background: #1f6f5c; }
+.qp-legend__k--area { background: none; border: 2px dashed #a8742a; width: 16px; height: 16px; }
+.qp-legend__k--disputed { background: none; border: 2px solid var(--text-secondary); }
+[data-theme="dark"] .qp-legend__k { background: #5cc4a6; }
+[data-theme="dark"] .qp-legend__k--area { background: none; border-color: #e0b25c; }
+[data-theme="dark"] .qp-legend__k--disputed { background: none; }
+
+/* Panel */
+.qp-panel { padding: 16px 18px; display: grid; gap: 10px; }
+.qp-panel__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.qp-panel__title { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 1.25rem; }
+.qp-panel__meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text-secondary); font-size: .86rem; }
+.qp-panel__x { margin-inline-start: auto; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: none; color: inherit; cursor: pointer; }
+.qp-panel__note { margin: 0; color: var(--text-body, var(--text-strong)); line-height: 1.6; }
+.qp-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 700; font-size: .78rem; border: 1px solid currentColor; }
+.qp-badge--exact { color: #1f6f5c; }
+.qp-badge--area { color: #8a5d1f; }
+.qp-badge--none, .qp-badge--disputed { color: #9b3b2f; }
+[data-theme="dark"] .qp-badge--exact { color: #5cc4a6; }
+[data-theme="dark"] .qp-badge--area { color: #e0b25c; }
+[data-theme="dark"] .qp-badge--none, [data-theme="dark"] .qp-badge--disputed { color: #f0a090; }
+.qp-part { margin-top: 6px; }
+.qp-part__h { margin: 8px 0 0; font-size: 1.05rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.qp-part__h .ui-arabic { font-size: 1.3rem; }
+.qp-part__h small { color: var(--text-secondary); font-weight: 600; }
+.qp-ayah__name { background: rgba(199, 154, 58, .28); color: inherit; border-radius: 4px; padding: 0 2px; }
+[data-theme="dark"] .qp-ayah__name { background: rgba(224, 178, 92, .3); }
+
+@media (max-width: 767.98px) {
+  .qpm__frame { border-radius: 14px; }
+  .qpm-pin__name { font-size: .64rem; padding: 0 5px; }
+  .qpm-pin__dot { width: 11px; height: 11px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 1px 4px rgba(0, 0, 0, .3); }
+  .qpm-pin--area .qpm-pin__dot { width: 10px; height: 10px; border-width: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qpm-pin__dot, .qpm__area { transition: none; }
+}
+html.a11y-reduce-motion .qpm-pin__dot, html.a11y-reduce-motion .qpm__area { transition: none; }

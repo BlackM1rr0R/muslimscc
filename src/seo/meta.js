@@ -1210,6 +1210,20 @@ export const META = {
           d: 'الأنبياء الخمسة والعشرون المذكورون في القرآن: عدد مرات ورود كل اسم، وفي أي السور والآيات. الأعداد محسوبة من التحليل الصرفي للقرآن كلمةً كلمة (Quranic Arabic Corpus).' },
   },
 
+  // Quranda adı keçən yerlər (/quran-places): xəritə və hər yerin adının keçdiyi ayələr (data/quranPlaces.js)
+  quranplaces: {
+    az: { t: 'Quranda adı keçən yerlər — xəritə və ayələr',
+          d: 'Məkkə, Bəkkə, Mədinə (Yəsrib), Bədr, Hüneyn, Misir, Babil, Səba, Mədyən, Tur dağı, Məscidül-Əqsa, Əhqaf, Hicr, İrəm, Rəss, Əykə və Cudi dağı xəritədə — hər yerin adının keçdiyi ayələr ərəbcə mətn və tərcümə ilə. Yeri mübahisəli olanlar ayrıca qeyd olunub.' },
+    en: { t: 'Places Named in the Quran — a Map with the Ayahs',
+          d: 'Makkah, Bakkah, Madinah (Yathrib), Badr, Hunayn, Egypt, Babylon, Saba’, Madyan, Mount at-Tur, al-Masjid al-Aqsa, al-Ahqaf, al-Hijr, Iram, ar-Rass, al-Aykah and Mount al-Judi on a map, with every ayah where each name appears, in Arabic and in translation. Disputed locations are marked.' },
+    ru: { t: 'Места, названные в Коране — карта и аяты',
+          d: 'Мекка, Бекка, Медина (Ясриб), Бадр, Хунайн, Египет, Вавилон, Саба, Мадьян, гора Тур, аль-Масджид аль-Акса, аль-Ахкаф, аль-Хиджр, Ирам, ар-Расс, аль-Айка и гора аль-Джуди на карте — с каждым аятом, где встречается название, на арабском и в переводе. Спорные места отмечены.' },
+    tr: { t: 'Kur’an’da Adı Geçen Yerler — Harita ve Âyetler',
+          d: 'Mekke, Bekke, Medine (Yesrib), Bedir, Huneyn, Mısır, Babil, Sebe, Medyen, Tûr Dağı, Mescid-i Aksâ, Ahkâf, Hicr, İrem, Res, Eyke ve Cûdi Dağı haritada — her adın geçtiği âyetler Arapça metin ve mealiyle. Yeri tartışmalı olanlar ayrıca belirtildi.' },
+    ar: { t: 'أماكن سمّاها القرآن — خريطة مع الآيات',
+          d: 'مكة وبكة والمدينة (يثرب) وبدر وحنين ومصر وبابل وسبأ ومدين والطور والمسجد الأقصى والأحقاف والحجر وإرم والرس والأيكة والجودي على خريطة، مع كل آية ورد فيها الاسم. والمواضع المختلف فيها مبيّنة.' },
+  },
+
   // Nazil olma sırası (/quran-revelation-order): 114 surə mushaf ⇄ nazil olma sırası, Məkki/Mədəni
   revelationorder: {
     az: { t: 'Nazil olma sırası — 114 surə mushaf və vəhy ardıcıllığı ilə',

@@ -45,7 +45,11 @@ const FILES = ['src/App.jsx', 'src/data/navigation.js', 'src/seo/meta.js', 'src/
   // Saytın bir sətirlik təqdimatı — BRAND.tagline (ana səhifə və footer: txt(tr(BRAND.tagline, lang)))
   'src/config/brand.js',
   // Şam işığı rejiminin adı və izahı (QuranPage / MushafPage: pickUi(CANDLE_LABELS, lang))
-  'src/utils/candleLight.js']
+  'src/utils/candleLight.js',
+  // «Tarixdə bu gün»: hadisələrin başlıqları və alim adları (tarixi fakt — saytın öz səhifələrindən, dini mətn deyil)
+  'src/data/onThisDay.js',
+  // /quran-places: yer adları və «niyə burada göstərilib» qeydləri (ayələr generator faylındadır, buraya düşmür)
+  'src/data/quranPlaces.js']
 const CORE = new Set(['az', 'en', 'ru', 'ar', 'tr'])
 
 function walkDir(d, out) {

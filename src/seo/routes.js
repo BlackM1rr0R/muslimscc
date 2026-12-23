@@ -159,6 +159,8 @@ export const PAGES = [
   { key: 'quranhistory', path: 'quran-history', priority: 0.75, changefreq: 'monthly' },
   // Quranda peyğəmbərlər — 25 adın keçmə sayı və ayələri (data/quranProphets.js, generator; statik blok seo-body.mjs-də)
   { key: 'quranprophets', path: 'quran-prophets', priority: 0.75, changefreq: 'monthly' },
+  // Quranda adı keçən yerlər — xəritə və ayələr (data/quranPlaces.js; statik blok seo-body.mjs-də)
+  { key: 'quranplaces',  path: 'quran-places',  priority: 0.75, changefreq: 'monthly' },
   // Quranla diqqət seansı (Pomodoro + ayə fasiləsi) — alət səhifəsi, şəxsi say yalnız klientdə
   { key: 'focus',        path: 'focus',        priority: 0.65, changefreq: 'monthly' },
   { key: 'prayer',       path: 'prayer',       priority: 0.95, changefreq: 'daily'   },

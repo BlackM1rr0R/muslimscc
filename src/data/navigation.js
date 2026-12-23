@@ -70,6 +70,9 @@ export const NAV_GROUPS = [
         label: { az: 'Quran necə toplandı', en: 'How the Quran was compiled', ru: 'Как был собран Коран', ar: 'كيف جُمع القرآن', tr: 'Kur’an nasıl toplandı' } },
       { key: 'quranprophets', icon: '🫧',
         label: { az: 'Quranda peyğəmbərlər', en: 'Prophets in the Quran', ru: 'Пророки в Коране', ar: 'الأنبياء في القرآن', tr: 'Kur’an’da peygamberler' } },
+      // Quranda adı keçən yerlər — xəritə və hər yerin ayələri
+      { key: 'quranplaces', icon: '📍',
+        label: { az: 'Quranda adı keçən yerlər', en: 'Places in the Quran', ru: 'Места в Коране', ar: 'أماكن في القرآن', tr: 'Kur’an’daki yerler' } },
       { key: 'arabic', icon: '🔡',
         label: { az: 'Ərəb əlifbası', en: 'Arabic Alphabet', ru: 'Арабский алфавит', ar: 'الحروف العربية', tr: 'Arap Alfabesi' } },
       { key: 'qurangame', icon: '🎮',
