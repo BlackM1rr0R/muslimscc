@@ -80,6 +80,8 @@ import { DA_T } from '../src/components/domeacoustics/domeAcousticsText.js'
 import { AR_T, AR_SOURCES, AR_NOTE_SOURCES } from '../src/components/adhanreach/adhanReachText.js'
 import { SA_T } from '../src/components/spatialadhan/spatialText.js'
 import { HG_T } from '../src/components/hourglass/hourglassText.js'
+import { AWC_T } from '../src/components/wordclock/wordClockText.js'
+import { arabicTime } from '../src/components/wordclock/arabicTime.js'
 import { SW_T } from '../src/components/sandwriting/sandText.js'
 import { SEAL_T } from '../src/components/seal/sealText.js'
 import { SEA_T } from '../src/components/seadepth/seaDepthText.js'
@@ -975,6 +977,21 @@ function hourglassBody(lang) {
   )
 }
 
+// Ərəbcə söz-saat: izah + sxem (saat dörd nümunəsi, ərəbcə və transliterasiya) — saat özü yalnız klientdə
+function arabicClockBody(lang) {
+  const t = AWC_T[lang] || AWC_T.en
+  const rows = Array.from({ length: 12 }, (_, i) => {
+    const a = arabicTime(4, i * 5)
+    return `<li><span dir="ltr">4:${String(i * 5).padStart(2, '0')}</span> — <span lang="ar" dir="rtl">${esc(a.ar)}</span> (<span lang="ar-Latn">${esc(a.lat)}</span>)</li>`
+  }).join('')
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('arabic', lang), href: pathFor('arabic', lang) }, { name: shortName('arabicclock', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    pp(t.how) + sec(t.schemeTitle, pp(t.schemeLead) + `<ul>${rows}</ul>` + pp(t.note)) +
+    relLinks(lang, ['arabic', 'prayer', 'hourglass']),
+  )
+}
+
 function sandWritingBody(lang) {
   const t = SW_T[lang] || SW_T.en
   return shell(lang,
@@ -1767,6 +1784,7 @@ function staticBodyCore(key, lang, param = null) {
   if (key === 'adhanreach') return param == null ? adhanReachBody(lang) : ''
   if (key === 'spatialadhan') return param == null ? spatialAdhanBody(lang) : ''
   if (key === 'hourglass') return param == null ? hourglassBody(lang) : ''
+  if (key === 'arabicclock') return param == null ? arabicClockBody(lang) : ''
   if (key === 'sandwriting') return param == null ? sandWritingBody(lang) : ''
   if (key === 'seal') return param == null ? sealBody(lang) : ''
   if (key === 'seadepth') return param == null ? seaDepthBody(lang) : ''

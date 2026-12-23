@@ -60,9 +60,13 @@ const P = {
   sinequadrant: <><path d="M4 20V4a16 16 0 0 1 16 16z" /><path d="M9 20v-9.2M14 20v-5.4M4 15h9.2M4 10h5.6" /><path d="m4 20 11-8" /></>,
   // Usturlab: asma halqası, disk, üfüq qövsü və fırlanan xətkeş
   astrolabe: <><circle cx="12" cy="13.5" r="7.5" /><path d="M12 6V3.5" /><circle cx="12" cy="2.6" r=".9" /><path d="M5.2 15.5a7.2 7.2 0 0 0 13.6 0" /><path d="m8.5 18 7-9" /><circle cx="12" cy="13.5" r="1" /></>,
+  // Qulaqlıq (qulaqlıq düyməsi ilə zikr)
+  headphones: <><path d="M4 17v-4a8 8 0 0 1 16 0v4" /><path d="M4 15.5h3v5H5.5A1.5 1.5 0 0 1 4 19zM20 15.5h-3v5h1.5A1.5 1.5 0 0 0 20 19z" /></>,
   // Azan qulaqlıqda: qulaqlıq və içində kiçik günbəz
   spatialadhan: <><path d="M4 17v-4a8 8 0 0 1 16 0v4" /><path d="M4 15.5h3v5H5.5A1.5 1.5 0 0 1 4 19zM20 15.5h-3v5h1.5A1.5 1.5 0 0 0 20 19z" /><path d="M9.5 15.5v-1.3a2.5 2.5 0 0 1 5 0v1.3M12 11.7v-1.5" /></>,
   // Qum saatı: çərçivə, iki qab, aşağıda qum
+  // Ərəbcə söz-saat: söz şəbəkəsi (sətirlər) və küncdə kiçik saat
+  arabicclock: <><rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path d="M7 8h2.5M12 8h5M7 12h4M13.5 12H17M7 16h3" /><circle cx="15.5" cy="16" r="2" /><path d="M15.5 15v1h.8" /></>,
   hourglass: <><path d="M6 3h12M6 21h12" /><path d="M7.5 3v3.5c0 2.5 3.5 3.8 3.5 5.5s-3.5 3-3.5 5.5V21M16.5 3v3.5c0 2.5-3.5 3.8-3.5 5.5s3.5 3 3.5 5.5V21" /><path d="M9.5 18.5 12 16l2.5 2.5M9.8 6.5h4.4" /></>,
   // Qumda yazı: əyri iz, çubuq və qum ləpələri
   sandwriting: <><path d="M4 12.5c2-3 4-3 5 0s3 3 4.5 0" /><path d="m13.5 12.5 6-8" /><path d="M3.5 17.5c2-1 4-1 6 0s4 1 6 0 3.5-1 5 0M3.5 21c2-1 4-1 6 0s4 1 6 0 3.5-1 5 0" /></>,

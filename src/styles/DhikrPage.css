@@ -734,3 +734,13 @@ html.a11y-reduce-motion .dk-spark { display: none; }
 
 /* Səs açarı (components/SoundToggle) — rejim seçicisinin yanında */
 .dk-modes-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Qulaqlıq düyməsi ilə say (components/dhikr/HeadphoneDhikr) — sayğac kartının altında */
+.hpd { display: grid; gap: 8px; margin-block-start: var(--space-4); padding: 14px; border-radius: var(--radius-md); background: var(--surface-2); border: 1px solid var(--border); text-align: start; }
+.hpd.is-on { border-color: var(--accent-text); }
+.hpd__h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--step-0); color: var(--text-strong); }
+.hpd__lead, .hpd__note, .hpd__status { margin: 0; font-size: .88rem; line-height: 1.6; color: var(--text-secondary); }
+.hpd__status { color: var(--text-strong); font-weight: 600; }
+.hpd__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hpd__btn { min-height: 44px; }
+.hpd__count { font-size: var(--step-1); font-weight: 700; color: var(--text-strong); }

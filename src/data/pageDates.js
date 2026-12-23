@@ -62,6 +62,7 @@ export const PAGE_DATES = {
   adhanreach: '2026-11-29',
   spatialadhan: '2026-12-02',
   hourglass: '2026-12-02',
+  arabicclock: '2026-12-23',
   sandwriting: '2026-12-02',
   seadepth: '2026-12-02',
   muqarnas: '2026-11-29',

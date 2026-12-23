@@ -1,0 +1,67 @@
+/* ══════════════════════════════════════════════════════
+   /arabic-clock — Ərəbcə söz-saat (components/wordclock/*)
+   Semantik tokenlər (açıq/tünd), məntiqi xassələr (RTL). Yanma keçidi yalnız color/opacity,
+   hərəkəti azaldanda yoxdur. Toxunma hədəfləri ≥ 44px. 360px-də 4 sütun sığır.
+   ══════════════════════════════════════════════════════ */
+.awc-page { --awc-on: var(--accent-text, var(--brand)); --awc-glow: color-mix(in srgb, var(--gold, #c59a2c) 45%, transparent); }
+[data-theme="dark"] .awc-page { --awc-on: #f1d27a; --awc-glow: color-mix(in srgb, #f1d27a 40%, transparent); }
+.awc-hero .ui-container { text-align: start; }
+
+.ui-card.awc { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(16px, 4vw, 44px); align-items: center; padding: clamp(14px, 3vw, 32px); min-width: 0; }
+@media (max-width: 820px) { .ui-card.awc { grid-template-columns: minmax(0, 1fr); } }
+
+.awc__grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 1.2vw, 10px);
+  padding: clamp(10px, 2.5vw, 22px); border-radius: var(--radius-lg, 16px);
+  background: color-mix(in srgb, var(--text-strong) 6%, var(--surface-2));
+  font-family: var(--font-arabic); font-size: clamp(17px, 4.6vw, 30px); line-height: 1.5; text-align: center;
+}
+.awc__w { color: color-mix(in srgb, var(--text-secondary) 45%, transparent); padding: 2px 0; border-radius: 8px; white-space: nowrap; transition: color .5s ease, text-shadow .5s ease; }
+.awc__w.is-on { color: var(--awc-on); font-weight: 700; text-shadow: 0 0 14px var(--awc-glow); }
+.awc__dots { display: flex; justify-content: center; gap: 10px; margin-block-start: 10px; grid-column: 1; }
+.awc__dots i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--text-secondary) 30%, transparent); }
+.awc__dots i.is-on { background: var(--awc-on); }
+@media (max-width: 820px) { .awc__dots { grid-column: auto; margin-block-start: -6px; } }
+@media (prefers-reduced-motion: reduce) { .awc__w { transition: none; } }
+html.a11y-motion-user .awc__w { transition: none; }
+
+/* İkinci sütun: məlumat (genişdə şəbəkə + nöqtələrin yanında iki sətir boyu) */
+.awc__info { display: grid; gap: 14px; min-width: 0; grid-column: 2; grid-row: 1 / span 2; }
+@media (max-width: 820px) { .awc__info { grid-column: auto; grid-row: auto; } }
+.awc__sentence { margin: 0; font-family: var(--font-arabic); font-size: clamp(22px, 3vw, 32px); line-height: 1.6; color: var(--text-strong); }
+.awc__facts { margin: 0; display: grid; gap: 8px; }
+.awc__facts > div { display: grid; grid-template-columns: minmax(7.5em, auto) minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.awc__facts dt { color: var(--text-secondary); font-size: .9rem; }
+.awc__facts dd { margin: 0; color: var(--text-strong); overflow-wrap: anywhere; }
+.awc__plus { color: var(--text-secondary); font-size: .9em; }
+.awc__prayer { display: grid; gap: 6px; }
+.awc__city { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 44px; color: var(--text-secondary); }
+.awc__next { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; font-weight: 600; color: var(--text-strong); }
+.awc__left { display: inline-flex; align-items: baseline; gap: 6px; }
+.awc__left-l { font-weight: 400; color: var(--text-secondary); font-size: .9rem; }
+.awc__left b { font-size: var(--step-2); }
+.awc__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.awc__btn { min-height: 48px; gap: 8px; white-space: normal; }
+.awc__hint { margin: 0; font-size: .87rem; color: var(--text-secondary); }
+
+/* Ekran rejimi — tam ekran / sabit örtük (məscid ekranı) */
+.ui-card.awc--display {
+  position: fixed; inset: 0; z-index: 2000; margin: 0; border-radius: 0; border: 0;
+  overflow: auto; align-content: center; background: var(--surface-1, var(--bg));
+  padding: clamp(16px, 4vw, 56px);
+}
+.awc--display .awc__grid { font-size: clamp(22px, 5vw, 72px); }
+.awc--display .awc__sentence { font-size: clamp(26px, 3.4vw, 56px); }
+.awc--display .awc__left b { font-size: clamp(28px, 4vw, 64px); }
+.awc--display:fullscreen { background: var(--surface-1, var(--bg)); }
+
+/* Sxem cədvəli */
+.awc-scheme { display: grid; gap: 12px; padding: clamp(16px, 3vw, 26px); }
+.awc-scheme__h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--step-1); }
+.awc-scheme p { margin: 0; line-height: 1.7; max-width: 75ch; }
+.awc-scheme__wrap { overflow-x: auto; }
+.awc-scheme__table { width: 100%; border-collapse: collapse; min-width: 300px; }
+.awc-scheme__table th, .awc-scheme__table td { padding: 8px 10px; border-block-end: 1px solid var(--border, color-mix(in srgb, var(--text-strong) 12%, transparent)); text-align: start; vertical-align: baseline; }
+.awc-scheme__table th { font-size: .85rem; color: var(--text-secondary); font-weight: 600; }
+.awc-scheme__ar { font-family: var(--font-arabic); font-size: 1.15rem; }
+.awc-scheme__note { font-size: .9rem; color: var(--text-secondary); }

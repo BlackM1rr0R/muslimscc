@@ -68,6 +68,8 @@ const ReadingLesson = lazy(() => import('../components/arabic/ReadingLesson.jsx'
 const TajweedLesson = lazy(() => import('../components/arabic/TajweedLesson.jsx'))
 // v7: "Barmaqla yaz" — xəttatlıq məşqi (iz mühərriki, components/trace)
 const TracePractice = lazy(() => import('../components/trace/TracePractice.jsx'))
+// Ərəbcə söz-saat (/arabic-clock) — vaxtı ərəbcə oxumaq məşqi
+const CLOCK_LINK = { az: 'Ərəbcə söz-saat: vaxtı ərəbcə oxuyun', en: 'Arabic word clock: read the time in Arabic', ru: 'Арабские часы из слов: читайте время по-арабски', ar: 'الساعة العربية بالكلمات: اقرأ الوقت بالعربية', tr: 'Arapça kelime saati: saati Arapça okuyun' }
 const TRX = {
   az: { ey: 'Barmaqla yaz', title: 'Xəttatlıq məşqi', lead: '28 hərfi və qısa zikrləri barmağınla üstündən yaz: mürəkkəb hərfin içində qızılı dolur, sağdan sola sıra yoxlanılır.' },
   en: { ey: 'Write with your finger', title: 'Calligraphy practice', lead: 'Trace the 28 letters and short dhikr with your finger: ink fills gold inside the letter, and the right-to-left order is checked.' },
@@ -480,6 +482,9 @@ export default function ArabicCoursePage({ setPage }) {
                 {ctaLabel}
                 {started && !allDone && <span className="ac-cta__sub">· {pick(LESSONS.find(l => l.id === resumeId).title, lang)}</span>}
               </a>
+              <PageLink to="arabicclock" setPage={setPage} className="ui-btn ui-btn--secondary" data-testid="ac-clock-link">
+                <Icon name="arabicclock" className="ui-btn__icon" /> {pickUi(CLOCK_LINK, lang, 'en')}
+              </PageLink>
             </div>
           </div>
           <div className="ui-page-hero__aside">

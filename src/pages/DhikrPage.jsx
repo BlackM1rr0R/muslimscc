@@ -32,6 +32,8 @@ import { AnimatedList, AnimatedItem } from '../motion/AnimatedList'
 import { bumpDhikrDay } from '../utils/myDay'
 import { loadPalms, bumpPalm, PALM_SOURCE } from '../utils/palms'
 import PalmGarden from '../components/dhikr/PalmGarden'
+// Qulaqlıq düyməsi ilə say (Media Session; telefon cibdə) — cari zikrin sayğacına əlavə edir
+import HeadphoneDhikr from '../components/dhikr/HeadphoneDhikr'
 import NurMosaic from '../components/dhikr/NurMosaic'
 import DhikrInsights from '../components/insights/DhikrInsights'
 import { fmtDate as fmtDateL } from '../utils/localeFormat'
@@ -557,6 +559,9 @@ export default function DhikrPage({ setPage }) {
                 <span className="ui-stat__label">{stat('total')}</span>
               </div>
             </div>
+
+            <HeadphoneDhikr lang={lang} name={pickUi(dhikr, lang, 'en')} count={count} target={dhikr.target}
+              onPress={() => { handleTap(); setLifetime(readLifetime()) }} />
           </div>
 
           {/* v5.8: Cənnətdəki xurma bağı (Tirmizi 3464) */}

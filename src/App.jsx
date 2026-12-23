@@ -143,6 +143,7 @@ const DomeAcousticsPage = lazy(() => import('./pages/DomeAcousticsPage'))
 const AdhanReachPage = lazy(() => import('./pages/AdhanReachPage'))
 const SpatialAdhanPage = lazy(() => import('./pages/SpatialAdhanPage'))
 const HourglassPage = lazy(() => import('./pages/HourglassPage'))
+const ArabicClockPage = lazy(() => import('./pages/ArabicClockPage'))
 const SandWritingPage = lazy(() => import('./pages/SandWritingPage'))
 const SeaDepthPage = lazy(() => import('./pages/SeaDepthPage'))
 const MuqarnasPage = lazy(() => import('./pages/MuqarnasPage'))
@@ -634,6 +635,7 @@ function AppInner() {
       case 'adhanreach':    return <AdhanReachPage setPage={navigate} />
       case 'spatialadhan': return <SpatialAdhanPage setPage={navigate} />
       case 'hourglass': return <HourglassPage setPage={navigate} />
+      case 'arabicclock': return <ArabicClockPage setPage={navigate} />
       case 'sandwriting': return <SandWritingPage setPage={navigate} />
       case 'seadepth': return <SeaDepthPage setPage={navigate} />
       case 'muqarnas':      return <MuqarnasPage setPage={navigate} />

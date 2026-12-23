@@ -444,6 +444,20 @@ export const META = {
           d: 'يجري الرمل من وقت الصلاة السابقة إلى وقت الصلاة القادمة. اختر مدينتك واقرأ الوقت المتبقي كتابةً، واقلب الساعة بالزر أو بقلب الهاتف.' },
   },
 
+  // Ərəbcə söz-saat (/arabic-clock): vaxtı deyən ərəb sözləri işıqlanır
+  arabicclock: {
+    az: { t: 'Ərəbcə söz-saat — vaxtı ərəbcə oxuyun',
+          d: 'Söz şəbəkəsində indiki vaxtı deyən ərəb sözləri işıqlanır: «الساعة الرابعة والربع». Transliterasiya, məna, növbəti namaza geri sayım və məscid ekranı üçün tam ekran rejimi.' },
+    en: { t: 'Arabic Word Clock — Read the Time in Arabic',
+          d: 'The Arabic words that tell the current time light up on a word grid: «الساعة الرابعة والربع». Transliteration, meaning, a countdown to the next prayer and a full-screen mode for a mosque screen.' },
+    ru: { t: 'Арабские часы из слов — читайте время по-арабски',
+          d: 'На сетке загораются арабские слова, которыми называется текущее время: «الساعة الرابعة والربع». Транслитерация, перевод, отсчёт до следующего намаза и полноэкранный режим для экрана в мечети.' },
+    tr: { t: 'Arapça Kelime Saati — Saati Arapça Okuyun',
+          d: 'Kelime ızgarasında şu anki saati söyleyen Arapça kelimeler yanar: «الساعة الرابعة والربع». Transliterasyon, anlam, sonraki namaza geri sayım ve cami ekranı için tam ekran modu.' },
+    ar: { t: 'الساعة العربية بالكلمات — اقرأ الوقت بالعربية',
+          d: 'تضيء في شبكة الكلمات الكلماتُ التي تعبّر عن الوقت الحالي: «الساعة الرابعة والربع». مع النطق اللاتيني، وعدّ تنازلي للصلاة التالية، ووضع ملء الشاشة لشاشة المسجد.' },
+  },
+
   // Qumda yazı (/sand-writing): barmaqla yazı, külək silir
   sandwriting: {
     az: { t: 'Qumda yazı — barmaqla yazın, külək silsin',

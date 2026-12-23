@@ -198,6 +198,8 @@ export const PAGES = [
   { key: 'hajjguide',    path: 'hajjguide',    priority: 0.85, changefreq: 'monthly' },
   { key: 'hifz',         path: 'hifz',         priority: 0.80, changefreq: 'monthly' },
   { key: 'arabic',       path: 'learn-arabic', priority: 0.80, changefreq: 'monthly' },
+  // Ərəbcə söz-saat — vaxtı deyən ərəb sözləri işıqlanır, növbəti namaza geri sayım (components/wordclock)
+  { key: 'arabicclock',  path: 'arabic-clock', priority: 0.65, changefreq: 'monthly' },
   // C dəstəsi: yeni müsəlmanın yolu — saytın mövcud alətlərini sıralayan bələdçi (irəliləyiş yalnız klientdə)
   { key: 'newmuslim',    path: 'new-muslim',   priority: 0.80, changefreq: 'monthly' },
   // P2: həyat bələdçiləri — məzmun saytın dərslərindən (aqiqah, janazah, wasiyyah, nikah), qeydlər yalnız klientdə

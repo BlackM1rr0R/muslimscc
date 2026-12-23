@@ -75,6 +75,9 @@ export const NAV_GROUPS = [
         label: { az: 'Quranda adı keçən yerlər', en: 'Places in the Quran', ru: 'Места в Коране', ar: 'أماكن في القرآن', tr: 'Kur’an’daki yerler' } },
       { key: 'arabic', icon: '🔡',
         label: { az: 'Ərəb əlifbası', en: 'Arabic Alphabet', ru: 'Арабский алфавит', ar: 'الحروف العربية', tr: 'Arap Alfabesi' } },
+      // Ərəbcə söz-saat — vaxtı ərəbcə oxumaq
+      { key: 'arabicclock', icon: '🕰️',
+        label: { az: 'Ərəbcə söz-saat', en: 'Arabic word clock', ru: 'Арабские часы из слов', ar: 'الساعة العربية بالكلمات', tr: 'Arapça kelime saati' } },
       { key: 'qurangame', icon: '🎮',
         label: { az: 'Quran oyunu', en: 'Quran Game', ru: 'Игра по Корану', ar: 'لعبة القرآن', tr: 'Kuran Oyunu' } },
       { key: 'yearbook', icon: '📕',
