@@ -128,6 +128,8 @@ const DailyTrackerPage = lazy(() => import('./pages/DailyTrackerPage'))
 const PrayerTrackerPage = lazy(() => import('./pages/PrayerTrackerPage'))
 const ArabicCoursePage = lazy(() => import('./pages/ArabicCoursePage'))
 const NameCalligraphyPage = lazy(() => import('./pages/NameCalligraphyPage'))
+// Adının həndəsi möhürü (/seal) + «Sonsuz naxış» tam ekranı
+const SealPage = lazy(() => import('./pages/SealPage'))
 const BabyNamesPage = lazy(() => import('./pages/BabyNamesPage'))
 const QuranGamePage = lazy(() => import('./pages/QuranGamePage'))
 const CharityPage = lazy(() => import('./pages/CharityPage'))
@@ -616,6 +618,7 @@ function AppInner() {
       case 'dailytracker':  return <DailyTrackerPage  setPage={navigate} />
       case 'arabic':        return <ArabicCoursePage  setPage={navigate} />
       case 'namecalligraphy': return <NameCalligraphyPage setPage={navigate} />
+      case 'seal': return <SealPage setPage={navigate} />
       case 'babynames': return <BabyNamesPage setPage={navigate} />
       case 'qurangame':     return <QuranGamePage     setPage={navigate} />
       case 'charity':       return <CharityPage       setPage={navigate} />

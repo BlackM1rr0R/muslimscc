@@ -257,6 +257,20 @@ export const META = {
           d: 'Adınızı yazın: Arapça yazılışı kalem hareketiyle belirir (nesih, rika, kûfî); sonra parmağınızla üzerinden yazın ve kart olarak paylaşın.' },
   },
 
+  // Adının həndəsi möhürü (/seal): addan səkkizguşəli xatəm + sonsuz naxış
+  seal: {
+    az: { t: 'Adının həndəsi möhürü — addan İslam naxışlı xatəm',
+          d: 'Adınızı istənilən əlifba ilə yazın: hərflər səkkizguşəli İslam həndəsi möhürünü qurur — ulduz, gül, həlqə və rənglər. Eyni ad həmişə eyni möhürdür. Ad heç yerə göndərilmir.' },
+    en: { t: 'Your Geometric Seal — an Islamic Khatam From Your Name',
+          d: 'Type a name in any alphabet: its letters build an eight-pointed Islamic geometric seal — star, rosette, ring and colours. The same name always gives the same seal. The name never leaves your device.' },
+    ru: { t: 'Геометрическая печать имени — исламский хатам из букв',
+          d: 'Введите имя любым алфавитом: буквы строят восьмиконечную исламскую геометрическую печать — звезду, розетку, кольцо и цвета. Одно имя — всегда одна печать. Имя никуда не отправляется.' },
+    tr: { t: 'Adının Geometrik Mührü — İsminden İslami Bir Hâtem',
+          d: 'İsmi herhangi bir alfabeyle yazın: harfler sekiz köşeli İslami geometrik bir mühür kurar — yıldız, rozet, halka ve renkler. Aynı isim hep aynı mührü verir. İsim hiçbir yere gönderilmez.' },
+    ar: { t: 'خاتمك الهندسي — خاتم بزخرفة إسلامية من اسمك',
+          d: 'اكتب اسمًا بأي أبجدية فتبني حروفه خاتمًا هندسيًا إسلاميًا ثُمانيًّا: النجمة والوردة والحلقة والألوان. الاسم نفسه يعطي الخاتم نفسه دائمًا، ولا يغادر اسمك جهازك.' },
+  },
+
   arabic: {
     az: { t: 'Ərəb əlifbası və Quran oxumağı öyrən — pulsuz kurs',
           d: 'Yeni müsəlmanlar və uşaqlar üçün addım-addım: 28 hərf və səsləri, hərəkələr, hecalar, Fatihə və qısa surələr söz-söz, təcvidin əsasları və yoxlama oyunları.' },

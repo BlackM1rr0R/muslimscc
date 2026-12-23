@@ -80,6 +80,9 @@ export const NAV_GROUPS = [
         label: { az: 'Uşaq adları', en: 'Baby names', ru: 'Имена для детей', ar: 'أسماء المواليد', tr: 'Bebek isimleri' } },
       { key: 'namecalligraphy', icon: '✒️',
         label: { az: 'Adın ərəb xəttilə', en: 'Your name in Arabic calligraphy', ru: 'Ваше имя арабской каллиграфией', ar: 'اسمك بالخط العربي', tr: 'Adın Arap hattıyla' } },
+      // Addan həndəsi möhür (xatəm) və «Sonsuz naxış»
+      { key: 'seal', icon: '✴️',
+        label: { az: 'Adının həndəsi möhürü', en: 'Your geometric seal', ru: 'Геометрическая печать имени', ar: 'خاتمك الهندسي', tr: 'Adının geometrik mührü' } },
     ],
   },
   {

@@ -2,6 +2,8 @@ import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react'
 import DeferRender from '../components/DeferRender'
 const ZikrNow = lazy(() => import('../components/ZikrNow'))
 const VoiceRibbon = lazy(() => import('../components/VoiceRibbon'))
+// «Sonsuz naxış» — tam ekran yavaş zoom + sadə sayğac (components/seal; yalnız düyməyə basanda yüklənir)
+const InfinitePattern = lazy(() => import('../components/seal/InfinitePattern'))
 import { ummahAdd } from '../utils/ummah'
 import AmbientSound from '../components/AmbientSound'
 import HeroOrnament from '../components/HeroOrnament'
@@ -111,6 +113,8 @@ const MODES = [
   { id: 'free',   icon: 'dhikr',  label: { az: 'Sərbəst təsbeh', en: 'Free tasbih', ru: 'Свободный тасбих', ar: 'تسبيح حر', tr: 'Serbest tesbih' } },
   { id: 'breath', icon: 'leaf',   label: { az: 'Nəfəsli zikr', en: 'Breathing', ru: 'С дыханием', ar: 'مع التنفس', tr: 'Nefesli zikir' } },
 ]
+// Yazı components/seal/sealText.js-dəki infTitle ilə eynidir (eyni lüğət açarı)
+const INF_LABEL = { az: 'Sonsuz naxış', en: 'Infinite pattern', ru: 'Бесконечный узор', ar: 'الزخرفة اللانهائية', tr: 'Sonsuz desen' }
 const MODE_LABEL = { az: 'Sayğac rejimi', en: 'Counter mode', ru: 'Режим счётчика', ar: 'وضع العداد', tr: 'Sayaç modu' }
 
 const AP_TXT = {
@@ -319,6 +323,7 @@ export default function DhikrPage({ setPage }) {
   const stat = (k) => STAT_LABELS[k][lang] || STAT_LABELS[k].en
   // Sayğac rejimi — həmişə "Zikr seçimi" ilə açılır (köhnə davranış)
   const [mode, setMode] = useState('select')
+  const [infOpen, setInfOpen] = useState(false)
   const [modeDir, setModeDir] = useState(1)
   // Ömürlük sayğac (hero) — toxunuşlar localStorage-ə yazılır; səhifədəki hər klikdən sonra yenidən oxunur
   const [lifetime, setLifetime] = useState(readLifetime)
@@ -435,6 +440,9 @@ export default function DhikrPage({ setPage }) {
           </SegGroup>
           <SoundToggle lang={lang} className="dk-sound" />
           <AmbientSound lang={lang} />
+          <button type="button" className="ui-chip dk-inf" onClick={() => setInfOpen(true)} data-testid="dhikr-inf-open">
+            <Icon name="infinitepattern" size={16} /> {tx(INF_LABEL, lang)}
+          </button>
         </div>
         <PresenceSwap swapKey={mode} variant="slide" dir={modeDir} className="dk-mode-panel">
         {mode === 'after' && <div className="ui-container"><AfterPrayerCounter lang={lang} /></div>}
@@ -632,6 +640,7 @@ export default function DhikrPage({ setPage }) {
           <section className="ui-section ui-section--tight"><div className="ui-container"><VoiceRibbon /></div></section>
         </Suspense>
       </DeferRender>
+      {infOpen && <Suspense fallback={null}><InfinitePattern lang={lang} onClose={() => setInfOpen(false)} /></Suspense>}
     </div>
   )
 }

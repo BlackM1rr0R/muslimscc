@@ -207,6 +207,8 @@ export const PAGES = [
   // D dəstəsi: yeniliklər — son əlavə olunan funksiyaların tarixli siyahısı (src/data/whatsNew.js)
   { key: 'whatsnew',     path: 'whats-new',    priority: 0.60, changefreq: 'weekly' },
   { key: 'namecalligraphy', path: 'name-in-arabic', priority: 0.70, changefreq: 'monthly' },
+  // Adının həndəsi möhürü — addan deterministik xatəm + «Sonsuz naxış»; ad heç yerə getmir (components/seal; statik blok seo-body.mjs-də)
+  { key: 'seal',         path: 'seal',         priority: 0.65, changefreq: 'monthly' },
   { key: 'babynames',    path: 'muslim-baby-names', priority: 0.75, changefreq: 'monthly' },
   { key: 'quiz',         path: 'quiz',         priority: 0.80, changefreq: 'monthly' },
   { key: 'qurangame',    path: 'qurangame',    priority: 0.75, changefreq: 'monthly' },

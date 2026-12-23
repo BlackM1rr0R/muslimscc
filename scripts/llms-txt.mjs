@@ -24,7 +24,7 @@ const GROUPS = [
   ['Calendar, fasting and Hajj', ['calendar', 'hijri', 'ramadan', 'ramadanprep', 'lastten', 'hajjguide', 'holyplaces', 'kiswa', 'kaabadoor', 'zamzam', 'makkahthennow']],
   ['Learning', ['learn', 'tawheed', 'deenlevels', 'newmuslim', 'arabic', 'glossary', 'fatwa', 'history', 'architecture', 'sinequadrant', 'astrolabe', 'ulughbeg', 'domeacoustics', 'adhanreach', 'spatialadhan', 'seadepth', 'muqarnas', 'sebil', 'charbagh', 'mosquelamp', 'mihrab', 'minbar', 'caravanserai', 'silkroad', 'hammam', 'badgir', 'earthenmosques', 'waterclock', 'nashtifan', 'mostarbridge', 'hejazrailway', 'bimaristan', 'baytalhikma', 'universetokaaba', 'cordoba', 'roundcity', 'underdome', 'domeoftherock', 'nabawiexpansion', 'seerah', 'hilye', 'manuscript', 'sahaba', 'scholars', 'kids', 'quiz', 'books', 'videos']],
   ['Life guides and daily routines', ['bedtime', 'waking', 'newborn', 'nikahprep', 'sickvisit', 'bereavement', 'travelkit']],
-  ['Calculators and tools', ['zakat', 'units', 'inheritance', 'halalcheck', 'charity', 'babynames', 'namecalligraphy', 'squarekufic', 'sandwriting', 'quotes', 'dailytracker', 'muhasabah']],
+  ['Calculators and tools', ['zakat', 'units', 'inheritance', 'halalcheck', 'charity', 'babynames', 'namecalligraphy', 'seal', 'squarekufic', 'sandwriting', 'quotes', 'dailytracker', 'muhasabah']],
 ]
 const OPTIONAL = ['about', 'privacy', 'terms', 'licenses']
 const SKIP = new Set(['home', 'analytics', 'group', 'aichat', 'donate', 'announcements', ...OPTIONAL])

@@ -79,6 +79,7 @@ import { AR_T, AR_SOURCES, AR_NOTE_SOURCES } from '../src/components/adhanreach/
 import { SA_T } from '../src/components/spatialadhan/spatialText.js'
 import { HG_T } from '../src/components/hourglass/hourglassText.js'
 import { SW_T } from '../src/components/sandwriting/sandText.js'
+import { SEAL_T } from '../src/components/seal/sealText.js'
 import { SEA_T } from '../src/components/seadepth/seaDepthText.js'
 import { SEA_REF, SEA_SRC, SEA_ZONES, fmtMeters } from '../src/components/seadepth/seaDepthData.js'
 import { SEA_AR } from '../src/data/seaDepthAyahs.gen.js'
@@ -964,6 +965,18 @@ function sandWritingBody(lang) {
   )
 }
 
+// ═══ Adının həndəsi möhürü (/seal) — necə qurulur, məxfilik, «bəzəkdir, tilsim deyil» (möhür yalnız brauzerdə) ═══
+function sealBody(lang) {
+  const t = SEAL_T[lang] || SEAL_T.en
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('seal', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    pp(t.how) + pp(t.privacy) + pp(t.note) +
+    sec(t.infTitle, pp(t.infLead)) +
+    relLinks(lang, ['namecalligraphy', 'squarekufic', 'dhikr']),
+  )
+}
+
 // Ayə və tərcümə JS-siz də görünür (səhifədəki eyni nəşr)
 function seaDepthBody(lang) {
   const t = SEA_T[lang] || SEA_T.en
@@ -1734,6 +1747,7 @@ function staticBodyCore(key, lang, param = null) {
   if (key === 'spatialadhan') return param == null ? spatialAdhanBody(lang) : ''
   if (key === 'hourglass') return param == null ? hourglassBody(lang) : ''
   if (key === 'sandwriting') return param == null ? sandWritingBody(lang) : ''
+  if (key === 'seal') return param == null ? sealBody(lang) : ''
   if (key === 'seadepth') return param == null ? seaDepthBody(lang) : ''
   if (key === 'muqarnas') return param == null ? muqarnasBody(lang) : ''
   if (key === 'sebil') return param == null ? sebilBody(lang) : ''

@@ -28,7 +28,7 @@ export const NO_NEXT = new Set([
 // Öz əlaqəli bölmələr siyahısı olan səhifələr (2026-12-17 sayımı)
 export const OWN_RELATED = new Set([
   'rabbana', 'names', 'qibla', 'calendar', 'prayerguide', 'tracker', 'duajournal', 'history',
-  'architecture', 'sinequadrant', 'domeacoustics', 'adhanreach', 'spatialadhan', 'hourglass', 'sandwriting',
+  'architecture', 'seal', 'sinequadrant', 'domeacoustics', 'adhanreach', 'spatialadhan', 'hourglass', 'sandwriting',
   'seadepth', 'muqarnas', 'sebil', 'manuscript', 'kaabadoor', 'zamzam', 'mosquelamp', 'charbagh',
   'caravanserai', 'hammam', 'badgir', 'universetokaaba', 'cordoba', 'roundcity', 'underdome',
   'waterclock', 'nashtifan', 'mostarbridge', 'hejazrailway', 'ulughbeg', 'silkroad',
