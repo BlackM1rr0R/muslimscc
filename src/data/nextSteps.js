@@ -32,7 +32,7 @@ export const OWN_RELATED = new Set([
   'seadepth', 'muqarnas', 'sebil', 'manuscript', 'kaabadoor', 'zamzam', 'mosquelamp', 'charbagh',
   'caravanserai', 'hammam', 'badgir', 'universetokaaba', 'cordoba', 'roundcity', 'underdome',
   'waterclock', 'nashtifan', 'mostarbridge', 'hejazrailway', 'ulughbeg', 'silkroad',
-  'makkahthennow', 'earthenmosques', 'mihrab', 'astrolabe', 'squarekufic', 'tawheed',
+  'makkahthennow', 'haramscale', 'earthenmosques', 'mihrab', 'astrolabe', 'squarekufic', 'tawheed',
   'deenlevels', 'minbar', 'bimaristan', 'baytalhikma', 'domeoftherock', 'nabawiexpansion',
   'seerah', 'sahaba', 'scholars', 'muhasabah', 'revelationorder', 'quranhistory',
   'quranprophets', 'quranplaces', 'kiswa', 'hilye', 'quranmeaning', 'jariyah', 'debts', 'units', 'hijri', 'books',

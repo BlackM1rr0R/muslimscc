@@ -169,6 +169,8 @@ const HejazRailwayPage = lazy(() => import('./pages/HejazRailwayPage'))
 const UlughBegPage = lazy(() => import('./pages/UlughBegPage'))
 const SilkRoadPage = lazy(() => import('./pages/SilkRoadPage'))
 const MakkahThenNowPage = lazy(() => import('./pages/MakkahThenNowPage'))
+// Məscidül-Haram sənin şəhərinin üstündə (/haram-scale): OSM konturu həqiqi miqyasla xəritədə
+const HaramScalePage = lazy(() => import('./pages/HaramScalePage'))
 const EarthenMosquesPage = lazy(() => import('./pages/EarthenMosquesPage'))
 const MihrabPage = lazy(() => import('./pages/MihrabPage'))
 const AstrolabePage = lazy(() => import('./pages/AstrolabePage'))
@@ -660,6 +662,7 @@ function AppInner() {
       case 'ulughbeg': return <UlughBegPage setPage={navigate} />
       case 'silkroad': return <SilkRoadPage setPage={navigate} />
       case 'makkahthennow': return <MakkahThenNowPage setPage={navigate} />
+      case 'haramscale': return <HaramScalePage setPage={navigate} />
       case 'earthenmosques': return <EarthenMosquesPage setPage={navigate} />
       case 'mihrab': return <MihrabPage setPage={navigate} />
       case 'astrolabe': return <AstrolabePage setPage={navigate} />

@@ -101,6 +101,8 @@ const P = {
   // Uluğbəy: yerdən qalxan qövs və şüa; İpək yolu: əyri yol və dayanacaqlar; Məkkə o zaman/indi: bölünmüş kadr və Kəbə; torpaq məscid: qüllələr və toronlar
   ulughbeg: <><path d="M3 20.5h18" /><path d="M4.5 4.5v9a12 12 0 0 0 12 7" /><path d="m4.5 4.5 9 14.3" /><circle cx="4.5" cy="4.5" r="1.3" /><path d="M17 4.5v2M17 10.5v2M13 8.5h2M19 8.5h2" /><circle cx="17" cy="8.5" r="1.5" /></>,
   silkroad: <><path d="M4 18c3.5 0 2.5-6 6-6s2.5 4 5.5 4 2-9 4.5-9" /><circle cx="4" cy="18" r="1.5" /><circle cx="10" cy="12" r="1.5" /><circle cx="20" cy="7" r="1.5" /><path d="M3.5 8.5a2.5 2.5 0 0 1 5 0" /></>,
+  // Məscidül-Haram şəhərin üstündə (/haram-scale): xəritə toru üstündə qırıq kontur, ortada Kəbə kvadratı
+  haramscale: <><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" /><path d="M9 4.5v13M15 6.5v13" /><path d="M7 9.5h9.5v6H7z" strokeDasharray="2 1.6" /><path d="M11 11.5h2v2h-2z" /></>,
   makkahthennow: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M12 4v16" /><path d="M8 12.5h8V17H8z" /><path d="m6 8 1.5-1.5M18 8l-1.5-1.5" /></>,
   earthenmosques: <><path d="M3 20.5h18" /><path d="M5 20.5V11l1.5-3L8 11v9.5M10.5 20.5V8L12 4.5 13.5 8v12.5M16 20.5V11l1.5-3 1.5 3v9.5" /><path d="M8 13h2.5M13.5 13H16M4 14.5h1M19 14.5h1M4 17h1M19 17h1" /></>,
   hammam: <><path d="M3.5 20.5h17" /><path d="M5 20.5v-6a7 7 0 0 1 14 0v6" /><circle cx="9.5" cy="11" r=".6" /><circle cx="12" cy="9.8" r=".6" /><circle cx="14.5" cy="11" r=".6" /><path d="M9 4.5c-.8-.9.8-1.6 0-2.5M12 4.5c-.8-.9.8-1.6 0-2.5M15 4.5c-.8-.9.8-1.6 0-2.5" /></>,
@@ -313,6 +315,7 @@ const P = {
   arrowDown: <path d="M12 5v14M6 13l6 6 6-6" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,
   chevronLeft: <path d="m15 6-6 6 6 6" />,
+  chevronUp: <path d="m6 15 6-6 6 6" />,
   gift: <><rect x="3.5" y="8" width="17" height="4.5" rx="1" /><path d="M5 12.5v8h14v-8M12 8v12.5" /><path d="M12 8S10.5 3.5 8 4.2C6 4.8 7 8 12 8zM12 8s1.5-4.5 4-3.8C18 4.8 17 8 12 8z" /></>,
   megaphone: <><path d="m3.5 11 15-5v12l-15-4z" /><path d="M11.5 16.4a3 3 0 0 1-5.8-1.5" /><path d="M21 9.5v5" /></>,
   // Menyu sətrinin əməliyyatları (SideNav): bərkit, arxivə at, arxivdən qaytar, "⋯"

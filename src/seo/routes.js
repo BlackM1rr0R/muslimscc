@@ -268,6 +268,8 @@ export const PAGES = [
   { key: 'silkroad', path: 'silk-road', priority: 0.70, changefreq: 'monthly' },
   // Məkkə: o zaman və indi — 1889-cu il fotosu ilə müqayisə sürgüsü (components/makkahthennow)
   { key: 'makkahthennow', path: 'makkah-then-now', priority: 0.70, changefreq: 'monthly' },
+  // Məscidül-Haram sənin şəhərinin üstündə — OSM konturu (data/haramOutline.json) OSM kafelləri üstündə (components/haramscale)
+  { key: 'haramscale', path: 'haram-scale', priority: 0.65, changefreq: 'monthly' },
   // Timbuktu və Cenne — torpaqdan məscidlər: divar qatları, il dövrü (components/earthenmosques)
   { key: 'earthenmosques', path: 'earthen-mosques', priority: 0.70, changefreq: 'monthly' },
   // Usturlab — lövhə (4 enlik), örümçək, alidada; ulduzla vaxt, zöhr/əsr tarixi (components/astrolabe)

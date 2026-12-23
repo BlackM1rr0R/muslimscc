@@ -820,6 +820,20 @@ export const META = {
           d: 'حرّك المنزلق: صورة لمكة نُشرت سنة 1889 بجانب صورة ليلية للمسجد الحرام من سنة 2012. الأروقة وأبنية الصحن ومساحة التوسعات ورخص الصور — كل معلومة بمصدرها.' },
   },
 
+  // Məscidül-Haram sənin şəhərinin üstündə (/haram-scale): OSM konturu həqiqi miqyasla
+  haramscale: {
+    az: { t: 'Məscidül-Haram sənin şəhərinin üstündə — həqiqi ölçü xəritədə',
+          d: 'Məscidül-Haramın, mətafın və Kəbənin həqiqi ölçülü konturunu öz şəhərinizin xəritəsinin üstünə qoyun: sürüşdürün, çevirin, sahəsini futbol meydanları ilə müqayisə edin. Kontur OpenStreetMap-dəndir.' }, // lang-ok[OpenStreetMap]: xidmətin adı
+    en: { t: 'Al-Masjid al-Haram Over Your City — Its True Size on a Map',
+          d: 'Lay the true-scale outline of al-Masjid al-Haram, the mataf and the Kaaba over a map of your own city: move it, turn it and compare its area with football pitches. The outline comes from OpenStreetMap.' },
+    ru: { t: 'Заповедная мечеть над вашим городом — настоящий размер на карте',
+          d: 'Положите контур Заповедной мечети, матафа и Каабы в настоящем масштабе на карту своего города: двигайте, поворачивайте и сравнивайте площадь с футбольными полями. Контур взят из OpenStreetMap.' }, // lang-ok[OpenStreetMap]: название сервиса
+    tr: { t: 'Mescid-i Haram Şehrinin Üstünde — Haritada Gerçek Boyutu',
+          d: 'Mescid-i Haram’ın, metafın ve Kâbe’nin gerçek ölçekli çizgisini kendi şehrinizin haritasına yerleştirin: kaydırın, döndürün ve alanını futbol sahalarıyla karşılaştırın. Çizgi OpenStreetMap’ten alınmıştır.' }, // lang-ok[OpenStreetMap]: hizmetin adı
+    ar: { t: 'المسجد الحرام فوق مدينتك — حجمه الحقيقي على الخريطة',
+          d: 'ضع مخطط المسجد الحرام والمطاف والكعبة بمقياسه الحقيقي فوق خريطة مدينتك: حرّكه وأدِره وقارن مساحته بملاعب كرة القدم. المخطط مأخوذ من OpenStreetMap.' }, // lang-ok[OpenStreetMap]: اسم الخدمة
+  },
+
   // Timbuktu və Cenne (/earthen-mosques): torpaq divar, il dövrü
   earthenmosques: {
     // lang-ok[Cenne]: şəhərin adı

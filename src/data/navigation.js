@@ -237,6 +237,9 @@ export const NAV_GROUPS = [
         label: { az: 'Zəmzəm quyusu', en: 'The Zamzam well', ru: 'Колодец Замзам', ar: 'بئر زمزم', tr: 'Zemzem kuyusu' } },
       { key: 'makkahthennow', icon: '🖼️',
         label: { az: 'Məkkə: o zaman və indi', en: 'Makkah then and now', ru: 'Мекка тогда и сейчас', ar: 'مكة بين الأمس واليوم', tr: 'Mekke: dün ve bugün' } },
+      // OSM konturu həqiqi miqyasla istifadəçinin şəhərinin xəritəsində
+      { key: 'haramscale', icon: '🗺️',
+        label: { az: 'Məscidül-Haram şəhərinin üstündə', en: 'Al-Masjid al-Haram over your city', ru: 'Заповедная мечеть над вашим городом', ar: 'المسجد الحرام فوق مدينتك', tr: 'Mescid-i Haram şehrinin üstünde' } },
     ],
   },
   {

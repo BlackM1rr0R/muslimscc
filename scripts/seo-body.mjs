@@ -121,6 +121,7 @@ import { HJ_STATIONS } from '../src/components/hejaz/hejazData.js'
 import { UB_T } from '../src/components/ulughbeg/ulughText.js'
 import { SR_T } from '../src/components/silkroad/silkText.js'
 import { MTN_T } from '../src/components/makkahthennow/mtnText.js'
+import { HS_T } from '../src/components/haramscale/haramText.js'
 import { EM_T } from '../src/components/earthenmosques/earthText.js'
 import { MH_T } from '../src/components/mihrab/mihrabText.js'
 import { MB_T } from '../src/components/minbar/minbarText.js'
@@ -1336,6 +1337,18 @@ function makkahThenNowBody(lang) {
   )
 }
 
+// ═══ Məscidül-Haram sənin şəhərinin üstündə (/haram-scale) — izah, kontur qeydi, məxfilik (xəritə yalnız brauzerdə) ═══
+function haramScaleBody(lang) {
+  const t = HS_T[lang] || HS_T.en
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('holyplaces', lang), href: pathFor('holyplaces', lang) }, { name: shortName('haramscale', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    pp(t.how) + pp(t.outlineNote) + pp(t.kaabaNote) + pp(t.privacy) +
+    `<p><small>${esc(t.note)}</small></p>` +
+    relLinks(lang, ['holyplaces', 'makkahthennow', 'qibla']),
+  )
+}
+
 function earthenMosquesBody(lang) {
   const t = EM_T[lang] || EM_T.en
   return shell(lang,
@@ -1809,6 +1822,7 @@ function staticBodyCore(key, lang, param = null) {
   if (key === 'ulughbeg') return param == null ? ulughBegBody(lang) : ''
   if (key === 'silkroad') return param == null ? silkRoadBody(lang) : ''
   if (key === 'makkahthennow') return param == null ? makkahThenNowBody(lang) : ''
+  if (key === 'haramscale') return param == null ? haramScaleBody(lang) : ''
   if (key === 'earthenmosques') return param == null ? earthenMosquesBody(lang) : ''
   if (key === 'mihrab') return param == null ? mihrabBody(lang) : ''
   if (key === 'minbar') return param == null ? minbarBody(lang) : ''

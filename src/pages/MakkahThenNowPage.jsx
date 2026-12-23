@@ -16,6 +16,8 @@ const ALL_SRC = Object.values(MTN_SRC)
 const RELATED = [
   { page: 'holyplaces', title: { az: 'Müqəddəs yerlər', en: 'Holy places', ru: 'Святые места', ar: 'الأماكن المقدسة', tr: 'Kutsal mekânlar' },
     text: { az: 'Məkkə, Mədinə və Qüds', en: 'Makkah, Medina and Jerusalem', ru: 'Мекка, Медина и Иерусалим', ar: 'مكة والمدينة والقدس', tr: 'Mekke, Medine ve Kudüs' } },
+  { page: 'haramscale', title: { az: 'Məscidül-Haram şəhərinin üstündə', en: 'Al-Masjid al-Haram over your city', ru: 'Заповедная мечеть над вашим городом', ar: 'المسجد الحرام فوق مدينتك', tr: 'Mescid-i Haram şehrinin üstünde' },
+    text: { az: 'Bugünkü kontur sizin şəhərin xəritəsində', en: 'Today’s outline on a map of your city', ru: 'Сегодняшний контур на карте вашего города', ar: 'مخطط اليوم على خريطة مدينتك', tr: 'Bugünkü çizgi şehrinizin haritasında' } },
   { page: 'kaabadoor', title: { az: 'Kəbənin qapısı və açarı', en: 'The door and key of the Kaaba', ru: 'Дверь и ключ Каабы', ar: 'باب الكعبة ومفتاحها', tr: 'Kâbe’nin kapısı ve anahtarı' },
     text: { az: 'Qapılar tarixi və Bəni Şeybə', en: 'The history of the doors and Bani Shaybah', ru: 'История дверей и Бану Шейба', ar: 'تاريخ الأبواب وبنو شيبة', tr: 'Kapıların tarihi ve Benî Şeybe' } },
   { page: 'zamzam', title: { az: 'Zəmzəm quyusu', en: 'The well of Zamzam', ru: 'Колодец Замзам', ar: 'بئر زمزم', tr: 'Zemzem kuyusu' },

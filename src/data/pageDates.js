@@ -82,6 +82,7 @@ export const PAGE_DATES = {
   ulughbeg: '2026-12-02',
   silkroad: '2026-12-02',
   makkahthennow: '2026-12-02',
+  haramscale: '2026-12-23',
   earthenmosques: '2026-12-02',
   astrolabe: '2026-11-30',
   squarekufic: '2026-11-30',

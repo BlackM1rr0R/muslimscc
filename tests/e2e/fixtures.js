@@ -14,6 +14,8 @@ import { computeTimes } from '../../src/utils/prayCalc.js'
 // Azərbaycan şəhərlərinin vaxtları aladhan-dan deyil, yerli hesabdan gəlir
 // (Əbu Bəkr məscidinin cədvəli — src/utils/prayCalc.js). Testlər gözlənilən
 // vaxtı eyni funksiya ilə hesablayır.
+// OSM kafeli əvəzinə (1×1, #e5e3df)
+export const STUB_TILE_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWN4+vg+AAVYAqgnQV0dAAAAAElFTkSuQmCC', 'base64')
 export const BAKU = { lat: 40.3953, lng: 49.8822 }
 export const SHEKI = { lat: 41.1919, lng: 47.1706 }
 /** Bakı vaxtı ilə verilən anın (susmaya görə — indi) təqvim günü üçün vaxtlar. */
@@ -155,6 +157,8 @@ export const test = base.extend({
     // başqa testlərdə bölmələri aşağı itələməsin. Öz testi (home-retention.spec.js) bu açarı silir.
     await page.addInitScript(() => { try { if (!localStorage.getItem('home_nudge_v1')) localStorage.setItem('home_nudge_v1', '{"pd":true,"w":"9999-12-31"}') } catch { /* */ } })
     await page.route(/api\.aladhan\.com\//, route => route.fulfill({ json: TIMINGS }))
+    // /haram-scale: OSM xəritə kafelləri real serverə getməsin (OSM kafel siyasəti, oflayn test) — 1×1 boz PNG
+    await page.route(/^https:\/\/tile\.openstreetmap\.org\//, route => route.fulfill({ contentType: 'image/png', body: STUB_TILE_PNG }))
     // v5.7: hava (components/home/WeatherDua) — standart: aydın, küləksiz (kart görünmür)
     await page.route(/api\.open-meteo\.com\/v1\/forecast/, route => route.fulfill({ json: { current: { weather_code: 0, wind_speed_10m: 5, temperature_2m: 12 } } }))
     await page.route(/api\.alquran\.cloud\/v1\/surah\/\d+\/editions\//, route => {
