@@ -4,7 +4,7 @@
 // fayl xətası → Osmani + "Yenidən cəhd et"; ərəbcə (RTL) və qaranlıq rejim.
 import fs from 'node:fs'
 import path from 'node:path'
-import { test, expect, expectCleanConsole, settle } from './fixtures.js'
+import { test, expect, expectCleanConsole, settle, TAJWEED_1_2 } from './fixtures.js'
 
 const IP_URL = /\/data\/quran-indopak\/\d+\.json/
 const IKHLAS = JSON.parse(fs.readFileSync(path.resolve('public/data/quran-indopak/112.json'), 'utf8'))
@@ -82,6 +82,10 @@ test('təcvid açıqdırsa ayələr Osmani təcvid mətnindədir, qeyd göstəri
     if (!localStorage.getItem('quran_script')) localStorage.setItem('quran_script', 'indopak')
     if (!localStorage.getItem('quran_tajweed')) localStorage.setItem('quran_tajweed', '1')
   })
+  // Fikstürün təcvid cavabı Fatihənin açarlarıdır (1:n) — İxlas üçün 112:1–4
+  await page.route(/api\.quran\.com\/api\/v4\/quran\/verses\/uthmani_tajweed/, route => route.fulfill({
+    json: { verses: Array.from({ length: 4 }, (_, i) => ({ verse_key: `112:${i + 1}`, text_uthmani_tajweed: TAJWEED_1_2 })) },
+  }))
   await openIkhlas(page)
   await expect(card(page, 1).locator('.ayah-arabic .tj-ham_wasl')).toBeVisible()
   await expect(card(page, 1).locator('.ayah-arabic')).not.toHaveAttribute('data-script', /.+/)

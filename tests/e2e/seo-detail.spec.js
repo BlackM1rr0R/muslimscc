@@ -277,7 +277,7 @@ test('prerender səhifəsinin ilk açılışı: head yenidən yazılmır, detail
   await expect(canonical(page)).toHaveAttribute('href', 'https://muslims.cc/quran/1-al-faatiha')
   await expect(page.locator('link[data-seo="alt"]')).toHaveCount(5 + EXTRA_CODES.length + 1)
   // Surənin öz paylaşım kartı (prerender) — generik og-image ilə əvəzlənmir
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/quran-1\.png$/)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\/c\/s1\.jpg$/)
   const heavy = js.filter(p => /\/assets\/(detail|hadiths|scholars|sahaba)-[\w-]{8}\.js$/.test(p))
   expect(heavy, js.join('\n')).toEqual([])
   expectCleanConsole(consoleProblems)
