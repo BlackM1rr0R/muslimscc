@@ -1,0 +1,61 @@
+/* ══ Məkkənin üstündə səma — indi (components/MakkahSky.jsx, v7.4) ══ */
+.mks { --mks-s0: #4f8fd0; --mks-s1: #a9d0f0; --mks-star: #fff6dc; --mks-lbl: #ffe7ae;
+  --mks-mataf: #f4f0e6; --mks-ring: #e2dccb; --mks-shadow: rgba(40, 34, 24, .42); --mks-cube: #161616; --mks-band: #c9a13d;
+  display: grid; gap: 16px; padding: clamp(14px, 2.4vw, 24px); scroll-margin-top: 90px; }
+.mks.is-dusk { --mks-s0: #2b3f78; --mks-s1: #c98a6a; }
+.mks.is-night { --mks-s0: #101a38; --mks-s1: #050a19; }
+[data-theme="dark"] .mks { --mks-mataf: #48453b; --mks-ring: #5c584c; --mks-shadow: rgba(0, 0, 0, .5); --mks-cube: #0b0b0b; --mks-band: #d8b04c; }
+.mks--wait { min-height: 640px; }
+.mks__head { display: grid; gap: 4px; }
+.mks__head .ui-lead { margin: 0; }
+.mks__grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 820px) { .mks__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
+
+.mks__dome { margin: 0; display: grid; gap: 6px; justify-items: center; }
+.mks__dome svg, .mks__kaaba svg { direction: ltr; }   /* SVG yazıları ərəbcədə də ulduzun / Günəşin sağında */
+.mks__dome svg { width: 100%; max-width: 440px; height: auto; display: block; overflow: visible; }
+.mks__sky0 { stop-color: var(--mks-s0); }
+.mks__sky1 { stop-color: var(--mks-s1); }
+.mks__sky { stroke: color-mix(in srgb, var(--text-secondary) 40%, transparent); stroke-width: 1; }
+.mks__ring { fill: none; stroke: rgba(255, 255, 255, .18); stroke-dasharray: 2 4; }
+.mks__card { font-size: 12px; font-weight: 800; fill: var(--text-secondary); }
+.mks__bg { fill: var(--mks-star); opacity: .75; }
+.mks__star { fill: var(--mks-star); filter: drop-shadow(0 0 2px rgba(255, 240, 200, .8)); }
+.mks__lbl { font-size: 10px; font-weight: 700; fill: var(--mks-lbl); paint-order: stroke; stroke: rgba(5, 10, 25, .55); stroke-width: 2.5px; }
+.mks.is-day .mks__lbl { fill: #fff; stroke: rgba(20, 50, 90, .45); }
+.mks__lbl--sun { fill: #fff3c4; }
+.mks__sun { fill: #ffd257; stroke: #fff3c4; stroke-width: 3; filter: drop-shadow(0 0 10px rgba(255, 196, 64, .95)); }
+.mks__moon-dark { fill: #2b3247; stroke: rgba(255, 255, 255, .35); stroke-width: .8; }
+.mks__moon-lit { fill: #f4f1e6; }
+.mks__zen rect { fill: #111; stroke: var(--mks-band); stroke-width: 1.4; }
+.mks__zen text { font-size: 10px; font-weight: 800; fill: var(--mks-lbl); paint-order: stroke; stroke: rgba(5, 10, 25, .5); stroke-width: 2.5px; }
+.mks__cap { font-size: .8rem; color: var(--text-muted); text-align: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-reduce-motion):not(.a11y-motion-user) .mks.is-night .mks__star { animation: mks-tw 4.5s ease-in-out var(--d, 0s) infinite alternate; }
+}
+@keyframes mks-tw { from { opacity: 1; } to { opacity: .62; } }
+
+.mks__side { display: grid; gap: 14px; }
+.mks__facts { margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mks__fact { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2, rgba(127, 127, 127, .08)); min-width: 0; }
+.mks__fact dt { font-size: .8rem; color: var(--text-muted); }
+.mks__fact dd { margin: 0; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.mks__fact dd small { font-weight: 600; color: var(--text-muted); }
+.mks__fact--time dd { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.1; }
+.mks__fact--time dd small { font-size: .8rem; }
+@media (max-width: 420px) { .mks__facts { grid-template-columns: minmax(0, 1fr); } }
+
+.mks__shadow-box { display: grid; gap: 8px; justify-items: center; padding: 12px; border-radius: 16px; border: 1px solid var(--line, var(--border)); }
+.mks__h3 { margin: 0; font-size: 1rem; justify-self: start; }
+.mks__kaaba { margin: 0; display: grid; gap: 4px; justify-items: center; width: 100%; }
+.mks__kaaba svg { width: 100%; max-width: 220px; height: auto; display: block; }
+.mks__mataf { fill: var(--mks-mataf); stroke: var(--mks-ring); stroke-width: 1; }
+.mks__mataf-ring { fill: none; stroke: var(--mks-ring); stroke-width: .6; stroke-dasharray: 1.5 2; }
+.mks__kdir { font-size: 6px; font-weight: 800; fill: var(--text-muted); }
+.mks__shadow { fill: var(--mks-shadow); }
+.mks__cube { fill: var(--mks-cube); stroke: color-mix(in srgb, var(--mks-band) 45%, transparent); stroke-width: .6; }
+.mks__band { fill: none; stroke: var(--mks-band); stroke-width: 1.2; }
+.mks__ksun { fill: #ffd257; stroke: #fff3c4; stroke-width: 1.2; }
+.mks__shadow-txt { margin: 0; font-weight: 600; text-align: center; }
+.mks__note { margin: 0; font-size: .84rem; color: var(--text-muted); line-height: 1.5; }

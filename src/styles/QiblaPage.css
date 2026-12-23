@@ -509,6 +509,25 @@
 .qibla-ar-btn { margin: 14px auto 0; display: flex; }
 
 /* Qiblə nəbzi (2026-11-16) */
-.qibla-pulse { display: grid; gap: 6px; justify-items: center; margin-top: 10px; }
-.qibla-pulse__hint { margin: 0; max-width: 34ch; text-align: center; font-size: .82rem; color: var(--text-muted); }
 .qb-extra-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px 0; }
+
+/* ══ Ekrana baxmadan qiblə (components/QiblaFinder.jsx, v7.4) ══ */
+.qfind { display: grid; gap: 10px; padding: 16px; margin-top: 14px; width: 100%; max-width: 460px; justify-self: center; text-align: start; }
+.qfind__title { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+.qfind__lead, .qfind__none-title { margin: 0; font-size: .9rem; color: var(--text-secondary); line-height: 1.5; }
+.qfind__btn { min-height: 60px; font-size: 1.05rem; }
+.qfind__meter { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--text-muted) 18%, transparent); overflow: hidden; }
+.qfind__meter span { display: block; height: 100%; width: calc(var(--k, 0) * 100%); border-radius: inherit; background: linear-gradient(90deg, #c9a13d, #2e9a73); transition: width .35s ease; }
+.qfind.is-aligned .qfind__meter span { background: #2e9a73; }
+.qfind__say { margin: 0; min-height: 1.6em; font-size: 1.25rem; font-weight: 800; text-align: center; }
+.qfind.is-aligned .qfind__say { color: #1f7a5a; }
+[data-theme="dark"] .qfind.is-aligned .qfind__say { color: #5fd3a8; }
+.qfind__err { margin: 0; font-size: .88rem; color: #a3461a; }
+[data-theme="dark"] .qfind__err { color: #f0a67e; }
+.qfind__opts { display: flex; gap: 12px; flex-wrap: wrap; }
+.qfind__check { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.qfind__check input { width: 20px; height: 20px; accent-color: var(--accent, #c79a3a); }
+.qfind__tips { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: .84rem; color: var(--text-muted); }
+.qfind__alts { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .qfind__meter span { transition: none; } }
+html.a11y-reduce-motion .qfind__meter span { transition: none; }

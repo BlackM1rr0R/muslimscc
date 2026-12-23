@@ -16,7 +16,7 @@ import '../styles/LessonsPage.css'
 import '../styles/QiblaPage.css'
 import Breadcrumb from '../components/Breadcrumb'
 import { haptic } from '../hooks/useHaptic'
-import { pulseInterval, chime } from '../utils/qiblaPulse'
+import QiblaFinder from '../components/QiblaFinder'
 import '../styles/ToolsMotion.css'
 import GeoStarfield from '../components/prayer/GeoStarfield'
 import RelatedLinks from '../components/prayer/RelatedLinks'
@@ -32,6 +32,8 @@ const RasdQibla = lazy(() => import('../components/RasdQibla'))
 const StarQibla = lazy(() => import('../components/StarQibla'))
 const SkyPlanetarium = lazy(() => import('../components/SkyPlanetarium'))
 const LunarMansions = lazy(() => import('../components/LunarMansions'))
+// v7.4: Məkkənin üstündə səma — indi (Günəş, Ay, ulduzlar, Məkkə vaxtı, növbəti namaz, Kəbənin kölgəsi)
+const MakkahSky = lazy(() => import('../components/MakkahSky'))
 const PaperQiblaDial = lazy(() => import('../components/PaperQiblaDial'))
 
 // Kompasda yalnız 4 əsas istiqamət yazı ilə göstərilir (aralıqdakılar
@@ -131,6 +133,20 @@ const RELATED = [
   { key: 'mihrab', title: { az: 'Mehrab və qiblə', en: 'The mihrab and the qibla', ru: 'Михраб и кибла', ar: 'المحراب والقبلة', tr: 'Mihrap ve kıble' },
     text: { az: 'Qiblə tarixdə necə tapılırdı', en: 'How the qibla was found in history', ru: 'Как киблу находили в истории', ar: 'كيف كانت القبلة تُعرف عبر التاريخ', tr: 'Kıble tarihte nasıl bulunurdu' } },
 ]
+
+/** Tənbəl yüklənən bölmənin başlığı DOM-a düşəndə ona sürüşdür (və fokusla) — ən çox 4 s gözlənilir */
+function revealWhenReady(id, reduce, focus = true) {
+  let n = 0
+  const tryGo = () => {
+    const el = document.getElementById(id)
+    if (!el) { if (n++ < 40) setTimeout(tryGo, 100); return }
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    if (!focus) return
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+    el.focus({ preventScroll: true })
+  }
+  tryGo()
+}
 
 function toRad(deg) { return deg * (Math.PI / 180) }
 function toDeg(rad) { return rad * (180 / Math.PI) }
@@ -278,15 +294,6 @@ const EXTRA_TABS = {
   ar: { earth: 'على الأرض', sky: 'في السماء', label: 'القسم' },
 }
 
-// Qiblə nəbzi — ekrana baxmadan (titrəmə + zəng)
-const PULSE = {
-  az: { on: 'Nəbz rejimi', off: 'Nəbzi söndür', hint: 'Telefonu yavaş-yavaş fırladın: qibləyə yaxınlaşdıqca titrəmə tezləşir, düz qibləyə tutanda zəng çalınır. Ekrana baxmaq lazım deyil.' },
-  en: { on: 'Pulse mode', off: 'Stop pulse', hint: 'Turn the phone slowly: the vibration quickens as you near the qibla and a soft chime sounds when you face it. No need to look at the screen.' },
-  ru: { on: 'Режим пульса', off: 'Выключить пульс', hint: 'Медленно поворачивайте телефон: вибрация учащается по мере приближения к кибле, а при точном направлении звучит мягкий звон. Смотреть на экран не нужно.' },
-  tr: { on: 'Nabız modu', off: 'Nabzı kapat', hint: 'Telefonu yavaşça çevirin: kıbleye yaklaştıkça titreşim hızlanır, tam kıbleye dönünce yumuşak bir zil çalar. Ekrana bakmanıza gerek yok.' },
-  ar: { on: 'وضع النبض', off: 'أوقف النبض', hint: 'أدر الهاتف ببطء: يتسارع الاهتزاز كلما اقتربت من القبلة، ويُسمع رنين لطيف حين تتجه إليها. لا حاجة للنظر إلى الشاشة.' },
-}
-
 const LABELS = {
   az: { title:'Qiblə istiqaməti', subtitle:'Kəbəyə dəqiq istiqamət', loading:'Məkan təyin edilir...', error:'Məkan tapılmadı', errorSub:'Brauzerdə məkan icazəsi verin', distance:'Kəbəyə məsafə', bearing:'Qiblə bucağı', grant:'İcazə ver', manual:'Seçilmiş şəhərlə davam et', accuracy:'Dəqiqlik', live:'Canlı kompas', liveDesc:'Cihazınızı düz tutun', noSensor:'Kompas sensoru yoxdur', noSensorSub:'Yalnız statik istiqamət göstərilir', fromNorth:'Şimaldan saat istiqamətində', enableCompass:'Kompası aktivləşdir', refreshLocation:'Yenilə', heading:'Cihaz istiqaməti' },
   ru: { title:'Направление Киблы', subtitle:'Точное направление к Каабе', loading:'Определение местоположения...', error:'Местоположение не найдено', errorSub:'Разрешите доступ к местоположению', distance:'Расстояние до Каабы', bearing:'Угол Киблы', grant:'Разрешить', manual:'Использовать выбранный город', accuracy:'Точность', live:'Живой Компас', liveDesc:'Держите устройство ровно', noSensor:'Нет компас-сенсора', noSensorSub:'Только статическое направление', fromNorth:'По часовой стрелке от севера', enableCompass:'Включить компас', refreshLocation:'Обновить', heading:'Направление устройства' },
@@ -309,6 +316,8 @@ export default function QiblaPage({ setPage }) {
   const [hasOrient, setHasOrient] = useState(false)
   const [needsIOSPermission, setNeedsIOSPermission] = useState(false)
   const [headingDisplay, setHeadingDisplay] = useState(null)
+  // Sensor yoxlanıldı (3 s gözlənildi) — «telefon lazımdır» izahı yalnız bundan sonra (QiblaFinder)
+  const [orientChecked, setOrientChecked] = useState(false)
 
   // ── Ref-lər: sensor data üçün (re-render yox, birbaşa DOM) ──
   const rawHeadingRef  = useRef(null)   // sensordan gələn son dəyər
@@ -322,7 +331,6 @@ export default function QiblaPage({ setPage }) {
   const orientOkRef    = useRef(false)
   const velRef         = useRef(0)       // v4: yay sürəti
   const alignedRef     = useRef(false)
-  const offRef         = useRef(null)    // qiblədən sapma (°) — nəbz rejimi üçün
   const compassElRef   = useRef(null)
   const reduceRef      = useRef(false)
   useEffect(() => {
@@ -362,7 +370,6 @@ export default function QiblaPage({ setPage }) {
         // Kəbəyə tuşlananda (±5°) kompas "is-aligned" olur — Kəbə nəbz vurur
         const off = Math.abs(((q - h) % 360 + 540) % 360 - 180)
         const aligned = off < 5
-        offRef.current = off
         if (aligned !== alignedRef.current) {
           alignedRef.current = aligned
           compassElRef.current?.classList.toggle('is-aligned', aligned)
@@ -511,22 +518,28 @@ export default function QiblaPage({ setPage }) {
       const cleanup = startCompass()
       const timer = setTimeout(() => {
         if (!orientOkRef.current) setHasOrient(false)
+        setOrientChecked(true)
       }, 3000)
       return () => { cleanup(); clearTimeout(timer) }
     }
   }, [startCompass])
 
   // iOS icazəsi
+  // → true: icazə verildi (QiblaFinder başlamazdan əvvəl gözləyir)
   const requestIOSCompass = async () => {
     try {
       const perm = await DeviceOrientationEvent.requestPermission()
       if (perm === 'granted') {
         setNeedsIOSPermission(false)
         startCompass()
+        return true
       }
+      return false
     } catch {
       setNeedsIOSPermission(false)
       setHasOrient(false)
+      setOrientChecked(true)
+      return false
     }
   }
 
@@ -535,11 +548,13 @@ export default function QiblaPage({ setPage }) {
 
   // Kamera ilə Qiblə (AR) — yalnız telefonda; iOS-da sensor icazəsi elə bu toxunuşla istənir
   const [arOpen, setArOpen] = useState(false)
-  // Nəbz rejimi: sapmaya görə titrəmə aralığı; tuşlananda bir dəfə zəng (yenidən uzaqlaşana qədər)
-  const [pulseOn, setPulseOn] = useState(false)
   const [extraTab, setExtraTab] = useState('earth')
   useEffect(() => {
-    const sync = () => { if (/^#(sema|sky)$/.test(window.location.hash)) setExtraTab('sky') }
+    const sync = () => {
+      const h = window.location.hash
+      if (/^#(sema|sky|makkah-sky)$/.test(h)) setExtraTab('sky')
+      if (h === '#makkah-sky') revealWhenReady('mks-title', reduceRef.current, false)
+    }
     sync()
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
@@ -548,35 +563,11 @@ export default function QiblaPage({ setPage }) {
     setExtraTab(k)
     try { window.history.replaceState(window.history.state, '', k === 'sky' ? '#sema' : window.location.pathname + window.location.search) } catch { /* */ }
   }
-  const pulseCtxRef = useRef(null)
-  useEffect(() => {
-    if (!pulseOn) return undefined
-    let timer = 0, rang = false, live = true
-    const vib = (p) => { try { navigator.vibrate?.(p) } catch { /* dəstəklənmir */ } }
-    const step = () => {
-      if (!live) return
-      const ms = pulseInterval(offRef.current)
-      if (ms === 0) {
-        if (!rang) { rang = true; vib([30, 60, 30]); try { chime(pulseCtxRef.current) } catch { /* səs yoxdur */ } }
-        timer = setTimeout(step, 300)
-        return
-      }
-      rang = false
-      if (ms == null) { timer = setTimeout(step, 400); return }
-      vib(18)
-      timer = setTimeout(step, ms)
-    }
-    step()
-    return () => { live = false; clearTimeout(timer) }
-  }, [pulseOn])
-  const togglePulse = () => {
-    if (!pulseOn && !pulseCtxRef.current) {
-      try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) pulseCtxRef.current = new AC() } catch { /* səs yoxdur */ }
-    }
-    pulseCtxRef.current?.resume?.()
-    setPulseOn((v) => !v)
+  // Sensorsuz cihazda QiblaFinder başqa üsula aparır: xəritə (qlobus) və ya ulduzlar («Səmada» sekməsi)
+  const goToAlt = (kind) => {
+    if (kind === 'stars') pickExtraTab('sky')
+    revealWhenReady(kind === 'stars' ? 'sq-title' : 'qglobe-title', reduceRef.current)
   }
-  useEffect(() => () => { try { pulseCtxRef.current?.close?.() } catch { /* */ } }, [])
   const [arOk] = useState(() => typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
     && 'DeviceOrientationEvent' in window && !!window.matchMedia?.('(pointer: coarse)').matches)
   const openAR = async () => {
@@ -693,15 +684,9 @@ export default function QiblaPage({ setPage }) {
                 <span className="qibla-angle-val ui-num"><span data-count={Math.round(qibla)}>{Math.round(qibla)}</span>°</span>
                 <span className="qibla-angle-label">{l.fromNorth}</span>
               </div>
-              {hasOrient && (
-                <div className="qibla-pulse">
-                  <button type="button" className={`ui-btn ui-btn--sm ${pulseOn ? 'ui-btn--primary' : 'ui-btn--secondary'}`} aria-pressed={pulseOn}
-                    onClick={togglePulse} data-testid="qibla-pulse">
-                    <Icon name="bolt" className="ui-btn__icon" /> {pulseOn ? pickUi(PULSE, lang, 'en').off : pickUi(PULSE, lang, 'en').on}
-                  </button>
-                  {pulseOn && <p className="qibla-pulse__hint" role="status">{pickUi(PULSE, lang, 'en').hint}</p>}
-                </div>
-              )}
+              <QiblaFinder lang={lang} qibla={qibla} headingRef={smoothRef} hasOrient={hasOrient}
+                needsPermission={needsIOSPermission} checked={orientChecked || hasOrient}
+                onRequestPermission={requestIOSCompass} onAlt={goToAlt} />
               {arOk && qibla != null && (
                 <ShineButton className="qibla-ar-btn" onClick={openAR} data-testid="qibla-ar-open" icon={<Icon name="target" className="ui-btn__icon" />}>
                   {' '}{pickUi(AR_BTN, lang, 'en')}
@@ -841,6 +826,15 @@ export default function QiblaPage({ setPage }) {
         </>
       ) : (
         <>
+      {/* v7.4: Məkkənin üstündə səma — indi (#makkah-sky) */}
+      <section className="ui-section ui-section--tight">
+        <div className="ui-container">
+          <Suspense fallback={<div className="ui-card" style={{ minHeight: 640 }} />}>
+            <MakkahSky lang={lang} />
+          </Suspense>
+        </div>
+      </section>
+
       {/* v6.6: Gecə — qiblə ulduzlarla (məkan olmasa seçilmiş şəhər) */}
       <section className="ui-section ui-section--tight">
         <div className="ui-container">
