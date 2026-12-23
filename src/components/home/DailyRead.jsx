@@ -42,7 +42,7 @@ import { bumpPalm, PALM_SOURCE } from '../../utils/palms'
 import { DHIKRS } from '../../data/dhikr'
 import { readSession, sessionCount, nextSession, writeSession } from '../../utils/dhikrSession'
 import { haptic } from '../../hooks/useHaptic'
-import { HeCredit, HeNone } from '../HeCredit'
+import { HeCredit } from '../HeCredit'
 import '../../styles/DailyRead.css'
 
 // «Bu gün 5 dəqiqə» — bir ayə, bir hədis, bir zikr ardıcıl, sonra «bu günlük bəsdir»; yalnız düyməyə basanda yüklənir
@@ -118,6 +118,8 @@ const LABELS = {
 }
 
 const ORDER = DAILY_KINDS
+const NO_HADITH = DAILY_KINDS.filter((k) => k !== 'hadith')
+const NONE = []
 // «Bu günün kiçik addımı»: hansı kart (günə görə növbə ilə) və bu gün edildimi (yalnız bu cihaz)
 const SMALL_KEY = 'daily_small_v1'
 const readSmall = (day) => { try { return localStorage.getItem(SMALL_KEY) === String(day) } catch { return false } }
@@ -148,8 +150,11 @@ function useFlash() {
 }
 
 export default function DailyRead() {
-  const { lang } = useLang()
-  const nk = startNawawi(lang)
+  const { lang, siteLang } = useLang()
+  // 2026-12-24: hədis yalnız saytın dilində öz tərcüməsi ilə göstərilir. Nəvəvi tərcümələri 4 əsas dildədir —
+  // əlavə dildə (ingiliscə mətnə düşmək olmaz) hədis kartı ümumiyyətlə yoxdur (chunk da yüklənmir)
+  const nwOwn = lang === 'ar' || Boolean(NAWAWI_HOME[siteLang || lang])
+  const nk = nwOwn ? startNawawi(lang) : null
   // Cari dilin hovuzları; hələ yoxdursa Suspense yer tutucusu (HomePage → DailyReadSkeleton)
   const pools = readDailyPools(lang)
   const l = pickUi(LABELS, lang, 'en')
@@ -157,14 +162,13 @@ export default function DailyRead() {
   const navigate = useNavigate()
   const [day, setDay] = useState(dayNumber)
   const [admin, setAdmin] = useState(null)
-  const [nawawi, setNawawi] = useState(() => nawawiReady.get(nk) || null)
+  const [nawawi, setNawawi] = useState(() => (nk && nawawiReady.get(nk)) || null)
   const [flash, setFlash] = useFlash()
   const [status, setStatus] = useState('')
   // Zikr sayı — yaddaş yalnız mount-dan sonra (prerender / ilk render ilə uyğunsuzluq olmasın)
   const [count, setCount] = useState(0)
   // «Kiçik addım» edildimi — yaddaş yalnız mount-dan sonra
   const [smallDone, setSmallDone] = useState(false)
-  const small = smallOfDay(day)
   useEffect(() => { setSmallDone(readSmall(day)) }, [day])
   // «Bu gün 5 dəqiqə»
   const [five, setFive] = useState(false)
@@ -176,6 +180,7 @@ export default function DailyRead() {
 
   // Nəvəvi hədisləri (yükləmə render-in əvvəlində başlayıb)
   useEffect(() => {
+    if (!nk) return undefined
     let alive = true
     const p = nawawiPending.get(nk)
     if (nawawiReady.has(nk)) setNawawi(nawawiReady.get(nk))
@@ -207,7 +212,11 @@ export default function DailyRead() {
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [])
 
-  const items = useMemo(() => buildDailyRead(lang, day, admin, pools, nawawi), [lang, day, admin, pools, nawawi])
+  const nwList = nk ? nawawi : NONE
+  const items = useMemo(() => buildDailyRead(lang, day, admin, pools, nwList), [lang, day, admin, pools, nwList])
+  // Nəvəvi yüklənib, amma bu dildə tərcüməsi olan hədis yoxdur — hədis kartı (və «kiçik addım»da hədis) yoxdur
+  const kinds = nwList !== null && !items.hadith ? NO_HADITH : ORDER
+  const small = smallOfDay(day, kinds)
   const dhikr = items.dhikr
   const dIdx = Number.isInteger(dhikr?.idx) ? dhikr.idx : null
   const target = dIdx !== null ? dhikr.target : 0
@@ -312,10 +321,9 @@ export default function DailyRead() {
               )}
             </div>
             {it.source && <p className="hp-dr__src">— {localizeSource(it.source, lang)}</p>}
-            {/* Nəvəvi hədisinin tərcüməsi HadeethEnc.com-dandır — istinad; bu dildə yoxdursa qeyd */}
-            {type === 'hadith' && lang !== 'ar' && it.he && (it.text
-              ? <HeCredit lang={lang} trLang={NAWAWI_HOME[lang] ? lang : 'en'} id={it.he} className="hp-dr__credit" />
-              : <HeNone lang={lang} className="hp-dr__credit" />)}
+            {/* Nəvəvi hədisinin tərcüməsi HadeethEnc.com-dandır — istinad (tərcüməsiz hədis kartda olmur) */}
+            {type === 'hadith' && lang !== 'ar' && it.he && it.text && (
+              <HeCredit lang={lang} trLang={lang} id={it.he} className="hp-dr__credit" />)}
             {type === 'dhikr' && (
               // Görünən mətn = əlçatan ad ("Saymaq üçün toxunun 3 / 33"); aria-label yoxdur (axe: label-content-name-mismatch)
               <button type="button" className="hp-dr__tap" onClick={tap} data-testid="dr-tap">
@@ -368,12 +376,12 @@ export default function DailyRead() {
             <span className="hp-dr__small-tx">{smallDone ? l.smallDone : l.small(l.kind[small])}</span>
           </button>
         </div>
-        <ul className="hp-dr__track">
-          {ORDER.map((type) => <li key={type} className="hp-dr__item">{card(type)}</li>)}
+        <ul className={`hp-dr__track${kinds.length === 3 ? ' hp-dr__track--3' : ''}`}>
+          {kinds.map((type) => <li key={type} className="hp-dr__item">{card(type)}</li>)}
         </ul>
         {five && (
           <Suspense fallback={null}>
-            <DayStories items={items} lang={lang} trLang={NAWAWI_HOME[lang] ? lang : 'en'} count={count} target={target} onTap={tap} onDone={finishFive} onClose={closeFive} />
+            <DayStories items={items} lang={lang} trLang={lang} count={count} target={target} onTap={tap} onDone={finishFive} onClose={closeFive} />
           </Suspense>
         )}
         {/* Kopyala / paylaş / zikr tamamlandı — ekran oxuyucuya (role=status yox: səhifədəki status-larla toqquşmasın) */}

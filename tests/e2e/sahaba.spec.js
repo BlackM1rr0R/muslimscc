@@ -140,5 +140,15 @@ test('profil hədisləri: HE istinadı və AI etiketi görünür', async ({ page
   await settle(page)
   await expect(page.locator('#sp-hadiths .sp-quote').first()).toBeVisible()
   await expect(page.locator('#sp-hadiths').getByTestId('hadith-mt')).toHaveCount(0)
+
+  // 2026-12-24: əlavə dildə (/de) profil hədislərinin öz tərcüməsi yoxdur — bölmə, mənbələr və içindəkilər bəndi
+  // yoxdur (ingiliscəyə düşülmür, «tərcümə yoxdur» qeydi də yoxdur)
+  await page.goto('/de/sahaba/abu-bakr-as-siddiq')
+  await settle(page)
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.locator('#sp-hadiths')).toHaveCount(0)
+  await expect(page.locator('#sp-sources')).toHaveCount(0)
+  await expect(page.getByTestId('he-none')).toHaveCount(0)
+  await expect(page.locator('a[href="#sp-hadiths"], a[href="#sp-sources"]')).toHaveCount(0)
   expectCleanConsole(consoleProblems)
 })

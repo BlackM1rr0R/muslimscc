@@ -13,7 +13,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from '../Icon'
 import AyahAudio from '../AyahAudio'
-import { HeCredit, HeNone } from '../HeCredit'
+import { HeCredit } from '../HeCredit'
 import { pickUi } from '../../utils/uiText'
 import { localizeSource } from '../../utils/sourceNames'
 import { useBackToClose } from '../../utils/useBackToClose'
@@ -23,27 +23,27 @@ const T = {
   az: {
     title: 'Bu gün 5 dəqiqə', close: 'Bağla', next: 'Növbəti', back: 'Geri', finish: 'Bitir', step: (a, b) => `${a} / ${b}`,
     kind: { ayah: 'Günün ayəsi', hadith: 'Günün hədisi', dhikr: 'Günün zikri' },
-    tap: 'Saymaq üçün toxunun', endTitle: 'Bu günlük bəsdir', endText: 'Bir ayə, bir hədis və bir zikr — günün payı tamamdır. Allah qəbul etsin.', endClose: 'Bağla',
+    tap: 'Saymaq üçün toxunun', endTitle: 'Bu günlük bəsdir', endText: 'Bir ayə, bir hədis və bir zikr — günün payı tamamdır. Allah qəbul etsin.', endTextNoHadith: 'Bir ayə və bir zikr — günün payı tamamdır. Allah qəbul etsin.', endClose: 'Bağla',
   },
   en: {
     title: '5 minutes today', close: 'Close', next: 'Next', back: 'Back', finish: 'Finish', step: (a, b) => `${a} of ${b}`,
     kind: { ayah: 'Verse of the day', hadith: 'Hadith of the day', dhikr: 'Dhikr of the day' },
-    tap: 'Tap to count', endTitle: 'That is enough for today', endText: 'One verse, one hadith and one dhikr — today’s portion is complete. May Allah accept it.', endClose: 'Close',
+    tap: 'Tap to count', endTitle: 'That is enough for today', endText: 'One verse, one hadith and one dhikr — today’s portion is complete. May Allah accept it.', endTextNoHadith: 'One verse and one dhikr — today’s portion is complete. May Allah accept it.', endClose: 'Close',
   },
   ru: {
     title: '5 минут сегодня', close: 'Закрыть', next: 'Далее', back: 'Назад', finish: 'Завершить', step: (a, b) => `${a} из ${b}`,
     kind: { ayah: 'Аят дня', hadith: 'Хадис дня', dhikr: 'Зикр дня' },
-    tap: 'Нажмите, чтобы считать', endTitle: 'На сегодня достаточно', endText: 'Один аят, один хадис и один зикр — доля этого дня завершена. Да примет Аллах.', endClose: 'Закрыть',
+    tap: 'Нажмите, чтобы считать', endTitle: 'На сегодня достаточно', endText: 'Один аят, один хадис и один зикр — доля этого дня завершена. Да примет Аллах.', endTextNoHadith: 'Один аят и один зикр — доля этого дня завершена. Да примет Аллах.', endClose: 'Закрыть',
   },
   ar: {
     title: '5 دقائق اليوم', close: 'إغلاق', next: 'التالي', back: 'رجوع', finish: 'إنهاء', step: (a, b) => `${a} من ${b}`,
     kind: { ayah: 'آية اليوم', hadith: 'حديث اليوم', dhikr: 'ذكر اليوم' },
-    tap: 'اضغط للعدّ', endTitle: 'هذا يكفي لليوم', endText: 'آية وحديث وذكر — اكتمل نصيب هذا اليوم. تقبّل الله منك.', endClose: 'إغلاق',
+    tap: 'اضغط للعدّ', endTitle: 'هذا يكفي لليوم', endText: 'آية وحديث وذكر — اكتمل نصيب هذا اليوم. تقبّل الله منك.', endTextNoHadith: 'آية وذكر — اكتمل نصيب هذا اليوم. تقبّل الله منك.', endClose: 'إغلاق',
   },
   tr: {
     title: 'Bugün 5 dakika', close: 'Kapat', next: 'Sonraki', back: 'Geri', finish: 'Bitir', step: (a, b) => `${a} / ${b}`,
     kind: { ayah: 'Günün ayeti', hadith: 'Günün hadisi', dhikr: 'Günün zikri' },
-    tap: 'Saymak için dokunun', endTitle: 'Bugünlük bu kadar yeter', endText: 'Bir ayet, bir hadis ve bir zikir — bugünün payı tamamlandı. Allah kabul etsin.', endClose: 'Kapat',
+    tap: 'Saymak için dokunun', endTitle: 'Bugünlük bu kadar yeter', endText: 'Bir ayet, bir hadis ve bir zikir — bugünün payı tamamlandı. Allah kabul etsin.', endTextNoHadith: 'Bir ayet ve bir zikir — bugünün payı tamamlandı. Allah kabul etsin.', endClose: 'Kapat',
   },
 }
 const KINDS = ['ayah', 'hadith', 'dhikr']
@@ -59,8 +59,9 @@ export default function DayStories({ items, lang, trLang = lang, count, target, 
   const headRef = useRef(null)
   const bodyRef = useRef(null)
   const [i, setI] = useState(0)
-  // Hansı elementlər var — açılış anında (hədis chunk-ı yüklənməyibsə o addım yoxdur)
-  const [kinds] = useState(() => KINDS.filter((k) => items[k]))
+  // Hansı elementlər var — açılış anında (hədis chunk-ı yüklənməyibsə o addım yoxdur).
+  // 2026-12-24: bu dildə tərcüməsi olmayan hədis addımı da yoxdur (ərəbcədən başqa dildə mətn şərtdir)
+  const [kinds] = useState(() => KINDS.filter((k) => items[k] && (k !== 'hadith' || lang === 'ar' || items[k].text)))
   const end = i >= kinds.length
   const kind = kinds[i]
   const it = end ? null : items[kind]
@@ -100,7 +101,7 @@ export default function DayStories({ items, lang, trLang = lang, count, target, 
           <div className="dst__end" data-testid="five-end">
             <span className="dst__end-ic" aria-hidden="true"><Icon name="moonStar" size={34} /></span>
             <h2 id="dst-ttl" ref={headRef} tabIndex={-1} className="dst__end-ttl">{t.endTitle}</h2>
-            <p className="dst__end-tx">{t.endText}</p>
+            <p className="dst__end-tx">{kinds.includes('hadith') ? t.endText : t.endTextNoHadith}</p>
             <button type="button" className="ui-btn ui-btn--primary" onClick={onClose} data-testid="five-close">{t.endClose}</button>
           </div>
         ) : (
@@ -111,9 +112,8 @@ export default function DayStories({ items, lang, trLang = lang, count, target, 
             {it.name && kind === 'dhikr' && <p className="dst__sub">{it.name}</p>}
             {it.text && <p className="dst__tx">{it.text}</p>}
             {it.source && <p className="dst__src">— {localizeSource(it.source, lang)}</p>}
-            {kind === 'hadith' && lang !== 'ar' && it.he && (it.text
-              ? <HeCredit lang={lang} trLang={trLang} id={it.he} className="dst__credit" />
-              : <HeNone lang={lang} className="dst__credit" />)}
+            {kind === 'hadith' && lang !== 'ar' && it.he && it.text && (
+              <HeCredit lang={lang} trLang={trLang} id={it.he} className="dst__credit" />)}
             {kind === 'ayah' && <AyahAudio refText={it.source} className="dst__listen" />}
             {kind === 'dhikr' && (
               <button type="button" className="dst__tap" onClick={onTap} data-testid="five-tap">

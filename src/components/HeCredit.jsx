@@ -4,7 +4,7 @@
 import { pickUi } from '../utils/uiText'
 import { HE_CREDIT, heUrl, heVersion } from '../utils/heCredit'
 import { splitHadithAr, dropMatnMarkers, noteText } from '../utils/hadithMatn'
-import { hadithTr, mtLabel, mtLabelLang } from '../utils/hadithMt'
+import { hadithTr, hasOwnTr, mtLabel, mtLabelLang } from '../utils/hadithMt'
 import '../styles/HeCredit.css'
 
 export function HeCredit({ lang, trLang, id, className = '' }) {
@@ -33,21 +33,21 @@ export function MtLabel({ l, className = '' }) {
 
 /**
  * Hədisin tərcüməsi (saytın hədis məlumatından və ya hadithSnippets-dən) + istinad; HE yoxdursa AI tərcüməsi etiketlə
- * (utils/hadithMt.js); heç biri yoxdursa qeyd. h.text / h.mt — sətir (cari dil) və ya { az, en, ru, tr }; h.he —
- * HadeethEnc id. Ərəb dilində heç nə göstərilmir.
+ * (utils/hadithMt.js). h.text / h.mt — sətir (cari dil) və ya { az, en, ru, tr }; h.he — HadeethEnc id.
+ * Ərəb dilində heç nə göstərilmir. trLang — saytın real dili (əlavə dildə siteLang; susmaya görə lang).
+ * 2026-12-24 (sahibin qərarı): həmin dildə ÖZ tərcüməsi yoxdursa (hasOwnTr) heç nə göstərilmir — nə "tərcümə yoxdur"
+ * qeydi, nə başqa dilin tərcüməsi. Çağıran tərəf bütöv hədis blokunu da gizlətməlidir (ərəbcə mətn tək qalmasın).
  */
-export function HadithTr({ h, lang, trLang, className = '', noneClassName = '' }) {
-  if (!h || lang === 'ar') return null
+export function HadithTr({ h, lang, trLang, className = '' }) {
+  if (!h || lang === 'ar' || !hasOwnTr(h, lang, trLang)) return null
   const tr = hadithTr(h, lang, trLang)
-  if (tr) {
-    return (
-      <>
-        <p className={className} lang={tr.lang} dir="auto">{tr.text}</p>
-        {tr.kind === 'he' ? <HeCredit lang={lang} trLang={tr.lang} id={tr.he} /> : <MtLabel l={tr.lang} />}
-      </>
-    )
-  }
-  return <HeNone lang={lang} className={noneClassName} />
+  if (!tr) return null
+  return (
+    <>
+      <p className={className} lang={tr.lang} dir="auto">{tr.text}</p>
+      {tr.kind === 'he' ? <HeCredit lang={lang} trLang={tr.lang} id={tr.he} /> : <MtLabel l={tr.lang} />}
+    </>
+  )
 }
 
 /**

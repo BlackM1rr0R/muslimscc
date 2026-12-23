@@ -118,6 +118,24 @@ export function kitFor(key, variant = 0, nAyah = 61) {
   }
 }
 
+/**
+ * Dəstin hədisi (2026-12-24, sahibin qərarı: tərcüməsi olmayan hədis göstərilmir).
+ * nawawi — "virtual:nawawi-home/<dil>" siyahısı; n — kitFor-un hədisi (Nəvəvi n); ok — bu dildə göstərilə bilərmi.
+ * n uyğun deyilsə HALAQA_HADITH_NS sırası ilə ondan sonrakı ilk uyğun hədis (eyni həftə → eyni hədis); yoxdursa null.
+ */
+export function halaqaHadith(nawawi, n, ok = () => true) {
+  const list = Array.isArray(nawawi) ? nawawi : []
+  const byN = (x) => list.find((h) => h && h.n === x) || null
+  const own = byN(n)
+  if (own && ok(own)) return own
+  const start = HALAQA_HADITH_NS.indexOf(n)
+  for (let k = 1; k <= HALAQA_HADITH_NS.length; k++) {
+    const h = byN(HALAQA_HADITH_NS[(Math.max(start, 0) + k) % HALAQA_HADITH_NS.length])
+    if (h && ok(h)) return h
+  }
+  return null
+}
+
 /** URL parametrləri (?week=2026-W48&v=2) → { week?, v? } */
 export function readParams(search) {
   let q

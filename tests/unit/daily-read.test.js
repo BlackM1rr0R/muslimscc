@@ -10,7 +10,7 @@ import { DUAS_DATA } from '../../src/data/duas.js'
 import { NAWAWI_40 } from '../../src/data/nawawi40.js'
 import { DHIKRS } from '../../src/data/dhikr.js'
 import { buildDailyPools, localizeDailyPools, POOL_LANGS } from '../../src/utils/dailyPools.js'
-import { buildDailyRead, buildDailyItems, dayNumber, dailyIndex, nawawiOfDay } from '../../src/utils/dailyItems.js'
+import { buildDailyRead, buildDailyItems, dayNumber, dailyIndex, nawawiOfDay, smallOfDay, DAILY_KINDS } from '../../src/utils/dailyItems.js'
 import { sessionCount, nextSession, readSession, writeSession, SESSION_KEY } from '../../src/utils/dhikrSession.js'
 
 const FULL = buildDailyPools(QUOTES, DUAS_DATA)
@@ -21,6 +21,15 @@ const nawawiHome = (lang) => NAWAWI_40.map((h) => {
   return { n: h.n, he: h.he, ar: h.ar, title: own(h.title) || h.title?.ar, text: lang === 'ar' ? undefined : own(h.text), src: h.src?.[lang] ?? h.src?.en }
 })
 const DAY = dayNumber(new Date(2026, 11, 11))
+// Günün Nəvəvi hədisi bu dildə: day % 42; tərcüməsi yoxdursa (ərəbcədən başqa) — ondan sonrakı ilk tərcüməli hədis
+const nawawiFor = (lang, d) => {
+  const i = dailyIndex(NAWAWI_40.length, d)
+  for (let k = 0; k < NAWAWI_40.length; k++) {
+    const h = NAWAWI_40[(i + k) % NAWAWI_40.length]
+    if (lang === 'ar' || h.text?.[lang]) return h
+  }
+  return null
+}
 
 describe('günün indeksi', () => {
   it('dayNumber — yerli təqvim günü; günün içində dəyişmir', () => {
@@ -52,12 +61,14 @@ describe('buildDailyRead — mənbələr', () => {
         // ayə və dua — günün zolağı ilə eyni element (eyni hovuz, eyni sürüşmə)
         expect(r.ayah.ar).toBe(FULL.AYAH_POOL[dailyIndex(FULL.AYAH_POOL.length, d)].ar)
         expect(r.dua.ar).toBe(FULL.DUA_POOL[dailyIndex(FULL.DUA_POOL.length, d, 2)].ar)
-        // hədis — Nəvəvi (HomeToday-dakı qayda: day % 42), mənbəsi və nömrəsi ilə
-        const h = NAWAWI_40[dailyIndex(NAWAWI_40.length, d)]
+        // hədis — Nəvəvi (HomeToday-dakı qayda: day % 42), mənbəsi və nömrəsi ilə; 2026-12-24: tərcüməsiz hədis
+        // göstərilmir — ərəbcədən başqa dildə mətn həmişə var (tərcüməsiz gün → növbəti tərcüməli hədis)
+        const h = nawawiFor(lang, d)
         expect(r.hadith.n).toBe(h.n)
         expect(r.hadith.ar).toBe(h.ar)
         expect(r.hadith.source).toBe(h.src[lang] ?? h.src.en)
-        expect(r.hadith.text).toBe(lang === 'ar' ? '' : (h.text[lang] || ''))
+        expect(r.hadith.text).toBe(lang === 'ar' ? '' : h.text[lang])
+        if (lang !== 'ar') expect(r.hadith.text, `${lang} ${d} hadith.text`).toBeTruthy()
         expect(r.hadith.he).toBe(h.he)
         // zikr — DHIKRS, indeks və hədəf ilə (sayğac üçün)
         const zi = dailyIndex(DHIKRS.length, d, 3)
@@ -74,12 +85,50 @@ describe('buildDailyRead — mənbələr', () => {
     }
   })
 
-  it('o gün hər dildə eyni element (yalnız tərcümə dəyişir)', () => {
-    const ar = (lang) => {
-      const r = buildDailyRead(lang, DAY, null, localizeDailyPools(FULL, lang), nawawiHome(lang))
-      return ['ayah', 'hadith', 'dua', 'dhikr'].map((k) => r[k].ar)
+  it('o gün hər dildə eyni element (yalnız tərcümə dəyişir; hədis — o dildə tərcüməsi yoxdursa növbəti)', () => {
+    const ar = (lang, d) => {
+      const r = buildDailyRead(lang, d, null, localizeDailyPools(FULL, lang), nawawiHome(lang))
+      return ['ayah', 'dua', 'dhikr'].map((k) => r[k].ar)
     }
-    for (const lang of POOL_LANGS) expect(ar(lang)).toEqual(ar('az'))
+    for (let d = DAY; d < DAY + 42; d++) {
+      for (const lang of POOL_LANGS) {
+        expect(ar(lang, d)).toEqual(ar('az', d))
+        const r = buildDailyRead(lang, d, null, localizeDailyPools(FULL, lang), nawawiHome(lang))
+        const want = NAWAWI_40[dailyIndex(NAWAWI_40.length, d)]
+        // tərcüməsi olan gün — hamıda eyni hədis
+        if (lang === 'ar' || want.text?.[lang]) expect(r.hadith.n, `${lang} ${d}`).toBe(want.n)
+        else expect(r.hadith.n, `${lang} ${d}`).not.toBe(want.n)
+      }
+    }
+  })
+
+  it('tərcüməsiz hədis seçilmir; heç biri yoxdursa (əlavə dil: nawawi = []) hədis null', () => {
+    const nw = nawawiHome('az')
+    const missing = nw.filter((h) => !h.text).map((h) => h.n)
+    expect(missing.length).toBeGreaterThan(0)
+    for (let d = DAY; d < DAY + 84; d++) {
+      const r = buildDailyRead('az', d, null, localizeDailyPools(FULL, 'az'), nw)
+      expect(missing).not.toContain(r.hadith.n)
+    }
+    expect(buildDailyRead('en', DAY, null, localizeDailyPools(FULL, 'en'), []).hadith).toBeNull()
+    expect(buildDailyRead('en', DAY, null, localizeDailyPools(FULL, 'en'), nw.map((h) => ({ ...h, text: '' }))).hadith).toBeNull()
+    // ərəbcədə tərcümə şərt deyil
+    expect(buildDailyRead('ar', DAY, null, localizeDailyPools(FULL, 'ar'), nawawiHome('ar')).hadith).toBeTruthy()
+    // nawawiOfDay: ok — irəli addımlayır, dairəvi
+    const list = [{ n: 1 }, { n: 2, ok: 1 }, { n: 3 }]
+    expect(nawawiOfDay(list, 0, (h) => h.ok).n).toBe(2)
+    expect(nawawiOfDay(list, 2, (h) => h.ok).n).toBe(2)
+    expect(nawawiOfDay(list, 2, () => false)).toBeNull()
+    expect(nawawiOfDay(list, 2).n).toBe(3)
+  })
+
+  it('«kiçik addım»: hədis kartı gizlidirsə yalnız görünən kartlardan', () => {
+    const three = DAILY_KINDS.filter((k) => k !== 'hadith')
+    for (let d = DAY; d < DAY + 12; d++) {
+      expect(DAILY_KINDS).toContain(smallOfDay(d))
+      expect(smallOfDay(d)).toBe(smallOfDay(d, DAILY_KINDS))
+      expect(three).toContain(smallOfDay(d, three))
+    }
   })
 
   it('növbəti gün — başqa dördlük', () => {

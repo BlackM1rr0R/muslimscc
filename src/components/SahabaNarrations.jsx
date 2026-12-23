@@ -10,7 +10,9 @@
 // ═══════════════════════════════════════════════════════
 import { useEffect, useMemo, useState } from 'react'
 import { hadithIdsBySahaba } from '../utils/hadithFull'
-import { loadHadithData, peekHadithData } from '../utils/hadithData'
+import { loadHadithData, peekHadithData, hadithLangOf } from '../utils/hadithData'
+import { hasOwnTr } from '../utils/hadithMt'
+import { useLang } from '../contexts/LangContext'
 import { localizeSource } from '../utils/sourceNames'
 import { shortMatn } from '../utils/hadithMatn'
 import { HadithTr } from './HeCredit'
@@ -34,21 +36,24 @@ const PAGE_IDS = new Set(HADITH_IDS.map(String))
 
 export default function SahabaNarrations({ slug, lang }) {
   const u = pickUi(T, lang, 'en')
+  // Tərcümənin dili — saytın real dili (əlavə dildə lang interfeys dilidir — ingiliscə)
+  const trLang = hadithLangOf(useLang()?.siteLang || lang)
   const ids = useMemo(() => hadithIdsBySahaba(slug), [slug])
-  const [data, setData] = useState(() => peekHadithData(lang))
+  const [data, setData] = useState(() => peekHadithData(trLang))
   const [all, setAll] = useState(false)
   const nav = useNavigate()
   useEffect(() => {
     if (!ids.length) return undefined
     let live = true
-    loadHadithData(lang).then(d => { if (live) setData(d) }).catch(() => { /* bölmə sadəcə görünmür */ })
+    loadHadithData(trLang).then(d => { if (live) setData(d) }).catch(() => { /* bölmə sadəcə görünmür */ })
     return () => { live = false }
-  }, [ids.length, lang])
+  }, [ids.length, trLang])
+  // 2026-12-24: yalnız bu dildə öz tərcüməsi olan rəvayətlər (heç biri yoxdursa bölmə, başlığı ilə, görünmür)
   const items = useMemo(() => {
     if (!data) return []
     const want = new Set(ids)
-    return data.list.filter(h => want.has(Number(h.id)))
-  }, [data, ids])
+    return data.list.filter(h => want.has(Number(h.id)) && hasOwnTr(h, lang, trLang))
+  }, [data, ids, lang, trLang])
   if (!ids.length || !items.length) return null
   const shown = all ? items : items.slice(0, FIRST)
   return (
@@ -61,7 +66,7 @@ export default function SahabaNarrations({ slug, lang }) {
           return (
             <li key={h.id} className="ui-quote sp-quote sp-narr__item">
               <p className="ui-quote__ar ui-arabic sp-quote__ar" lang="ar" dir="rtl">{shortMatn(h)}</p>
-              <HadithTr h={h} lang={lang} className="sp-quote__text" />
+              <HadithTr h={h} lang={lang} trLang={trLang} className="sp-quote__text" />
               <p className="ui-quote__src sp-narr__src">
                 — {localizeSource(h.source, lang)}
                 {href && (

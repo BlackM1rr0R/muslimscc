@@ -133,7 +133,7 @@ describe('hədis tərcümələri — yalnız HadeethEnc.com', () => {
     }
   })
 
-  it('HadithTr: tərcümə + istinad (data-he, hadeethenc.com keçidi, versiya); tərcümə yoxdursa qeyd; ərəbcə heç nə', () => {
+  it('HadithTr: tərcümə + istinad (data-he, hadeethenc.com keçidi, versiya); tərcümə yoxdursa heç nə; ərəbcə heç nə', () => {
     const h = HADITHS.en.find((x) => x.text && x.he)
     const html = renderToStaticMarkup(createElement(HadithTr, { h, lang: 'en' }))
     expect(html).toContain('data-testid="he-credit"')
@@ -141,12 +141,11 @@ describe('hədis tərcümələri — yalnız HadeethEnc.com', () => {
     expect(html).toContain(heUrl('en', h.he).replace(/&/g, '&amp;'))
     expect(html).toContain(HE_CREDIT.en.by)
     expect(html).toContain(HADITH_HE_VERSION.en)
-    const none = renderToStaticMarkup(createElement(HadithTr, { h: { ...h, he: undefined }, lang: 'az' }))
-    expect(none).toContain('data-testid="he-none"')
-    expect(none).toContain(HE_CREDIT.az.none)
-    expect(none).not.toContain('he-credit')
+    // 2026-12-24 (sahibin qərarı): tərcümə yoxdursa nə tərcümə, nə "lisenziyalı tərcümə yoxdur" qeydi (blok gizlənir)
+    const none = renderToStaticMarkup(createElement(HadithTr, { h: { ...h, he: undefined, mt: undefined }, lang: 'az' }))
+    expect(none).toBe('')
     // Tərcümə ərəb mətninin eynisidirsə — tərcümə sayılmır
-    expect(renderToStaticMarkup(createElement(HadithTr, { h: { ...h, text: h.ar }, lang: 'en' }))).toContain('he-none')
+    expect(renderToStaticMarkup(createElement(HadithTr, { h: { ...h, text: h.ar, mt: undefined }, lang: 'en' }))).toBe('')
     expect(renderToStaticMarkup(createElement(HadithTr, { h, lang: 'ar' }))).toBe('')
     // Snippet: { text: { az, en, … } }
     const s = Object.values(HADITH_SNIPPETS).find((x) => x.he && x.text && x.text.ru)

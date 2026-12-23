@@ -1,7 +1,7 @@
 import { useLang } from '../contexts/LangContext'
 import { brandName } from '../config/brand'
 import HeroOrnament from '../components/HeroOrnament'
-import { VerseCard, HadithCard } from '../components/VirtueCards'
+import { VerseCard, HadithCard, hadithCardShown } from '../components/VirtueCards'
 import { HADITH_SNIPPETS as S } from '../data/hadithSnippets'
 import '../styles/DonatePage.css'
 import '../styles/ToolsMotion.css'
@@ -199,7 +199,9 @@ const DN3 = {
 const P = (o, lang) => (o && (pickUi(o, lang, 'en') || o.az)) || ''
 
 export default function DonatePage({ setPage }) {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
+  // «Bir ayə və dörd hədis» sətri yalnız dörd hədisin hamısı bu dildə tərcüməsi ilə göstərilirsə (2026-12-24)
+  const allVirtues = CHARITY_HADITHS.every(h => hadithCardShown(h, lang, siteLang))
   const t = pickUi(LABELS, lang, 'en')
   const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   const navigate = useNavigate()
@@ -319,7 +321,7 @@ export default function DonatePage({ setPage }) {
           <div className="ui-section-head" data-reveal>
             <span className="ui-eyebrow">{t.eyebrow}</span>
             <h2 id="dn-virtues-title" className="ui-title">{t.virtues}</h2>
-            <p className="ui-lead">{P(DN3.virtuesLead, lang)}</p>
+            {allVirtues && <p className="ui-lead">{P(DN3.virtuesLead, lang)}</p>}
           </div>
           <div className="dn-vlist" data-reveal="stagger">
             <VerseCard verseRef={CHARITY_VERSE} lang={lang} />

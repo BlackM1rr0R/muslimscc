@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import SahabaNarrations from '../components/SahabaNarrations'
 // Profil hədislərinin tərcüməsi: HadeethEnc (istinadla) və ya AI (etiketlə) — data/sahabaHadiths.js
 import { HadithTr } from '../components/HeCredit'
-import { MT_LANGS } from '../utils/hadithMt'
+import { hasOwnTr } from '../utils/hadithMt'
 import HeroOrnament from '../components/HeroOrnament'
 import { useLang } from '../contexts/LangContext'
 import { localizeSource } from '../utils/sourceNames'
@@ -140,28 +140,30 @@ function ruPlural(n, one, few, many) {
 // Hero-dakı "5 fakt · 3 hədis · 2 mənbə" sətri — say ilə isim uzlaşması.
 // Əvvəl ru-da həmişə "фактов/хадисов/источников" ("1 источников"), en-də
 // "1 sources", ar-da həmişə cəm forma ("1 مصادر") yazılırdı.
+// 2026-12-24: hədis / mənbə sayı 0-dırsa (bu dildə tərcüməsi olan hədis yoxdur) həmin hissə yazılmır
 function heroMeta(lang, f, h, src, L) {
+  const join = (parts) => parts.filter(Boolean).join(' · ')
   if (lang === 'ru') {
-    return [
+    return join([
       `${f} ${ruPlural(f, 'факт', 'факта', 'фактов')}`,
-      `${h} ${ruPlural(h, 'хадис', 'хадиса', 'хадисов')}`,
-      `${src} ${ruPlural(src, 'источник', 'источника', 'источников')}`,
-    ].join(' · ')
+      h > 0 && `${h} ${ruPlural(h, 'хадис', 'хадиса', 'хадисов')}`,
+      src > 0 && `${src} ${ruPlural(src, 'источник', 'источника', 'источников')}`,
+    ])
   }
   if (lang === 'en') {
     // txt — əlavə dillərdə bütöv ifadə lüğətlə tərcümə olunur (extract-ui-strings txt(...) arqumentini də toplayır)
-    return [txt(f === 1 ? '1 fact' : `${f} facts`), txt(h === 1 ? '1 hadith' : `${h} hadiths`), txt(src === 1 ? '1 source' : `${src} sources`)].join(' · ')
+    return join([txt(f === 1 ? '1 fact' : `${f} facts`), h > 0 && txt(h === 1 ? '1 hadith' : `${h} hadiths`), src > 0 && txt(src === 1 ? '1 source' : `${src} sources`)])
   }
   if (lang === 'ar') {
     // 1 → مفرد، 2 → مثنى، 3–10 → جمع، 11+ → مفرد منصوب
     const ar = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${many}`)
-    return [
+    return join([
       ar(f, 'حقيقة واحدة', 'حقيقتان', 'حقائق', 'حقيقةً'),
-      ar(h, 'حديث واحد', 'حديثان', 'أحاديث', 'حديثًا'),
-      ar(src, 'مصدر واحد', 'مصدران', 'مصادر', 'مصدرًا'),
-    ].join(' · ')
+      h > 0 && ar(h, 'حديث واحد', 'حديثان', 'أحاديث', 'حديثًا'),
+      src > 0 && ar(src, 'مصدر واحد', 'مصدران', 'مصادر', 'مصدرًا'),
+    ])
   }
-  return `${f} ${L.nFacts} · ${h} ${L.nHadiths} · ${src} ${L.nSources}`
+  return join([`${f} ${L.nFacts}`, h > 0 && `${h} ${L.nHadiths}`, src > 0 && `${src} ${L.nSources}`])
 }
 
 function arYears(n) {
@@ -181,7 +183,6 @@ const pick = (obj, lang) => (obj && (pickUi(obj, lang, 'en'))) || ''
 // Profilin ünvanı: /sahaba/<slug> ("Abu Bakr as-Siddiq" → abu-bakr-as-siddiq).
 // Köhnə /sahaba?id=<slug|rəqəm> keçidlərini App.jsx yeni ünvana çevirir.
 const BY_SLUG = new Map(SAHABA.map(s => [slugOf(s), s]))
-const TOTAL_HADITHS = SAHABA.reduce((n, s) => n + s.hadiths.length, 0)
 // Qrafik: vəfat ilinə görə sıralanmış (eyni ildə — siyahı sırası)
 const BY_DEATH = SAHABA.filter(s => SAHABA_DEATH[slugOf(s)])
   .sort((a, b) => SAHABA_DEATH[slugOf(a)].h - SAHABA_DEATH[slugOf(b)].h)
@@ -296,14 +297,16 @@ function glanceOf(s, lang, L) {
   return rows
 }
 
-// Hədis tərcüməsinin dili: 44 əlavə dildə ingiliscə (HE en və ya AI en, ingiliscə etiketlə) — hədis kitabxanası kimi
-const trLangOf = (lang) => (MT_LANGS.includes(lang) ? lang : 'en')
+// Hədis tərcüməsinin dili — saytın real dili (trL = siteLang; əlavə dildə lang interfeys dilidir).
+// 2026-12-24 (sahibin qərarı): profil yalnız bu dildə öz tərcüməsi olan hədisləri göstərir (HE və ya etiketli AI);
+// başqa dilin tərcüməsinə (məs. /de-də ingiliscə) düşülmür. Saylar, mənbələr, içindəkilər də buna görədir.
+const shownHadiths = (s, lang, trL) => s.hadiths.filter(h => hasOwnTr(h, lang, trL || lang))
 
-// Mənbələr: hədislərin mənbəyi əsər üzrə qruplaşdırılır ("Buxari — 3654, 3093")
+// Mənbələr: göstərilən hədislərin mənbəyi əsər üzrə qruplaşdırılır ("Buxari — 3654, 3093")
 const sourceText = (h, lang) => (typeof h.source === 'object' ? pick(h.source, lang) : localizeSource(h.source, lang))
-function sourcesOf(s, lang) {
+function sourcesOf(hadiths, lang) {
   const map = new Map()
-  for (const h of s.hadiths) {
+  for (const h of hadiths) {
     const label = sourceText(h, lang)
     const m = /^(.*?)[\s,]+(\d[\d/:-]*)$/.exec(label)
     const name = m ? m[1] : label
@@ -371,7 +374,11 @@ function withTransition(update, fromEl, slug) {
 }
 
 export default function SahabePage() {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
+  const trL = siteLang || lang
+  // Hər səhabənin bu dildə göstərilən hədis sayı (kart, hero statistikası)
+  const hadithCount = useMemo(() => new Map(SAHABA.map(s => [s.id, shownHadiths(s, lang, trL).length])), [lang, trL])
+  const totalHadiths = useMemo(() => [...hadithCount.values()].reduce((a, b) => a + b, 0), [hadithCount])
   const L = pickUi(LABELS, lang, 'en')
   const isAr = lang === 'ar'
   const location = useLocation()
@@ -455,7 +462,7 @@ export default function SahabePage() {
   }
 
   if (selected) {
-    return <Profile key={selected.id} s={selected} L={L} lang={lang} isAr={isAr} onBack={backToList} onSibling={goSibling}
+    return <Profile key={selected.id} s={selected} L={L} lang={lang} trL={trL} isAr={isAr} onBack={backToList} onSibling={goSibling}
       starOn={star.has(slugOf(selected))} onStar={() => star.toggle(slugOf(selected))} starLabel={X.favAdd} />
   }
 
@@ -476,7 +483,7 @@ export default function SahabePage() {
             <li><b className="ui-num">{SAHABA.length}</b><span>{L.statCompanions}</span></li>
             <li><b className="ui-num">{counts.caliphs}</b><span>{L.statCaliphs}</span></li>
             <li><b className="ui-num">{counts.women}</b><span>{L.statWomen}</span></li>
-            <li><b className="ui-num">{TOTAL_HADITHS}</b><span>{L.statHadiths}</span></li>
+            {totalHadiths > 0 && <li><b className="ui-num">{totalHadiths}</b><span>{L.statHadiths}</span></li>}
             <li className="sahabe-hero__jump"><a className="ui-link" href="#sp-timeline" onClick={(e) => { e.preventDefault(); document.getElementById('sp-timeline')?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' }) }}>
               <Icon name="history" size={16} /> {L.toTimeline} <Icon name="arrowDown" size={14} />
             </a></li>
@@ -559,7 +566,8 @@ export default function SahabePage() {
                         <span className="sahabe-card-line">{line}</span>
                       </span>
                       <span className="sahabe-card-foot">
-                        <span className="sahabe-card-meta"><Icon name="hadith" size={15} /> {L.hadithN(s.hadiths.length)}</span>
+                        {/* Bu dildə hədis yoxdursa say yazılmır (boş span qalır — «Oxu» sağda qalsın) */}
+                        <span className="sahabe-card-meta">{hadithCount.get(s.id) > 0 && <><Icon name="hadith" size={15} /> {L.hadithN(hadithCount.get(s.id))}</>}</span>
                         <span className="sahabe-card-read">{L.read} <Icon name="arrow" size={16} className="ui-link__arrow ui-flip-rtl" /></span>
                       </span>
                       <Icon name="chevron" size={18} className="sahabe-card-chev ui-flip-rtl" />
@@ -647,26 +655,27 @@ export default function SahabePage() {
    Hədislər → Mənbələr → Əvvəlki / Növbəti. Geniş ekranda yan tərəfdə
    yapışqan "İçindəkilər" (aktiv bölmə vurğulanır).
    ══════════════════════════════════════════════════════════════════ */
-function Profile({ s, L, lang, isAr, onBack, onSibling, starOn, onStar, starLabel }) {
+function Profile({ s, L, lang, trL, isAr, onBack, onSibling, starOn, onStar, starLabel }) {
   const n = pick(s.name, lang)
   const slug = slugOf(s)
   // v7.4: profil oxundu — səhabə kartı albuma düşür (yalnız bu cihazda)
   useEffect(() => { import('../utils/sahabaAlbum').then(m => m.markSahabaSeen(slug)).catch(() => {}) }, [slug])
   const { summary, blocks } = proseOf(s, lang)
   const glance = glanceOf(s, lang, L)
-  const sources = sourcesOf(s, lang)
+  const hadiths = useMemo(() => shownHadiths(s, lang, trL), [s, lang, trL])
+  const sources = sourcesOf(hadiths, lang)
   const idx = SAHABA.indexOf(s)
   const prev = idx > 0 ? SAHABA[idx - 1] : null
   const next = idx < SAHABA.length - 1 ? SAHABA[idx + 1] : null
-  const [featured, ...restHadiths] = s.hadiths
+  const [featured, ...restHadiths] = hadiths
   const [morph] = useState(() => morphing)
 
   const sections = [
     { id: 'sp-glance', label: L.glance, icon: 'info' },
     blocks.length ? { id: 'sp-life', label: L.bio, icon: 'user' } : null,
     { id: 'sp-facts', label: L.facts, icon: 'bulb' },
-    { id: 'sp-hadiths', label: L.hadiths, icon: 'hadith' },
-    { id: 'sp-sources', label: L.sources, icon: 'books' },
+    hadiths.length ? { id: 'sp-hadiths', label: L.hadiths, icon: 'hadith' } : null,
+    sources.length ? { id: 'sp-sources', label: L.sources, icon: 'books' } : null,
   ].filter(Boolean)
 
   /* ── Aktiv bölmə (İçindəkilər vurğusu) ── */
@@ -770,7 +779,7 @@ function Profile({ s, L, lang, isAr, onBack, onSibling, starOn, onStar, starLabe
                 </button>
                 {onStar && <StarButton on={starOn} onToggle={onStar} label={starLabel} />}
                 <span className="sp-hero__meta ui-num">
-                  {heroMeta(lang, s.facts.length, s.hadiths.length, sources.length, L)}
+                  {heroMeta(lang, s.facts.length, hadiths.length, sources.length, L)}
                 </span>
               </div>
             </div>
@@ -846,15 +855,15 @@ function Profile({ s, L, lang, isAr, onBack, onSibling, starOn, onStar, starLabe
               </ol>
             </section>
 
-            {/* Hədislər — birincisi böyük, qalanları ui-quote siyahısı */}
-            <section id="sp-hadiths" className="sp-sec" aria-labelledby="sp-hadiths-h">
+            {/* Hədislər — birincisi böyük, qalanları ui-quote siyahısı (bu dildə tərcüməsi olan hədis yoxdursa bölmə yoxdur) */}
+            {featured && <section id="sp-hadiths" className="sp-sec" aria-labelledby="sp-hadiths-h">
               <h2 id="sp-hadiths-h" className="sp-sec__title" tabIndex={-1} data-reveal>{L.hadiths}</h2>
               {featured && (
                 <figure className="ui-quote sp-quote sp-quote--featured" data-reveal="blur">
                   <span className="sp-quote__num ui-num">{L.hadithLabel} 1</span>
                   <blockquote>
                     <p className="ui-quote__ar ui-arabic sp-quote__ar" lang="ar" dir="rtl">{featured.ar}</p>
-                    <HadithTr h={featured} lang={lang} trLang={trLangOf(lang)} className="ui-quote__text" />
+                    <HadithTr h={featured} lang={lang} trLang={trL} className="ui-quote__text" />
                   </blockquote>
                   <figcaption className="ui-quote__src">— {sourceText(featured, lang)}</figcaption>
                 </figure>
@@ -865,19 +874,19 @@ function Profile({ s, L, lang, isAr, onBack, onSibling, starOn, onStar, starLabe
                     <span className="sp-quote__num ui-num">{L.hadithLabel} {i + 2}</span>
                     <blockquote>
                       <p className="ui-quote__ar ui-arabic sp-quote__ar" lang="ar" dir="rtl">{h.ar}</p>
-                      <HadithTr h={h} lang={lang} trLang={trLangOf(lang)} className="sp-quote__text" />
+                      <HadithTr h={h} lang={lang} trLang={trL} className="sp-quote__text" />
                     </blockquote>
                     <figcaption className="ui-quote__src">— {sourceText(h, lang)}</figcaption>
                   </figure>
                 ))}
               </div>
-            </section>
+            </section>}
 
             {/* v6.9: saytdakı hədislərdən bu səhabənin rəvayətləri */}
             <SahabaNarrations slug={slug} lang={lang} />
 
-            {/* Mənbələr */}
-            <section id="sp-sources" className="sp-sec ui-card ui-card--sunken sp-sources" aria-labelledby="sp-sources-h">
+            {/* Mənbələr (göstərilən hədislərin) */}
+            {sources.length > 0 && <section id="sp-sources" className="sp-sec ui-card ui-card--sunken sp-sources" aria-labelledby="sp-sources-h">
               <h2 id="sp-sources-h" className="sp-sec__title" tabIndex={-1}>{L.sources}</h2>
               <p className="sp-sources__note">{L.sourcesNote}</p>
               <ul className="sp-sources__list" data-reveal="stagger-fade">
@@ -888,7 +897,7 @@ function Profile({ s, L, lang, isAr, onBack, onSibling, starOn, onStar, starLabe
                   </li>
                 ))}
               </ul>
-            </section>
+            </section>}
           </article>
         </div>
 

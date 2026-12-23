@@ -273,3 +273,37 @@ for (const theme of ['light', 'dark']) {
     }
   })
 }
+
+// 2026-12-24 (sahibin qərarı): tərcüməsi olmayan hədis göstərilmir. Nəvəvi tərcümələri 4 əsas dildədir — əlavə dildə
+// (/de) hədis kartı yoxdur (ingiliscəyə düşülmür): üç kart, «kiçik addım» görünən karta aparır, «5 dəqiqə» hədissiz
+test('əlavə dil (/de): hədis kartı yoxdur — üç kart, boş sütun və «tərcümə yoxdur» qeydi yoxdur', async ({ page, consoleProblems }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.clock.setFixedTime(DAY1)
+  await page.goto('/de')
+  await settle(page)
+  const b = block(page)
+  await expect(b).toBeVisible({ timeout: 15_000 })
+  for (const k of ['ayah', 'dua', 'dhikr']) await expect(b.getByTestId(`dr-${k}`).locator('p[lang="ar"]')).not.toBeEmpty()
+  await expect(b.getByTestId('dr-hadith')).toHaveCount(0)
+  await expect(b.locator('.hp-dr__item')).toHaveCount(3)
+  await expect(b.locator('.hp-dr__track')).toHaveClass(/hp-dr__track--3/)
+  await expect(b.getByTestId('he-none')).toHaveCount(0)
+  // üç kart bir sırada, bütün eni tutur (4-cü boş sütun yoxdur)
+  const track = await b.locator('.hp-dr__track').boundingBox()
+  const last = await b.getByTestId('dr-dhikr').boundingBox()
+  expect(Math.abs((last.x + last.width) - (track.x + track.width))).toBeLessThan(2)
+  // «kiçik addım» düyməsi mövcud karta aparır
+  await b.getByTestId('dr-small').click()
+  await expect(b.locator('.hp-dr__card--small')).toHaveCount(1)
+  // «5 dəqiqə»: ayə → zikr → son (hədis addımı yoxdur)
+  await b.getByTestId('dr-five').click()
+  const dlg = page.getByTestId('five-minutes')
+  await expect(dlg).toHaveAttribute('data-step', 'ayah')
+  await dlg.getByTestId('five-next').click()
+  await expect(dlg).toHaveAttribute('data-step', 'dhikr')
+  await dlg.getByTestId('five-next').click()
+  await expect(dlg).toHaveAttribute('data-step', 'end')
+  await dlg.getByTestId('five-close').click()
+  await expect(dlg).toHaveCount(0)
+  expectCleanConsole(consoleProblems)
+})

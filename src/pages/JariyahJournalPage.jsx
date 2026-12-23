@@ -24,6 +24,7 @@ import { pathFor } from '../seo/routes'
 import { HADITH_IDS } from '../seo/hadithIds'
 import { shortMatn } from '../utils/hadithMatn'
 import { HadithTr } from '../components/HeCredit'
+import { hasOwnTr } from '../utils/hadithMt'
 import { isPlainClick } from '../components/PageLink'
 import {
   readJariyah, saveJariyah, removeJariyah, onBehalfNames, localDay, findJariyahHadith,
@@ -121,7 +122,7 @@ const RELATED = [
 const EMPTY_FORM = { id: null, k: 'quran', d: '', on: '', no: '' }
 
 export default function JariyahJournalPage({ setPage }) {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
   const t = pickUi(T, lang, 'en')
   const navigate = useNavigate()
   const [data, setData] = useState({ v: 1, l: [] })
@@ -154,7 +155,7 @@ export default function JariyahJournalPage({ setPage }) {
   }, [])
 
   // Dil dəyişəndə hədis o dilin bazasından yenidən yüklənsin
-  useEffect(() => { setHadith({ open: false, status: 'idle', h: null }) }, [lang])
+  useEffect(() => { setHadith({ open: false, status: 'idle', h: null }) }, [lang, siteLang])
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
   const resetForm = () => setForm({ ...EMPTY_FORM, d: today })
@@ -189,10 +190,18 @@ export default function JariyahJournalPage({ setPage }) {
     if (hadith.h) { setHadith((h) => ({ ...h, open: true })); return }
     setHadith({ open: true, status: 'loading', h: null })
     try {
-      const { loadHadithData } = await import('../utils/hadithData')
-      const d = await loadHadithData(lang)
+      const { loadHadithData, hadithLangOf } = await import('../utils/hadithData')
+      // Tərcümənin dili — saytın real dili (əlavə dildə interfeys ingiliscədir)
+      const trLang = hadithLangOf(siteLang || lang)
+      const d = await loadHadithData(trLang)
       const found = findJariyahHadith(d.list)
-      setHadith({ open: true, status: found ? 'ok' : 'error', h: found })
+      // 2026-12-24: bu dildə öz tərcüməsi yoxdursa hədis bloku (düyməsi ilə) gizlənir; fokus formaya keçir
+      if (!found || !hasOwnTr(found.h, lang, trLang)) {
+        setHadith({ open: false, status: 'none', h: null })
+        requestAnimationFrame(() => formRef.current?.querySelector('input[type="radio"]:checked')?.focus({ preventScroll: true }))
+        return
+      }
+      setHadith({ open: true, status: 'ok', h: found, trLang })
     } catch {
       setHadith({ open: true, status: 'error', h: null })
     }
@@ -220,7 +229,7 @@ export default function JariyahJournalPage({ setPage }) {
 
       <section className="ui-section ui-section--tight">
         <div className="ui-container ui-container--narrow jrj-main">
-          <div className="jrj-hadith">
+          {hadith.status !== 'none' && <div className="jrj-hadith">
             <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" aria-expanded={hadith.open} aria-controls="jrj-hadith-box" onClick={toggleHadith}>
               <Icon name="hadith" size={16} className="ui-btn__icon" /> {hadith.open ? t.hadithHide : t.hadithBtn}
             </button>
@@ -232,8 +241,8 @@ export default function JariyahJournalPage({ setPage }) {
                   <blockquote>
                     {/* Ərəbcə yalnız tam mətndirsə (kəsik nüsxə heç bir dildə, ərəbcədə də göstərilmir — "Tam hədis" linki qalır) */}
                     {hadith.h.fullAr && <p className="ui-quote__ar ui-arabic" lang="ar" dir="rtl">{shortMatn(hadith.h.h)}</p>}
-                    {/* Tərcümə yalnız HadeethEnc.com-dan (istinadla); yoxdursa qeyd */}
-                    <HadithTr h={hadith.h.h} lang={lang} className="ui-quote__text" />
+                    {/* Tərcümə — HadeethEnc.com (istinadla) və ya etiketli AI tərcüməsi, yalnız bu dildə */}
+                    <HadithTr h={hadith.h.h} lang={lang} trLang={hadith.trLang} className="ui-quote__text" />
                   </blockquote>
                   <figcaption className="ui-quote__src">
                     — {localizeSource(hadith.h.h.source, lang)} · {GRADE_SAHIH[lang] || GRADE_SAHIH.en}
@@ -245,7 +254,7 @@ export default function JariyahJournalPage({ setPage }) {
                 </figure>
               )}
             </div>
-          </div>
+          </div>}
 
           <form ref={formRef} className="ui-card jrj-form" onSubmit={submit} aria-labelledby="jrj-form-title" noValidate>
             <h2 className="ui-title ui-title--sm" id="jrj-form-title">{editing ? t.editTitle : t.addTitle}</h2>

@@ -36,7 +36,7 @@ function linkFrom(node) {
 }
 
 export default function LinkPreviewHost() {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
   const [st, setSt] = useState(null)   // { target, rect, mode, key }
   const cur = useRef(null)             // açıq kartın keçidi
   const timers = useRef({ open: 0, close: 0, press: 0 })
@@ -164,7 +164,7 @@ export default function LinkPreviewHost() {
   if (!st) return null
   return (
     <Suspense fallback={null}>
-      <LinkPreviewCard id={CARD_ID} lang={lang} target={st.target} rect={st.rect} mode={st.mode} key={st.key} />
+      <LinkPreviewCard id={CARD_ID} lang={lang} siteLang={siteLang} target={st.target} rect={st.rect} mode={st.mode} key={st.key} />
     </Suspense>
   )
 }

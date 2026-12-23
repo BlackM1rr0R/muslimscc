@@ -21,6 +21,8 @@ import { asrOfLoc } from '../../utils/madhab'
 // Hədis mətni UI obyektindən kənarda — əlavə dillərdə lüğətlə tərcümə olunmur (src/data/asrHadith.js, avtomatik)
 import { ASR_HADITH } from '../../data/asrHadith'
 import { HadithTr } from '../HeCredit'
+import { hasOwnTr } from '../../utils/hadithMt'
+import { useLang } from '../../contexts/LangContext'
 import '../../styles/AsrShadow.css'
 
 const T = {
@@ -90,6 +92,9 @@ const reduced = () => typeof window !== 'undefined' && (window.matchMedia?.('(pr
 
 export default function AsrShadow({ loc, lang = 'az', city = '', siteAsr }) {
   const t = pickUi(T, lang)
+  // 2026-12-24: hədis yalnız saytın dilində öz tərcüməsi varsa (əlavə dildə ingiliscəyə düşülmür; ərəbcədə — həmişə)
+  const trLang = useLang()?.siteLang || lang
+  const showHadith = hasOwnTr(ASR_HADITH, lang, trLang)
   const { lat, lng, tz } = loc || {}
   // J1: istifadəçinin məzhəb seçimi (utils/madhab) — cədvəlin əmsalı; həmin sətir vurğulanır
   const mine = asrOfLoc(loc)
@@ -207,14 +212,14 @@ export default function AsrShadow({ loc, lang = 'az', city = '', siteAsr }) {
           </>}
         </div>
       </div>
-      <figure className="ash__hadith">
+      {showHadith && <figure className="ash__hadith" data-testid="ash-hadith">
         <blockquote className="ui-arabic" lang="ar" dir="rtl">{ASR_HADITH.ar}</blockquote>
-        <HadithTr h={ASR_HADITH} lang={lang} trLang={['az', 'en', 'ru', 'tr'].includes(lang) ? lang : 'en'} />
+        <HadithTr h={ASR_HADITH} lang={lang} trLang={trLang} />
         <figcaption>
           <a href="https://sunnah.com/abudawud:393" target="_blank" rel="noopener noreferrer">{localizeSource('Əbu Davud 393', lang)}</a> · {t.grade} ·{' '}
           <a href="https://sunnah.com/tirmidhi:149" target="_blank" rel="noopener noreferrer">{localizeSource('Tirmizi 149', lang)}</a>
         </figcaption>
-      </figure>
+      </figure>}
       <p className="ash__note" data-testid="ash-noon">{t.noonNote}</p>
       <p className="ash__note" data-testid="ash-method" data-asr={mine}><Icon name="info" size={14} /> {mine === 2 ? t.methodH : t.method}</p>
     </div>

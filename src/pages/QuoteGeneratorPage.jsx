@@ -26,9 +26,9 @@ import { QUOTES as STATIC_QUOTES } from '../data/quotes'
 import { subscribeToQuotes } from '../data/adminContent'
 import { pickLang } from '../utils/pickLang'
 import { dedupeList, hadithKeys } from '../utils/uniqueHadiths'
-import { loadHadithData } from '../utils/hadithData'
+import { loadHadithData, hadithLangOf } from '../utils/hadithData'
 import { shortMatn } from '../utils/hadithMatn'
-import { hadithTr, mtLabel } from '../utils/hadithMt'
+import { hadithTr, hasOwnTr, mtLabel } from '../utils/hadithMt'
 import {
   TEMPLATES, FORMATS, DEFAULT_STYLE, templateById, formatById, mostlyArabic,
   renderPng, saveBlob, preopenWindow, canShareFile,
@@ -138,7 +138,9 @@ async function copyToClipboard(text) {
 
 /* ══════════════════════════════════════════════════════ */
 export default function QuoteGeneratorPage() {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
+  // Hədis tərcüməsinin dili — saytın real dili (əlavə dildə interfeys ingiliscədir)
+  const trLang = hadithLangOf(siteLang || lang)
   const t = pickUi(LABELS, lang)
   const g = pickUi(GUIDE, lang, 'en')
   const location = useLocation()
@@ -231,24 +233,26 @@ export default function QuoteGeneratorPage() {
     setAyahReq(r => ({ ref: `${p.s}:${p.a}`, n: (r?.n || 0) + 1 }))
   }, [ayahForm])
 
-  /* ── 3. Hədis (layihənin hədis bazası, cari dil) ── */
+  /* ── 3. Hədis (layihənin hədis bazası, saytın dili) ── */
+  // 2026-12-24: yalnız bu dildə öz tərcüməsi olan hədislər (siyahı, təsadüfi seçim, ?hadith= keçidi)
   const [hadithData, setHadithData] = useState(null)
   const [hadithId, setHadithId] = useState(initial.hadith)
   const needHadith = source === 'hadith'
   useEffect(() => {
     if (!needHadith) return undefined
     let alive = true
-    loadHadithData(lang).then(d => {
+    loadHadithData(trLang).then(d => {
       if (!alive) return
-      setHadithData(d)
+      const list = d.list.filter(h => hasOwnTr(h, lang, trLang))
+      setHadithData({ list, aliases: d.aliases })
       setHadithId(id => {
         const real = id != null ? (d.aliases.get(id) ?? id) : null
-        if (real != null && d.list.some(h => h.id === real)) return real
-        return d.list[Math.floor(Math.random() * d.list.length)]?.id ?? null
+        if (real != null && list.some(h => h.id === real)) return real
+        return list[Math.floor(Math.random() * list.length)]?.id ?? null
       })
     }).catch(() => { /* şəbəkə: siyahı boş qalır, istifadəçi təkrar seçə bilər */ })
     return () => { alive = false }
-  }, [needHadith, lang])
+  }, [needHadith, lang, trLang])
   const hadith = useMemo(() => hadithData?.list.find(h => h.id === hadithId) || null, [hadithData, hadithId])
   const pickHadith = useCallback((h) => { setHadithId(h.id); bump() }, [])
   const randomHadith = useCallback(() => {
@@ -272,7 +276,7 @@ export default function QuoteGeneratorPage() {
     } else if (source === 'hadith' && hadith) {
       // Ərəbcə — hadith-api mətninin matnı; tərcümə yalnız HadeethEnc.com (istinad kartda mənbə sətrində)
       // 2026-12-14: HE yoxdursa AI tərcüməsi — etiketi mənbə sətrində (utils/hadithMt.js)
-      const tr = hadithTr(hadith, lang)
+      const tr = hadithTr(hadith, lang, trLang)
       const ai = tr?.kind === 'mt'
       c = { ar: shortMatn(hadith), text: tr?.text || '', ref: refLabel(hadith.source, lang) + (tr ? ` · ${ai ? mtLabel(tr.lang) : 'HadeethEnc.com'}` : ''), kicker: t.kindHadith }
       if (c.text === hadith.ar) c.text = ''
@@ -288,7 +292,7 @@ export default function QuoteGeneratorPage() {
     if (c) { lastContent.current = c; return c }
     // Ayə/hədis hələ yüklənir — əvvəlki kart qalır
     return lastContent.current || { ar: '', text: '', ref: '', kicker: '' }
-  }, [source, quote, ayahState.data, hadith, custom, lang, t])
+  }, [source, quote, ayahState.data, hadith, custom, lang, trLang, t])
 
   const template = templateById(tplId)
   const format = formatById(fmtId)

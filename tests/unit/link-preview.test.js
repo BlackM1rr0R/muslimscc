@@ -90,6 +90,21 @@ describe('loadPreview', () => {
     loadHadithRow.mockResolvedValue(null)
     expect(await loadPreview({ kind: 'hadith', id: 'x' }, 'en')).toBeNull()
   })
+  it('hədis: bu dildə öz tərcüməsi yoxdursa — false (kart göstərilmir); saytın dili (siteLang) ilə yüklənir', async () => {
+    // əlavə dil: siyahıda yalnız ingiliscə AI tərcüməsi — ingiliscəyə düşülmür (2026-12-24)
+    loadHadithRow.mockResolvedValue({ id: 3, ar: 'نص', m: 0, source: 'Muslim 3', text: '', mt: 'English AI', mtLang: 'en' })
+    expect(await loadPreview({ kind: 'hadith', id: '3' }, 'en', undefined, 'de')).toBe(false)
+    expect(loadHadithRow).toHaveBeenLastCalledWith('de', '3')
+    // həmin dilin öz AI tərcüməsi — göstərilir
+    loadHadithRow.mockResolvedValue({ id: 3, ar: 'نص', m: 0, source: 'Muslim 3', text: '', mt: 'Deutsch KI', mtLang: 'de' })
+    const de = await loadPreview({ kind: 'hadith', id: '3' }, 'en', undefined, 'de')
+    expect(de).toMatchObject({ tr: 'Deutsch KI', trLang: 'de' })
+    // əsas dildə heç bir tərcümə yoxdur — false
+    loadHadithRow.mockResolvedValue({ id: 4, ar: 'نص', m: 0, source: 'Muslim 4', text: '' })
+    expect(await loadPreview({ kind: 'hadith', id: '4' }, 'az')).toBe(false)
+    // ərəbcə — həmişə
+    expect(await loadPreview({ kind: 'hadith', id: '4' }, 'ar', undefined, 'ar')).toMatchObject({ tr: '' })
+  })
   it('ayə: fetchAyah, əlavə dilin öz nəşri, QuranEnc dilində ingiliscə', async () => {
     fetchAyah.mockResolvedValue({ ar: 'ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ', text: 'Allah!', ref: 'Al-Baqara 2:255' })
     const d = await loadPreview({ kind: 'ayah', s: 2, a: 255 }, 'ru')

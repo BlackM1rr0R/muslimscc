@@ -11,7 +11,8 @@ import ReaderDialog from '../components/reader/ReaderDialog'
 import MemorizeText from '../components/reader/MemorizeText'
 import { copyText, dayIndex, readJSON, shareOrCopy, writeJSON } from '../components/reader/share'
 import { NAWAWI_40, NAWAWI_INTRO, NAWAWI_SOURCES } from '../data/nawawi40'
-import { HeCredit, HeNone } from '../components/HeCredit'
+import { HeCredit } from '../components/HeCredit'
+import { nawawiShown } from '../utils/nawawiShown'
 import '../styles/Nawawi40Page.css'
 // Dizayn v6 (src/motion): kart → oxu pəncərəsi morph (layoutId), grid növbə ilə,
 // hero rəqəmləri sayğacla, günün hədisinin başlığı söz-söz.
@@ -114,8 +115,9 @@ const LABELS = {
 }
 
 const pick = (o, lang) => (o && (pickUi(o, lang, 'en'))) || ''
-// HadeethEnc mətni (başlıq, tərcümə, faydalar, dərəcə): 4 əsas dildə yalnız ÖZ dili — yoxdursa ingiliscəyə
-// düşülmür (yalnız ərəbcə + "lisenziyalı tərcümə yoxdur"); əlavə dillər ingiliscə HadeethEnc mətnini görür.
+// HadeethEnc mətni (başlıq, tərcümə, faydalar, dərəcə): yalnız ÖZ dili. 2026-12-24 (sahibin qərarı): tərcüməsi
+// olmayan hədis səhifədə ümumiyyətlə göstərilmir (utils/nawawiShown) — əlavə dildə (siteLang) heç biri, ingiliscəyə
+// düşülmür; ərəbcədə hamısı. Nömrə Nəvəvinin öz nömrəsidir; saylar, süzgəclər, xəritə, qrafiklər — göstərilənlərə görə.
 const HE_LANGS = ['az', 'en', 'ru', 'tr', 'ar']
 const heLang = (lang) => (HE_LANGS.includes(lang) ? lang : 'en')
 const heOf = (o, lang) => (o && o[heLang(lang)]) || ''
@@ -133,8 +135,7 @@ function srcGroup(h) {
   if (s.startsWith('Muslim')) return 'muslim'
   return 'other'
 }
-const GROUP_COUNTS = NAWAWI_40.reduce((acc, h) => { const g = srcGroup(h); acc[g] = (acc[g] || 0) + 1; return acc }, {})
-const BY_N = new Map(NAWAWI_40.map(h => [h.n, h]))
+const groupCounts = (list) => list.reduce((acc, h) => { const g = srcGroup(h); acc[g] = (acc[g] || 0) + 1; return acc }, {})
 
 // v5.9: hər hədisin mənbə sətrində (src.en) adı çəkilən kitablar — bir hədis bir neçə kitabda ola bilər
 const CITE_RE = {
@@ -153,7 +154,7 @@ const CITE_NAME = {
   tr: { bukhari: 'Buhârî', muslim: 'Müslim', tirmidhi: 'Tirmizî', abudawud: 'Ebû Dâvûd', nasai: 'Nesâî', ibnmajah: 'İbn Mâce', ahmad: 'Ahmed', daraqutni: 'Dârekutnî', bayhaqi: 'Beyhakî', malik: 'Mâlik', darimi: 'Dârimî',
     title: 'Hangi eserlerde var', sub: 'kaynak satırında adı geçen eserler; bir hadis birkaç eserde olabilir', book: 'Eser', n: 'Hadis' },
 }
-const CITES = Object.entries(citeCounts(NAWAWI_40.map(h => String(h.src?.en || '')), CITE_RE))
+const citesOf = (list) => Object.entries(citeCounts(list.map(h => String(h.src?.en || '')), CITE_RE))
   .filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1])
 
 // Kartdakı qısa önizləmə: tərcümədə Peyğəmbərin ﷺ sözü dırnaqla başlayırsa
@@ -179,7 +180,12 @@ const FILTERS = ['all', 'agreed', 'bukhari', 'muslim', 'other', 'learned', 'notL
 const FS_STEPS = [0.9, 1, 1.12, 1.25, 1.4]
 
 export default function Nawawi40Page() {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
+  // Bu dildə göstərilən hədislər (saytın real dili — əlavə dildə lang interfeys dilidir)
+  const NW = useMemo(() => nawawiShown(NAWAWI_40, siteLang || lang), [siteLang, lang])
+  const BY_N = useMemo(() => new Map(NW.map(h => [h.n, h])), [NW])
+  const GROUP_COUNTS = useMemo(() => groupCounts(NW), [NW])
+  const CITES = useMemo(() => citesOf(NW), [NW])
   const location = useLocation()
   const L = pickUi(LABELS, lang, 'en')
   const cn = pickUi(CITE_NAME, lang, 'en')
@@ -196,10 +202,10 @@ export default function Nawawi40Page() {
   const [memo, setMemo] = useState(false)
   const [memoTarget, setMemoTarget] = useState('ar')
   const [fs, setFs] = useState(() => { const v = readJSON(FS_KEY, 1); return Number.isInteger(v) && v >= 0 && v < FS_STEPS.length ? v : 1 })
-  const [last, setLast] = useState(() => { const v = readJSON(LAST_KEY, 0); return BY_N.has(v) ? v : 0 })
+  const [last, setLast] = useState(() => { const v = readJSON(LAST_KEY, 0); return Number.isInteger(v) ? v : 0 })
   const [learned, setLearned] = useState(readLearned)
   const learnedSet = useMemo(() => new Set(learned), [learned])
-  const today = NAWAWI_40[dayIndex(NAWAWI_40.length)]
+  const today = NW.length ? NW[dayIndex(NW.length)] : null
 
   // #h-12 → 12-ci hədisin oxu pəncərəsi açılır. Hash cari girişdən götürülür
   // (bağlananda Geri ilə dönülən giriş hash-siz qalır), pəncərə açıq ikən
@@ -211,7 +217,7 @@ export default function Nawawi40Page() {
     try { window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search) } catch { /* */ }
     requestAnimationFrame(() => document.getElementById(`h-${n}`)?.scrollIntoView({ block: 'center' }))
     setCur(n)
-  }, [location.hash])
+  }, [location.hash, BY_N])
 
   // Açıq hədis → ünvanda #h-N (Geri girişi ReaderDialog-da qoyulur — ondan sonra)
   useEffect(() => {
@@ -232,9 +238,9 @@ export default function Nawawi40Page() {
 
   const searched = useMemo(() => {
     const s = norm(q.trim(), lang)
-    if (!s) return NAWAWI_40
-    return NAWAWI_40.filter(h => String(h.n) === s || [titleOf(h, lang), h.ar, heOf(h.text, lang), pick(h.src, lang)].some(v => norm(v, lang).includes(s)))
-  }, [q, lang])
+    if (!s) return NW
+    return NW.filter(h => String(h.n) === s || [titleOf(h, lang), h.ar, heOf(h.text, lang), pick(h.src, lang)].some(v => norm(v, lang).includes(s)))
+  }, [q, lang, NW])
   const matches = useCallback((h, f) => {
     if (f === 'all') return true
     if (f === 'learned') return learnedSet.has(h.n)
@@ -251,13 +257,14 @@ export default function Nawawi40Page() {
   }), [])
 
   // Əvvəlki/növbəti — açıq hədis cari süzgəcdədirsə onun içində, yoxsa bütün kitabda
-  const nav = cur != null && list.some(h => h.n === cur) ? list : NAWAWI_40
+  // Yalnız göstərilən hədislər arasında (gizlənənlər keçilir)
+  const nav = cur != null && list.some(h => h.n === cur) ? list : NW
   const idx = nav.findIndex(h => h.n === cur)
   const go = (d) => { const h = nav[idx + d]; if (h) { setCur(h.n); setCopied('') } }
   const random = () => {
-    const pool = (list.length ? list : NAWAWI_40).filter(h => h.n !== cur)
-    const h = pool[Math.floor(Math.random() * pool.length)] || NAWAWI_40[0]
-    setCur(h.n)
+    const pool = (list.length ? list : NW).filter(h => h.n !== cur)
+    const h = pool[Math.floor(Math.random() * pool.length)] || NW[0]
+    if (h) setCur(h.n)
   }
   const flash = (k) => { setCopied(k); setTimeout(() => setCopied(c => (c === k ? '' : c)), 1800) }
   const h = cur != null ? BY_N.get(cur) : null
@@ -273,7 +280,7 @@ export default function Nawawi40Page() {
   }
   const setFont = (d) => setFs(v => { const n = Math.min(FS_STEPS.length - 1, Math.max(0, v + d)); writeJSON(FS_KEY, n); return n })
 
-  const learnedCount = NAWAWI_40.filter(x => learnedSet.has(x.n)).length
+  const learnedCount = NW.filter(x => learnedSet.has(x.n)).length
   const groupLabel = (x) => {
     const g = srcGroup(x)
     return g === 'other' ? shortSrc(x, lang) : L[`${g}S`]
@@ -281,11 +288,13 @@ export default function Nawawi40Page() {
   const fLabel = { all: L.all, agreed: L.agreedS, bukhari: L.bukhariS, muslim: L.muslimS, other: L.otherS, learned: L.fLearned, notLearned: L.fNot }
   const resetAll = () => { setQ(''); setFilter('all') }
   const lastH = last ? BY_N.get(last) : null
+  // Bu dildə tərcüməsi olan heç bir hədis yoxdur (əlavə dil) — siyahı, günün hədisi, xəritə və qrafiklər yoxdur
+  const empty = NW.length === 0
 
   return (
     <ExpandableGroup id="nw-xc">
     <div className="nw-page">
-      <header className="ui-page-hero ui-page-hero--split nw-hero">
+      <header className={`ui-page-hero${empty ? '' : ' ui-page-hero--split'} nw-hero`}>
         <HeroOrnament />
         <div className="ui-pattern ui-pattern--fade" aria-hidden="true"></div>
         <div className="ui-container">
@@ -297,12 +306,12 @@ export default function Nawawi40Page() {
             <p className="ui-page-hero__how"><Icon name="info" size={16} /> {L.how}</p>
           </div>
           {/* Sağda: irəliləyiş halqası + açar rəqəmlər + davam et (kart) */}
-          <div className="ui-page-hero__aside">
+          {!empty && <div className="ui-page-hero__aside">
             <div className="ui-card nw-hero__card">
-              <ProgressRing value={learnedCount} max={NAWAWI_40.length} size={88} thickness={9}
-                label={L.progress} sub={`⁦${learnedCount} / ${NAWAWI_40.length}⁩`} />
+              <ProgressRing value={learnedCount} max={NW.length} size={88} thickness={9}
+                label={L.progress} sub={`⁦${learnedCount} / ${NW.length}⁩`} />
               <ul className="ui-page-hero__stats nw-hero__stats">
-                <li><b className="ui-num"><NumberTicker value={NAWAWI_40.length} lang={lang} /></b><span>{L.statHadith}</span></li>
+                <li><b className="ui-num"><NumberTicker value={NW.length} lang={lang} /></b><span>{L.statHadith}</span></li>
                 <li><b className="ui-num"><NumberTicker value={GROUP_COUNTS.agreed || 0} lang={lang} delay={0.08} /></b><span>{L.statAgreed}</span></li>
               </ul>
               <div className="nw-hero__actions">
@@ -316,13 +325,13 @@ export default function Nawawi40Page() {
                 </button>
               </div>
             </div>
-          </div>
+          </div>}
         </div>
       </header>
 
-      <div className="ui-section ui-section--tight">
+      {!empty && <div className="ui-section ui-section--tight">
         <div className="ui-container nw-layout nw-layout--list">
-          {/* Günün hədisi — tarixə görə sabit seçim */}
+          {/* Günün hədisi — tarixə görə sabit seçim (göstərilən hədislərdən) */}
           <article className="ui-card nw-today" aria-labelledby="nw-today-h">
             <div className="ui-pattern ui-pattern--fade" aria-hidden="true"></div>
             <div className="nw-today__meta">
@@ -393,16 +402,8 @@ export default function Nawawi40Page() {
                           : titleOf(x, lang)}
                       </button>
                     </h3>
-                    {(() => {
-                      // Tərcümə yoxdursa önizləmə ərəbcədir — ərəb şrifti + "tərcümə yoxdur" qeydi
-                      const arPrev = isAr || !heOf(x.text, lang)
-                      return (
-                        <>
-                          <p className={`nw-card__preview${arPrev ? ' ui-arabic' : ''}`} {...arProps(arPrev)}>{previewText(x, lang)}</p>
-                          {!isAr && arPrev && <HeNone lang={lang} className="nw-card__none" />}
-                        </>
-                      )
-                    })()}
+                    {/* Önizləmə: ərəbcədə — ərəb mətni, qalan dillərdə — tərcümə (tərcüməsiz hədis siyahıda yoxdur) */}
+                    <p className={`nw-card__preview${isAr ? ' ui-arabic' : ''}`} {...arProps(isAr)}>{previewText(x, lang)}</p>
                     <div className="nw-card__foot">
                       {x.grade?.ar && x.grade.ar !== 'صحيح' && <span className="ui-badge ui-badge--accent nw-card__grade"><Icon name="info" size={12} /> {L.gradeNote}</span>}
                       {isLearned && <span className="ui-badge ui-badge--brand"><Icon name="check" size={12} /> {L.learned}</span>}
@@ -414,7 +415,7 @@ export default function Nawawi40Page() {
             </Stagger>
           )}
         </div>
-      </div>
+      </div>}
 
       <section className="ui-section ui-section--alt nw-about" aria-labelledby="nw-about-h">
         <div className="ui-container nw-layout nw-layout--wide">
@@ -424,16 +425,16 @@ export default function Nawawi40Page() {
             <p className="nw-about__intro">{pick(NAWAWI_INTRO, lang)}</p>
           </div>
 
-          <div className="nw-about__grid">
+          {!empty && <div className="nw-about__grid">
             <div className="ui-card nw-map">
               <div className="nw-map__head">
-                <ProgressRing value={learnedCount} max={NAWAWI_40.length} size={64} thickness={7}
-                  label={L.progress} sub={`⁦${learnedCount} / ${NAWAWI_40.length}⁩`} />
+                <ProgressRing value={learnedCount} max={NW.length} size={64} thickness={7}
+                  label={L.progress} sub={`⁦${learnedCount} / ${NW.length}⁩`} />
               </div>
               <h3 className="nw-map__title">{L.mapTitle}</h3>
               <p className="nw-map__lead">{L.mapLead}</p>
               <ol className="nw-map__grid" data-reveal="fade">
-                {NAWAWI_40.map((x, i) => (
+                {NW.map((x, i) => (
                   <li key={x.n} style={{ '--i': i }}>
                     <button type="button" className={`nw-map__cell ui-num${learnedSet.has(x.n) ? ' is-learned' : ''}`}
                       onClick={() => setCur(x.n)} title={titleOf(x, lang)}
@@ -459,13 +460,13 @@ export default function Nawawi40Page() {
               <MiniTable caption={cn.title} rows={CITES.map(([k, v]) => ({ key: k, v }))} columns={[
                 { key: 'key', label: cn.book, render: r => cn[r.key] },
                 { key: 'v', label: cn.n, render: r => (
-                  <InlineBar value={r.v} max={NAWAWI_40.length} tone={r.key === 'bukhari' || r.key === 'muslim' ? 1 : 3}
-                    label={`${cn[r.key]}: ${r.v} / ${NAWAWI_40.length}`} format={(v) => `${v} / ${NAWAWI_40.length}`} lang={lang} />
+                  <InlineBar value={r.v} max={NW.length} tone={r.key === 'bukhari' || r.key === 'muslim' ? 1 : 3}
+                    label={`${cn[r.key]}: ${r.v} / ${NW.length}`} format={(v) => `${v} / ${NW.length}`} lang={lang} />
                 ) },
               ]} />
             </ChartFigure>
             </div>
-          </div>
+          </div>}
 
           {NAWAWI_SOURCES?.length > 0 && (
             <div className="nw-sources" aria-labelledby="nw-sources-h">
@@ -540,9 +541,7 @@ export default function Nawawi40Page() {
             {!isAr && (memo && memoTarget === 'tr' && heOf(h.text, lang)
               ? <MemorizeText text={heOf(h.text, lang)} className="nw-read__text" labels={{ next: L.memoNext, all: L.memoAll, hide: L.memoHide }} />
               : heOf(h.text, lang) && <p className="nw-read__text">{heOf(h.text, lang)}</p>)}
-            {!isAr && (heOf(h.text, lang)
-              ? <HeCredit lang={lang} trLang={heLang(lang)} id={h.he} className="nw-read__credit" />
-              : <HeNone lang={lang} className="nw-read__credit" />)}
+            {!isAr && heOf(h.text, lang) && <HeCredit lang={lang} trLang={heLang(lang)} id={h.he} className="nw-read__credit" />}
 
             <p className="nw-read__src"><Icon name="books" size={15} /> <span><strong>{L.source}:</strong> <cite>{pick(h.src, lang)}</cite></span></p>
             {heOf(h.grade, lang) && <p className="nw-read__grade"><Icon name="info" size={15} /> <span><strong>{L.grade}:</strong> {heOf(h.grade, lang)}</span></p>}

@@ -19,6 +19,7 @@ import { pickUi } from '../utils/uiText'
 import { useReduced } from '../motion/reduced.js'
 import Icon from './Icon'
 import { HadithTr } from './HeCredit'
+import { hasOwnTr } from '../utils/hadithMt'
 import { localizeSource } from '../utils/sourceNames'
 import {
   MUDD_L, MUDD_MIN_L, MUDD_MAX_L, MUDD_HADITH, FLOWS, FLOW_IDS, CUSTOM_MIN, CUSTOM_MAX,
@@ -170,7 +171,10 @@ function Vessel({ uid, kind, frac, marks = [], label, sub, paused, reduced }) {
 }
 
 export default function MuddWater() {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
+  // 2026-12-24: hədis yalnız saytın dilində öz tərcüməsi varsa (əlavə dildə ingiliscəyə düşülmür)
+  const trLang = siteLang || lang
+  const showHadith = hasOwnTr(MUDD_HADITH, lang, trLang)
   const u = pickUi(T, lang, 'en')
   const reduced = useReduced('decor')
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
@@ -346,17 +350,17 @@ export default function MuddWater() {
         </div>
       </div>
 
-      <div className="mw__cols">
-        <blockquote className="mw__hadith" data-testid="mw-hadith">
+      <div className={`mw__cols${showHadith ? '' : ' mw__cols--one'}`}>
+        {showHadith && <blockquote className="mw__hadith" data-testid="mw-hadith">
           <span className="mw__h">{u.hadithT}</span>
           <p className="mw__ar" lang="ar" dir="rtl">{MUDD_HADITH.ar}</p>
-          <HadithTr h={MUDD_HADITH} lang={lang} className="mw__tr" />
+          <HadithTr h={MUDD_HADITH} lang={lang} trLang={trLang} className="mw__tr" />
           <footer>
             <cite className="mw__src">{localizeSource(MUDD_HADITH.source, lang)}</cite>
             <span className="mw__also"> · {u.also} {u.alsoRef}</span>
             <span className="mw__sa"> · {u.saNote}</span>
           </footer>
-        </blockquote>
+        </blockquote>}
 
         <div className="mw__tips">
           <h3>{u.tipsT}</h3>

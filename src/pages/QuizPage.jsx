@@ -1073,7 +1073,10 @@ function saveScore(category, score) {
 }
 
 export default function QuizPage({ setPage }) {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
+  // «Hədisi tanı»: tərcümə variantlarının dili — saytın real dili (əlavə dildə interfeys ingiliscədir, variantlar
+  // isə həmin dilin HadeethEnc tərcüməsidir; başqa dilin tərcüməsinə düşülmür — 2026-12-24)
+  const hqLang = hadithLangOf(siteLang || lang)
   const t = pickUi(LABELS, lang)
 
   const [phase, setPhase] = useState('categories') // categories | quiz | results
@@ -1100,7 +1103,7 @@ export default function QuizPage({ setPage }) {
     if (category !== HQ_KEY || phase !== 'quiz') return undefined
     let live = true
     setHq(null)
-    loadHadithData(lang).then((d) => {
+    loadHadithData(hqLang).then((d) => {
       if (!live) return
       const qs = buildHadithRound(hadithQuizPool(d.list, { lang, pageIds: HADITH_IDS }), lang, { size: ROUND_SIZE })
       setHq(qs.length ? qs : 'error')
@@ -1108,7 +1111,7 @@ export default function QuizPage({ setPage }) {
     return () => { live = false }
   // phase qəsdən yoxdur: raund yalnız başlayanda (round) və ya yenidən cəhddə (hqTry) qurulur
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, round, hqTry, lang])
+  }, [category, round, hqTry, lang, hqLang])
 
   const questions = useMemo(() => {
     if (!category) return []
@@ -1447,7 +1450,7 @@ export default function QuizPage({ setPage }) {
                       {q.kind === HQ_COMPLETE
                         ? <span className="quiz-option-text ui-arabic" lang="ar" dir="rtl">{opt}</span>
                         : q.kind
-                          ? <span className="quiz-option-text" lang={hadithLangOf(lang)} dir="auto">{opt}</span>
+                          ? <span className="quiz-option-text" lang={hqLang} dir="auto">{opt}</span>
                           : <span className="quiz-option-text">{getOptionText(opt, lang)}</span>}
                     </button>
                   )
@@ -1463,7 +1466,7 @@ export default function QuizPage({ setPage }) {
                     <Icon name="books" size={14} /> {x.source}: <bdi>{localizeSource(q.source, lang)}</bdi>
                     {hqHref && <> · <a className="ui-link" href={hqHref} target="_blank" rel="noopener noreferrer">{hx.open}</a></>}
                   </p>
-                  {q.kind === HQ_MATCH && q.he && <HeCredit lang={lang} trLang={hadithLangOf(lang)} id={q.he} className="quiz-hq-credit" />}
+                  {q.kind === HQ_MATCH && q.he && <HeCredit lang={lang} trLang={hqLang} id={q.he} className="quiz-hq-credit" />}
                 </div>
               )}
             </PresenceSwap>

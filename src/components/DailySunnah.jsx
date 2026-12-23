@@ -19,7 +19,8 @@ import { isPlainClick } from './PageLink'
 import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
 import { useReduced } from '../motion/reduced'
-import { loadHadithData, peekHadithData } from '../utils/hadithData'
+import { loadHadithData, peekHadithData, hadithLangOf } from '../utils/hadithData'
+import { hasOwnTr } from '../utils/hadithMt'
 import { localizeSource } from '../utils/sourceNames'
 import { fmtDate } from '../utils/localeFormat'
 import { shortMatn } from '../utils/hadithMatn'
@@ -94,7 +95,9 @@ const itemText = (item, lang) => item[lang] || item.en
 const fmt = (lang, opts, d) => fmtDate(d, lang, opts)
 
 export default function DailySunnah({ date }) {
-  const { lang } = useLang()
+  const { lang, siteLang } = useLang()
+  // Tərcümənin dili — saytın real dili (əlavə dildə interfeys ingiliscədir, hədis isə həmin dildə)
+  const trLang = hadithLangOf(siteLang || lang)
   const u = pickUi(T, lang, 'en')
   const reduced = useReduced()
   const nav = useNavigate()
@@ -111,18 +114,23 @@ export default function DailySunnah({ date }) {
   const item = useMemo(() => itemForDate(DAILY_SUNNAH, fromKey(today)), [today])
   const [title, tip] = itemText(item, lang)
 
-  // Hədis — saytın öz məlumatından (cari dil; əlavə dillərdə ingiliscə)
-  const [data, setData] = useState(() => peekHadithData(lang))
+  // Hədis — saytın öz məlumatından (saytın dili). 2026-12-24: həmin dildə öz tərcüməsi yoxdursa dəlil bloku
+  // bütövlükdə gizlənir (sünnə əməlinin özü qalır) — ərəbcə tək kart / "tərcümə yoxdur" qeydi göstərilmir
+  const [data, setData] = useState(() => peekHadithData(trLang))
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     let live = true
-    loadHadithData(lang).then(d => { if (live) setData(d) }).catch(() => { /* hədis bloku görünmür */ })
+    loadHadithData(trLang).then(d => { if (live) setData(d) }).catch(() => { if (live) setFailed(true) })
     return () => { live = false }
-  }, [lang])
+  }, [trLang])
   const hadith = useMemo(() => {
     if (!data) return null
     const id = data.aliases?.get(item.hadith) ?? item.hadith
-    return data.list.find(h => Number(h.id) === Number(id)) || null
-  }, [data, item])
+    const h = data.list.find(x => Number(x.id) === Number(id)) || null
+    return h && hasOwnTr(h, lang, trLang) ? h : null
+  }, [data, item, lang, trLang])
+  // Məlumat yüklənib (və ya yüklənmədi), amma göstəriləcək hədis yoxdur — dəlil bloku yoxdur
+  const noProof = (Boolean(data) || failed) && !hadith
 
   // Qeydlər
   const [log, setLog] = useState(() => loadLog())
@@ -165,13 +173,13 @@ export default function DailySunnah({ date }) {
           <h3 className="ds__act">{title}</h3>
           <p className="ds__tip">{tip}</p>
 
-          <figure className="ds__proof" aria-label={u.proof}>
+          {!noProof && <figure className="ds__proof" aria-label={u.proof} data-testid="ds-proof">
             <span className="ds__proof-lbl">{u.proof}</span>
             {hadith ? (
               <>
                 <blockquote className="ds__quote">
                   <p className="ds__ar ui-arabic" lang="ar" dir="rtl">{shortMatn(hadith)}</p>
-                  <HadithTr h={hadith} lang={lang} className="ds__tx" />
+                  <HadithTr h={hadith} lang={lang} trLang={trLang} className="ds__tx" />
                 </blockquote>
                 <figcaption className="ds__src">
                   <span>— {localizeSource(hadith.source, lang)}</span>
@@ -191,7 +199,7 @@ export default function DailySunnah({ date }) {
             ) : (
               <p className="ds__loading">{u.loading}</p>
             )}
-          </figure>
+          </figure>}
 
           <div className="ds__actions">
             <button type="button" data-testid="ds-done" aria-pressed={done}

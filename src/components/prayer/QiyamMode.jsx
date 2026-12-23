@@ -18,6 +18,8 @@ import Icon from '../Icon'
 import GeoStarfield from './GeoStarfield'
 import { HADITH_SNIPPETS } from '../../data/hadithSnippets'
 import { HadithTr } from '../HeCredit'
+import { hasOwnTr } from '../../utils/hadithMt'
+import { useLang } from '../../contexts/LangContext'
 import { localizeSource } from '../../utils/sourceNames'
 import { getSurahLocal } from '../../data/surahNamesAz'
 import { pathFor } from '../../seo/routes'
@@ -39,8 +41,10 @@ const HISN_WITR = [33, 34]
 export default function QiyamMode({ nowMin, maghrib, fajr, lang = 'az', onClose }) {
   const t = pickUi(T, lang)
   const st = qiyamState(nowMin, maghrib, fajr)
-  // Buxari 1145 (köhnə id 1808 → 1028) — hadithSnippets: matn + HadeethEnc tərcüməsi
-  const hadith = HADITH_SNIPPETS[1028]
+  // Buxari 1145 (köhnə id 1808 → 1028) — hadithSnippets: matn + HadeethEnc tərcüməsi.
+  // 2026-12-24: yalnız saytın dilində öz tərcüməsi varsa (əlavə dildə ingiliscəyə düşülmür) — yoxdursa kart yoxdur
+  const trLang = useLang()?.siteLang || lang
+  const hadith = hasOwnTr(HADITH_SNIPPETS[1028], lang, trLang) ? HADITH_SNIPPETS[1028] : null
   const [duas, setDuas] = useState([])
   const [awake, setAwake] = useState(false)
   const closeRef = useRef(null)
@@ -98,7 +102,7 @@ export default function QiyamMode({ nowMin, maghrib, fajr, lang = 'az', onClose 
         {hadith && (
           <figure className="qy__card qy__hadith">
             <p className="qy__ar ui-arabic" lang="ar" dir="rtl">{hadith.ar}</p>
-            <HadithTr h={hadith} lang={lang} className="qy__tx" />
+            <HadithTr h={hadith} lang={lang} trLang={trLang} className="qy__tx" />
             <figcaption className="qy__src">{t.src}: {localizeSource(hadith.source, lang)}</figcaption>
           </figure>
         )}

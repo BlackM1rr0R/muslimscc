@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════════════
 // /nawawi40 (dizayn v3.2) — kart grid + oxu pəncərəsi:
-//   • 42 kart; kart klikdə dialoq (aria-modal) açılır, ünvanda #h-N
+//   • yalnız bu dildə tərcüməsi olan hədislər (2026-12-24): az — 40 kart (14 və 18-in az tərcüməsi yoxdur),
+//     en/ar — 42, əlavə dil (/de) — heç biri; kart klikdə dialoq (aria-modal) açılır, ünvanda #h-N
 //   • ←/→ əvvəlki/növbəti (hash yenilənir), Esc bağlayır (hash silinir)
 //   • /nawawi40#h-12 paylaşılan keçidi həmin hədisin dialoqunu açır
 //   • süzgəc çipləri, «Öyrəndim» (localStorage 'nawawi40_learned_v1')
@@ -12,7 +13,9 @@ import { test, expect, expectCleanConsole, settle } from './fixtures.js'
 test('40 hədis: kart grid, dialoq, klaviatura və hash', async ({ page, consoleProblems }) => {
   await page.goto('/nawawi40')
   await settle(page)
-  await expect(page.locator('.nw-card')).toHaveCount(42)
+  await expect(page.locator('.nw-card')).toHaveCount(40)
+  await expect(page.locator('#h-14, #h-18')).toHaveCount(0)
+  await expect(page.getByTestId('he-none')).toHaveCount(0)
 
   await page.locator('#h-3 .nw-card__open').click()
   const dlg = page.getByRole('dialog')
@@ -54,6 +57,33 @@ test('40 hədis: #h-12 keçidi dialoqu açır, süzgəc və «Öyrəndim»', asy
   await expect(page.locator('.nw-card')).toHaveCount(1)
   await page.locator('.nw-chip--muslim').click()
   await expect(page.locator('.nw-card')).toHaveCount(12)
+})
+
+test('40 hədis: tərcüməsiz hədis yoxdur — az-da 14 keçilir (oxu pəncərəsi), en-də 42, /de-də heç biri', async ({ page }) => {
+  await page.goto('/nawawi40#h-13')
+  await settle(page)
+  const dlg = page.getByRole('dialog')
+  await expect(dlg).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL(/#h-15$/)
+  await expect(dlg.getByTestId('he-credit')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.nw-toolbar__count')).toContainText('40')
+  // gizli hədisə birbaşa keçid pəncərə açmır
+  await page.goto('/nawawi40#h-14')
+  await settle(page)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.goto('/en/nawawi40')
+  await settle(page)
+  await expect(page.locator('.nw-card')).toHaveCount(42)
+
+  await page.goto('/de/nawawi40')
+  await settle(page)
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.locator('.nw-card')).toHaveCount(0)
+  await expect(page.locator('.nw-today, .nw-toolbar, .nw-map')).toHaveCount(0)
+  await expect(page.getByTestId('he-none')).toHaveCount(0)
 })
 
 test('Hisnul-Müslim: #hs-27 fəslin oxu pəncərəsini açır', async ({ page }) => {

@@ -28,7 +28,11 @@ export const dailyIndex = (len, day, offset = 0) =>
 
 /** «Günün oxusu»nun dörd kartı (sıra) və «bu günün kiçik addımı» — günə görə növbə ilə biri */
 export const DAILY_KINDS = ['ayah', 'hadith', 'dua', 'dhikr']
-export const smallOfDay = (day) => DAILY_KINDS[dailyIndex(DAILY_KINDS.length, day)]
+// kinds — görünən kartlar (hədis kartı gizlidirsə onsuz; DailyRead). Massiv deyilsə (məs. .map(smallOfDay)) — dörd kart
+export function smallOfDay(day, kinds) {
+  const k = Array.isArray(kinds) && kinds.length ? kinds : DAILY_KINDS
+  return k[dailyIndex(k.length, day)]
+}
 
 const pick = (pool, day, offset = 0) => {
   const i = dailyIndex(pool?.length || 0, day, offset)
@@ -108,24 +112,37 @@ export function buildDailyItems(lang, day, admin, pools) {
   return items
 }
 
-/** Nəvəvinin 40 hədisindən günün hədisi (HomeToday ilə eyni qayda: day % uzunluq) */
-export function nawawiOfDay(list, day) {
-  const i = dailyIndex(Array.isArray(list) ? list.length : 0, day)
-  return i < 0 ? null : list[i]
+/**
+ * Nəvəvinin 40 hədisindən günün hədisi (HomeToday ilə eyni qayda: day % uzunluq).
+ * ok — göstərilə bilərmi (2026-12-24: bu dildə tərcüməsi olmayan hədis göstərilmir): günün hədisi uyğun deyilsə
+ * siyahıda ondan sonrakı ilk uyğun hədis; heç biri yoxdursa null.
+ */
+export function nawawiOfDay(list, day, ok) {
+  const n = Array.isArray(list) ? list.length : 0
+  const i = dailyIndex(n, day)
+  if (i < 0) return null
+  if (!ok) return list[i]
+  for (let k = 0; k < n; k++) {
+    const h = list[(i + k) % n]
+    if (ok(h)) return h
+  }
+  return null
 }
 
 /**
  * «Günün oxusu» blokunun dörd elementi.
  *   ayah, dua, dhikr — buildDailyItems (admin «Günün məzmunu» nəzərə alınır);
  *   hadith — Nəvəvinin 40 hədisi (tam səhifədə lövbəri var: /nawawi40#h-N). Nəvəvi hələ
- *   yüklənməyibsə null — kart yer tutucu göstərir (hündürlük eynidir).
+ *   yüklənməyibsə null — kart yer tutucu göstərir (hündürlük eynidir). Yüklənib, amma bu dildə
+ *   tərcüməsi olan hədis yoxdursa (və ya nawawi = []) də null — DailyRead kartı göstərmir.
  * @param {Array|null} nawawi — "virtual:nawawi-home/<dil>" (n, he, title, ar, text, src)
  * @returns {{ ayah, hadith, dua, dhikr }}
  */
 export function buildDailyRead(lang, day, admin, pools, nawawi) {
   const by = {}
   for (const it of buildDailyItems(lang, day, admin, pools)) by[it.type] = it
-  const h = nawawiOfDay(nawawi, day)
+  // ərəbcədən başqa dildə yalnız tərcüməsi olan hədis (HadeethEnc mətni bu dildə yoxdursa — növbəti hədis)
+  const h = nawawiOfDay(nawawi, day, lang === 'ar' ? null : (x) => Boolean(x && x.text))
   const hadith = h ? {
     type: 'hadith', page: 'nawawi40', n: h.n, name: h.title || '', ar: h.ar || '',
     // ərəb dilində tərcümə yoxdur — orijinal göstərilir; tərcümə HadeethEnc-dəndir (he — id, kartda istinad)

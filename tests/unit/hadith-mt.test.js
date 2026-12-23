@@ -128,7 +128,7 @@ describe('HE üstündür, AI mətni həmişə etiketlə', () => {
     expect(hadithTr({ ar: 'x', text: {}, mt: { en: 'E' } }, 'az')).toBeNull()
     expect(mtWithLabel({ kind: 'mt', text: 'T', lang: 'tr' })).toBe(`T\n— ${MT_LABEL.tr}`)
   })
-  it('HadithTr: HE varsa he-credit (AI etiketi yoxdur); yoxdursa AI mətni + etiket; heç biri — he-none', () => {
+  it('HadithTr: HE varsa he-credit (AI etiketi yoxdur); yoxdursa AI mətni + etiket; heç biri — heç nə (2026-12-24)', () => {
     const a = render(createElement(HadithTr, { h: { ...he, mt: 'SHOULD NOT SHOW' }, lang: 'en' }))
     expect(a).toContain('data-testid="he-credit"')
     expect(a).not.toContain('SHOULD NOT SHOW')
@@ -140,12 +140,20 @@ describe('HE üstündür, AI mətni həmişə etiketlə', () => {
       expect(b).toContain(MT_LABEL[l])
       expect(b).not.toContain('he-none')
     }
-    // əlavə dil: ingiliscə mətn, ingiliscə etiket
-    const de = render(createElement(HadithTr, { h: { id: 1, ar: 'x', text: '', mt: 'EN', mtLang: 'en' }, lang: 'de' }))
-    expect(de).toContain(MT_LABEL.en)
-    expect(de).toContain('lang="en"')
+    // əlavə dil (sahibin qərarı, 2026-12-24): ingiliscə AI tərcüməsinə düşülmür — heç nə göstərilmir;
+    // həmin dilin öz AI tərcüməsi (mtLang = dil) göstərilir
+    expect(render(createElement(HadithTr, { h: { id: 1, ar: 'x', text: '', mt: 'EN', mtLang: 'en' }, lang: 'de' }))).toBe('')
+    expect(render(createElement(HadithTr, { h: { id: 1, ar: 'x', text: '', mt: 'EN', mtLang: 'en' }, lang: 'en', trLang: 'de' }))).toBe('')
+    const de = render(createElement(HadithTr, { h: { id: 1, ar: 'x', text: '', mt: 'DE', mtLang: 'de' }, lang: 'en', trLang: 'de' }))
+    expect(de).toContain('DE')
+    expect(de).toContain('lang="de"')
+    expect(de).toContain('data-testid="hadith-mt"')
+    // snippet ({ az, en, ru, tr }) əlavə dildə — öz tərcüməsi yoxdur
+    expect(render(createElement(HadithTr, { h: { id: 1, ar: 'x', text: {}, mt: { en: 'E', az: 'A' } }, lang: 'en', trLang: 'fr' }))).toBe('')
     expect(render(createElement(HadithTr, { h: { id: 1, ar: 'x', text: '', mt: 'EN' }, lang: 'ar' }))).toBe('')
-    expect(render(createElement(HadithTr, { h: { id: 1, ar: 'x', text: '' }, lang: 'az' }))).toContain('he-none')
+    // tərcümə yoxdur — "tərcümə yoxdur" qeydi də yoxdur
+    const none = render(createElement(HadithTr, { h: { id: 1, ar: 'x', text: '' }, lang: 'az' }))
+    expect(none).toBe('')
   })
   it('dil modulu (virtual:hadiths/<dil>): mt yalnız HE-siz sətirdə; hər mt sətri etiketlə göstərilir', () => {
     for (const l of MT_LANGS) {

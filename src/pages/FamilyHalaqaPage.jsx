@@ -23,10 +23,10 @@ import { navGroupLabel, navGroupOf } from '../data/navigation'
 import { pathFor } from '../seo/routes'
 import { pickUi } from '../utils/uiText'
 import { dayLabel } from '../utils/dayLabel'
-import { HeCredit, HeNone } from '../components/HeCredit'
+import { HeCredit } from '../components/HeCredit'
 import {
   isoWeek, kitFor, readParams, shareUrl, shiftWeek, weekRange, readHalaqa,
-  setHalaqaDone, setHalaqaVariant, cleanVariant, VARIANT_MAX, HALAQA_KEY, HALAQA_EVENT,
+  setHalaqaDone, setHalaqaVariant, cleanVariant, halaqaHadith, VARIANT_MAX, HALAQA_KEY, HALAQA_EVENT,
 } from '../utils/familyHalaqa'
 import '../styles/LessonsPage.css'
 import '../styles/LifeGuides.css'
@@ -296,7 +296,10 @@ export default function FamilyHalaqaPage({ setPage }) {
   // Hissələr
   const ayah = kit && base ? base.tad.TADABBUR[kit.ayah] : null
   const translator = ayah && lang !== 'ar' ? base.tad.TADABBUR_SOURCES.find((x) => x.part === (['az', 'en', 'ru', 'tr'].includes(lang) ? lang : 'en')) : null
-  const hadith = kit && base ? base.nawawi.find((h) => h.n === kit.hadith) : null
+  // Hədis yalnız bu dildə öz tərcüməsi ilə (2026-12-24): Nəvəvi tərcümələri 4 əsas dildədir — əlavə dildə hədis
+  // kartı yoxdur (ingiliscəyə düşülmür); tərcüməsiz hədis əvəzinə siyahıdakı növbəti tərcüməli hədis
+  const nwOwn = lang === 'ar' || ['az', 'en', 'ru', 'tr'].includes(pl)
+  const hadith = kit && base && nwOwn ? halaqaHadith(base.nawawi, kit.hadith, (h) => lang === 'ar' || Boolean(h.text)) : null
   const lessonMeta = kit && base ? base.lessonBySlug(kit.lesson.s) : null
   const secTitle = section ? loc(section.title) : ''
   const doneOn = week ? store.d[week] : null
@@ -381,10 +384,8 @@ export default function FamilyHalaqaPage({ setPage }) {
                   <section className="ui-card hq-card" aria-labelledby="hq-hadith-h" data-testid="hq-hadith">
                     <h3 className="hq-card__title" id="hq-hadith-h"><Icon name="hadith" size={18} /> {t.hadith}: {hadith.title}</h3>
                     <p className="hq-ar ui-arabic" lang="ar" dir="rtl">{hadith.ar}</p>
-                    {/* Tərcümə HadeethEnc.com-dandır (istinadla); bu dildə yoxdursa — qeyd */}
-                    {lang !== 'ar' && (hadith.text
-                      ? <><p className="hq-tr">{hadith.text}</p>{hadith.he && <HeCredit lang={lang} trLang={['az', 'en', 'ru', 'tr'].includes(lang) ? lang : 'en'} id={hadith.he} />}</>
-                      : <HeNone lang={lang} />)}
+                    {/* Tərcümə HadeethEnc.com-dandır (istinadla); tərcüməsiz hədis dəstə düşmür */}
+                    {lang !== 'ar' && hadith.text && <><p className="hq-tr">{hadith.text}</p>{hadith.he && <HeCredit lang={lang} trLang={lang} id={hadith.he} />}</>}
                     <p className="hq-src"><cite dir="auto">{hadith.src}</cite> · <span className="ui-badge ui-badge--brand">{t.gradeSahih}</span></p>
                     <p className="hq-more hq-noprint">
                       <SpaLink className="ui-link" href={`${pathFor('nawawi40', pl)}#h-${hadith.n}`}>{t.openHadith}</SpaLink>

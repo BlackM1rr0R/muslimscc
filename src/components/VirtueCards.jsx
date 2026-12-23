@@ -16,6 +16,8 @@ import { localizeSource } from '../utils/sourceNames'
 import '../styles/VirtueCards.css'
 import { pickUi } from '../utils/uiText'
 import { HadithTr } from './HeCredit'
+import { hasOwnTr } from '../utils/hadithMt'
+import { useLang } from '../contexts/LangContext'
 
 // Kart nişanları (5 dil)
 const KIND = {
@@ -138,21 +140,29 @@ export function VerseCard({ verseRef, lang }) {
 }
 
 /**
+ * Saytın hədisi (hadithSnippets, h.id) bu dildə kartda göstərilirmi — 2026-12-24 (sahibin qərarı): yalnız saytın
+ * dilində (siteLang; əlavə dildə lang interfeys dilidir) öz tərcüməsi varsa. Ərəbcədə — həmişə.
+ */
+export const hadithCardShown = (h, lang, siteLang) => Boolean(h) && (h.id == null || hasOwnTr(h, lang, siteLang || lang))
+
+/**
  * Hədis kartı. h = { ar, source, text:{az,en,ru,tr} } (və ya az/en/ru/tr
  * birbaşa qeydin özündə — hadiths.js formatı). Ərəb dilində yalnız əsl
  * mətn göstərilir (tərcümə onun təkrarı olardı). Cari dildə tərcümə
- * yoxdursa BAŞQA DİLƏ DÜŞMÜR — yalnız ərəbcə mətn və mənbə qalır.
+ * yoxdursa BAŞQA DİLƏ DÜŞMÜR. Saytın hədisi (h.id) tərcüməsizdirsə kart heç göstərilmir.
  */
 export function HadithCard({ h, lang }) {
+  const siteLang = useLang()?.siteLang || lang
   const tx = h.text || h
   const text = lang === 'ar' ? '' : (tx[lang] || '')
-  // h.id — saytın hədis məlumatından (hadithSnippets): tərcümə yalnız HadeethEnc, istinadla; yoxdursa qeyd
+  // h.id — saytın hədis məlumatından (hadithSnippets): tərcümə HadeethEnc (istinadla) və ya etiketli AI, bu dildə
   const fromData = h.id != null
+  if (!hadithCardShown(h, lang, siteLang)) return null
   return (
     <figure className="jm-vcard jm-vcard--hadith">
       <span className="jm-vkind jm-vkind--gold">{KIND.hadith[lang]}</span>
       <blockquote className="jm-varabic jm-varabic--sm" lang="ar" dir="rtl">{h.ar}</blockquote>
-      {fromData ? <HadithTr h={h} lang={lang} className="jm-vtext" /> : filled(text) && <p className="jm-vtext">{text}</p>}
+      {fromData ? <HadithTr h={h} lang={lang} trLang={siteLang} className="jm-vtext" /> : filled(text) && <p className="jm-vtext">{text}</p>}
       <figcaption className="jm-vsource"><span>— {localizeSource(h.source, lang)}</span></figcaption>
     </figure>
   )

@@ -9,6 +9,7 @@ import { ASR_HADITH } from '../../src/data/asrHadith.js'
 
 globalThis.React = React
 const { HadithTr } = await import('../../src/components/HeCredit.jsx')
+const { hasOwnTr } = await import('../../src/utils/hadithMt.js')
 const ROOT = path.resolve(import.meta.dirname, '../..')
 
 describe('əsr hədisi — hərfi mənbə', () => {
@@ -26,11 +27,16 @@ describe('əsr hədisi — hərfi mənbə', () => {
     expect(ar).not.toContain('…')
   })
 
-  it('tərcümə yalnız HadeethEnc id-si ilə; yoxdursa "lisenziyalı tərcümə yoxdur"', () => {
+  it('tərcümə yalnız HadeethEnc id-si ilə; yoxdursa heç nə (2026-12-24 — AsrShadow hədis blokunu gizlədir)', () => {
     const has = Object.values(ASR_HADITH.text || {}).some((x) => String(x || '').trim())
     if (has) expect(String(ASR_HADITH.he || '')).toMatch(/^\d+$/)
     const html = renderToStaticMarkup(React.createElement(HadithTr, { h: ASR_HADITH, lang: 'az' }))
-    expect(html).toContain(has ? 'he-credit' : 'he-none')
+    if (has) expect(html).toContain('he-credit')
+    else expect(html).toBe('')
+    expect(hasOwnTr(ASR_HADITH, 'az')).toBe(has)
+    // ərəbcədə — orijinal həmişə göstərilir; əlavə dildə (de) ingiliscəyə düşülmür
+    expect(hasOwnTr(ASR_HADITH, 'ar')).toBe(true)
+    expect(hasOwnTr(ASR_HADITH, 'en', 'de')).toBe(false)
     // öz tərcüməmiz (köhnə ASR_HADITH.az/en …) qalmayıb
     for (const k of ['az', 'en', 'ru', 'tr']) expect(typeof ASR_HADITH[k], k).toBe('undefined')
   })

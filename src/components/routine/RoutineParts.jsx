@@ -24,7 +24,8 @@ import { localizeSource } from '../../utils/sourceNames'
 import { shortMatn } from '../../utils/hadithMatn'
 import { HADITH_IDS } from '../../seo/hadithIds'
 import { HadithTr } from '../HeCredit'
-import { loadHadithData, peekHadithData } from '../../utils/hadithData'
+import { loadHadithData, peekHadithData, hadithLangOf } from '../../utils/hadithData'
+import { hasOwnTr } from '../../utils/hadithMt'
 import { pathFor, canonicalLang } from '../../seo/routes'
 import { haptic } from '../../hooks/useHaptic'
 import { showLocalNotification } from '../../utils/notify'
@@ -141,6 +142,7 @@ export function useHisn(lang) {
   return { hisn: src.hisn, failed: src.failed }
 }
 
+// lang — məlumatın dili (əlavə dildə saytın dili: hadithLangOf(siteLang)). ready — məlumat yüklənib (hədis olmaya da bilər)
 export function useHadith(id, lang) {
   const [data, setData] = useState(null)
   const [failed, setFailed] = useState(false)
@@ -156,7 +158,7 @@ export function useHadith(id, lang) {
     const real = data.aliases?.get(id) ?? id
     return data.list.find((h) => Number(h.id) === Number(real)) || null
   }, [data, id])
-  return { hadith, failed }
+  return { hadith, failed, ready: Boolean(data) }
 }
 
 export function SpaLink({ href, className, children, testId }) {
@@ -227,17 +229,21 @@ export function HisnBlock({ hisn, failed, chapter, items, lang, siteLang, counte
 }
 
 /** Saytın hədis məlumatından bir hədis (ərəbcə, tərcümə, mənbə) + hədis səhifəsinə keçid */
+// 2026-12-24: hədisin bu dildə öz tərcüməsi yoxdursa blok bütövlükdə göstərilmir (ərəbcə tək / "tərcümə yoxdur" yox)
 export function HadithProof({ id, lang, siteLang }) {
   const t = pickUi(RT, lang, 'en')
-  const { hadith, failed } = useHadith(id, lang)
   const l = siteLang || lang
+  const trLang = hadithLangOf(l)
+  const { hadith: found, failed, ready } = useHadith(id, trLang)
+  const hadith = found && hasOwnTr(found, lang, trLang) ? found : null
+  if (ready && !hadith) return null
   const href = hadith && HADITH_IDS.includes(String(hadith.id)) ? pathFor('hadith', canonicalLang('hadith', l, String(hadith.id)), String(hadith.id)) : null
   return (
     <figure className="slr-dua slr-hadith" data-testid={`slr-hadith-${id}`}>
       {hadith ? (
         <>
           <p className="slr-dua__ar ui-arabic" lang="ar" dir="rtl">{shortMatn(hadith)}</p>
-          <HadithTr h={hadith} lang={lang} className="slr-dua__text" />
+          <HadithTr h={hadith} lang={lang} trLang={trLang} className="slr-dua__text" />
           <figcaption className="slr-src">
             <span>{t.source}:</span> <cite dir="auto">{localizeSource(hadith.source, lang)}</cite>
             {href && <> · <SpaLink href={href} className="ui-link">{t.openHadith}</SpaLink></>}
