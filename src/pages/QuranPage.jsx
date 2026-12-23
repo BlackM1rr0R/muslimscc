@@ -1,4 +1,5 @@
-import { Fragment, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useDeferredValue, memo, startTransition, lazy, Suspense, useSyncExternalStore } from 'react'
+import { Fragment, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useDeferredValue, memo, startTransition, lazy, Suspense, useSyncExternalStore } from 'react'
+import { holdHeaderFor } from '../hooks/useScrollDirection'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AmbientSound from '../components/AmbientSound'
@@ -1249,7 +1250,9 @@ export default function QuranPage() {
       // Panelin yeri də sabit olmalıdır: son düzəliş yuxarı sürüşdürəndə başlıq (useScrollDirection) 1–2 kadr
       // SONRA qayıdır və paneli 48px aşağı itələyir — yalnız kartın yerinə baxanda dövr ondan əvvəl bitirdi
       // və kartın başı panelin altında qalırdı (e2e quran.spec «ləng şrift», mobile)
-      let frames = 0, stable = 0, last = null, lastBar = null
+      // Yüklü telefonda başlıq 4 sabit kadrdan da GEC qayıdır — dövr vaxta bağlıdır: ən az 700 ms izlənir, ən çox 2 san
+      const t0 = performance.now()
+      let stable = 0, last = null, lastBar = null
       const tick = () => {
         if (!el.isConnected || userInputAtRef.current > startedAt) return
         const top = el.getBoundingClientRect().top
@@ -1257,10 +1260,12 @@ export default function QuranPage() {
         stable = last !== null && Math.abs(top - last) < 1 && Math.abs(bar - lastBar) < 1 ? stable + 1 : 0
         last = top
         lastBar = bar
-        if (stable >= 4 || ++frames > 45) return
+        const dt = performance.now() - t0
+        if ((stable >= 4 && dt >= 700) || dt > 2000) return
         const want = bar + 8
         if (Math.abs(top - want) >= 1) {
           ignoreScrollUntilRef.current = performance.now() + 150
+          holdHeaderFor(250)
           window.scrollBy(0, top - want)
         }
         requestAnimationFrame(tick)
@@ -1273,6 +1278,7 @@ export default function QuranPage() {
       ignoreScrollUntilRef.current = performance.now() + 150
       if (!instant) settle()
     }
+    holdHeaderFor(instant ? 400 : 1700)
     el.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' })
     el.focus({ preventScroll: true })
     if (instant) settle()
@@ -1282,7 +1288,7 @@ export default function QuranPage() {
     // sürüşdürməyibsə yerini düzəlt
     if (instant && document.fonts && document.fonts.status !== 'loaded') {
       document.fonts.ready.then(() => {
-        if (userInputAtRef.current < startedAt && el.isConnected) el.scrollIntoView({ block: 'start' })
+        if (userInputAtRef.current < startedAt && el.isConnected) { holdHeaderFor(400); el.scrollIntoView({ block: 'start' }) }
       }).catch(() => {})
     }
     currentAyahRef.current = n

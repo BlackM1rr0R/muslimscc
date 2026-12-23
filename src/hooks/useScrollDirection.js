@@ -17,6 +17,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+// Proqramın özü sürüşdürəndə (məs. Quranda «ayəyə keç») başlıq gizlənib-qayıtmasın: o, yapışqan paneli 48px
+// itələyir və yerinə düzülmüş ayəni panelin altında qoyurdu. Bu müddətdə sürüşmə istiqamət sayılmır.
+let holdUntil = 0
+export function holdHeaderFor(ms) {
+  if (typeof performance !== 'undefined') holdUntil = Math.max(holdUntil, performance.now() + ms)
+}
+
 /** Arxa səhifə kilidlidirmi? (vərəq / dialoq açıqdır) */
 function isScrollLocked() {
   const b = document.body
@@ -60,6 +67,7 @@ export function useScrollDirection({ threshold = 8, topOffset = 64, scrolledAt =
         setHidden(false)
         return
       }
+      if (performance.now() < holdUntil) { lastY = y; return }
       const dy = y - lastY
       if (Math.abs(dy) < threshold) return   // kiçik titrəmələrə reaksiya yoxdur
       setHidden(dy > 0)
