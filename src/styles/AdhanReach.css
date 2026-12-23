@@ -13,7 +13,8 @@
 
 /* ── Şəkillər ── */
 .ar__fig { margin: 0; display: grid; gap: 10px; min-width: 0; }
-.ar__top, .ar__side { width: 100%; height: auto; display: block; border-radius: 14px; }
+/* direction: ltr — SVG-də dir="ltr" atributu işləmir; ərəbcədə text-anchor çevrilib yazıları kəsirdi */
+.ar__top, .ar__side { width: 100%; height: auto; display: block; border-radius: 14px; direction: ltr; }
 .ar__ground { fill: color-mix(in srgb, var(--accent) 8%, var(--surface-1)); }
 .ar__blk--house { fill: color-mix(in srgb, var(--text-muted) 26%, var(--surface-1)); stroke: color-mix(in srgb, var(--text-muted) 40%, transparent); stroke-width: .6; }
 .ar__blk--field { fill: color-mix(in srgb, var(--ok) 16%, var(--surface-1)); stroke: color-mix(in srgb, var(--ok) 30%, transparent); stroke-width: .6; }

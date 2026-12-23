@@ -280,6 +280,10 @@
 @media (max-width: 899.98px) {
   .hl-page .hl-hero__card { padding: var(--space-4); }
 }
+/* Telefonda rəqəmlər hap şəklindədir (ui.css) — 3 sütunlu şəbəkədə hap boş sütunu da tuturdu; məzmuna görə düzülür */
+@media (max-width: 480px) {
+  .hl-page .hl-hero__stats { display: flex; flex-wrap: wrap; gap: 6px; }
+}
 @media (max-width: 599.98px) {
   .hl-toolbar--sticky { position: static; }
   .hl-search { flex-basis: 100%; max-width: none; }

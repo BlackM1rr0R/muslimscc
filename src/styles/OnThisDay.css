@@ -20,7 +20,8 @@
 .otd-item__link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; white-space: nowrap; }
 @media (max-width: 479.98px) {
   .otd-item { grid-template-columns: auto minmax(0, 1fr); }
-  .otd-item__link { grid-column: 2; min-height: 36px; }
+  /* uzun ad («Ətraflı — …») sağ kənara dirənirdi — telefonda bükülür */
+  .otd-item__link { grid-column: 2; min-height: 40px; white-space: normal; }
 }
 
 /* Tam siyahı: ay kartları */

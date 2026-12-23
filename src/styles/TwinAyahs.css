@@ -1,5 +1,5 @@
 /* Əkiz ayələr (components/hifz/TwinAyahs.jsx) */
-.twa__card { display: grid; gap: 16px; padding: clamp(16px, 3vw, 26px); }
+.twa__card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: clamp(16px, 3vw, 26px); }
 .twa__tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .twa__sel { display: grid; gap: 4px; font-size: .8rem; font-weight: 800; color: var(--text-secondary); }
 .twa__sel select { font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); min-width: 220px; }
@@ -7,7 +7,7 @@
 .twa__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
 .twa__chip { min-width: 40px; min-height: 40px; padding: 6px 10px; border-radius: 99px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; font-size: .82rem; cursor: pointer; }
 .twa__chip.is-on { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
-.twa__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.twa__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }   /* 320px-də kart 25px daşırdı */
 .twa__ayah { display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 18px; background: var(--surface-2, rgba(0, 0, 0, .03)); border: 1px solid var(--border); animation: twa-in 500ms cubic-bezier(.22, 1, .36, 1) both; }
 /* Əsas ayə: neytral fon + başlanğıc tərəfdə qızılı zolaq (qızılı fonda qızılı söz kontrastı zəif idi) */
 .twa__ayah.is-main { background: var(--surface-2, rgba(0, 0, 0, .03)); border-color: var(--border); border-inline-start: 4px solid var(--accent, #c79a3a); }

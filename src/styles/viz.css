@@ -341,12 +341,14 @@
   line-height: 1.2;
 }
 button.vz-chip { cursor: pointer; transition: opacity 160ms ease, border-color 160ms ease; }
+/* Toxunma ekranında kiçik dövr seçicisi ≥40px (ui.css .ui-segmented kimi) */
+@media (pointer: coarse) { .vz-range--sm > button { min-height: 40px; } }
 @media (hover: hover) { button.vz-chip:hover { border-color: var(--line-strong); } }
 .vz-chip.is-off { opacity: 0.5; }
 .vz-chip.is-off .vz-swatch { background: transparent; box-shadow: inset 0 0 0 1.5px var(--sw); }
 .vz-legend__val { color: var(--text-strong); font-family: var(--font-num); font-weight: 600; font-variant-numeric: tabular-nums; }
 .vz-chip--compare { border-style: dashed; }
-@media (pointer: coarse) { button.vz-chip { min-height: 36px; } }
+@media (pointer: coarse) { button.vz-chip { min-height: 40px; } }   /* ≥40px, .ui-chip kimi */
 
 /* ── 7. İstilik xəritəsi ────────────────────────────────────────── */
 .vz-heat { display: flex; flex-direction: column; gap: 10px; min-width: 0; --hm-color: var(--viz-1); }

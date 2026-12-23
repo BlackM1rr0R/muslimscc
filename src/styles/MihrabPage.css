@@ -130,7 +130,7 @@
 .mh-q { display: grid; gap: var(--space-4, 16px); align-items: start; }
 @media (min-width: 900px) { .mh-q { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
 .mh-q__fig { margin: 0; padding: var(--space-3, 12px); display: grid; gap: 8px; min-width: 0; justify-items: center; }
-.mh-compass { display: block; width: 100%; max-width: 340px; height: auto; }
+.mh-compass { display: block; width: 100%; max-width: 340px; height: auto; direction: ltr; }   /* ərəbcədə text-anchor çevrilməsin (yazılar nöqtənin/şkalanın səhv tərəfinə düşürdü) */
 .mh-compass__face { fill: var(--surface-1); stroke: var(--line-strong, var(--line)); stroke-width: 1.5; }
 .mh-compass__tick { stroke: var(--text-muted); stroke-width: 1; }
 .mh-compass__card { fill: var(--text-strong); font: 700 11px var(--font-label, sans-serif); }

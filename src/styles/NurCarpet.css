@@ -13,7 +13,7 @@
   background-size: 12px 12px;
   box-shadow: inset 0 0 0 2px rgba(240, 199, 94, .6), inset 0 0 0 8px #2b0f16, inset 0 0 0 9px rgba(240, 199, 94, .45), 0 16px 34px -20px rgba(43, 15, 22, .9);
 }
-.nc__svg { display: block; width: 100%; height: auto; border-radius: 6px; background: #3a141d; }
+.nc__svg { display: block; width: 100%; height: auto; border-radius: 6px; background: #3a141d; direction: ltr; }   /* ərəbcədə text-anchor çevrilməsin (yazılar nöqtənin/şkalanın səhv tərəfinə düşürdü) */
 .nc__mlabel { font-size: 9px; fill: #e9cf8f; font-weight: 700; dominant-baseline: middle; }
 /* Telefon: xalça ~0.8 miqyasındadır — ay adları ekranda ≥11px görünsün */
 @media (max-width: 600px) { .nc__mlabel { font-size: 13.5px; } }

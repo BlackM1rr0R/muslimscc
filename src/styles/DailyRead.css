@@ -209,3 +209,11 @@
   .hp-dr__mark.is-on { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 .hp-dr__head .hp-dr__ttl { flex: none; white-space: nowrap; }
+/* Çox dar telefon (320–379px): başlıq + «5 dəqiqə» + ikon düymə bir sətrə sığsın
+   (əvvəl 320px-də ikon düymə ekrandan 48px kənara çıxırdı) */
+@media (max-width: 379.98px) {
+  .hp-dr__head { gap: 8px; }
+  .hp-dr__head .hp-dr__ttl { font-size: var(--step-0); }
+  .hp-dr__head .hp-dr__ttl svg { display: none; }
+  .hp-dr__five { padding-inline: 10px; font-size: var(--step--2); }
+}

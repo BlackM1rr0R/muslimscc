@@ -2,7 +2,8 @@
 .qlm {
   --qlm-read: #c8941c; --qlm-glow: rgba(226, 170, 40, .30); --qlm-un1: #e6dfcf; --qlm-un2: #d8d0bc; --qlm-prev: #63a99b;
   --qlm-frame: rgba(130, 105, 55, .30); --qlm-label: #6d5c39; --qlm-ring1: #b8861d; --qlm-ring2: #2b8572; --qlm-ring3: #3563a8; --qlm-sel: #c2410c;
-  display: grid; gap: 12px; padding: clamp(14px, 2.4vw, 22px); margin-bottom: 18px;
+  /* minmax(0,1fr): kətanın 300px ilkin eni sütunu genişləndirməsin (320px-də 11px daşırdı) */
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: clamp(14px, 2.4vw, 22px); margin-bottom: 18px;
   background:
     radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--qlm-read) 7%, transparent), transparent 70%),
     var(--card-bg, var(--bg-primary, #fff));
@@ -44,4 +45,4 @@
 .qlm__note svg { flex: none; margin-top: 2px; }
 .qlm--compact { margin-bottom: 0; box-shadow: none; padding: 0; background: none; }
 .qlm--compact .qlm__stat--big dd { font-size: 1.4rem; }
-.qlm__more { justify-self: start; }
+.qlm__more { justify-self: start; max-width: 100%; white-space: normal; text-align: start; }   /* ru: uzun ad kartdan 57px çıxırdı */

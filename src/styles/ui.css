@@ -798,6 +798,10 @@ select.ui-select:not([multiple]):not([size]) {
 .ui-page-hero__crumbs a { color: var(--text-secondary); }
 @media (hover: hover) { .ui-page-hero__crumbs a:hover { color: var(--brand); } }
 .ui-page-hero__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+/* Uzun düymə adı (məs. «Ərəbcə söz-saat: …») dar telefonda ekrandan çıxmasın — sığmayanda sətrə bükülür */
+@media (max-width: 479.98px) {
+  .ui-page-hero__actions .ui-btn { max-width: 100%; white-space: normal; text-align: center; }
+}
 /* Hero-da 2–4 açar rəqəm (mono): <ul class="ui-page-hero__stats"><li><b>114</b><span>surə</span></li>…</ul> */
 .ui-page-hero__stats {
   display: flex;

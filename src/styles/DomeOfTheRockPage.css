@@ -108,6 +108,12 @@
 .dr-table th, .dr-table td { padding: 8px 6px; border-block-end: 1px solid var(--line); text-align: start; vertical-align: top; }
 .dr-table thead th { color: var(--text-muted); font-weight: 600; }
 .dr-table td { white-space: nowrap; }
+/* 320px-də cədvəl kartdan 8px daşırdı: mətn xanaları bükülür, rəqəmlər bir sətirdə qalır */
+@media (max-width: 479.98px) {
+  .dr-table th, .dr-table td { padding-inline: 4px; }
+  .dr-table td { white-space: normal; }
+  .dr-table td.ui-num { white-space: nowrap; }
+}
 .dr-ayahs { min-width: 0; display: grid; gap: var(--space-3, 12px); }
 
 /* — Əqsa izahı və hədis istinadı — */

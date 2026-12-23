@@ -138,6 +138,7 @@
 /* Cüz süzgəci — çiplərin yanında yığcam seçim */
 .qp-juz { display: inline-flex; }
 .qp-list .qp-juz__select { min-height: 36px; width: auto; padding-block: 4px; font-size: var(--step--1); }
+@media (pointer: coarse) { .qp-list .qp-juz__select { min-height: 40px; } }
 /* Seçilmiş cüzün qrafiki */
 .qp-list .qp-juzchart { margin-bottom: var(--space-5); }
 

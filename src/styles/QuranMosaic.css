@@ -1,7 +1,7 @@
 /* ══ Quranın mozaikası (components/quran/QuranMosaic.jsx, v6.4) ══ */
 .qmo { --qmo-mk: #dcc89a; --qmo-md: #5fae95; --qmo-lo: #f3ead3; --qmo-mid: #5fae95; --qmo-hi: #1d3f7a; --qmo-dim: #e9e3d6; --qmo-saj: #d9a92e;
   --qmo-j1: #d5deeb; --qmo-j2: #a9bdd9; --qmo-sel: #c2410c;
-  display: grid; gap: 12px; padding: clamp(14px, 2.4vw, 22px); margin-bottom: 18px; }
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: clamp(14px, 2.4vw, 22px); margin-bottom: 18px; }
 [data-theme="dark"] .qmo { --qmo-mk: #8a7442; --qmo-md: #2f8f74; --qmo-lo: #2a2f36; --qmo-mid: #2f8f74; --qmo-hi: #9fe0ff; --qmo-dim: #2b313a; --qmo-saj: #f0c75e;
   --qmo-j1: #2c3a4f; --qmo-j2: #45597a; --qmo-sel: #ff9a5c; }
 .qmo__head { display: grid; gap: 4px; }

@@ -6,7 +6,7 @@
 .ash__head .ui-lead { margin: 0; }
 .ash__grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: center; }
 @media (min-width: 820px) { .ash__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
-.ash__scene svg { display: block; width: 100%; max-width: 440px; margin-inline: auto; height: auto; overflow: visible; }
+.ash__scene svg { display: block; width: 100%; max-width: 440px; margin-inline: auto; height: auto; overflow: visible; direction: ltr; }   /* ərəbcədə text-anchor çevrilməsin */
 .ash__dir { font-size: 13px; font-weight: 700; fill: var(--text-secondary); }
 .ash__dir.is-n { fill: var(--ash-r2); }
 .ash__ring { fill: none; stroke-width: 2; stroke-dasharray: 6 5; opacity: .75; transition: stroke-width .3s, opacity .3s; }

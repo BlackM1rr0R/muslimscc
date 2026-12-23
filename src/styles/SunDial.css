@@ -10,7 +10,7 @@
   margin-inline: auto;
 }
 [data-theme="dark"] .psd { --psd-dawn: #f0a77c; --psd-dusk: #d488a6; }
-.psd__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.psd__svg { display: block; width: 100%; height: auto; overflow: visible; direction: ltr; }   /* ərəbcədə text-anchor çevrilməsin — yazılar halqanın üstünə düşürdü */
 
 .psd__track { fill: none; stroke: var(--viz-track, var(--surface-3)); stroke-width: 18; }
 .psd__tick { stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; }

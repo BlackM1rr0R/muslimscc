@@ -170,8 +170,9 @@
 
 .hadith-top {
   display: flex;
+  flex-wrap: wrap;   /* uzun mövzu adı (ru/de) ilə ikon düymələr ekrandan çıxmasın — ayrıca sətrə keçir */
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   margin-bottom: var(--space-2);
 }
 .hadith-num {
@@ -195,6 +196,11 @@
   gap: 2px;
   margin-inline-start: auto;
   margin-inline-end: -8px;
+}
+/* 320–359px: dörd 44px ikon düymə (seçilmiş hədis kartında) ekrandan 12px çıxırdı — 40px-ə endirilir */
+@media (max-width: 359.98px) {
+  .hadith-top { column-gap: 8px; }
+  .hadith-actions > :is(button, a), .hadith-actions .ui-icon-btn { width: 40px; min-width: 40px; height: 40px; }
 }
 
 /* Ərəbcə mətn — Amiri, iri, sağa düzlənmiş; başlanğıcda qızılı xətt */
@@ -472,8 +478,9 @@
 .hadith-gradef__btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (max-width: 640px) {
   .hadith-countrow { margin-block: var(--space-4) var(--space-3); scroll-margin-top: 120px; }
-  .hadith-gradef { width: 100%; justify-content: space-between; }
-  .hadith-gradef__btn { flex: 1 1 auto; justify-content: center; padding-inline: 8px; }
+  /* Telefonda 4 seçim 2×2 şəbəkə: əvvəl "Göstərilməyib" hap içində ikinci sətrə tək düşürdü */
+  .hadith-gradef { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 20px; }
+  .hadith-gradef__btn { justify-content: center; min-height: 40px; padding-inline: 8px; text-align: center; }
 }
 
 /* v6.8: /hadith/<id> — seçilmiş hədis siyahının üstündə */

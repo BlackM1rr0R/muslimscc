@@ -273,6 +273,14 @@
      yalnız aralıq */
   .ft-legal a + a::before { content: none; }
 }
+/* Toxunma ekranında dar footer-də də sətirlər ≥40px (yuxarıdakı 36px konteyner qaydası
+   (pointer: coarse) qaydasından SONRA gəldiyi üçün onu ləğv edirdi) */
+@media (pointer: coarse) {
+  @container ft (max-width: 600px) {
+    .ft-col a,
+    .ft-col .ft-contact-line { min-height: 40px; }
+  }
+}
 
 /* ── Ehtiyat: konteyner sorğusu olmayan brauzerlər ── */
 @supports not (container-type: inline-size) {

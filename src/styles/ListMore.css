@@ -51,8 +51,7 @@
 
 /* ── "Yuxarı qayıt" ──
    .ui-icon-btn ilə gücləndirilib: ui.css bu fayldan SONRA yüklənir (DESIGN.md §4.1).
-   Fiziki "right": sağdakı üzən dokla (FloatingDock.css) eyni tərəfdə qalır,
-   ərəbcədə də (dok güzgülənmir). */
+   Üzən dokla (FloatingDock.css) eyni tərəfdə: sağda, ərəbcədə solda (aşağıda [dir="rtl"]). */
 .ui-icon-btn.lm-top {
   position: fixed;
   right: calc(16px + env(safe-area-inset-right, 0px));
@@ -89,6 +88,13 @@
     right: calc(16px + 1px + env(safe-area-inset-right, 0px));
     bottom: calc(16px + 46px + 12px + max(var(--bottom-inset, 0px), env(safe-area-inset-bottom, 0px)));
   }
+}
+
+/* Ərəbcədə dok artıq solda dayanır (FloatingDock.css [dir="rtl"]) — düymə də onunla eyni tərəfə keçir;
+   sağda qalanda sağa düzlənmiş footer sətrinin («صُنع بحبّ للأمة») üstünə düşürdü */
+[dir="rtl"] .ui-icon-btn.lm-top { right: auto; left: calc(16px + env(safe-area-inset-left, 0px)); }
+@media (min-width: 1024px) {
+  [dir="rtl"] .ui-icon-btn.lm-top { left: calc(16px + 1px + env(safe-area-inset-left, 0px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

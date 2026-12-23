@@ -1,6 +1,7 @@
 /* PrayerPip — /prayer "növbəti namaz" kartında kiçik pəncərə düyməsi
    (kart tünd fondadır: --text-on-inverse rəngləri; işıqlı/qaranlıq mövzuda eyni kart) */
 .pp-pip { display: flex; justify-content: flex-start; margin-top: 8px; }
+@media (pointer: coarse) { .pp-pip .pp-pip-btn { min-height: 40px; } }
 .pp-pip-btn {
   display: inline-flex;
   align-items: center;
