@@ -173,7 +173,7 @@ describe('tikmə sxemi', () => {
         }
       }
     }
-  })
+  }, 30000) // çox ad × 3 ölçü × 2 sxem — CI-da 5 san-dən uzun çəkir
   it('möhür dairədir: künclər tikilmir, mərkəz tikilir; girih bütün kvadratı doldurur', () => {
     const n = 40, ch = sealStitch(sealParams('Maryam'), n)
     expect(ch.cells[0]).toBe(0)
