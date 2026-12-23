@@ -80,11 +80,13 @@ test('/hadith/8: bir H1; "Bütün hədislər" sonrası fokus səhifə başlığ�
   await expect(page.locator('#hadith-h1')).toBeFocused()
 })
 
-test('Paylaşma kartı: hədis səhifəsi toplunun kartını, surə öz kartını göstərir (prerender)', async ({ page }) => {
+test('Paylaşma kartı: hədis və surə səhifəsi öz mətnli kartını, kartı olmayan hədis toplunun kartını göstərir (prerender)', async ({ page }) => {
   const html = await (await page.request.get('/hadith/8/')).text()
-  expect(html).toMatch(/property="og:image"\s+content="[^"]*\/og\/hadith-bukhari\.png"/)
-  const img = await page.request.get('/og/hadith-bukhari.png')
-  expect(img.status()).toBe(200)
+  expect(html).toMatch(/property="og:image"\s+content="[^"]*\/og\/c\/h8\.jpg"/)
+  expect((await page.request.get('/og/c/h8.jpg')).status()).toBe(200)
+  // 529-un ərəbcə mətnində pozulmuş simvol var — kart çəkilmir, toplunun kartı qalır
+  const fb = await (await page.request.get('/hadith/529/')).text()
+  expect(fb).toMatch(/property="og:image"\s+content="[^"]*\/og\/hadith-[a-z]+\.png"/)
   const q = await (await page.request.get('/quran/1-al-faatiha/')).text()
-  expect(q).toMatch(/\/og\/quran-1\.png/)
+  expect(q).toMatch(/\/og\/c\/s1\.jpg/)
 })
