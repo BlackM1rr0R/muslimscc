@@ -337,7 +337,7 @@ function sahabaBody(lang, slug) {
   // 44 əlavə dildə ingiliscə. Səhifə səhabə profilidir — indeksləmə dəyişmir (etiket kifayətdir).
   // 2026-12-24 (sahibin qərarı): həmin dildə öz tərcüməsi olmayan hədis göstərilmir (SPA-dakı kimi; ərəbcədə hamısı)
   const hadiths = s.hadiths.map(h => {
-    const tr = lang === 'ar' ? null : hadithTr(h, lang, lang)
+    const tr = hadithTr(h, lang, lang) // ərəbcədə null
     if (lang !== 'ar' && (!tr || tr.lang !== lang)) return ''
     return `<blockquote class="seo-static__quote"><p class="ui-arabic" lang="ar" dir="rtl">${esc(h.ar)}</p>` +
       (tr ? `<p lang="${tr.lang}">${esc(tr.text)}</p>` + (tr.kind === 'he' ? heCreditHtml(tr.lang, tr.he) : `<p><small>${esc(mtLabel(tr.lang))}</small></p>`) : '') +
