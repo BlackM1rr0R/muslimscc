@@ -12,7 +12,7 @@
 // ═══════════════════════════════════════════════════════
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from './Icon'
-import { pickUi } from '../utils/uiText'
+import { pickUi, txt, uiDictLang } from '../utils/uiText'
 import { fmtNum } from '../utils/localeFormat'
 import { horizontal, moonEcliptic, toEquatorial } from '../utils/lunar'
 import { moonPhase, litPath } from '../utils/moonPhase'
@@ -24,6 +24,10 @@ import { BRIGHT_STARS } from '../data/brightStars'
 import { MOON_NAMES } from './moonNames'
 import { PRAYER_NAMES } from '../hooks/usePrayerTimes'
 import '../styles/MakkahSky.css'
+
+// Əlavə dillərdə kiçik hərfli tək sözlər lüğətə düşmür — lüğətdəki «North-east», «Tomorrow» açarları ilə tərcümə
+const cap = (w) => w[0].toUpperCase() + w.slice(1)
+const extraPoints = (pts) => (uiDictLang() ? pts.map((p) => txt(cap(p))) : pts)
 
 const T = {
   az: {
@@ -251,7 +255,7 @@ export default function MakkahSky({ lang = 'az' }) {
             </div>
             <div className="mks__fact">
               <dt>{t.next}</dt>
-              <dd data-testid="mks-next"><b>{pickUi(PRAYER_NAMES[sky.next.key], lang, 'en')}</b> <bdi dir="ltr" className="ui-num">{sky.next.hm}</bdi>{sky.next.tomorrow ? ` (${t.tomorrow})` : ''} <small className="ui-num">· {t.inHM(lh, lm)}</small></dd>
+              <dd data-testid="mks-next"><b>{pickUi(PRAYER_NAMES[sky.next.key], lang, 'en')}</b> <bdi dir="ltr" className="ui-num">{sky.next.hm}</bdi>{sky.next.tomorrow ? ` (${uiDictLang() ? txt('Tomorrow') : t.tomorrow})` : ''} <small className="ui-num">· {t.inHM(lh, lm)}</small></dd>
             </div>
             <div className="mks__fact">
               <dt>{t.sunAlt}</dt>
@@ -269,7 +273,7 @@ export default function MakkahSky({ lang = 'az' }) {
             <p className="mks__shadow-txt" data-testid="mks-shadow-txt">
               {!shadow ? t.night
                 : shadow.lengthM < 0.4 ? t.overhead
-                  : t.shadowTxt(fmtM(shadow.lengthM), formatBearing(shadow.dir, t.points))}
+                  : t.shadowTxt(fmtM(shadow.lengthM), formatBearing(shadow.dir, extraPoints(t.points)))}
             </p>
             {shadow && shadow.alt < 10 && <p className="mks__note">{t.long}</p>}
             {!shadow && sky.next.times?.sunrise && <p className="mks__note">{t.sunrise(sky.next.times.sunrise)}</p>}
