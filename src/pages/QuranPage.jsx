@@ -1,5 +1,4 @@
-import { Fragment, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useDeferredValue, memo, startTransition, lazy, Suspense, useSyncExternalStore } from 'react'
-import { holdHeaderFor } from '../hooks/useScrollDirection'
+import { Fragment, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useDeferredValue, memo, startTransition, lazy, Suspense, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AmbientSound from '../components/AmbientSound'
@@ -60,6 +59,7 @@ import { readQuranScript, writeQuranScript, indopakSupported, fetchIndopak, DEFA
 import '../styles/QuranPage.css'
 import EmptyState from '../components/ornament/EmptyState'
 import { pickUi } from '../utils/uiText'
+import { holdHeaderFor } from '../hooks/useScrollDirection'
 
 // 5 dilli sahə: { az, en, … } → cari dil ('' — qəsdən boş, məs. ərəbcədə məna təkrarlanmır)
 const pk = (o, lang) => (o == null ? '' : typeof o === 'string' ? o : (o[lang] !== undefined ? o[lang] : o.az)) || ''
