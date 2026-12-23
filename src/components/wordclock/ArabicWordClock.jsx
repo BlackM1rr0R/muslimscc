@@ -14,6 +14,7 @@ import Icon from '../Icon'
 import CityPicker from '../CityPicker'
 import usePrayerTimes, { PRAYER_NAMES } from '../../hooks/usePrayerTimes'
 import useWakeLock from '../../hooks/useWakeLock'
+import { uiDictLang } from '../../utils/uiText'
 import { AWC_TOKENS, arabicTime, clockParts, fmtLeft } from './arabicTime'
 
 const p2 = (n) => String(n).padStart(2, '0')
@@ -102,7 +103,8 @@ export default function ArabicWordClock({ t, lang }) {
         <dl className="awc__facts">
           <div><dt>{t.digits}</dt><dd className="ui-num" dir="ltr" data-testid="awc-digits">{digits}{at && at.dots > 0 && <span className="awc__plus"> ({t.dotsLabel(at.dots)})</span>}</dd></div>
           <div><dt>{t.translit}</dt><dd dir="ltr" lang="ar-Latn" data-testid="awc-translit">{at ? at.lat : '…'}</dd></div>
-          {lang !== 'ar' && (
+          {/* əlavə dillərdə mənası funksiyadır — lüğətə düşmür, ingiliscə qalmasın deyə göstərilmir */}
+          {lang !== 'ar' && !uiDictLang() && (
             <>
               <div><dt>{t.meaningL}</dt><dd data-testid="awc-meaning">{meaning || '…'}</dd></div>
               <div><dt>{t.literalL}</dt><dd data-testid="awc-literal">{literal || '…'}</dd></div>

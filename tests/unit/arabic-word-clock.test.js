@@ -127,7 +127,7 @@ describe('məna — 5 dil', () => {
     expect(say('tr', 4, 30)).toBe('Dört buçuk')
     expect(say('tr', 4, 45)).toBe('Beşe çeyrek var')
     expect(say('az', 4, 10)).toBe('Beşə on dəqiqə işləyib')
-    expect(say('az', 4, 30)).toBe('Dörd yarım')
+    expect(say('az', 4, 30)).toBe('Beşin yarısı')
     expect(say('az', 4, 50)).toBe('Beşə on dəqiqə qalıb')
     expect(say('az', 4, 0)).toBe('Saat dörd')
   })

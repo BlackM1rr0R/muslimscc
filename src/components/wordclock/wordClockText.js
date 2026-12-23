@@ -12,6 +12,7 @@ const nextOf = (h) => (h % 12) + 1
 
 const AZ_NOM = ['bir', 'iki', 'üç', 'dörd', 'beş', 'altı', 'yeddi', 'səkkiz', 'doqquz', 'on', 'on bir', 'on iki']
 const AZ_DAT = ['birə', 'ikiyə', 'üçə', 'dördə', 'beşə', 'altıya', 'yeddiyə', 'səkkizə', 'doqquza', 'ona', 'on birə', 'on ikiyə']
+const AZ_GEN = ['birin', 'ikinin', 'üçün', 'dördün', 'beşin', 'altının', 'yeddinin', 'səkkizin', 'doqquzun', 'onun', 'on birin', 'on ikinin']
 const AZ_ORD = ['birinci', 'ikinci', 'üçüncü', 'dördüncü', 'beşinci', 'altıncı', 'yeddinci', 'səkkizinci', 'doqquzuncu', 'onuncu', 'on birinci', 'on ikinci']
 const AZ_MIN = ['', 'beş', 'on', 'on beş', 'iyirmi', 'iyirmi beş', '', 'iyirmi beş', 'iyirmi', 'on beş', 'on', 'beş']
 const AZ_LIT = ['', 'və beş dəqiqə', 'və on dəqiqə', 'və dörddə bir', 'və üçdə bir', 'və yarım, beş dəqiqə əskik', 'və yarım', 'və yarım və beş dəqiqə', 'üçdə bir əskik', 'dörddə bir əskik', 'on dəqiqə əskik', 'beş dəqiqə əskik']
@@ -58,7 +59,7 @@ export const AWC_T = {
     note: 'Saat seçdiyiniz şəhərin saat qurşağındadır. Namaz vaxtları saytın namaz cədvəlindən hesablanır; yerli məscidin vaxtı fərqlənə bilər.',
     course: 'Ərəb əlifbası kursu',
     meaning: (base, hour, slot) => slot === 0 ? `Saat ${at(AZ_NOM, base)}`
-      : slot === 6 ? cap(`${at(AZ_NOM, base)} yarım`)
+      : slot === 6 ? cap(`${at(AZ_GEN, nextOf(base))} yarısı`)
         : slot < 6 ? cap(`${at(AZ_DAT, nextOf(base))} ${AZ_MIN[slot]} dəqiqə işləyib`)
           : cap(`${at(AZ_DAT, hour)} ${AZ_MIN[slot]} dəqiqə qalıb`),
     literal: lit(AZ_ORD, 'saat', AZ_LIT),
