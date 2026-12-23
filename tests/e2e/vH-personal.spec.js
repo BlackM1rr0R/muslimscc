@@ -29,7 +29,7 @@ test('ana səhifə: bölmələrin sırası və görünməsi yadda qalır', async
   // "Nə axtarırsınız?" ən yuxarıya — klaviatura alternativi (↑ düyməsi), fokus düymədə qalır
   const up = dlg.getByTestId('hl-up-quick')
   for (let i = 0; i < 5; i++) await up.click()
-  await expect(dlg.getByTestId('hl-live')).toContainText('1 / 12')  // round 44: +«Günün Quran sözü» bölməsi
+  await expect(dlg.getByTestId('hl-live')).toContainText('1 / 13')  // round 44: +«Günün Quran sözü», VAU 4: +«Bu gün tarixdə»
   await expect(up).toBeDisabled()
   await expect(dlg.getByTestId('hl-down-quick')).toBeFocused()
   // "İndi sizin üçün" bölməsini və "Bu gün" panelindəki tarixi gizlət

@@ -17,6 +17,12 @@ import PageLink from '../components/PageLink'
 import RelatedLinks from '../components/media/RelatedLinks'
 import SealArt from '../components/seal/SealArt'
 import { SEAL_T, SEAL_EXAMPLES } from '../components/seal/sealText'
+
+// Nümunə ad başqa əlifbadadırsa — onun dili işarələnir (ekran oxuyucu düzgün tələffüz etsin)
+const sampleLang = (x, lang) => {
+  const l = /[\u0400-\u04FF]/.test(x) ? 'ru' : /[\u0600-\u06FF]/.test(x) ? 'ar' : (lang === 'ru' || lang === 'ar' ? 'en' : lang)
+  return l === lang ? undefined : l
+}
 import { navGroupLabel, navGroupOf } from '../data/navigation'
 import { useLang } from '../contexts/LangContext'
 import { pickUi } from '../utils/uiText'
@@ -111,7 +117,7 @@ export default function SealPage({ setPage }) {
             <div className="seal__examples">
               <span>{t.examples}</span>
               {(SEAL_EXAMPLES[lang] || SEAL_EXAMPLES.en).map(x => (
-                <button key={x} type="button" className="ui-chip" onClick={() => { setInput(x); setStatus('') }} dir="auto">{x}</button>
+                <button key={x} type="button" className="ui-chip" onClick={() => { setInput(x); setStatus('') }} dir="auto" lang={sampleLang(x, lang)}>{x}</button>
               ))}
             </div>
           </div>
