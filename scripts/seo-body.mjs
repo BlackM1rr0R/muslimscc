@@ -1609,7 +1609,14 @@ function hilyeBody(lang) {
 // Əvvəl hədis səhifələrinə yalnız əvvəlki/növbəti zənciri və sitemap aparırdı (krawl dərinliyi ~1100).
 function hadithListBody(lang) {
   const T = HADITH_T[lang] || HADITH_T.az
-  const items = HADITH_IDS.map((id) => {
+  // 2026-12-24 (sahibin qərarı): bu dildə tərcüməsi (HE və ya etiketli AI) olmayan hədis siyahıda göstərilmir
+  // (səhifənin özü birbaşa keçidlə açılır, noindex). Ərəbcədə hamısı; əlavə dil siyahısı əvvəlki kimi.
+  const own = (id) => {
+    if (lang === 'ar' || !MT_LANGS.includes(lang)) return true
+    const h = hadithInfo(id, lang)
+    return !!h && (!!(h.text && h.he) || !!hadithMtOf(lang, id))
+  }
+  const items = HADITH_IDS.filter(own).map((id) => {
     const m = detailMeta('hadith', lang, id)
     return m ? `<li><a href="${pathFor('hadith', lang, id)}">${esc(m.crumb)}</a></li>` : ''
   }).join('')

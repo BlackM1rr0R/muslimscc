@@ -21,7 +21,7 @@
 import { reviveHadithHead, reviveHadithRows, hadithPartOf, reviveHadithMergeKeys } from './uniqueHadiths.js'
 import { withChunkRetry } from './chunkRetry.js'
 import { HE_EXTRA_LANGS } from '../api/hadeethenc.js'
-import { MT2_LANGS, setMtLabel, mergeExtraList } from './hadithMt.js'
+import { MT2_LANGS, setMtLabel, mergeExtraList, hasOwnTr } from './hadithMt.js'
 
 // Statik import() çağırışları (vite.config.js → hadithLangPlugin) — Vite hər modul üçün ayrıca chunk yaradır.
 // Hissə sayı = HADITH_PARTS (utils/uniqueHadiths.js; tests/unit/hadith-split.test.js yoxlayır). Statik import YOX —
@@ -92,25 +92,38 @@ function loadExtraMap(l) {
     // Etiketsiz fayl işlədilmir: AI mətni heç vaxt etiketsiz göstərilmir.
     const own = mt2?.label ? mt2.t || null : null
     if (own) setMtLabel(l, mt2.label)
-    return (rows) => mergeExtraList(rows, l, he?.t || {}, own)
+    const heT = he?.t || {}
+    // Xülasə sətrinin (stat) görünürlüyü: həmin dildə HE və ya öz AI tərcüməsi (ingiliscəyə düşmə sayılmır)
+    return { tf: (rows) => mergeExtraList(rows, l, heT, own), visStat: (s) => !!((s.he && heT[s.he]) || (own && own[s.id])) }
   })
 }
 
 /** Dilin mənbə modulu (əlavə dil → en) və sətir çevricisi. */
 const baseOf = (l) => (LOADERS[l] ? l : 'en')
-const rowsFor = (l, p) => (LOADERS[l] ? p : Promise.all([p, loadExtraMap(l)]).then(([rows, tf]) => tf(rows)))
+const rowsFor = (l, p) => (LOADERS[l] ? p : Promise.all([p, loadExtraMap(l)]).then(([rows, x]) => x.tf(rows)))
+
+// ── 2026-12-24 (sahibin qərarı): tərcüməsi olmayan hədis siyahılarda göstərilmir ──
+// Siyahılar (baş, bütöv siyahı, /hadith/<id>-in hissəsi) yalnız HƏMİN dildə öz tərcüməsi olan hədisləri saxlayır
+// (utils/hadithMt.js → hasOwnTr; ərəbcədə hamısı). Bütöv sətirlər data.all-dadır — birbaşa keçid (/hadith/<id>,
+// keçid önbaxışı) tərcüməsiz hədisi də açır (ərəbcə + "lisenziyalı tərcümə yoxdur"; səhifə onsuz da noindex).
+const visRow = (l) => (h) => hasOwnTr(h, l, l)
+const visStatFor = (l) => (LOADERS[l] ? Promise.resolve((s) => s.v !== false) : loadExtraMap(l).then(x => x.visStat))
 
 // ── Baş (ilk ekran) ──
 const heads = new Map()
+const rawHeads = new Map()
 const headFailed = new Map()
 const headReady = new Map()
-/** Dilin başı: { lang, list (ilk 24), total, size, parts, stat: [{ id, source, g, gb }], aliases: Map }. */
+/** Baş — süzgəcsiz (hissə hesabı üçün): { list (dilə çevrilmiş), stat, size, ... } */
+const loadRawHead = (l) => memo(rawHeads, l, () => loadBaseHead(baseOf(l)).then(async (h) => ({ ...h, list: await rowsFor(l, Promise.resolve(h.list)) })))
+/** Dilin başı: { lang, list (ilk 24 görünən), total (görünənlərin sayı), size, parts, stat (görünənlər): [{ id, source, g, gb }], aliases: Map }. */
 export function loadHadithHead(lang) {
   const l = hadithLangOf(lang)
   // Əlavə dil: HadeethEnc faylı baş ilə PARALEL (ardıcıl iki gediş-gəliş olmasın)
   if (!LOADERS[l] && !heads.has(l)) loadExtraMap(l).catch(() => {})
-  return memo(heads, l, () => loadBaseHead(baseOf(l)).then(async (h) => {
-    const head = { ...h, lang: l, list: await rowsFor(l, Promise.resolve(h.list)) }
+  return memo(heads, l, () => Promise.all([loadRawHead(l), visStatFor(l)]).then(([raw, visStat]) => {
+    const stat = raw.stat.filter(visStat)
+    const head = { ...raw, lang: l, list: raw.list.filter(visRow(l)), stat, total: stat.length }
     headReady.set(l, head)
     return head
   }), headFailed)
@@ -129,31 +142,42 @@ const focusParts = new Map()
 const focusFailed = new Map()
 const focusReady = new Map()
 /**
- * Başda olmayan id üçün onun hissəsinin sətirləri (Promise); başdadırsa və ya siyahıda yoxdursa — null.
+ * Başda olmayan id üçün onun hissəsinin sətirləri (Promise, süzgəcsiz); başdadırsa və ya siyahıda yoxdursa — null.
  * (İd müqayisəsi səhifədəki kimi sətir şəklindədir: String(id) === String(focusId).)
  */
 function loadFocusRows(l, id) {
-  return loadHadithHead(l).then((head) => {
-    const i = head.stat.findIndex(s => String(s.id) === String(id))
-    const k = i < 0 ? 0 : hadithPartOf(head, i)
+  return Promise.all([loadRawHead(l), loadHadithHead(l)]).then(([raw]) => {
+    const i = raw.stat.findIndex(s => String(s.id) === String(id))
+    const k = i < 0 ? 0 : hadithPartOf(raw, i)
     return k === 0 ? null : memo(focusParts, `${l}:${k}`, () => rowsFor(l, loadBasePart(baseOf(l), k)))
   })
 }
-/** Suspense üçün: /hadith/<id>-in hissəsi (null — lazım deyil). Bütöv siyahı artıq varsa — null. */
+/**
+ * Suspense üçün: /hadith/<id>-in hissəsi (null — lazım deyil). Bütöv siyahı artıq varsa — null.
+ * Hissədən yalnız görünən sətirlər + fokus hədisin özü (tərcüməsiz olsa da — birbaşa keçid açılsın; başdakı
+ * tərcüməsiz fokus da buraya əlavə olunur).
+ */
 export function readHadithFocus(lang, id) {
   const l = hadithLangOf(lang)
   const key = `${l}|${id}`
   if (focusReady.has(key)) return focusReady.get(key)
   if (focusFailed.has(key)) { const e = focusFailed.get(key); focusFailed.delete(key); throw e }
-  const p = loadFocusRows(l, id).then((rows) => { focusReady.set(key, rows); focusFailed.delete(key); return rows },
-    (e) => { focusFailed.set(key, e); throw e })
+  const same = (h) => String(h.id) === String(id)
+  const p = Promise.all([loadFocusRows(l, id), loadRawHead(l)]).then(([rows, raw]) => {
+    const vis = visRow(l)
+    const own = rows ? rows.filter(h => vis(h) || same(h)) : []
+    const inHead = raw.list.find(h => same(h) && !vis(h))
+    const out = inHead ? own.concat(inHead) : own
+    const res = out.length ? out : null
+    focusReady.set(key, res); focusFailed.delete(key); return res
+  }, (e) => { focusFailed.set(key, e); throw e })
   throw p
 }
 
 /**
  * Bir hədisin sətri (keçid önbaxışı — components/LinkPreviewCard): bütöv siyahı artıq varsa ondan, yoxsa baş və
  * lazım olsa yalnız həmin sətrin hissəsi (6 hissənin biri). Atılmış təkrar id (aliases) saxlanılan id-yə çevrilir.
- * → Promise<sətir | null>
+ * Süzgəcsizdir (tərcüməsiz hədis də tapılır — çağıran tərəf hasOwnTr ilə qərar verir). → Promise<sətir | null>
  */
 export async function loadHadithRow(lang, id) {
   const l = hadithLangOf(lang)
@@ -161,8 +185,8 @@ export async function loadHadithRow(lang, id) {
   // URL-dəki id sətirdir, alias cədvəlinin açarları isə datadakı tipdədir (rəqəm / sətir)
   const root = (aliases) => { for (const k of [id, String(id), Number(id)]) if (aliases.has(k)) return aliases.get(k); return id }
   const full = cache.get(l)
-  if (full) return find(full.list, root(full.aliases))
-  const head = await loadHadithHead(l)
+  if (full) return find(full.all, root(full.aliases))
+  const head = await loadRawHead(l)
   const target = root(head.aliases)
   const inHead = find(head.list, target)
   if (inHead) return inHead
@@ -170,15 +194,16 @@ export async function loadHadithRow(lang, id) {
   return rows ? find(rows, target) : null
 }
 
-/** Dilin hədis məlumatı: { lang, list, aliases: Map } (baş + bütün hissələr, paralel). */
+/** Dilin hədis məlumatı: { lang, list (görünənlər), all (hamısı), aliases: Map } (baş + bütün hissələr, paralel). */
 export function loadHadithData(lang) {
   const l = hadithLangOf(lang)
   if (cache.has(l)) return Promise.resolve(cache.get(l))
   if (!pending.has(l)) {
     const b = baseOf(l)
-    const p = Promise.all([loadHadithHead(l), ...Array.from({ length: LOADERS[b].parts.length }, (_, k) => rowsFor(l, loadBasePart(b, k + 1)))])
+    const p = Promise.all([loadRawHead(l), ...Array.from({ length: LOADERS[b].parts.length }, (_, k) => rowsFor(l, loadBasePart(b, k + 1)))])
       .then(([head, ...parts]) => {
-        const data = { lang: l, list: head.list.concat(...parts), aliases: head.aliases }
+        const all = head.list.concat(...parts)
+        const data = { lang: l, list: all.filter(visRow(l)), all, aliases: head.aliases }
         cache.set(l, data)
         pending.delete(l)
         return data

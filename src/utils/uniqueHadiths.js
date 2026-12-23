@@ -38,6 +38,7 @@ const LEAD_PARTICLES = new Set(['ان', 'انما'])
 
 /** Ərəb mətninin müqayisə forması ('' — ərəbcə yoxdur). */
 import { gradeOf } from './hadithGrade.js'
+import { hasOwnTr } from './hadithMt.js'
 
 export function normArabic(str) {
   const words = String(str || '')
@@ -305,9 +306,22 @@ export function reviveHadithMergeKeys(raw) {
 export const HADITH_HEAD = 24
 export const HADITH_PARTS = 6
 
-/** buildHadithLangData() nəticəsi → { head, parts: [[sətir, …], …] } (JSON-a yazıla bilən). */
-export function splitHadithLangData(data, headN = HADITH_HEAD, partsN = HADITH_PARTS) {
+/**
+ * buildHadithLangData() nəticəsi → { head, parts: [[sətir, …], …] } (JSON-a yazıla bilən).
+ * lang (2026-12-24, sahibin qərarı: tərcüməsi olmayan hədis siyahıda göstərilmir) — verilibsə, xülasəyə hər sətrin
+ * HE id-si və görünürlüyü (v: 1/0 — utils/hadithMt.js → hasOwnTr) yazılır; baş isə İLK headN GÖRÜNƏN sətrə qədər
+ * uzanır (ilk ekranın partiyası tam qalsın). Əlavə dillər ingilis modulundan istifadə edir — orada görünürlük
+ * runtime-da həmin dilin tərcüməsinə görə yenidən hesablanır (utils/hadithData.js).
+ */
+export function splitHadithLangData(data, headN = HADITH_HEAD, partsN = HADITH_PARTS, lang = null) {
   const rows = data.list
+  const vis = lang ? rows.map(h => (hasOwnTr(reviveRow(h), lang) ? 1 : 0)) : null
+  if (vis) {
+    let seen = 0
+    let cut = rows.length
+    for (let i = 0; i < rows.length; i++) if (vis[i] && ++seen === headN) { cut = i + 1; break }
+    headN = cut
+  }
   const rest = rows.slice(headN)
   const size = Math.max(1, Math.ceil(rest.length / partsN))
   const parts = Array.from({ length: partsN }, (_, k) => rest.slice(k * size, (k + 1) * size))
@@ -317,7 +331,7 @@ export function splitHadithLangData(data, headN = HADITH_HEAD, partsN = HADITH_P
     size,
     parts: partsN,
     // 0 — yoxdur (JSON-da qısa); revive undefined-a qaytarır
-    stat: rows.map(h => [h.id, h.source || '', h.g || 0, h.gb || 0]),
+    stat: rows.map((h, i) => (vis ? [h.id, h.source || '', h.g || 0, h.gb || 0, h.he || 0, vis[i]] : [h.id, h.source || '', h.g || 0, h.gb || 0])),
     aliases: data.aliases,
   }
   return { head, parts }
@@ -327,7 +341,8 @@ export function splitHadithLangData(data, headN = HADITH_HEAD, partsN = HADITH_P
 export const hadithPartOf = (head, i) => (i < head.list.length ? 0 : 1 + Math.floor((i - head.list.length) / head.size))
 
 /** Sətirləri runtime formasına çevir (ərəbcədə yazılmamış text = ar). */
-export const reviveHadithRows = (rows) => rows.map(h => ('text' in h ? h : { ...h, text: h.ar }))
+const reviveRow = (h) => ('text' in h ? h : { ...h, text: h.ar })
+export const reviveHadithRows = (rows) => rows.map(reviveRow)
 
 /** splitHadithLangData().head → runtime forması. */
 export function reviveHadithHead(raw) {
@@ -336,7 +351,8 @@ export function reviveHadithHead(raw) {
     total: raw.total,
     size: raw.size,
     parts: raw.parts,
-    stat: raw.stat.map(([id, source, g, gb]) => ({ id, source, ...(g ? { g } : {}), ...(gb ? { gb } : {}) })),
+    // he — HE id (əlavə dildə görünürlük üçün), v — bu dildə öz tərcüməsi var (köhnə formatda yoxdur → görünür)
+    stat: raw.stat.map(([id, source, g, gb, he, v]) => ({ id, source, ...(g ? { g } : {}), ...(gb ? { gb } : {}), ...(he ? { he } : {}), v: v !== 0 })),
     aliases: new Map(raw.aliases),
   }
 }

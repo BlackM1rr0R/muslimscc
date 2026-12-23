@@ -10,7 +10,7 @@ import {
   buildHadithLangData, reviveHadithLangData, splitHadithLangData, reviveHadithHead, reviveHadithRows,
   hadithPartOf, HADITH_HEAD, HADITH_PARTS,
 } from '../../src/utils/uniqueHadiths.js'
-import { mergeExtraList } from '../../src/utils/hadithMt.js'
+import { mergeExtraList, hasOwnTr } from '../../src/utils/hadithMt.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8')
@@ -44,6 +44,46 @@ describe('hədis modulu: baş + hissələr = bütöv siyahı', () => {
       })
     })
   }
+
+  // 2026-12-24 (sahibin qərarı): tərcüməsi olmayan hədis siyahıda göstərilmir — xülasədə görünürlük (v) və HE id,
+  // baş isə ilk HADITH_HEAD GÖRÜNƏN sətrə qədər (ilk ekranın partiyası tam qalsın)
+  for (const l of ['az', 'en', 'ru', 'tr']) {
+    it(`${l}: görünürlük bayrağı, baş = ilk ${HADITH_HEAD} tərcüməli hədis, baş + hissələr yenə bütöv siyahıdır`, () => {
+      const data = build(l)
+      const whole = reviveHadithLangData(viaJson(data))
+      const sp = viaJson(splitHadithLangData(data, undefined, undefined, l))
+      const head = reviveHadithHead(sp.head)
+      const own = (h) => hasOwnTr(h, l, l)
+      expect(head.list.filter(own)).toHaveLength(HADITH_HEAD)
+      expect(own(head.list[head.list.length - 1])).toBe(true)
+      expect(head.list.concat(...sp.parts.map(reviveHadithRows))).toEqual(whole.list)
+      expect(head.stat.map(s => s.v)).toEqual(whole.list.map(own))
+      expect(head.stat.map(s => s.he)).toEqual(whole.list.map(h => h.he))
+      // tərcüməsiz hədislər var (ərəbcə + qeyd) — onlar gizlənir, qalanı göstərilir
+      const hidden = whole.list.filter(h => !own(h))
+      expect(hidden.length).toBeGreaterThan(0)
+      expect(hidden.length).toBeLessThan(whole.list.length / 10)
+      whole.list.forEach((h, i) => {
+        const k = hadithPartOf(head, i)
+        const rows = k === 0 ? head.list : reviveHadithRows(sp.parts[k - 1])
+        expect(rows.some(r => r.id === h.id)).toBe(true)
+      })
+    })
+  }
+
+  it('əlavə dil: ingiliscəyə düşən AI tərcüməsi "öz tərcüməsi" sayılmır; həmin dilin HE / AI tərcüməsi sayılır', () => {
+    const rows = reviveHadithLangData(viaJson(build('en'))).list
+    const withMt = rows.find(h => h.mt)
+    const withHe = rows.find(h => h.he && h.text)
+    const [fallback] = mergeExtraList([withMt], 'de', {}, null)
+    expect(fallback.mtLang).toBe('en')
+    expect(hasOwnTr(fallback, 'en', 'de')).toBe(false)
+    const [ownMt] = mergeExtraList([withMt], 'de', {}, { [withMt.id]: 'Text' })
+    expect(hasOwnTr(ownMt, 'en', 'de')).toBe(true)
+    const [he] = mergeExtraList([withHe], 'de', { [withHe.he]: 'Text' }, null)
+    expect(hasOwnTr(he, 'en', 'de')).toBe(true)
+    expect(hasOwnTr(fallback, 'ar', 'ar')).toBe(true)
+  })
 
   it('əlavə dil: başa və hissələrə ayrıca tətbiq olunan çevirmə bütöv siyahıya tətbiq olunanla eynidir', () => {
     const data = build('en')

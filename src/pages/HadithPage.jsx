@@ -909,7 +909,17 @@ function HadithBody({ setPage }) {
   // Hər renderdə (pəncərə bağlananda yenilənsin) — yalnız sevimlilər görünəndə
   const memStat = favItems.length ? memorizeStatus(favItems.map(h => h.id), lang) : null
   // v6.8: /hadith/<id> — həmin hədis siyahının üstündə ayrıca (statik SEO səhifəsi ilə eyni məzmun)
-  const focus = useMemo(() => (focusId ? list.find(h => idsOf(h).some(id => String(id) === String(focusId))) : null), [focusId, list])
+  // 2026-12-24: siyahıda yalnız tərcüməsi olan hədislər var (utils/hadithData.js); birbaşa keçidlə açılan tərcüməsiz
+  // hədis bütöv məlumatın süzgəcsiz siyahısından (all) tapılır — paylaşılmış keçid qırılmasın
+  const focus = useMemo(() => {
+    if (!focusId) return null
+    const hit = (h) => idsOf(h).some(id => String(id) === String(focusId))
+    const inList = list.find(hit)
+    if (inList || !full?.all) return inList || null
+    const a = full.aliases
+    const root = [focusId, Number(focusId)].map(k => (a.has(k) ? a.get(k) : null)).find(x => x != null) ?? focusId
+    return full.all.find(h => String(h.id) === String(root)) || null
+  }, [focusId, list, full])
   const focusSid = focus ? (siteIdOf(focus) ?? focus.id) : null
   useEffect(() => { if (focusSid != null) recordHadithRead({ src: 'site', id: focusSid, lang }) }, [focusSid, lang])
   // Səhifə daxilində /hadith/<id> dəyişəndə (və ya "Bütün hədislər" ilə fokus kartı bağlananda) fokus itibsə:

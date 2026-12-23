@@ -115,7 +115,7 @@ function hadithLangPlugin() {
       if (hasMt) this.addWatchFile(mtFile)
       if (!cache.split.has(lang)) {
         const mt = hasMt ? JSON.parse(fs.readFileSync(mtFile, 'utf8')) : {}
-        cache.split.set(lang, cache.splitHadithLangData(cache.buildHadithLangData(cache.HADITHS, lang, cache.SUNAN_GRADES, cache.HADITH_MERGED, mt)))
+        cache.split.set(lang, cache.splitHadithLangData(cache.buildHadithLangData(cache.HADITHS, lang, cache.SUNAN_GRADES, cache.HADITH_MERGED, mt), undefined, undefined, lang === 'ar' ? null : lang))
       }
       const sp = cache.split.get(lang)
       return out(part === 'head' ? sp.head : sp.parts[Number(part) - 1])
