@@ -13,6 +13,7 @@
 //   məlumat / ölçü / seçim / mövzu dəyişəndə yenidən çəkilir (animasiya dövrü yoxdur).
 // • Göstərici → ayə (yalnız həmin cüzün ayələri yoxlanır); klaviatura: ← → ayə, ↑ ↓ cüz,
 //   Home/End, Enter — ayəni aç. Məlumat: utils/quranLife (quran_life_v1).
+// • carpetHref — /quran-da «Oxuduqca toxunan xalça»ya keçid (/my-progress#carpet, components/quran/QuranCarpet).
 // ═══════════════════════════════════════════════════════
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../Icon'
@@ -35,6 +36,7 @@ const T = {
     khatmDone: 'Xətm tamamlandı! Şəhadətnaməniz «Xətm şəhadətnamələri» bölməsində hazırdır.', cert: 'Şəhadətnaməyə keç',
     note: 'Bu cihazda saxlanılır; hesaba daxil olsanız — bütün cihazlarınızda, ömürlük.', more: 'Mozaikanı Quran səhifəsində aç',
     empty: 'Hələ heç bir ayə qeyd olunmayıb — bir surə açıb oxuyun, nur burada yanacaq.',
+    carpet: 'Oxuduqca toxunan xalçaya bax',
   },
   en: {
     ey: 'Lifetime Quran mosaic', title: 'Every verse you read becomes a light',
@@ -47,6 +49,7 @@ const T = {
     khatmDone: 'Khatm completed! Your certificate is ready in the “Khatm certificates” section.', cert: 'Go to the certificate',
     note: 'Stored on this device; when you are signed in, on all your devices for a lifetime.', more: 'Open the mosaic on the Quran page',
     empty: 'No verses recorded yet. Open a surah and read, and the light will appear here.',
+    carpet: 'See the carpet your reading weaves',
   },
   ru: {
     ey: 'Мозаика Корана на всю жизнь', title: 'Каждый прочитанный аят становится светом',
@@ -59,6 +62,7 @@ const T = {
     khatmDone: 'Хатм завершён! Ваш сертификат готов в разделе «Сертификаты хатма».', cert: 'Перейти к сертификату',
     note: 'Хранится на этом устройстве; если вы вошли в аккаунт, то на всех ваших устройствах навсегда.', more: 'Открыть мозаику на странице Корана',
     empty: 'Пока не отмечено ни одного аята. Откройте суру и читайте, и здесь появится свет.',
+    carpet: 'Посмотреть ковёр, который ткёт ваше чтение',
   },
   ar: {
     ey: 'فسيفساء القرآن مدى العمر', title: 'كل آية تقرؤها تصير نورًا',
@@ -71,6 +75,7 @@ const T = {
     khatmDone: 'تمّت الختمة! شهادتك جاهزة في قسم «شهادات الختم».', cert: 'انتقل إلى الشهادة',
     note: 'تُحفظ على هذا الجهاز؛ وإن سجّلت الدخول فعلى كل أجهزتك مدى العمر.', more: 'افتح الفسيفساء في صفحة القرآن',
     empty: 'لم تُسجَّل أي آية بعد. افتح سورة واقرأ فيضيء النور هنا.',
+    carpet: 'شاهد السجادة التي تنسجها قراءتك',
   },
   tr: {
     ey: 'Ömür boyu Kur’an mozaiği', title: 'Okuduğunuz her ayet bir nur olur',
@@ -83,6 +88,7 @@ const T = {
     khatmDone: 'Hatim tamamlandı! Belgeniz «Hatim belgeleri» bölümünde hazır.', cert: 'Belgeye git',
     note: 'Bu cihazda saklanır; hesabınıza giriş yaptıysanız ömür boyu tüm cihazlarınızda.', more: 'Mozaiği Kur’an sayfasında aç',
     empty: 'Henüz hiçbir ayet kaydedilmedi. Bir sure açıp okuyun, nur burada belirecek.',
+    carpet: 'Okudukça dokunan halınıza bakın',
   },
 }
 
@@ -131,7 +137,7 @@ function star8(ctx, x, y, r) {
   ctx.closePath()
 }
 
-export default function QuranLifeMosaic({ lang = 'az', surahName = (s) => String(s), hrefOf, onOpen, compact = false, certHref, moreHref, onMore }) {
+export default function QuranLifeMosaic({ lang = 'az', surahName = (s) => String(s), hrefOf, onOpen, compact = false, certHref, moreHref, onMore, carpetHref, onCarpet }) {
   const t = pickUi(T, lang, 'en')
   const life = useLife()
   const stats = useMemo(() => lifeStats(life), [life])
@@ -331,6 +337,12 @@ export default function QuranLifeMosaic({ lang = 'az', surahName = (s) => String
         <a className="ui-btn ui-btn--ghost ui-btn--sm qlm__more" href={moreHref}
           onClick={e => { if (!onMore || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onMore() }}>
           {t.more} <Icon name="chevron" size={14} className="ui-flip-rtl" />
+        </a>
+      )}
+      {!compact && carpetHref && (
+        <a className="ui-btn ui-btn--ghost ui-btn--sm qlm__more" href={carpetHref} data-testid="lm-carpet"
+          onClick={e => { if (!onCarpet || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); onCarpet() }}>
+          <Icon name="infinitepattern" size={14} /> {t.carpet} <Icon name="chevron" size={14} className="ui-flip-rtl" />
         </a>
       )}
       {!compact && <p className="qlm__note"><Icon name="shield" size={14} /> {t.note}</p>}

@@ -40,6 +40,8 @@ export const PERSONAL_PREFERENCE_KEYS = [
   // namaz vaxtları və görünüş
   'muslim_cc_selected_city', 'muslim_cc_custom_city', 'muslim_cc_recent_cities', 'muslim_cc_ptheme',
   'muslim_cc_notif_prefs', 'muslim_cc_a11y_prefs_v2', 'muslim_cc_sounds', 'muslim_cc_ui_sounds',
+  // «Oxuduqca toxunan xalça»nın boya seçimi (utils/quranCarpet → PALETTE_KEY)
+  'quran_carpet_palette',
 ]
 
 /**

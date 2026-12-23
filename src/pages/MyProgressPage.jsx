@@ -8,14 +8,17 @@
 // • Hər kartdan ətraflı səhifəyə keçid; «Mənim ilim — kitab» və hesabdakı «Mənim məlumatlarım»
 //   (orada hər bölmənin irəliləyişini sıfırlamaq olar) — keçidlər.
 // • Hamısı mount-dan sonra oxunur (prerender = yer tutucu; ilk klient render onunla eyni).
-// tests/e2e/round44-c.spec.js
+// • «Oxuduqca toxunan xalça» (#carpet, components/quran/QuranCarpet) — Quran oxu qeydindən (quran_life_v1),
+//   tənbəl yüklənir və ekrana yaxınlaşanda qurulur; /quran-dakı mozaikadan keçid bura gəlir.
+// tests/e2e/round44-c.spec.js · tests/e2e/quran-carpet.spec.js
 // ═══════════════════════════════════════════════════════
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '../contexts/LangContext'
 import HeroOrnament from '../components/HeroOrnament'
 import Breadcrumb from '../components/Breadcrumb'
 import Icon from '../components/Icon'
+import DeferRender from '../components/DeferRender'
 import { isPlainClick } from '../components/PageLink'
 import { navGroupLabel, navGroupOf, navLabel } from '../data/navigation'
 import { pathFor } from '../seo/routes'
@@ -23,6 +26,8 @@ import { pickUi } from '../utils/uiText'
 import { EVENT as PROFILE_EVENT } from '../utils/profileCore'
 import { gatherProgress, anyProgress, MUSHAF_PAGES } from '../utils/myProgress'
 import '../styles/MyProgress.css'
+
+const QuranCarpet = lazy(() => import('../components/quran/QuranCarpet'))
 
 const T = {
   az: {
@@ -125,6 +130,8 @@ export default function MyProgressPage({ setPage }) {
   const navigate = useNavigate()
   const t = pickUi(T, lang, 'en')
   const [list, setList] = useState(null)   // null — hələ oxunmayıb (prerender və ilk render)
+  const carpetRef = useRef(null)
+  const loaded = list !== null
 
   useEffect(() => {
     const load = () => { try { setList(gatherProgress()) } catch { setList([]) } }
@@ -135,6 +142,13 @@ export default function MyProgressPage({ setPage }) {
     window.addEventListener('mcc-acctsync', load)
     return () => { window.removeEventListener(PROFILE_EVENT, load); window.removeEventListener('storage', onStorage); window.removeEventListener('mcc-acctsync', load) }
   }, [])
+
+  // /my-progress#carpet (Quran səhifəsindən keçid): bölmə mount-dan sonra yaranır — ona özümüz sürüşürük
+  useEffect(() => {
+    if (!loaded || typeof window === 'undefined' || window.location.hash !== '#carpet') return undefined
+    const id = requestAnimationFrame(() => carpetRef.current?.scrollIntoView({ block: 'start' }))
+    return () => cancelAnimationFrame(id)
+  }, [loaded])
 
   const go = (href) => (e) => { if (isPlainClick(e)) { e.preventDefault(); navigate(href) } }
   const link = (key, label, extra = '') => {
@@ -179,6 +193,13 @@ export default function MyProgressPage({ setPage }) {
                   </li>
                 ))}
               </ul>
+              <div id="carpet" ref={carpetRef} className="mp-carpet" data-testid="mp-carpet">
+                <DeferRender height="1100px" idle={false} rootMargin="400px 0px">
+                  <Suspense fallback={<div className="ui-card" style={{ minHeight: 1100 }} />}>
+                    <QuranCarpet lang={lang} quranHref={pathFor('quran', lang)} onOpenQuran={() => navigate(pathFor('quran', lang))} />
+                  </Suspense>
+                </DeferRender>
+              </div>
             </>
           )}
 

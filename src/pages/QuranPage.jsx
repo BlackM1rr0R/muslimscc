@@ -2488,7 +2488,8 @@ export default function QuranPage() {
           <DeferRender height="760px" idle={false} rootMargin="300px 0px">
             <Suspense fallback={<div className="ui-card" style={{ minHeight: 760 }} />}>
               <QuranLifeMosaic lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} onOpen={(s, a) => openSurah(s, a)}
-                hrefOf={(s, a) => `${pathFor('quran', tlang, s)}?a=${a}`} certHref="#khatm-certs" />
+                hrefOf={(s, a) => `${pathFor('quran', tlang, s)}?a=${a}`} certHref="#khatm-certs"
+                carpetHref={`${pathFor('myprogress', lang)}#carpet`} onCarpet={() => routerNavigate(`${pathFor('myprogress', lang)}#carpet`)} />
             </Suspense>
           </DeferRender>
           {/* v7.3: Quranın yazı tarixi qat-qat — rasm → nöqtələr → hərəkələr (mətn saytdakı ilə eyni, yalnız qatlar gizlədilir) */}
