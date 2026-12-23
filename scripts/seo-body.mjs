@@ -335,8 +335,10 @@ function sahabaBody(lang, slug) {
 
   // Tərcümə (src/data/sahabaHadiths.js): HadeethEnc — istinadla, yoxdursa AI — etiketlə (SPA-dakı HadithTr kimi);
   // 44 əlavə dildə ingiliscə. Səhifə səhabə profilidir — indeksləmə dəyişmir (etiket kifayətdir).
+  // 2026-12-24 (sahibin qərarı): həmin dildə öz tərcüməsi olmayan hədis göstərilmir (SPA-dakı kimi; ərəbcədə hamısı)
   const hadiths = s.hadiths.map(h => {
-    const tr = hadithTr(h, lang, MT_LANGS.includes(lang) ? lang : 'en')
+    const tr = lang === 'ar' ? null : hadithTr(h, lang, lang)
+    if (lang !== 'ar' && (!tr || tr.lang !== lang)) return ''
     return `<blockquote class="seo-static__quote"><p class="ui-arabic" lang="ar" dir="rtl">${esc(h.ar)}</p>` +
       (tr ? `<p lang="${tr.lang}">${esc(tr.text)}</p>` + (tr.kind === 'he' ? heCreditHtml(tr.lang, tr.he) : `<p><small>${esc(mtLabel(tr.lang))}</small></p>`) : '') +
       `<cite>— ${esc(sourceText(h, lang))}</cite></blockquote>`
@@ -354,7 +356,7 @@ function sahabaBody(lang, slug) {
     `</header>` +
     `<h2>${esc(L.bio)}</h2>${paras.map(p => `<p>${esc(p)}</p>`).join('')}` +
     `<h2>${esc(L.facts)}</h2><ol>${s.facts.map(f => `<li>${esc(pick(f, lang))}</li>`).join('')}</ol>` +
-    `<h2>${esc(L.hadiths)}</h2>${hadiths}` +
+    (hadiths ? `<h2>${esc(L.hadiths)}</h2>${hadiths}` : '') +
     `<h2>${esc(L.related)}</h2><ul>${related}</ul>` +
     pager(near(SAHABA[idx - 1], L.prevSahaba), near(SAHABA[idx + 1], L.nextSahaba)) +
     `<p><a href="${pathFor('sahaba', lang)}">${esc(L.allSahaba)}</a></p>`,
