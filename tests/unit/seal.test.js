@@ -134,7 +134,8 @@ describe('mətnlər və səhifə', () => {
     for (const l of LANGS) expect(META.seal[l].t && META.seal[l].d).toBeTruthy()
   })
   it('ad heç yerə göndərilmir və saxlanmır', () => {
-    for (const f of ['src/pages/SealPage.jsx', 'src/utils/seal.js', 'src/utils/sealImage.js', 'src/components/seal/SealArt.jsx', 'src/components/seal/InfinitePattern.jsx']) {
+    for (const f of ['src/pages/SealPage.jsx', 'src/utils/seal.js', 'src/utils/sealImage.js', 'src/components/seal/SealArt.jsx', 'src/components/seal/InfinitePattern.jsx',
+      'src/components/seal/SealMake.jsx', 'src/utils/sealMake.js', 'src/utils/sealStitch.js', 'src/utils/sealGeom.js']) {
       const src = fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '')
       expect(src, f).not.toMatch(/localStorage|sessionStorage|indexedDB|fetch\(|sendBeacon|XMLHttpRequest|searchParams|history\.(push|replace)State/)
     }
@@ -154,6 +155,9 @@ describe('SSR', () => {
     expect(html).toContain(`data-sig="${sealSignature(sealParams(''))}"`)
     expect(html).toContain('Type a name to see its seal')
     expect(html).not.toContain('data-testid="seal-share"')
+    // «Əl ilə düzəldin»: başlıq prerender-də var, interaktiv hissə (STL, sxem) yalnız mount-dan sonra
+    expect(html).toContain('Make it by hand')
+    expect(html).not.toContain('data-testid="seal-make"')
     expect(html).not.toContain('role="alert"')
     expect(html).not.toMatch(/NaN/)
   })

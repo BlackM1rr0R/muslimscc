@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react'
 import { flushSync } from 'react-dom'
 import { qiyamState, hm } from '../utils/qiyam'
 import HeroOrnament from '../components/HeroOrnament'
@@ -404,6 +404,8 @@ const durHM = (min) => `${Math.floor(min / 60)}:${pad2(Math.round(min % 60))}`
 const isPlainClick = (e) => !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
 
 const QiyamMode = lazy(() => import('../components/prayer/QiyamMode'))
+// «Sübh çırağı» — yataq başı saatı: gecə tutqun qırmızı, sübhdən əvvəl ekran şəfəq kimi işıqlanır
+const DawnClock = lazy(() => import('../components/prayer/DawnClock'))
 // PERFORMANS (2026-11-24): vaxtlar kartının ALTINDAKI alət kartları (təqvim abunəliyi, Telegram,
 // ana ekran vidceti, yan lövhə, divar kağızı; ~12 KB gzip + CSS) səhifə chunk-ından ayrıldı —
 // ilk ekranda görünmürlər; səhifə render olunan kimi paralel yüklənirlər (Suspense fallback yoxdur)
@@ -425,6 +427,11 @@ const QY = {
   inNow:  { az: 'İndi gecənin son üçdə biridir', en: 'It is the last third of the night now', ru: 'Сейчас последняя треть ночи', ar: 'الآن الثلث الأخير من الليل', tr: 'Şu an gecenin son üçte biri' },
   toFajr: { az: 'sübhə qədər —', en: 'until Fajr —', ru: 'до Фаджра —', ar: 'حتى الفجر —', tr: 'sabaha kadar —' },
   open:   { az: 'Qiyam rejimi', en: 'Night prayer mode', ru: 'Режим ночного намаза', ar: 'وضع القيام', tr: 'Gece namazı modu' },
+}
+const DW = {
+  title: { az: 'Sübh çırağı', en: 'Dawn light clock', ru: 'Рассветный ночник', ar: 'سراج الفجر', tr: 'Sabah ışığı' },
+  text:  { az: 'Gecə tutqun qırmızı saat; sübhdən əvvəl ekran şəfəq kimi yavaş-yavaş işıqlanır', en: 'A dim red bedside clock; before Fajr the screen slowly brightens like the dawn', ru: 'Тусклые красные часы у кровати; перед Фаджром экран медленно светлеет, как рассвет', ar: 'ساعة حمراء خافتة بجانب السرير؛ قبل الفجر تتنوّر الشاشة ببطء كالشفق', tr: 'Loş kırmızı başucu saati; sabahtan önce ekran şafak gibi yavaşça aydınlanır' },
+  open:  { az: 'Sübh çırağını aç', en: 'Open the dawn clock', ru: 'Открыть ночник', ar: 'افتح سراج الفجر', tr: 'Sabah ışığını aç' },
 }
 
 export default function PrayerPage({ setPage }) {
@@ -466,6 +473,9 @@ export default function PrayerPage({ setPage }) {
     navigate(slug && locationForCitySlug(slug) ? pathFor('prayer', lang, slug) : pathFor('prayer', lang))
   }, [sharedSig]) // eslint-disable-line react-hooks/exhaustive-deps
   const [qiyamOpen, setQiyamOpen] = useState(false)
+  const [dawnOpen, setDawnOpen] = useState(false)
+  // Sabit funksiya: səhifə hər saniyə yenilənir — dialoqun effektləri (fokusun qaytarılması, Geri) təkrar qurulmasın
+  const closeDawn = useCallback(() => setDawnOpen(false), [])
 
   const times = useMemo(() => {
     if (!pt.prayers.length) return null
@@ -596,6 +606,15 @@ export default function PrayerPage({ setPage }) {
   const M = dayTimes ? Object.fromEntries(DAY_KEYS.map(k => [k, hmToMin(dayTimes[k])])) : null
   const nightLen = M && M.fajr != null && M.maghrib != null ? M.fajr + 1440 - M.maghrib : null
   const qiyam = M && nowMin != null ? qiyamState(nowMin, M.maghrib, M.fajr) : null
+  // Növbəti sübh (epoch ms): növbəti namaz sübhdürsə — dəqiq (sabahın vaxtı ilə); deyilsə — bugünkü sübh vaxtı
+  // sabaha köçürülür (təxmini, ±1–2 dəq; gecə növbəti namaz sübh olanda dəqiqləşir — DawnClock yenilənir)
+  const nextFajr = useMemo(() => {
+    if (pt.next?.key === 'fajr') return { at: pt.next.at, hm: String(pt.next.adhan || '').slice(0, 5) }
+    if (!M || M.fajr == null || nowMin == null || !Number.isFinite(pt.nowSecs)) return null
+    const left = ((M.fajr * 60 - pt.nowSecs) % 86400 + 86400) % 86400
+    return { at: Math.round((nowMs + left * 1000) / 60000) * 60000, hm: dayTimes.fajr.slice(0, 5) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pt.next?.key, pt.next?.at, pt.next?.adhan, M?.fajr, dayTimes?.fajr, Math.floor((pt.nowSecs || 0) / 600)])
   const dayLen = M && M.sunrise != null && M.maghrib != null ? M.maghrib - M.sunrise : null
   const midnight = nightLen != null ? M.maghrib + nightLen / 2 : null
   const lastThird = nightLen != null ? M.maghrib + (nightLen * 2) / 3 : null
@@ -964,6 +983,24 @@ export default function PrayerPage({ setPage }) {
             {qiyamOpen && M && (
               <Suspense fallback={null}>
                 <QiyamMode nowMin={nowMin} maghrib={M.maghrib} fajr={M.fajr} lang={lang} onClose={() => setQiyamOpen(false)} />
+              </Suspense>
+            )}
+            {/* Sübh çırağı — yataq başı saatı (DawnClock) */}
+            {M && M.fajr != null && (
+              <div className="ui-card pp-dawn" data-testid="dawn-card">
+                <span className="pp-dawn__ic" aria-hidden="true"><Icon name="sunrise" size={22} /></span>
+                <span className="pp-dawn__txt">
+                  <b>{P(DW.title)}</b>
+                  <span>{P(DW.text)}</span>
+                </span>
+                <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" onClick={() => setDawnOpen(true)} data-testid="dawn-open">
+                  {P(DW.open)}
+                </button>
+              </div>
+            )}
+            {dawnOpen && nextFajr && (
+              <Suspense fallback={null}>
+                <DawnClock fajr={nextFajr} tz={loc.tz} lang={lang} onClose={closeDawn} />
               </Suspense>
             )}
             <Suspense fallback={null}>

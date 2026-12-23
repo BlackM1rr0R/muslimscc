@@ -62,6 +62,9 @@ html.a11y-motion-user .seal-art__draw, html.a11y-motion-user .seal-art__fill { a
 .seal__note svg { flex: none; margin-top: 4px; }
 .seal__link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
 
+/* ── «Əl ilə düzəldin» bölməsinin girişi (kartlar — styles/SealMake.css) ── */
+.seal-make__lead { margin: 0 0 16px; max-width: 70ch; color: var(--text-secondary); }
+
 /* ── «Sonsuz naxış» kartı ── */
 .ui-card.seal-inf { display: flex; gap: clamp(14px, 3vw, 28px); align-items: center; padding: clamp(16px, 3vw, 28px); }
 .seal-inf__art { flex: none; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; color: #d8b46a;

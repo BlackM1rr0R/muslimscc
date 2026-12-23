@@ -1,0 +1,49 @@
+/* ══ «Sübh çırağı» — yataq başı rejimi (components/prayer/DawnClock.jsx) ══
+   Rənglər JS-dədir (utils/dawn: --dw-bg, --dw-glow, --dw-fg, --dw-sub, --dw-sub-bg) — gecə qara + tünd qırmızı,
+   sübhə doğru kəhrəba və yumşaq ağ. Mövzudan asılı deyil (işıqlı/tünd eyni: yataq başında hər zaman tünd başlayır).
+   Hərəkət: rəng keçidi saniyəlikdir (axıcı); hərəkət azaldılıbsa — keçid yoxdur, işıq pillə ilə artır. */
+.dwn { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  overflow: hidden; color: var(--dw-fg, #b8281c); background-color: var(--dw-bg, #000);
+  background-image: radial-gradient(130% 75% at 50% 115%, var(--dw-glow, #000) 0%, transparent 70%);
+  display: grid; place-items: center; outline: none; }
+.dwn::backdrop { background: #000; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-motion-user) .dwn:not(.dwn--steps) { transition: background-color 1.2s linear, color 1.2s linear; }
+}
+
+/* Ekranın hər yeri — «ayarları göstər» düyməsi (ayarlar gizli olanda) */
+.dwn__tap { position: absolute; inset: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; }
+.dwn__tap:focus-visible { outline: 3px solid var(--dw-sub, #de4b33); outline-offset: -8px; }
+
+.dwn__face { position: relative; display: grid; justify-items: center; gap: 10px; text-align: center; pointer-events: none; padding: 16px;
+  margin-bottom: 18vh; }
+.dwn__time { margin: 0; font-size: clamp(4.5rem, 24vw, 11rem); font-weight: 300; line-height: 1; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums; color: var(--dw-fg); }
+.dwn__sub { margin: 0; font-size: clamp(1rem, 3.6vw, 1.25rem); font-weight: 600; color: var(--dw-sub); background: var(--dw-sub-bg);
+  border-radius: 999px; padding: 2px 12px; }
+.dwn__sub:empty { display: none; }
+
+/* İri «Oyandım» — sübhə yaxın və sübhdə */
+.dwn__awake { position: absolute; inset-inline: 16px; bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px)); margin-inline: auto;
+  max-width: 420px; min-height: 72px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border: 0; border-radius: 999px; font: inherit; font-size: 1.45rem; font-weight: 700; cursor: pointer;
+  background: var(--dw-fg); color: var(--dw-bg); }
+.dwn__awake--panel { position: static; width: 100%; max-width: none; }
+.dwn__awake:focus-visible, .dwn__btn:focus-visible, .dwn__seg > button:focus-visible { outline: 3px solid #ffb08a; outline-offset: 3px; }
+
+/* Ayarlar — həmişə tünd lövhə (gecə göz qamaşmasın), kontrast yüksək */
+.dwn__panel { position: absolute; inset-inline: 0; bottom: 0; margin-inline: auto; width: min(100%, 560px); display: grid; gap: 14px;
+  padding: 18px 16px max(18px, calc(env(safe-area-inset-bottom) + 12px)); border-radius: 22px 22px 0 0;
+  background: #140403; color: #f0a48c; box-shadow: 0 -8px 40px rgba(0, 0, 0, .5); }
+.dwn__field { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+.dwn__field legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: .92rem; }
+.dwn__seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.dwn__seg > button, .dwn__btn { flex: 1 1 auto; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 0 14px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit;
+  font-size: .9rem; font-weight: 600; cursor: pointer; }
+.dwn__seg > button.is-on { background: #f0a48c; color: #140403; border-color: #f0a48c; }
+.dwn__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.dwn__note { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: .85rem; line-height: 1.5; }
+.dwn__note svg { flex: none; margin-top: 3px; }
+@media (max-height: 560px) { .dwn__face { margin-bottom: 0; } .dwn__time { font-size: clamp(3.5rem, 16vh, 7rem); } }

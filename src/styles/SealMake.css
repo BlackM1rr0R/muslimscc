@@ -1,0 +1,40 @@
+/* ══ /seal → «Əl ilə düzəldin» (components/seal/SealMake.jsx) ══
+   3D çap / lazer kartı və tikmə sxemi. Semantik tokenlər (işıqlı/tünd); sxemin özü həmişə ağ vərəqdədir (çap kimi).
+   Çap: yalnız sxem vərəqi (html.sm-printing) — MosqueSticker-dəki üsul (əcdadlardan başqa hər şey display:none). */
+.sm { display: grid; gap: 20px; max-width: 1080px; margin-inline: auto; }
+@media (min-width: 900px) { .sm { grid-template-columns: minmax(300px, .8fr) minmax(0, 1.2fr); align-items: start; } }
+.ui-card.sm__card { display: grid; gap: 14px; padding: clamp(14px, 3vw, 24px); min-width: 0; }
+.sm__h { margin: 0; display: inline-flex; align-items: center; gap: 8px; }
+.sm__lead, .sm__dims { margin: 0; color: var(--text-secondary); font-size: .93rem; line-height: 1.6; }
+.sm__check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+.sm__check input { width: 20px; height: 20px; accent-color: var(--accent, #0f5a47); }
+.sm__opts { display: grid; gap: 12px; }
+@media (min-width: 560px) { .sm__opts { grid-template-columns: auto 1fr; } }
+
+/* Sxem vərəqi — ağ fon (ekranda da), mətn qara; tünd mövzuda vərəq kimi görünür */
+.sm-sheet { display: grid; gap: 10px; justify-items: center; padding: clamp(10px, 2.5vw, 18px); border-radius: 16px;
+  background: #ffffff; color: #1a1a1a; border: 1px solid var(--line); }
+.sm-sheet__title { margin: 0; font-size: 1rem; text-align: center; color: #1a1a1a; }
+.sm-sheet__cv { display: block; width: 100%; max-width: 640px; height: auto; aspect-ratio: 1; image-rendering: auto; }
+.sm-sheet__size { margin: 0; font-weight: 600; }
+.sm-sheet__note { margin: 0; font-size: .85rem; color: #444444; text-align: center; max-width: 60ch; }
+.sm-legend { width: 100%; max-width: 480px; border-collapse: collapse; font-size: .92rem; }
+.sm-legend caption { text-align: start; font-weight: 700; padding-bottom: 6px; }
+.sm-legend th { text-align: start; font-weight: 600; color: #444444; border-bottom: 1px solid #cccccc; padding: 6px 8px; }
+.sm-legend td { padding: 6px 8px; border-bottom: 1px solid #eeeeee; vertical-align: middle; }
+.sm-legend td:last-child, .sm-legend th:last-child { text-align: end; }
+.sm-legend tfoot td { font-weight: 700; text-align: end; border-bottom: 0; }
+.sm-sym { display: block; }
+.sm-sheet .ui-num, .sm-legend caption, .sm-legend td { color: inherit; }   /* vərəq həmişə ağdır — tünd mövzunun yazı rəngi düşməsin */
+
+@media print {
+  html.sm-printing body *:not(:has(.sm-sheet)):not(.sm-sheet):not(.sm-sheet *) { display: none !important; }
+  html.sm-printing :has(.sm-sheet) {
+    display: block !important; position: static !important; transform: none !important; animation: none !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important;
+    background: none !important; min-height: 0 !important; height: auto !important; overflow: visible !important;
+  }
+  html.sm-printing .sm-sheet { border: 0; padding: 0; gap: 6mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html.sm-printing .sm-sheet__cv { width: 180mm; max-width: 100%; break-inside: avoid; }
+  html.sm-printing .sm-legend { break-inside: avoid; font-size: 10pt; }
+}

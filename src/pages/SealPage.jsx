@@ -17,6 +17,7 @@ import PageLink from '../components/PageLink'
 import RelatedLinks from '../components/media/RelatedLinks'
 import SealArt from '../components/seal/SealArt'
 import { SEAL_T, SEAL_EXAMPLES } from '../components/seal/sealText'
+import { MAKE_T } from '../components/seal/makeText'
 
 // Nümunə ad başqa əlifbadadırsa — onun dili işarələnir (ekran oxuyucu düzgün tələffüz etsin)
 const sampleLang = (x, lang) => {
@@ -33,6 +34,8 @@ import { saveBlob, canShareFile, preopenWindow } from '../utils/quoteCard'
 import '../styles/SealPage.css'
 
 const InfinitePattern = lazy(() => import('../components/seal/InfinitePattern'))
+// «Əl ilə düzəldin» — STL, lazer SVG, tikmə sxemi (hesab kitabxanasız, ayrıca chunk; yalnız mount-dan sonra)
+const SealMake = lazy(() => import('../components/seal/SealMake'))
 
 const RELATED = [
   { page: 'namecalligraphy', title: { az: 'Adın ərəb xəttilə', en: 'Your name in Arabic calligraphy', ru: 'Ваше имя арабской каллиграфией', ar: 'اسمك بالخط العربي', tr: 'Adın Arap hattıyla' },
@@ -52,9 +55,11 @@ export default function SealPage({ setPage }) {
   const [busy, setBusy] = useState(false)
   const [canShare, setCanShare] = useState(false)
   const [inf, setInf] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const mt = pickUi(MAKE_T, lang, 'en')
 
   // Web Share yalnız mount-dan sonra yoxlanır (prerender ilə ilk render eyni olsun)
-  useEffect(() => { try { setCanShare(typeof navigator.share === 'function') } catch { /* */ } }, [])
+  useEffect(() => { try { setCanShare(typeof navigator.share === 'function') } catch { /* */ } setMounted(true) }, [])
 
   const name = input.trim().slice(0, 40)
   const params = useMemo(() => sealParams(name), [name])
@@ -165,6 +170,14 @@ export default function SealPage({ setPage }) {
               <Icon name="namecalligraphy" size={16} /> {t.calligraphy}
             </PageLink>
           </div>
+        </div>
+      </section>
+
+      <section className="ui-section ui-section--tight" aria-labelledby="seal-make-h">
+        <div className="ui-container">
+          <h2 id="seal-make-h" className="ui-title ui-title--sm">{mt.title}</h2>
+          <p className="seal-make__lead">{mt.lead}</p>
+          {mounted && <Suspense fallback={null}><SealMake params={params} lang={lang} /></Suspense>}
         </div>
       </section>
 

@@ -924,5 +924,13 @@
 .pp-qiyam__txt { display: grid; flex: 1; min-width: 0; font-size: .9rem; }
 .pp-qiyam__txt span { opacity: .8; font-size: .82rem; }
 
+/* «Sübh çırağı» kartı (DawnClock-a giriş) */
+.pp-dawn { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-top: 14px; border: 0;
+  background: linear-gradient(120deg, #1d0503, #4a1306 60%, #8a3a0c); color: #ffe6cc; }
+.pp-dawn__ic { color: #ffb08a; display: grid; place-items: center; }
+.pp-dawn__txt { display: grid; flex: 1; min-width: 0; font-size: .9rem; }
+.pp-dawn__txt span { font-size: .82rem; color: #ffd5b8; }
+@media (max-width: 420px) { .pp-dawn { flex-wrap: wrap; } .pp-dawn .ui-btn { width: 100%; } }
+
 /* Mehrab tağlı baş (styles/arch.css → .ui-arch): künclərdə başlıq kəsilməsin — üstə tağın hündürlüyü əlavə olunur */
 .pp-times.ui-arch { padding-top: var(--arch-rise); }
