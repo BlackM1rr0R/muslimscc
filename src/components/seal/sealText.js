@@ -9,7 +9,7 @@ export const SEAL_T = {
   az: {
     ey: 'Həndəsi sənət',
     title: 'Adının həndəsi möhürü',
-    lead: 'Bir ad yazın — o, bənzərsiz səkkizguşəli İslam həndəsi möhürünə (xatəmə) çevrilsin. Hərflər ulduzu, mərkəzdəki gülü, həlqəni və rəngləri seçir: eyni ad həmişə eyni möhürü verir.',
+    lead: 'Bir ad yazın — o, bənzərsiz səkkizguşəli İslam həndəsi möhürünə (xatəmə) çevrilsin. Naxış adın hərflərindən hesablanır: eyni ad həmişə eyni möhürü verir.',
     how: 'Adı istənilən əlifba ilə yazın — latın, kiril və ya ərəb. Möhür hər hərflə dəyişir.',
     label: 'Ad', ph: 'məs. Məryəm', examples: 'Sınayın:',
     sealLabel: 'Həndəsi möhür', empty: 'Möhürünü görmək üçün ad yazın',
@@ -23,7 +23,7 @@ export const SEAL_T = {
     format: 'Şəklin ölçüsü', square: 'Kvadrat 1080', wall: 'Telefon divar kağızı',
     download: 'Şəkli yüklə', share: 'Paylaş', saved: 'Şəkil yükləndi', failed: 'Şəkli yaratmaq olmadı. Yenidən cəhd edin.',
     privacy: 'Ad heç yerə göndərilmir və saxlanmır: möhür brauzerinizdə hesablanır. Şəkil yalnız siz düyməni basanda cihazınızda yaradılır.',
-    note: 'Bu, bəzək naxışıdır, tilsim və ya duaçı deyil: onun özünün heç bir mənası, xeyri və ya bərəkəti yoxdur.',
+    note: 'Bu, bəzək naxışıdır, tilsim və ya hamayıl deyil: onun özünün heç bir mənası, xeyri və ya bərəkəti yoxdur.',
     calligraphy: 'Adını ərəb xətti ilə də yaz',
     infTitle: 'Sonsuz naxış',
     infLead: 'Səkkizguşəli ulduz naxışına çox yavaş, sonsuz yaxınlaşma. Sakitləşin, istəsəniz zikrinizi sayın.',
@@ -37,7 +37,7 @@ export const SEAL_T = {
   en: {
     ey: 'Geometric art',
     title: 'Your geometric seal',
-    lead: 'Type a name and it becomes a unique eight-pointed Islamic geometric seal (khatam). The letters choose the star, the rosette, the ring and the colours: the same name always gives the same seal.',
+    lead: 'Type a name and it becomes a unique eight-pointed Islamic geometric seal (khatam). The pattern is calculated from the letters of the name: the same name always gives the same seal.',
     how: 'Type a name in any alphabet — Latin, Cyrillic or Arabic. The seal changes with every letter.',
     label: 'Name', ph: 'e.g. Maryam', examples: 'Try:',
     sealLabel: 'Geometric seal', empty: 'Type a name to see its seal',
@@ -65,7 +65,7 @@ export const SEAL_T = {
   ru: {
     ey: 'Геометрическое искусство',
     title: 'Геометрическая печать вашего имени',
-    lead: 'Введите имя — и оно станет неповторимой восьмиконечной исламской геометрической печатью (хатамом). Буквы выбирают звезду, розетку, кольцо и цвета: одно и то же имя всегда даёт одну и ту же печать.',
+    lead: 'Введите имя — и оно станет неповторимой восьмиконечной исламской геометрической печатью (хатамом). Узор вычисляется по буквам имени: одно и то же имя всегда даёт одну и ту же печать.',
     how: 'Пишите имя любым алфавитом — латиницей, кириллицей или арабским. Печать меняется с каждой буквой.',
     label: 'Имя', ph: 'напр. Марьям', examples: 'Попробуйте:',
     sealLabel: 'Геометрическая печать', empty: 'Введите имя, чтобы увидеть его печать',
@@ -93,7 +93,7 @@ export const SEAL_T = {
   tr: {
     ey: 'Geometrik sanat',
     title: 'Adının geometrik mührü',
-    lead: 'Bir isim yazın — eşsiz, sekiz köşeli bir İslami geometrik mühre (hâtem) dönüşsün. Harfler yıldızı, rozeti, halkayı ve renkleri seçer: aynı isim her zaman aynı mührü verir.',
+    lead: 'Bir isim yazın — eşsiz, sekiz köşeli bir İslami geometrik mühre (hâtem) dönüşsün. Desen ismin harflerinden hesaplanır: aynı isim her zaman aynı mührü verir.',
     how: 'İsmi herhangi bir alfabeyle yazın — Latin, Kiril ya da Arap. Mühür her harfle değişir.',
     label: 'İsim', ph: 'örn. Meryem', examples: 'Deneyin:',
     sealLabel: 'Geometrik mühür', empty: 'Mührünü görmek için bir isim yazın',
@@ -122,7 +122,7 @@ export const SEAL_T = {
   ar: {
     ey: 'فن هندسي',
     title: 'خاتمك الهندسي',
-    lead: 'اكتب اسمًا فيصير خاتمًا هندسيًا إسلاميًا ثُمانيًّا فريدًا. الحروف تختار النجمة والوردة والحلقة والألوان: الاسم نفسه يعطي الخاتم نفسه دائمًا.',
+    lead: 'اكتب اسمًا فيصير خاتمًا هندسيًا إسلاميًا ثُمانيًّا فريدًا. يُحسب النقش من حروف الاسم: الاسم نفسه يعطي الخاتم نفسه دائمًا.',
     how: 'اكتب الاسم بأي أبجدية — لاتينية أو كيريلية أو عربية. يتغيّر الخاتم مع كل حرف.',
     label: 'الاسم', ph: 'مثل: مريم', examples: 'جرّب:',
     sealLabel: 'خاتم هندسي', empty: 'اكتب اسمًا لترى خاتمه',
