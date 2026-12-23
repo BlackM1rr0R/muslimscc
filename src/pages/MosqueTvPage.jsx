@@ -19,7 +19,7 @@
 // Canlı varlıq təsviri yoxdur — yalnız xətti ikonlar və xatəm naxışı.
 // ═══════════════════════════════════════════════════════
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '../contexts/LangContext'
@@ -33,6 +33,9 @@ import {
 } from '../utils/iqamah'
 // K4: "məscidə qoşul" rejimi (?m=<mosqueId>) — iqamə/elanlar serverdən, 60 san. (ETag); yerli rejim dəyişmir
 import useMosqueLive from '../hooks/useMosqueLive'
+// Stikerdən (NFC / QR, ?src=nfc|qr) gələnə qarşılama zolağı — yalnız belə açılanda yüklənir
+import { parseStickerSrc, withoutSrc } from '../utils/mosqueSticker'
+const MosqueWelcome = lazy(() => import('../components/mosque/MosqueWelcome'))
 import '../styles/Community.css'
 import { pathFor } from '../seo/routes'
 import Icon from '../components/Icon'
@@ -397,6 +400,14 @@ export default function MosqueTvPage({ setPage }) {
   // K4: ?m=<mosqueId> — nümayəndənin iqamə qaydaları, adı, Cümə vaxtı və elanları (yoxdursa yerli ayar)
   const [mosqueId] = useState(() => (typeof window !== 'undefined' ? parseMosqueId(window.location.search) : null))
   const live = useMosqueLive(mosqueId)
+  // ?src=nfc|qr — mount-dan sonra oxunur (ilk render prerender ilə eyni), sonra ünvandan silinir:
+  // yenilənəndə / paylaşılanda zolaq təkrarlanmasın. Heç yerə göndərilmir və sayılmır.
+  const [welcome, setWelcome] = useState(false)
+  useEffect(() => {
+    if (!parseStickerSrc(window.location.search)) return
+    setWelcome(true)
+    try { window.history.replaceState(window.history.state, '', `${window.location.pathname}${withoutSrc(window.location.search)}${window.location.hash}`) } catch { /* */ }
+  }, [])
   const view = useMemo(() => (live.status === 'live' ? applyLiveConfig(cfg, live.data) : cfg), [cfg, live])
 
   const setCfg = useCallback((patch) => {
@@ -663,7 +674,7 @@ export default function MosqueTvPage({ setPage }) {
       <div className="mtv-ambient" aria-hidden="true"><span /><span /></div>
 
       {/* ── Başlıq: məscid/şəhər | tarix | düymələr ── */}
-      <header className="mtv-top">
+      <header className={`mtv-top${welcome && !compact ? ' mtv-top--welcome' : ''}`}>
         {showBack && (
           <a className="mtv-back" href={pathFor('home', siteLang)} onClick={stepBack} aria-label={l.backShort} title={l.back}>
             <Icon name="chevronLeft" size={20} className="ui-flip-rtl" />
@@ -694,6 +705,16 @@ export default function MosqueTvPage({ setPage }) {
               <GearIcon />
             </button>
           </div>
+        )}
+        {welcome && !compact && (
+          <Suspense fallback={null}>
+            <MosqueWelcome
+              lang={lang}
+              name={live.status === 'live' ? view.name : ''}
+              next={next ? { name: name(next.key), adhan: next.adhan, iqamah: next.tomorrow ? '' : iqamahFor(next.key), tomorrow: next.tomorrow } : null}
+              onClose={() => setWelcome(false)}
+            />
+          </Suspense>
         )}
       </header>
 

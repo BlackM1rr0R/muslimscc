@@ -3,7 +3,7 @@
 // məscid nümayəndəsinin paneli (server/mosqueRep.js — yalnız rolu mosque_rep olan hesabda).
 // Hamısı könüllüdür, susmaya görə bağlıdır; ilk yazıda razılıq qeydi. AccountPage bu faylı tənbəl yükləyir.
 // ═══════════════════════════════════════════════════════
-import { useCallback, useEffect, useId, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useState } from 'react'
 import Icon from '../Icon'
 import { pickUi } from '../../utils/uiText'
 import { pathFor } from '../../seo/routes'
@@ -20,6 +20,8 @@ import { stampName } from '../SpiritualPassport'
 import { computeWeekly, nextReportDate, writeLocalWeekly, maybeUpload, dayKey } from '../../utils/weeklyReport'
 import '../../styles/ReadTogether.css'
 import '../../styles/Community.css'
+// Məscid stikeri (NFC yazma + çap üçün QR) — yalnız nümayəndənin panelində yüklənir
+const MosqueSticker = lazy(() => import('../mosque/MosqueSticker'))
 
 // Sahibin qərarı (2026-11-18): açıq profildə ibadət sayı yoxdur — yalnız ad, künyə, bio, sevimli surə, öyrənmə möhürləri
 const PP_FIELDS = PUBLIC_FIELDS
@@ -454,6 +456,7 @@ function MosqueRepSection({ lang, siteLang }) {
       <Msg msg={msg} testId="mr-msg" />
       <CopyLink link={tvLink} label={t.tv} copyText={t.copy} copiedText={t.copied} shareText={t.share} title={t.tv} testId="mr-tv-link" />
       <p className="rt-note">{t.tvHint}</p>
+      <Suspense fallback={null}><MosqueSticker mosqueId={data.mosqueId} name={data.info?.name || ''} lang={lang} siteLang={siteLang} /></Suspense>
     </Card>
   )
 }

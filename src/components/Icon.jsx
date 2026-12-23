@@ -288,6 +288,9 @@ const P = {
   copy: <><rect x="8.5" y="8.5" width="12" height="12" rx="2.5" /><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" /></>,
   // R2: çap (printer) — ailə halqasının çap görünüşü
   print: <><path d="M7 8.5V3.5h10v5" /><rect x="3.5" y="8.5" width="17" height="8" rx="2" /><path d="M7 14h10v6.5H7z" /><path d="M17 11.5h.01" /></>,
+  // Məscid stikeri (components/mosque/MosqueSticker): təmassız dalğalar (NFC) və QR kod
+  nfc: <><path d="M5.5 10.5v3" /><path d="M9 8a6 6 0 0 1 0 8" /><path d="M12.5 5.5a9.5 9.5 0 0 1 0 13" /><path d="M16 3a13 13 0 0 1 0 18" /></>,
+  qr: <><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2" /><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2" /><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2" /><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h1.5M20.5 14v1.5" /></>,
   external: <><path d="M14 4.5h5.5V10M19.5 4.5 11 13" /><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" /></>,
   // Şəkil içində şəkil — böyük çərçivə, sağ aşağıda kiçik pəncərə (PiP geri sayım)
   pip: <><rect x="3" y="4.5" width="18" height="15" rx="2.5" /><rect x="12" y="11.5" width="6.5" height="5" rx="1.2" /></>,
