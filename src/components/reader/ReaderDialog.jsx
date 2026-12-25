@@ -128,7 +128,8 @@ export default function ReaderDialog({
                 <Icon name="close" />
               </button>
             </div>
-            <div ref={bodyRef} className={`rd-body${swap}`} key={contentKey}>{children}</div>
+            {/* tabIndex: sürüşən gövdə klaviatura ilə də sürüşsün (axe scrollable-region-focusable — içində keçid olmayanda) */}
+            <div ref={bodyRef} className={`rd-body${swap}`} key={contentKey} tabIndex={0}>{children}</div>
             <div className="rd-foot">
               {/* Əvvəlki/növbəti yalnız naviqasiya olanda (məs. əzbərləmə pəncərəsində yoxdur) */}
               {(onPrev || onNext || labels.prev) && (

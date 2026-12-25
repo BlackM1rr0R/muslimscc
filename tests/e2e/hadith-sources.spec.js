@@ -26,7 +26,7 @@ for (const c of CASES) {
     await expect(vers).toContainText(c.ver)
     // URL-in dili siyahıda seçilib (ərəbcədə versiya yoxdur — əsli ərəbcədir)
     if (c.dir === 'ltr') await expect(vers.locator('li.is-current')).toHaveCount(1)
-    await expect(page.getByTestId('hs-arabic').locator('a[href="https://github.com/fawazahmed0/hadith-api"]')).toBeVisible()
+    await expect(page.getByTestId('hs-arabic').locator('a[href="https://github.com/fawazahmed0/hadith-api"]').first()).toBeVisible()
     await expect(page.getByTestId('hs-ai-langs').locator('li')).toHaveCount(48)
     expectCleanConsole(consoleProblems)
   })

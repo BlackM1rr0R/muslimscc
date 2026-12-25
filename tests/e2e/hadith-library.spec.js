@@ -138,7 +138,7 @@ test('HadeethEnc tərcüməsi paneli: indeksdəki hədisdə tərcümə + istinad
   const dlg = page.getByRole('dialog')
   await expect(dlg.locator('.hl-read__ar')).toContainText('اختبار 8')
   const he = dlg.getByTestId('hl-he')
-  await expect(he).toContainText('HadeethEnc translation')
+  await expect(he).toContainText('Translation') // 2026-12-26: başlıqda mənbə adı yoxdur
   await expect(he.locator('.hl-read__tr')).toHaveText('[HE test translation]')
   // 2026-12-26 (sahibin qərarı): hədisin altında istinad sətri yoxdur — mənbələr /hadith-sources
   await expect(he.getByTestId('he-credit')).toHaveCount(0)

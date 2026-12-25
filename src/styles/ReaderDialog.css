@@ -86,6 +86,8 @@
 @media (prefers-reduced-motion: reduce) { .rd-memo__w.is-shown { animation: none; } }
 
 /* v5.6: istiqamətli əvvəlki/növbəti keçidi (.rd-body--next / --prev); bağlanış v6-da Motion ilə */
+/* Gövdə klaviatura ilə fokuslanır (sürüşmə üçün) — çərçivə içəridə, kənarda kəsilməsin */
+.rd-body:focus-visible { outline-offset: -3px; }
 .rd-body--next { animation: rdSwapNext 320ms cubic-bezier(.22, 1, .36, 1) both; }
 .rd-body--prev { animation: rdSwapPrev 320ms cubic-bezier(.22, 1, .36, 1) both; }
 [dir="rtl"] .rd-body--next { animation-name: rdSwapPrev; }
