@@ -84,6 +84,10 @@ test('40 hədis: tərcüməsiz hədis yoxdur — az-da 14 keçilir (oxu pəncər
   await expect(page.locator('.nw-card')).toHaveCount(0)
   await expect(page.locator('.nw-today, .nw-toolbar, .nw-map')).toHaveCount(0)
   await expect(page.getByTestId('he-none')).toHaveCount(0)
+  // boş siyahı əvəzinə qeyd + ingiliscə / ərəbcə versiyaya keçid; hero-da "42 hədis" vədi yoxdur
+  await expect(page.getByTestId('nw-none-lang')).toBeVisible()
+  await expect(page.locator('a[href="/en/nawawi40"]')).toBeVisible()
+  await expect(page.locator('a[href="/ar/nawawi40"]')).toBeVisible()
 })
 
 test('Hisnul-Müslim: #hs-27 fəslin oxu pəncərəsini açır', async ({ page }) => {

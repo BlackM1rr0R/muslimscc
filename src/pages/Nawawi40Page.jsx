@@ -41,6 +41,16 @@ import { pickUi } from '../utils/uiText'
    (son açılan), "nawawi40_fs_v1" (şrift ölçüsü) — yalnız bu cihazda.
    ══════════════════════════════════════════════════════════════════ */
 
+// 2026-12-24: bu dildə heç bir hədisin tərcüməsi yoxdur (əlavə dillər — Nəvəvi tərcümələri yalnız az/en/ru/tr-dədir)
+// — boş siyahı əvəzinə qısa qeyd + ingiliscə / ərəbcə versiyaya keçid (sahibin qərarı: tərcüməsiz hədis göstərilmir)
+const EMPTY_T = {
+  az: { lead: 'Bu hədislərin bu dildə tərcüməsi hələ yoxdur. Onları ingiliscə və ya ərəbcə oxuya bilərsiniz.' },
+  en: { lead: 'These hadiths are not yet translated into this language. You can read them in English or in Arabic.' },
+  ru: { lead: 'Перевода этих хадисов на этот язык пока нет. Их можно прочитать на английском или арабском.' },
+  ar: { lead: 'لا توجد ترجمة لهذه الأحاديث بهذه اللغة بعد. يمكنك قراءتها بالإنجليزية أو بالعربية.' },
+  tr: { lead: 'Bu hadislerin bu dilde tercümesi henüz yok. Onları İngilizce veya Arapça okuyabilirsiniz.' },
+}
+
 const LABELS = {
   az: { eyebrow: 'Hədis', title: 'Ən-Nəvəvinin 40 hədisi', search: 'Hədis axtar...', clear: 'Axtarışı təmizlə', source: 'Mənbə', grade: 'Dərəcəsi', benefits: 'Faydaları', none: 'Heç nə tapılmadı.', open: 'Aç', close: 'Bağla', sources: 'Mənbələr', copy: 'Kopyala', copied: 'Kopyalandı',
     lead: 'Dinin əsaslarını toplayan 42 qısa hədis — ərəbcə mətn, tərcümə, mənbə və faydaları ilə.',
@@ -290,6 +300,7 @@ export default function Nawawi40Page() {
   const lastH = last ? BY_N.get(last) : null
   // Bu dildə tərcüməsi olan heç bir hədis yoxdur (əlavə dil) — siyahı, günün hədisi, xəritə və qrafiklər yoxdur
   const empty = NW.length === 0
+  const E = pickUi(EMPTY_T, lang, 'en')
 
   return (
     <ExpandableGroup id="nw-xc">
@@ -302,8 +313,16 @@ export default function Nawawi40Page() {
             <span className="ui-eyebrow">{L.eyebrow}</span>
             <h1 className="ui-display">{L.title}</h1>
             {!isAr && <p className="nw-hero__ar ui-arabic" lang="ar" dir="rtl" aria-hidden="true">الأربعون النووية</p>}
-            <p className="ui-lead">{L.lead}</p>
-            <p className="ui-page-hero__how"><Icon name="info" size={16} /> {L.how}</p>
+            {empty ? (<>
+              <p className="ui-lead" data-testid="nw-none-lang">{E.lead}</p>
+              <div className="ui-page-hero__actions">
+                <a className="ui-btn ui-btn--primary" href="/en/nawawi40" hrefLang="en" lang="en">Read in English</a>
+                <a className="ui-btn ui-btn--secondary" href="/ar/nawawi40" hrefLang="ar" lang="ar">اقرأ بالعربية</a>
+              </div>
+            </>) : (<>
+              <p className="ui-lead">{L.lead}</p>
+              <p className="ui-page-hero__how"><Icon name="info" size={16} /> {L.how}</p>
+            </>)}
           </div>
           {/* Sağda: irəliləyiş halqası + açar rəqəmlər + davam et (kart) */}
           {!empty && <div className="ui-page-hero__aside">
