@@ -44,8 +44,8 @@ test('hədis ensiklopediyası: bölmələr, kartlar, oxu pəncərəsi, seçilmi�
   await page.goto('/hadith-encyclopedia')
   await settle(page)
   await expect(page.locator('h1')).toHaveText('Hədis ensiklopediyası')
-  // Mənbə göstərilir
-  await expect(page.locator('.he-credit a')).toHaveAttribute('href', /hadeethenc\.com/)
+  // 2026-12-26: istinad sətri yox — mənbələr ayrıca səhifədə (keçid)
+  await expect(page.locator('.he-credit a')).toHaveAttribute('href', '/hadith-sources')
   // İlk kök bölmə seçilib, alt bölmə çipi var
   await expect(page.locator('.he-root[aria-pressed="true"]')).toContainText('Qurani-Kərim')
   await expect(page.locator('.he-card')).toHaveCount(2)

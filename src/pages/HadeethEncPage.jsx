@@ -3,11 +3,12 @@ import { useLocation } from 'react-router-dom'
 import HeroOrnament from '../components/HeroOrnament'
 import { useLang } from '../contexts/LangContext'
 import Icon from '../components/Icon'
+import PageLink from '../components/PageLink'
 import ReaderDialog from '../components/reader/ReaderDialog'
 import StarButton from '../components/collect/StarButton'
 import { copyText, readJSON, shareOrCopy, writeJSON } from '../components/reader/share'
 import {
-  HE_LANGS, HE_ALL_LANGS, HE_SITE, HeError, cachedHadeeth, fetchCategories, fetchHadeeth, fetchHadeethList, hadeethUrl,
+  HE_LANGS, HE_ALL_LANGS, HeError, cachedHadeeth, fetchCategories, fetchHadeeth, fetchHadeethList, hadeethUrl,
 } from '../api/hadeethenc'
 import '../styles/HadeethEncPage.css'
 // Dizayn v6 (src/motion): hədis kartı → oxu pəncərəsi morph (layoutId), hero rəqəmləri sayğacla
@@ -39,7 +40,7 @@ const LABELS = {
     eyebrow: 'Hədis', title: 'Hədis ensiklopediyası',
     lead: 'Mövzulara bölünmüş səhih və həsən hədislər — ərəbcə mətn, tərcümə, dərəcə, mənbə, şərh və faydaları ilə.',
     how: 'Bölməni seçin, sonra karta toxunun — hədis tam şərhi ilə açılır. Ulduz ilə seçilmişlərə əlavə edin.',
-    credit: 'Mənbə', creditNote: 'Mətnlər HadeethEnc.com-dan dəyişdirilmədən göstərilir.', apiVer: 'API v1, canlı',
+    sourcesLink: 'Hədis mənbələri', credit: 'Mənbə', creditNote: 'Mətnlər HadeethEnc.com-dan dəyişdirilmədən göstərilir.', apiVer: 'API v1, canlı',
     contentLang: 'Məzmun dili', partial: 'Hədislərin hamısı hələ bu dilə tərcümə olunmayıb. Tam siyahı üçün ərəb və ya ingilis dilini seçin.',
     otherLang: 'Məzmun interfeysdən fərqli dildədir.',
     sections: 'bölmə', subsections: 'alt bölmə', favsStat: 'seçilmiş',
@@ -62,7 +63,7 @@ const LABELS = {
     eyebrow: 'Hadith', title: 'Hadith Encyclopedia',
     lead: 'Authentic and good hadiths arranged by topic — with the Arabic text, translation, grade, source, explanation and benefits.',
     how: 'Pick a section, then tap a card to open the hadith with its full explanation. Use the star to save it to your favourites.',
-    credit: 'Source', creditNote: 'Texts are shown unchanged from HadeethEnc.com.', apiVer: 'API v1, live',
+    sourcesLink: 'Hadith sources', credit: 'Source', creditNote: 'Texts are shown unchanged from HadeethEnc.com.', apiVer: 'API v1, live',
     contentLang: 'Content language', partial: 'Not every hadith has been translated into this language yet. Choose Arabic or English for the full list.',
     otherLang: 'The content is in a different language from the interface.',
     sections: 'sections', subsections: 'subsections', favsStat: 'favourites',
@@ -85,7 +86,7 @@ const LABELS = {
     eyebrow: 'Хадисы', title: 'Энциклопедия хадисов',
     lead: 'Достоверные и хорошие хадисы по темам — с арабским текстом, переводом, степенью достоверности, источником, разъяснением и пользой.',
     how: 'Выберите раздел и нажмите на карточку — хадис откроется с полным разъяснением. Звёздочкой добавьте его в избранное.',
-    credit: 'Источник', creditNote: 'Тексты приводятся с {src} без изменений.', apiVer: 'API v1, напрямую',
+    sourcesLink: 'Источники хадисов', credit: 'Источник', creditNote: 'Тексты приводятся с {src} без изменений.', apiVer: 'API v1, напрямую',
     contentLang: 'Язык материалов', partial: 'Пока не все хадисы переведены на этот язык. Для полного списка выберите арабский или английский.',
     otherLang: 'Материалы на другом языке, чем интерфейс.',
     sections: 'разделов', subsections: 'подразделов', favsStat: 'в избранном',
@@ -108,7 +109,7 @@ const LABELS = {
     eyebrow: 'Hadis', title: 'Hadis Ansiklopedisi',
     lead: 'Konulara göre ayrılmış sahih ve hasen hadisler — Arapça metin, tercüme, derece, kaynak, şerh ve faydalarıyla.',
     how: 'Bir bölüm seçin, sonra bir karta dokunun — hadis tam şerhiyle açılır. Yıldızla favorilerinize ekleyin.',
-    credit: 'Kaynak', creditNote: 'Metinler HadeethEnc.com’dan değiştirilmeden gösterilir.', apiVer: 'API v1, canlı',
+    sourcesLink: 'Hadis kaynakları', credit: 'Kaynak', creditNote: 'Metinler HadeethEnc.com’dan değiştirilmeden gösterilir.', apiVer: 'API v1, canlı',
     contentLang: 'İçerik dili', partial: 'Hadislerin hepsi henüz bu dile çevrilmedi. Tam liste için Arapça veya İngilizceyi seçin.',
     otherLang: 'İçerik, arayüzden farklı bir dilde.',
     sections: 'bölüm', subsections: 'alt bölüm', favsStat: 'favori',
@@ -131,7 +132,7 @@ const LABELS = {
     eyebrow: 'الحديث', title: 'موسوعة الأحاديث النبوية',
     lead: 'أحاديث صحيحة وحسنة مصنفة حسب الموضوعات، مع النص العربي والترجمة والدرجة والتخريج والشرح والفوائد.',
     how: 'اختر قسمًا ثم اضغط على البطاقة ليُفتح الحديث بشرحه كاملًا، وأضفه إلى المفضلة بالنجمة.',
-    credit: 'المصدر', creditNote: 'تُعرض النصوص من موسوعة {src} دون أي تعديل.', apiVer: 'API v1، مباشرة',
+    sourcesLink: 'مصادر الأحاديث', credit: 'المصدر', creditNote: 'تُعرض النصوص من موسوعة {src} دون أي تعديل.', apiVer: 'API v1، مباشرة',
     contentLang: 'لغة المحتوى', partial: 'لم تُترجم جميع الأحاديث إلى هذه اللغة بعد. اختر العربية أو الإنجليزية للقائمة الكاملة.',
     otherLang: 'المحتوى بلغة مختلفة عن لغة الواجهة.',
     sections: 'أقسام', subsections: 'قسمًا فرعيًا', favsStat: 'في المفضلة',
@@ -397,9 +398,10 @@ export default function HadeethEncPage() {
                 <li><b className="ui-num">{cats ? <NumberTicker value={subCount} lang={lang} delay={0.08} /> : '—'}</b><span>{L.subsections}</span></li>
                 <li><b className="ui-num"><NumberTicker value={favs.length} lang={lang} delay={0.16} /></b><span>{L.favsStat}</span></li>
               </ul>
+              {/* 2026-12-26 (sahibin qərarı): istinad sətri yox — bütün mənbələr ayrıca səhifədə */}
               <p className="he-credit">
                 <Icon name="books" size={15} />
-                <span>{L.credit}: <a href={`${HE_SITE}/${clang}`} target="_blank" rel="noopener noreferrer">HadeethEnc.com</a> · {L.apiVer}. {L.creditNote}</span>
+                <PageLink to="hadithsources">{L.sourcesLink}</PageLink>
               </p>
             </div>
           </div>
@@ -518,7 +520,7 @@ export default function HadeethEncPage() {
 
           <p className="he-foot-credit">
             <Icon name="books" size={15} />
-            <span>{L.credit}: <a href={HE_SITE} target="_blank" rel="noopener noreferrer">HadeethEnc.com</a> ({L.apiVer}). {L.creditNote}</span>
+            <PageLink to="hadithsources">{L.sourcesLink}</PageLink>
           </p>
         </div>
       </div>
