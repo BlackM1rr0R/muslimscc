@@ -14,7 +14,8 @@ test('Əsrin kölgəsi: əsr 1× anında kölgə günorta kölgəsi + 1 boy, 2×
   await expect(sec.getByTestId('ash-state')).toContainText('əsr vaxtı (1×)')
   const [a1, a2] = [await sec.getByTestId('ash-asr1').innerText(), await sec.getByTestId('ash-asr2').innerText()]
   expect(a2 > a1).toBe(true)
-  await expect(sec).toContainText('Əbu Davud 393')
+  // 2026-12-24 (sahibin qərarı): Əbu Davud 393-ün heç bir dildə tərcüməsi yoxdur — az-da göstərilmir (yalnız /ar-da)
+  await expect(sec).not.toContainText('Əbu Davud 393')
   await expect(sec.locator('svg[role=img]')).toBeVisible()
 })
 
