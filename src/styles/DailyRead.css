@@ -50,6 +50,8 @@
 
 /* Mətn sahəsi qalan yeri tutur və içində kəsilir — kartın hündürlüyü dəyişmir */
 .hp-dr__body { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+/* Ərəbcə və tərcümə sətirləri sıxılmır (əks halda yer çatmayanda bir-birinin üstünə düşürdü — sətir kəsilib görünürdü) */
+.hp-dr__body > * { flex: none; }
 .hp-dr__ar {
   margin: 0;
   font-size: 20px;

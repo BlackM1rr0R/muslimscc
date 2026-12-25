@@ -47,7 +47,8 @@ test('40 hədis: #h-12 keçidi dialoqu açır, süzgəc və «Öyrəndim»', asy
   await expect(dlg).toBeVisible()
   await expect(dlg.locator('#nw-reader-title')).toHaveText('Kişinin, özünə aid olmayan şeyi tərk etməsi, onun İslamının gözəlliyindəndir')
   // tərcümə HadeethEnc.com-dandır — istinad (versiya ilə) görünür
-  await expect(dlg.getByTestId('he-credit')).toHaveAttribute('data-he', '65255')
+  // 2026-12-26 (sahibin qərarı): hədisin altında istinad sətri yoxdur — mənbələr /hadith-sources
+  await expect(dlg.getByTestId('he-credit')).toHaveCount(0)
   await dlg.getByRole('button', { name: 'Öyrəndim', exact: true }).click()
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nawawi40_learned_v1')))).toEqual([12])
   await page.keyboard.press('Escape')
@@ -66,7 +67,8 @@ test('40 hədis: tərcüməsiz hədis yoxdur — az-da 14 keçilir (oxu pəncər
   await expect(dlg).toBeVisible()
   await page.keyboard.press('ArrowRight')
   await expect(page).toHaveURL(/#h-15$/)
-  await expect(dlg.getByTestId('he-credit')).toBeVisible()
+  // 2026-12-26 (sahibin qərarı): hədisin altında istinad sətri yoxdur — mənbələr /hadith-sources
+  await expect(dlg.getByTestId('he-credit')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(page.locator('.nw-toolbar__count')).toContainText('40')
   // gizli hədisə birbaşa keçid pəncərə açmır

@@ -133,14 +133,16 @@ describe('hədis tərcümələri — yalnız HadeethEnc.com', () => {
     }
   })
 
-  it('HadithTr: tərcümə + istinad (data-he, hadeethenc.com keçidi, versiya); tərcümə yoxdursa heç nə; ərəbcə heç nə', () => {
+  // 2026-12-26 (sahibin qərarı): hədisin altında istinad sətri YOXDUR — nəşriyyat, mənbə və hər dilin versiyası
+  // ayrıca /hadith-sources səhifəsindədir (HadeethEnc şərtləri istinadın yerini müəyyən etmir)
+  it('HadithTr: tərcümə var, altında istinad sətri yoxdur; tərcümə yoxdursa heç nə; ərəbcə heç nə', () => {
     const h = HADITHS.en.find((x) => x.text && x.he)
     const html = renderToStaticMarkup(createElement(HadithTr, { h, lang: 'en' }))
-    expect(html).toContain('data-testid="he-credit"')
-    expect(html).toContain(`data-he="${h.he}"`)
-    expect(html).toContain(heUrl('en', h.he).replace(/&/g, '&amp;'))
-    expect(html).toContain(HE_CREDIT.en.by)
-    expect(html).toContain(HADITH_HE_VERSION.en)
+    expect(html).toContain(h.text.replace(/&/g, '&amp;').slice(0, 20))
+    expect(html).not.toContain('he-credit')
+    expect(html).not.toContain(HE_CREDIT.en.by)
+    expect(html).not.toContain(heUrl('en', h.he).replace(/&/g, '&amp;'))
+    expect(HADITH_HE_VERSION.en).toBeTruthy()
     // 2026-12-24 (sahibin qərarı): tərcümə yoxdursa nə tərcümə, nə "lisenziyalı tərcümə yoxdur" qeydi (blok gizlənir)
     const none = renderToStaticMarkup(createElement(HadithTr, { h: { ...h, he: undefined, mt: undefined }, lang: 'az' }))
     expect(none).toBe('')
@@ -149,8 +151,8 @@ describe('hədis tərcümələri — yalnız HadeethEnc.com', () => {
     expect(renderToStaticMarkup(createElement(HadithTr, { h, lang: 'ar' }))).toBe('')
     // Snippet: { text: { az, en, … } }
     const s = Object.values(HADITH_SNIPPETS).find((x) => x.he && x.text && x.text.ru)
-    if (s) expect(renderToStaticMarkup(createElement(HadithTr, { h: s, lang: 'ru' }))).toContain(`data-he="${s.he}"`)
-    expect(renderToStaticMarkup(createElement(HeCredit, { lang: 'az', id: '65000' }))).toContain('https://hadeethenc.com/az/browse/hadith/65000')
+    if (s) expect(renderToStaticMarkup(createElement(HadithTr, { h: s, lang: 'ru' }))).toContain(s.text.ru.replace(/&/g, '&amp;').slice(0, 20))
+    expect(renderToStaticMarkup(createElement(HeCredit, { lang: 'az', id: '65000' }))).toBe('')
   })
 
   it('istinad mətni 5 dildə tamdır (sahibin mətni az)', () => {

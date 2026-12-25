@@ -25,7 +25,6 @@ import { LANGS, EXTRA_LANGS, EXTRA_CODES, EXTRA_PAGES, dirOf, pathFor, detailPar
 import { localDigits } from '../src/seo/intl.js'
 import { shortName, descFor } from '../src/seo/meta.js'
 import { FULL_T, narratorLine, hasFull } from '../src/utils/hadithFull.js'
-import { HE_CREDIT, heUrl, heVersion } from '../src/utils/heCredit.js'
 import {
   BODY_UI, SECTION_LABEL, detailMeta, crumbsFor, surahInfo, nameInfo, sahabaInfo, sentencesOf,
   termInfo, GLOSSARY_CAT_LABEL, hadithInfo, hadithGradeText, HADITH_T, hisnInfo, HISN_AR, HISN_BOOK } from '../src/seo/detailData.js'
@@ -655,11 +654,8 @@ function hadithMtOf(lang, id) {
   }
   return HADITH_MT[lang][id] || ''
 }
-function heCreditHtml(lang, id) {
-  const t = HE_CREDIT[lang] || HE_CREDIT.en
-  const v = heVersion(lang)
-  return `<p><small><a href="${esc(heUrl(lang, id))}" rel="noopener">${esc(t.by)}</a>${v ? ` · ${esc(t.ver)} ${esc(v)}` : ''}</small></p>`
-}
+// 2026-12-26 (sahibin qərarı): hədisin altında HE istinadı yazılmır — mənbələr /hadith-sources səhifəsindədir
+function heCreditHtml() { return '' }
 function hadithExplBlock(lang, id) {
   if (!hasFull(id) || lang === 'ar') return ''
   let d

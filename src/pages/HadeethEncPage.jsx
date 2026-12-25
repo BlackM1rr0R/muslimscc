@@ -624,9 +624,6 @@ export default function HadeethEncPage() {
                 <Icon name="external" className="ui-btn__icon" /> {L.onSite}
               </a>
             </div>
-            <p className="he-read__credit" lang={lang} dir={dirOf(lang)}>
-              {L.credit}: <a href={hadeethUrl(h.lang, h.id)} target="_blank" rel="noopener noreferrer">HadeethEnc.com</a> · {L.apiVer}. {L.creditNote} {L.feedback}
-            </p>
             <p className="he-read__keys" aria-hidden="true" lang={lang} dir={dirOf(lang)}>{L.keys}</p>
           </article>
         )}

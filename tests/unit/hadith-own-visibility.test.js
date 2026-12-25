@@ -96,7 +96,7 @@ describe('HadithTr — tərcümə yoxdursa heç nə', () => {
   it('snippet: əlavə dildə boş; əsas dildə mətn + istinad / etiket', () => {
     const s = HADITH_SNIPPETS[56]
     expect(html(createElement(HadithTr, { h: s, lang: 'en', trLang: 'de' }))).toBe('')
-    expect(html(createElement(HadithTr, { h: s, lang: 'en', trLang: 'en' }))).toContain('he-credit')
+    expect(html(createElement(HadithTr, { h: s, lang: 'en', trLang: 'en' }))).toContain('lang="en"')
     expect(html(createElement(HadithTr, { h: s, lang: 'ar' }))).toBe('')
     expect(html(createElement(HadithTr, { h: { id: 9, ar: 'x', text: {} }, lang: 'az' }))).toBe('')
   })

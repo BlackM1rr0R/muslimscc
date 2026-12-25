@@ -13,7 +13,6 @@ import { fetchAyah } from './quote/content'
 import { loadHadithRow } from '../utils/hadithData'
 import { splitHadithAr, dropMatnMarkers } from '../utils/hadithMatn'
 import { hadithTr, hasOwnTr, mtLabel, mtLabelLang } from '../utils/hadithMt'
-import { HE_CREDIT } from '../utils/heCredit'
 import { localizeSource } from '../utils/sourceNames'
 import { stripTranslationNotes } from '../utils/quranText'
 import { EXTRA_LANGS } from '../seo/langs'
@@ -54,7 +53,7 @@ export async function loadPreview(target, lang, signal, siteLang) {
   if (!hasOwnTr(row, lang, l)) return false
   const p = splitHadithAr(String(row.ar || ''), row.m, row.id)
   const tr = hadithTr(row, lang, l)
-  const note = !tr ? '' : tr.kind === 'he' ? pickUi(HE_CREDIT, lang, 'en').by : mtLabel(tr.lang)
+  const note = !tr || tr.kind === 'he' ? '' : mtLabel(tr.lang) // HE istinadı göstərilmir (/hadith-sources)
   return {
     ar: dropMatnMarkers(p.matn) || dropMatnMarkers(row.ar),
     ref: localizeSource(row.source, lang),

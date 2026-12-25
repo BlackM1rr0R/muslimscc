@@ -140,8 +140,8 @@ test('HadeethEnc tərcüməsi paneli: indeksdəki hədisdə tərcümə + istinad
   const he = dlg.getByTestId('hl-he')
   await expect(he).toContainText('HadeethEnc translation')
   await expect(he.locator('.hl-read__tr')).toHaveText('[HE test translation]')
-  await expect(he.getByTestId('he-credit')).toHaveAttribute('data-he', '65000')
-  await expect(he.locator('.he-credit a')).toHaveAttribute('href', 'https://hadeethenc.com/en/browse/hadith/65000')
+  // 2026-12-26 (sahibin qərarı): hədisin altında istinad sətri yoxdur — mənbələr /hadith-sources
+  await expect(he.getByTestId('he-credit')).toHaveCount(0)
   expect(heCalls).toEqual(['en:65000'])
   // 9 indeksdə yoxdur — panel yoxdur, yalnız ərəbcə
   await dlg.getByRole('button', { name: 'Next' }).click()

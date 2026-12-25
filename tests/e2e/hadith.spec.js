@@ -150,8 +150,8 @@ test('tam mətn: ravi görünür, pəncərədə isnadlı ərəbcə və HadeethEn
   await expect(dlg.getByTestId('hadith-full')).toBeVisible()
   await expect(dlg.locator('.hfull__ar')).toContainText('صلى الله عليه وسلم')
   await expect(dlg.locator('.hfull__expl')).toContainText('İslam')
-  await expect(dlg.getByTestId('he-credit')).toHaveAttribute('data-he', '65000')
-  await expect(dlg.locator('.he-credit a')).toHaveAttribute('href', 'https://hadeethenc.com/az/browse/hadith/65000')
+  // 2026-12-26 (sahibin qərarı): hədisin altında istinad sətri yoxdur — mənbələr /hadith-sources
+  await expect(dlg.getByTestId('he-credit')).toHaveCount(0)
   await expect(dlg.getByRole('button', { name: 'English' })).toHaveCount(0)
   await expect(dlg).not.toContainText("Narrated Ibn 'Umar")
   await page.keyboard.press('Escape')

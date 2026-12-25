@@ -20,8 +20,8 @@ test('tam mətn: rəsmi az tərcüməsi və şərh (HadeethEnc), ravi keçidi s�
   const dlg = page.getByRole('dialog')
   // 2026-12-11: pəncərədə yalnız HadeethEnc şərhi (olduğu kimi) + istinad (data-he, versiya, keçid)
   await expect(dlg.locator('.hfull__expl')).toContainText('qəzəb')
-  await expect(dlg.getByTestId('he-credit')).toHaveAttribute('data-he', '5351')
-  await expect(dlg.locator('.he-credit a')).toHaveAttribute('href', 'https://hadeethenc.com/az/browse/hadith/5351')
+  // 2026-12-26 (sahibin qərarı): hədisin altında istinad sətri yoxdur — mənbələr /hadith-sources
+  await expect(dlg.getByTestId('he-credit')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(dlg).toBeHidden()
   // Bağlanan pəncərə öz tarixçə girişini history.back() ilə (setTimeout 0) götürür. Ondan ƏVVƏL

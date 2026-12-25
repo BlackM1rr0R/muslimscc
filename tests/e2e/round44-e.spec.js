@@ -31,7 +31,8 @@ test('Kviz "Hədisi tanı" (az): ərəb matnı + 4 HadeethEnc tərcüməsi, cava
   const src = page.getByTestId('quiz-hq-src')
   await expect(src).toBeVisible()
   await expect(src.locator('a[href^="/hadith/"]')).toBeVisible()
-  await expect(src.getByTestId('he-credit')).toBeVisible()
+  // 2026-12-26 (sahibin qərarı): hədisin altında istinad sətri yoxdur — mənbələr /hadith-sources
+  await expect(src.getByTestId('he-credit')).toHaveCount(0)
   await expect(page.locator('.quiz-option-correct')).toHaveCount(1)
   const { violations } = await new AxeBuilder({ page }).include('.quiz-container').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(serious(violations)).toEqual([])

@@ -8,11 +8,11 @@ import { pickUi } from '../utils/uiText'
 import { HeCredit } from './HeCredit'
 
 const T = {
-  az: { title: 'HadeethEnc tərcüməsi', loading: 'Tərcümə yüklənir...', fail: 'Tərcümə yüklənmədi.' }, // lang-ok[HadeethEnc]: xüsusi ad
-  en: { title: 'HadeethEnc translation', loading: 'Loading the translation...', fail: 'The translation did not load.' }, // lang-ok[HadeethEnc]: xüsusi ad
-  ru: { title: 'Перевод HadeethEnc', loading: 'Загрузка перевода...', fail: 'Перевод не загрузился.' }, // lang-ok[HadeethEnc]: xüsusi ad
-  tr: { title: 'HadeethEnc tercümesi', loading: 'Tercüme yükleniyor...', fail: 'Tercüme yüklenemedi.' }, // lang-ok[HadeethEnc]: xüsusi ad
-  ar: { title: 'ترجمة HadeethEnc', loading: 'جارٍ تحميل الترجمة...', fail: 'تعذّر تحميل الترجمة.' }, // lang-ok[HadeethEnc]: xüsusi ad
+  az: { title: 'Tərcümə', loading: 'Tərcümə yüklənir...', fail: 'Tərcümə yüklənmədi.' }, // lang-ok[HadeethEnc]: xüsusi ad
+  en: { title: 'Translation', loading: 'Loading the translation...', fail: 'The translation did not load.' }, // lang-ok[HadeethEnc]: xüsusi ad
+  ru: { title: 'Перевод', loading: 'Загрузка перевода...', fail: 'Перевод не загрузился.' }, // lang-ok[HadeethEnc]: xüsusi ad
+  tr: { title: 'Tercüme', loading: 'Tercüme yükleniyor...', fail: 'Tercüme yüklenemedi.' }, // lang-ok[HadeethEnc]: xüsusi ad
+  ar: { title: 'الترجمة', loading: 'جارٍ تحميل الترجمة...', fail: 'تعذّر تحميل الترجمة.' }, // lang-ok[HadeethEnc]: xüsusi ad
 }
 
 let indexPromise = null

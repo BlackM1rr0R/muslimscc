@@ -129,7 +129,8 @@ test('profil hədisləri: HE istinadı və AI etiketi görünür', async ({ page
   await settle(page)
   const sec = page.locator('#sp-hadiths')
   await expect(sec.locator('.sp-quote')).toHaveCount(5)
-  await expect(sec.getByTestId('he-credit').first()).toBeVisible()
+  // 2026-12-26 (sahibin qərarı): hədisin altında istinad sətri yoxdur — mənbələr /hadith-sources
+  await expect(sec.getByTestId('he-credit')).toHaveCount(0)
   await expect(sec.getByTestId('hadith-mt').first()).toHaveText('Süni intellekt tərcüməsi — əsli ərəbcədir')
 
   await page.goto('/en/sahaba/abu-bakr-as-siddiq')

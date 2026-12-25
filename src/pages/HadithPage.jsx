@@ -7,7 +7,6 @@ import { FULL_T, narratorParts, hasFull } from '../utils/hadithFull'
 import { HADITH_HE_EXPL } from '../data/hadithFull'
 import { HeCredit, HeNone, HadithAr, MtLabel } from '../components/HeCredit'
 import { hadithTr, mtWithLabel } from '../utils/hadithMt'
-import { HE_CREDIT, heUrl } from '../utils/heCredit'
 import { shortMatn } from '../utils/hadithMatn'
 import HeroOrnament from '../components/HeroOrnament'
 import { createPortal } from 'react-dom'
@@ -445,7 +444,6 @@ const HadithCard = memo(function HadithCard({ hadith, displayNum, isFav, onToggl
           <p className="hadith-back__h">{fu.expl}</p>
           <div className="hadith-back__x">{expl ? (expl.x || fu.err) : fu.loading}</div>
           <div className="hadith-back__foot">
-            {expl?.id && <a className="ui-link" href={heUrl(lang, expl.id)} target="_blank" rel="noopener noreferrer">{fu.heOpen}</a>}
             <button type="button" className="hadith-full-btn" onClick={doFlip}>
               <Icon name="arrow" size={15} className="ui-flip-rtl hadith-back__ic" /> {fu.back}
             </button>
@@ -749,12 +747,11 @@ function HadithBody({ setPage }) {
 
   const shareHadith = useCallback(async (hadith) => {
     // Ərəbcədə "tərcümə" elə ərəb mətnidir — iki dəfə yazılmasın
-    // Tərcümə (HadeethEnc) istinadı ilə birlikdə paylaşılır — şərt: mənbə aydın göstərilsin
-    const credit = !hadith._custom && hadith.he ? `\n${pickUi(HE_CREDIT, lang, 'en').by} — ${heUrl(trLang, hadith.he)}` : ''
+    // 2026-12-26: HE istinadı paylaşılan mətnə də yazılmır (mənbələr — /hadith-sources)
     // AI tərcüməsi (HE yoxdursa) — etiket sətri ilə
     const ai = !hadith._custom && lang !== 'ar' ? hadithTr(hadith, lang, trLang) : null
     const body = ai?.kind === 'mt' ? `${mtWithLabel(ai)}\n\n`
-      : hadith.text && hadith.text !== hadith.ar ? `${hadith.text}${credit}\n\n` : ''
+      : hadith.text && hadith.text !== hadith.ar ? `${hadith.text}\n\n` : ''
     // Paylaşılan ərəbcə — matn (shortMatn: isnadsız, şərhsiz, dırnaq işarəsiz); admin hədisi — öz mətni
     const ar = hadith._custom ? hadith.ar : shortMatn(hadith)
     const text = `${ar}\n\n${body}— ${localizeSource(hadith.source, lang)}\n\n${brandName(lang)} — muslims.cc`

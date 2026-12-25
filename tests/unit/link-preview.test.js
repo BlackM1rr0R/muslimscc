@@ -77,7 +77,7 @@ describe('loadPreview', () => {
     expect(d.ar).toContain('إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ')
     expect(d.ar).not.toContain('حَدَّثَنَا')
     expect(d.tr).toBe('Actions are by intentions.')
-    expect(d.note).toMatch(/HadeethEnc/)
+    expect(d.note).toBe('') // 2026-12-26: HE istinadı göstərilmir (/hadith-sources)
     expect(d.ref).toMatch(/1/)
   })
   it('hədis: AI tərcüməsi etiketsiz göstərilmir; ərəbcədə tərcümə yoxdur; tapılmayan — null', async () => {

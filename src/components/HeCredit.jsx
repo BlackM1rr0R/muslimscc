@@ -2,21 +2,16 @@
 //   <HeCredit lang={uiLang} trLang={tərcümənin dili} id={heId} />
 //   <HeNone lang={uiLang} />
 import { pickUi } from '../utils/uiText'
-import { HE_CREDIT, heUrl, heVersion } from '../utils/heCredit'
+import { HE_CREDIT } from '../utils/heCredit'
 import { splitHadithAr, dropMatnMarkers, noteText } from '../utils/hadithMatn'
 import { hadithTr, hasOwnTr, mtLabel, mtLabelLang } from '../utils/hadithMt'
 import '../styles/HeCredit.css'
 
-export function HeCredit({ lang, trLang, id, className = '' }) {
-  const t = pickUi(HE_CREDIT, lang, 'en')
-  const l = trLang || lang
-  const v = heVersion(l)
-  return (
-    <p className={`he-credit ${className}`.trim()} data-testid="he-credit" data-he={id}>
-      <a className="ui-link" href={heUrl(l, id)} target="_blank" rel="noopener noreferrer" title={t.open}>{t.by}</a>
-      {v && <span className="he-credit__v">{` · ${t.ver} ${v}`}</span>}
-    </p>
-  )
+// 2026-12-26 (sahibin qərarı): hədisin altında «Tərcümə: HadeethEnc.com … · versiya» sətri göstərilmir — bütün
+// mənbələr (nəşriyyat, mənbə, hər dilin versiyası) ayrıca /hadith-sources səhifəsindədir (HadeethEnc şərtləri
+// istinadın yerini müəyyən etmir: nəşriyyat + mənbə + versiya aydın göstərilir). Komponent çağırışlar üçün qalır.
+export function HeCredit() {
+  return null
 }
 
 export function HeNone({ lang, className = '' }) {

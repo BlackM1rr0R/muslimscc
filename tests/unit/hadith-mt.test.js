@@ -128,9 +128,10 @@ describe('HE üstündür, AI mətni həmişə etiketlə', () => {
     expect(hadithTr({ ar: 'x', text: {}, mt: { en: 'E' } }, 'az')).toBeNull()
     expect(mtWithLabel({ kind: 'mt', text: 'T', lang: 'tr' })).toBe(`T\n— ${MT_LABEL.tr}`)
   })
-  it('HadithTr: HE varsa he-credit (AI etiketi yoxdur); yoxdursa AI mətni + etiket; heç biri — heç nə (2026-12-24)', () => {
+  it('HadithTr: HE varsa HE mətni (AI etiketi yoxdur, istinad sətri də yoxdur — 2026-12-26); yoxdursa AI mətni + etiket; heç biri — heç nə', () => {
     const a = render(createElement(HadithTr, { h: { ...he, mt: 'SHOULD NOT SHOW' }, lang: 'en' }))
-    expect(a).toContain('data-testid="he-credit"')
+    expect(a).toContain(String(he.text).replace(/&/g, '&amp;').slice(0, 20))
+    expect(a).not.toContain('he-credit')
     expect(a).not.toContain('SHOULD NOT SHOW')
     expect(a).not.toContain('hadith-mt')
     for (const l of MT_LANGS) {
@@ -171,7 +172,7 @@ describe('HE üstündür, AI mətni həmişə etiketlə', () => {
     for (const s of Object.values(HADITH_SNIPPETS)) {
       for (const l of MT_LANGS) {
         const html = render(createElement(HadithTr, { h: s, lang: l }))
-        if (s.text?.[l]) expect(html, `${s.id} ${l}`).toContain('he-credit')
+        if (s.text?.[l]) expect(html, `${s.id} ${l}`).not.toContain('hadith-mt')
         else if (s.mt?.[l]) expect(html, `${s.id} ${l}`).toContain(MT_LABEL[l])
         if (s.mt?.[l]) expect(s.text?.[l], `${s.id} ${l}`).toBeFalsy()
       }
