@@ -80,10 +80,11 @@ test.describe('xam prerender HTML (JS-siz robotun gördüyü)', () => {
     expect(s).toContain('<h1>Bilal ibn Rəbah</h1>')
     expect(s).toContain('بلال بن رباح')
     expect(s).toMatch(/"@type":"Person"/)
-    // profil hədisləri: hərfi ərəbcə + HE istinadı və ya AI etiketi (src/data/sahabaHadiths.js)
+    // profil hədisləri: hərfi ərəbcə + (AI tərcüməsində) AI etiketi (src/data/sahabaHadiths.js)
     expect(s).toContain('Süni intellekt tərcüməsi — əsli ərəbcədir')
     const se = await raw(request, '/en/sahaba/bilal-ibn-rabah')
-    expect(se).toContain('hadeethenc.com/en/browse/hadith/65849')
+    // 2026-12-26 (sahibin qərarı): hədisin altında HE istinadı yoxdur — mənbələr /hadith-sources
+    expect(se).not.toContain('hadeethenc.com/en/browse/hadith/')
     expect(se).toContain('AI translation — the Arabic is the original')
   })
 
