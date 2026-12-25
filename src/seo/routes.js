@@ -172,6 +172,8 @@ export const PAGES = [
   { key: 'nawawi40',     path: 'nawawi40',     priority: 0.85, changefreq: 'monthly' },
   { key: 'hadithbooks',  path: 'hadith-library', priority: 0.85, changefreq: 'monthly' },
   { key: 'hadeethenc',   path: 'hadith-encyclopedia', priority: 0.85, changefreq: 'weekly' },
+  // Hədislərin mənbələri — tərcümə (HadeethEnc.com, versiyalar), AI tərcüməsi, ərəbcə mətn, dərəcə qaydası (statik blok seo-body.mjs-də)
+  { key: 'hadithsources', path: 'hadith-sources', priority: 0.50, changefreq: 'monthly' },
   { key: 'fatwa',        path: 'fatwa',        priority: 0.80, changefreq: 'monthly' },
   { key: 'duas',         path: 'duas',         priority: 0.90, changefreq: 'weekly'  },
   { key: 'hisn',         path: 'hisnul-muslim', priority: 0.90, changefreq: 'monthly' },

@@ -24,6 +24,7 @@ export const PAGE_DATES = {
   nawawi40: '2026-10-31',
   hadithbooks: '2026-11-01',
   hadeethenc: '2026-11-01',
+  hadithsources: '2026-12-26',
   fatwa: '2026-11-01',
   duas: '2026-08-29',
   hisn: '2026-10-31',

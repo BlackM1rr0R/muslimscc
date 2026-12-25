@@ -242,6 +242,7 @@ const InheritancePage = lazy(() => import('./pages/InheritancePage'))
 const Nawawi40Page = lazy(() => import('./pages/Nawawi40Page'))
 const HadithLibraryPage = lazy(() => import('./pages/HadithLibraryPage'))
 const HadeethEncPage = lazy(() => import('./pages/HadeethEncPage'))
+const HadithSourcesPage = lazy(() => import('./pages/HadithSourcesPage'))
 const FatwaPage = lazy(() => import('./pages/FatwaPage'))
 const HisnPage = lazy(() => import('./pages/HisnPage'))
 const LessonsPage = lazy(() => import('./pages/LessonsPage'))
@@ -723,6 +724,7 @@ function AppInner() {
       case 'nawawi40':   return <Nawawi40Page setPage={navigate} />
       case 'hadithbooks': return <HadithLibraryPage setPage={navigate} />
       case 'hadeethenc': return <HadeethEncPage setPage={navigate} />
+      case 'hadithsources': return <HadithSourcesPage setPage={navigate} />
       case 'fatwa':      return <FatwaPage setPage={navigate} />
       case 'hisn':       return <HisnPage setPage={navigate} />
       case 'learn':         return <LessonsPage        setPage={navigate} />

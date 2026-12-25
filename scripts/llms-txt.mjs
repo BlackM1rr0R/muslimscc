@@ -19,7 +19,7 @@ import { BRAND } from '../src/config/brand.js'
 const GROUPS = [
   ['Quran', ['quran', 'mushaf', 'quranroots', 'quranmeaning', 'revelationorder', 'quranhistory', 'quranprophets', 'quranplaces', 'khatm', 'focus', 'hifz', 'qurangame']],
   ['Prayer', ['prayer', 'hourglass', 'qibla', 'onroad', 'simple', 'prayerguide', 'tracker', 'qada', 'jamaat', 'mosques', 'mosquetv', 'widget']],
-  ['Hadith', ['hadith', 'nawawi40', 'hadithbooks', 'hadeethenc']],
+  ['Hadith', ['hadith', 'nawawi40', 'hadithbooks', 'hadeethenc', 'hadithsources']],
   ['Dua and dhikr', ['duas', 'rabbana', 'hisn', 'dhikr', 'names', 'duajournal']],
   ['Calendar, fasting and Hajj', ['calendar', 'hijri', 'ramadan', 'ramadanprep', 'lastten', 'hajjguide', 'holyplaces', 'kiswa', 'kaabadoor', 'zamzam', 'makkahthennow', 'haramscale']],
   ['Learning', ['learn', 'tawheed', 'deenlevels', 'newmuslim', 'arabic', 'arabicclock', 'glossary', 'fatwa', 'history', 'architecture', 'sinequadrant', 'astrolabe', 'ulughbeg', 'domeacoustics', 'adhanreach', 'spatialadhan', 'seadepth', 'muqarnas', 'sebil', 'charbagh', 'mosquelamp', 'mihrab', 'minbar', 'caravanserai', 'silkroad', 'hammam', 'badgir', 'earthenmosques', 'waterclock', 'nashtifan', 'mostarbridge', 'hejazrailway', 'bimaristan', 'baytalhikma', 'universetokaaba', 'cordoba', 'roundcity', 'underdome', 'domeoftherock', 'nabawiexpansion', 'seerah', 'hilye', 'manuscript', 'sahaba', 'scholars', 'kids', 'quiz', 'books', 'videos']],

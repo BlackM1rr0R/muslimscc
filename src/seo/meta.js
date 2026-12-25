@@ -1128,6 +1128,20 @@ export const META = {
           d: 'الأربعون النووية للإمام النووي: نص كل حديث مع تخريجه وأهم فوائده من شروح أهل العلم.' },
   },
 
+  // Hədislərin mənbələri (/hadith-sources): tərcümə, ərəbcə mətn və dərəcələr haradandır
+  hadithsources: {
+    az: { t: 'Hədislərin mənbələri — tərcümə, ərəbcə mətn və dərəcə',
+          d: 'Saytdakı hədislərin tərcüməsi HadeethEnc.com-dan (dillər və versiyalar), ərəbcə mətni fawazahmed0/hadith-api-dən; süni intellekt tərcüməsi və dərəcə qaydası.' }, // lang-ok[fawazahmed]: mənbələrin xüsusi adları
+    en: { t: 'Hadith Sources — Translations, Arabic Text and Grades',
+          d: 'The hadith translations on this site come from HadeethEnc.com (languages and versions) and the Arabic text from fawazahmed0/hadith-api; AI translations and the grading rule.' },
+    ru: { t: 'Источники хадисов — переводы, арабский текст и степени',
+          d: 'Переводы хадисов на сайте — с HadeethEnc.com (языки и версии), арабский текст — из fawazahmed0/hadith-api; переводы ИИ и правило степеней.' }, // lang-ok[HadeethEnc,fawazahmed,hadith-api]: mənbələrin xüsusi adları
+    tr: { t: 'Hadislerin Kaynakları — Tercüme, Arapça Metin ve Derece',
+          d: 'Sitedeki hadislerin tercümesi HadeethEnc.com’dan (diller ve sürümler), Arapça metni fawazahmed0/hadith-api’den; yapay zekâ çevirisi ve derece kuralı.' },
+    ar: { t: 'مصادر الأحاديث — الترجمة والنص العربي والدرجة',
+          d: 'ترجمات الأحاديث في الموقع من HadeethEnc.com (اللغات والإصدارات)، والنص العربي من fawazahmed0/hadith-api؛ مع الترجمة بالذكاء الاصطناعي وقاعدة الدرجات.' }, // lang-ok[HadeethEnc,fawazahmed,hadith-api]: mənbələrin xüsusi adları
+  },
+
   hadeethenc: {
     // lang-ok[ensiklopediyası]: Azərbaycan sözüdür (ensiklopediya)
     az: { t: 'Hədis ensiklopediyası — mövzulara görə hədislər və şərhi',

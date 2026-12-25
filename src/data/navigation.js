@@ -103,6 +103,9 @@ export const NAV_GROUPS = [
       { key: 'hadeethenc', icon: '🗂️',
         // lang-ok[ensiklopediyası]: Azərbaycan sözüdür (ensiklopediya)
         label: { az: 'Hədis ensiklopediyası', en: 'Hadith Encyclopedia', ru: 'Энциклопедия хадисов', ar: 'موسوعة الأحاديث', tr: 'Hadis Ansiklopedisi' } },
+      // Hədislərin mənbələri — tərcümə, ərəbcə mətn və dərəcələr bir səhifədə
+      { key: 'hadithsources', icon: '📑',
+        label: { az: 'Hədislərin mənbələri', en: 'Hadith sources', ru: 'Источники хадисов', ar: 'مصادر الأحاديث', tr: 'Hadislerin kaynakları' } },
       { key: 'tawheed', icon: '📘',
         label: { az: 'Tövhid', en: 'Tawheed', ru: 'Таухид', ar: 'التوحيد', tr: 'Tevhid' } },
       { key: 'deenlevels', icon: '📘',

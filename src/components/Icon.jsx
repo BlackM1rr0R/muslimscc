@@ -124,6 +124,8 @@ const P = {
   // v3.2 yeni bölmələr
   hadithbooks: <><path d="M3.5 5.5h5v15h-5z" /><path d="M8.5 7.5h5v13h-5z" /><path d="m14.6 7.9 4.4-1.2 3 12.9-4.4 1.2z" /><path d="M5.5 9h1M10.5 11h1" /></>,
   hadeethenc: <><path d="M5 3.5h11l3.5 3.5v13.5H5z" /><path d="M16 3.5V7h3.5" /><circle cx="11" cy="13" r="3" /><path d="m13.2 15.2 2.3 2.3" /></>,
+  // Hədislərin mənbələri: sənəd və mənbə siyahısı (nöqtə + sətir)
+  hadithsources: <><path d="M6 3.5h8.5L18 7v13.5H6z" /><path d="M14.5 3.5V7H18" /><circle cx="9.25" cy="11.5" r="1" /><circle cx="9.25" cy="16" r="1" /><path d="M11.75 11.5H15M11.75 16H15" /></>,
   fatwa: <><path d="M12 3.5 4.5 7v1.5h15V7z" /><path d="M6.5 10.5v6M10 10.5v6M14 10.5v6M17.5 10.5v6" /><path d="M4 19.5h16" /></>,
   books: <><path d="M4.5 3.5v17M8.5 6.5v14M12.5 5.5v15" /><path d="m16 6.5 4 13.5" /></>,
   videos: <><rect x="2.5" y="5" width="19" height="14" rx="3" /><path d="m10 9.2 5 2.8-5 2.8z" /></>,

@@ -42,7 +42,7 @@ import { G_MONTHS } from '../src/utils/hijri.js'
 import { BABY_NAMES, nameIn } from '../src/data/babyNames.js'
 import { HADITH_IDS } from '../src/seo/hadithIds.js'
 import { splitHadithAr, dropMatnMarkers, noteText } from '../src/utils/hadithMatn.js'
-import { MT_LANGS, mtLabel, hadithTr } from '../src/utils/hadithMt.js'
+import { MT_LANGS, MT2_LANGS, mtLabel, hadithTr } from '../src/utils/hadithMt.js'
 import { HISN_DUA_IDS } from '../src/seo/hisnIds.js'
 import { QIBLA_GUIDE, QIBLA_GUIDE_TXT, QIBLA_SOURCES } from '../src/data/guides/QiblaPage.js'
 import { MOSQUE_GUIDE, MOSQUE_GUIDE_TXT, MOSQUE_SOURCES } from '../src/data/guides/MosqueFinderPage.js'
@@ -80,6 +80,9 @@ import { AR_T, AR_SOURCES, AR_NOTE_SOURCES } from '../src/components/adhanreach/
 import { SA_T } from '../src/components/spatialadhan/spatialText.js'
 import { HG_T } from '../src/components/hourglass/hourglassText.js'
 import { AWC_T } from '../src/components/wordclock/wordClockText.js'
+import { HSRC_T, HSRC_LINKS, HSRC_EDITIONS, HSRC_CORE_NATIVE } from '../src/components/hadithsources/hadithSourcesText.js'
+import { HADITH_HE_VERSION } from '../src/data/hadithFull.js'
+import { NAWAWI_SOURCES } from '../src/data/nawawi40Base.js'
 import { arabicTime } from '../src/components/wordclock/arabicTime.js'
 import { SW_T } from '../src/components/sandwriting/sandText.js'
 import { SEAL_T } from '../src/components/seal/sealText.js'
@@ -991,6 +994,33 @@ function arabicClockBody(lang) {
   )
 }
 
+// Hədislərin mənbələri: tərcümə (HadeethEnc.com + dillər/versiyalar), AI tərcüməsi, ərəbcə mətn, dərəcə, bölmələr, qayda
+function hadithSourcesBody(lang) {
+  const t = HSRC_T[lang] || HSRC_T.en
+  const native = (c) => HSRC_CORE_NATIVE[c] || EXTRA_LANGS[c]?.name || c
+  const dirL = (c) => (c === 'ar' ? 'rtl' : (EXTRA_LANGS[c]?.dir || 'ltr'))
+  const ext = (href, text) => `<a href="${esc(href)}" rel="noopener">${esc(text)}</a>`
+  const ul = (items) => `<ul>${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+  const vers = Object.entries(HADITH_HE_VERSION).map(([c, v]) => `<li><span lang="${c}" dir="${dirL(c)}">${esc(native(c))}</span> — <span dir="ltr">${esc(t.ver)} ${esc(v)}</span></li>`).join('')
+  const ai = [...MT_LANGS, ...MT2_LANGS].map(c => `<span lang="${c}" dir="${dirL(c)}">${esc(native(c))}</span>`).join(' · ')
+  const secs = [['hadith', 'hadith'], ['library', 'hadithbooks'], ['enc', 'hadeethenc'], ['nawawi', 'nawawi40']]
+    .map(([k, page]) => `<h3><a href="${pathFor(page, lang)}">${esc(t.sections[k].h)}</a></h3>${pp(t.sections[k].p)}`).join('')
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('hadith', lang), href: pathFor('hadith', lang) }, { name: shortName('hadithsources', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` + pp(t.how) +
+    sec(t.trH, `<p><strong>${esc(t.heName)}</strong></p>` + t.trP.map(pp).join('') + `<h3>${esc(t.termsH)}</h3>` + ul(t.terms) +
+      `<p>${ext(HSRC_LINKS.he, t.open)} · ${ext(HSRC_LINKS.he, t.report)}</p>` + `<h3>${esc(t.verH)}</h3>` + pp(t.verLead) + `<ul>${vers}</ul>` + pp(t.arNote)) +
+    sec(t.aiH, t.aiP.map(pp).join('') + `<h3>${esc(t.aiLangs)}</h3><p>${ai}</p>`) +
+    sec(t.arH, t.arP.map(pp).join('') + `<p>${ext(HSRC_LINKS.fawaz, 'fawazahmed0/hadith-api')} · ${ext(HSRC_LINKS.unlicense, 'Unlicense')}</p>` +
+      `<h3>${esc(t.editions)}</h3><p dir="ltr">${HSRC_EDITIONS.map(esc).join(' · ')}</p>` + `<h3>${esc(t.nawawiH)}</h3>` + pp(t.nawawiP) +
+      `<ul>${NAWAWI_SOURCES.map(x => `<li>${ext(x.url, x.label)}</li>`).join('')}</ul>`) +
+    sec(t.grH, pp(t.grLead) + `<ol>${t.grRules.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` + pp(t.grOther)) +
+    sec(t.secH, secs) +
+    sec(t.ruleH, t.ruleP.map(pp).join('')) +
+    sec(t.reportH, pp(t.reportP) + `<p><a href="${pathFor('licenses', lang)}">${esc(t.licenses)}</a></p>`),
+  )
+}
+
 function sandWritingBody(lang) {
   const t = SW_T[lang] || SW_T.en
   return shell(lang,
@@ -1803,6 +1833,7 @@ function staticBodyCore(key, lang, param = null) {
   if (key === 'spatialadhan') return param == null ? spatialAdhanBody(lang) : ''
   if (key === 'hourglass') return param == null ? hourglassBody(lang) : ''
   if (key === 'arabicclock') return param == null ? arabicClockBody(lang) : ''
+  if (key === 'hadithsources') return param == null ? hadithSourcesBody(lang) : ''
   if (key === 'sandwriting') return param == null ? sandWritingBody(lang) : ''
   if (key === 'seal') return param == null ? sealBody(lang) : ''
   if (key === 'seadepth') return param == null ? seaDepthBody(lang) : ''
