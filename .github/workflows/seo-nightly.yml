@@ -12,7 +12,7 @@ name: SEO nightly
 
 on:
   schedule:
-    - cron: '17 1 * * *'
+    - cron: '17 1 * * 1'   # həftədə bir (bağlı repoda Actions dəqiqələri məhduddur)
   workflow_dispatch:
 
 permissions:

@@ -235,7 +235,7 @@ describe('router', () => {
     expect(r.headers.get('x-robots-tag')).toBe('noindex')
     const j = await r.json()
     expect(j.services).toEqual({ web: 'ok', api: 'ok', db: 'ok' })
-    expect(j.monitor).toMatchObject({ state: 'ok', days: 30, everyMin: 10 })
+    expect(j.monitor).toMatchObject({ state: 'ok', days: 30, everyMin: 360 })
     expect(j.monitor.incidents).toEqual([{ start: '2026-12-01T00:00:00.000Z', end: '2026-12-01T00:20:00.000Z' }].filter((x) => Date.parse(x.start) > Date.now() - 30 * 86400e3))
     expect(j.monitor.uptimePct).toBeGreaterThan(99)
     expect(j.monitor.uptimePct).toBeLessThanOrEqual(100)

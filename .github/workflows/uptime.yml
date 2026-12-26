@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════════════
 # Muslims.cc — işləmə vaxtı (uptime) monitorinqi
 #
-# Hər 10 dəqiqədən bir: ana səhifə (200) və /api/health ("ok", db "ok").
+# Hər 6 saatdan bir: ana səhifə (200) və /api/health ("ok", db "ok").
 # Alınmasa (2 cəhd, 20 s ara) — "uptime" etiketli issue açılır (artıq açıqdırsa
 # şərh yazılır) → GitHub repo sahibinə bildiriş göndərir (e-poçt / mobil tətbiq).
 # Sayt bərpa olunanda açıq issue avtomatik bağlanır.
@@ -11,7 +11,7 @@ name: Uptime
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '13 */6 * * *'   # bağlı repoda hər işə salma 1 dəqiqə sayılır; tez-tez yoxlama üçün kənar monitor
   workflow_dispatch:
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
             sleep 20
           done
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
-          { echo "detail<<EOF"; echo "$detail"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+          D="EOF_$(openssl rand -hex 12)"; { echo "detail<<$D"; echo "$detail"; echo "$D"; } >> "$GITHUB_OUTPUT"
 
       - name: Düşübsə — issue aç / şərh yaz
         if: steps.probe.outputs.ok != '1'

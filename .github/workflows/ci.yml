@@ -26,6 +26,10 @@ on:
     paths-ignore: ['docs/**', '**/*.md', '.claude/**']
   pull_request:
   workflow_dispatch:
+  # Tam e2e (14 maşın, ~105 dəq) — ayda 2 dəfə. Repo bağlıdır: pulsuz planda ayda 2000 dəqiqə və 500 MB artefakt.
+  # Hər push-da qısa e2e dəsti (build işində). Böyük dəyişiklikdə commit mesajına [full] yazın və ya Actions → Run workflow.
+  schedule:
+    - cron: '23 0 1,15 * *'
 
 permissions:
   contents: read
@@ -38,9 +42,9 @@ env:
   NODE_VERSION: '22'
 
 # Sxem (kritik yol: build → e2e → deploy; qalanı paralel):
-#   checks  ─────────────────────────────┐
-#   build ── e2e (12 maşın) ─────────────┼── deploy (main)
-#   images (Docker, nginx -t, api smoke) ┘
+#   checks ──────────────────────────────────────────┐
+#   build + qısa e2e ── tam e2e (yalnız [full]/cron) ─┼── deploy (main)
+#   images (Docker, nginx -t, api smoke, serverə yükləmə) ┘
 jobs:
   # ── 1a) Sürətli yoxlamalar + unit testlər (build-i gözləmir) ──
   checks:
@@ -62,6 +66,8 @@ jobs:
         run: node scripts/check-motion.mjs
       - name: CSP (inline skript hash-i nginx siyasətindədir)
         run: node scripts/check-csp.mjs
+      - name: Sirr sızması (açar, token)
+        run: node scripts/check-secrets.mjs
       - name: Pozulmuş UTF-8 (yeni U+FFFD simvolu yoxdur)
         run: node scripts/check-replacement-chars.mjs
       - name: ESLint (hook qaydaları, istifadəsiz kod)
@@ -76,15 +82,20 @@ jobs:
 
   # ── 1b) Build — e2e yalnız bunu gözləyir (əvvəl yoxlamalar + unit testlərdən sonra başlayırdı: +2 dəq) ──
   build:
-    name: Build
+    name: Build + qısa e2e
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    outputs:
+      full: ${{ steps.mode.outputs.full }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - run: npm ci
+      - id: mode
+        env: { FULL: "${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[full]')) }}" }
+        run: echo "full=$FULL" >> "$GITHUB_OUTPUT"
       # ADMIN_PATH sirri (gizli admin ünvanı) bu build-ə QƏSDƏN yazılmır: bu dist yalnız e2e üçündür və testlər
       # susmaya görə /account/panel-dədir; sirr Playwright hesabatlarına/izlərinə düşməsin. İstehsal build-i — images job.
       # Burada yalnız format yoxlanır (səhv sirr deploy-dan əvvəl tez yıxılsın); dəyər çap olunmur.
@@ -108,9 +119,33 @@ jobs:
         run: node scripts/check-csp.mjs --dist
       # ~45k kiçik fayl: upload-artifact onları tək-tək göndərəndə 62 san çəkirdi — bir arxiv kimi saniyələrdir
       - name: dist arxivi
+        if: steps.mode.outputs.full == 'true'
         run: tar -I 'zstd -T0 -3' -cf dist.tar.zst dist && ls -l dist.tar.zst
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: dist, path: dist.tar.zst, retention-days: 3, compression-level: 0 }
+        if: steps.mode.outputs.full == 'true'
+        with: { name: dist, path: dist.tar.zst, retention-days: 1, compression-level: 0 }
+
+      # Qısa e2e dəsti: giriş, hesab, admin girişi, naviqasiya, marşrutlar, Quran, hədis, SEO, a11y — kompüter + telefon
+      - name: Playwright versiyası
+        if: steps.mode.outputs.full != 'true'
+        id: pw
+        run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Brauzer keşi
+        if: steps.mode.outputs.full != 'true'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ steps.pw.outputs.v }}-chromium
+      - name: Playwright brauzeri
+        if: steps.mode.outputs.full != 'true'
+        run: timeout 120 npx playwright install --with-deps chromium || npx playwright install chromium
+      - name: Qısa e2e
+        if: steps.mode.outputs.full != 'true'
+        run: npx playwright test auth.spec account-security.spec admin-auth.spec navigation.spec routes.spec quran.spec hadith.spec seo-detail.spec resilience.spec a11y.spec
+      - name: Hesabat (yıxılanda)
+        if: failure() && steps.mode.outputs.full != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: playwright-report-smoke, path: playwright-report, retention-days: 3 }
 
   # ── 2) Real brauzerdə e2e (kompüter + telefon) — 14 paralel maşın ──
   # 2026-12-20 balans: a11y-all.spec yalnız kompüterdədir (mobil testləri test.skip ilə, AMMA page fikstürü
@@ -125,8 +160,7 @@ jobs:
   e2e:
     name: E2E (${{ matrix.name }})
     needs: build
-    # Dependabot PR-larında yalnız yoxlamalar + build (action yeniləməsi e2e-ni dəyişmir)
-    if: github.event_name != 'pull_request' || github.actor != 'dependabot[bot]'
+    if: needs.build.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -169,7 +203,7 @@ jobs:
       - name: Hesabat (yıxılanda)
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: 'playwright-report-${{ strategy.job-index }}', path: playwright-report, retention-days: 7 }
+        with: { name: 'playwright-report-${{ strategy.job-index }}', path: playwright-report, retention-days: 3 }
 
   # ── 3) Docker image-ləri (hər push-da build olunur ki, Dockerfile sınmasın) — heç nəyi gözləmir ──
   images:
@@ -273,36 +307,10 @@ jobs:
       - name: Sıxışdır
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: gzip -6 /tmp/api.tar /tmp/web.tar && ls -l /tmp/*.tar.gz && [ "$(stat -c%s /tmp/web.tar.gz)" -lt 380000000 ] || { echo "web image 380 MB-dan böyükdür (server həddi 400 MB, infra/ci-gate.sh)"; exit 1; }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          name: images
-          path: /tmp/*.tar.gz
-          retention-days: 3
-          compression-level: 0
-
-  # ── 4) Deploy (yalnız main, bütün testlər keçəndən sonra) ──
-  deploy:
-    name: Serverə deploy
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [checks, e2e, images]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: production
-      url: https://muslims.cc
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
-    env:
-      TAG: ${{ needs.images.outputs.tag }}
-      API_SRC: ${{ needs.images.outputs.api_src }}
-      WEB_SRC: ${{ needs.images.outputs.web_src }}
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with: { name: images, path: images }
-
+      # Image-lər artefakt kimi SAXLANMIR (bağlı repoda 500 MB hədd var) — birbaşa serverə releases/<TAG>/ yazılır.
+      # Bu, deploy DEYİL: işə salma yalnız "deploy" işindədir, bütün yoxlamalar keçəndən sonra.
       - name: SSH
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
@@ -316,13 +324,53 @@ jobs:
 
       # Mənbəyi dəyişməyən image (çox vaxt api) yüklənmir — serverdəki eyni image <TAG> kimi işarələnir.
       # "reuse" alınmasa (yoxdur / köhnə ci-gate.sh) — adi upload.
-      - name: Image-ləri yüklə
+      - name: Image-ləri serverə yüklə
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          API_SRC: ${{ steps.tag.outputs.api_src }}
+          WEB_SRC: ${{ steps.tag.outputs.web_src }}
         run: |
           for n in api web; do
             src=$API_SRC; [ "$n" = web ] && src=$WEB_SRC
             if ssh prod "reuse $TAG $n $src"; then continue; fi
-            ssh prod "upload $TAG $n" < "images/$n.tar.gz"
+            ssh prod "upload $TAG $n" < "/tmp/$n.tar.gz"
           done
+      - name: Açarı sil
+        if: always()
+        run: rm -f ~/.ssh/deploy
+
+  # ── 4) Deploy (yalnız main, bütün testlər keçəndən sonra) ──
+  deploy:
+    name: Serverə deploy
+    # e2e adi push-da "skipped" olur; yıxılıbsa və ya ləğv edilibsə deploy YOXDUR
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.checks.result == 'success' && needs.build.result == 'success' && needs.images.result == 'success' &&
+      (needs.e2e.result == 'success' || (needs.e2e.result == 'skipped' && needs.build.outputs.full != 'true'))
+    needs: [checks, build, e2e, images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://muslims.cc
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      TAG: ${{ needs.images.outputs.tag }}
+    steps:
+      - name: SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName %s\n  User root\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 15\n' \
+            "$HOST" > ~/.ssh/config
 
       # IndexNow (scripts/indexnow.mjs): deploy-dan ƏVVƏLKİ canlı SEO manifesti — sonra yenisi ilə müqayisə
       # olunur və yalnız dəyişən URL-lər Bing/Yandex-ə bildirilir. Alınmasa deploy-a təsir etmir.

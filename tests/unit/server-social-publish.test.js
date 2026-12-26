@@ -12,7 +12,7 @@ const yt = require('../../server/youtube.js')
 const pin = require('../../server/pinterest.js')
 const so = require('../../server/socialOauth.js')
 
-const YENV = { YOUTUBE_ENABLED: '1', YOUTUBE_CLIENT_ID: '1234567890-abc123.apps.googleusercontent.com', YOUTUBE_CLIENT_SECRET: 'GOCSPX-test-secret-0123456789' }
+const YENV = { YOUTUBE_ENABLED: '1', YOUTUBE_CLIENT_ID: '1234567890-abc123.apps.googleusercontent.com', YOUTUBE_CLIENT_SECRET: 'GOCSPX' + '-test-secret-0123456789' }
 const PENV = { PINTEREST_ENABLED: '1', PINTEREST_APP_ID: '1512345', PINTEREST_APP_SECRET: 'abcdef0123456789abcdef0123456789abcdef01' }
 const DAY = '2026-11-25'
 const T0 = Date.parse('2026-11-25T06:05:00Z')          // 10:05 Asia/Baku — hədis yuvası

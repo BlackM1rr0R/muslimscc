@@ -233,7 +233,10 @@ function createSiteHealth({
     try { res.json(status()) } catch (e) { log.error('health status:', e && e.message); err(res, 500, 'status_failed') }
   })
 
-  // ── CI + uptime (GitHub ictimai API, tokensiz) ──
+  // ── CI + uptime (GitHub API) ──
+  // Repo bağlıdırsa GITHUB_STATUS_TOKEN (fine-grained, yalnız bu repo, yalnız oxumaq: Actions + Issues) lazımdır;
+  // yoxdursa panel və /status "məlum deyil" göstərir.
+  const ghToken = /^[A-Za-z0-9_]{20,255}$/.test(String(env.GITHUB_STATUS_TOKEN || '').trim()) ? String(env.GITHUB_STATUS_TOKEN).trim() : ''
   const ghCache = new Map()
   const ghInflight = new Map()      // eyni yol üçün paralel sorğular bir fetch-i gözləyir (keş bitəndə "stampede" yox)
   // Saatlıq büdcə (GitHub tokensiz limiti 60/saat): admin paneli və ictimai /status AYRI saylanır —
@@ -253,7 +256,7 @@ function createSiteHealth({
       let data
       try {
         const res = await fetchImpl(`https://api.github.com${pathname}`, {
-          headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'site-health-panel', 'X-GitHub-Api-Version': '2022-11-28' },
+          headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'site-health-panel', 'X-GitHub-Api-Version': '2022-11-28', ...(ghToken ? { Authorization: `Bearer ${ghToken}` } : {}) },
           signal: AbortSignal.timeout(6000),
         })
         data = res.ok ? await res.json() : { error: res.status === 403 || res.status === 429 ? 'rate_limited' : 'unavailable' }
@@ -295,7 +298,7 @@ function createSiteHealth({
   //    Versiya, yaddaş, disk, baza ölçüsü, issue mətni / nömrəsi / keçidi, xəta qrupları — HEÇ BİRİ yoxdur. ──
   async function uptimeHistory(t) {
     const windowMs = STATUS_DAYS * DAY
-    const empty = (reason) => ({ state: 'unknown', reason, days: STATUS_DAYS, everyMin: 10, incidents: [], uptimePct: null })
+    const empty = (reason) => ({ state: 'unknown', reason, days: STATUS_DAYS, everyMin: 360, incidents: [], uptimePct: null })
     if (!build.repo) return empty('not_configured')
     // since — günün əvvəli (UTC): keş açarı gün ərzində eyni qalır (saatda ≤ 6 sorğu)
     const since = new Date(Math.floor((t - windowMs) / DAY) * DAY).toISOString()
@@ -317,7 +320,7 @@ function createSiteHealth({
     }
     // Aşağı yuvarlaqlaşdırılır: 99.996 → 99.99 ("100%" yalnız həqiqətən hadisə olmayanda)
     const uptimePct = Math.floor(Math.max(0, 1 - down / windowMs) * 10000) / 100
-    return { state: open ? 'down' : 'ok', reason: null, days: STATUS_DAYS, everyMin: 10, incidents, uptimePct }
+    return { state: open ? 'down' : 'ok', reason: null, days: STATUS_DAYS, everyMin: 360, incidents, uptimePct }
   }
   r.get('/status', async (req, res) => {
     res.set({ 'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'noindex' })
@@ -327,7 +330,7 @@ function createSiteHealth({
     let monitor
     try { monitor = await uptimeHistory(t) } catch (e) {
       log.error('public status:', e && e.message)
-      monitor = { state: 'unknown', reason: 'unavailable', days: STATUS_DAYS, everyMin: 10, incidents: [], uptimePct: null }
+      monitor = { state: 'unknown', reason: 'unavailable', days: STATUS_DAYS, everyMin: 360, incidents: [], uptimePct: null }
     }
     res.json({ now: iso(t), services: { web: 'ok', api: 'ok', db: dbOk ? 'ok' : 'down' }, monitor })
   })

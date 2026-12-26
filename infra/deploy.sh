@@ -271,9 +271,11 @@ fi
 
 # ── Təmizlik: yalnız son $KEEP versiya qalsın (image + tar). İşləyən konteynerin image-i
 #    etiketsiz qalsa da silinmir (Docker işlənən image-i saxlayır).
-KEEP_TAGS=$(ls -1t releases 2>/dev/null | head -n "$KEEP")
-for d in $(ls -1t releases 2>/dev/null | tail -n +"$((KEEP + 1))"); do
-  rm -rf "releases/$d"
+#    CI image-ləri testlər bitməmiş yükləyir: yıxılmış push-ların qovluqları növbəni tutsa da,
+#    indiki və əvvəlki (geri qaytarma üçün) versiya həmişə saxlanılır.
+KEEP_TAGS=$( { echo "$TAG"; [ -z "$OLD" ] || echo "$OLD"; ls -1t releases 2>/dev/null; } | awk '!s[$0]++' | head -n "$KEEP")
+for d in $(ls -1 releases 2>/dev/null); do
+  echo "$KEEP_TAGS" | grep -qx "$d" || rm -rf "releases/$d"
 done
 for img in "$P-web" "$P-api"; do
   docker image ls "$img" --format '{{.Tag}}' | while read -r t; do
