@@ -23,7 +23,8 @@ concurrency:
 jobs:
   film:
     name: Filmi serverə yüklə
-    if: vars.SOCIAL_FILMS_ONLY != '0'
+    # format(): qurulmamış dəyişən null-dur və GitHub-da null == '0' DOĞRUDUR — mətnə çevirmədən iş keçilir
+    if: format('{0}', vars.SOCIAL_FILMS_ONLY) != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
