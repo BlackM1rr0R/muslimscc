@@ -87,3 +87,7 @@ yalnız onları yükləyin: `YOUTUBE_TIMES=10:00,15:00,off`.
 | `POST /api/admin/youtube/upload` `{confirm, slot, title, description, privacy}` | superadmin | bir video |
 | `POST /api/admin/youtube/auto` `{confirm, on, privacy}` | superadmin | gündəlik yükləmə |
 | `POST /api/admin/youtube/disconnect` `{confirm}` | superadmin | ayırma |
+
+## Yalnız animasiyalı filmlər (2026-12-26-dan)
+
+Sahibin qərarı ilə köhnə gündəlik postlar dayandırılıb: paylaşılan yalnız `server/films.js`-dəki filmlərdir (`.github/workflows/film.yml`, `scripts/film`). Instagram 18:00 və YouTube avtomatik, TikTok paneldən əl ilə. Yeni film: MP4 (≤ 15 MB) `films` buraxılışına, qeyd `FILMS`-ə öz günü ilə. Geri qaytarmaq: `api.env`-də və repo dəyişənlərində `SOCIAL_FILMS_ONLY=0`.

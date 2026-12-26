@@ -41,6 +41,9 @@ concurrency:
 jobs:
   reel:
     name: Reel-i çək və yüklə
+    # 2026-12-26 (sahibin qərarı): sosial şəbəkələrə yalnız animasiyalı filmlər — film.yml. Köhnə videolara qayıtmaq:
+    # repo dəyişəni SOCIAL_FILMS_ONLY=0 + serverin api.env-də eyni.
+    if: vars.SOCIAL_FILMS_ONLY == '0'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

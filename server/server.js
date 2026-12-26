@@ -464,7 +464,7 @@ if (telegramBot.enabled) {
 
 // ─── Instagram avtoposteri (server/instagram.js, docs/INSTAGRAM.md) — api.env-də IG_ENABLED=1 + IG_ACCESS_TOKEN + IG_USER_ID
 // yoxdursa tam sönülüdür (/api/ig/* → 404, şəbəkə sorğusu yoxdur). Admin bölməsi (status — admin+, önizləmə / dərc — superadmin).
-const instagram = require('./instagram').createInstagram({ db, env: { ...process.env, DB_PATH }, publicOrigin: PUBLIC_ORIGIN })
+const instagram = require('./instagram').createInstagram({ db, env: { SOCIAL_FILMS_ONLY: '1', ...process.env, DB_PATH }, publicOrigin: PUBLIC_ORIGIN })
 app.use('/api', instagram.router)
 app.use('/api', instagram.adminRouter({ requireAdmin, adminRoleOf: usersStore.adminRole }))
 if (instagram.enabled) {
@@ -483,7 +483,7 @@ if (instagram.enabled) {
 // ─── TikTok yükləyicisi (server/tiktok.js, docs/TIKTOK.md) — gündə 3 video (hədis, dua / ad, Quran passajı; Instagram-la eyni MP4-lər). api.env-də
 // TIKTOK_ENABLED=1 + TIKTOK_CLIENT_KEY + TIKTOK_CLIENT_SECRET yoxdursa tam sönülüdür (/api/tiktok/* → 404, şəbəkə yoxdur).
 // Hesab bir dəfə admin panelindən qoşulur (yalnız superadmin); status — admin+.
-const tiktok = require('./tiktok').createTikTok({ db, env: { ...process.env, DB_PATH }, publicOrigin: PUBLIC_ORIGIN, adminPath: process.env.ADMIN_PATH || undefined })
+const tiktok = require('./tiktok').createTikTok({ db, env: { SOCIAL_FILMS_ONLY: '1', ...process.env, DB_PATH }, publicOrigin: PUBLIC_ORIGIN, adminPath: process.env.ADMIN_PATH || undefined })
 app.use('/api', tiktok.router)
 app.use('/api', tiktok.adminRouter({ requireAdmin, adminRoleOf: usersStore.adminRole }))
 if (tiktok.enabled) {

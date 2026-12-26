@@ -93,7 +93,9 @@ function createYouTube(opts = {}) {
     authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth', authorizeParams: { access_type: 'offline', prompt: 'consent' },
     tokenUrl: 'https://oauth2.googleapis.com/token', revokeUrl: 'https://oauth2.googleapis.com/revoke', fetchImpl, now, sleep, log,
   })
-  const today = () => nowAt(TZ, now()).dateKey
+  // Film rejimində (server/films.js) — faylı hazır olan ən son filmin günü: kanal sonra qoşulsa da film bir dəfə yüklənir
+  const mediaDay = (d) => (typeof media.mediaDay === 'function' ? media.mediaDay(d) : d)
+  const today = () => mediaDay(nowAt(TZ, now()).dateKey)
   const jsonState = (k) => { try { const r = store.get(k); return r ? JSON.parse(r.v) : null } catch { return null } }
   const auto = () => { const a = jsonState('auto'); return a && PRIVACY.includes(a.privacy) ? a : null }
 
@@ -218,16 +220,18 @@ function createYouTube(opts = {}) {
         if (!time || oauth.authError()) continue
         const sm = toMin(time)
         if (cur < sm || cur > sm + CATCHUP_MIN) continue
-        const done = store.post.get.get(t.dateKey, slot)
+        const day = mediaDay(t.dateKey)
+        const done = store.post.get.get(day, slot)
         if (done && !(done.status === 'retry' && done.next_at <= now())) continue
-        const info = media.mediaInfo(t.dateKey, slot)
+        const info = media.mediaInfo(day, slot)
         if (!info) {
+          if (media.filmsOnly) continue
           if (store.claim(`missing:${t.dateKey}:${slot}`, '1', now())) log.warn(`YouTube: ${t.dateKey} ${slot} videosu yoxdur — atlandı (.github/workflows/ig-reel.yml)`)
           continue
         }
         let text
-        try { text = textFrom((await media.captionFor(t.dateKey, info)).caption) } catch { continue }   // mətn mənbəyi cavab vermir — növbəti dövrədə
-        const row = claim(t.dateKey, slot, info.kind, a.privacy, true)
+        try { text = textFrom((await media.captionFor(day, info)).caption) } catch { continue }   // mətn mənbəyi cavab vermir — növbəti dövrədə
+        const row = claim(day, slot, info.kind, a.privacy, true)
         if (row && await run(row, info, { ...text, privacy: a.privacy }, true)) n++
       }
     } catch (e) {

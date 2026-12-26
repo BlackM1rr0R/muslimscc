@@ -45,6 +45,7 @@ const express = require('express')
 const dailyAyah = require('./daily-ayah')
 const dailyHadith = require('./daily-hadith')
 const IG_DATA = require('./instagram-data')
+const FILMS = require('./films')
 const { nowAt } = require('./telegramBot')
 const REEL = require('./instagramReel')
 const RAMADAN = require('./instagramRamadan')
@@ -215,16 +216,17 @@ function parseConfig(env = {}) {
   const version = /^v\d{1,3}\.\d{1,2}$/.test(String(env.IG_API_VERSION || '')) ? env.IG_API_VERSION : DEFAULT_VERSION
   const lang = LANGS.includes(env.IG_LANG) ? env.IG_LANG : 'az'
   const slots = parseSlots(env.IG_SLOTS || DEFAULT_SLOTS.join(','))
-  const stories = String(env.IG_STORIES == null ? '1' : env.IG_STORIES) !== '0'
+  const filmsOnly = FILMS.isOn(env)      // yalnız animasiyalı filmlər (server/films.js); bütün köhnə avtomatik postlar dayanır
+  const stories = !filmsOnly && String(env.IG_STORIES == null ? '1' : env.IG_STORIES) !== '0'
   const captionLangs = parseCaptionLangs(env.IG_CAPTION_LANGS)
   // Reel (günün ayəsinin videosu, CI-da çəkilir — instagramReel.js): IG_REELS=1 ilə, IG_REEL_TIME (susmaya görə 18:00)
-  const reels = env.IG_REELS === '1'
+  const reels = filmsOnly || env.IG_REELS === '1'
   const reelTime = REEL.parseReelTime(env.IG_REEL_TIME || REEL.DEFAULT_REEL_TIME)
   // Böyümə (docs/INSTAGRAM.md → "Böyümə"): alt_text (susmaya görə açıq), məkan (IG_LOCATION_ID — susmaya görə yox),
   // həftəlik karusel (IG_CAROUSEL=1, susmaya görə sönülü), insights (IG_INSIGHTS=0 ilə söndürülür)
   const altText = String(env.IG_ALT_TEXT == null ? '1' : env.IG_ALT_TEXT) !== '0'
   const locationId = USER_ID_RE.test(String(env.IG_LOCATION_ID || '').trim()) ? String(env.IG_LOCATION_ID).trim() : null
-  const carousel = env.IG_CAROUSEL === '1'
+  const carousel = !filmsOnly && env.IG_CAROUSEL === '1'
   const carouselTime = parseHHMM(env.IG_CAROUSEL_TIME, DEFAULT_CAROUSEL_TIME)
   const cd = String(env.IG_CAROUSEL_DAY == null ? '' : env.IG_CAROUSEL_DAY).trim()
   const carouselDay = /^[0-6]$/.test(cd) ? Number(cd) : DEFAULT_CAROUSEL_DAY
@@ -232,12 +234,12 @@ function parseConfig(env = {}) {
   // Videolar (IG_REELS=1 olanda): IG_REEL_KINDS — "ayah" 18:00 ayə passajı reel-i, "hadith" 13:00 yuvasının feed postu
   // əvəzinə hədis videosu (reel), "dua" (və ya "name") 20:00 yuvasında dua / Allahın adı videosu. Susmaya görə hamısı;
   // "ayah" — köhnə davranış (yalnız passaj reel-i). Yuvanın MP4-ü yoxdursa / yararsızdırsa — adi şəkil postu.
-  const reelKinds = parseReelKinds(env.IG_REEL_KINDS)
+  const reelKinds = filmsOnly ? ['ayah'] : parseReelKinds(env.IG_REEL_KINDS)
   // Ramazan geri sayımı story-si: susmaya görə açıq (IG_RAMADAN=0 söndürür); yalnız Ramazandan əvvəlki 90 gündə işləyir
-  const ramadan = String(env.IG_RAMADAN == null ? '1' : env.IG_RAMADAN).trim() !== '0'
+  const ramadan = !filmsOnly && String(env.IG_RAMADAN == null ? '1' : env.IG_RAMADAN).trim() !== '0'
   const ramadanTime = parseHHMM(env.IG_RAMADAN_TIME, DEFAULT_RAMADAN_TIME)
   // Ramazan seriyası (feed): susmaya görə SÖNÜLÜ — yalnız IG_RAMADAN_SERIES=1 ilə
-  const ramadanSeries = String(env.IG_RAMADAN_SERIES || '').trim() === '1'
+  const ramadanSeries = !filmsOnly && String(env.IG_RAMADAN_SERIES || '').trim() === '1'
   const ramadanSeriesTime = parseHHMM(env.IG_RAMADAN_SERIES_TIME, DEFAULT_RSERIES_TIME)
   const configured = Boolean(token || userId)
   let reason = null
@@ -245,7 +247,7 @@ function parseConfig(env = {}) {
   else if (!token || !userId) reason = 'missing_credentials'
   else if (!TOKEN_RE.test(token) || !USER_ID_RE.test(userId)) reason = 'bad_format'
   return {
-    enabled: !reason, reason, configured, token, userId, host, version, lang, slots, stories, captionLangs, reels, reelTime, reelKinds,
+    enabled: !reason, reason, filmsOnly, configured, token, userId, host, version, lang, slots, stories, captionLangs, reels, reelTime, reelKinds,
     altText, locationId, carousel, carouselTime, carouselDay, insights, ramadan, ramadanTime, ramadanSeries, ramadanSeriesTime,
   }
 }
@@ -771,6 +773,8 @@ function createInstagram(opts = {}) {
       const m = CARD_NAME_RE.exec(f) || CAROUSEL_NAME_RE.exec(f) || RAMADAN_NAME_RE.exec(f) || RSERIES_NAME_RE.exec(f) || REEL.VIDEO_MP4_RE.exec(f) || REEL.VIDEO_META_RE.exec(f)
       const p = path.join(cardDir, f)
       try {
+        const film = cfg.filmsOnly && m && REEL.VIDEO_MP4_RE.test(f.replace(/\.json$/, '.mp4')) && FILMS.until(nowAt(TZ, t).dateKey)[0]
+        if (film && film.day === m[1]) continue                              // son film qalır: YouTube sonra qoşulsa da, TikTok-da əl ilə də lazımdır
         const old = m ? Date.parse(`${m[1]}T00:00:00Z`) < t - CARD_TTL_MS : (f.endsWith('.tmp') && fs.statSync(p).mtimeMs < t - 3600e3)
         if (old) { fs.unlinkSync(p); n++ }
       } catch { /* */ }
@@ -878,6 +882,8 @@ function createInstagram(opts = {}) {
     if (!st.isFile() || st.size < 1024 || st.size > REEL.REEL_MAX_BYTES) return null
     try { meta = REEL.parseMeta(fs.readFileSync(reelPath(dateKey, 'json'), 'utf8')) } catch { return null }
     if (!meta) return null
+    const film = FILMS.forDay(dateKey)
+    if (cfg.filmsOnly && (!film || film.ref !== meta.ref)) return null      // film rejimində köhnə növ reel dərc olunmur
     try {
       const fd = fs.openSync(reelPath(dateKey, 'mp4'), 'r')
       try { head = Buffer.alloc(Math.min(st.size, 512 * 1024)); fs.readSync(fd, head, 0, head.length, 0) } finally { fs.closeSync(fd) }
@@ -907,6 +913,13 @@ function createInstagram(opts = {}) {
     try {
       const info = reelInfo(dateKey)
       if (!info) throw failure('fatal', 'reel file missing')
+      if (cfg.filmsOnly) {
+        const film = FILMS.forDay(dateKey)
+        const mid = await publishReel(`${origin}/api/ig/card/${dateKey}-reel.mp4`, { caption: FILMS.caption(film, origin), thumbOffsetMs: Math.min(film.coverMs, info.durationMs - 1000) })
+        q.done.run(mid, `film:${film.id}`, now(), row.id)
+        log.log(`Instagram: film dərc olundu — ${dateKey} ${film.id}`)
+        return true
+      }
       const pick = { ...dailyAyah.parseRef(info.ref), ref: info.ref }
       const data = await ayahData(pick)
       if (!data) throw failure('transient', 'ayah source unavailable')
@@ -936,6 +949,7 @@ function createInstagram(opts = {}) {
     if (!cfg.reelKinds.includes('ayah')) return 0
     const sm = toMin(cfg.reelTime), cur = toMin(t.hhmm)
     if (cur < sm || cur > sm + CATCHUP_MIN) return 0
+    if (cfg.filmsOnly && !FILMS.forDay(t.dateKey)) return 0                  // bu gün film yoxdur — normaldır
     if (!reelInfo(t.dateKey)) {
       if (!reelMissing.has(t.dateKey)) {
         if (reelMissing.size > 10) reelMissing.clear()
@@ -1282,7 +1296,7 @@ function createInstagram(opts = {}) {
     try {
       const t = nowAt(TZ, now())
       const cur = toMin(t.hhmm)
-      for (let i = 0; i < cfg.slots.length; i++) {
+      for (let i = 0; !cfg.filmsOnly && i < cfg.slots.length; i++) {
         const sm = toMin(cfg.slots[i])
         if (cur < sm || cur > sm + CATCHUP_MIN) continue
         for (const format of cfg.stories ? ['feed', 'story'] : ['feed']) {
@@ -1395,7 +1409,8 @@ function createInstagram(opts = {}) {
         }
       }),
       reelKinds: cfg.reelKinds,
-      next: cfg.enabled ? nextSlot(cfg.slots, now()) : null,
+      filmsOnly: cfg.filmsOnly,
+      next: cfg.enabled && !cfg.filmsOnly ? nextSlot(cfg.slots, now()) : null,
       token: cfg.enabled ? { source: rec ? 'refreshed' : 'env', refreshedAt: rec ? rec.refreshedAt : null, expiresAt: rec ? (rec.expiresAt || null) : null } : null,
       posts: q.recent.all(30).map((r) => ({ ...r, error: r.error ? String(r.error).slice(0, 120) : null })),
       reel: reelStatus(),

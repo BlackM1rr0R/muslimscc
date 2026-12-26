@@ -15,6 +15,8 @@
 // ═══════════════════════════════════════════════════════════════════════
 'use strict'
 
+const FILMS = require('./films')
+
 const dailyAyah = require('./daily-ayah')
 
 const REEL_MP4_RE = /^(\d{4}-\d{2}-\d{2})-reel\.mp4$/
@@ -162,7 +164,7 @@ function parseMeta(raw) {
   try { o = typeof raw === 'string' || Buffer.isBuffer(raw) ? JSON.parse(String(raw)) : raw } catch { return null }
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null
   const ref = typeof o.ref === 'string' ? o.ref : ''
-  if (!isReelRef(ref)) return null
+  if (!isReelRef(ref) && !FILMS.byRef(ref)) return null
   const audio = AUDIO_MODES.includes(o.audio) ? o.audio : null
   if (!audio) return null
   if (o.lang != null && !REEL_LANGS.includes(o.lang)) return null

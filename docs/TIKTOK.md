@@ -248,3 +248,7 @@ Qeyd: `is_aigc` həmişə `false` (videolar saytın mətni + tilavətlə avtomat
 - Inbox rejimində caption avtomatik qoyulmur (API sahəsi yoxdur) — paneldən kopyalanır.
 - Refresh token 180 gündən sonra (sənəd: "ilk verilmədən") bitə bilər — panel 14 gün qalmış "tezliklə yenidən qoşun" yazır.
 - `TIKTOK_CLIENT_SECRET` dəyişsə, saxlanmış token açılmır → yenidən qoşulmaq lazımdır.
+
+## Yalnız animasiyalı filmlər (2026-12-26-dan)
+
+Sahibin qərarı ilə köhnə gündəlik postlar dayandırılıb: paylaşılan yalnız `server/films.js`-dəki filmlərdir (`.github/workflows/film.yml`, `scripts/film`). Instagram 18:00 və YouTube avtomatik, TikTok paneldən əl ilə. Yeni film: MP4 (≤ 15 MB) `films` buraxılışına, qeyd `FILMS`-ə öz günü ilə. Geri qaytarmaq: `api.env`-də və repo dəyişənlərində `SOCIAL_FILMS_ONLY=0`.

@@ -502,3 +502,7 @@ Token icazəsi yoxdursa (Graph kod 10 / 200–299) vəziyyət **"no_permission"*
 `src/config/brand.js` → `BRAND.instagram = 'muslimscc'`, `BRAND.instagramUrl = 'https://www.instagram.com/muslimscc/'`
 (əvvəl səhv `muslims_cc` idi): footer-in "Əlaqə" sütunu, Organization JSON-LD `sameAs`, hüquqi sənədlərin əlaqə siyahısı,
 `llms.txt` → "## Contact", mobil "Haqqımızda", Telegram botunun `/start` mesajı (5 dil).
+
+## Yalnız animasiyalı filmlər (2026-12-26-dan)
+
+Sahibin qərarı ilə köhnə gündəlik postlar dayandırılıb: paylaşılan yalnız `server/films.js`-dəki filmlərdir (`.github/workflows/film.yml`, `scripts/film`). Instagram 18:00 və YouTube avtomatik, TikTok paneldən əl ilə. Yeni film: MP4 (≤ 15 MB) `films` buraxılışına, qeyd `FILMS`-ə öz günü ilə. Geri qaytarmaq: `api.env`-də və repo dəyişənlərində `SOCIAL_FILMS_ONLY=0`.

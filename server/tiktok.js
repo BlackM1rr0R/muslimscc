@@ -49,6 +49,7 @@ const crypto = require('node:crypto')
 const express = require('express')
 const dailyAyah = require('./daily-ayah')
 const REEL = require('./instagramReel')
+const FILMS = require('./films')
 const { nowAt } = require('./telegramBot')
 const { parseCookies } = require('./auth')
 
@@ -497,6 +498,9 @@ function createTikTok(opts = {}) {
     }
   }
 
+  /** Film rejimi (server/films.js): paylaşılacaq gün = faylı serverdə olan ən son film; yoxdursa — bu gün. */
+  const filmsOnly = FILMS.isOn(env)
+  const mediaDay = (day) => (filmsOnly && (FILMS.until(day).find((f) => mediaInfo(f.day, 'ayah')) || {}).day) || day
   // ── Günün video faylları (CI yazır, instagram.js ilə eyni yer; burada yalnız oxunur) ──
   const reelPath = (day, ext) => path.join(cardDir, `${day}-reel.${ext}`)
   /** Faylın başı (moov) → müddət (ms) | null */
@@ -526,6 +530,10 @@ function createTikTok(opts = {}) {
   const slotKind = (slot, day) => (slot === 'extra' ? require('./instagram').kindFor(2, day) : slot)
   /** Yuvanın faylı → info (kind, file daxil) | null. extra: günün növü (dua / ad); yoxdursa digəri də yoxlanır. */
   function mediaInfo(day, slot) {
+    if (filmsOnly) {
+      const film = slot === 'ayah' ? FILMS.forDay(day) : null, r = film && reelInfo(day)
+      return r && r.ref === film.ref ? { ...r, kind: 'ayah', film: film.id, file: `${day}-reel.mp4` } : null
+    }
     if (slot === 'ayah') { const r = reelInfo(day); return r ? { ...r, kind: 'ayah', file: `${day}-reel.mp4` } : null }
     if (slot === 'hadith') return textInfo(day, 'hadith')
     if (slot === 'extra') {
@@ -572,6 +580,8 @@ function createTikTok(opts = {}) {
     return data
   }
   async function captionFor(day, info) {
+    const film = info.film && FILMS.forDay(day)
+    if (film) return { caption: FILMS.caption(film, origin), item: `film:${film.id}` }
     const IG = require('./instagram')
     if (info.kind && info.kind !== 'ayah') {
       // Hədis / dua / ad: instagram.js-in kart caption-u ilə eyni qayda (saytın verbatim mətni, mənbə, "Sahih" yalnız qaydaya görə)
@@ -848,6 +858,7 @@ function createTikTok(opts = {}) {
         }
         if (done && !['retry', 'claimed'].includes(done.status)) continue
         if (!mediaInfo(t.dateKey, slot)) {
+          if (filmsOnly) continue                                            // bu gün film yoxdur — normaldır
           // Fayl yoxdur (CI işləməyib?) — gündə / yuvada bir dəfə loglanır (iki proses arasında da)
           const mk = slot === 'ayah' ? `missing:${t.dateKey}` : `missing:${t.dateKey}:${slot}`
           if (q.stClaim.run(mk, '1', now()).changes === 1) log.warn(`TikTok: ${t.dateKey} ${slot} reel faylı yoxdur və ya yararsızdır — atlandı (.github/workflows/ig-reel.yml)`)
@@ -1003,8 +1014,8 @@ function createTikTok(opts = {}) {
 
   // ── Əl ilə paylaşım (TikTok API-siz; cfg.enabled-dən asılı DEYİL) ──
   async function manualData() {
-    const day = nowAt(TZ, now()).dateKey
-    const items = await Promise.all(SLOT_KEYS.map(async (slot) => {
+    const day = mediaDay(nowAt(TZ, now()).dateKey)
+    const items = await Promise.all((filmsOnly ? ['ayah'] : SLOT_KEYS).map(async (slot) => {
       const mi = mediaInfo(day, slot)
       const row = todayRow(day, slot)
       const man = q.manGet.get(day, slot)
@@ -1023,7 +1034,7 @@ function createTikTok(opts = {}) {
     if (typeof slot !== 'string' || !SLOT_KEYS.includes(slot)) return { error: 'bad_slot' }
     if (typeof posted !== 'boolean') return { error: 'bad_param' }
     const t = now()
-    if (typeof day !== 'string' || ![nowAt(TZ, t).dateKey, nowAt(TZ, t - 864e5).dateKey].includes(day)) return { error: 'bad_day' }
+    if (typeof day !== 'string' || ![nowAt(TZ, t).dateKey, nowAt(TZ, t - 864e5).dateKey, mediaDay(nowAt(TZ, t).dateKey)].includes(day)) return { error: 'bad_day' }
     if (posted) q.manSet.run(day, slot, t)
     else q.manDel.run(day, slot)
     return { ok: true, day, slot, posted }
@@ -1312,8 +1323,8 @@ function createTikTok(opts = {}) {
   }
 
   return {
-    enabled: cfg.enabled, config: cfg, router, adminRouter, tick, followTick, refreshTick, purge, postNow, status, reelInfo, mediaInfo, textInfo, captionFor, pendingCount,
-    manualData, setManual, approvalData, approvePublish, connectUrl, handleCallback, disconnect, ready, cardDir, _q: q, _refresh: refresh, _tokenRecord: tokenRecord,
+    enabled: cfg.enabled, config: cfg, router, adminRouter, tick, followTick, refreshTick, purge, postNow, status, reelInfo, mediaInfo, mediaDay, textInfo, captionFor, pendingCount,
+    filmsOnly, manualData, setManual, approvalData, approvePublish, connectUrl, handleCallback, disconnect, ready, cardDir, _q: q, _refresh: refresh, _tokenRecord: tokenRecord,
   }
 }
 

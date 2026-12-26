@@ -1,0 +1,69 @@
+# ═══════════════════════════════════════════════════════
+# Muslims.cc — günün animasiyalı filmi (server/films.js → FILMS, scripts/film)
+#
+# Film sahibin kompüterində çəkilir (GPU lazımdır), MP4 (≤ 15 MB) "films" GitHub buraxılışına qoyulur. Bu iş filmin günündə onu
+# mövcud ci-gate.sh "ig-reel" əmri ilə serverə yazır (<gün>-reel.mp4); Instagram 18:00-da, YouTube 20:00-da (kanal qoşulubsa)
+# özü paylaşır, TikTok — paneldən əl ilə. Bu gün film yoxdursa, iş sakitcə bitir.
+# Sirlər — deploy ilə EYNİ (yeni sirr yoxdur).
+# ═══════════════════════════════════════════════════════
+name: Film
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ig-reel
+  cancel-in-progress: false
+
+jobs:
+  film:
+    name: Filmi serverə yüklə
+    if: vars.SOCIAL_FILMS_ONLY != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+
+      - name: Günün filmi
+        id: film
+        run: |
+          D="$(TZ=Asia/Baku date +%F)"
+          node -e '
+            const f = require("./server/films").forDay(process.argv[1])
+            if (!f) { console.error("bu gün film yoxdur"); process.exit(0) }
+            if (!/^[a-z0-9-]+\.mp4$/.test(f.asset) || !/^\d{1,3}:\d{1,3}(-\d{1,3})?$/.test(f.ref)) throw new Error("yararsız film")
+            console.log(`date=${f.day}\nref=${f.ref}\nasset=${f.asset}`)
+          ' "$D" >> "$GITHUB_OUTPUT"
+
+      - name: Yüklə
+        if: steps.film.outputs.ref != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          D: ${{ steps.film.outputs.date }}
+          REF: ${{ steps.film.outputs.ref }}
+          ASSET: ${{ steps.film.outputs.asset }}
+        run: |
+          gh release download films --pattern "$ASSET" --output film.mp4
+          S=$(stat -c %s film.mp4); [ "$S" -le 15728640 ] || { echo "film 15 MB-dan böyükdür: $S"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName %s\n  User root\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 15\n' "$HOST" > ~/.ssh/config
+          for i in 1 2 3; do
+            if ssh prod "ig-reel $D $REF alafasy en" < film.mp4; then exit 0; fi
+            echo "cəhd $i alınmadı — 30 s sonra yenidən"; sleep 30
+          done
+          exit 1
+
+      - name: Təmizlə
+        if: always()
+        run: rm -f ~/.ssh/deploy
