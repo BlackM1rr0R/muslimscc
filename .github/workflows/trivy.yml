@@ -1,0 +1,65 @@
+# ═══════════════════════════════════════════════════════
+# Muslims.cc — Təhlükəsizlik skaneri (Trivy)
+#
+# Həftəlik CVE skaneri: npm asılılıqları (kök + server/) və Docker baza
+# image-ləri (node:22-alpine, nginx-unprivileged:stable-alpine).
+#   • ignore-unfixed — yalnız DÜZƏLİŞİ OLAN zəifliklər (hərəkət edilə bilən).
+#     Alpine/npm hələ yama buraxmayıbsa səs-küy yaratmır; yama çıxanda növbəti
+#     deploy təzə build ilə onu gətirir (baza image-ləri qəsdən "mutable"-dir).
+#   • HIGH + CRITICAL tapılsa iş yıxılır → GitHub sahibə email göndərir.
+#   • Deploy-a və adi push-a TƏSİRİ YOXDUR (ayrıca, cədvəllə işləyir).
+# Əl ilə: Actions → "Təhlükəsizlik skaneri (Trivy)" → Run workflow.
+# ═══════════════════════════════════════════════════════
+name: Təhlükəsizlik skaneri (Trivy)
+
+on:
+  schedule:
+    # Hər bazar ertəsi 03:17 UTC
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trivy
+  cancel-in-progress: true
+
+jobs:
+  trivy:
+    name: CVE skaneri
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+
+      # 1) Layihə asılılıqları — package-lock.json (kök) + server/package-lock.json
+      - name: npm asılılıqları (kök + server)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # 2) Baza image-ləri (Dockerfile-lardakı FROM) — serverdə işləyən eyni bazalar
+      - name: Baza image — API (node:22-alpine)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: node:22-alpine
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: Baza image — web (nginx-unprivileged:stable-alpine)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: nginxinc/nginx-unprivileged:stable-alpine
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
