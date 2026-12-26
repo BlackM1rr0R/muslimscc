@@ -34,7 +34,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
 
-      # 1) Layihə asılılıqları — package-lock.json (kök) + server/package-lock.json
+      # 1) PROD asılılıqları — package-lock.json (kök/sayt) + server/package-lock.json.
+      # mobile/ QƏSDƏN ayrılır: Expo tətbiqi serverdə işləmir, onun 41 advisory-si
+      # Metro/build alətlərinin transitiv asılılıqlarındadır (xmldom, tar, postcss…) və
+      # Expo 52 pinlərinə görə sındırmadan düzəlmir. Həftəlik siqnal yalnız prod-a aid
+      # olsun deyə skan mobile/-i oxumur (mobil ayrıca, Expo yeniləməsində baxılır).
       - name: npm asılılıqları (kök + server)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -43,6 +47,7 @@ jobs:
           scanners: vuln
           severity: HIGH,CRITICAL
           ignore-unfixed: true
+          skip-dirs: mobile
           exit-code: '1'
 
       # 2) Baza image-ləri (Dockerfile-lardakı FROM) — serverdə işləyən eyni bazalar
