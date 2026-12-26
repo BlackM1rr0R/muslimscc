@@ -2,8 +2,8 @@
 // ═══════════════════════════════════════════════════════
 // Animasiyalı siyər filmi (YouTube Short 1080×1920 və ya video 1920×1080)
 //   node scripts/film/render.mjs --out badr.mp4 [--id badr] [--lang en] [--wide] [--work <qovluq>] [--ffmpeg <yol>] [--stills 2,10,…] [--remux]
-// Mətn: src/data/seerah.js (olduğu kimi, yalnız altyazı parçalarına bölünür), ayə: seo-data/quran (Uthmani + nəşr olunmuş
-// tərcümə). YENİ DİNİ MƏTN YAZILMIR. Canlı varlıq təsviri və musiqi yoxdur: külək səsi + ayənin tilavəti (ig-reel ilə eyni mənbə).
+// Mətn: ayə — seo-data/quran (Uthmani) + Saheeh International, izah — Ibn Kathir (nəşrdən sözbəsöz, hər dəfə yoxlanır).
+// YENİ DİNİ MƏTN YAZILMIR. Canlı varlıq təsviri və musiqi yoxdur: yalnız ayənin tilavəti + təfsirin diktor səsi (voice.mjs).
 // Relyef: AWS Terrain Tiles (Mapzen; SRTM və b.) — mənbə son kadrda yazılır.
 // ═══════════════════════════════════════════════════════
 /* global window */
@@ -22,11 +22,15 @@ fs.mkdirSync(path.join(work, 'tiles'), { recursive: true })
 const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await fetch(u); if (!r.ok) throw new Error(`${u} ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())) }
 
 const film = await SEERAH_FILMS[arg('id', 'badr')](lang)
-for (const d of [film.dem.wide, film.dem.near]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))
+for (const d of [film.dem]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))
 const mp3 = path.join(work, `qdc-${film.verse.s}-${film.verse.a}.mp3`) // söz vaxtları məhz bu fayla aiddir
 await get(film.verse.audio, mp3)
 const pub = (await (await fetch(`https://api.alquran.cloud/v1/ayah/${film.verse.s}:${film.verse.a}/${film.verse.edition}`)).json()).data.text
 if (pub !== film.verse.tr) throw new Error(`tərcümə nəşrlə eyni deyil: ${pub}`)
+// Təfsir cümlələri nəşrdə eynilə olmalıdır
+const taf = (await (await fetch(film.tafsir.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+for (const l of film.tafsir.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`)
+const voice = path.join(HERE, 'voice', `${arg('id', 'badr')}-${lang}.mp3`)
 film.plan()
 Object.assign(film, wide ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
 
@@ -51,9 +55,8 @@ const remux = arg('remux', false) // yalnız səsi təzələ: hazır videonun ş
 const total = remux ? 0 : Math.round(film.time.total * FPS), N = +arg('pages', 3), pages = await Promise.all(Array.from({ length: remux ? 0 : N }, open)), T = film.time
 const tmp = `${out}.part.mp4`
 const enc = spawn(ff, ['-y', '-loglevel', 'error', ...(remux ? ['-i', out] : ['-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0']), '-i', mp3,
-  '-f', 'lavfi', '-t', String(T.total), '-i', 'anoisesrc=r=48000:c=brown:a=0.6:s=11', '-f', 'lavfi', '-t', String(T.total), '-i', 'anoisesrc=r=48000:c=pink:a=0.6:s=5',
-  // külək + keçidlərdə hava səsi (yalnız ayə bitəndən sonra) + zərbədə uğultu; musiqi və zərb aləti yoxdur
-  '-filter_complex', `[2:a]asplit[w0][b0];[w0]highpass=f=90,lowpass=f=520,volume='if(lt(t,${T.map}),0.16,1.1)':eval=frame[w];[b0]lowpass=f=110,volume='if(lt(t,${T.clash}),0,6*exp(-(t-${T.clash})*1.5))':eval=frame[b];[3:a]bandpass=f=900:w=900,volume='${[T.map, T.plain, T.host2, T.clash, T.crit, T.outro].map((x) => `3.6*exp(-pow((t-${x})/0.22,2))*gt(t,${T.map - 0.2})`).join('+')}':eval=frame[s];[1:a]aresample=48000,adelay=${Math.round(T.audio * 1000)}:all=1,volume=1.25,aformat=channel_layouts=mono[r];[w][b][s][r]amix=inputs=4:duration=first:normalize=0,afade=t=out:st=${T.total - 1}:d=1,alimiter=limit=0.9,pan=stereo|c0=c0|c1=c0[a]`,
+  // yalnız tilavət və diktor: fon səsi, musiqi, effekt yoxdur
+  '-i', voice, '-filter_complex', `[1:a]aresample=48000,adelay=${Math.round(T.audio * 1000)}:all=1,volume=1.25,aformat=channel_layouts=mono[r];[2:a]aresample=48000,adelay=${Math.round(T.voice * 1000)}:all=1,aformat=channel_layouts=mono[n];[r][n]amix=inputs=2:duration=longest:normalize=0,apad=whole_dur=${T.total},alimiter=limit=0.95,pan=stereo|c0=c0|c1=c0[a]`,
   '-map', '0:v', '-map', '[a]', ...(remux ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p']), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', String(T.total), tmp], { stdio: ['pipe', 'inherit', 'inherit'] })
 const ended = new Promise((r) => enc.once('close', r)), t0 = Date.now()
 for (let f = 0; f < total; f += N) {
