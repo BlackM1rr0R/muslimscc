@@ -18,6 +18,7 @@
 'use strict'
 
 const crypto = require('node:crypto')
+const { ipPrefix } = require('./ipKey')
 const express = require('express')
 
 const METHODS = ['eye', 'binoculars', 'telescope', 'camera']
@@ -95,7 +96,7 @@ function createSightingsRouter({ db, now = () => Date.now() }) {
     if (b.lat == null || b.lng == null || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return res.status(400).json({ error: 'coords' })
     if (typeof b.seen !== 'boolean') return res.status(400).json({ error: 'seen' })
     if (!METHODS.includes(b.method)) return res.status(400).json({ error: 'method' })
-    if (!firstToday(req.ip)) return res.status(429).json({ error: 'once' })
+    if (!firstToday(ipPrefix(req.ip))) return res.status(429).json({ error: 'once' })
     const t = now()
     const [clat, clng] = cellOf(lat, lng)
     q.add.run(eveningOf(t, clng), clat, clng, b.seen ? 1 : 0, b.method, new Date(t).toISOString().slice(0, 13))

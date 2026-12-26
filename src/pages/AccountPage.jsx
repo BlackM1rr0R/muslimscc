@@ -377,7 +377,7 @@ export default function AccountPage() {
           <AccountJSections user={user} lang={lang} />
         </Suspense>
         <PasswordSection l={l} t={t} errText={errText} user={user} />
-        <PasskeySection l={l} errText={errText} user={user} fmt={fmt} />
+        <PasskeySection l={l} t={t} errText={errText} user={user} fmt={fmt} />
         <Suspense fallback={null}>
           <SecuritySections user={user} fmt={fmt} />
         </Suspense>
@@ -562,19 +562,24 @@ function PasswordSection({ l, t, errText, user }) {
   )
 }
 
-function PasskeySection({ l, errText, user, fmt }) {
+function PasskeySection({ l, t, errText, user, fmt }) {
   const [keys, setKeys] = useState(user.passkeys || [])
   const [name, setName] = useState('')
+  const [proof, setProof] = useState('')   // cari şifrə və ya 2FA kodu — yeni passkey üçün server tələb edir
   const [confirmId, setConfirmId] = useState(null)
   const a = useAction(errText)
+  const tf = Boolean(user.twoFactor && user.twoFactor.enabled)
+  const needProof = tf || user.hasPassword
   const supported = passkeySupported()
   useEffect(() => { setKeys(user.passkeys || []) }, [user.passkeys])
 
   const onAdd = async () => {
     await a.run(async () => {
-      const list = await addPasskey(name)
+      const v = proof.trim(), digits = v.replace(/\s+/g, '')
+      const reauth = !needProof ? {} : !tf ? { password: proof } : /^\d{6}$/.test(digits) ? { code: digits } : { backupCode: v }
+      const list = await addPasskey(name, { reauth })
       setKeys(list)
-      setName('')
+      setName(''); setProof('')
       await refreshMe().catch(() => {})
     }, l.pkAdded)
   }
@@ -624,7 +629,15 @@ function PasskeySection({ l, errText, user, fmt }) {
             <label className="ui-field__label" htmlFor="acc-pk-name">{l.pkName}</label>
             <input id="acc-pk-name" className="ui-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={l.pkPlaceholder} autoComplete="off" />
           </div>
-          <button type="button" className="ui-btn ui-btn--primary" onClick={onAdd} disabled={a.busy}>
+          {tf ? (
+            <div className="ui-field acc-field">
+              <label className="ui-field__label" htmlFor="acc-pk-code">{t.errCodeRequired}</label>
+              <input id="acc-pk-code" className="ui-input" value={proof} onChange={(e) => setProof(e.target.value)} maxLength={20} autoComplete="one-time-code" dir="ltr" />
+            </div>
+          ) : user.hasPassword && (
+            <PasswordField label={t.currentPassword} value={proof} onChange={setProof} autoComplete="current-password" name="pk-current" />
+          )}
+          <button type="button" className="ui-btn ui-btn--primary" onClick={onAdd} disabled={a.busy || (needProof && !proof.trim())}>
             <Icon name="plus" className="ui-btn__icon" /> {l.pkAdd}
           </button>
         </div>

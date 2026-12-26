@@ -35,6 +35,7 @@ x-hardening: &hardening
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
   logging:
     driver: json-file
     options: { max-size: "10m", max-file: "3" }

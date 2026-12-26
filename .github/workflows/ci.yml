@@ -49,6 +49,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - run: npm ci
@@ -80,6 +81,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - run: npm ci
@@ -101,6 +103,9 @@ jobs:
       # qarşılıqlılıq, noindex səhifələr — dist nümunəsi (~1100 səhifə, ~10 san). scripts/check-seo-dist.mjs
       - name: SEO yoxlaması (dist)
         run: node scripts/check-seo-dist.mjs dist
+      # CSP tətbiq rejimindədir: siyasətdə hash-i olmayan inline skript bütün səhifəni poza bilər
+      - name: CSP yoxlaması (dist)
+        run: node scripts/check-csp.mjs --dist
       # ~45k kiçik fayl: upload-artifact onları tək-tək göndərəndə 62 san çəkirdi — bir arxiv kimi saniyələrdir
       - name: dist arxivi
         run: tar -I 'zstd -T0 -3' -cf dist.tar.zst dist && ls -l dist.tar.zst
@@ -133,6 +138,7 @@ jobs:
           - { name: 'a11y-all qaranlıq', grep: 'a11y \(dark\)' }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - run: npm ci
@@ -177,6 +183,7 @@ jobs:
       web_src: ${{ steps.tag.outputs.web_src }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
       # cc.muslims.src — image-in mənbəyinin git həşi: api = server/ qovluğu (kontekst), web = server/-dən
       # başqa hər şey (web build server/-i oxumur). Serverdə eyni mənbəli image varsa deploy onu yükləmir
       # (ci-gate "reuse") və deploy.sh eyni image-i yenidən başlatmır.
@@ -299,12 +306,13 @@ jobs:
         env:
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
           printf 'Host prod\n  HostName %s\n  User root\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 15\n' \
-            "${{ secrets.DEPLOY_HOST }}" > ~/.ssh/config
+            "$HOST" > ~/.ssh/config
 
       # Mənbəyi dəyişməyən image (çox vaxt api) yüklənmir — serverdəki eyni image <TAG> kimi işarələnir.
       # "reuse" alınmasa (yoxdur / köhnə ci-gate.sh) — adi upload.
@@ -337,7 +345,7 @@ jobs:
       # IndexNow — yalnız dəyişən URL-lər (≤ 10 000 / POST, ≤ 20 000 / deploy). Açar açıqdır (public/<açar>.txt,
       # protokolun tələbi). Deploy-un nəticəsinə təsir etmir (continue-on-error).
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with: { sparse-checkout: scripts/indexnow.mjs, sparse-checkout-cone-mode: false }
+        with: { persist-credentials: false, sparse-checkout: scripts/indexnow.mjs, sparse-checkout-cone-mode: false }
       - name: IndexNow — dəyişən URL-ləri bildir
         continue-on-error: true
         run: |

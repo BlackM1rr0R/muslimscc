@@ -242,9 +242,10 @@ export async function passkeyAutofillAvailable() {
 }
 
 /** Yeni passkey (daxil olmuş istifadəçi) → serverin yeni siyahısı. */
-export async function addPasskey(name, { onPrf } = {}) {
+/** reauth: { password } | { code } | { backupCode } — server sahibliyi yenidən təsdiqlədir */
+export async function addPasskey(name, { onPrf, reauth = {} } = {}) {
   const { startRegistration } = await webauthn()
-  const { challengeId, options } = await post('/api/auth/passkey/register/options')
+  const { challengeId, options } = await post('/api/auth/passkey/register/options', reauth)
   const response = await startRegistration({ optionsJSON: withPrf(options) })
   const prf = takePrf(response)
   const prfEnabled = Boolean(response.clientExtensionResults && response.clientExtensionResults.prf && response.clientExtensionResults.prf.enabled)

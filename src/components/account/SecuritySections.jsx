@@ -14,7 +14,7 @@ import Icon from '../Icon'
 import { AuthMessage, PasswordField, useAuthText } from './AuthUi'
 import { safeStorage } from '../../api/userSession'
 import {
-  disableTwoFactor, enableTwoFactor, errorKey, exportAccount, getDataSummary, listSecurityEvents, refreshMe,
+  disableTwoFactor, enableTwoFactor, errorKey, exportAccount, getDataSummary, isPanelRole, listSecurityEvents, refreshMe,
   regenBackupCodes, releaseSecurityHold, setupTwoFactor,
 } from '../../api/userAuth'
 import { collectBackup, isBackupKey } from '../../utils/userBackup'
@@ -379,6 +379,7 @@ function BackupCodes({ l, codes, onDone }) {
 
 function TwoFactorSection({ l, t, errText, user, lang }) {
   const tf = user.twoFactor || { enabled: false, backupCodesLeft: 0 }
+  const pwOk = user.hasPassword && !isPanelRole(user.role)   // panel rolları: yalnız kod (server/security.js → reauth)
   const a = useAction(errText)
   const [step, setStep] = useState('idle')        // idle | password | setup | codes | reauth-disable | reauth-regen
   const [pw, setPw] = useState('')
@@ -468,8 +469,8 @@ function TwoFactorSection({ l, t, errText, user, lang }) {
       )}
       {(step === 'reauth-disable' || step === 'reauth-regen') && (
         <form className="acc-form" onSubmit={doReauth} noValidate>
-          <p className="acc-sec-step" id="tf-reauth-hint">{user.hasPassword ? l.tfReauth : l.tfReauthCode}</p>
-          {user.hasPassword && (
+          <p className="acc-sec-step" id="tf-reauth-hint">{pwOk ? l.tfReauth : l.tfReauthCode}</p>
+          {pwOk && (
             <>
               <input type="email" name="username" autoComplete="username" value={user.email || ''} readOnly hidden />
               <PasswordField label={l.tfPw} value={pw} onChange={(v) => { setPw(v); if (v) setCode('') }} autoComplete="current-password" name="tf-reauth-password" />

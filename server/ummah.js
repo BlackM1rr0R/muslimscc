@@ -18,6 +18,7 @@
 'use strict'
 
 const crypto = require('node:crypto')
+const { ipPrefix } = require('./ipKey')
 const express = require('express')
 
 const KINDS = ['salawat', 'dhikr', 'juz']
@@ -94,7 +95,7 @@ function createUmmahRouter({ db, now = () => Date.now() }) {
   r.post('/ummah/here', express.json({ limit: '1kb' }), (req, res) => {
     const lat = Number(req.body?.lat), lng = Number(req.body?.lng)
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return res.status(400).json({ error: 'coords' })
-    if (!allow(req.ip)) return res.status(429).json({ error: 'rate' })
+    if (!allow(ipPrefix(req.ip))) return res.status(429).json({ error: 'rate' })
     const t = now(), k = cellOf(lat, lng)
     const arr = here.get(k) || []
     arr.push(t)
@@ -112,7 +113,7 @@ function createUmmahRouter({ db, now = () => Date.now() }) {
     if (!KINDS.includes(kind)) return res.status(400).json({ error: 'kind' })
     const v = Math.floor(Number(n))
     if (!Number.isFinite(v) || v < 1) return res.status(400).json({ error: 'n' })
-    if (!allow(req.ip)) return res.status(429).json({ error: 'rate' })
+    if (!allow(ipPrefix(req.ip))) return res.status(429).json({ error: 'rate' })
     q.add.run(dayOf(now()), kind, Math.min(v, MAX_N[kind]))
     cache = null
     res.status(204).end()

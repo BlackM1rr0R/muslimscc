@@ -26,6 +26,7 @@
 'use strict'
 
 const crypto = require('node:crypto')
+const { ipPrefix } = require('./ipKey')
 const express = require('express')
 const auth = require('./auth')
 
@@ -641,8 +642,8 @@ function createSecurityRouter(opts) {
     if (!u.pass_hash) return true
     const k = 'p:' + u.id
     if (pwFails.blocked(k)) { res.set('Retry-After', String(pwFails.retryAfterSec(k))); err(res, 429, 'rate_limited', 'Too many attempts'); return false }
+    pwFails.fail(k)   // yoxlamadan ƏVVƏL (paralel cəhdlər)
     if (typeof password !== 'string' || password.length > auth.MAX_PASSWORD || !(await auth.verifyPassword(password, u.pass_hash))) {
-      pwFails.fail(k)
       err(res, 400, 'wrong_password', 'Wrong password')
       return false
     }
@@ -669,9 +670,9 @@ function createSecurityRouter(opts) {
     if (!codes) { pwFails.fail(k); return err(res, 400, 'invalid_code', 'Invalid code') }
     pwFails.reset(k)
     security.userEvent(req, u, 'twofa_enabled', { lang: langOf(req) })
-    // İstəyə bağlı (D3): { revokeOthers: true } — bu cihazdan başqa bütün sessiyalar bağlanır
-    // (2FA-dan əvvəl açılmış, ikinci addımı keçməmiş sessiyalar qalmasın). Susmaya görə — toxunulmur.
-    const revoked = req.body && req.body.revokeOthers === true ? usersStore.revokeOtherSessions(u.id, req.userSessionHash) : 0
+    // Bu cihazdan başqa bütün sessiyalar bağlanır (2FA-dan əvvəl açılmış, ikinci addımı keçməmiş sessiyalar
+    // qalmasın) — susmaya görə; yalnız açıq { revokeOthers: false } ilə saxlanır.
+    const revoked = !req.body || req.body.revokeOthers !== false ? usersStore.revokeOtherSessions(u.id, req.userSessionHash) : 0
     res.json({ ok: true, backupCodes: codes, revoked })
   })
   // Bağlamaq / kodları yeniləmək: cari şifrə VƏ YA TOTP/ehtiyat kodu
@@ -684,7 +685,8 @@ function createSecurityRouter(opts) {
       err(res, r === 'rate_limited' ? 429 : 400, r, 'Invalid code')
       return false
     }
-    if (!u.pass_hash) { err(res, 400, 'code_required', 'Code required'); return false }
+    // Panel rolları: təkcə şifrə 2FA-nı bağlaya / kodları yeniləyə bilməz (oğurlanmış şifrə panelə çıxış verərdi)
+    if (!u.pass_hash || require('./users').ADMIN_PANEL_ROLES.includes(u.role)) { err(res, 400, 'code_required', 'Code required'); return false }
     if (typeof b.password !== 'string' || !b.password) { err(res, 400, 'wrong_password', 'Wrong password'); return false }
     return passwordOk(req, res, u, b.password)
   }
@@ -733,7 +735,7 @@ function createSecurityRouter(opts) {
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     'X-Content-Type-Options': 'nosniff',
   }).send(html)
-  const ipK = (req) => 'n:' + sha(String(req.ip || '')).slice(0, 22)
+  const ipK = (req) => 'n:' + sha(ipPrefix(req.ip)).slice(0, 22)
   const badPage = (res) => sendPage(res, 400, page('en', 'Muslims.cc', `<p>${esc(PAGE_T.en.bad)}</p>`))
 
   router.get('/security/not-me', (req, res) => {

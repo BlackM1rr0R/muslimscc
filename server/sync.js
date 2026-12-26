@@ -24,7 +24,7 @@
 'use strict'
 
 const express = require('express')
-const { createIpKeyer } = require('./ipKey')
+const { createIpKeyer, ipPrefix } = require('./ipKey')
 
 const ID_RE = /^[0-9a-f]{64}$/
 const BLOB_RE = /^[A-Za-z0-9_-]+$/          // base64url
@@ -114,7 +114,7 @@ function createSyncRouter({
   const router = express.Router()
   router.use('/sync', (req, res, next) => {
     res.set('Cache-Control', 'no-store')
-    if (limited(req.ip || 'x')) return res.status(429).json({ error: 'Limit' })
+    if (limited(ipPrefix(req.ip) || 'x')) return res.status(429).json({ error: 'Limit' })
     gc()
     next()
   })

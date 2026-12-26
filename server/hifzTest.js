@@ -21,6 +21,7 @@
 'use strict'
 
 const crypto = require('node:crypto')
+const { ipPrefix } = require('./ipKey')
 const express = require('express')
 const { csrfRejected } = require('./auth')
 const { AYAHS, cleanLine } = require('./readTogether')
@@ -169,7 +170,7 @@ function createHifzTestRouter({ db, requireUser, allowedOrigins = [], now = () =
 
   // ── Yoxlayan (girişsiz) ──
   router.post('/hifz-tests/open', csrf, json, (req, res) => {
-    if (limited('open', req.ip || '')) return err(res, 429, 'rate_limited', 'Too many requests')
+    if (limited('open', ipPrefix(req.ip))) return err(res, 429, 'rate_limited', 'Too many requests')
     const t = byToken(req.body)
     if (!t) return err(res, 404, 'invalid_token', 'Invalid link')
     const submitted = t.result != null
@@ -178,7 +179,7 @@ function createHifzTestRouter({ db, requireUser, allowedOrigins = [], now = () =
   })
 
   router.post('/hifz-tests/submit', csrf, json, (req, res) => {
-    if (limited('submit', req.ip || '')) return err(res, 429, 'rate_limited', 'Too many requests')
+    if (limited('submit', ipPrefix(req.ip))) return err(res, 429, 'rate_limited', 'Too many requests')
     const t = byToken(req.body)
     if (!t) return err(res, 404, 'invalid_token', 'Invalid link')
     if (t.result != null) return err(res, 409, 'already_submitted', 'Already submitted')

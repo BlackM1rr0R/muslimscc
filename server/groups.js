@@ -31,6 +31,7 @@
 'use strict'
 
 const express = require('express')
+const { ipPrefix } = require('./ipKey')
 const crypto = require('node:crypto')
 
 const COLLECTION = 'groups'
@@ -164,7 +165,7 @@ function createGroupsRouter({ db, now = () => Date.now(), limits = LIMITS, clean
     if (map.size > 10000) map.clear()
     return false
   }
-  const limit = (kind) => (req, res, next) => (limited(kind, req.ip || '') ? res.status(429).json({ error: 'Limit' }) : next())
+  const limit = (kind) => (req, res, next) => (limited(kind, ipPrefix(req.ip)) ? res.status(429).json({ error: 'Limit' }) : next())
 
   const expired = (doc) => now() - (doc.lastActivity || doc.createdAt || 0) > EXPIRE_MS
   const load = (id) => {

@@ -4,7 +4,7 @@
 // Tema skripti dəyişib hash yenilənməsə, siyasət tətbiq rejimində saytı
 // qaranlıq temasız açar — CI bunu əvvəlcədən tutur.
 // ═══════════════════════════════════════════════════════
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 
 const html = readFileSync('index.html', 'utf8')
@@ -36,6 +36,28 @@ for (const [name, src] of Object.entries(GSI)) {
   if (!list.includes(src)) bad.push(`${name}-də Google ilə giriş mənbəyi yoxdur: ${src}`)
   const wide = list.filter(s => /accounts\.google\.com/.test(s) && s !== src)
   if (wide.length) bad.push(`${name}-də accounts.google.com üçün lazımsız geniş mənbə: ${wide.join(' ')}`)
+}
+
+// mosque-tv-nin öz nüsxəsi (yalnız frame-ancestors fərqlidir) — hash köhnəlsə məscid ekranı pozular
+const tv = /mosque-tv\$ \{[\s\S]*?Content-Security-Policy "([^"]+)"/.exec(readFileSync('infra/nginx/muslims.cc.conf', 'utf8'))
+if (!tv || tv[1] !== m[1].replace("frame-ancestors 'self'", 'frame-ancestors *')) bad.push('muslims.cc.conf-dakı mosque-tv CSP-si security-headers.conf ilə eyni deyil')
+
+// Build olunmuş səhifələr (--dist): prerender başqa inline skript əlavə etməyib?
+if (process.argv.includes('--dist')) {
+  if (!existsSync('dist/index.html')) { console.error('✗ dist yoxdur'); process.exit(1) }
+  const seen = new Map()
+  let pages = 0
+  for (const f of readdirSync('dist', { recursive: true })) {
+    if (!String(f).endsWith('.html')) continue
+    pages++
+    for (const x of readFileSync(`dist/${f}`, 'utf8').matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (/application\/(?:ld\+)?json/.test(x[1])) continue
+      const h = `'sha256-${createHash('sha256').update(x[2]).digest('base64')}'`
+      if (!seen.has(h)) seen.set(h, f)
+    }
+  }
+  for (const [h, f] of seen) if (!scriptSrc.includes(h)) bad.push(`dist/${f}: siyasətdə olmayan inline skript ${h}`)
+  console.log(`dist: ${pages} səhifə, ${seen.size} fərqli inline skript`)
 }
 
 if (bad.length) { for (const b of bad) console.error('✗ ' + b); process.exit(1) }

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════
-// CSP pozuntu hesabatları (Content-Security-Policy-Report-Only → report-uri)
+// CSP pozuntu hesabatları (Content-Security-Policy → report-uri)
 //
 //   POST /api/csp-report        brauzer göndərir (application/csp-report və ya
 //                               application/reports+json) → 204

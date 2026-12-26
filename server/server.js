@@ -208,7 +208,7 @@ const content = require('./content')
 app.use('/api/feed', limit(60000, 60))
 app.use('/api', content.createContentRouter({
   db, requireAdmin, publicOrigin: PUBLIC_ORIGIN,
-  onChange: ({ collection, id, action, admin }) => console.log(`content ${action} ${collection}/${id} (${admin || '?'})`),
+  onChange: ({ collection, id, action, admin }) => console.log(`content ${action} ${collection}/${id} (admin ${(admin && String(admin).split('@')[0].slice(0, 2)) || '?'}…)`),
 }))
 
 // ─── "Səhv bildir" (server/feedback.js) — öz limiti var (IP üzrə, yaddaşda) ──
@@ -391,7 +391,7 @@ setInterval(() => {
   }
 }, 3600e3).unref()
 
-// ─── CSP pozuntu hesabatları (server/csp.js) — Report-Only rejimi; yaddaşda birləşdirilir ──
+// ─── CSP pozuntu hesabatları (server/csp.js) — yaddaşda birləşdirilir ──
 app.use('/api/csp-report', limit(60000, 60))
 app.use('/api', require('./csp').createCspRouter({ requireAdmin }))
 
@@ -920,10 +920,15 @@ async function loadTokens() {
   tokensLoadedAt = Date.now()
 }
 
-async function timesFor(key, loc, now) {
+const timesInflight = new Map()
+function timesFor(key, loc, now) {
   const ck = `${key}|${now.dateKey}`
   const c = dayTimes.get(ck)
-  if (c && c.times) return c
+  if (c && c.times) return Promise.resolve(c)
+  if (!timesInflight.has(ck)) timesInflight.set(ck, loadTimes(key, loc, now, ck, c).finally(() => timesInflight.delete(ck)))
+  return timesInflight.get(ck)
+}
+async function loadTimes(key, loc, now, ck, c) {
   if (c && c.failedAt && Date.now() - c.failedAt < 5 * 60 * 1000) return null  // 5 dəq gözlə
   const times = await fetchTimings(loc, now.ddmmyyyy)
   if (!times) { dayTimes.set(ck, { failedAt: Date.now() }); return null }
@@ -1042,12 +1047,25 @@ async function sendRoadPush(group, road, now) {
   }
 }
 
+// Namaz vaxtları qabaqcadan, paralel (≤ 8) yüklənir ki, çoxlu yeni yer bir-bir gözlənib azanı gecikdirməsin.
+// prayerTick bunu gözləmir: hazır olmayan yer üçün timesFor eyni sorğuya qoşulur (inflight).
+let prefetching = false
+function prefetchTimes() {
+  if (prefetching) return
+  const queue = [...tokenGroups].filter(([key, g]) => !dayTimes.has(`${key}|${nowIn(g.loc.tz).dateKey}`))
+  if (queue.length < 2) return
+  prefetching = true
+  const worker = async () => { for (let x; (x = queue.shift());) { try { await timesFor(x[0], x[1].loc, nowIn(x[1].loc.tz)) } catch { /* növbəti tick */ } } }
+  Promise.all(Array.from({ length: 8 }, worker)).finally(() => { prefetching = false })
+}
+
 let tickBusy = false
 async function prayerTick() {
   if (tickBusy) return
   tickBusy = true
   try {
     if (Date.now() - tokensLoadedAt > TOKENS_TTL_MS) await loadTokens()
+    prefetchTimes()
     for (const [key, group] of tokenGroups) {
       const now = nowIn(group.loc.tz)
       // Sünnə orucu — yerli 20:00-da, gündə bir dəfə; namaz vaxtlarından asılı

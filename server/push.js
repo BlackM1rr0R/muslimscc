@@ -21,6 +21,7 @@
 'use strict'
 
 const express = require('express')
+const { createIpKeyer } = require('./ipKey')
 const { LANGS } = require('./prayer-utils')
 const { csrfRejected } = require('./auth')
 
@@ -346,8 +347,21 @@ function snoozeDateOk(date, t = Date.now()) {
 }
 
 // ─── Router ───────────────────────────────────────────────────────────
-function createPushRouter({ store, publicKey = '', extraHosts = [], onChange = () => {}, snooze = null, allowedOrigins = null, now = () => Date.now() }) {
+function createPushRouter({ store, publicKey = '', extraHosts = [], onChange = () => {}, snooze = null, allowedOrigins = null, now = () => Date.now(), maxNewPerDay = 60, maxTotal = 100000 }) {
   const router = express.Router()
+  // YENİ endpoint kvotası (IP / IPv6 /64 üzrə gündə, yalnız yaddaşda duzlu heş): saxta abunəliklər azan planlayıcısını
+  // yükləməsin. Mövcud abunəliyin yenilənməsi sayılmır.
+  const ipKey = createIpKeyer()
+  const fresh = new Map()
+  let freshDay = 0
+  const newAllowed = (req) => {
+    const d = Math.floor(now() / 864e5)
+    if (d !== freshDay) { fresh.clear(); freshDay = d }
+    const k = ipKey(req), n = fresh.get(k) || 0
+    if (n >= maxNewPerDay || store.count() >= maxTotal) return false
+    fresh.set(k, n + 1)
+    return true
+  }
   const json = express.json({ limit: '8kb' })
 
   router.get('/push/vapid-public-key', (req, res) => {
@@ -359,6 +373,7 @@ function createPushRouter({ store, publicKey = '', extraHosts = [], onChange = (
   router.post('/push/subscribe', json, (req, res) => {
     const v = validateSubscribeBody(req.body, extraHosts)
     if (!v.ok) return res.status(400).json({ error: v.error })
+    if (!store.get(v.value.endpoint) && !newAllowed(req)) return res.status(429).json({ error: 'Limit' })
     store.upsert(v.value)
     onChange()
     res.status(201).json({ ok: true })

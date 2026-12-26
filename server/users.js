@@ -29,6 +29,7 @@
 const crypto = require('node:crypto')
 const express = require('express')
 const auth = require('./auth')
+const { ipPrefix } = require('./ipKey')
 // Admin siyahısı üçün sayt dili / xoş gəldin / imtina cədvəlləri — eyni sxem mənbəyi (miqrasiyasız)
 const { SCHEMA: WELCOME_SCHEMA } = require('./welcome')
 // Admin siyahısında "göndərilən məktublar" (campaign_sends) — cədvəllər mailCampaigns.js ilə eyni mənbədən (CREATE TABLE IF NOT EXISTS)
@@ -42,6 +43,7 @@ const MAX_PASSWORD = auth.MAX_PASSWORD
 const VERIFY_TTL_MS = 24 * 3600 * 1000
 const RESET_TTL_MS = 3600 * 1000
 const CHALLENGE_TTL_MS = 5 * 60 * 1000
+const FRESH_SESSION_MS = 10 * 60 * 1000   // şifrəsiz hesab: passkey əlavə etmək üçün təzə giriş
 const MAX_PASSKEYS = 20
 const MAX_SESSIONS = 50
 const MAX_NAME = 60
@@ -268,6 +270,8 @@ function createUsersStore(db) {
       VALUES (?, ?, ?, ?, ?, ?, ?)`),
     usePasskey: p('UPDATE user_passkeys SET counter = ?, last_used_at = ? WHERE id = ?'),
     delPasskey: p('DELETE FROM user_passkeys WHERE id = ? AND user_id = ?'),
+    delPasskeysOf: p('DELETE FROM user_passkeys WHERE user_id = ?'),
+    delOauthOf: p('DELETE FROM user_oauth WHERE user_id = ?'),
     countPasskeys: p('SELECT COUNT(*) AS n FROM user_passkeys WHERE user_id = ?'),
 
     oauth: p('SELECT user_id FROM user_oauth WHERE provider = ? AND subject = ?'),
@@ -398,6 +402,8 @@ function createUsersStore(db) {
       st.addPasskey.run(id, userId, Buffer.from(publicKey), counter, JSON.stringify(transports || []), name, now)
     },
     usePasskey: (id, counter, now = Date.now()) => st.usePasskey.run(counter, now, id),
+    /** Şifrədən başqa bütün giriş yolları (passkey, Google bağlantısı) — təsdiqlənməmiş hesabın bərpası */
+    clearExtraLogins(userId) { st.delPasskeysOf.run(userId); st.delOauthOf.run(userId) },
     removePasskey: (userId, id) => st.delPasskey.run(id, userId).changes > 0,
 
     // ── OAuth ──
@@ -675,7 +681,7 @@ function createUsersRouter(opts) {
     passkeyFail: L('passkeyFail', 20, W15), userAction: L('userAction', 5, W15), resend: L('resend', 3, H1),
   }
   const salt = crypto.randomBytes(16)
-  const ipKey = (req) => crypto.createHmac('sha256', salt).update(String(req.ip || '')).digest('base64url').slice(0, 22)
+  const ipKey = (req) => crypto.createHmac('sha256', salt).update(ipPrefix(req.ip)).digest('base64url').slice(0, 22)   // IPv6 → /64
   const emKey = (e) => crypto.createHmac('sha256', salt).update(e).digest('base64url').slice(0, 22)
   const tooMany = (res, ...pairs) => {
     for (const [l, k] of pairs) {
@@ -792,15 +798,15 @@ function createUsersRouter(opts) {
     // Uğursuz giriş jurnalı (server/adminSecurity.js): IP yox — yalnız duzlu heşin ilk 8 simvolu
     const failed = (u, reason) => hook('loginFailed', req, { userId: u ? u.id : null, email, ipTag: ipKey(req).slice(0, 8), emailKey: ek, method: 'password', reason })
     if (tooMany(res, [lim.loginIp, ik], [lim.loginEmail, ek])) { failed(store.findByEmail(email), 'blocked'); return }
+    lim.loginIp.fail(ik); lim.loginEmail.fail(ek)   // yoxlamadan ƏVVƏL — paralel cəhdlər limiti keçməsin
     try {
       const u = store.findByEmail(email)
       const ok = await auth.verifyPassword(b.password, u && u.pass_hash ? u.pass_hash : await auth.dummyHash())
       if (!u || !u.pass_hash || !ok || u.disabled) {
         failed(u, u && u.disabled ? 'disabled' : 'invalid')
-        lim.loginIp.fail(ik); lim.loginEmail.fail(ek)
         return err(res, 401, 'invalid_credentials', 'Invalid credentials')
       }
-      lim.loginEmail.reset(ek)
+      lim.loginEmail.reset(ek); lim.loginIp.undo(ik)
       if (gate(req, res, u, 'password')) return
       startSession(req, res, u, 'password', langOf(b))
       return res.json({ ok: true, user: meOf(store.byId(u.id)) })
@@ -892,6 +898,12 @@ function createUsersRouter(opts) {
       const u = uid && store.byId(uid)
       if (!u || u.disabled) { lim.token.fail(ik); return err(res, 400, 'invalid_token', 'Invalid or expired link') }
       store.setPasswordHash(uid, hash, now())
+      // Təsdiqlənməmiş hesabı kim açdığı məlum deyil: onun əlavə etdiyi passkey / 2FA / Google bağlantısı silinir —
+      // yoxsa başqasının e-poçtu ilə əvvəlcədən hesab açan şəxs bərpadan sonra da daxil ola bilərdi
+      if (u.email_verified !== 1) {
+        store.clearExtraLogins(uid)
+        if (sec) sec.store.totpDisable('user', uid)
+      }
       store.markVerified(uid, now())          // poçta çıxışı sübut olundu
       if (u.email_verified !== 1) hook('emailVerified', uid, langOf(b) || refLang(req))
       store.revokeAllSessions(uid)
@@ -914,7 +926,9 @@ function createUsersRouter(opts) {
     if (tooMany(res, [lim.userAction, k])) return
     try {
       if (u.pass_hash) {
-        if (!(await auth.verifyPassword(b.current || '', u.pass_hash))) { lim.userAction.fail(k); return err(res, 400, 'wrong_password', 'Wrong password') }
+        lim.userAction.fail(k)
+        if (!(await auth.verifyPassword(b.current || '', u.pass_hash))) return err(res, 400, 'wrong_password', 'Wrong password')
+        lim.userAction.undo(k)
         if (await auth.verifyPassword(b.next, u.pass_hash)) return err(res, 400, 'same_password', 'Same password')
       }
       const hash = await auth.hashPassword(b.next, { min: MIN_PASSWORD })
@@ -958,8 +972,8 @@ function createUsersRouter(opts) {
     const k = 'a:' + u.id
     if (tooMany(res, [lim.userAction, k])) return
     if (u.pass_hash) {
+      lim.userAction.fail(k)
       if (typeof b.password !== 'string' || b.password.length > MAX_PASSWORD || !(await auth.verifyPassword(b.password, u.pass_hash))) {
-        lim.userAction.fail(k)
         return err(res, 400, 'wrong_password', 'Wrong password')
       }
     } else if (b.confirm !== 'DELETE') {
@@ -998,11 +1012,42 @@ function createUsersRouter(opts) {
   }
   const passkeyFail = (req) => lim.passkeyFail.fail('pf:p:' + ipKey(req))
 
-  router.post('/auth/passkey/register/options', requireUser(), async (req, res) => {
+  // Yeni passkey = yeni daimi giriş yolu (2FA-nı da keçir) → sahibliyi yenidən təsdiqlə. "verify" yalnız burada verilən
+  // birdəfəlik challenge ilə işləyir, ona görə yoxlama bir yerdə kifayətdir.
+  //   2FA açıqdır → kod / ehtiyat kodu; şifrə var → cari şifrə; heç biri (Google) → sessiya ≤ 10 dəq
+  async function passkeyReauth(req, res) {
+    const b = req.body || {}
+    const u = req.user
+    if (sec && sec.twoFactorEnabled('user', u.id)) {
+      if (b.code == null && b.backupCode == null) { err(res, 400, 'code_required', 'Code required'); return false }
+      const r = sec.checkCode('user', u.id, { code: b.code, backupCode: b.backupCode })
+      if (r === 'ok') return true
+      err(res, r === 'rate_limited' ? 429 : 400, r, 'Invalid code')
+      return false
+    }
+    if (u.pass_hash) {
+      const k = 'a:' + u.id
+      if (tooMany(res, [lim.userAction, k])) return false
+      lim.userAction.fail(k)
+      if (typeof b.password !== 'string' || b.password.length > MAX_PASSWORD || !(await auth.verifyPassword(b.password, u.pass_hash))) {
+        err(res, 400, 'wrong_password', 'Wrong password')
+        return false
+      }
+      lim.userAction.undo(k)
+      return true
+    }
+    const cur = store.listSessions(u.id, req.userSessionHash, now()).find((s) => s.current)
+    if (cur && now() - cur.createdAt <= FRESH_SESSION_MS) return true
+    err(res, 403, 'reauth_required', 'Sign in again first')
+    return false
+  }
+
+  router.post('/auth/passkey/register/options', requireUser(), json, async (req, res) => {
     if (passkeyLimited(req, res)) return
     const u = req.user
     if (store.countPasskeys(u.id) >= MAX_PASSKEYS) return err(res, 400, 'too_many_passkeys', 'Too many passkeys')
     try {
+      if (!(await passkeyReauth(req, res))) return
       const options = await webauthn.generateRegistrationOptions({
         rpName: 'Muslims.cc', rpID: rpId,
         userName: u.email || `user-${u.id}`, userDisplayName: u.display_name || u.email || '',

@@ -81,3 +81,14 @@ Klient faylı: `{ kind: 'muslims.cc/my-data', server, device: collectBackup() }`
 `GET /api/auth/security/events` · `POST /api/auth/security/hold/release` · `GET /api/auth/data-summary` · `GET /api/auth/export` ·
 `GET|POST /api/security/not-me` (girişsiz, IP üzrə 30 səhv token / 15 dəq + `server.js` 30 sorğu/dəq).
 `/api/auth/me` əlavə sahələr: `twoFactor: { enabled, backupCodesLeft }`, `securityHold`.
+
+## Sərtləşdirmə (2026-12-26 yoxlaması)
+
+Yuxarıdakı bölmələrlə fərqlənən yerdə bu qaydalar keçərlidir. Test: `tests/unit/server-account-hardening.test.js`.
+
+- **Yeni passkey** (`/auth/passkey/register/options`) yenidən təsdiq istəyir: 2FA açıqdırsa kod / ehtiyat kodu; şifrə varsa cari
+  şifrə; heç biri yoxdursa (Google) sessiya ≤ 10 dəqiqəlik olmalıdır, əks halda `403 reauth_required`.
+- **2FA açılanda** digər sessiyalar susmaya görə bağlanır (`revokeOthers: false` ilə saxlanır).
+- **Panel rolları** (`ADMIN_PANEL_ROLES`) 2FA-nı bağlamaq və ehtiyat kodlarını yeniləmək üçün yalnız kod işlədə bilər, şifrə yox.
+- **Təsdiqlənməmiş hesabın bərpası** əvvəlki passkey, 2FA və Google bağlantılarını silir (əvvəlcədən hesab açma hücumu).
+- **Limitlər:** cəhd yoxlamadan əvvəl yazılır (paralel sorğular limiti keçmir), IPv6 `/64` üzrə sayılır.

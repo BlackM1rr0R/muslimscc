@@ -14,6 +14,7 @@
 'use strict'
 
 const express = require('express')
+const { ipPrefix } = require('./ipKey')
 
 const COLLECTION = 'feedback'
 // 'ai' — AI köməkçinin cavabına 👎 (sual + cavab + səbəb; components/AIRating.jsx)
@@ -23,6 +24,7 @@ const MAX_TEXT = 2000
 const MAX_TEXT_AI = 12000   // AI cavabı uzun ola bilər — sual + cavab birlikdə
 const WINDOW_MS = 10 * 60 * 1000
 const MAX_PER_WINDOW = 5
+const MAX_PER_DAY = 30
 const MAX_STORED = 5000
 
 const str = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max) : '')
@@ -49,18 +51,25 @@ function createFeedbackRouter({ db, requireAdmin, now = () => Date.now() }) {
   const router = express.Router()
   const hits = new Map()   // ip → [ms, …] (yalnız yaddaşda)
 
+  const daily = new Map()  // ip → say (UTC günü) — bir mənbə qutunu doldurmasın
+  let dailyDay = 0
+
   const limited = (ip) => {
     const t = now()
+    const d = Math.floor(t / 864e5)
+    if (d !== dailyDay) { daily.clear(); dailyDay = d }
+    if ((daily.get(ip) || 0) >= MAX_PER_DAY) return true
     const list = (hits.get(ip) || []).filter(x => t - x < WINDOW_MS)
     if (list.length >= MAX_PER_WINDOW) { hits.set(ip, list); return true }
     list.push(t)
     hits.set(ip, list)
+    daily.set(ip, (daily.get(ip) || 0) + 1)
     if (hits.size > 10000) hits.clear()
     return false
   }
 
   router.post('/feedback', express.json({ limit: '40kb' }), (req, res) => {
-    if (limited(req.ip || '')) return res.status(429).json({ error: 'Limit' })
+    if (limited(ipPrefix(req.ip))) return res.status(429).json({ error: 'Limit' })
     const doc = validFeedback(req.body)
     if (!doc) return res.status(400).json({ error: 'invalid' })
     const list = db.listDocs(COLLECTION)

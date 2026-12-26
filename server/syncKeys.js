@@ -174,8 +174,9 @@ function createSyncKeysRouter({ store, requireUser, passkeyIdsOf = () => [], now
     if (!u.pass_hash) return err(res, 400, 'no_password', 'Account has no password')
     const k = 'pw:' + u.id
     if (pwFails.blocked(k)) { res.set('Retry-After', String(pwFails.retryAfterSec(k))); return err(res, 429, 'rate_limited', 'Too many attempts') }
+    pwFails.fail(k)   // yoxlamadan ƏVVƏL (paralel cəhdlər)
     try {
-      if (!(await auth.verifyPassword(pw, u.pass_hash))) { pwFails.fail(k); return err(res, 400, 'wrong_password', 'Wrong password') }
+      if (!(await auth.verifyPassword(pw, u.pass_hash))) return err(res, 400, 'wrong_password', 'Wrong password')
       pwFails.reset(k)
       res.json({ ok: true })
     } catch (e) {

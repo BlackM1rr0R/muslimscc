@@ -103,7 +103,7 @@ describe('nginx (infra/nginx/muslims.cc.conf)', () => {
   })
 
   it("CSP frame-src 'self' (/widget önizləməsi /mosque-tv-ni iframe-də göstərir)", () => {
-    const shared = /Content-Security-Policy-Report-Only "([^"]+)"/.exec(read('infra/nginx/security-headers.conf'))[1]
+    const shared = /Content-Security-Policy "([^"]+)"/.exec(read('infra/nginx/security-headers.conf'))[1]
     expect(shared).toMatch(/(?:^|; )frame-src 'self' /)
   })
 
@@ -133,12 +133,13 @@ describe('nginx (infra/nginx/muslims.cc.conf)', () => {
     expect(ht).toContain(`RewriteRule ^((?:[a-z]{2}/)?)hadith/${removed}$ /$1hadith [R=301,L]`)
   })
 
-  it('mosque-tv: X-Frame-Options yoxdur, COOP və Report-Only CSP (frame-ancestors *) var', () => {
+  it('mosque-tv: X-Frame-Options yoxdur, COOP və tətbiq olunan CSP (frame-ancestors *) var', () => {
     const block = /location ~ \^\/\(\?:\(\?:en\|ru\|ar\|tr\)\/\)\?mosque-tv\$ \{([\s\S]*?)\n {4}\}/.exec(conf)[1]
     expect(block).not.toMatch(/X-Frame-Options|include /)
     expect(block).toMatch(/Cross-Origin-Opener-Policy "same-origin-allow-popups" always;/)
-    const shared = /Content-Security-Policy-Report-Only "([^"]+)"/.exec(read('infra/nginx/security-headers.conf'))[1]
-    const own = /Content-Security-Policy-Report-Only "([^"]+)"/.exec(block)[1]
+    const shared = /Content-Security-Policy "([^"]+)"/.exec(read('infra/nginx/security-headers.conf'))[1]
+    const own = /Content-Security-Policy "([^"]+)"/.exec(block)[1]
+    expect(block.match(/Content-Security-Policy/g)).toHaveLength(1)   // ikinci başlıq kəsişmə yaradardı
     expect(own).toBe(shared.replace("frame-ancestors 'self'", 'frame-ancestors *'))
   })
 

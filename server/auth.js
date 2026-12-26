@@ -30,6 +30,7 @@
 'use strict'
 
 const crypto = require('node:crypto')
+const { ipPrefix } = require('./ipKey')
 const { promisify } = require('node:util')
 const express = require('express')
 
@@ -99,6 +100,9 @@ function createFailureLimiter({ max, windowMs }) {
       else h.n++
     },
     reset(key) { hits.delete(key) },
+    /** Əvvəlcədən yazılmış BİR cəhdi geri al. Qayda: fail() → await yoxlama → uğurda undo()/reset() —
+     *  yoxsa paralel sorğuların hamısı yoxlama bitənə qədər limitdən keçirdi. */
+    undo(key) { const h = hits.get(key); if (h && --h.n <= 0) hits.delete(key) },
     /** Yalnız-oxu görüntü: hazırda bloklanmış açarlar (admin paneli → Giriş təhlükəsizliyi, server/adminSecurity.js) */
     blockedEntries(now = Date.now()) {
       const out = []
@@ -308,22 +312,21 @@ function createAuthRouter({ store, requireAdmin, allowedOrigins = [], limits = {
     if (!validEmail(email) || typeof password !== 'string' || !password || password.length > MAX_PASSWORD) {
       return res.status(400).json({ error: 'Bad request' })
     }
-    const ipKey = 'ip:' + (req.ip || '')
+    const ipKey = 'ip:' + ipPrefix(req.ip)
     const emKey = 'em:' + email
     if (ipLimiter.blocked(ipKey) || emailLimiter.blocked(emKey)) {
       const wait = Math.max(ipLimiter.retryAfterSec(ipKey), emailLimiter.retryAfterSec(emKey))
       res.set('Retry-After', String(wait))
       return res.status(429).json({ error: 'Too many attempts' })
     }
+    ipLimiter.fail(ipKey); emailLimiter.fail(emKey)   // yoxlamadan ƏVVƏL (paralel cəhdlər)
     try {
       const admin = store.findByEmail(email)
       const ok = await verifyPassword(password, admin ? admin.pass_hash : await dummyHash())
       if (!admin || !ok) {
-        ipLimiter.fail(ipKey)
-        emailLimiter.fail(emKey)
         return res.status(401).json({ error: 'Invalid credentials' })
       }
-      emailLimiter.reset(emKey)
+      emailLimiter.reset(emKey); ipLimiter.undo(ipKey)
       if (security && security.twoFactorEnabled('admin', admin.id)) {
         // Şifrə düzdür, amma sessiya hələ yoxdur — ikinci addım (POST /api/admin/2fa)
         res.set('Cache-Control', 'no-store')
