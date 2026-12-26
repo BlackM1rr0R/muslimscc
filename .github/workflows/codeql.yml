@@ -19,6 +19,7 @@ on:
   schedule:
     # Hər çərşənbə axşamı 02:41 UTC
     - cron: '41 2 * * 2'
+  workflow_dispatch:
 
 permissions:
   contents: read
