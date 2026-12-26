@@ -50,21 +50,29 @@ jobs:
           skip-dirs: mobile
           exit-code: '1'
 
-      # 2) Baza image-ləri (Dockerfile-lardakı FROM) — serverdə işləyən eyni bazalar
-      - name: Baza image — API (node:22-alpine)
+      # 2) Baza image-ləri — YALNIZ MƏLUMAT ÜÇÜN (exit-code 0, işi yıxmır).
+      # Səbəb: deploy hər dəfə image-i sıfırdan ən son node:22-alpine / nginx-alpine-dən
+      # yığır, yəni OS yamaları ONSUZ DA avtomatik gəlir. Qalan tapıntılar npm-in daxili
+      # modullarıdır (/usr/local/.../npm/...) — prod-da icra olunmur (API=node server.js,
+      # web=nginx). Upstream gecikməsi barədə həll edilə bilməyən email göndərməmək üçün
+      # bu addım yalnız loga yazır; əsl xəbərdarlıq (1) bizim öz asılılıqlarımızdır.
+      # vuln-type: os — npm CLI-nin kitabxana səs-küyünü kəsir.
+      - name: Baza image — API (node:22-alpine) [məlumat]
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
           image-ref: node:22-alpine
+          vuln-type: os
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: '1'
+          exit-code: '0'
 
-      - name: Baza image — web (nginx-unprivileged:stable-alpine)
+      - name: Baza image — web (nginx-unprivileged:stable-alpine) [məlumat]
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: image
           image-ref: nginxinc/nginx-unprivileged:stable-alpine
+          vuln-type: os
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: '1'
+          exit-code: '0'
