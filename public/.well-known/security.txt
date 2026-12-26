@@ -1,0 +1,6 @@
+# Security reports for muslims.cc (RFC 9116). Please do not test against real users' accounts or data.
+Contact: https://muslims.cc/en/privacy#contact
+Expires: 2027-12-20T00:00:00.000Z
+Preferred-Languages: az, en, tr, ru
+Canonical: https://muslims.cc/.well-known/security.txt
+Policy: https://muslims.cc/en/privacy
