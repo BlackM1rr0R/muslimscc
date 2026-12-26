@@ -23,7 +23,7 @@ on:
   # təsiri yoxdur (build *.md oxumur). Kod + sənəd birlikdədirsə adi qaydada işləyir.
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '**/*.md', '.claude/**']
+    paths-ignore: ['docs/**', '**/*.md', '.claude/**', 'mobile/**']
   pull_request:
   workflow_dispatch:
   # Tam e2e (14 maşın, ~105 dəq) — ayda 2 dəfə. Repo bağlıdır: pulsuz planda ayda 2000 dəqiqə və 500 MB artefakt.
