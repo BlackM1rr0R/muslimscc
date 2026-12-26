@@ -1,0 +1,50 @@
+# ═══════════════════════════════════════════════════════
+# Muslims.cc — CodeQL (öz kodumuzun statik təhlükəsizlik analizi)
+#
+# Trivy = asılılıqların CVE-ləri, check-secrets = sirlər.  CodeQL = BİZİM öz
+# JS/TS kodumuzdakı məntiqi zəifliklər: injection, path traversal, ReDoS,
+# prototype pollution, təhlükəli axın (taint) və s.
+#   • Nəticələr: GitHub → Security → Code scanning; yeni tapıntıda email gəlir.
+#   • Deploy-u gözlətmir / bloklamır (ci.yml-dən ayrıdır).
+# Əl ilə: Actions → CodeQL → Run workflow.
+# ═══════════════════════════════════════════════════════
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'server/**', 'scripts/**', '*.js', '*.mjs']
+  pull_request:
+    paths: ['src/**', 'server/**', 'scripts/**', '*.js', '*.mjs']
+  schedule:
+    # Hər çərşənbə axşamı 02:41 UTC
+    - cron: '41 2 * * 2'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  analyze:
+    name: Analiz (JavaScript/TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      security-events: write   # tapıntıları Security tab-a yazmaq üçün
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - name: CodeQL init
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          # security-extended — standart dəstdən daha çox təhlükəsizlik sorğusu
+          queries: security-extended
+      - name: Analiz
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:javascript-typescript
