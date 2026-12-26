@@ -59,12 +59,14 @@ function terrain(D, { size, exag, seg, sea = false, tint, rough }) {
   return { mesh, pos, ground }
 }
 
-const skyMat = () => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { dawn: { value: 0 }, sun: { value: new THREE.Vector3(1, 0.1, 0) }, tt: { value: 0 } },
+const skyMat = () => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { dawn: { value: 0 }, sun: { value: new THREE.Vector3(1, 0.1, 0) }, tt: { value: 0 }, ct: { value: 0 } },
   vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `varying vec3 d;uniform float dawn,tt;uniform vec3 sun;float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-  void main(){vec3 n=normalize(d);float h=clamp(n.y,0.,1.);vec3 ng=mix(vec3(.05,.10,.20),vec3(.006,.016,.05),pow(h,.5));vec3 dy=mix(vec3(1.25,.60,.24),vec3(.10,.30,.62),pow(h,.36));
-  vec3 c=mix(ng,dy,dawn);float s=max(dot(n,normalize(sun)),0.);c+=vec3(1.,.62,.28)*(pow(s,9.)*.38+pow(s,900.)*4.)*dawn;
+  fragmentShader: `varying vec3 d;uniform float dawn,tt,ct;uniform vec3 sun;float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+  float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float a=.5,r=0.;for(int i=0;i<5;i++){r+=a*ns(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return r;}
+  void main(){vec3 n=normalize(d);float h=clamp(n.y,0.,1.);vec3 ng=mix(vec3(.05,.10,.20),vec3(.006,.016,.05),pow(h,.5));vec3 dy=mix(vec3(.80,.30,.09),vec3(.035,.13,.34),pow(h,.42));
+  vec3 c=mix(ng,dy,dawn);float s=max(dot(n,normalize(sun)),0.);c+=vec3(1.,.62,.28)*(pow(s,22.)*.42+pow(s,900.)*4.)*dawn;
   vec3 q=n*170.;vec3 id=floor(q);float r=hs(id);float st=step(.9965,r)*smoothstep(.45,.0,length(fract(q)-.5));c+=st*(.7+.3*sin(tt*3.+r*900.))*pow(1.-dawn,3.)*vec3(1.,.95,.85)*1.6;
+  if(n.y>.0){vec2 p=n.xz/(n.y+.12)*.9+vec2(ct,ct*.35);float cl=smoothstep(.48,.78,fb(p+fb(p*1.6+ct*.4)*.5))*smoothstep(.0,.14,n.y);vec3 lit=mix(vec3(.05,.08,.15),mix(vec3(.20,.10,.12),vec3(1.0,.46,.18),pow(s,5.)*.9+.1),dawn);c=mix(c,lit,cl*mix(.55,.85,dawn));}
   gl_FragColor=vec4(c,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -76,6 +78,7 @@ function stage(R) {
   const sun = new THREE.DirectionalLight(0xffc88a, 3); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 160 }); s.add(sun, sun.target)
   const light = (dawn, dir, t) => {
+    sky.material.uniforms.ct.value = t * 0.14
     sky.material.uniforms.dawn.value = dawn; sky.material.uniforms.tt.value = t; sky.material.uniforms.sun.value.copy(dir)
     sun.position.copy(dir).multiplyScalar(70); sun.intensity = lerp(1.5, 4.2, dawn); sun.color.set(0x8fb0e0).lerp(new THREE.Color(0xffd9ad), dawn)
     hemi.intensity = lerp(0.8, 1.5, dawn); s.fog.color.set(0x0a1626).lerp(new THREE.Color(0xe0a068), dawn)
@@ -88,7 +91,7 @@ const sprite = (color, size) => { const m = new THREE.Sprite(new THREE.SpriteMat
 
 // ── 1: Hicaz ──
 const D1 = await dem(F.dem.wide), A = stage(0.012)
-const T1 = terrain(D1, { size: 60, exag: 5.5, seg: 1500, sea: true, rough: [3.2, 0.1], tint: [[0, '#b99263'], [300, '#a87c4e'], [800, '#8a6241'], [1400, '#6d4c37'], [2200, '#59443a'], [3000, '#8b7a6b']] })
+const T1 = terrain(D1, { size: 70, exag: 5.5, seg: 1650, sea: true, rough: [3.2, 0.1], tint: [[0, '#b99263'], [300, '#a87c4e'], [800, '#8a6241'], [1400, '#6d4c37'], [2200, '#59443a'], [3000, '#8b7a6b']] })
 A.s.add(T1.mesh)
 const pl = Object.fromEntries(F.places.map((p) => [p.id, { ...p, v: T1.pos(p.at[0], p.at[1], 0.12) }]))
 function road(a, b, bend, color) {
@@ -103,31 +106,65 @@ const beams = Object.fromEntries(Object.values(pl).map((p) => { const b = sprite
 
 // ── 2: Bədr düzü ──
 const D2 = await dem(F.dem.near), B = stage(0.014)
-const T2 = terrain(D2, { size: 60, exag: 2.6, seg: 900, rough: [1.6, 0.22], tint: [[0, '#b58d5e'], [120, '#c19a69'], [240, '#94694a'], [600, '#634634'], [1200, '#57453c']] })
+const T2 = terrain(D2, { size: 90, exag: 2.6, seg: 1200, rough: [1.6, 0.22], tint: [[0, '#b58d5e'], [120, '#c19a69'], [240, '#94694a'], [600, '#634634'], [1200, '#57453c']] })
 B.s.add(T2.mesh)
 const C = T2.pos(F.dem.center[0], F.dem.center[1])
-function host(n, color, cx, cz, sx, sz, size) {
-  const p = new Float32Array(n * 3), home = []
-  for (let i = 0; i < n; i++) home.push([cx + (rnd() - 0.5) * sx + (rnd() - 0.5) * sx * 0.2, cz + (rnd() - 0.5) * sz, rnd() * 6.28])
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3))
-  const m = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowTex, color, size, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.frustumCulled = false; B.s.add(m)
-  return { m, set: (dx, k, t, bright = 1) => { home.forEach(([x, z, f], i) => { const X = C.x + x + dx, Z = C.z + z; p.set([X, T2.ground(X, Z) + 0.16 + Math.sin(t * 2 + f) * 0.015, Z], i * 3) }); geo.attributes.position.needsUpdate = true; geo.setDrawRange(0, Math.floor(n * clamp(k))); m.material.opacity = bright } }
+{
+  const N = 12000, m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xb08a62, roughness: 1 }), N), o = new THREE.Object3D()
+  for (let i = 0; i < N; i++) { const x = C.x + (rnd() - 0.5) * 56, z = C.z + (rnd() - 0.5) * 56, r = 0.02 + rnd() ** 5 * 0.1; o.position.set(x, T2.ground(x, z) + r * 0.3, z); o.scale.set(r * (0.7 + rnd()), r * (0.5 + rnd() * 0.6), r); o.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3); o.updateMatrix(); m.setMatrixAt(i, o.matrix) }
+  m.castShadow = m.receiveShadow = true; B.s.add(m)
 }
-const L = host(F.hosts[0], 0xffd77e, V ? -2.9 : -5.2, V ? 1 : 0, 2, V ? 6 : 6.5, 0.4), Q = host(F.hosts[1], 0xe0603c, V ? 3.1 : 6.2, V ? -0.5 : 0, V ? 3 : 5, V ? 13 : 12, 0.34)
+const pts = (n, size, color) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const m = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowTex, color, size, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.frustumCulled = false; B.s.add(m); return m }
+// İşıq dəstəsi: hər nöqtənin yeri yalnız t-dən asılıdır, ona görə iz = keçmiş yerlərə çəkilən xətt
+function host(n, color, cx, cz, sx, sz, size, move) {
+  const home = Array.from({ length: n }, () => [cx + (rnd() - 0.5) * sx * 1.2, cz + (rnd() - 0.5) * sz, rnd() * 6.28, rnd()])
+  const m = pts(n, size, color), tail = new THREE.BufferGeometry(), col = new Float32Array(n * 6), c = new THREE.Color(color)
+  for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 6)
+  tail.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); tail.setAttribute('color', new THREE.BufferAttribute(col, 3))
+  const ln = new THREE.LineSegments(tail, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); ln.frustumCulled = false; B.s.add(ln)
+  const lamp = new THREE.PointLight(color, 1, 14, 1.6); B.s.add(lamp)
+  const pos = (i, t, o, a) => { const [x, z, f, r] = home[i], [dx, spread, lift] = move(t, r, z), X = C.x + x + dx + Math.sin(z * 1.1 + t * 2.4) * 0.18, Z = C.z + z * (1 + spread) + Math.sin(t * 1.7 + f) * 0.07; a[o] = X; a[o + 1] = T2.ground(X, Z) + 0.17 + Math.abs(Math.sin(t * 6 + f)) * 0.07 + lift; a[o + 2] = Z }
+  return (t, bright) => {
+    const p = m.geometry.attributes.position, q = tail.attributes.position
+    for (let i = 0; i < n; i++) { pos(i, t, i * 3, p.array); pos(i, t, i * 6, q.array); pos(i, t - 0.3, i * 6 + 3, q.array) }
+    p.needsUpdate = q.needsUpdate = true; m.material.opacity = bright; ln.material.opacity = bright * 0.75; m.visible = ln.visible = bright > 0.01
+    const X = C.x + cx + move(t, 0.5, 0)[0]; lamp.position.set(X, T2.ground(X, C.z + cz) + 1.6, C.z + cz); lamp.intensity = 8 * bright
+  }
+}
+const S = F.time, LX = V ? -3 : -5, QX = V ? 3.3 : 6
+const L = host(F.hosts[0], 0xffd77e, LX, 0, 2.2, 6, 0.27, (t, r, z) => [-5 * (1 - ss(S.plain - 0.6, S.host2, t)) * (t > S.map ? 1 : 0) + (V ? 1.6 : 3.4) * ss(S.host2, S.clash, t) + (V ? 3 : 6) * ss(S.clash, S.crit, t) * (0.7 + r * 0.6), 0.12 * ss(S.clash, S.crit, t), (0.5 + r * 7) * ss(S.up + 0.6, S.map + 2, t) * (t < S.map ? 1 : 0) + z * 0])
+const Q = host(F.hosts[1], 0xff5a30, QX, 0, V ? 3.4 : 5, 13, 0.24, (t, r) => [(t > S.map ? 7 * (1 - ss(S.plain, S.clash - 0.3, t)) : 0) + 16 * ss(S.clash + 0.35, S.crit + 0.6, t) * (0.4 + r), 0.9 * ss(S.clash + 0.35, S.crit, t) * r, 0])
+const ring = pts(2600, 0.26, 0xffc870), ringA = Array.from({ length: 2600 }, () => [rnd() * 6.2832, rnd() ** 2, rnd()])
 const flare = sprite(0xffe6b0, 1); B.s.add(flare)
-const dust = (() => { const n = 900, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) p.set([C.x + (rnd() - 0.5) * 34, C.y + rnd() * 7, C.z + (rnd() - 0.5) * 34], i * 3); const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowTex, color: 0xffd9a0, size: 0.07, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); B.s.add(m); return m })()
+const DN = 1600, dust = pts(DN, 0.09, 0xffd9a0), dustA = Array.from({ length: DN }, () => [rnd(), rnd(), rnd(), rnd()])
 
 // ── Kamera ──
 const cam = new THREE.PerspectiveCamera(V ? 52 : 38, W / H, 0.05, 900)
-const keys = (ks, t) => { let i = 0; while (i < ks.length - 2 && t > ks[i + 1][0]) i++; const a = ks[i], b = ks[i + 1], k = ss(a[0], b[0], t); return [a[1].clone().lerp(b[1], k), a[2].clone().lerp(b[2], k)] }
 const at = (v, x, y, z) => v.clone().add(new THREE.Vector3(x, y, z))
-const M = pl.madinah.v, Bd = pl.badr.v, K = pl.makkah.v, S = F.time
-const mid = K.clone().add(M).multiplyScalar(0.5)
-const wide = [[0, at(M, 7, 4.4, -7.5), at(M, 0, 0.6, 0)], [S.fly, at(M, 4.2, 2.6, -4.2), at(M, -1, 0.3, 1)], [S.arrive, at(Bd, 2.6, 2.1, -3.2), at(Bd, 0, 0.2, 0)], [S.rise, at(mid, V ? 3 : 2, V ? 27 : 43, V ? 15 : 12), at(mid, -0.5, 0, V ? 0.5 : 0)], [S.near, at(Bd, 0.6, 5, 5), at(Bd, 0, 0, 0)]]
-const near = [[S.near, at(C, V ? -9 : -13, 12, 20), at(C, V ? -0.5 : -2, 0, 0)], [S.meet, at(C, -2, V ? 15 : 8.5, V ? 19 : 17), at(C, V ? 0.1 : 0.5, 0, V ? -1 : 0)], [S.verse, at(C, 1, V ? 9.5 : 6, V ? 17 : 15), at(C, 0, 1.4, 0)], [S.end, at(C, 3, 5, 15), at(C, 1, 6.5, -6)], [S.total, at(C, 4, 4.6, 14), at(C, 2, 8, -8)]]
+const M = pl.madinah.v, Bd = pl.badr.v, K = pl.makkah.v, mid = K.clone().add(M).multiplyScalar(0.5)
+const mix3 = (a, b, k) => a.map((x, i) => lerp(x, b[i], k))
+const near = (a, b, k) => { const [px, py, pz, lx, ly, lz] = mix3(a, b, k), p = at(C, px, 0, pz); p.y = Math.max(C.y + py, T2.ground(p.x, p.z) + 0.75); return [p, at(C, lx, ly, lz)] }
+// Planlar: kəskin keçid, hər planda daim hərəkət. [başlanğıc, son, kamera(k, t), işıq, günəş, linza]
+const FRONT = [-0.3, 0.16, -1], SIDE = [-0.95, 0.45, -0.5]
+const shots = [
+  [0, S.badr, (k) => near([V ? 1.5 : 3, 1.8, 25, 0, 2.4, 0], [V ? -0.4 : -1, 2.6, 11, 0, 1.6, -6], k ** 0.8), 0.75, FRONT, [66, 48]],
+  [S.badr, S.few, (k) => near([V ? 7 : 12, 15, 9, 0, 0, 0], [V ? 3 : 6, 6.5, 12, -1, 0.4, 0], 1 - (1 - k) ** 2.4), 0.85, SIDE, [60, 46]],
+  [S.few, S.up, (k) => { const a = lerp(2.5, 0.95, k), r = lerp(V ? 8.5 : 7.5, V ? 7 : 6, k); return near([LX + Math.cos(a) * r, 2.6, Math.sin(a) * r, LX + 1.6, 0.7, -0.4], [LX + Math.cos(a) * r, 2, Math.sin(a) * r, LX + 1.8, 0.9, -0.4], k) }, 0.7, FRONT, [52, 46]],
+  [S.up, S.map, (k) => near([LX - 1, 1.7, 9, LX + 1, 1.4, 0], [0, 6, 15, 0.5, 9.5, -8], ss(0, 1, k)), (k) => lerp(0.7, 0, ss(0.05, 0.7, k)), FRONT, [54, 58]],
+  [S.map, S.plain, (k) => { const top = [at(mid, V ? 3 : 7, V ? 27 : 43, V ? 15 : 12), at(mid, V ? -0.5 : 6, 0, V ? 0.5 : -0.4)], a = [at(M, 5, 2.4, -4), at(M, -1, 0.3, 1)], b = [at(Bd, 0.3, 2.2, 2.6), Bd.clone()], j = k < 0.8 ? ss(0, 0.45, k) : 1, e = ss(0.8, 1, k); return [0, 1].map((i) => a[i].clone().lerp(top[i], j).lerp(b[i], e)) }, 0.9, [0.9, 0.5, 0.75], [V ? 52 : 45, V ? 52 : 45]],
+  [S.plain, S.host2, (k) => near([LX - 5.5, 1.5, V ? 7.5 : 5.5, LX - 0.5, 0.8, 0], [LX + 4, 1.9, V ? 8.5 : 6.5, LX + 1, 0.8, 0], k), 0.9, FRONT, [50, 50]],
+  [S.host2, S.clash, (k) => near([QX + 7, 2, V ? 11 : 9, QX + 3, 0.8, -1], [V ? 1.5 : 1, 6.5, V ? 16 : 14, V ? 0.6 : 1, 0.6, 0], ss(0, 1, k)), 0.95, SIDE, [54, 48]],
+  [S.clash, S.crit, (k) => { const a = lerp(1.95, 1.2, k), r = lerp(V ? 14 : 11, V ? 17 : 15, k); return near([Math.cos(a) * r, 4, Math.sin(a) * r, 0.6, 0.6, 0], [Math.cos(a) * r, 8.5, Math.sin(a) * r, 1.4, 0.4, 0], 1 - (1 - k) ** 2) }, 0.95, SIDE, [58, 50]],
+  [S.crit, S.total + 0.1, (k) => near([V ? 2 : 4, 1.7, 17, 1, 2.4, 0], [V ? 0 : -1, 5.4, 9, 0, 7.4, -10], ss(0, 1, k * 0.95)), (k) => lerp(0.55, 1, ss(0, 0.5, k)), FRONT, [56, 60]],
+]
 
 // ── Yazı ──
-const wrap = (words, font, max) => { g.font = font; const lines = [[]]; for (const w of words) { const l = lines.at(-1); if (l.length && g.measureText([...l, w].join(' ')).width > max) lines.push([w]); else l.push(w) } return lines }
+const wrap = (words, font, max) => { // sətirlər bərabər: say artmayana qədər daraldılır
+  let best = wrapTo(words, font, max); const n = best.length
+  for (let m = max * 0.96; n > 1 && m > max * 0.4; m *= 0.96) { const l = wrapTo(words, font, m); if (l.length > n) break; best = l }
+  return best
+}
+const wrapTo = (words, font, max) => { g.font = font; const lines = [[]]; for (const w of words) { const l = lines.at(-1); if (l.length && g.measureText([...l, w].join(' ')).width > max) lines.push([w]); else l.push(w) } return lines }
 function para(text, { y, size, font, color = '#fff', k = 1, op = 1, rtl = false, max = W * 0.84, lh = 1.32, anchor = 'mid' }) {
   if (op <= 0) return 0
   const f = `${size}px ${font}`, words = text.split(' '), lines = wrap(words, f, max); let n = 0, yy = anchor === 'top' ? y + size * lh / 2 : anchor === 'bot' ? y - (lines.length - 0.5) * size * lh : y - (lines.length - 1) * size * lh / 2
@@ -142,6 +179,36 @@ function para(text, { y, size, font, color = '#fff', k = 1, op = 1, rtl = false,
   }
   g.restore(); return lines.length * size * lh
 }
+// Ərəb ayəsi: hər söz tilavətdə oxunduğu anda yanır
+function karaoke(words, times, t, { y, size, op, max }) {
+  if (op <= 0) return
+  const font = `${size}px AQ`, lines = wrap(words, font, max), lh = size * 2.08; let n = 0, yy = y - (lines.length - 1) * lh / 2
+  g.save(); g.font = font; g.textBaseline = 'middle'; g.textAlign = 'center'; g.direction = 'rtl'; const sp = g.measureText(' ').width
+  for (const l of lines) {
+    const ws = l.map((w) => g.measureText(w).width); let x = W / 2 + (ws.reduce((a, b) => a + b, 0) + sp * (l.length - 1)) / 2
+    l.forEach((w, i) => {
+      const [a, b] = times[n++], on = ss(a - 0.12, a + 0.1, t), cur = on * (1 - ss(b, b + 0.35, t))
+      g.save(); g.translate(x - ws[i] / 2, yy); g.scale(1 + cur * 0.09, 1 + cur * 0.09); g.globalAlpha = op * lerp(0.42, 1, on); g.fillStyle = cur > 0.5 ? '#fffbe9' : on > 0.5 ? '#ffd98a' : '#fff'
+      g.shadowColor = cur > 0.05 ? `rgba(255,190,70,${cur})` : 'rgba(0,0,0,.9)'; g.shadowBlur = size * (cur > 0.05 ? 0.55 : 0.3); g.fillText(w, 0, 0); if (cur > 0.05) g.fillText(w, 0, 0); g.restore(); x -= ws[i] + sp
+    }); yy += lh
+  }
+  g.restore()
+}
+// Latın mətni: sözlər bir-bir sıçrayıb gəlir. items: [söz, görünmə anı, rəng]
+function pop(items, t, { y, size, op = 1, max = W * 0.86, dim = null, cx = W / 2 }) {
+  if (op <= 0) return
+  const font = `${size}px MS`, lines = wrap(items.map((x) => x[0]), font, max); let n = 0, yy = y - (lines.length - 1) * size * 1.26 / 2
+  g.save(); g.font = font; g.textBaseline = 'middle'; g.textAlign = 'center'; g.lineJoin = 'round'; const sp = g.measureText(' ').width
+  for (const l of lines) {
+    const ws = l.map((w) => g.measureText(w).width); let x = cx - (ws.reduce((a, b) => a + b, 0) + sp * (l.length - 1)) / 2
+    l.forEach((w, i) => {
+      const [, a, color, end] = items[n++], k = clamp((t - a) / 0.26), z = k < 1 ? 1 + 0.35 * (1 - k) * Math.cos(k * 4) : 1
+      if (k > 0) { g.save(); g.translate(x + ws[i] / 2, yy + (1 - k) * size * 0.4); g.scale(z, z); g.globalAlpha = op * Math.min(1, k * 1.6) * (dim && t > end ? lerp(1, dim, ss(end, end + 0.4, t)) : 1); g.strokeStyle = 'rgba(8,10,16,.78)'; g.lineWidth = size * 0.13; g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = size * 0.3; g.strokeText(w, 0, 0); g.fillStyle = color; g.fillText(w, 0, 0); g.restore() }
+      x += ws[i] + sp
+    }); yy += size * 1.26
+  }
+  g.restore()
+}
 function label(v, text, op, color = '#ffe9bd') {
   if (op <= 0) return
   const p = v.clone().project(cam); if (p.z > 1) return
@@ -150,50 +217,62 @@ function label(v, text, op, color = '#ffe9bd') {
 }
 const u = Math.min(W, H) / 1080
 const win = (t, a, b, f = 0.5) => ss(a, a + f, t) * (1 - ss(b - f, b, t))
-const shade = (y0, y1, a) => { const r = g.createLinearGradient(0, y0, 0, y1); r.addColorStop(0, 'rgba(4,10,16,0)'); r.addColorStop(1, `rgba(4,10,16,${a})`); g.fillStyle = r; g.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)) }
 
-window.draw = (t, q = 0.94) => {
-  const isNear = t >= S.near, dawn = isNear ? lerp(0.35, 1, ss(S.near, S.meet + 4, t)) * (1 - ss(S.verse - 1.2, S.verse + 3, t)) : ss(1.5, S.arrive, t) * 0.92
-  const dir = new THREE.Vector3(isNear ? -0.95 : 0.9, lerp(0.3, 0.5, dawn), isNear ? -0.5 : 0.75).normalize()
-  const st = isNear ? B : A; st.light(dawn, dir, t)
-  const [p, l] = keys(isNear ? near : wide, t)
-  if (!isNear) p.y = Math.max(p.y, T1.ground(p.x, p.z) + 0.9)
-  cam.position.copy(p).add(new THREE.Vector3(Math.sin(t * 0.7) * 0.04, Math.sin(t * 0.9) * 0.03, 0)); cam.lookAt(l); cam.updateMatrixWorld(); st.sky.position.copy(p)
-  if (!isNear) { const high = p.y > 7; r1.set(ss(S.fly - 0.5, S.arrive - 0.3, t), high); r2.set(ss(S.arrive + 0.5, S.rise - 1.2, t), high); for (const k in beams) beams[k].scale.setScalar(ss(S.fly - 1, S.fly, t) * (high ? 1.7 : 0.5) + 0.08 * Math.sin(t * 3 + beams[k].position.x) * ss(S.fly - 1, S.fly, t) + 0.001) } else {
-    const come = ss(S.near, S.meet + 3, t), vic = ss(S.verse, S.verse + 5, t)
-    L.set((V ? -1.2 : -3) * (1 - come) + vic * 1.2, ss(S.near + 0.4, S.near + 2.6, t) * 1.01, t, 0.95); Q.set((V ? 1.6 : 4.5) * (1 - come) + vic * 6, ss(S.meet - 0.6, S.meet + 2.2, t) * 1.01, t, 0.85 * (1 - vic * 0.92))
-    flare.position.set(C.x - 4, C.y + 1, C.z); flare.scale.setScalar(4 + vic * 14); flare.material.opacity = vic * 0.32
-    dust.position.x = Math.sin(t * 0.1) * 1.5; dust.position.y = Math.sin(t * 0.2) * 0.2
+const SUB = 4, SHUTTER = 0.5 / F.fps
+const small = new OffscreenCanvas(W / 6 | 0, H / 6 | 0), sg = small.getContext('2d')
+const shotAt = (t) => shots.find((x) => t < x[1]) || shots.at(-1)
+function world(t, sh, first) {
+  const [a, b, camera, li, sd, fov] = sh, k = clamp((t - a) / (b - a)), isNear = a !== S.map, st = isNear ? B : A
+  const [p, l] = camera(k, t); if (!isNear) p.y = Math.max(p.y, T1.ground(p.x, p.z) + 0.9)
+  const hit = Math.exp(-Math.max(0, t - S.clash) * 2.2) * (t >= S.clash ? 1 : 0), sk = (isNear ? 0.035 : 0) + hit * 0.22
+  cam.fov = lerp(fov[0], fov[1], ss(0, 1, k)) * (V ? 1.12 : 0.86); cam.updateProjectionMatrix()
+  cam.position.copy(p).add(new THREE.Vector3(Math.sin(t * 5.1) + Math.sin(t * 11.3) * 0.5, Math.sin(t * 6.3) + Math.sin(t * 13.7) * 0.5, 0).multiplyScalar(sk)); cam.lookAt(l); cam.rotateZ(Math.sin(t * 1.3) * (isNear ? 0.018 : 0)); cam.updateMatrixWorld(); st.sky.position.copy(p)
+  if (first) st.light(typeof li === 'function' ? li(k) : li, new THREE.Vector3(...sd).normalize(), t)
+  if (!isNear) {
+    const high = p.y > 7; r1.set(ss(0.02, 0.5, k), high); r2.set(ss(0.18, 0.66, k), high)
+    for (const id in beams) beams[id].scale.setScalar((high ? 1.7 : 0.6) * (1 + 0.16 * Math.sin(t * 7 + beams[id].position.x)))
+  } else {
+    L(t, 1); Q(t, t > S.crit ? 0 : t < S.map ? 0.9 * (1 - ss(S.up, S.up + 2, t)) : 0.9 * (1 - ss(S.clash + 0.5, S.crit - 0.4, t)))
+    const rk = (t - S.clash) / 1.9; ring.visible = rk > 0 && rk < 1
+    if (ring.visible) { const R = (1 - (1 - rk) ** 2) * 19, q = ring.geometry.attributes.position; ringA.forEach(([an, w, h], i) => { const X = C.x + Math.cos(an) * R * (1 - w * 0.22), Z = C.z + Math.sin(an) * R * (1 - w * 0.22); q.array.set([X, T2.ground(X, Z) + 0.15 + h * h * 1.3 * (1 - rk), Z], i * 3) }); q.needsUpdate = true; ring.material.opacity = (1 - rk) * 0.6 }
+    const rise = ss(S.up, S.map, t) * (t < S.map ? 1 : 0); flare.visible = rise > 0 || hit > 0.02; flare.position.set(C.x + (rise ? LX : 0), C.y + 1.2, C.z); flare.scale.setScalar(rise ? 6 + rise * 12 : 26); flare.material.opacity = rise ? rise * 0.3 : hit * 0.4
+    // küləklə axan toz: kameranın ətrafında dövr edir
+    const d = dust.geometry.attributes.position, wr = (x) => x - Math.floor(x)
+    dustA.forEach(([x, y, z, r], i) => { d.array.set([p.x + (wr(x + t * (0.07 + r * 0.06) - p.x / 24) - 0.5) * 24, p.y - 2.4 + wr(y + Math.sin(t * 0.8 + r * 9) * 0.04) * 6, p.z + (wr(z - p.z / 24) - 0.5) * 24], i * 3) }); d.needsUpdate = true; dust.material.opacity = 0.7
   }
-  renderer.render(st.s, cam); g.globalAlpha = 1; g.drawImage(renderer.domElement, 0, 0)
-  shade(H * 0.55, H, 0.6); shade(H * 0.2, 0, 0.4)
-  const low = H * (V ? 0.8 : 0.93), cs = u * (V ? 56 : 50)
-  // başlıq
-  const to = win(t, 0, S.fly, 0.7) + (t < 0.7 ? 1 - ss(0, 0.7, t) : 0)
-  para(F.titleAr, { y: H * (V ? 0.3 : 0.32), size: u * 170, font: 'AB', color: '#ffdf9e', op: to, rtl: true })
-  para(F.title, { y: H * (V ? 0.42 : 0.55), size: u * 92, font: 'MS', op: to, k: 1 })
-  para(F.sub, { y: H * (V ? 0.48 : 0.67), size: u * 42, font: 'MI', color: '#e9d9b8', op: to, k: 1 })
-  if (!isNear) for (const p of Object.values(pl)) label(p.v, p.name, p.id === 'madinah' ? win(t, S.fly, S.near - 0.4) : p.id === 'badr' ? win(t, S.arrive - 2.5, S.near - 0.4) : win(t, S.arrive + 1, S.near - 0.4))
-  if (!isNear) para(F.note, { y: H * (V ? 0.955 : 0.975), size: u * 24, font: 'MI', color: '#d8cdb8', op: win(t, S.fly, S.near) * 0.8, k: 1 })
-  if (isNear) { label(at(C, V ? -2.7 : -6, 1, -3.4).setY(T2.ground(C.x - (V ? 2.7 : 6), C.z - 3.4) + 0.3), F.hostNames[0], win(t, S.near + 1.6, S.verse), '#ffd77e'); label(at(C, V ? 2.7 : 6.6, 1, -7).setY(T2.ground(C.x + (V ? 2.7 : 6.6), C.z - 7) + 0.3), F.hostNames[1], win(t, S.meet + 1, S.verse), '#ff9d7a') }
-  for (const c of F.captions) para(c.text, { y: low, size: cs, font: 'MS', op: win(t, c.from, c.to, 0.35), k: clamp((t - c.from) / Math.min(2.2, (c.to - c.from) * 0.55)), anchor: 'bot' })
-  // ayə
-  const vo = win(t, S.verse, S.end, 0.6)
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = first
+  renderer.render(st.s, cam); return isNear
+}
+window.draw = (t, q = 0.93) => {
+  const sh = shotAt(t); let isNear
+  for (let i = 0; i < SUB; i++) { isNear = world(t + (i / SUB) * SHUTTER, sh, i === 0); g.globalAlpha = 1 / (i + 1); g.drawImage(renderer.domElement, 0, 0) }
+  // parıltı
+  sg.filter = 'brightness(.7) contrast(2.3) blur(7px)'; sg.drawImage(out, 0, 0, small.width, small.height); sg.filter = 'none'
+  g.globalAlpha = 0.3; g.globalCompositeOperation = 'lighter'; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1
+  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.hypot(W, H) * 0.55); vg.addColorStop(0, 'rgba(5,8,14,0)'); vg.addColorStop(1, 'rgba(5,8,14,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H)
+  // ayə — ilk kadrdan
+  const vt = t - S.audio, vo = 1 - ss(S.map - 0.25, S.map, t)
   if (vo > 0) {
-    g.fillStyle = `rgba(3,14,22,${0.34 * vo})`; g.fillRect(0, 0, W, H); const ak = clamp((t - S.verse - 0.3) / (F.verse.sec * 0.8))
-    para(F.verse.ar, { y: H * (V ? 0.36 : 0.36), size: u * (V ? 84 : 80), font: 'AQ', color: '#ffe3a6', op: vo, rtl: true, k: ak * 1.6, lh: 1.95 })
-    para(F.verse.tr, { y: H * (V ? 0.62 : 0.68), size: u * 46, font: 'MI', op: vo, k: clamp((t - S.verse - 1) / (F.verse.sec * 0.7)) })
-    para(F.verse.ref, { y: H * (V ? 0.75 : 0.85), size: u * 34, font: 'MS', color: '#ffd98a', op: vo * ss(S.verse + 2, S.verse + 3, t), k: 1 })
+    const r = g.createLinearGradient(0, 0, 0, H); for (const [p, a] of V ? [[0.12, 0], [0.3, 0.5], [0.66, 0.5], [0.8, 0]] : [[0, 0.25], [0.3, 0.45], [0.85, 0.5], [1, 0.4]]) r.addColorStop(p, `rgba(5,9,18,${a * vo})`); g.fillStyle = r; g.fillRect(0, 0, W, H)
+    karaoke(F.verse.words, F.verse.times, vt, { y: H * (V ? 0.315 : 0.29), size: u * (V ? 98 : 84), op: vo, max: W * (V ? 0.88 : 0.94) })
+    const items = F.verse.phrases.flatMap(({ text, from, to }) => { const ws = text.split(' '), step = Math.min(0.2, (to - from) * 0.6 / ws.length); return ws.map((w, i) => [w, from + i * step, vt < to ? '#ffe08f' : '#fff', to]) })
+    pop(items, vt, { y: H * (V ? 0.615 : 0.66), size: u * (V ? 66 : 62), op: vo, max: W * (V ? 0.84 : 0.74), dim: 0.82 })
+    para(F.verse.ref, { y: H * (V ? 0.75 : 0.89), size: u * 34, font: 'MS', color: '#ffd98a', op: vo, k: 1 })
   }
-  // son
-  const eo = ss(S.outro, S.outro + 0.8, t)
+  if (!isNear) { for (const p of Object.values(pl)) label(p.v, p.name, win(t, S.map + (p.id === 'makkah' ? 1.2 : 0.3), S.plain - 0.5, 0.25)); para(F.note, { y: H * (V ? 0.145 : 0.965), size: u * 25, font: 'MI', color: '#e6dcc8', op: win(t, S.map, S.plain, 0.3) * 0.85, k: 1 }) }
+  for (const c of F.captions) if (t >= c.from && t < c.to) {
+    const ws = c.text.split(' '), step = Math.min(0.17, (c.to - c.from) * 0.5 / ws.length)
+    pop(ws.map((w, i) => [w, c.from + i * step, F.hot.includes(w.replace(/[^A-Za-z]/g, '')) ? '#ffd166' : '#fff']), t, { y: H * (V ? (isNear ? 0.69 : 0.6) : isNear ? 0.84 : 0.5), size: u * (V ? 72 : 66), op: 1 - ss(c.to - 0.15, c.to, t), max: W * (V ? 0.84 : isNear ? 0.76 : 0.44), cx: V || isNear ? W / 2 : W * 0.72 })
+  }
+  const eo = ss(S.outro, S.outro + 0.4, t)
   if (eo > 0) {
-    g.fillStyle = `rgba(4,14,16,${0.3 * eo})`; g.fillRect(0, 0, W, H)
-    para(F.brand, { y: H * 0.42, size: u * 96, font: 'MS', color: '#ffdf9e', op: eo, k: 1 }); para(F.url, { y: H * 0.42 + 90 * u, size: u * 40, font: 'MI', op: eo, k: 1 })
-    para(F.sources, { y: H * (V ? 0.62 : 0.72), size: u * 32, font: 'MI', color: '#e9d9b8', op: eo, k: 1 }); para(F.credit, { y: H * (V ? 0.7 : 0.88), size: u * 24, font: 'MI', color: '#b9b2a2', op: eo, k: 1 })
-  } else para(F.brand, { y: H * 0.05, size: u * 34, font: 'MS', color: '#ffe9bd', op: 0.8 * (V ? 1 : 1 - win(t, S.arrive, S.near, 0.4)), k: 1 })
-  const dip = Math.max(1 - ss(0, 0.5, t) * 1, 1 - Math.min(1, Math.abs(t - S.near) / 0.55), ss(S.total - 0.6, S.total, t))
-  if (dip > 0) { g.fillStyle = `rgba(4,8,12,${t < 0.5 ? dip * 0.5 : dip})`; g.fillRect(0, 0, W, H) }
+    g.fillStyle = `rgba(6,10,20,${0.45 * eo})`; g.fillRect(0, 0, W, H)
+    pop([[F.brand, S.outro, '#ffdf9e']], t, { y: H * 0.42, size: u * 118 }); para(F.url, { y: H * 0.42 + 104 * u, size: u * 42, font: 'MI', op: eo, k: 1 })
+    para(F.sources, { y: H * (V ? 0.6 : 0.7), size: u * 32, font: 'MI', color: '#f0e2c4', op: eo, k: 1 }); para(F.credit, { y: H * (V ? 0.68 : 0.86), size: u * 25, font: 'MI', color: '#d2cab9', op: eo, k: 1 })
+  } else para(F.head, { y: H * (V ? 0.12 : 0.065), size: u * 38, font: 'MS', color: '#ffe9bd', op: 0.92 * (isNear || V ? 1 : 0), k: 1 })
+  // keçid parıltısı
+  const fl = Math.max(...shots.slice(1).map((x) => (t >= x[0] ? Math.exp(-(t - x[0]) * 14) * (x[0] === S.clash ? 0.6 : 0.22) : 0)))
+  if (fl > 0.01) { g.fillStyle = `rgba(255,236,200,${fl})`; g.fillRect(0, 0, W, H) }
   return out.toDataURL('image/jpeg', q)
 }
 window.ready = true

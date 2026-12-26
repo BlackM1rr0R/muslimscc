@@ -4,22 +4,27 @@ import { SEERAH_FILMS } from '../../scripts/film/films.mjs'
 import * as seerah from '../../src/data/seerah.js'
 
 const events = Object.values(seerah).find((v) => Array.isArray(v) && v.some?.((e) => e?.id === 'badr' && e.text))
-const ayah = (ed, s, a) => JSON.parse(fs.readFileSync(`seo-data/quran/${ed}.json`, 'utf8')).ayahs[s - 1][a - 1]
+const film = async () => { const f = await SEERAH_FILMS.badr('en'); f.plan(); return f }
 
-describe('animasiyalı siyər filmi: Bədr', () => {
+describe('animasiyalı siyər filmi: Bədr (en)', () => {
   it('altyazılar saytın mətninin özüdür (söz dəyişmir)', async () => {
-    const f = await SEERAH_FILMS.badr('az')
-    expect(f.parts.join(' ')).toBe(events.find((e) => e.id === 'badr').text.az)
+    expect((await film()).parts.join(' ')).toBe(events.find((e) => e.id === 'badr').text.en)
   })
-  it('ayə və tərcümə verbatimdir', async () => {
-    const { verse } = await SEERAH_FILMS.badr('az')
-    expect(verse.ar).toBe(ayah('quran-uthmani', 3, 123))
-    expect(verse.tr).toBe(ayah('az.mammadaliyev', 3, 123))
+  it('ayə verbatimdir, tərcümə Saheeh International nəşridir', async () => {
+    const { verse } = await film()
+    expect(verse.words.join(' ')).toBe(JSON.parse(fs.readFileSync('seo-data/quran/quran-uthmani.json', 'utf8')).ayahs[2][122])
+    expect(verse.tr).toBe('And already had Allah given you victory at [the battle of] Badr while you were few in number. Then fear Allah; perhaps you will be grateful.')
   })
-  it('altyazı ayənin üstünə düşmür, film Short həddindədir', async () => {
-    const f = await SEERAH_FILMS.badr('az'); f.plan(14.4)
-    expect(f.captions).toHaveLength(f.parts.length)
-    for (const c of f.captions) expect(c.to <= f.time.verse || c.from >= f.time.end).toBe(true)
-    expect(f.time.total).toBeLessThan(60)
+  it('hər ərəb sözünün öz vaxtı var, vaxtlar artandır', async () => {
+    const { words, times } = (await film()).verse
+    expect(times).toHaveLength(words.length)
+    times.forEach(([a, b], i) => { expect(b).toBeGreaterThan(a); if (i) expect(a).toBeGreaterThanOrEqual(times[i - 1][1]) })
+  })
+  it('ayə ilk saniyədə başlayır, altyazı onun üstünə düşmür, film qısadır', async () => {
+    const { time, captions, verse, parts } = await film()
+    expect(time.audio + verse.times[0][0]).toBeLessThan(0.5)
+    expect(captions).toHaveLength(parts.length)
+    for (const c of captions) expect(c.from).toBeGreaterThan(time.audio + verse.times.at(-1)[1])
+    expect(time.total).toBeLessThan(40)
   })
 })
