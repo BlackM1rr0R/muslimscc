@@ -105,8 +105,7 @@ function render() {
   run(() => {
     root.render(
       <React.StrictMode>
-        {/* v7 davranışını indidən qəbul edirik — konsoldakı "future flag" xəbərdarlıqları çıxmır */}
-        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <BrowserRouter>
           <App />
         </BrowserRouter>
       </React.StrictMode>
