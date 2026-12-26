@@ -35,6 +35,10 @@ OFFSITE_CONF="${OFFSITE_CONF:-$PWD/offsite.env}"
 STAMP=$(date -u +%Y%m%d)
 OUT="$DIR/muslims-$STAMP.db.gz"
 TMP="$OUT.part"
+# Yerli nüsxələri diskdə age ilə şifrələ: açıq açar(lar) backup-age.pub-da (sətir-sətir). Varsa .db.gz.age
+# saxlanır, açıq .db.gz qalmır. Açmaq (bərpa/--verify) üçün gizli açar AGE_KEY-də (sahibin seçimi ilə serverdə, 600).
+LOCAL_AGE_RECIP="${LOCAL_AGE_RECIP:-$PWD/backup-age.pub}"
+AGE_KEY="${AGE_KEY:-$PWD/backup-age.key}"
 
 log() { echo "[backup $(date -u +%H:%M:%S)] $*"; logger -t muslimscc-backup "$*" 2>/dev/null || true; }
 
@@ -44,13 +48,22 @@ umask 077
 #    integrity_check + sxem versiyası + tətbiqin öz openDb-si (WAL, miqrasiya) — HAMISI SURƏTDƏ.
 #    Canlı bazaya və işləyən konteynerlərə toxunmur. Ayda bir dəfə işlətmək tövsiyə olunur.
 if [ "${1:-}" = "--verify" ]; then
-  F="${2:-$(ls -1t "$DIR"/muslims-*.db.gz 2>/dev/null | head -n 1)}"
+  F="${2:-$(ls -1t "$DIR"/muslims-*.db.gz "$DIR"/muslims-*.db.gz.age 2>/dev/null | head -n 1)}"
   [ -n "$F" ] && [ -f "$F" ] || { log "XƏTA: yoxlanacaq arxiv tapılmadı"; exit 1; }
   IMG="${IMAGE_PREFIX:-muslimscc}-api:$(cat .current_tag)"
   W=$(mktemp -d /tmp/mcc-restore-check.XXXXXX)
   trap 'rm -rf "$W"' EXIT INT TERM
-  gzip -t "$F" || { log "XƏTA: $F gzip kimi pozuqdur"; exit 1; }
-  gunzip -c "$F" > "$W/muslims.db"
+  # Şifrəli arxiv (.age) — əvvəl gizli açarla aç, sonra gunzip; adi .db.gz — birbaşa gunzip
+  case "$F" in
+    *.age)
+      [ -f "$AGE_KEY" ] || { log "XƏTA: şifrəli arxiv üçün gizli açar yoxdur ($AGE_KEY)"; exit 1; }
+      command -v age >/dev/null 2>&1 || { log "XƏTA: age quraşdırılmayıb"; exit 1; }
+      age -d -i "$AGE_KEY" "$F" 2>/dev/null | gunzip -c > "$W/muslims.db" \
+        || { log "XƏTA: $F açılmadı (gizli açar və ya gzip)"; exit 1; } ;;
+    *)
+      gzip -t "$F" || { log "XƏTA: $F gzip kimi pozuqdur"; exit 1; }
+      gunzip -c "$F" > "$W/muslims.db" ;;
+  esac
   if docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true \
       --user 0 --tmpfs /tmp -v "$W:/r" --entrypoint node "$IMG" - <<'JS'
 const { DatabaseSync } = require('node:sqlite')
@@ -174,7 +187,22 @@ if docker compose exec -T api grep -q -- '--record' scripts/backup-db.js </dev/n
     || log "xəbərdarlıq: panel üçün vəziyyət yazılmadı"
 fi
 
-# Köhnələri sil (yalnız bizim ad formatımız)
-find "$DIR" -maxdepth 1 -type f -name 'muslims-*.db.gz' -mtime +"$KEEP_DAYS" -print -delete | while read -r f; do log "silindi: $f"; done
+# ── Yerli nüsxəni diskdə şifrələ (age açıq açar varsa). Off-site və panel qeydi ARTIQ açıq $OUT ilə işləyib;
+#    indi açıq .db.gz-i şifrəli .db.gz.age ilə əvəz edirik ki, diskdə açıq surət qalmasın.
+if [ -s "$LOCAL_AGE_RECIP" ]; then
+  command -v age >/dev/null 2>&1 || { log "XƏTA: yerli şifrələmə üçün age quraşdırılmayıb"; exit 1; }
+  set --
+  while IFS= read -r k; do case "$k" in age1*) set -- "$@" -r "$k" ;; esac; done < "$LOCAL_AGE_RECIP"
+  [ "$#" -ge 1 ] || { log "XƏTA: $LOCAL_AGE_RECIP-də açıq açar yoxdur"; exit 1; }
+  if age "$@" -o "$OUT.age.part" "$OUT"; then
+    mv "$OUT.age.part" "$OUT.age"; rm -f "$OUT"; OUT="$OUT.age"
+    log "yerli şifrələmə OK: $(basename "$OUT")"
+  else
+    rm -f "$OUT.age.part"; log "XƏTA: yerli şifrələmə alınmadı (açıq nüsxə qalır)"; exit 1
+  fi
+fi
+
+# Köhnələri sil (yalnız bizim ad formatımız — açıq və şifrəli)
+find "$DIR" -maxdepth 1 -type f \( -name 'muslims-*.db.gz' -o -name 'muslims-*.db.gz.age' \) -mtime +"$KEEP_DAYS" -print -delete | while read -r f; do log "silindi: $f"; done
 find "$DIR" -maxdepth 1 -type f -name '.offsite-*.part' -mmin +60 -delete 2>/dev/null || true
 exit "$OFFSITE_RC"
