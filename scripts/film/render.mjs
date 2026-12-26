@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// ═══════════════════════════════════════════════════════
+// Animasiyalı siyər filmi (YouTube Short 1080×1920 və ya video 1920×1080)
+//   node scripts/film/render.mjs --out bedr.mp4 [--id badr] [--lang az] [--wide] [--work <qovluq>] [--ffmpeg <yol>] [--stills 2,10,…]
+// Mətn: src/data/seerah.js (olduğu kimi, yalnız altyazı parçalarına bölünür), ayə: seo-data/quran (Uthmani + nəşr olunmuş
+// tərcümə). YENİ DİNİ MƏTN YAZILMIR. Canlı varlıq təsviri və musiqi yoxdur: külək səsi + ayənin tilavəti (ig-reel ilə eyni mənbə).
+// Relyef: AWS Terrain Tiles (Mapzen; SRTM və b.) — mənbə son kadrda yazılır.
+// ═══════════════════════════════════════════════════════
+/* global window */
+import fs from 'node:fs'
+import path from 'node:path'
+import http from 'node:http'
+import { spawn, spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+import { chromium } from '@playwright/test'
+import { SEERAH_FILMS } from './films.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
+const REEL = createRequire(import.meta.url)(path.join(ROOT, 'server/instagramReel.js'))
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]) }
+const lang = arg('lang', 'az'), wide = arg('wide', false), ff = arg('ffmpeg', process.env.FFMPEG_PATH || 'ffmpeg'), work = path.resolve(arg('work', 'film-work')), out = path.resolve(arg('out', 'film.mp4')), FPS = 30
+fs.mkdirSync(path.join(work, 'tiles'), { recursive: true })
+const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await fetch(u); if (!r.ok) throw new Error(`${u} ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())) }
+
+const film = await SEERAH_FILMS[arg('id', 'badr')](lang)
+for (const d of [film.dem.wide, film.dem.near]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))
+const mp3 = path.join(work, `${film.verse.s}-${film.verse.a}.mp3`)
+for (const u of REEL.audioUrls(film.verse.s, film.verse.a)) { try { await get(u, mp3); break } catch { /* növbəti ünvan */ } }
+const dur = /Duration: (\d+):(\d+):([\d.]+)/.exec(spawnSync(ff, ['-i', mp3]).stderr.toString())
+film.verse.sec = +dur[1] * 3600 + +dur[2] * 60 + +dur[3]
+film.plan(film.verse.sec)
+Object.assign(film, wide ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
+
+const files = { '/': 'film.html', '/film.js': 'film.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
+const srv = http.createServer((q, r) => {
+  const u = q.url.split('?')[0]
+  if (u === '/film.json') return r.end(JSON.stringify(film))
+  const f = files[u] ? path.join(HERE, files[u]) : u.startsWith('/three/') ? path.join(ROOT, 'node_modules', u) : u.startsWith('/fonts/') ? path.join(ROOT, 'server', u) : path.join(work, u)
+  fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[path.extname(f)] || 'application/octet-stream' }); r.end(b) })
+}).listen(0, '127.0.0.1')
+await new Promise((r) => srv.once('listening', r))
+const browser = await chromium.launch({ args: process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const open = async () => { const p = await browser.newPage(); p.on('pageerror', (e) => console.error('səhifə:', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.error('səhifə:', m.text()) }); await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => window.ready, null, { timeout: 90000 }); return p }
+const shot = async (p, t) => Buffer.from((await p.evaluate((x) => window.draw(x), t)).split(',')[1], 'base64')
+
+if (arg('stills')) {
+  const p = await open(); console.log(film.time)
+  for (const t of String(arg('stills')).split(',')) { const s = Date.now(); fs.writeFileSync(path.join(work, `still-${wide ? 'w-' : ''}${t}.jpg`), await shot(p, +t)); console.log(t, Date.now() - s, 'ms') }
+  await browser.close(); srv.close(); process.exit()
+}
+const total = Math.round(film.time.total * FPS), N = +arg('pages', 3), pages = await Promise.all(Array.from({ length: N }, open)), T = film.time
+const enc = spawn(ff, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0', '-i', mp3,
+  '-f', 'lavfi', '-t', String(T.total), '-i', 'anoisesrc=r=48000:c=brown:a=0.5:s=11',
+  '-filter_complex', `[2:a]highpass=f=90,lowpass=f=520,tremolo=f=0.13:d=0.55,volume='if(between(t,${T.verse - 0.5},${T.end}),0.10,0.26)':eval=frame,afade=t=in:d=2,afade=t=out:st=${T.total - 2}:d=2,pan=stereo|c0=c0|c1=c0[w];[1:a]aresample=48000,adelay=${Math.round((T.verse + 0.4) * 1000)}:all=1,aformat=channel_layouts=stereo[r];[w][r]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9[a]`,
+  '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', String(T.total), out], { stdio: ['pipe', 'inherit', 'inherit'] })
+const ended = new Promise((r) => enc.once('close', r)), t0 = Date.now()
+for (let f = 0; f < total; f += N) {
+  const bufs = await Promise.all(pages.map((p, i) => (f + i < total ? shot(p, (f + i) / FPS) : null)))
+  for (const b of bufs) if (b && !enc.stdin.write(b)) await new Promise((r) => enc.stdin.once('drain', r))
+}
+enc.stdin.end(); const code = await ended; await browser.close(); srv.close()
+if (code) { console.error('ffmpeg', code); process.exit(1) }
+console.log(`✓ ${out} — ${film.time.total.toFixed(1)} s, ${(fs.statSync(out).size / 1e6).toFixed(1)} MB, çəkiliş ${((Date.now() - t0) / 1000).toFixed(0)} s`)
+process.exit()
