@@ -1,0 +1,13 @@
+Copyright (c) 2026 Muslims.cc. All rights reserved.
+
+This source code is proprietary. Being able to view it does not grant a license.
+Without prior written permission from the owner you may not copy, clone for
+reuse, modify, distribute, host or sell it, in whole or in part, and you may not
+use it to train, fine-tune, evaluate or build datasets for machine-learning or
+AI systems.
+
+Third-party components, fonts, texts and data remain under their own licenses
+(see https://muslims.cc/licenses).
+
+Exception: the WordPress plugin built by scripts/build-wp-plugin.mjs is distributed
+under GPL-2.0-or-later, as stated in its own files.
