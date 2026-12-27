@@ -127,7 +127,12 @@ describe('deploy.sh — kəsintisiz deploy sərtləşdirmələri (2026-12-27 had
     // reap yalnız web və api üzərində işləyir
     const reap = sh.slice(sh.indexOf('reap_stale()'), sh.indexOf('# Hər iki xidməti'))
     expect(reap).toMatch(/for S in web api/)
-    expect(reap).not.toMatch(/edge/)
+    expect(reap).not.toMatch(/\bedge\b/)
+    // TAG sətri YOX, image ID müqayisə olunur (dəyişməyən api/web konteyneri silinməsin)
+    expect(reap).toMatch(/docker image inspect -f '\{\{\.Id\}\}'/)
+    expect(reap).toMatch(/\{\{\.Image\}\}/)
+    // keeper qarantisi: hədəf-image konteyner yoxdursa heç nə silinmir (sıfıra enmə qarşısı)
+    expect(reap).toMatch(/\[ -n "\$keep" \] \|\| continue/)
   })
 })
 

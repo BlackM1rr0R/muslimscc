@@ -263,12 +263,22 @@ stop_deferred() {
 # edge onların arasında növbə ilə paylayırdı → asset-hash uyğunsuzluğu → istifadəçidə boş/skelet səhifə.
 # Blue/green pəncərəsi bu vaxta qədər bağlanır (köhnə artıq dayandırılıb), ona görə hər xidmətdən
 # düz bir dənə (cari TAG) qalır; başqa tag-lı hər hansı qalıq silinir. Heç vaxt sıfıra endirmir.
+#   TAG sətri YOX, image ID müqayisə edilir: api/web image-i dəyişməyəndə deploy köhnə-tag
+#   konteyneri qəsdən saxlayır ("image dəyişməyib — yenidən başladılmır"), amma onun bitləri
+#   hədəflə eynidir → ID eyni → SAXLANILIR. Yalnız həqiqətən fərqli build-li (fərqli ID) qalıqlar
+#   silinir. "keeper" qarantisi: hədəf ID-li konteyner yoxdursa heç nə silinmir (2026-12-28: tag
+#   müqayisəsi api dəyişməyəndə yeganə api konteynerini silib sıfıra endirmişdi → bütün /api 504).
 reap_stale() {
   for S in web api; do
-    for c in $(dc ps -q "$S" 2>/dev/null); do
-      ci=$(docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null || true)
-      if [ "$ci" = "$P-$S:$TAG" ]; then continue; fi
-      log "köhnə nəsil silinir: $(docker inspect -f '{{.Name}}' "$c" 2>/dev/null | tr -d /) ($ci)"
+    want=$(docker image inspect -f '{{.Id}}' "$P-$S:$TAG" 2>/dev/null || true)
+    [ -n "$want" ] || continue
+    ids=$(dc ps -q "$S" 2>/dev/null)
+    keep=""
+    for c in $ids; do [ "$(docker inspect -f '{{.Image}}' "$c" 2>/dev/null)" = "$want" ] && keep=1; done
+    [ -n "$keep" ] || continue   # hədəf-image konteyner yoxdur → saxla (sıfıra endirmə)
+    for c in $ids; do
+      [ "$(docker inspect -f '{{.Image}}' "$c" 2>/dev/null)" = "$want" ] && continue
+      log "köhnə nəsil silinir: $(docker inspect -f '{{.Name}}' "$c" 2>/dev/null | tr -d /) ($(docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null))"
       docker rm -f "$c" >/dev/null 2>&1 || true
     done
   done
