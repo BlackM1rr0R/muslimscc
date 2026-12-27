@@ -81,6 +81,49 @@ describe('nginx → api', () => {
   })
 })
 
+describe('deploy.sh — kəsintisiz deploy sərtləşdirmələri (2026-12-27 hadisələri)', () => {
+  const sh = read('infra/deploy.sh')
+
+  it('image yükləməzdən əvvəl pre-flight disk yoxlaması var', () => {
+    // "no space left on device" hadisəsi: docker load-dan ƏVVƏL boş yer yoxlanmalıdır
+    expect(sh).toMatch(/MIN_FREE_KB/)
+    const load = sh.slice(sh.indexOf('load_images()'), sh.indexOf('topo_change()'))
+    expect(load.indexOf('df -Pk')).toBeGreaterThan(-1)
+    // df yoxlaması faktiki yükləmə əmrindən (gunzip | docker load) əvvəl gəlir
+    expect(load.indexOf('df -Pk')).toBeLessThan(load.indexOf('docker load -q'))
+  })
+
+  it('hər deploy təmizliyi dangling image + build keşini boşaldır', () => {
+    expect(sh).toMatch(/docker image prune -f/)
+    expect(sh).toMatch(/docker builder prune -f/)
+  })
+
+  it('təmizlik cari/əvvəlki tag-ı və işləyən konteynerin image-ini qoruyur', () => {
+    expect(sh).toMatch(/PROTECT=/)
+    // .current_tag və .previous_tag qorunanlara daxildir
+    expect(sh).toMatch(/cat "\$CUR_FILE" "\$PREV_FILE"/)
+    // işləyən konteynerlərin image tag-ları qorunanlara daxildir
+    expect(sh).toMatch(/\{\{\.Config\.Image\}\}/)
+  })
+
+  it('keçiddən sonrakı tüstü testi təkrarlanır (tavanlı, saxta geri qaytarma olmasın)', () => {
+    expect(sh).toMatch(/smoke_wait\(\)/)
+    expect(sh).toMatch(/SMOKE_WAIT/)
+    // əsas yol və switch_all artıq bir-atımlıq smoke yox, smoke_wait işlədir
+    expect(sh).toMatch(/deploy_web "\$NEW" && stop_deferred && smoke_wait/)
+    expect(sh).toMatch(/rollout api "\$1" \$D && deploy_web "\$1" && stop_deferred && smoke_wait/)
+  })
+
+  it('uğurlu deploy sonunda fərqli tag-lı qalıq konteynerləri biçir (edge toxunulmaz)', () => {
+    expect(sh).toMatch(/reap_stale\(\)/)
+    expect(sh).toMatch(/reap_stale \|\| true/)
+    // reap yalnız web və api üzərində işləyir
+    const reap = sh.slice(sh.indexOf('reap_stale()'), sh.indexOf('# Hər iki xidməti'))
+    expect(reap).toMatch(/for S in web api/)
+    expect(reap).not.toMatch(/edge/)
+  })
+})
+
 describe('server.js', () => {
   it('pushClaims preload siyahısındadır (modul çatışmırsa bazadan əvvəl çöksün)', () => {
     const src = read('server/server.js')

@@ -71,6 +71,22 @@ smoke() {
   return 0
 }
 
+# Keçiddən sonrakı tüstü testi — SƏBİRLİ (2026-12-27 saxta uğursuzluq + lazımsız geri qaytarma).
+# Keçid anında nginx yeni api-ni qısa müddət "refused" (fail_timeout) saya bilər; api-nin bu kiçik
+# serverdə dinləməyə başlaması bir neçə saniyə çəkir (Dockerfile HEALTHCHECK start-period 20s).
+# Ona görə ~SMOKE_WAIT saniyə ərzində təkrar sınayırıq; yalnız vaxt bitəndən sonra (son, loglanan
+# cəhd uğursuzsa) həqiqi uğursuzluq sayıb geri qaytarmağa icazə veririk. Sonsuz deyil — tavan var.
+smoke_wait() {
+  H="$1"; PT="$2"
+  deadline=$(( $(date +%s) + ${SMOKE_WAIT:-90} ))
+  while :; do
+    # Vaxt bitibsə: son cəhdi loglu işlət və nəticəsini qaytar (uğursuzluğun səbəbi logda görünsün)
+    if [ "$(date +%s)" -ge "$deadline" ]; then smoke "$H" "$PT"; return; fi
+    smoke "$H" "$PT" >/dev/null 2>&1 && return 0
+    sleep 3
+  done
+}
+
 ready_api() {
   i=0
   while [ $i -lt 60 ]; do
@@ -208,6 +224,20 @@ deploy_web() {
 
 load_images() {
   T="$1"
+  # Pre-flight disk yoxlaması (2026-12-27 "no space left" hadisəsi): web image açılanda ~2.4 GB tutur.
+  # docker load BAŞLAMAZDAN əvvəl boş yeri yoxla ki, yarımçıq yükləmə qalmasın. Yalnız nə isə
+  # yüklənəcəksə yoxlanılır (hər iki image artıq varsa — lazım deyil).
+  NEED=""
+  for img in web api; do img_id "$img" "$T" >/dev/null || NEED="$NEED $img"; done
+  if [ -n "$NEED" ]; then
+    avail_kb=$(df -Pk . | awk 'NR==2 {print $4}')
+    min_kb=${MIN_FREE_KB:-5242880}   # ~5 GiB: web (~2.4 GB) + api (~0.3 GB) + açılma ehtiyatı
+    if [ "${avail_kb:-0}" -lt "$min_kb" ]; then
+      log "✗ disk azdır: $((avail_kb / 1024)) MB boş, ≥ $((min_kb / 1024)) MB lazımdır (yüklənəcək:$NEED)"
+      log "  təmizlik (işləyən/saxlanan image-lərə toxunmur): docker image prune -f && docker builder prune -f"
+      return 1
+    fi
+  fi
   for img in web api; do
     if img_id "$img" "$T" >/dev/null; then log "$img:$T artıq var (yüklənmir)"; continue; fi
     [ -f "releases/$T/$img.tar.gz" ] || { log "releases/$T/$img.tar.gz tapılmadı"; return 1; }
@@ -224,10 +254,28 @@ stop_deferred() {
   [ -n "$DEFERRED" ] && stop_api "$DEFERRED"
   DEFERRED=""
 }
-# Hər iki xidməti T-yə gətir (geri qaytarma üçün də) və edge üzərindən yoxla
+
+# Köhnə nəsilləri biç: cari TAG-dan BAŞQA image-li bütün web/api konteynerlərini sil (edge toxunulmaz).
+# Niyə (2026-12-27): ləğv edilmiş/sürətli deploy-lar fərqli tag-lı bir neçə web konteyneri qoyurdu →
+# edge onların arasında növbə ilə paylayırdı → asset-hash uyğunsuzluğu → istifadəçidə boş/skelet səhifə.
+# Blue/green pəncərəsi bu vaxta qədər bağlanır (köhnə artıq dayandırılıb), ona görə hər xidmətdən
+# düz bir dənə (cari TAG) qalır; başqa tag-lı hər hansı qalıq silinir. Heç vaxt sıfıra endirmir.
+reap_stale() {
+  for S in web api; do
+    for c in $(dc ps -q "$S" 2>/dev/null); do
+      ci=$(docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null || true)
+      if [ "$ci" = "$P-$S:$TAG" ]; then continue; fi
+      log "köhnə nəsil silinir: $(docker inspect -f '{{.Name}}' "$c" 2>/dev/null | tr -d /) ($ci)"
+      docker rm -f "$c" >/dev/null 2>&1 || true
+    done
+  done
+  return 0
+}
+
+# Hər iki xidməti T-yə gətir (geri qaytarma üçün də) və edge üzərindən yoxla (səbirli)
 switch_all() {
   D=""; topo_change "$1" && D=defer
-  rollout api "$1" $D && deploy_web "$1" && stop_deferred && smoke 127.0.0.1 "$HP"
+  rollout api "$1" $D && deploy_web "$1" && stop_deferred && smoke_wait 127.0.0.1 "$HP"
 }
 
 if [ "${1:-}" = "--rollback" ]; then
@@ -253,10 +301,11 @@ if ! rollout api "$NEW" $D; then
   log "✗ $NEW: api yoxlamadan keçmədi — heç nə dəyişmədi"
   exit 1
 fi
-if deploy_web "$NEW" && stop_deferred && smoke 127.0.0.1 "$HP"; then
+if deploy_web "$NEW" && stop_deferred && smoke_wait 127.0.0.1 "$HP"; then
   [ -n "$OLD" ] && [ "$OLD" != "$NEW" ] && echo "$OLD" > "$PREV_FILE"
   echo "$NEW" > "$CUR_FILE"
   log "✓ $NEW canlıdadır ($(($(date +%s) - START)) san)"
+  reap_stale || true   # fərqli tag-lı qalıq web/api konteynerlərini sil (edge toxunulmaz)
 else
   log "✗ $NEW sağlamlıq yoxlamasından keçmədi"
   dc logs --tail=40 api web 2>&1 | tail -80 || true
@@ -269,11 +318,22 @@ else
   exit 1
 fi
 
-# ── Təmizlik: yalnız son $KEEP versiya qalsın (image + tar). İşləyən konteynerin image-i
-#    etiketsiz qalsa da silinmir (Docker işlənən image-i saxlayır).
-#    CI image-ləri testlər bitməmiş yükləyir: yıxılmış push-ların qovluqları növbəni tutsa da,
-#    indiki və əvvəlki (geri qaytarma üçün) versiya həmişə saxlanılır.
-KEEP_TAGS=$( { echo "$TAG"; [ -z "$OLD" ] || echo "$OLD"; ls -1t releases 2>/dev/null; } | awk '!s[$0]++' | head -n "$KEEP")
+# ── Təmizlik: disk dolmasın (image + tar), amma lazımlı heç nə silinməsin.
+#    QORUNANLAR (heç vaxt silinmir): cari TAG, .current_tag, .previous_tag (geri qaytarma hədəfi),
+#    OLD və İŞLƏYƏN hər web/api konteynerinin image tag-ı. Üstünə son $KEEP buraxılış qovluğu.
+#    Niyə (2026-12-27): əl ilə "docker prune" işləyən api image-inin etiketini silmişdi → yüklənə
+#    bilən image / geri qaytarma hədəfi qalmamışdı. İndi bu tag-lar siyahıdan asılı deyil, HƏMİŞƏ qalır.
+PROTECT=$( {
+    echo "$TAG"; [ -z "$OLD" ] || echo "$OLD"
+    cat "$CUR_FILE" "$PREV_FILE" 2>/dev/null || true
+    for S in web api; do
+      for c in $(dc ps -q "$S" 2>/dev/null); do
+        docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null | sed "s|^$P-$S:||"
+      done
+    done
+  } | awk 'NF && !s[$0]++' )
+# Qorunanlar TAM saxlanılır; üstünə son $KEEP buraxılış (head qorunanları kəsməsin deyə ayrı tətbiq olunur)
+KEEP_TAGS=$( { echo "$PROTECT"; ls -1t releases 2>/dev/null | head -n "$KEEP"; } | awk 'NF && !s[$0]++' )
 for d in $(ls -1 releases 2>/dev/null); do
   echo "$KEEP_TAGS" | grep -qx "$d" || rm -rf "releases/$d"
 done
@@ -282,4 +342,8 @@ for img in "$P-web" "$P-api"; do
     echo "$KEEP_TAGS" | grep -qx "$t" || docker image rm "$img:$t" >/dev/null 2>&1 || true
   done
 done
+# Asılı qalmış (dangling) image-lər və build keşi — işləyən/etiketli image-lərə toxunmur, yalnız
+# geri qaytarıla bilən yeri boşaldır (2026-12-27: köhnə web image-ləri + ~1.9 GB build keşi yığılmışdı).
+docker image prune -f >/dev/null 2>&1 || true
+docker builder prune -f >/dev/null 2>&1 || true
 log "təmizlik bitdi (saxlanılan: $(echo $KEEP_TAGS | tr '\n' ' '))"
