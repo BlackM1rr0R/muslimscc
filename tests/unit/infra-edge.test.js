@@ -114,6 +114,13 @@ describe('deploy.sh — kəsintisiz deploy sərtləşdirmələri (2026-12-27 had
     expect(sh).toMatch(/rollout api "\$1" \$D && deploy_web "\$1" && stop_deferred && smoke_wait/)
   })
 
+  it('edge upstream.conf oxuna bilən icazə ilə yazılır (uid 101 nginx -t sınmasın)', () => {
+    // 2026-12-27: umask 027 → upstream.conf 0640 root:root → edge (uid 101) oxuya bilmir → deploy sınır
+    expect(sh).toMatch(/chmod 644 edge\/upstream\.conf\.new/)
+    // chmod mv-dən əvvəl gəlir ki, yerində fayl həmişə 644 olsun
+    expect(sh.indexOf('chmod 644 edge/upstream.conf.new')).toBeLessThan(sh.indexOf('mv edge/upstream.conf.new edge/upstream.conf'))
+  })
+
   it('uğurlu deploy sonunda fərqli tag-lı qalıq konteynerləri biçir (edge toxunulmaz)', () => {
     expect(sh).toMatch(/reap_stale\(\)/)
     expect(sh).toMatch(/reap_stale \|\| true/)

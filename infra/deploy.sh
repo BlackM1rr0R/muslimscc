@@ -125,7 +125,10 @@ edge_upstream() {
       fi
       echo "}"
     done
-  } > edge/upstream.conf.new && mv edge/upstream.conf.new edge/upstream.conf
+  # chmod 644: edge nginx-unprivileged (uid 101) bu faylı OXUYA bilməlidir. Shell umask 027-dirsə
+  # fayl 0640 root:root yaranır → `nginx -t` (uid 101) "Permission denied" verir → deploy/geri
+  # qaytarma sınır (2026-12-27 hadisəsi). Umask-dan asılı olmamaq üçün icazəni açıq təyin edirik.
+  } > edge/upstream.conf.new && chmod 644 edge/upstream.conf.new && mv edge/upstream.conf.new edge/upstream.conf
   [ -n "$E" ] || return 0
   docker exec "$E" nginx -q -t -c /etc/nginx/edge/nginx.conf || { log "✗ edge konfiqi səhvdir"; return 1; }
   docker kill -s HUP "$E" >/dev/null
