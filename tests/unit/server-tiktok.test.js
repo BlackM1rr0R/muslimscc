@@ -180,7 +180,10 @@ describe('tiktok — saf köməkçilər', () => {
     // 5 MB ≤ ölçü < hissə — bütöv (bir hissə)
     expect(tt.chunkPlan(7 * MIB)).toMatchObject({ count: 1, chunkSize: 7 * MIB })
     // 15 MB, 10 MiB hissə: floor = 1 → bir hissə (sonuncu hissə chunk_size-dan böyük ola bilər)
-    expect(tt.chunkPlan(15 * MIB)).toMatchObject({ count: 1, chunkSize: 10 * MIB, ranges: [[0, 15 * MIB - 1]] })
+    // 10–20 MiB: TƏK hissə — chunk_size video_size-a bərabər olmalıdır (TikTok invalid_params baqı düzəlişi).
+    expect(tt.chunkPlan(15 * MIB)).toMatchObject({ count: 1, chunkSize: 15 * MIB, ranges: [[0, 15 * MIB - 1]] })
+    // Bədr filminin dəqiq ölçüsü (14.66 MB) — əvvəl count:1 + chunkSize:10 MiB göndərib invalid_params alırdı
+    expect(tt.chunkPlan(14656995)).toEqual({ videoSize: 14656995, chunkSize: 14656995, count: 1, ranges: [[0, 14656994]] })
     expect(tt.chunkPlan(0)).toBeNull()
     expect(tt.chunkPlan(-5)).toBeNull()
   })

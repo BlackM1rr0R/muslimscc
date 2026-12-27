@@ -164,7 +164,9 @@ function chunkPlan(size, chunk = CHUNK) {
   const n = Number(size)
   if (!Number.isSafeInteger(n) || n <= 0) return null
   const c = Math.min(MAX_CHUNK, Math.max(MIN_CHUNK, Number(chunk) || CHUNK))
-  if (n < MIN_CHUNK || n < c) return { videoSize: n, chunkSize: n, count: 1, ranges: [[0, n - 1]] }
+  // Tək hissə olanda TikTok chunk_size == video_size tələb edir (əks halda invalid_params — 14.66 MB Bədr filmi).
+  // Bir hissəyə sığan hər faylı (n < 2·c, MAX_CHUNK-a qədər) bütöv göndər; yalnız 2+ hissə olanda c-yə bölünür.
+  if (n < MIN_CHUNK || (n <= MAX_CHUNK && n < 2 * c)) return { videoSize: n, chunkSize: n, count: 1, ranges: [[0, n - 1]] }
   const count = Math.floor(n / c)
   if (count > 1000) return null
   const ranges = []
