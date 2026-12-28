@@ -22,23 +22,45 @@ fs.mkdirSync(path.join(work, 'tiles'), { recursive: true })
 const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await fetch(u); if (!r.ok) throw new Error(`${u} ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())) }
 
 const film = await SEERAH_FILMS[arg('id', 'badr')](lang)
-for (const d of [film.dem]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))
+if (arg('theme') && film.theme) film.theme = arg('theme') // önizləmə üçün mövzunu dəyişdir (yalnız universal ayə filmi)
+// Relyef yalnız xəritəli filmdə (Badr); universal ayə filmində film.dem yoxdur
+if (film.dem) for (const d of [film.dem]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))
 const mp3 = path.join(work, `qdc-${film.verse.s}-${film.verse.a}.mp3`) // söz vaxtları məhz bu fayla aiddir
-await get(film.verse.audio, mp3)
-const pub = (await (await fetch(`https://api.alquran.cloud/v1/ayah/${film.verse.s}:${film.verse.a}/${film.verse.edition}`)).json()).data.text
-if (pub !== film.verse.tr) throw new Error(`tərcümə nəşrlə eyni deyil: ${pub}`)
-// Təfsir cümlələri nəşrdə eynilə olmalıdır
-const taf = (await (await fetch(film.tafsir.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
-for (const l of film.tafsir.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`)
+if (film.verse.audioParts && !arg('stills')) {
+  // Çox ayəli tilavət: hər ayəni öz `at` anına yerləşdir (adelay) və birləşdir (amix) — söz vaxtları ilə üst-üstə düşsün
+  const parts = []
+  for (const p of film.verse.audioParts) { const f = path.join(work, path.basename(new URL(p.url).pathname)); await get(p.url, f); parts.push({ f, at: p.at }) }
+  const inputs = parts.flatMap((p) => ['-i', p.f])
+  const fc = parts.map((p, i) => `[${i}:a]aresample=48000,adelay=${Math.round(p.at * 1000)}:all=1[a${i}]`).join(';') + ';' + parts.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${parts.length}:duration=longest:normalize=0[a]`
+  await new Promise((res, rej) => { const p = spawn(ff, ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', fc, '-map', '[a]', '-c:a', 'libmp3lame', '-q:a', '2', mp3], { stdio: ['ignore', 'inherit', 'inherit'] }); p.once('close', (c) => c ? rej(new Error('ffmpeg tilavət birləşdirmə ' + c)) : res()) })
+} else {
+  await get(film.verse.audio, mp3)
+}
+if (film.verify) {
+  // Universal film: hər ayənin tərcüməsi və təfsir cümlələri nəşrlə eynilə (uyğunsuzluqda throw)
+  for (const v of film.verify) {
+    if (v.type === 'translation') { const pub = (await (await fetch(v.url)).json()).data.text; if (pub !== v.expect) throw new Error(`tərcümə nəşrlə eyni deyil: ${v.url}\n  gözlənilən: ${v.expect}\n  gələn:      ${pub}`) }
+    if (v.type === 'tafsir') { const taf = (await (await fetch(v.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); for (const l of v.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`) }
+  }
+} else {
+  const pub = (await (await fetch(`https://api.alquran.cloud/v1/ayah/${film.verse.s}:${film.verse.a}/${film.verse.edition}`)).json()).data.text
+  if (pub !== film.verse.tr) throw new Error(`tərcümə nəşrlə eyni deyil: ${pub}`)
+  // Təfsir cümlələri nəşrdə eynilə olmalıdır
+  const taf = (await (await fetch(film.tafsir.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+  for (const l of film.tafsir.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`)
+}
 const voice = path.join(HERE, 'voice', `${arg('id', 'badr')}-${lang}.mp3`)
 film.plan()
 Object.assign(film, wide ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
 
-const files = { '/': 'film.html', '/film.js': 'film.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
+// Səhnə faylı filmə görə dəyişir: Badr → film.js, universal ayə → ayah-scene.js (film.scene)
+const files = { '/': 'film.html', '/film.js': film.scene || 'film.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
+// node_modules worktree-də olmaya bilər: yuxarı qovluqlarda three/-i axtar (Badr də daxil hər film üçün)
+const nmRoot = (() => { let d = ROOT; for (let i = 0; i < 6; i++) { if (fs.existsSync(path.join(d, 'node_modules', 'three'))) return d; const up = path.dirname(d); if (up === d) break; d = up } return ROOT })()
 const srv = http.createServer((q, r) => {
   const u = q.url.split('?')[0]
   if (u === '/film.json') return r.end(JSON.stringify(film))
-  const f = files[u] ? path.join(HERE, files[u]) : u.startsWith('/three/') ? path.join(ROOT, 'node_modules', u) : u.startsWith('/fonts/') ? path.join(ROOT, 'server', u) : path.join(work, u)
+  const f = files[u] ? path.join(HERE, files[u]) : u.startsWith('/three/') ? path.join(nmRoot, 'node_modules', u) : u.startsWith('/fonts/') ? path.join(ROOT, 'server', u) : path.join(work, u)
   fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[path.extname(f)] || 'application/octet-stream' }); r.end(b) })
 }).listen(0, '127.0.0.1')
 await new Promise((r) => srv.once('listening', r))
@@ -57,7 +79,7 @@ const tmp = `${out}.part.mp4`
 const enc = spawn(ff, ['-y', '-loglevel', 'error', ...(remux ? ['-i', out] : ['-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0']), '-i', mp3,
   // yalnız tilavət və diktor: fon səsi, musiqi, effekt yoxdur
   '-i', voice, '-filter_complex', `[1:a]aresample=48000,adelay=${Math.round(T.audio * 1000)}:all=1,volume=1.25,aformat=channel_layouts=mono[r];[2:a]aresample=48000,adelay=${Math.round(T.voice * 1000)}:all=1,aformat=channel_layouts=mono[n];[r][n]amix=inputs=2:duration=longest:normalize=0,apad=whole_dur=${T.total},alimiter=limit=0.95,pan=stereo|c0=c0|c1=c0[a]`,
-  '-map', '0:v', '-map', '[a]', ...(remux ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p']), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', String(T.total), tmp], { stdio: ['pipe', 'inherit', 'inherit'] })
+  '-map', '0:v', '-map', '[a]', ...(remux ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', String(arg('crf', '19')), '-pix_fmt', 'yuv420p']), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', String(T.total), tmp], { stdio: ['pipe', 'inherit', 'inherit'] })
 const ended = new Promise((r) => enc.once('close', r)), t0 = Date.now()
 for (let f = 0; f < total; f += N) {
   const bufs = await Promise.all(pages.map((p, i) => (f + i < total ? shot(p, (f + i) / FPS) : null)))

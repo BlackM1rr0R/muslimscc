@@ -6,17 +6,24 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { TAFSIR } from './films.mjs'
+import { TAFSIR, AYAH_FILMS } from './films.mjs'
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1] }
 const work = path.resolve(arg('work', 'film-work')), ff = arg('ffmpeg', 'ffmpeg'), id = arg('id', 'badr'), voice = arg('voice', 'bm_george'), GAP = 0.34, SR = 24000
+// Təfsir sətirləri: Badr → TAFSIR, universal ayə filmləri → AYAH_FILMS (şəbəkəsiz, sözbəsöz nəşrdən)
+const TLINES = (TAFSIR[id] || AYAH_FILMS[id]?.tafsir)?.lines
+if (!TLINES) throw new Error(`naməlum film id: ${id}`)
 const mod = (p) => import(pathToFileURL(path.join(work, 'node_modules', p)).href)
+// transformers.js 'sharp'-i sonradan (ASR konveyeri qurulanda) yükləyir; onnxruntime-node aktiv olandan sonra Windows-da
+// libvips DLL-i "procedure not found" ilə yıxılır. Ona görə sharp-i ƏVVƏLCƏDƏN ES modul keşinə yüklə — transformers həmin
+// keşlənmiş modulu işlədir (şəkil işlənmir, yalnız yüklənmə sırası düzəlir). Sharp yoxdursa zərərsiz keçir.
+await mod('sharp/dist/index.mjs').catch(() => {})
 const { KokoroTTS } = await mod('kokoro-js/dist/kokoro.js'), { pipeline } = await mod('@huggingface/transformers/dist/transformers.node.mjs')
 const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'fp32', device: 'cpu' })
 const asr = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base.en_timestamped', { dtype: 'fp32', device: 'cpu' })
 
 const chunks = [], lines = []; let at = 0
-for (const text of TAFSIR[id].lines) {
+for (const text of TLINES) {
   let { audio } = await tts.generate(text, { voice, speed: 1.12 })
   let a = 0, b = audio.length - 1; while (Math.abs(audio[a]) < 0.01) a++; while (Math.abs(audio[b]) < 0.01) b--
   audio = audio.slice(Math.max(0, a - 480), b + 1200); const sec = audio.length / SR
@@ -38,5 +45,5 @@ fs.writeFileSync(raw, Buffer.from(all.buffer))
 // Otaq tutumu + bərabər səs səviyyəsi
 const r = spawnSync(ff, ['-y', '-loglevel', 'error', '-f', 'f32le', '-ar', String(SR), '-ac', '1', '-i', raw, '-af', 'highpass=f=75,equalizer=f=140:t=q:w=1:g=2.5,equalizer=f=3800:t=q:w=1:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=120,aecho=0.9:0.6:46|73:0.10|0.07,loudnorm=I=-16:TP=-1.5,aresample=48000', '-b:a', '160k', `${base}.mp3`], { stdio: 'inherit' })
 if (r.status) process.exit(r.status)
-fs.writeFileSync(`${base}.json`, JSON.stringify({ voice: `Kokoro ${voice}`, text: TAFSIR[id].lines, lines }, null, 1) + '\n')
+fs.writeFileSync(`${base}.json`, JSON.stringify({ voice: `Kokoro ${voice}`, text: TLINES, lines }, null, 1) + '\n')
 console.log('✓', at.toFixed(1), 's')
