@@ -1,0 +1,118 @@
+# ═══════════════════════════════════════════════════════
+# Muslims.cc — günün 3 ayə-filmini CI-də ÇƏK (yalnız render) və "films" buraxılışına yüklə.
+#
+# Bu iş HEÇ NƏYİ paylaşmır və serverə YAZMIR — nə Instagram/YouTube/TikTok, nə ig-reel.
+# O ayrı işlərin (film.yml / ci-gate) vəzifəsidir. Burada yalnız: voice.mjs (yerli Kokoro TTS + Whisper
+# söz vaxtları) → render.mjs (ayə mətni + təfsir render anında nəşrlə sözbəsöz yoxlanır) → MP4 (≤ 15 MB)
+# → "films" GitHub buraxılışına qoyulur (<gün>-<id>.mp4). Runner yalnız CPU-dur: render yavaşdır (swiftshader),
+# ona görə vaxt ölçülüb çap olunur. Bu gün növbədə film yoxdursa, iş sakitcə bitir. Yeni sirr yoxdur.
+# ═══════════════════════════════════════════════════════
+name: Film render (CI)
+
+on:
+  schedule:
+    # Sosial paylaşım pəncərəsindən (IG 18:00, YT 20:00) saatlarla əvvəl — 01:00 UTC
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Gün (YYYY-MM-DD, Asia/Baku) — boş olsa bu gün. Yalnız test üçün.'
+        required: false
+        default: ''
+
+# Buraxılış asset-i yükləmək üçün contents: write lazımdır (başqa heç nə).
+permissions:
+  contents: write
+
+concurrency:
+  group: film-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Günün 3 filmini çək və buraxılışa yüklə
+    # format(): qurulmamış dəyişən null-dur və GitHub-da null == '0' DOĞRUDUR — mətnə çevirmədən iş keçilir
+    if: format('{0}', vars.SOCIAL_FILMS_ONLY) != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      WORK: film-work
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Repo asılılıqları (three, @playwright/test)
+        run: npm ci
+
+      - name: Playwright chromium (+ sistem asılılıqları)
+        run: npx playwright install --with-deps chromium
+
+      - name: Tam ffmpeg (H.264/AAC/mp4 — Playwright-in ffmpeg-i yararsızdır)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      # Kokoro (~300 MB) + Whisper-base ilk voice.mjs işində yüklənir — keşlə (model dəyişmir)
+      - name: Hugging Face model keşi
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-models-v1
+          restore-keys: |
+            hf-models-
+
+      # voice.mjs ML asılılıqlarını işqovluğunun node_modules-inə yüklə (import(work/node_modules/..)).
+      # transformers MÜTLƏQ ^3.5.1 — daha yeni versiya kokoro-js-in onnxruntime-u ilə toqquşur.
+      - name: Diktor (voice) asılılıqları → ${{ env.WORK }}
+        run: |
+          mkdir -p "$WORK"
+          npm install --prefix "$WORK" --registry=https://registry.npmjs.org \
+            kokoro-js "@huggingface/transformers@^3.5.1" sharp
+
+      - name: Çək və "films" buraxılışına yüklə
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE_IN: ${{ github.event.inputs.date }}
+        run: |
+          set -euo pipefail
+          D="$DATE_IN"
+          [ -n "$D" ] || D="$(TZ=Asia/Baku date +%F)"
+          echo "Gün (Asia/Baku): $D"
+
+          IDS="$(node -e 'console.log(require("./server/film-queue").forDay(process.argv[1]).map(f=>f.id).join(" "))' "$D")"
+          if [ -z "$IDS" ]; then
+            echo "bu gün ($D) növbədə film yoxdur — sakitcə bitir"
+            exit 0
+          fi
+          echo "Filmlər: $IDS"
+
+          all0=$(date +%s)
+          for id in $IDS; do
+            echo "::group::$id"
+            f0=$(date +%s)
+            # 1) Diktor səsi + söz vaxtları (100% yerli, şəbəkəsiz) → scripts/film/voice/<id>-en.{mp3,json}
+            node scripts/film/voice.mjs --id "$id" --work "$WORK" --ffmpeg ffmpeg
+            v1=$(date +%s)
+
+            # 2) Film render (mətn/təfsir render anında nəşrlə sözbəsöz yoxlanır → uyğunsuzluqda throw)
+            OUT="$D-$id.mp4"
+            node scripts/film/render.mjs --id "$id" --out "$OUT" --work "$WORK" --ffmpeg ffmpeg --crf 21
+            f1=$(date +%s)
+
+            # 3) Ölçü ≤ 15 MB və müddət > 0
+            S=$(stat -c %s "$OUT")
+            [ "$S" -le 15728640 ] || { echo "$OUT 15 MB-dan böyükdür: $S bayt"; exit 1; }
+            DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT")
+            node -e 'process.exit(Number(process.argv[1]) > 0 ? 0 : 1)' "$DUR" \
+              || { echo "$OUT müddət sıfırdır ($DUR)"; exit 1; }
+
+            echo "$id: ${S} bayt, ${DUR}s | diktor $((v1-f0)) san + render $((f1-v1)) san = $((f1-f0)) san"
+
+            # 4) "films" buraxılışına yüklə (paylaşım YOX — sadəcə asset saxlanır)
+            gh release upload films "$OUT" --clobber
+            echo "✓ yükləndi: $OUT"
+            echo "::endgroup::"
+          done
+          echo "═══ ümumi çəkiliş: $(( $(date +%s)-all0 )) san ($IDS) ═══"
