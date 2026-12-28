@@ -6,12 +6,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { createRequire } from 'node:module'
 import { TAFSIR, AYAH_FILMS } from './films.mjs'
 
+const require = createRequire(import.meta.url)
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1] }
 const work = path.resolve(arg('work', 'film-work')), ff = arg('ffmpeg', 'ffmpeg'), id = arg('id', 'badr'), voice = arg('voice', 'bm_george'), GAP = 0.34, SR = 24000
-// Təfsir sətirləri: Badr → TAFSIR, universal ayə filmləri → AYAH_FILMS (şəbəkəsiz, sözbəsöz nəşrdən)
-const TLINES = (TAFSIR[id] || AYAH_FILMS[id]?.tafsir)?.lines
+// Təfsir sətirləri: Badr → TAFSIR, universal ayə filmləri → AYAH_FILMS, günlük növbə → server/film-queue.js (hamısı şəbəkəsiz, sözbəsöz nəşrdən)
+const fromQueue = (() => { try { return require('../../server/film-queue.js').byId(id)?.tafsir } catch { return undefined } })()
+const TLINES = (TAFSIR[id] || AYAH_FILMS[id]?.tafsir || fromQueue)?.lines
 if (!TLINES) throw new Error(`naməlum film id: ${id}`)
 const mod = (p) => import(pathToFileURL(path.join(work, 'node_modules', p)).href)
 // transformers.js 'sharp'-i sonradan (ASR konveyeri qurulanda) yükləyir; onnxruntime-node aktiv olandan sonra Windows-da
