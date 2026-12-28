@@ -464,6 +464,8 @@ if (telegramBot.enabled) {
 
 // ─── Instagram avtoposteri (server/instagram.js, docs/INSTAGRAM.md) — api.env-də IG_ENABLED=1 + IG_ACCESS_TOKEN + IG_USER_ID
 // yoxdursa tam sönülüdür (/api/ig/* → 404, şəbəkə sorğusu yoxdur). Admin bölməsi (status — admin+, önizləmə / dərc — superadmin).
+// SOCIAL_FILMS_ONLY default '1' (yalnız filmlər). HİBRİD (api.env: SOCIAL_FILMS_ONLY=0 + SOCIAL_DAILY_FILMS=1) → köhnə Stories
+// ilə YANAŞI gündə 3 ayə-filmi (bax server/films.js, instagram.js filmTick). process.env məcburi '1'-i üstələyir.
 const instagram = require('./instagram').createInstagram({ db, env: { SOCIAL_FILMS_ONLY: '1', ...process.env, DB_PATH }, publicOrigin: PUBLIC_ORIGIN })
 app.use('/api', instagram.router)
 app.use('/api', instagram.adminRouter({ requireAdmin, adminRoleOf: usersStore.adminRole }))
