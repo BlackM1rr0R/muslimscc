@@ -13,13 +13,13 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
-import { SEERAH_FILMS, fromQueue } from './films.mjs'
+import { SEERAH_FILMS, fromQueue, rfetch } from './films.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]) }
 const lang = arg('lang', 'en'), wide = arg('wide', false), ff = arg('ffmpeg', process.env.FFMPEG_PATH || 'ffmpeg'), work = path.resolve(arg('work', 'film-work')), out = path.resolve(arg('out', 'film.mp4')), FPS = 30
 fs.mkdirSync(path.join(work, 'tiles'), { recursive: true })
-const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await fetch(u); if (!r.ok) throw new Error(`${u} ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())) }
+const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await rfetch(u); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())) }
 
 // --id: tanınan film (badr, sharh) VƏ YA günlük növbə id-si (server/film-queue.js → q94-5, …)
 const _id = arg('id', 'badr')
@@ -41,14 +41,14 @@ if (film.verse.audioParts && !arg('stills')) {
 if (film.verify) {
   // Universal film: hər ayənin tərcüməsi və təfsir cümlələri nəşrlə eynilə (uyğunsuzluqda throw)
   for (const v of film.verify) {
-    if (v.type === 'translation') { const pub = (await (await fetch(v.url)).json()).data.text; if (pub !== v.expect) throw new Error(`tərcümə nəşrlə eyni deyil: ${v.url}\n  gözlənilən: ${v.expect}\n  gələn:      ${pub}`) }
-    if (v.type === 'tafsir') { const taf = (await (await fetch(v.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); for (const l of v.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`) }
+    if (v.type === 'translation') { const pub = (await (await rfetch(v.url)).json()).data.text; if (pub !== v.expect) throw new Error(`tərcümə nəşrlə eyni deyil: ${v.url}\n  gözlənilən: ${v.expect}\n  gələn:      ${pub}`) }
+    if (v.type === 'tafsir') { const taf = (await (await rfetch(v.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); for (const l of v.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`) }
   }
 } else {
-  const pub = (await (await fetch(`https://api.alquran.cloud/v1/ayah/${film.verse.s}:${film.verse.a}/${film.verse.edition}`)).json()).data.text
+  const pub = (await (await rfetch(`https://api.alquran.cloud/v1/ayah/${film.verse.s}:${film.verse.a}/${film.verse.edition}`)).json()).data.text
   if (pub !== film.verse.tr) throw new Error(`tərcümə nəşrlə eyni deyil: ${pub}`)
   // Təfsir cümlələri nəşrdə eynilə olmalıdır
-  const taf = (await (await fetch(film.tafsir.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+  const taf = (await (await rfetch(film.tafsir.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
   for (const l of film.tafsir.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`)
 }
 const voice = path.join(HERE, 'voice', `${arg('id', 'badr')}-${lang}.mp3`)

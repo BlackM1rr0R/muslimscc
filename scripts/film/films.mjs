@@ -1,6 +1,19 @@
 // Filmlərin ssenarisi: yalnız saytın mövcud, mənbəli mətnləri (src/data/seerah.js, seo-data/quran) + nəşr olunmuş tərcümə.
 import fs from 'node:fs'
+import dns from 'node:dns'
 import * as seerah from '../../src/data/seerah.js'
+
+// CI runner-lərində IPv6 marşrutu yoxdur və api.alquran.cloud (Hetzner) çox A qeydli-dir: əvvəlcə IPv4,
+// hər cəhddə qısa timeout + yenidən cəhd (ölü IP-də asılıb qalmasın, keçici kəsintidə yıxılmasın).
+dns.setDefaultResultOrder('ipv4first')
+export async function rfetch(url, tries = 5) {
+  let err
+  for (let i = 0; i < tries; i++) {
+    try { const r = await fetch(url, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(`${url} ${r.status}`); return r }
+    catch (e) { err = e; if (i < tries - 1) await new Promise((s) => setTimeout(s, 500 * (i + 1))) }
+  }
+  throw new Error(`fetch alınmadı (${tries} cəhd): ${url}\n  ${err?.message || err}`)
+}
 
 const all = Object.values(seerah)
 const EVENTS = all.find((v) => Array.isArray(v) && v.some?.((e) => e?.id === 'badr' && e.text))
@@ -73,10 +86,10 @@ export async function ayahFilm({ id, s, ayahs, tafsir, theme = 'dawn', lang = 'e
   let off = 0; const phrases = [], verify = [], audioParts = []
   for (const a of ayahs) {
     const ar = quran('quran-uthmani', s, a), words = arWords(ar)
-    const seg = (await (await fetch(segUrl(s, a))).json()).audio_files[0].segments // [idx, söz#, başMs, sonMs]
+    const seg = (await (await rfetch(segUrl(s, a))).json()).audio_files[0].segments // [idx, söz#, başMs, sonMs]
     if (seg.length !== words.length) throw new Error(`${s}:${a}: söz sayı (${words.length}) ≠ segment sayı (${seg.length})`)
     const starts = words.map((_, i) => +(off + seg[i][2] / 1000).toFixed(3)), to = +(off + seg.at(-1)[3] / 1000).toFixed(3)
-    const tr = (await (await fetch(sahihUrl(s, a))).json()).data.text // Saheeh International, olduğu kimi
+    const tr = (await (await rfetch(sahihUrl(s, a))).json()).data.text // Saheeh International, olduğu kimi
     phrases.push({ ar: words, arStarts: starts, en: tr.split(' '), from: starts[0], to })
     verify.push({ type: 'translation', url: sahihUrl(s, a), expect: tr })
     // tilavət audio hissəsi: bu ayə məhz `off` anında başlasın — söz vaxtları ilə üst-üstə düşsün
