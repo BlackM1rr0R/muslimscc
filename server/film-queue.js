@@ -35,7 +35,7 @@ const QUEUE = [
   mk('q88-17', 88, [17, 18], 'cosmos', ['Allah commands His servants to look at His creations that prove His power and greatness.']),
   mk('q9-51', 9, [51], 'mountains', ['Verily, He is sufficient for us and what an excellent guardian.']),
   mk('q29-60', 29, [60], 'sea', ['He sends provision to every creature in the appropriate manner, even the ants in the depths of the earth, the birds in the air and the fish in the sea.']),
-  mk('q30-50', 30, [50], 'water', ['Thus Allah draws attention to the revival of people\u2019s bodies after they have died and disintegrated into nothing.']),
+  mk('q30-50', 30, [50], 'water', ["Thus Allah draws attention to the revival of people's bodies after they have died and disintegrated into nothing."]),
   mk('q16-18', 16, [18], 'garden', ['If He were to ask you to thank Him for all of His blessings, you would not be able to do so, and if He were to command you to do so, you would be incapable of it.']),
   mk('q16-97', 16, [97], 'garden', ['The good life includes feeling tranquillity in all aspects of life.']),
   mk('q17-44', 17, [44], 'cosmos', ['In everything there is a sign of Allah indicating that He is One.']),

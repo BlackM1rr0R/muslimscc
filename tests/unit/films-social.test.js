@@ -93,7 +93,8 @@ describe('iş qaydaları (GitHub Actions)', () => {
   it('qurulmamış dəyişən film rejimidir: şərt mətnlə müqayisə olunur (null == \'0\' tələsi)', async () => {
     const { readFileSync } = await import('node:fs')
     const wf = (n) => readFileSync(new URL(`../../.github/workflows/${n}.yml`, import.meta.url), 'utf8')
-    expect(wf('film')).toContain("if: format('{0}', vars.SOCIAL_FILMS_ONLY) != '0'")
+    // film.yml HİBRİD günlük filmlər üçün SOCIAL_DAILY_FILMS=1 ilə işləyir (köhnə tək-film SOCIAL_FILMS_ONLY deyil)
+    expect(wf('film')).toContain("vars.SOCIAL_DAILY_FILMS == '1'")
     expect(wf('ig-reel')).toContain("if: format('{0}', vars.SOCIAL_FILMS_ONLY) == '0'")
   })
 })

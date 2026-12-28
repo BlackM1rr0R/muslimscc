@@ -105,6 +105,7 @@ export async function ayahFilm({ id, s, ayahs, tafsir, theme = 'dawn', lang = 'e
   const narTo = voiceJson ? voiceJson.lines.at(-1).to + 0.25 : chunks.at(-1).to + 0.1
   return {
     fps: 30, scene: 'ayah-film.js', theme, head,
+    title: `Surah ${m.en}`, link: `/${lang}/quran/${s}`,
     verse: { s, a: ayahs[0], phrases, ref: `Quran ${range}`, audio: audioParts[0].url, audioParts },
     tafsir: { ref: tafsir.ref, api: tafsir.api, lines: tafsir.lines, chunks },
     verify,
@@ -133,6 +134,30 @@ export async function fromQueue(id, lang = 'en') {
   return ayahFilm({ id, s: e.s, ayahs: e.ayahs, tafsir: e.tafsir, theme: e.theme, lang })
 }
 
+// ── Paylaşım üçün yan-fayl (sidecar) — render anında, mətn YOXLANDIQDAN sonra qurulur (render.mjs --sidecar).
+// Yalnız artıq nəşrlə sözbəsöz təsdiqlənmiş mətnlər: tərcümə (film.verify[].expect, Saheeh International),
+// təfsir (film.tafsir.lines, Ibn Kathir Abridged). Server bunu oxuyub caption qurur — paylaşım anında şəbəkə
+// sorğusu / AI yoxdur. Təsvir sahəsi (title, tags) uydurma dini mətn deyil, sabit nəşr etiketidir.
+const FILM_TAGS = ['#Islam', '#Quran', '#Ayah', '#QuranRecitation', '#IslamicReminder']
+export function sidecar(film, id, day = null) {
+  const ref = String(film.verse?.ref || '').replace(/^Quran\s+/i, '').trim()
+  // Tərcümə: növbə filmlərində hər ayənin yoxlanmış mətni (verify), Badr-da film.verse.tr
+  const verse = Array.isArray(film.verify)
+    ? film.verify.filter((v) => v.type === 'translation').map((v) => v.expect).join(' ').trim()
+    : String(film.verse?.tr || '').trim()
+  const tafsir = (film.tafsir?.lines || []).join(' ').trim()
+  return {
+    id, day, ref,
+    title: String(film.title || film.head || `Quran ${ref}`),
+    verse, tafsir,
+    tafsirRef: String(film.tafsir?.ref || `Tafsir Ibn Kathir (Abridged), ${ref}`),
+    link: String(film.link || '/en'),
+    tags: FILM_TAGS,
+    coverMs: Math.round((film.time?.outro || 0) * 1000),
+    audio: 'alafasy',
+  }
+}
+
 export const SEERAH_FILMS = {
   sharh: (lang = 'en') => ayahFilm({ id: 'sharh', ...AYAH_FILMS.sharh, lang }),
   async badr(lang = 'en') {
@@ -147,6 +172,7 @@ export const SEERAH_FILMS = {
     const phrases = [['And already had Allah given you victory', 0, 2], ['at [the battle of] Badr', 3, 3], ['while you were few in number.', 4, 5], ['Then fear Allah;', 6, 7], ['perhaps you will be grateful.', 8, 9]].map(([t, a, b]) => ({ text: t, a, b, from: times[a][0], to: times[b][1] }))
     return {
       fps: 30, head: `${e.title.en} · ${e.ce} CE`.toUpperCase(), hosts: [313, 950],
+      title: e.title.en, link: '/en/seerah',
       dem: { z: 11, x0: 1242, y0: 881, nx: 6, ny: 7 }, center: PLACES.badr.at,
       verse: { s: 3, a: 123, ar, words, times, phrases, edition: 'en.sahih', tr: phrases.map((p) => p.text).join(' '), ref: 'Quran 3:123', audio: 'https://verses.quran.com/Alafasy/mp3/003123.mp3' },
       tafsir: { ...TAFSIR.badr, chunks: chunk(voice) },

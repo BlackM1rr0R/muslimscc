@@ -28,6 +28,17 @@ const SCOPES = ['https://www.googleapis.com/auth/youtube.upload']
 const PRIVACY = ['public', 'unlisted', 'private']
 const DEFAULT_TIMES = '10:00,15:00,20:00'      // hədis, dua / ad, Quran passajı (Asia/Baku)
 const TIMES_RE = /^\s*(off|([01]?\d|2[0-3]):[0-5]\d)\s*(,\s*(off|([01]?\d|2[0-3]):[0-5]\d)\s*){2}$/i
+// HİBRİD günlük filmlər (SOCIAL_DAILY_FILMS=1): 3 film Shorts kimi; IG-dən bir az sonra (eyni MP4 eyni dəqiqədə iki yerə getməsin)
+const DEFAULT_FILM_TIMES = ['09:30', '14:30', '19:30']
+function parseFilmTimes(raw, def = DEFAULT_FILM_TIMES) {
+  const out = []
+  for (const s of String(raw || '').split(',').map((x) => x.trim()).filter(Boolean)) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(s)
+    if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return def.slice()
+    out.push(`${m[1].padStart(2, '0')}:${m[2]}`)
+  }
+  return out.length === 3 ? out : def.slice()
+}
 const TITLE_MAX = 100
 const DESC_MAX_BYTES = 5000
 const CATCHUP_MIN = 240
@@ -51,6 +62,7 @@ function parseConfig(env = {}, origin = 'https://muslims.cc') {
   return {
     enabled: !reason, reason, clientId, clientSecret,
     slots: parseTimes(TIMES_RE.test(times) ? times : DEFAULT_TIMES),
+    dailyFilms: String(env.SOCIAL_DAILY_FILMS || '') === '1', filmTimes: parseFilmTimes(env.YOUTUBE_FILM_TIMES),
     redirectUri: redirectUriOf(env.YOUTUBE_REDIRECT_URI, origin, NS),
   }
 }
@@ -125,7 +137,8 @@ function createYouTube(opts = {}) {
         },
         body: JSON.stringify({
           snippet: { title: meta.title, description: meta.description, categoryId: '27', defaultLanguage: 'en' },     // 27 — Education
-          status: { privacyStatus: meta.privacy, selfDeclaredMadeForKids: false, containsSyntheticMedia: false },
+          // Filmlərdə diktor sintetik səsdir → containsSyntheticMedia=true (YouTube açıqlama qaydası)
+          status: { privacyStatus: meta.privacy, selfDeclaredMadeForKids: false, containsSyntheticMedia: Boolean(meta.synthetic) },
         }),
       })
     } catch { throw new SocialError('transient', 'network', 0) }
@@ -234,6 +247,28 @@ function createYouTube(opts = {}) {
         const row = claim(day, slot, info.kind, a.privacy, true)
         if (row && await run(row, info, { ...text, privacy: a.privacy }, true)) n++
       }
+      // HİBRİD: günün 3 filmi Shorts kimi (eyni gün; media = server/tiktok.js film oxuyucuları)
+      if (cfg.dailyFilms && typeof media.filmForDay === 'function' && !oauth.authError()) {
+        const films = media.filmForDay(t.dateKey)
+        for (let i = 0; i < films.length && i < cfg.filmTimes.length; i++) {
+          if (oauth.authError()) break
+          const time = cfg.filmTimes[i]; if (!time) continue
+          const sm = toMin(time)
+          if (cur < sm || cur > sm + CATCHUP_MIN) continue
+          const slot = `film-${i}`
+          const done = store.post.get.get(t.dateKey, slot)
+          if (done && !(done.status === 'retry' && done.next_at <= now())) continue
+          const info = media.filmInfo(t.dateKey, films[i].id)
+          if (!info) {
+            if (store.claim(`missing:${t.dateKey}:${slot}`, '1', now())) log.warn(`YouTube: ${t.dateKey} ${slot} (${films[i].id}) film faylı yoxdur — atlandı (.github/workflows/film.yml)`)
+            continue
+          }
+          let text
+          try { text = textFrom(media.captionForFilm(t.dateKey, films[i].id).caption) } catch { continue }
+          const row = claim(t.dateKey, slot, 'film', a.privacy, true)
+          if (row && await run(row, info, { ...text, privacy: a.privacy, synthetic: true }, true)) n++
+        }
+      }
     } catch (e) {
       log.error('YouTube tick:', e && (e.code || e.message))
     } finally { busy = false }
@@ -284,11 +319,23 @@ function createYouTube(opts = {}) {
         post: row ? { status: row.status, privacy: row.privacy, error: row.error, url: row.ref ? `https://www.youtube.com/shorts/${row.ref}` : null } : null,
       }
     }))
+    const dayNow = nowAt(TZ, now()).dateKey
+    const films = cfg.enabled && cfg.dailyFilms && typeof media.filmForDay === 'function'
+      ? media.filmForDay(dayNow).map((f, i) => {
+        const info = media.filmInfo(dayNow, f.id)
+        const row = store.post.get.get(dayNow, `film-${i}`)
+        let text = { title: '', description: '' }
+        if (info) { try { text = textFrom(media.captionForFilm(dayNow, f.id).caption) } catch { /* */ } }
+        return {
+          slot: `film-${i}`, time: cfg.filmTimes[i] || null, id: f.id, ref: f.ref, file: info ? info.file : null, durationMs: info ? info.durationMs : null, ...text,
+          post: row ? { status: row.status, privacy: row.privacy, error: row.error, url: row.ref ? `https://www.youtube.com/shorts/${row.ref}` : null } : null,
+        }
+      }) : []
     const a = auto()
     return {
       enabled: cfg.enabled, reason: cfg.reason, connected: cfg.enabled && oauth.connected(), account: jsonState('account'), authError: oauth.authError(),
       token: cfg.enabled ? oauth.tokenStatus() : null, redirectUri: cfg.enabled ? cfg.redirectUri : null, day, timezone: TZ, privacyOptions: PRIVACY,
-      auto: a ? { privacy: a.privacy, at: a.at } : null, items, posts: store.post.recent.all(21),
+      auto: a ? { privacy: a.privacy, at: a.at } : null, items, films, posts: store.post.recent.all(21),
     }
   }
 

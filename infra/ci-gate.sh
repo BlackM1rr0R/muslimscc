@@ -25,6 +25,10 @@
 #   ig-reel <TARİX> <hadith|dua|name> <ID> <ambient|none> [dil]
 #                            stdin (MP4) → /data/ig-cards/<TARİX>-reel-<növ>.mp4 + .json ({"kind","item","audio"[,"lang"]})
 #                            ID: saytın hədis / dua id-si və ya adın nömrəsi (1-9999)
+#   film-meta <TARİX> <id>   stdin (JSON, ≤ 8 KB) → /data/ig-cards/<TARİX>-film-<id>.json (HİBRİD günlük film yan-faylı;
+#                            server FILMS.parseFilmMeta ilə yoxlayır — ci-gate yalnız ölçü/ilk simvol yoxlayır)
+#   film <TARİX> <id>        stdin (MP4, ≤ 15 MB) → /data/ig-cards/<TARİX>-film-<id>.mp4
+#                            id: server/film-queue.js növbə id-si (^[a-z][a-z0-9-]{1,23}$). Əvvəlcə film-meta, sonra film.
 # TAG: 7-40 simvollu git hash (yalnız [0-9a-f]) — yol hücumu mümkün deyil. SRC: 40 simvollu git hash.
 # ═══════════════════════════════════════════════════════
 set -eu
@@ -117,6 +121,35 @@ case "$CMD" in
     docker exec -i "$C" sh -c "cat > $D/.$BASE.mp4.tmp && mv $D/.$BASE.mp4.tmp $D/$BASE.mp4" < "$TMP"
     logger -t ci-gate "ig-reel $DATE $KIND $ITEM $AUDIO ${RLANG:--} $SIZE"
     echo "reel yazıldı: $BASE ($KIND $ITEM, $AUDIO, ${RLANG:--}, $SIZE bayt)"
+    ;;
+  film|film-meta)
+    # HİBRİD günlük film (.github/workflows/film.yml → server/instagram.js + youtube.js). İşləyən api konteynerinin
+    # /data/ig-cards/ qovluğuna <tarix>-film-<id>.{mp4,json} (atomik mv). Deploy-a toxunmur. Server caption-u YALNIZ
+    # yan-fayldakı yoxlanmış mətndən qurur (FILMS.parseFilmMeta) — ci-gate "sadədir" (ölçü / MP4 sehr / JSON ilk simvol).
+    DATE="$TAG"; ID="$NAME"
+    echo "$DATE" | grep -Eq '^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' || deny
+    echo "$ID" | grep -Eq '^[a-z][a-z0-9-]{1,23}$' || deny
+    TMP=$(mktemp /tmp/film.XXXXXX)
+    trap 'rm -f "$TMP"' EXIT
+    BASE="$DATE-film-$ID"; D=/data/ig-cards
+    if [ "$CMD" = film-meta ]; then
+      head -c 8192 > "$TMP"; SIZE=$(wc -c < "$TMP")
+      [ "$SIZE" -ge 2 ] && [ "$SIZE" -le 8192 ] || { echo "yan-fayl ölçüsü yararsızdır: $SIZE" >&2; exit 1; }
+      [ "$(dd if="$TMP" bs=1 count=1 2>/dev/null)" = '{' ] || { echo "JSON deyil" >&2; exit 1; }
+      EXT=json
+    else
+      head -c 15728641 > "$TMP"; SIZE=$(wc -c < "$TMP")
+      [ "$SIZE" -ge 10240 ] && [ "$SIZE" -le 15728640 ] || { echo "ölçü yararsızdır: $SIZE" >&2; exit 1; }
+      [ "$(dd if="$TMP" bs=1 skip=4 count=4 2>/dev/null)" = ftyp ] || { echo "MP4 deyil" >&2; exit 1; }
+      EXT=mp4
+    fi
+    CUR=$(cat .current_tag 2>/dev/null || true)
+    [ -n "$CUR" ] || { echo "cari versiya yoxdur" >&2; exit 1; }
+    C=$(TAG="$CUR" docker compose ps -q --status running api 2>/dev/null | head -n 1)
+    [ -n "$C" ] || { echo "api konteyneri işləmir" >&2; exit 1; }
+    docker exec -i "$C" sh -c "mkdir -p $D && cat > $D/.$BASE.$EXT.tmp && mv $D/.$BASE.$EXT.tmp $D/$BASE.$EXT" < "$TMP"
+    logger -t ci-gate "$CMD $DATE $ID $SIZE"
+    echo "$CMD yazıldı: $BASE.$EXT ($SIZE bayt)"
     ;;
   status)
     CUR=$(cat .current_tag 2>/dev/null || true)

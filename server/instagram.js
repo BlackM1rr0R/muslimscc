@@ -76,6 +76,10 @@ const DEFAULT_RSERIES_TIME = '16:00'
 const TOKEN_RE = /^[A-Za-z0-9._|-]{20,2048}$/
 const USER_ID_RE = /^\d{5,30}$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+// HİBRİD günlük film faylı: <gün>-film-<növbə id>.mp4 / .json (<gün>-reel.mp4 köhnə yolundan ayrı ad sahəsi)
+const FILM_MP4_RE = /^(\d{4}-\d{2}-\d{2})-film-[a-z][a-z0-9-]{1,23}\.mp4$/
+const FILM_META_RE = /^(\d{4}-\d{2}-\d{2})-film-[a-z][a-z0-9-]{1,23}\.json$/
+const FILM_TTL_MS = 2 * 864e5          // 3 film/gün × 15 MB — yalnız bu gün + dünən saxlanır
 
 const SAHIH = { az: 'Səhih', en: 'Sahih', ru: 'Сахих', ar: 'صحيح', tr: 'Sahih' }
 const TITLES = {
@@ -184,6 +188,18 @@ function parseSlots(raw) {
   return out.sort()
 }
 
+const DEFAULT_FILM_TIMES = ['09:00', '14:00', '19:00']
+/** IG_FILM_TIMES: "09:00,14:00,19:00" → tam 3 vaxt (slot i ↔ vaxt i, sıra saxlanır); yararsız / 3-dən fərqli → susma. */
+function parseFilmTimes(raw, def = DEFAULT_FILM_TIMES) {
+  const out = []
+  for (const s of String(raw || '').split(',').map((x) => x.trim()).filter(Boolean)) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(s)
+    if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return def.slice()
+    out.push(`${m[1].padStart(2, '0')}:${m[2]}`)
+  }
+  return out.length === 3 ? out : def.slice()
+}
+
 /** "HH:MM" → normallaşdırılmış; yoxdur / yararsızdır → def. */
 function parseHHMM(raw, def) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(raw || '').trim())
@@ -217,6 +233,10 @@ function parseConfig(env = {}) {
   const lang = LANGS.includes(env.IG_LANG) ? env.IG_LANG : 'az'
   const slots = parseSlots(env.IG_SLOTS || DEFAULT_SLOTS.join(','))
   const filmsOnly = FILMS.isOn(env)      // yalnız animasiyalı filmlər (server/films.js); bütün köhnə avtomatik postlar dayanır
+  // HİBRİD: gündə 3 ayə-filmi Reel kimi (köhnə Stories ilə YANAŞI). Müstəqil açar — SOCIAL_FILMS_ONLY-dan ASILI DEYİL
+  // (default SÖNÜLÜ; owner canlıya keçidi bu dəyişənlə açır). filmsOnly onu avtomatik AÇMIR (təhlükəsiz yayım üçün).
+  const dailyFilms = String(env.SOCIAL_DAILY_FILMS || '') === '1'
+  const filmTimes = parseFilmTimes(env.IG_FILM_TIMES)
   const stories = !filmsOnly && String(env.IG_STORIES == null ? '1' : env.IG_STORIES) !== '0'
   const captionLangs = parseCaptionLangs(env.IG_CAPTION_LANGS)
   // Reel (günün ayəsinin videosu, CI-da çəkilir — instagramReel.js): IG_REELS=1 ilə, IG_REEL_TIME (susmaya görə 18:00)
@@ -247,7 +267,7 @@ function parseConfig(env = {}) {
   else if (!token || !userId) reason = 'missing_credentials'
   else if (!TOKEN_RE.test(token) || !USER_ID_RE.test(userId)) reason = 'bad_format'
   return {
-    enabled: !reason, reason, filmsOnly, configured, token, userId, host, version, lang, slots, stories, captionLangs, reels, reelTime, reelKinds,
+    enabled: !reason, reason, filmsOnly, dailyFilms, filmTimes, configured, token, userId, host, version, lang, slots, stories, captionLangs, reels, reelTime, reelKinds,
     altText, locationId, carousel, carouselTime, carouselDay, insights, ramadan, ramadanTime, ramadanSeries, ramadanSeriesTime,
   }
 }
@@ -770,12 +790,14 @@ function createInstagram(opts = {}) {
     let list = []
     try { list = fs.readdirSync(cardDir) } catch { return 0 }
     for (const f of list) {
-      const m = CARD_NAME_RE.exec(f) || CAROUSEL_NAME_RE.exec(f) || RAMADAN_NAME_RE.exec(f) || RSERIES_NAME_RE.exec(f) || REEL.VIDEO_MP4_RE.exec(f) || REEL.VIDEO_META_RE.exec(f)
+      const fm = FILM_MP4_RE.exec(f) || FILM_META_RE.exec(f)
+      const m = fm || CARD_NAME_RE.exec(f) || CAROUSEL_NAME_RE.exec(f) || RAMADAN_NAME_RE.exec(f) || RSERIES_NAME_RE.exec(f) || REEL.VIDEO_MP4_RE.exec(f) || REEL.VIDEO_META_RE.exec(f)
       const p = path.join(cardDir, f)
       try {
-        const film = cfg.filmsOnly && m && REEL.VIDEO_MP4_RE.test(f.replace(/\.json$/, '.mp4')) && FILMS.until(nowAt(TZ, t).dateKey)[0]
-        if (film && film.day === m[1]) continue                              // son film qalır: YouTube sonra qoşulsa da, TikTok-da əl ilə də lazımdır
-        const old = m ? Date.parse(`${m[1]}T00:00:00Z`) < t - CARD_TTL_MS : (f.endsWith('.tmp') && fs.statSync(p).mtimeMs < t - 3600e3)
+        const film = cfg.filmsOnly && m && !fm && REEL.VIDEO_MP4_RE.test(f.replace(/\.json$/, '.mp4')) && FILMS.until(nowAt(TZ, t).dateKey)[0]
+        if (film && film.day === m[1]) continue                              // köhnə tək-film qalır: YouTube sonra qoşulsa da, TikTok-da əl ilə də lazımdır
+        const ttl = fm ? FILM_TTL_MS : CARD_TTL_MS                            // günlük filmlər qısa saxlanır (yer qənaəti)
+        const old = m ? Date.parse(`${m[1]}T00:00:00Z`) < t - ttl : (f.endsWith('.tmp') && fs.statSync(p).mtimeMs < t - 3600e3)
         if (old) { fs.unlinkSync(p); n++ }
       } catch { /* */ }
     }
@@ -960,6 +982,66 @@ function createInstagram(opts = {}) {
     }
     const row = claimRow(t.dateKey, cfg.reelTime, 'reel', 'ayah')
     return row && await runReel(row, t.dateKey, cfg.reelTime) ? 1 : 0
+  }
+
+  // ── HİBRİD: günün 3 ayə-filmi (server/film-queue.js → server/films.js). SOCIAL_DAILY_FILMS=1 ilə, köhnə Stories ilə
+  //    YANAŞI. MP4 + yan-fayl serverdə <gün>-film-<id>.{mp4,json} (ci-gate "film"/"film-meta" yazır). Caption YALNIZ
+  //    yan-fayldakı yoxlanmış mətndən (FILMS.parseFilmMeta) qurulur — burada şəbəkə / AI yoxdur. ──
+  const filmBase = (dateKey, id) => path.join(cardDir, `${FILMS.dailyFileBase(dateKey, id)}`)
+  /** → { size, meta, durationMs, file } | null (fayl / yan-fayl / MP4 başlığı yararsız) */
+  function filmInfo(dateKey, id) {
+    if (!DATE_RE.test(String(dateKey || '')) || !/^[a-z][a-z0-9-]{1,23}$/.test(String(id || ''))) return null
+    const base = filmBase(dateKey, id)
+    let st, meta, head
+    try { st = fs.statSync(`${base}.mp4`) } catch { return null }
+    if (!st.isFile() || st.size < 1024 || st.size > REEL.REEL_MAX_BYTES) return null
+    try { meta = FILMS.parseFilmMeta(fs.readFileSync(`${base}.json`, 'utf8')) } catch { return null }
+    if (!meta) return null
+    try {
+      const fd = fs.openSync(`${base}.mp4`, 'r')
+      try { head = Buffer.alloc(Math.min(st.size, 512 * 1024)); fs.readSync(fd, head, 0, head.length, 0) } finally { fs.closeSync(fd) }
+    } catch { return null }
+    const durationMs = REEL.mp4DurationMs(head)
+    if (!durationMs || durationMs < 3000 || durationMs > 90e3) return null
+    return { size: st.size, meta, durationMs, file: `${FILMS.dailyFileBase(dateKey, id)}.mp4` }
+  }
+  async function runFilm(row, dateKey, slotIndex, id) {
+    try {
+      const info = filmInfo(dateKey, id)
+      if (!info) throw failure('fatal', 'film file missing')
+      const thumb = Math.min(info.meta.coverMs || info.durationMs - 1000, info.durationMs - 1000)
+      const mid = await publishReel(`${origin}/api/ig/card/${info.file}`, { caption: FILMS.caption(info.meta, origin), thumbOffsetMs: Math.max(0, thumb) })
+      q.done.run(mid, `film:${id}`, now(), row.id)
+      log.log(`Instagram: film dərc olundu — ${dateKey} ${slotIndex} ${id}`)
+      return true
+    } catch (e) {
+      return recordFailure(row, e, 'reel', dateKey, `film-${slotIndex}`)
+    }
+  }
+  const filmMissing = new Set()
+  /** Günün 3 film slotu (IG_FILM_TIMES) — hər biri öz sətri (film-0/1/2). Fayl yoxdursa bir dəfə loglanır, atlanır. */
+  async function filmTick(t) {
+    const cur = toMin(t.hhmm)
+    const films = FILMS.dailyForDay(t.dateKey)
+    let n = 0
+    for (let i = 0; i < films.length && i < cfg.filmTimes.length; i++) {
+      if (authBlocked) break
+      const sm = toMin(cfg.filmTimes[i])
+      if (cur < sm || cur > sm + CATCHUP_MIN) continue
+      const id = films[i].id
+      if (!filmInfo(t.dateKey, id)) {
+        const k = `${t.dateKey}|${i}`
+        if (!filmMissing.has(k)) {
+          if (filmMissing.size > 30) filmMissing.clear()
+          filmMissing.add(k)
+          log.warn(`Instagram: ${t.dateKey} film-${i} (${id}) faylı yoxdur və ya yararsızdır — atlandı (.github/workflows/film.yml)`)
+        }
+        continue
+      }
+      const row = claimRow(t.dateKey, `film-${i}`, 'reel', 'film')
+      if (row && await runFilm(row, t.dateKey, i, id)) n++
+    }
+    return n
   }
 
   // ── Həftəlik karusel (IG_CAROUSEL=1; susmaya görə cümə 11:00 Asia/Baku): üz qabığı + 5 element + bağlanış kartı.
@@ -1306,6 +1388,7 @@ function createInstagram(opts = {}) {
         }
       }
       if (cfg.reels && !authBlocked) n += await reelTick(t)
+      if (cfg.dailyFilms && !authBlocked) n += await filmTick(t)
       if (cfg.carousel && !authBlocked) n += await carouselTick(t)
       if (cfg.ramadan && !authBlocked) n += await ramadanTick(t)
       if (cfg.ramadanSeries && !authBlocked) n += await ramadanSeriesTick(t)
@@ -1410,10 +1493,12 @@ function createInstagram(opts = {}) {
       }),
       reelKinds: cfg.reelKinds,
       filmsOnly: cfg.filmsOnly,
+      dailyFilms: cfg.dailyFilms,
       next: cfg.enabled && !cfg.filmsOnly ? nextSlot(cfg.slots, now()) : null,
       token: cfg.enabled ? { source: rec ? 'refreshed' : 'env', refreshedAt: rec ? rec.refreshedAt : null, expiresAt: rec ? (rec.expiresAt || null) : null } : null,
       posts: q.recent.all(30).map((r) => ({ ...r, error: r.error ? String(r.error).slice(0, 120) : null })),
       reel: reelStatus(),
+      films: filmsStatus(),
       carousel: carouselStatus(),
       insights: insightsStatus(),
       ramadan: ramadanStatus(),
@@ -1435,6 +1520,25 @@ function createInstagram(opts = {}) {
     }
   }
 
+  /** HİBRİD günlük filmlər: bu günün 3 slotu — fayl (CI yükləyib?), dərc sətri. */
+  function filmsStatus() {
+    const day = nowAt(TZ, now()).dateKey
+    const films = FILMS.dailyForDay(day)
+    return {
+      enabled: cfg.dailyFilms, date: day,
+      slots: films.map((f, i) => {
+        const info = filmInfo(day, f.id)
+        const row = q.get.get(day, `film-${i}`, 'reel')
+        return {
+          time: cfg.filmTimes[i] || null, id: f.id, ref: f.ref,
+          file: info ? { size: info.size, durationMs: info.durationMs, title: info.meta.title } : null,
+          post: row ? { status: row.status, error: row.error ? String(row.error).slice(0, 120) : null, ig_media_id: row.ig_media_id, attempts: row.attempts } : null,
+          url: info && cfg.enabled ? `/api/ig/card/${info.file}` : null,
+        }
+      }),
+    }
+  }
+
   /** Önizləmə (dərc etmir, fayl yazmır). */
   async function preview(slotIndex, { format = 'feed', date = null, lang = cfg.lang } = {}) {
     const d = date && DATE_RE.test(date) ? date : nowAt(TZ, now()).dateKey
@@ -1452,8 +1556,8 @@ function createInstagram(opts = {}) {
   router.get('/ig/card/:name', (req, res) => {
     if (!cfg.enabled) return notFound(res)
     const name = String(req.params.name || '')
-    // Reel videosu: Range sorğuları (206) — Meta videonu hissə-hissə çəkə bilər; qısa keş (eyni gün yenidən yüklənə bilər)
-    if (REEL.VIDEO_MP4_RE.test(name)) {
+    // Reel / film videosu: Range sorğuları (206) — Meta videonu hissə-hissə çəkə bilər; qısa keş (eyni gün yenidən yüklənə bilər)
+    if (REEL.VIDEO_MP4_RE.test(name) || FILM_MP4_RE.test(name)) {
       return res.sendFile(name, {
         root: cardDir, dotfiles: 'deny', acceptRanges: true, cacheControl: false, etag: true, lastModified: true,
         headers: { 'Content-Type': 'video/mp4', 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' },
@@ -1545,7 +1649,7 @@ function createInstagram(opts = {}) {
 
   return {
     enabled: cfg.enabled, config: cfg, router, adminRouter, tick, refreshTick, insightsTick, purge, purgeCards, publishNow, preview, status,
-    tokenInfo, prepare, prepareCarousel, prepareRamadan, ramadanStatus, prepareRamadanSeries, ramadanSeriesStatus, carouselTheme, carouselColour, cardDir, reelInfo, textVideoInfo, slotVideo, _q: q, _graph: graph, _publishImage: publishImage, _publishReel: publishReel,
+    tokenInfo, prepare, prepareCarousel, prepareRamadan, ramadanStatus, prepareRamadanSeries, ramadanSeriesStatus, carouselTheme, carouselColour, cardDir, reelInfo, textVideoInfo, slotVideo, filmInfo, filmsStatus, _q: q, _graph: graph, _publishImage: publishImage, _publishReel: publishReel,
     _publishCarousel: publishCarousel,
   }
 }

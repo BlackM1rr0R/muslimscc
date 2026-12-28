@@ -64,6 +64,18 @@ const DEFAULT_TIME = '18:30'
 // Yuvalar (sıra TIKTOK_TIMES ilə eynidir): hadith 09:00, extra (dua / ad) 14:00, ayah 18:30
 const SLOT_KEYS = ['hadith', 'extra', 'ayah']
 const DEFAULT_TIMES = ['09:00', '14:00', DEFAULT_TIME]
+// HİBRİD günlük filmlər (SOCIAL_DAILY_FILMS=1): 3 film slotu (film-0/1/2). TikTok əl ilə — qaralamalar owner-in inbox-una.
+const FILM_SLOT_RE = /^film-[0-2]$/
+const DEFAULT_FILM_TIMES = ['09:00', '14:00', '19:00']
+function parseFilmTimes(raw, def = DEFAULT_FILM_TIMES) {
+  const out = []
+  for (const s of String(raw || '').split(',').map((x) => x.trim()).filter(Boolean)) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(s)
+    if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return def.slice()
+    out.push(`${m[1].padStart(2, '0')}:${m[2]}`)
+  }
+  return out.length === 3 ? out : def.slice()
+}
 const PENDING_MAX = 5                          // TikTok inbox: 24 saatda ən çox 5 gözləyən paylaşım
 const PENDING_WINDOW_MS = 24 * 3600e3
 const CAPTION_LANG = 'en'
@@ -150,7 +162,7 @@ function parseConfig(env = {}, publicOrigin = 'https://muslims.cc') {
   else if (!KEY_RE.test(clientKey) || !SECRET_RE.test(clientSecret)) reason = 'bad_format'
   return {
     enabled: !reason, reason, configured, clientKey, clientSecret, mode, approval, privacy, source, allow, redirectUri,
-    scopes: SCOPES[mode], slots,
+    scopes: SCOPES[mode], slots, dailyFilms: String(env.SOCIAL_DAILY_FILMS || '') === '1', filmTimes: parseFilmTimes(env.TIKTOK_FILM_TIMES),
     // geriyə uyğunluq: "time" — ayə yuvasının vaxtı (söndürülübsə köhnə TIKTOK_TIME / 18:30)
     time: (slots.find((x) => x.key === 'ayah') || {}).time || time,
   }
@@ -560,6 +572,23 @@ function createTikTok(opts = {}) {
     if (!durationMs || durationMs < 3000 || durationMs > 600e3) return null
     return { size: st.size, ref: meta.ref, audio: meta.audio, lang: meta.lang || null, durationMs }
   }
+
+  // ── HİBRİD günlük filmlər (server/film-queue.js → films.js). TikTok ƏL İLƏ: qaralamalar owner-in inbox-una, özü dərc edir.
+  //    Caption YALNIZ yan-fayldakı yoxlanmış mətndən (FILMS.parseFilmMeta) — şəbəkə / AI yoxdur. ──
+  const filmForDay = (day) => FILMS.dailyForDay(day)
+  function filmInfo(day, id) {
+    if (!DATE_RE.test(String(day || '')) || !/^[a-z][a-z0-9-]{1,23}$/.test(String(id || ''))) return null
+    const base = FILMS.dailyFileBase(day, id)
+    let st, meta
+    try { st = fs.statSync(path.join(cardDir, `${base}.mp4`)) } catch { return null }
+    if (!st.isFile() || st.size < 1024 || st.size > REEL.REEL_MAX_BYTES) return null
+    try { meta = FILMS.parseFilmMeta(fs.readFileSync(path.join(cardDir, `${base}.json`), 'utf8')) } catch { return null }
+    if (!meta) return null
+    const durationMs = headDuration(path.join(cardDir, `${base}.mp4`), st.size)
+    if (!durationMs) return null
+    return { kind: 'film', id, item: `film:${id}`, file: `${base}.mp4`, size: st.size, audio: meta.audio, durationMs, meta }
+  }
+  const captionForFilm = (day, id) => { const info = filmInfo(day, id); return info ? { caption: FILMS.caption(info.meta, origin), item: `film:${id}` } : null }
 
   // ── Caption: instagram.js reel caption-u ilə eyni qayda, ingiliscə (mətn alquran.cloud-dan, dəyişdirilmir) ──
   const ayahCache = new Map()
@@ -1029,11 +1058,22 @@ function createTikTok(opts = {}) {
         viaApi: Boolean(row && ['processing', 'sent', 'published'].includes(row.status)),
       }
     }))
+    // HİBRİD: günün 3 filmi (əl ilə — owner inbox qaralamasını özü dərc edir)
+    if (cfg.dailyFilms) {
+      const films = filmForDay(day)
+      for (let i = 0; i < films.length; i++) {
+        const info = filmInfo(day, films[i].id), slot = `film-${i}`, man = q.manGet.get(day, slot)
+        items.push({
+          slot, kind: 'film', film: films[i].id, file: info ? info.file : null, size: info ? info.size : null, durationMs: info ? info.durationMs : null,
+          ref: films[i].ref, caption: info ? FILMS.caption(info.meta, origin) : null, posted: Boolean(man), postedAt: man ? man.at : null, viaApi: false,
+        })
+      }
+    }
     return { day, timezone: TZ, items }
   }
   /** "Paylaşdım" işarəsi: yalnız bu gün və ya dünən (gecə yarısı açıq qalmış səhifə). → { ok } | { error } */
   function setManual({ day, slot, posted } = {}) {
-    if (typeof slot !== 'string' || !SLOT_KEYS.includes(slot)) return { error: 'bad_slot' }
+    if (typeof slot !== 'string' || !(SLOT_KEYS.includes(slot) || FILM_SLOT_RE.test(slot))) return { error: 'bad_slot' }
     if (typeof posted !== 'boolean') return { error: 'bad_param' }
     const t = now()
     if (typeof day !== 'string' || ![nowAt(TZ, t).dateKey, nowAt(TZ, t - 864e5).dateKey, mediaDay(nowAt(TZ, t).dateKey)].includes(day)) return { error: 'bad_day' }
@@ -1135,6 +1175,10 @@ function createTikTok(opts = {}) {
         post: p,
       }
     })
+    const films = cfg.enabled && cfg.dailyFilms ? filmForDay(day).map((f, i) => {
+      const info = filmInfo(day, f.id), man = q.manGet.get(day, `film-${i}`)
+      return { slot: `film-${i}`, time: cfg.filmTimes[i] || null, id: f.id, ref: f.ref, file: info ? { size: info.size, durationMs: info.durationMs, title: info.meta.title } : null, posted: Boolean(man) }
+    }) : []
     const ae = q.stGet.get('auth_error')
     let account = null
     try { const a = q.stGet.get('account'); account = a ? JSON.parse(a.v) : null } catch { /* */ }
@@ -1143,7 +1187,7 @@ function createTikTok(opts = {}) {
       enabled: cfg.enabled, reason: cfg.reason, configured: cfg.configured, mode: cfg.mode, approval: cfg.approval,
       // Təsdiq axınında görünməni hər dəfə sahib seçir — env-dəki TIKTOK_PRIVACY işlədilmir
       privacy: cfg.mode === 'direct' && !cfg.approval ? cfg.privacy : null,
-      source: cfg.source, time: cfg.time, timezone: TZ, slots, pending: cfg.mode === 'inbox' ? { count: pendingCount(), max: PENDING_MAX } : null, scopes: cfg.scopes, redirectUri: cfg.enabled ? cfg.redirectUri : null,
+      source: cfg.source, time: cfg.time, timezone: TZ, slots, dailyFilms: cfg.dailyFilms, films, pending: cfg.mode === 'inbox' ? { count: pendingCount(), max: PENDING_MAX } : null, scopes: cfg.scopes, redirectUri: cfg.enabled ? cfg.redirectUri : null,
       mediaPrefix: cfg.enabled && cfg.source === 'url' ? `${origin}/api/tiktok/media/` : null,
       connected: Boolean(rec), account: rec ? account : null,
       authError: ae ? (() => { try { return JSON.parse(ae.v).code || 'auth_error' } catch { return 'auth_error' } })() : null,
@@ -1326,7 +1370,7 @@ function createTikTok(opts = {}) {
 
   return {
     enabled: cfg.enabled, config: cfg, router, adminRouter, tick, followTick, refreshTick, purge, postNow, status, reelInfo, mediaInfo, mediaDay, textInfo, captionFor, pendingCount,
-    filmsOnly, manualData, setManual, approvalData, approvePublish, connectUrl, handleCallback, disconnect, ready, cardDir, _q: q, _refresh: refresh, _tokenRecord: tokenRecord,
+    filmsOnly, dailyFilms: cfg.dailyFilms, filmForDay, filmInfo, captionForFilm, manualData, setManual, approvalData, approvePublish, connectUrl, handleCallback, disconnect, ready, cardDir, _q: q, _refresh: refresh, _tokenRecord: tokenRecord,
   }
 }
 

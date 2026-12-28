@@ -1,16 +1,20 @@
 # ═══════════════════════════════════════════════════════
-# Muslims.cc — günün animasiyalı filmi (server/films.js → FILMS, scripts/film)
+# Muslims.cc — HİBRİD günlük filmlər: günün 3 ayə-filmini (+ yan-fayllarını) serverə yaz.
 #
-# Film sahibin kompüterində çəkilir (GPU lazımdır), MP4 (≤ 15 MB) "films" GitHub buraxılışına qoyulur. Bu iş filmin günündə onu
-# mövcud ci-gate.sh "ig-reel" əmri ilə serverə yazır (<gün>-reel.mp4); Instagram 18:00-da, YouTube 20:00-da (kanal qoşulubsa)
-# özü paylaşır, TikTok — paneldən əl ilə. Bu gün film yoxdursa, iş sakitcə bitir.
-# Sirlər — deploy ilə EYNİ (yeni sirr yoxdur).
+# Film "films" GitHub buraxılışında hazırdır (film-render.yml onu CI-də çəkir). Bu iş hər filmi ci-gate.sh ilə serverə yazır:
+#   film <gün> <id>       (stdin = MP4)   → /data/ig-cards/<gün>-film-<id>.mp4
+#   film-meta <gün> <id>  (stdin = JSON)  → /data/ig-cards/<gün>-film-<id>.json  (yoxlanmış mətn; server caption-u bundan qurur)
+# server/instagram.js (Reel) + youtube.js (Short) 3 slotda paylaşır, TikTok — paneldən əl ilə (inbox qaralaması).
+# Köhnə Stories (hədis/dua) SOCIAL_FILMS_ONLY=0 ilə YANAŞI işləyir. Yeni sirr yoxdur (deploy ilə eyni).
+#
+# Render bitən kimi işə düşür (workflow_run) — vaxt yarışı yoxdur (film-render 01:00 UTC, bu iş ~02:00 UTC, ilk slot 09:00 Baku).
 # ═══════════════════════════════════════════════════════
 name: Film
 
 on:
-  schedule:
-    - cron: '30 2 * * *'
+  workflow_run:
+    workflows: ["Film render (CI)"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -22,49 +26,56 @@ concurrency:
 
 jobs:
   film:
-    name: Filmi serverə yüklə
-    # format(): qurulmamış dəyişən null-dur və GitHub-da null == '0' DOĞRUDUR — mətnə çevirmədən iş keçilir
-    if: format('{0}', vars.SOCIAL_FILMS_ONLY) != '0'
+    name: Günün 3 filmini serverə yüklə
+    # Yalnız SOCIAL_DAILY_FILMS=1 (default sönülü). workflow_run-da render uğurlu bitibsə.
+    if: vars.SOCIAL_DAILY_FILMS == '1' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
 
-      - name: Günün filmi
-        id: film
+      - name: Günün filmləri
+        id: pick
         run: |
+          set -euo pipefail
           D="$(TZ=Asia/Baku date +%F)"
-          node -e '
-            const f = require("./server/films").forDay(process.argv[1])
-            if (!f) { console.error("bu gün film yoxdur"); process.exit(0) }
-            if (!/^[a-z0-9-]+\.mp4$/.test(f.asset) || !/^\d{1,3}:\d{1,3}(-\d{1,3})?$/.test(f.ref)) throw new Error("yararsız film")
-            console.log(`date=${f.day}\nref=${f.ref}\nasset=${f.asset}`)
-          ' "$D" >> "$GITHUB_OUTPUT"
+          IDS="$(node -e 'console.log(require("./server/film-queue").forDay(process.argv[1]).map(f=>f.id).join(" "))' "$D")"
+          echo "Gün (Asia/Baku): $D — filmlər: $IDS"
+          echo "date=$D" >> "$GITHUB_OUTPUT"
+          echo "ids=$IDS" >> "$GITHUB_OUTPUT"
 
-      - name: Yüklə
-        if: steps.film.outputs.ref != ''
+      - name: Serverə yaz
+        if: steps.pick.outputs.ids != ''
         env:
           GH_TOKEN: ${{ github.token }}
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           HOST: ${{ secrets.DEPLOY_HOST }}
-          D: ${{ steps.film.outputs.date }}
-          REF: ${{ steps.film.outputs.ref }}
-          ASSET: ${{ steps.film.outputs.asset }}
+          D: ${{ steps.pick.outputs.date }}
+          IDS: ${{ steps.pick.outputs.ids }}
         run: |
-          gh release download films --pattern "$ASSET" --output film.mp4
-          S=$(stat -c %s film.mp4); [ "$S" -le 15728640 ] || { echo "film 15 MB-dan böyükdür: $S"; exit 1; }
+          set -euo pipefail
           install -m 700 -d ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
           printf 'Host prod\n  HostName %s\n  User root\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 15\n' "$HOST" > ~/.ssh/config
-          for i in 1 2 3; do
-            if ssh prod "ig-reel $D $REF alafasy en" < film.mp4; then exit 0; fi
-            echo "cəhd $i alınmadı — 30 s sonra yenidən"; sleep 30
+          rc=0
+          for ID in $IDS; do
+            MP4="$D-$ID.mp4"; META="$D-$ID.json"
+            rm -f film.mp4 film.json
+            if ! gh release download films --pattern "$MP4" --output film.mp4; then echo "::warning::$MP4 buraxılışda yoxdur — atlandı"; continue; fi
+            if ! gh release download films --pattern "$META" --output film.json; then echo "::warning::$META buraxılışda yoxdur — atlandı"; continue; fi
+            S=$(stat -c %s film.mp4); [ "$S" -le 15728640 ] || { echo "::warning::$MP4 15 MB-dan böyük ($S) — atlandı"; continue; }
+            ok=0
+            for i in 1 2 3; do
+              if ssh prod "film-meta $D $ID" < film.json && ssh prod "film $D $ID" < film.mp4; then ok=1; break; fi
+              echo "cəhd $i alınmadı ($ID) — 30 s sonra"; sleep 30
+            done
+            if [ "$ok" = 1 ]; then echo "✓ serverdə: $ID"; else echo "::error::$ID serverə yazılmadı"; rc=1; fi
           done
-          exit 1
+          exit $rc
 
       - name: Təmizlə
         if: always()
-        run: rm -f ~/.ssh/deploy
+        run: rm -f ~/.ssh/deploy film.mp4 film.json

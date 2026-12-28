@@ -34,8 +34,8 @@ jobs:
   # 1) Günün 3 film id-sini və tarixini hesabla (runner-də node hazırdır, quraşdırma lazım deyil).
   plan:
     name: Günün filmlərini seç
-    # format(): qurulmamış dəyişən null-dur və GitHub-da null == '0' DOĞRUDUR — mətnə çevirmədən iş keçilir
-    if: format('{0}', vars.SOCIAL_FILMS_ONLY) != '0'
+    # HİBRİD günlük filmlər yalnız SOCIAL_DAILY_FILMS=1 olanda render olunur (default sönülü → iş heç nə etmir)
+    if: vars.SOCIAL_DAILY_FILMS == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -124,10 +124,13 @@ jobs:
           node scripts/film/voice.mjs --id "$ID" --work "$WORK" --ffmpeg ffmpeg
           v1=$(date +%s)
 
-          # 2) Film render (mətn/təfsir render anında nəşrlə sözbəsöz yoxlanır → uyğunsuzluqda throw)
-          OUT="$D-$ID.mp4"
-          node scripts/film/render.mjs --id "$ID" --out "$OUT" --work "$WORK" --ffmpeg ffmpeg --crf 21
+          # 2) Film render (mətn/təfsir render anında nəşrlə sözbəsöz yoxlanır → uyğunsuzluqda throw).
+          #    --sidecar: paylaşım üçün yan-fayl (<gün>-<id>.json) — YALNIZ yoxlanmış mətnlə (server caption-u bundan qurur).
+          OUT="$D-$ID.mp4"; META="$D-$ID.json"
+          node scripts/film/render.mjs --id "$ID" --out "$OUT" --work "$WORK" --ffmpeg ffmpeg --crf 21 --sidecar "$META" --day "$D"
           f1=$(date +%s)
+          # yan-faylın açarları var və ref düzgündür (server ayrıca FILMS.parseFilmMeta ilə yoxlayır)
+          node -e 'const o=require("./"+process.argv[1]);if(!o.id||!o.verse||!o.tafsir||!/^\d{1,3}:\d{1,3}(-\d{1,3})?$/.test(o.ref))throw new Error("yan-fayl yararsız");' "$META"
 
           # 3) Ölçü ≤ 15 MB və müddət > 0
           S=$(stat -c %s "$OUT")
@@ -138,6 +141,6 @@ jobs:
 
           echo "$ID: ${S} bayt, ${DUR}s | diktor $((v1-f0)) san + render $((f1-v1)) san = $((f1-f0)) san"
 
-          # 4) "films" buraxılışına yüklə (paylaşım YOX — sadəcə asset saxlanır)
-          gh release upload films "$OUT" --clobber
-          echo "✓ yükləndi: $OUT"
+          # 4) "films" buraxılışına yüklə — MP4 + yan-fayl (paylaşım YOX — sadəcə asset saxlanır)
+          gh release upload films "$OUT" "$META" --clobber
+          echo "✓ yükləndi: $OUT + $META"

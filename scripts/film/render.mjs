@@ -13,7 +13,7 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
-import { SEERAH_FILMS, fromQueue, rfetch } from './films.mjs'
+import { SEERAH_FILMS, fromQueue, rfetch, sidecar } from './films.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]) }
@@ -53,6 +53,12 @@ if (film.verify) {
 }
 const voice = path.join(HERE, 'voice', `${arg('id', 'badr')}-${lang}.mp3`)
 film.plan()
+// Paylaşım yan-faylı (sidecar): mətn YUXARIDA nəşrlə yoxlandıqdan sonra, yalnız təsdiqlənmiş mətnlərlə qurulur.
+// --day verilirsə sidecar-a yazılır (server fayl adından da gün bilir; bu çarpaz yoxlamadır).
+if (arg('sidecar')) {
+  const day = arg('day'); const d = typeof day === 'string' ? day : null
+  fs.writeFileSync(path.resolve(String(arg('sidecar'))), JSON.stringify(sidecar(film, String(arg('id', 'badr')), d), null, 1) + '\n')
+}
 Object.assign(film, wide ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
 
 // Səhnə faylı filmə görə dəyişir: Badr → film.js, universal ayə → ayah-scene.js (film.scene)
