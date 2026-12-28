@@ -1,0 +1,57 @@
+'use strict'
+// ═══════════════════════════════════════════════════════════════════════
+// Günlük ayə-film NÖVBƏSİ — content-reviewer sözbəsöz yoxladı, sahib təsdiqlədi (2026-12-28).
+// Hər gün 3 film (Asia/Baku) deterministik rotasiya ilə seçilir. scripts/film ilə render olunur
+// (film-render.yml), MP4-lər "films" buraxılışına qoyulur, ci-gate "ig-reel" serverə yazır,
+// server/instagram.js + youtube.js + tiktok.js paylaşır.
+//
+// MƏTN QAYDALARI (sahib, qəti): heç bir AI/yeni dini mətn yoxdur. Hər film üçün mətn render anında
+// (scripts/film/render.mjs) nəşrlə sözbəsöz yoxlanır:
+//   • Ərəbcə — seo-data/quran (Uthmani), yerli.
+//   • Tərcümə — Saheeh International (api.alquran.cloud en.sahih), hər ayə ayrıca.
+//   • Təfsir — Ibn Kathir (Abridged) 169 (api.quran.com), aşağıdakı `lines` SÖZBƏSÖZ substring olmalıdır.
+//   • Tilavət — Alafasy (api.quran.com recitations/7 segments; audio verses.quran.com/Alafasy).
+// Təfsir cümlələri content-reviewer tərəfindən əl ilə seçilib və api.quran.com/tafsirs/169 ilə
+// hər biri dəqiq (exact substring) təsdiqlənib. Dəyişməyin — hər dəyişiklik content-reviewer-dən keçməlidir.
+// ═══════════════════════════════════════════════════════════════════════
+const tafsirApi = (s, a) => `https://api.quran.com/api/v4/tafsirs/169/by_ayah/${s}:${a}`
+
+// id | surə | ayələr | mövzu (scripts/film/ayah-film.js THEMES) | sözbəsöz Ibn Kathir cümlələri
+const mk = (id, s, ayahs, theme, lines) => {
+  const range = `${s}:${ayahs[0]}${ayahs.length > 1 ? '-' + ayahs[ayahs.length - 1] : ''}`
+  return {
+    id, s, ayahs, theme, link: `/en/quran/${s}`,
+    tafsir: { ref: `Tafsir Ibn Kathir (Abridged), ${range} · excerpts`, api: tafsirApi(s, ayahs[0]), lines },
+  }
+}
+
+const QUEUE = [
+  mk('q94-5', 94, [5, 6], 'dawn', ['Allah informs that with difficulty there is ease, and then He reaffirms this information (by repeating it)']),
+  mk('q2-152', 2, [152], 'garden', ['In this Ayah, Allah commands that He be thanked and appreciated, and promises even more rewards for thanking Him.']),
+  mk('q2-153', 2, [153], 'desert', ['Allah has stated that the best tools to help ease the effects of the afflictions are patience and prayer.']),
+  mk('q33-41', 33, [41, 42], 'dawn', ['Allah commands His believing servants to remember their Lord much, Who has bestowed upon them all kinds of blessings and favors, because this will bring them a great reward and a wonderful destiny.']),
+  mk('q67-15', 67, [15], 'mountains', ['Thus, striving by using the means (to attain something) does not negate the necessity of depending upon Allah (At-Tawakkul).']),
+  mk('q42-19', 42, [19], 'sea', ['Here Allah speaks of His kindness towards His creation, in that He provides for every last one of them and does not forget anyone.']),
+  mk('q88-17', 88, [17, 18], 'cosmos', ['Allah commands His servants to look at His creations that prove His power and greatness.']),
+  mk('q9-51', 9, [51], 'mountains', ['Verily, He is sufficient for us and what an excellent guardian.']),
+  mk('q29-60', 29, [60], 'sea', ['He sends provision to every creature in the appropriate manner, even the ants in the depths of the earth, the birds in the air and the fish in the sea.']),
+  mk('q30-50', 30, [50], 'water', ['Thus Allah draws attention to the revival of people\u2019s bodies after they have died and disintegrated into nothing.']),
+  mk('q16-18', 16, [18], 'garden', ['If He were to ask you to thank Him for all of His blessings, you would not be able to do so, and if He were to command you to do so, you would be incapable of it.']),
+  mk('q16-97', 16, [97], 'garden', ['The good life includes feeling tranquillity in all aspects of life.']),
+  mk('q17-44', 17, [44], 'cosmos', ['In everything there is a sign of Allah indicating that He is One.']),
+  mk('q16-78', 16, [78], 'dawn', ['Allah has created these faculties in man to enable him to worship his Lord, so he uses all these organs, abilities and strengths to obey his Master.']),
+  mk('q39-53', 39, [53], 'water', ['This Ayah is a call to all sinners, be they disbelievers or others, to repent and turn to Allah.']),
+]
+
+const DAY_RE = /^20\d\d-\d\d-\d\d$/
+const byId = (id) => QUEUE.find((f) => f.id === id) || null
+
+// Deterministik gün rotasiyası: hər gün ardıcıl 3 film (növbə UTC günə görə fırlanır).
+function forDay(day) {
+  if (!DAY_RE.test(String(day || ''))) return []
+  const epoch = Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000)
+  const n = QUEUE.length, i0 = (((epoch * 3) % n) + n) % n
+  return [0, 1, 2].map((k) => QUEUE[(i0 + k) % n])
+}
+
+module.exports = { QUEUE, forDay, byId, tafsirApi }

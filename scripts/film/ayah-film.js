@@ -234,6 +234,15 @@ function world(t, shot, first) {
 const u = Math.min(W, H) / 1080, GOLD = '#ffd27a'
 const wrapTo = (words, max) => { const lines = [[]]; for (const w of words) { const l = lines.at(-1); if (l.length && g.measureText([...l, w].join(' ')).width > max) lines.push([w]); else l.push(w) } return lines }
 const wrap = (words, max) => { let best = wrapTo(words, max); const n = best.length; for (let m = max * 0.96; n > 1 && m > max * 0.4; m *= 0.96) { const l = wrapTo(words, m); if (l.length > n) break; best = l } return best }
+// Verilən zonaya (maxH hündürlük, max en) sığışacaq ən böyük şrift ölçüsünü tap — uzun ayələrdə mətni kiçildir.
+const fit = (words, { font, max, maxH, lh, start, min, rtl = false }) => {
+  for (let size = start; size > min; size -= 2) {
+    g.save(); g.font = size + 'px ' + font; g.letterSpacing = rtl ? '0px' : (-size * 0.022) + 'px'
+    const n = wrap(words, max).length; g.restore()
+    if (n * size * lh <= maxH) return size
+  }
+  return min
+}
 function phrase(words, starts, end, t, { y, size, font = 'MS', rtl = false, lh = 1.22, op = 1, max = W * 0.84, solo = GOLD }) {
   if (op <= 0) return
   g.save(); g.font = size + 'px ' + font; g.letterSpacing = rtl ? '0px' : (-size * 0.022) + 'px'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.direction = rtl ? 'rtl' : 'ltr'
@@ -269,16 +278,28 @@ window.draw = (t, q = 0.93) => {
   g.globalAlpha = 0.26; g.globalCompositeOperation = 'lighter'; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, W, H); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1
   const band = (stops) => { const r = g.createLinearGradient(0, 0, 0, H); for (const [p, a] of stops) r.addColorStop(p, 'rgba(6,10,22,' + a + ')'); g.fillStyle = r; g.fillRect(0, 0, W, H) }
   band([[0, 0.52], [0.24, 0.3], [0.5, 0.22], [0.78, 0.36], [1, 0.58]])
-  const vt = t - S.audio, vo = 1 - ss(S.verseEnd - 0.3, S.verseEnd, t), end = ss(S.outro, S.outro + 0.5, t)
+  const vt = t - S.audio, vo = 1 - ss(S.voice - 0.3, S.voice, t), end = ss(S.outro, S.outro + 0.5, t)
   const top = H * (V ? 0.115 : 0.075)
   if (end < 1) { line(F.head, { y: top, size: 27 * u, font: 'MS', sp: 4 * u, color: '#f3e6c8', op: 0.92 * (1 - end) }); pill(F.verse.ref, top + 62 * u, vo * (1 - end)); pill(F.tafsir.ref, top + 62 * u, (1 - vo) * (1 - end)) }
+  // ── Ayə (ərəbcə, tilavətlə sözbəsöz) — YUXARI zona, tək (tərcümə hələ görünmür) ──
+  const arMaxW = W * 0.9, arZoneH = H * (V ? 0.50 : 0.46), arY = H * (V ? 0.42 : 0.44)
+  const arFade = 1 - ss(S.trans - 0.25, S.trans + 0.05, t) // tərcümədən əvvəl solur
   F.verse.phrases.forEach((pp, i) => {
     const nx = F.verse.phrases[i + 1], a = pp.from - 0.3, b = nx ? nx.from - 0.3 : (S.verseEnd - S.audio) + 0.35
     if ((vt < a && i > 0) || vt >= b) return
-    const op = ss(a, a + 0.35, vt) * (1 - ss(b - 0.3, b, vt)), step = Math.min(0.26, (pp.to - pp.from) * 0.7 / pp.en.length), tt = i ? vt : vt + 0.3 * (1 - ss(0, 0.5, vt))
-    phrase(pp.ar, pp.arStarts, pp.to, tt, { y: H * 0.4, size: u * (V ? 150 : 150), font: 'AQ', rtl: true, lh: 1.75, op, max: W * 0.9 })
-    phrase(pp.en, pp.en.map((_, j) => pp.from + j * step), pp.to, tt, { y: H * (V ? 0.575 : 0.72), size: u * (V ? 74 : 70), op, max: W * (V ? 0.82 : 0.7) })
+    const op = ss(a, a + 0.35, vt) * (1 - ss(b - 0.3, b, vt)) * arFade, tt = i ? vt : vt + 0.3 * (1 - ss(0, 0.5, vt))
+    if (op <= 0) return
+    const arSize = u * fit(pp.ar, { font: 'AQ', max: arMaxW, maxH: arZoneH, lh: 1.75, start: V ? 150 : 150, min: 88, rtl: true })
+    phrase(pp.ar, pp.arStarts, pp.to, tt, { y: arY, size: arSize, font: 'AQ', rtl: true, lh: 1.75, op, max: arMaxW })
   })
+  // ── Tərcümə (Saheeh International) — ərəbcə bitəndən SONRA, tək; ORTA zona, avto-ölçü ──
+  if (t >= S.trans - 0.1 && t < S.voice) {
+    const enAll = F.verse.phrases.flatMap((pp) => pp.en), enMaxW = W * (V ? 0.84 : 0.72), enZoneH = H * (V ? 0.50 : 0.46), enLh = 1.3
+    const twin = Math.max(0.1, S.voice - S.trans), estep = Math.min(0.3, twin * 0.72 / enAll.length)
+    const op = ss(S.trans, S.trans + 0.4, t) * (1 - ss(S.voice - 0.5, S.voice - 0.15, t))
+    const enSize = u * fit(enAll, { font: 'MS', max: enMaxW, maxH: enZoneH, lh: enLh, start: V ? 74 : 70, min: 40 })
+    phrase(enAll, enAll.map((_, j) => j * estep), twin, t - S.trans, { y: H * 0.5, size: enSize, lh: enLh, op, max: enMaxW })
+  }
   const nar = t - S.voice
   for (const c of F.tafsir.chunks) if (nar >= c.from - 0.1 && nar < c.to) phrase(c.words, c.starts, c.end, nar, { y: H * (V ? 0.52 : 0.82), size: u * (V ? 72 : 64), op: 1 - ss(c.to - 0.12, c.to, nar), max: W * (V ? 0.82 : 0.76) })
   if (end > 0) {

@@ -13,7 +13,7 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
-import { SEERAH_FILMS } from './films.mjs'
+import { SEERAH_FILMS, fromQueue } from './films.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]) }
@@ -21,7 +21,9 @@ const lang = arg('lang', 'en'), wide = arg('wide', false), ff = arg('ffmpeg', pr
 fs.mkdirSync(path.join(work, 'tiles'), { recursive: true })
 const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await fetch(u); if (!r.ok) throw new Error(`${u} ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())) }
 
-const film = await SEERAH_FILMS[arg('id', 'badr')](lang)
+// --id: tanınan film (badr, sharh) VƏ YA günlük növbə id-si (server/film-queue.js → q94-5, …)
+const _id = arg('id', 'badr')
+const film = await (SEERAH_FILMS[_id] || ((l) => fromQueue(_id, l)))(lang)
 if (arg('theme') && film.theme) film.theme = arg('theme') // önizləmə üçün mövzunu dəyişdir (yalnız universal ayə filmi)
 // Relyef yalnız xəritəli filmdə (Badr); universal ayə filmində film.dem yoxdur
 if (film.dem) for (const d of [film.dem]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))

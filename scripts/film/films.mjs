@@ -98,11 +98,26 @@ export async function ayahFilm({ id, s, ayahs, tafsir, theme = 'dawn', lang = 'e
     brand: 'muslims.cc', url: `muslims.cc/${lang}/quran/${s}`,
     credit: ['Translation: Saheeh International', 'Recitation: Mishary Rashid Alafasy', 'Tafsir Ibn Kathir (Abridged), excerpts', 'Narration: synthetic voice'],
     plan() {
-      const audio = 0.1, verseEnd = audio + off - gap, voice = +(verseEnd + 0.8).toFixed(2)
+      // Ayə (tilavətlə sözbəsöz) → tərcümə (ərəbcə bitəndən SONRA, tək) → təfsir (diktor). Ərəbcə ilə tərcümə heç vaxt
+      // eyni anda ekranda olmur, ona görə uzun ayələrdə üst-üstə düşmür. Tərcümə oxu beati sözlərin sayına görə.
+      const audio = 0.1, verseEnd = +(audio + off - gap).toFixed(2)
+      const enWords = this.verse.phrases.reduce((n, p) => n + p.en.length, 0)
+      const transDur = +Math.min(7, Math.max(2.6, enWords * 0.2)).toFixed(2) // tərcüməni oxumaq üçün vaxt
+      const trans = +(verseEnd + 0.45).toFixed(2)          // tərcümə görünməyə başlayır (ərəbcə solur)
+      const voice = +(trans + transDur + 0.45).toFixed(2)  // təfsir diktoru
       const outro = +(voice + narTo + 0.7).toFixed(2)
-      this.time = { audio, verseEnd: +verseEnd.toFixed(2), voice, outro, total: +(outro + 3.2).toFixed(2) }
+      this.time = { audio, verseEnd, trans, voice, outro, total: +(outro + 3.2).toFixed(2) }
     },
   }
+}
+
+// Günlük növbədən (server/film-queue.js) film — render.mjs `--id <q-id>` ilə çağırır.
+// Təfsir sətirləri və mövzu növbədə; tərcümə/tilavət/ərəbcə ayahFilm-də (render anında yoxlanır).
+export async function fromQueue(id, lang = 'en') {
+  const fq = (await import('../../server/film-queue.js')).default
+  const e = fq.byId(id)
+  if (!e) throw new Error(`növbədə film yoxdur: ${id}`)
+  return ayahFilm({ id, s: e.s, ayahs: e.ayahs, tafsir: e.tafsir, theme: e.theme, lang })
 }
 
 export const SEERAH_FILMS = {
