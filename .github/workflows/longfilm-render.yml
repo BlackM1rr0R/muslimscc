@@ -196,8 +196,8 @@ jobs:
           [ "$S" -le 104857600 ] || { echo "$OUT 100 MB-dan böyükdür: $S bayt"; exit 1; }
           DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT")
           node -e 'process.exit(Number(process.argv[1]) >= 120 ? 0 : 1)' "$DUR" || { echo "$OUT çox qısadır ($DUR s)"; exit 1; }
-          V=$(ffprobe -v error -select_streams v -show_entries stream=codec_name,width,height -of csv=p=0 "$OUT")
-          A=$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$OUT")
+          V=$(ffprobe -v error -select_streams v -show_entries stream=codec_name,width,height -of csv=p=0 "$OUT"); V="${V%,}"
+          A=$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$OUT"); A="${A%,}"
           [ "$V" = "h264,1920,1080" ] && [ "$A" = "aac" ] || { echo "axınlar yanlışdır: v=$V a=$A"; exit 1; }
           ffmpeg -v error -i "$OUT" -f null - || { echo "$OUT dekod olunmur"; exit 1; }
           echo "$ID: $S bayt, $DUR s, $V + $A"
