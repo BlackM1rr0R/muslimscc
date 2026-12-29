@@ -27,7 +27,8 @@ const TXT = makeText(g, F, W, H)
 // ── Xəritə məlumatı — yoxdursa mövzuya görə ümumi mənzərə (yalnız kamera gəzintisi, etiket yoxdur) ──
 const PALETTES = {
   desert: { ramp: [[0, '#dcc092'], [0.45, '#d0a874'], [0.68, '#bb8c5c'], [0.86, '#946b46'], [1, '#6e5038']], bed: '#ead7ae', bank: '#9c7650' },
-  mountains: { ramp: [[0, '#cdbd99'], [0.4, '#b29c76'], [0.65, '#8f7859'], [0.85, '#6b5a48'], [1, '#ece6da']], bed: '#ddd0b4', bank: '#7f6a52' },
+  // Hicaz dağları: qırmızımtıl qranit → tünd qəhvəyi-qara lava qayası (zirvə HEÇ VAXT ağ / qar deyil)
+  mountains: { ramp: [[0, '#cdbd99'], [0.4, '#b29c76'], [0.62, '#93694a'], [0.8, '#5e4232'], [1, '#2f2520']], bed: '#ddd0b4', bank: '#7f6a52' },
   garden: { ramp: [[0, '#bdb680'], [0.4, '#929d5c'], [0.7, '#717f46'], [0.9, '#5c5c3d'], [1, '#7a6a50']], bed: '#d2ca9c', bank: '#6a6240' },
 }
 const PAL_OF = { desert: 'desert', mountains: 'mountains', dawn: 'mountains', cosmos: 'mountains', water: 'garden', garden: 'garden', sea: 'desert' }
@@ -343,11 +344,18 @@ function drawPulses(t) {
 }
 function drawLabels(t, cam) {
   const k = u / cam.s
-  for (const l of LABELS) {
+  for (let l of LABELS) {
     let a = ss(l.t0, l.t0 + 0.8, t) * (1 - ss(l.t1, l.t1 + 0.8, t)); if (a <= 0.01) continue
     const region = l.style === 'region', route = l.style === 'route', fs = (l.size ?? (region ? 50 : route ? 24 : 34)) * k
     g.save(); g.font = `${route ? 'italic ' : ''}${fs}px AB`; g.letterSpacing = (region ? 14 : route ? 3 : 2) * k + 'px'
     const txt = region ? l.text.toUpperCase() : l.text, tw = g.measureText(txt).width
+    if (!l.rot) { // qismən kadrdan çıxan etiket kadr kənarından təhlükəsiz məsafəyə itələnir (tam kənardakılar toxunulmur)
+      const M = 36, hw = tw / 2 * cam.s + M, hh2 = fs * 0.6 * cam.s + M, sx = (l.x - cam.x) * cam.s + W / 2, sy0 = (l.y - cam.y) * cam.s + H / 2
+      if (sx > -hw + 2 * M && sx < W + hw - 2 * M && sy0 > -hh2 + 2 * M && sy0 < H + hh2 - 2 * M) {
+        const cx2 = clamp(sx, Math.min(hw, W / 2), Math.max(W - hw, W / 2)), cy2 = Math.max(sy0, hh2)
+        l = { ...l, x: cam.x + (cx2 - W / 2) / cam.s, y: cam.y + (cy2 - H / 2) / cam.s }
+      }
+    }
     if (!l.rot) { // bayraq qutusu ilə örtüşmə payı → etiket solur (bayraq hərəkət etdikcə hamar)
       const bx0 = l.x - tw / 2, bx1 = l.x + tw / 2, by0 = l.y - fs * 0.6, by1 = l.y + fs * 0.6
       for (const f of FLAGS) { const b = f.box, ox = Math.max(0, Math.min(bx1, b.x1) - Math.max(bx0, b.x0)), oy = Math.max(0, Math.min(by1, b.y1) - Math.max(by0, b.y0)); a *= 1 - 0.9 * f.a * clamp(ox * oy / ((bx1 - bx0) * (by1 - by0)) * 4) }
