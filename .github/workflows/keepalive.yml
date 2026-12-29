@@ -28,7 +28,7 @@ jobs:
         run: |
           set -u
           fail=0
-          for wf in keepalive.yml film-render.yml ig-reel.yml ci.yml codeql.yml seo-nightly.yml trivy.yml uptime.yml; do
+          for wf in keepalive.yml film-render.yml longfilm-render.yml ig-reel.yml ci.yml codeql.yml seo-nightly.yml trivy.yml uptime.yml; do
             if gh api -X PUT "repos/$REPO/actions/workflows/$wf/enable" --silent; then echo "✓ $wf"; else echo "✗ $wf"; fail=1; fi
           done
           exit $fail
