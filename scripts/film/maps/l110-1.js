@@ -3,16 +3,15 @@
 //    (src: "they entered into the religion of Allah (Islam) in crowds"), "peninsula of the Arabs" (sətir 3: "before the peninsula
 //    of the Arabs was laden with faith"). Lövhə "8 AH": src/data/seerah.js conquest h: 8.
 //    Al-Madinah şəhər işarəsi var, amma adı bu girişin sətirlərində yoxdur → etiketsiz. "two years" ekranda deyil.
-//    Şəxs nişanı YOXDUR (Peyğəmbər ﷺ, `A'ishah, `Umar, Ibn `Abbas). Qızılı nöqtə qrupları = "the different areas of the Arabs".
+//    Şəxs nişanı YOXDUR (Peyğəmbər ﷺ, `A'ishah, `Umar, Ibn `Abbas). Qızılı nöqtə qrupları = "the different areas of the Arabs" — YERİNDƏ qalır və halqa ilə parlayır (Makkaha doğru hərəkət / hücum təsviri YOXDUR; mənbə: İslama dəstə-dəstə girmək).
 // ── Mövqelər sxematikdir (Ərəbistan yarımadası; məsafə miqyassız).
 import { region } from './_geo.js'
 
 const MK = [1900, 1400], MD = [1720, 1060]
-const AREAS = [[2350, 650], [2900, 820], [3050, 1250], [2600, 1350], [2300, 1050], [1650, 620]]
+const AREAS = [[2350, 650], [2900, 820], [2750, 1500], [2600, 1350], [2300, 1050], [1650, 620]]
 const crowds = AREAS.map(([x, y], i) => ({
   id: `area${i}`, side: 'c', dots: 16, w: 120, h: 50,
-  keys: [{ t: 0, x, y, a: 0 }, { t: 'areas-0.4', a: 0 }, { t: `areas+${0.4 + i * 0.35}`, a: 1 }, { t: 'victory', x, y },
-    { t: 'victory%0.9', x: MK[0] + (x - MK[0]) * 0.18, y: MK[1] + (y - MK[1]) * 0.18, spread: 0.6 }, { t: 'peninsula', a: 1 }, { t: 'peninsula%0.8', a: 0 }],
+  keys: [{ t: 0, x, y, a: 0 }, { t: 'areas-0.4', a: 0 }, { t: `areas+${0.4 + i * 0.35}`, a: 1 }, { t: 'victory', spread: 1 }, { t: `victory+${0.6 + i * 0.5}`, spread: 1.6 }, { t: 'peninsula', a: 1 }, { t: 'aishah', a: 0.9 }, { t: 'aishah%0.8', a: 0 }],
 }))
 export default {
   world: { w: 3600, h: 2250 },
@@ -38,10 +37,8 @@ export default {
   ],
   arrows: [
     { side: 'a', pts: [[MD[0] + 10, MD[1] + 70], [1830, 1220], [MK[0] - 30, MK[1] - 90]], t0: 'fath+0.4', t1: 'fath%0.8', t2: 'victory', w: 24 },
-    ...AREAS.map(([x, y]) => ({ side: 'c', pts: [[x, y], [MK[0] + (x - MK[0]) * 0.5 + 40, MK[1] + (y - MK[1]) * 0.5 - 30], [MK[0] + (x - MK[0]) * 0.22, MK[1] + (y - MK[1]) * 0.22]],
-      t0: 'victory', t1: 'victory%0.8', t2: 'peninsula%0.6', w: 12, dashed: true })),
   ],
-  pulses: [{ x: MK[0], y: MK[1], r: 260, t: 'fath%0.85', color: '#fff2c8' }, { x: MK[0], y: MK[1], r: 360, t: 'victory%0.9', color: '#fff2c8' }],
+  pulses: [{ x: MK[0], y: MK[1], r: 260, t: 'fath%0.85', color: '#fff2c8' }, ...AREAS.map(([x, y], i) => ({ x, y, r: 170, t: `victory+${0.6 + i * 0.5}`, color: '#fff2c8' }))],
   labels: [
     { text: 'Makkah', x: MK[0] - 230, y: MK[1] - 20 },
     { text: 'in crowds', x: 2560, y: 1150, style: 'route', size: 30, t0: 'victory%0.3', t1: 'peninsula' },

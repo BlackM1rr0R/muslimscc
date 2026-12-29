@@ -4,7 +4,7 @@
 //    "Arabian Peninsula" (sətir 0: "the adjoining partisan states of the Arabian Peninsula, and the outlying regions of the land of
 //    the Romans"). Say YOXDUR ("five years" / "less than ten" ekranda deyil). Lövhədə il YOXDUR.
 //    ƏSGƏR / FİQUR YOXDUR, şəxs nişanı YOXDUR (Sabur, Heraclius, Abu Bakr, Peyğəmbər ﷺ) — yalnız ərazi tonları, oxlar, halqalar.
-//    Ərazi sərhədləri sxematikdir (dəqiq tarixi sərhəd deyil); Ash-Sham tonu Fars rənginə keçir, sonra yenidən Roma rənginə qayıdır
+//    Ərazi sərhədləri sxematikdir (dəqiq tarixi sərhəd deyil); Ash-Sham tonu Fars rənginə keçir və sonadək (bidyears) belə qalır, sonra Roma rənginə qayıdır
 //    (src: "Then Heraclius regained the upper hand.").
 // ── Mövqelər sxematikdir.
 import { RG, region } from './_geo.js'
@@ -28,26 +28,26 @@ export default {
       keys: [{ t: 0, color: R, a: 0 }, { t: 'sabur-0.5', color: R, a: 0 }, { t: 'sabur+0.5', color: R, a: 0.3 }] },
     { pts: [[1300, 560], [1900, 520], [2300, 420], [2450, 620], [2350, 950], [1900, 1050], [1520, 1000], [1290, 900], [1260, 680]],
       keys: [{ t: 0, color: R, a: 0 }, { t: 'sabur-0.5', color: R, a: 0 }, { t: 'sabur+0.5', color: R, a: 0.3 }, { t: 'sabur%0.5', color: R, a: 0.3 },
-        { t: 'sabur%0.9', color: P, a: 0.36 }, { t: 'heraclius%0.7', color: P, a: 0.36 }, { t: 'heraclius%1', color: R, a: 0.34 }] },
+        { t: 'sabur%0.9', color: P, a: 0.36 }, { t: 'bidyears%0.3', color: P, a: 0.36 }, { t: 'bidyears%0.8', color: R, a: 0.34 }] },
   ],
   camera: [
     { t: 0, x: 1900, y: 800, z: 1.0 }, { t: 'sabur', x: 2000, y: 750, z: 1.1 }, { t: 'heraclius', x: 1300, y: 550, z: 1.35 },
     { t: 'heraclius%0.6', x: 1400, y: 600, z: 1.2 }, { t: 'wanted', x: 1900, y: 800, z: 1.0 }, { t: 'abubakr', x: 2000, y: 900, z: 1.05 },
-    { t: 'alif', x: 1850, y: 750, z: 1.1 }, { t: 'outro', x: 1900, y: 800, z: 1.0 },
+    { t: 'alif', x: 1850, y: 750, z: 1.1 }, { t: 'bidyears', x: 1900, y: 800, z: 1.0 }, { t: 'outro', x: 1900, y: 800, z: 1.0 },
   ],
   light: [{ t: 0, v: 0.3 }, { t: 'sabur', v: 0 }],
   arrows: [
-    { side: 'p', pts: [[2950, 700], [2450, 720], [2000, 760], [1600, 800]], t0: 'sabur', t1: 'sabur%0.8', t2: 'heraclius%0.6', w: 30 },
+    { side: 'p', pts: [[2950, 700], [2450, 720], [2000, 760], [1600, 800]], t0: 'sabur', t1: 'sabur%0.8', t2: 'wanted', w: 30 },
     { side: 'r', pts: [[1500, 700], [1250, 520], [cx + 60, cy + 60]], t0: 'heraclius', t1: 'heraclius%0.35', t2: 'heraclius%0.7', w: 18, dashed: true },
-    { side: 'r', pts: [[cx + 100, cy + 80], [1450, 500], [2000, 700], [2600, 720]], t0: 'heraclius%0.7', t1: 'heraclius%1', t2: 'abubakr', w: 30 },
+    { side: 'r', pts: [[cx + 100, cy + 80], [1450, 500], [2000, 700], [2600, 720]], t0: 'bidyears%0.3', t1: 'bidyears%0.8', t2: 'outro', w: 30 },
   ],
   pulses: [
     { x: cx, y: cy, r: 170, t: 'heraclius%0.4', color: '#ffd9a0' }, { x: cx, y: cy, r: 170, t: 'heraclius%0.5', color: '#ffd9a0' },
     { x: cx, y: cy, r: 170, t: 'heraclius%0.6', color: '#ffd9a0' },
   ],
   labels: [
-    { text: 'Persia', x: 3100, y: 620, style: 'region', size: 60 },
-    { text: 'land of the Romans', x: 1820, y: 330, style: 'region', size: 44 },
+    { text: 'Persia', x: 3000, y: 560, style: 'region', size: 60 },
+    { text: 'land of the Romans', x: 1920, y: 330, style: 'region', size: 44 },
     { text: 'Ash-Sham', x: 1880, y: 860, style: 'region', size: 48 },
     { text: 'Constantinople', x: cx - 40, y: cy + 125, size: 32 },
     { text: 'Arabian Peninsula', x: 2350, y: 1230, style: 'region', size: 44 },

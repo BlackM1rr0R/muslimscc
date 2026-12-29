@@ -2,21 +2,20 @@
 // ── Ekran etiketləri və mənbə (sözbəsöz): "nearly ten thousand" (src: "In all they numbered nearly ten thousand."),
 //    "Confederates" (sətir 3: "against the Confederates"), "ditch (Khandaq)" (src: "dig a ditch (Khandaq) around Al-Madinah from the
 //    east"), "Al-Madinah" (eyni src), "Uhud" (src: "made camp to the north of Al-Madinah, near Uhud"), "Sal`" (src: "They had their
-//    backs towards (the mountain of) Sal`"), "Muslims" (sətir 2: "he commanded the Muslims"), "5 AH" lövhədə (src: "in Shawwal of
-//    the year 5 AH"). Müsəlmanların sayı (üç min / yeddi yüz — fərqli rəvayətlər) YAZILMIR.
+//    backs towards (the mountain of) Sal`"), "Muslims" (sətir 2: "he commanded the Muslims"). Müsəlmanların sayı (üç min / yeddi yüz — fərqli rəvayətlər) YAZILMIR.
 //    Şəxs nişanı YOXDUR (Peyğəmbər ﷺ, Hudhayfah, Salman, Abu Sufyan). Hudhayfahın yolu çəkilmir.
 // ── Mövqelər ümumi təsvirdir: ordugah şimalda Uhud yaxınlığında, xəndək onunla şəhər arasında, Sal` müsəlmanların arxasında.
 export default {
   world: { w: 3600, h: 2250 },
   palette: 'desert',
-  plate: { sub: '5 AH · Quran 33:9-11' },
+  plate: { sub: 'Quran 33:9-11' },
   beats: ['year', 'numbered', 'ditch', 'wind', 'night', 'ask', 'call', 'went', 'fire', 'alarm', 'back', 'cloak', 'verse'],
   dotR: 8,
   features: {
     dunes: false,
     mountains: [{ x: 1800, y: 180, r: 460, h: 0.9 }, { x: 1640, y: 1010, r: 170, h: 0.6 }, { x: 500, y: 1200, r: 480, h: 0.6 }, { x: 3150, y: 1100, r: 480, h: 0.6 }, { x: 900, y: 2000, r: 400, h: 0.5 }],
     sites: [{ x: 1820, y: 1320, kind: 'city', r: 170, n: 60 }],
-    trenches: [{ pts: [[950, 820], [1400, 700], [1850, 680], [2300, 700], [2700, 800]], w: 30 }],
+    trenches: [{ pts: [[950, 820], [1400, 700], [1850, 680], [2300, 700], [2700, 800], [2980, 1020], [3080, 1300]], w: 30 }],
     camps: [{ x: 1950, y: 250, r: 230, n: 30 }],
     fires: [{ x: 1850, y: 240, t1: 'back' }, { x: 2050, y: 280, t1: 'back' }, { x: 1980, y: 190, t1: 'back' }, { x: 2150, y: 230, t1: 'back' }],
     palms: [{ x: 1400, y: 1400, r: 160, n: 18 }, { x: 2250, y: 1450, r: 160, n: 18 }],
@@ -40,7 +39,7 @@ export default {
     { side: 'b', pts: [[1950, 420], [2050, 280], [2200, 140]], t0: 'cloak', t1: 'cloak%0.9', t2: 'verse', w: 26 },
   ],
   labels: [
-    { text: 'Uhud', x: 1500, y: 120, size: 40 },
+    { text: 'Uhud', x: 1450, y: 230, size: 40 },
     { text: 'Al-Madinah', x: 1820, y: 1540 },
     { text: 'Sal`', x: 1520, y: 1080, size: 34 },
     { text: 'ditch (Khandaq)', x: 2520, y: 680, t0: 'ditch', size: 32 },

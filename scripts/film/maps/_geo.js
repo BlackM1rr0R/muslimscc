@@ -24,7 +24,7 @@ export function hijaz(extra = {}) {
 // ── Yığcam Hicaz: Makkah da kadrın istifadə zonasında (altyazı zolağından yuxarı) qalsın deyə şaquli sıxılmış variant ──
 //    Kamera qaydası: istifadəli dünya zolağı ≈ [cy − 540/s, cy + 150/s]; z=1-də cy ≤ 1238 → alt sərhəd ≈ 1520.
 export const HK = {
-  madinah: [2050, 420], makkah: [2400, 1250], taif: [2950, 1300], hudaybiyah: [2120, 1170], thawr: [2780, 1410], tabuk: [1150, 300],
+  madinah: [2050, 420], makkah: [2400, 1250], taif: [2950, 1300], hudaybiyah: [2120, 1170], thawr: [2450, 1430], tabuk: [1150, 300],
   coast: [[0, 0], [1000, 0], [1180, 330], [1360, 680], [1560, 1020], [1760, 1380], [1920, 1760], [2030, 2250], [0, 2250]],
 }
 export function hijazK(extra = {}) {

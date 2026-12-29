@@ -350,8 +350,11 @@ function drawLabels(t, cam) {
     g.save(); g.font = `${route ? 'italic ' : ''}${fs}px AB`; g.letterSpacing = (region ? 14 : route ? 3 : 2) * k + 'px'
     const txt = region ? l.text.toUpperCase() : l.text, tw = g.measureText(txt).width
     if (!l.rot) { // qismən kadrdan çıxan etiket kadr kənarından təhlükəsiz məsafəyə itələnir (tam kənardakılar toxunulmur)
-      const M = 36, hw = tw / 2 * cam.s + M, hh2 = fs * 0.6 * cam.s + M, sx = (l.x - cam.x) * cam.s + W / 2, sy0 = (l.y - cam.y) * cam.s + H / 2
-      if (sx > -hw + 2 * M && sx < W + hw - 2 * M && sy0 > -hh2 + 2 * M && sy0 < H + hh2 - 2 * M) {
+      // kənardan az çıxan → tam görünür, içəri itələnir; çox çıxdıqca hamar solur (birdən yox olmur)
+      const M = 36, tx = tw / 2 * cam.s, ty = fs * 0.6 * cam.s, hw = tx + M, hh2 = ty + M, sx = (l.x - cam.x) * cam.s + W / 2, sy0 = (l.y - cam.y) * cam.s + H / 2
+      const ovx = Math.max(0, hw - sx, sx - (W - hw)), ovy = Math.max(0, hh2 - sy0)
+      a *= (1 - ss(tx, tx * 2 + M, ovx)) * (1 - ss(ty, ty * 2 + M, ovy))
+      if (a > 0.01) {
         const cx2 = clamp(sx, Math.min(hw, W / 2), Math.max(W - hw, W / 2)), cy2 = Math.max(sy0, hh2)
         l = { ...l, x: cam.x + (cx2 - W / 2) / cam.s, y: cam.y + (cy2 - H / 2) / cam.s }
       }
