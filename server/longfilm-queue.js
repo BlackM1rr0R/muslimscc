@@ -2734,7 +2734,7 @@ function normalise(e) {
 const ALL = [...ENTRIES, ...COLLECTIONS].filter(validEntry).map(normalise)
 // Hekayə yalnız xəritə xoreoqrafiyası (scripts/film/maps/<id>.js) HAZIR olanda rotasiyaya girir — yoxsa boş xəritə çəkilərdi.
 // Yeni xoreoqrafiya əlavə edəndə id-ni bura yazın (content-reviewer yoxlamasından sonra).
-const MAP_READY = new Set(['l3-123'])
+const MAP_READY = new Set(['l3-123', 'l8-5', 'l8-42', 'l8-9', 'l3-121', 'l3-152', 'l33-9', 'l9-40', 'l48-25', 'l48-24', 'l9-25', 'l9-118', 'l17-1', 'l26-61', 'l110-1', 'l30-2'])   // content-reviewer təsdiqi 2026-12-30
 // Sahib baxana qədər saxlanılır (həssas mövzu: Mədinə yəhudiləri)
 const OWNER_REVIEW = new Set(['l59-2', 'l2-144'])
 for (const e of ALL) if (e.kind === 'story' && (!MAP_READY.has(e.id) || OWNER_REVIEW.has(e.id))) e.hold = true

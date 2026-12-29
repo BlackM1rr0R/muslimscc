@@ -203,3 +203,10 @@ jobs:
           echo "$ID: $S bayt, $DUR s, $V + $A"
           gh release upload films "$OUT" "$META" --clobber
           echo "✓ yükləndi: $OUT + $META"
+          # Push işi (longfilm.yml, workflow_run) günü/id-ni BURADAN götürür — gecə yarısını keçən və ya əl ilə verilmiş tarixli render-də səhv fayl axtarılmasın
+          printf '%s %s\n' "$D" "$ID" > longfilm-plan.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: longfilm-plan
+          path: longfilm-plan.txt
+          retention-days: 3

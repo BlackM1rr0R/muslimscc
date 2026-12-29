@@ -26,6 +26,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # render işinin longfilm-plan artefaktını oxumaq üçün
 
 concurrency:
   group: ig-reel
@@ -46,8 +47,15 @@ jobs:
         env:
           DATE_IN: ${{ github.event.inputs.date }}
           ID_IN: ${{ github.event.inputs.id }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # workflow_run: gün + id render işinin özündən (longfilm-plan artefaktı); yoxdursa bu gün / növbə
+          if [ -n "${RUN_ID:-}" ] && gh run download "$RUN_ID" -n longfilm-plan -D plan-art 2>/dev/null; then
+            read -r DATE_IN ID_IN < plan-art/longfilm-plan.txt || true
+            echo "render planı: $DATE_IN $ID_IN"
+          fi
           D="$DATE_IN"; [ -n "$D" ] || D="$(TZ=Asia/Baku date +%F)"
           echo "$D" | grep -Eq '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$' || { echo "yanlış tarix: $D"; exit 1; }
           if [ -n "$ID_IN" ]; then ID="$(node -e 'const e=require("./server/longfilm-queue").byId(process.argv[1]);console.log(e?e.id:"")' "$ID_IN")"
