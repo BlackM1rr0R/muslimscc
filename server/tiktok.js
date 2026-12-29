@@ -66,6 +66,8 @@ const SLOT_KEYS = ['hadith', 'extra', 'ayah']
 const DEFAULT_TIMES = ['09:00', '14:00', DEFAULT_TIME]
 // HİBRİD günlük filmlər (SOCIAL_DAILY_FILMS=1): 3 film slotu (film-0/1/2). TikTok əl ilə — qaralamalar owner-in inbox-una.
 const FILM_SLOT_RE = /^film-[0-2]$/
+// Günlük film faylı: <gün>-film-<növbə id>.mp4 (əl ilə paylaşım videosunu serverdən vermək üçün — sendVideo)
+const FILM_MP4_RE = /^(\d{4}-\d{2}-\d{2})-film-([a-z][a-z0-9-]{1,23})\.mp4$/
 const DEFAULT_FILM_TIMES = ['09:00', '14:00', '19:00']
 function parseFilmTimes(raw, def = DEFAULT_FILM_TIMES) {
   const out = []
@@ -1261,8 +1263,11 @@ function createTikTok(opts = {}) {
 
     const sendVideo = (req, res, download = false) => {
       const name = String(req.params.name || '')
-      const m = REEL.VIDEO_MP4_RE.exec(name)
-      if (!m || !(m[2] ? textInfo(m[1], m[2]) : reelInfo(m[1]))) return notFound(res)
+      // Günlük film (əl ilə paylaşım) VƏ YA köhnə reel/mətn videosu — sərt ad regex-i + fayl mövcudluğu (qovluq keçidi yoxdur)
+      const fm = FILM_MP4_RE.exec(name)
+      const m = fm || REEL.VIDEO_MP4_RE.exec(name)
+      if (!m) return notFound(res)
+      if (fm ? !filmInfo(fm[1], fm[2]) : !(m[2] ? textInfo(m[1], m[2]) : reelInfo(m[1]))) return notFound(res)
       return res.sendFile(name, {
         root: cardDir, dotfiles: 'deny', acceptRanges: true, cacheControl: false, etag: true, lastModified: true,
         headers: {

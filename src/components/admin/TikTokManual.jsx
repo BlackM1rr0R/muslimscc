@@ -16,7 +16,7 @@ const T = {
   az: {
     title: 'Əl ilə paylaş', lead: 'Videonu endirin, mətni kopyalayın və TikTok-da paylaşın. TikTok qoşulması lazım deyil.',
     loading: 'Videolar yüklənir...', loadErr: 'Videoları yükləmək olmadı.', retry: 'Yenidən cəhd et',
-    open: 'TikTok-un yükləmə səhifəsini aç', kinds: { hadith: 'Hədis', dua: 'Dua', name: 'Allahın adı', ayah: 'Quran ayələri (tilavətlə)' },
+    open: 'TikTok-un yükləmə səhifəsini aç', kinds: { hadith: 'Hədis', dua: 'Dua', name: 'Allahın adı', ayah: 'Quran ayələri (tilavətlə)', film: 'Ayə filmi' },
     missing: 'Bu video hələ hazır deyil. Videolar hər gün səhər, Bakı vaxtı ilə təxminən 06:30-da hazırlanır.',
     download: 'Videonu endir', share: 'Paylaş', preparing: 'Video hazırlanır...', shareAgain: 'Hazırdır — bir də basın', shareErr: 'Paylaşmaq alınmadı — videonu endirib TikTok-da seçin.',
     caption: 'Mətn', copy: 'Mətni kopyala', copied: 'Kopyalandı', copyErr: 'Kopyalamaq alınmadı — mətni əl ilə seçin.', noCaption: 'Mətni hazırlamaq olmadı — bir az sonra səhifəni yeniləyin.',
@@ -25,7 +25,7 @@ const T = {
   en: {
     title: 'Post by hand', lead: 'Download the video, copy the caption and post it on TikTok. No TikTok connection is needed.',
     loading: 'Loading the videos...', loadErr: 'Could not load the videos.', retry: 'Try again',
-    open: 'Open the TikTok upload page', kinds: { hadith: 'Hadith', dua: 'Dua', name: 'Name of Allah', ayah: 'Quran verses (with recitation)' },
+    open: 'Open the TikTok upload page', kinds: { hadith: 'Hadith', dua: 'Dua', name: 'Name of Allah', ayah: 'Quran verses (with recitation)', film: 'Ayah film' },
     missing: 'This video is not ready yet. The videos are prepared every morning at about 06:30 Baku time.',
     download: 'Download video', share: 'Share', preparing: 'Preparing the video...', shareAgain: 'Ready — tap again', shareErr: 'Sharing did not work — download the video and choose it in TikTok.',
     caption: 'Caption', copy: 'Copy caption', copied: 'Copied', copyErr: 'Could not copy — select the text by hand.', noCaption: 'The caption could not be prepared — refresh the page a little later.',
@@ -34,7 +34,7 @@ const T = {
   ru: {
     title: 'Опубликовать вручную', lead: 'Скачайте видео, скопируйте текст и опубликуйте в TikTok. Подключение TikTok не нужно.',
     loading: 'Загружаем видео...', loadErr: 'Не удалось загрузить видео.', retry: 'Повторить',
-    open: 'Открыть страницу загрузки TikTok', kinds: { hadith: 'Хадис', dua: 'Дуа', name: 'Имя Аллаха', ayah: 'Аяты Корана (с чтением)' },
+    open: 'Открыть страницу загрузки TikTok', kinds: { hadith: 'Хадис', dua: 'Дуа', name: 'Имя Аллаха', ayah: 'Аяты Корана (с чтением)', film: 'Аят-фильм' },
     missing: 'Это видео ещё не готово. Видео готовятся каждое утро примерно в 06:30 по бакинскому времени.',
     download: 'Скачать видео', share: 'Поделиться', preparing: 'Готовим видео...', shareAgain: 'Готово — нажмите ещё раз', shareErr: 'Не удалось поделиться — скачайте видео и выберите его в TikTok.',
     caption: 'Текст', copy: 'Скопировать текст', copied: 'Скопировано', copyErr: 'Не удалось скопировать — выделите текст вручную.', noCaption: 'Не удалось подготовить текст — обновите страницу чуть позже.',
@@ -43,7 +43,7 @@ const T = {
   ar: {
     title: 'النشر يدويًا', lead: 'نزّل الفيديو وانسخ النص ثم انشره على تيك توك. لا حاجة إلى ربط تيك توك.',
     loading: 'جارٍ تحميل الفيديوهات...', loadErr: 'تعذّر تحميل الفيديوهات.', retry: 'حاول مرة أخرى',
-    open: 'افتح صفحة الرفع في تيك توك', kinds: { hadith: 'حديث', dua: 'دعاء', name: 'اسم من أسماء الله', ayah: 'آيات من القرآن (مع التلاوة)' },
+    open: 'افتح صفحة الرفع في تيك توك', kinds: { hadith: 'حديث', dua: 'دعاء', name: 'اسم من أسماء الله', ayah: 'آيات من القرآن (مع التلاوة)', film: 'فيلم آية' },
     missing: 'هذا الفيديو غير جاهز بعد. تُجهَّز الفيديوهات كل صباح نحو الساعة 06:30 بتوقيت باكو.',
     download: 'تنزيل الفيديو', share: 'مشاركة', preparing: 'جارٍ تجهيز الفيديو...', shareAgain: 'جاهز — اضغط مرة أخرى', shareErr: 'تعذّرت المشاركة — نزّل الفيديو ثم اختره في تيك توك.',
     caption: 'النص', copy: 'نسخ النص', copied: 'تم النسخ', copyErr: 'تعذّر النسخ — حدّد النص يدويًا.', noCaption: 'تعذّر تجهيز النص — حدّث الصفحة بعد قليل.',
@@ -52,7 +52,7 @@ const T = {
   tr: {
     title: 'Elle paylaş', lead: 'Videoyu indirin, metni kopyalayın ve TikTok’ta paylaşın. TikTok bağlantısı gerekmez.',
     loading: 'Videolar yükleniyor...', loadErr: 'Videolar yüklenemedi.', retry: 'Tekrar dene',
-    open: 'TikTok yükleme sayfasını aç', kinds: { hadith: 'Hadis', dua: 'Dua', name: 'Allah’ın ismi', ayah: 'Kur’an ayetleri (tilavetli)' },
+    open: 'TikTok yükleme sayfasını aç', kinds: { hadith: 'Hadis', dua: 'Dua', name: 'Allah’ın ismi', ayah: 'Kur’an ayetleri (tilavetli)', film: 'Ayet filmi' },
     missing: 'Bu video henüz hazır değil. Videolar her sabah Bakü saatiyle yaklaşık 06:30’da hazırlanır.',
     download: 'Videoyu indir', share: 'Paylaş', preparing: 'Video hazırlanıyor...', shareAgain: 'Hazır — bir daha dokunun', shareErr: 'Paylaşılamadı — videoyu indirip TikTok’ta seçin.',
     caption: 'Metin', copy: 'Metni kopyala', copied: 'Kopyalandı', copyErr: 'Kopyalanamadı — metni elle seçin.', noCaption: 'Metin hazırlanamadı — biraz sonra sayfayı yenileyin.',
