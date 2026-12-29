@@ -145,6 +145,34 @@ for (const c of FE.camps || []) for (let k = 0; k < (c.n ?? 12); k++) {
   tg.fillStyle = c.color ?? '#efe3c6'; tg.fillRect(-s * 0.55, -s * 0.4, s * 1.1, s * 0.4); tg.fillStyle = c.shade ?? '#cdbb94'; tg.fillRect(-s * 0.55, 0, s * 1.1, s * 0.4)
   tg.strokeStyle = 'rgba(70,50,30,.6)'; tg.lineWidth = 1.5; tg.strokeRect(-s * 0.55, -s * 0.4, s * 1.1, s * 0.8); tg.beginPath(); tg.moveTo(-s * 0.55, 0); tg.lineTo(s * 0.55, 0); tg.stroke(); tg.restore()
 }
+// dənizlər: dərin mərkəz, sahilə yaxın dayaz zolaq, incə dalğa izləri, açıq sahil xətti
+// qapalı hamar çoxbucaqlı: qonşu təpələrin orta nöqtələrindən keçən kvadratik əyrilər (başlanğıcda düz qırıq xətt qalmır)
+const polyPath = (c, pts) => {
+  const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], m0 = mid(pts[n - 1], pts[0])
+  c.beginPath(); c.moveTo(m0[0], m0[1])
+  const edge = (p) => p[0] <= 0 || p[1] <= 0 || p[0] >= WW || p[1] >= WH   // dünya kənarındakı künc iti qalır (küncdə quru boşluğu yaranmasın)
+  for (let i = 0; i < n; i++) { const p = pts[i], m = mid(p, pts[(i + 1) % n]); if (edge(p)) { c.lineTo(p[0], p[1]); c.lineTo(m[0], m[1]) } else c.quadraticCurveTo(p[0], p[1], m[0], m[1]) }
+  c.closePath()
+}
+seed = 61
+for (const sea of FE.seas || []) {
+  tg.save(); polyPath(tg, sea.pts); tg.clip()
+  tg.fillStyle = sea.deep ?? '#3f7d94'; tg.fillRect(0, 0, WW, WH)
+  tg.filter = 'blur(28px)'; tg.strokeStyle = sea.shallow ?? '#8cbcbc'; tg.lineWidth = sea.shore ?? 150; polyPath(tg, sea.pts); tg.stroke(); tg.filter = 'none'
+  const xs = sea.pts.map((q) => q[0]), ys = sea.pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
+  tg.strokeStyle = 'rgba(235,248,250,.28)'; tg.lineWidth = 2.2
+  for (let k = 0, n = Math.min(900, ((x1 - x0) * (y1 - y0)) / 9000 | 0); k < n; k++) { const x = lerp(x0, x1, rnd()), y = lerp(y0, y1, rnd()), w = 14 + rnd() * 26; tg.beginPath(); tg.moveTo(x - w, y); tg.quadraticCurveTo(x, y - 6, x + w, y); tg.stroke() }
+  tg.restore()
+  tg.save(); tg.strokeStyle = 'rgba(244,232,200,.75)'; tg.lineWidth = 7; tg.lineJoin = 'round'; polyPath(tg, sea.pts); tg.stroke(); tg.restore()
+}
+seed = 67
+for (const st of FE.sites || []) {
+  tg.save(); tg.translate(st.x, st.y)
+  if (st.kind === 'cave') { tg.fillStyle = 'rgba(40,28,16,.35)'; tg.beginPath(); tg.ellipse(6, 8, 34, 22, 0, 0, 7); tg.fill(); tg.fillStyle = '#8a7558'; tg.beginPath(); tg.ellipse(0, 0, 34, 22, 0, 0, 7); tg.fill(); tg.fillStyle = '#2a1d12'; tg.beginPath(); tg.ellipse(0, 3, 15, 10, 0, 0, 7); tg.fill() }
+  else if (st.kind === 'city') { for (let k = 0; k < (st.n ?? 26); k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * (st.r ?? 60), x = Math.cos(a) * r, y = Math.sin(a) * r, q = 10 + rnd() * 12; tg.fillStyle = 'rgba(40,30,18,.3)'; tg.fillRect(x + 3, y + 3, q, q * 0.8); tg.fillStyle = rnd() > 0.5 ? '#e3d2ae' : '#d2b98e'; tg.fillRect(x, y, q, q * 0.8); tg.strokeStyle = 'rgba(80,60,40,.5)'; tg.lineWidth = 1; tg.strokeRect(x, y, q, q * 0.8) } }
+  else { tg.fillStyle = 'rgba(40,28,16,.35)'; tg.beginPath(); tg.arc(4, 5, 15, 0, 7); tg.fill(); tg.fillStyle = '#f3e7c8'; tg.beginPath(); tg.arc(0, 0, 15, 0, 7); tg.fill(); tg.fillStyle = '#7a5a34'; tg.beginPath(); tg.arc(0, 0, 8, 0, 7); tg.fill() }
+  tg.restore()
+}
 seed = 57
 for (const c of FE.towns || []) for (let k = 0; k < (c.n ?? 40); k++) {
   const a = rnd() * 6.283, r = Math.sqrt(rnd()) * c.r, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r, s = 14 + rnd() * 18
@@ -177,7 +205,45 @@ const ARROWS = (M.arrows || []).map((a) => ({ ...a, t0: T(a.t0), t1: T(a.t1), t2
 const DUST = (M.dust || []).map((d) => ({ ...d, t0: T(d.t0), t1: T(d.t1), ps: Array.from({ length: d.n ?? 30 }, () => [rnd(), rnd(), rnd(), rnd()]) }))
 const PULSES = (M.pulses || []).map((p) => ({ ...p, t: T(p.t) }))
 const LABELS = (M.labels || []).map((l) => ({ ...l, t0: l.t0 != null ? T(l.t0) : -1, t1: l.t1 != null ? T(l.t1) : 1e9 }))
-const FIRES = FE.fires || []
+const FIRES = (FE.fires || []).map((f) => ({ ...f, t1: f.t1 != null ? T(f.t1) : null }))
+const hexLerp = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k))).join(',')})` }
+const colOf = (c) => (c && c[0] !== '#' && SIDE[c] ? SIDE[c].fill : c || '#c9a24a')
+const REGIONS = (M.regions || []).map((r) => ({ ...r, keys: keysOf(r.keys || [{ t: 0, color: r.color, a: r.a ?? 0.3 }]) }))
+const CORRIDORS = (M.corridors || []).map((c) => ({ ...c, keys: keysOf(c.keys) }))
+const WIND = (M.wind || []).map((w) => ({ ...w, t0: T(w.t0), t1: T(w.t1), ps: Array.from({ length: w.n ?? 90 }, () => [rnd(), rnd(), rnd()]) }))
+// ərazi tonu (məs. iki dövlət arasında dəyişən bölgə): rəng və şəffaflıq açarlarla
+function drawRegions(t) {
+  for (const r of REGIONS) {
+    const ks = r.keys; let i = 0; while (i < ks.length - 1 && ks[i + 1].t <= t) i++
+    const a0 = ks[i], b0 = ks[Math.min(ks.length - 1, i + 1)], k = b0 === a0 ? 0 : ss(0, 1, (t - a0.t) / Math.max(1e-3, b0.t - a0.t))
+    const col = hexLerp(colOf(a0.color), colOf(b0.color), k), a = lerp(a0.a ?? 0.3, b0.a ?? 0.3, k); if (a <= 0.01) continue
+    g.save(); polyPath(g, r.pts); g.globalAlpha = a; g.fillStyle = col; g.fill()
+    g.globalAlpha = Math.min(1, a * 2.4); g.strokeStyle = col; g.lineWidth = 7; g.setLineDash([26, 16]); g.stroke(); g.restore()
+  }
+}
+// dənizdə açılan quru yollar: su divarı kölgəsi + qum zolağı (açar: a = 0 bağlı, 1 açıq)
+function drawCorridors(t) {
+  for (const c of CORRIDORS) {
+    const k = at(c.keys, t, ['a']); const a = k ? k.a ?? 0 : 0; if (a <= 0.01) continue
+    const w = (c.w ?? 60) * (0.25 + 0.75 * a)
+    g.save(); g.lineCap = 'butt'; g.lineJoin = 'round'
+    g.globalAlpha = a * 0.55; g.strokeStyle = '#1f4f63'; g.lineWidth = w + 26; path2(g, c.pts); g.stroke()
+    g.globalAlpha = a; g.strokeStyle = '#d9c29a'; g.lineWidth = w; path2(g, c.pts); g.stroke()
+    g.globalAlpha = a * 0.5; g.strokeStyle = 'rgba(255,250,235,.9)'; g.lineWidth = 3; for (const o of [-1, 1]) { g.save(); g.translate(o * w * 0.5 * (c.nx ?? 1), o * w * 0.5 * (c.ny ?? 0)); path2(g, c.pts); g.stroke(); g.restore() }
+    g.restore()
+  }
+}
+// külək zolaqları (ekran fəzasında): bucaq üzrə sürətlə axan açıq xətlər
+function drawWind(t) {
+  for (const w of WIND) {
+    const e = ss(w.t0, w.t0 + 1.5, t) * (1 - ss(w.t1 - 1.5, w.t1, t)); if (e <= 0.01) continue
+    const an = (w.angle ?? 0) * Math.PI / 180, dx = Math.cos(an), dy = Math.sin(an), L = W + H
+    g.save(); g.strokeStyle = w.color ?? 'rgba(235,240,250,.6)'; g.lineCap = 'round'
+    for (const [a, b, c] of w.ps) { const d = ((a * L + t * (w.speed ?? 900) * (0.7 + c * 0.6)) % (L * 1.4)) - L * 0.2, y0 = b * H * 1.2 - H * 0.1, x = -W * 0.1 + d * dx, y = y0 + d * dy, len = 60 + c * 120
+      g.globalAlpha = e * (0.25 + c * 0.45); g.lineWidth = 1.5 + c * 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - dx * len, y - dy * len); g.stroke() }
+    g.restore()
+  }
+}
 
 function camAt(t) {
   const c = at(CAM, t, ['x', 'y', 'z']) || { x: WW / 2, y: WH / 2, z: 1 }
@@ -228,9 +294,10 @@ function drawGroups(t, cam) {
     g.fillStyle = 'rgba(255,255,255,.3)'
     for (const [x, y] of pts) { g.beginPath(); g.arc(x - R * 0.3, y - R * 0.35, R * 0.34, 0, 7); g.fill() }
     g.globalAlpha = 1
-    if (gr.label) {
-      const f0 = T(gr.labelFrom ?? 0), f1 = T(gr.labelTo ?? 'outro'), la = a * ss(f0, f0 + 0.6, t) * (1 - ss(f1, f1 + 0.5, t))
-      if (la > 0.01) FLAGS.push({ box: flagBox(gr.label, k.x, k.y - (gr.h ?? 80) * sp * 0.5 - 24, cam), col, a: la })
+    // bir və ya bir neçə bayraq mətni (vaxt aralıqları ilə, məs. say dəyişəndə)
+    for (const L of gr.labels || (gr.label ? [{ text: gr.label, from: gr.labelFrom, to: gr.labelTo }] : [])) {
+      const f0 = T(L.from ?? 0), f1 = T(L.to ?? 'outro'), la = a * ss(f0, f0 + 0.6, t) * (1 - ss(f1, f1 + 0.5, t))
+      if (la > 0.01) FLAGS.push({ box: flagBox(L.text, k.x, k.y - (gr.h ?? 80) * sp * 0.5 - 24, cam), col, a: la })
     }
   }
 }
@@ -304,7 +371,7 @@ function drawLight(t, cam) {
   g.restore()
   if (night > 0.05 && FIRES.length) {
     g.save(); g.globalCompositeOperation = 'lighter'; g.setTransform(cam.s, 0, 0, cam.s, W / 2 - cam.x * cam.s, H / 2 - cam.y * cam.s)
-    FIRES.forEach((f, i) => { const fl = 0.82 + 0.18 * Math.sin(t * 9 + i * 3.1) * Math.sin(t * 5.3 + i), r = (f.r ?? 110) * fl, gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r); gr.addColorStop(0, `rgba(255,200,110,${0.95 * night})`); gr.addColorStop(0.22, `rgba(255,135,45,${0.5 * night})`); gr.addColorStop(1, 'rgba(255,100,20,0)'); g.fillStyle = gr; g.beginPath(); g.arc(f.x, f.y, r, 0, 7); g.fill() })
+    FIRES.forEach((f, i) => { const out = f.t1 != null ? 1 - ss(f.t1, f.t1 + 1.5, t) : 1; if (out <= 0.01) return; const fl = (0.82 + 0.18 * Math.sin(t * 9 + i * 3.1) * Math.sin(t * 5.3 + i)) * out, r = (f.r ?? 110) * fl, gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r); gr.addColorStop(0, `rgba(255,200,110,${0.95 * night})`); gr.addColorStop(0.22, `rgba(255,135,45,${0.5 * night})`); gr.addColorStop(1, 'rgba(255,100,20,0)'); g.fillStyle = gr; g.beginPath(); g.arc(f.x, f.y, r, 0, 7); g.fill() })
     g.restore()
   }
 }
@@ -317,10 +384,12 @@ window.draw = (t, q = 0.93) => {
   const day = 1 - clamp(lightAt(t) - 0.6)
   if (day > 0.02) { g.globalAlpha = day; g.imageSmoothingQuality = 'low'; g.drawImage(clouds, -t * 13, 0, CLW * CS, CLH * CS); g.imageSmoothingQuality = 'high'; g.globalAlpha = 1 }
   FLAGS = []
+  drawRegions(t); drawCorridors(t)
   drawArrows(t); drawGroups(t, cam); drawDust(t); drawPulses(t); drawLabels(t, cam)
   for (const f of FLAGS) flag(f.box, f.col, f.a, t)
   g.setTransform(1, 0, 0, 1, 0, 0)
   drawLight(t, cam)
+  drawWind(t)
   g.globalCompositeOperation = 'soft-light'; g.drawImage(grade, 0, 0); g.globalCompositeOperation = 'source-over'
   g.drawImage(vig, 0, 0)
   TXT.drawText(t)
