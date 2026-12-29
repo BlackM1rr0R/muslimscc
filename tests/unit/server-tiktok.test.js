@@ -983,3 +983,57 @@ describe('tiktok — əl ilə paylaşım', () => {
     expect((await m.manualData()).items[2].posted).toBe(false)
   })
 })
+
+describe('tiktok — HİBRİD günlük filmlər (inbox avtomatik)', () => {
+  const FILMS = require('../../server/films.js')
+  const FDAY = '2026-12-28'
+  const atB = (hhmm) => Date.parse(`${FDAY}T${hhmm}:30+04:00`)
+  function putFilms(cardDir) {
+    fs.mkdirSync(cardDir, { recursive: true })
+    for (const f of FILMS.dailyForDay(FDAY)) {
+      fs.writeFileSync(path.join(cardDir, `${FDAY}-film-${f.id}.mp4`), fakeMp4(24000, 9000))
+      fs.writeFileSync(path.join(cardDir, `${FDAY}-film-${f.id}.json`), JSON.stringify({
+        id: f.id, day: FDAY, ref: f.ref, title: 'Surah Test', verse: `Verbatim translation ${f.ref}.`, tafsir: `Verbatim tafsir ${f.ref}.`,
+        tafsirRef: `Tafsir Ibn Kathir (Abridged), ${f.ref}`, link: f.link, tags: ['#Islam', '#Quran'], coverMs: 20000, audio: 'alafasy',
+      }))
+    }
+  }
+  const FENV = { SOCIAL_FILMS_ONLY: '0', SOCIAL_DAILY_FILMS: '1', TIKTOK_APPROVAL: '0', TIKTOK_TIMES: 'off,off,off' }
+
+  it('3 film öz vaxtında (09:00/14:00/19:00) inbox-a gedir; caption yan-fayldandır; təkrar getmir', async () => {
+    const { db, cardDir } = setup(); putFilms(cardDir)
+    const f = fakeFetch()
+    const m = mk(db, cardDir, { fetchImpl: f, env: FENV, t: atB('08:00') })
+    expect(await connect(m)).toBe('connected')
+    const inits = () => f.path('/v2/post/publish/inbox/video/init/').length
+    m._set(atB('08:59')); await m.tick(); expect(inits()).toBe(0)
+    for (const [hh, n] of [['09:00', 1], ['09:05', 1], ['14:00', 2], ['19:01', 3], ['19:10', 3]]) { m._set(atB(hh)); await m.tick(); expect(inits()).toBe(n) }
+    const raw = db.raw || db
+    const rows = raw.prepare("SELECT slot, kind, status, item, caption FROM tiktok_slot_posts WHERE slot LIKE 'film-%' ORDER BY slot").all()
+    const ids = FILMS.dailyForDay(FDAY).map((x) => x.id)
+    expect(rows.map((r) => [r.slot, r.kind, r.status, r.item])).toEqual(ids.map((id, i) => [`film-${i}`, 'film', 'sent', `film:${id}`]))
+    expect(rows[0].caption).toContain('Verbatim translation')
+    expect(rows[0].caption).toContain('Narration: synthetic voice')
+    const st = m.status()
+    expect(st.films.map((x) => x.post && x.post.status)).toEqual(['sent', 'sent', 'sent'])
+    const man = await m.manualData()
+    expect(man.items.filter((x) => x.kind === 'film').every((x) => x.viaApi)).toBe(true)
+  })
+
+  it('əl ilə "paylaşdım" işarəsi olan film avtomatik getmir; SOCIAL_DAILY_FILMS=0 — heç biri getmir', async () => {
+    const { db, cardDir } = setup(); putFilms(cardDir)
+    const f = fakeFetch()
+    const m = mk(db, cardDir, { fetchImpl: f, env: FENV, t: atB('08:00') })
+    expect(await connect(m)).toBe('connected')
+    expect(m.setManual({ day: FDAY, slot: 'film-0', posted: true })).toMatchObject({ ok: true })
+    m._set(atB('09:01')); await m.tick()
+    expect(f.path('/v2/post/publish/inbox/video/init/')).toHaveLength(0)
+
+    const s2 = setup(); putFilms(s2.cardDir)
+    const f2 = fakeFetch()
+    const m2 = mk(s2.db, s2.cardDir, { fetchImpl: f2, env: { ...FENV, SOCIAL_DAILY_FILMS: '0' }, t: atB('08:00') })
+    expect(await connect(m2)).toBe('connected')
+    m2._set(atB('09:01')); await m2.tick()
+    expect(f2.path('/v2/post/publish/inbox/video/init/')).toHaveLength(0)
+  })
+})

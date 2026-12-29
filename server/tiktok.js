@@ -64,7 +64,9 @@ const DEFAULT_TIME = '18:30'
 // Yuvalar (sıra TIKTOK_TIMES ilə eynidir): hadith 09:00, extra (dua / ad) 14:00, ayah 18:30
 const SLOT_KEYS = ['hadith', 'extra', 'ayah']
 const DEFAULT_TIMES = ['09:00', '14:00', DEFAULT_TIME]
-// HİBRİD günlük filmlər (SOCIAL_DAILY_FILMS=1): 3 film slotu (film-0/1/2). TikTok əl ilə — qaralamalar owner-in inbox-una.
+// HİBRİD günlük filmlər (SOCIAL_DAILY_FILMS=1): 3 film slotu (film-0/1/2), TIKTOK_FILM_TIMES vaxtında avtomatik inbox qaralaması
+// (TikTok tətbiqi audit olunmayıb → ictimai dərc yox; sahib qaralamanı tətbiqdə bir toxunuşla dərc edir). Köhnə reel yuvaları
+// TIKTOK_TIMES=off,off,off ilə söndürülə bilər (inbox limiti: 24 saatda ≤ 5 gözləyən).
 const FILM_SLOT_RE = /^film-[0-2]$/
 // Günlük film faylı: <gün>-film-<növbə id>.mp4 (əl ilə paylaşım videosunu serverdən vermək üçün — sendVideo)
 const FILM_MP4_RE = /^(\d{4}-\d{2}-\d{2})-film-([a-z][a-z0-9-]{1,23})\.mp4$/
@@ -543,9 +545,15 @@ function createTikTok(opts = {}) {
     return { kind, item: meta.item, file: `${base}.mp4`, size: st.size, audio: meta.audio, lang: meta.lang, durationMs }
   }
   /** Yuvanın günü üçün növü: extra — tək gün ad, cüt gün dua (instagram.js kindFor, 20:00 kartı ilə eyni). */
-  const slotKind = (slot, day) => (slot === 'extra' ? require('./instagram').kindFor(2, day) : slot)
+  const slotKind = (slot, day) => (FILM_SLOT_RE.test(slot) ? 'film' : slot === 'extra' ? require('./instagram').kindFor(2, day) : slot)
   /** Yuvanın faylı → info (kind, file daxil) | null. extra: günün növü (dua / ad); yoxdursa digəri də yoxlanır. */
   function mediaInfo(day, slot) {
+    // HİBRİD günlük film yuvası (film-0/1/2) → növbənin həmin sıradakı filmi (yan-fayl yoxlanmış olmalıdır)
+    if (FILM_SLOT_RE.test(String(slot))) {
+      if (!cfg.dailyFilms) return null
+      const f = filmForDay(day)[Number(String(slot).slice(5))]
+      return f ? filmInfo(day, f.id) : null
+    }
     if (filmsOnly) {
       const film = slot === 'ayah' ? FILMS.forDay(day) : null, r = film && reelInfo(day)
       return r && r.ref === film.ref ? { ...r, kind: 'ayah', film: film.id, file: `${day}-reel.mp4` } : null
@@ -613,6 +621,8 @@ function createTikTok(opts = {}) {
     return data
   }
   async function captionFor(day, info) {
+    // Günlük film: caption YALNIZ yan-fayldakı yoxlanmış mətndən (şəbəkə / AI yoxdur)
+    if (info.kind === 'film' && info.meta) return { caption: FILMS.caption(info.meta, origin), item: info.item }
     const film = info.film && FILMS.forDay(day)
     if (film) return { caption: FILMS.caption(film, origin), item: `film:${film.id}` }
     const IG = require('./instagram')
@@ -869,7 +879,10 @@ function createTikTok(opts = {}) {
       const t = nowAt(TZ, now())
       const cur = toMin(t.hhmm)
       let n = 0
-      for (const { key: slot, time } of cfg.slots) {
+      // HİBRİD: günün 3 filmi də öz vaxtında (TIKTOK_FILM_TIMES) inbox-a qaralama kimi gedir — sahib tətbiqdə bir toxunuşla dərc edir.
+      // Təsdiq axınında (TIKTOK_APPROVAL=1) filmlər avtomatik getmir — "Əl ilə paylaş" siyahısında qalır.
+      const filmSlots = cfg.dailyFilms && !cfg.approval ? cfg.filmTimes.map((time, i) => ({ key: `film-${i}`, time })) : []
+      for (const { key: slot, time } of [...cfg.slots, ...filmSlots]) {
         if (!time || authBlocked()) continue
         const sm = toMin(time)
         if (cur < sm || cur > sm + CATCHUP_MIN) continue
@@ -1064,10 +1077,11 @@ function createTikTok(opts = {}) {
     if (cfg.dailyFilms) {
       const films = filmForDay(day)
       for (let i = 0; i < films.length; i++) {
-        const info = filmInfo(day, films[i].id), slot = `film-${i}`, man = q.manGet.get(day, slot)
+        const info = filmInfo(day, films[i].id), slot = `film-${i}`, man = q.manGet.get(day, slot), row = todayRow(day, slot)
         items.push({
           slot, kind: 'film', film: films[i].id, file: info ? info.file : null, size: info ? info.size : null, durationMs: info ? info.durationMs : null,
-          ref: films[i].ref, caption: info ? FILMS.caption(info.meta, origin) : null, posted: Boolean(man), postedAt: man ? man.at : null, viaApi: false,
+          ref: films[i].ref, caption: info ? FILMS.caption(info.meta, origin) : null, posted: Boolean(man), postedAt: man ? man.at : null,
+          viaApi: Boolean(row && ['processing', 'sent', 'published'].includes(row.status)),
         })
       }
     }
@@ -1179,7 +1193,12 @@ function createTikTok(opts = {}) {
     })
     const films = cfg.enabled && cfg.dailyFilms ? filmForDay(day).map((f, i) => {
       const info = filmInfo(day, f.id), man = q.manGet.get(day, `film-${i}`)
-      return { slot: `film-${i}`, time: cfg.filmTimes[i] || null, id: f.id, ref: f.ref, file: info ? { size: info.size, durationMs: info.durationMs, title: info.meta.title } : null, posted: Boolean(man) }
+      const r = q.get.get(day, `film-${i}`)
+      return {
+        slot: `film-${i}`, time: cfg.approval ? null : cfg.filmTimes[i] || null, id: f.id, ref: f.ref,
+        file: info ? { size: info.size, durationMs: info.durationMs, title: info.meta.title } : null, posted: Boolean(man),
+        post: r ? { status: r.status, attempts: r.attempts, error: r.error || null, at: r.updated_at } : null,
+      }
     }) : []
     const ae = q.stGet.get('auth_error')
     let account = null

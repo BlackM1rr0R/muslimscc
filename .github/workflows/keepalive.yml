@@ -1,0 +1,34 @@
+# ═══════════════════════════════════════════════════════
+# Muslims.cc — cədvəlli işləri "oyaq" saxla.
+#
+# GitHub ictimai repoda 60 gün commit olmasa cədvəlli (schedule) işləri AVTOMATİK söndürür —
+# onda günlük filmlər (film-render.yml), reel (ig-reel.yml) və s. səssizcə dayanar.
+# Bu iş həftədə bir dəfə hər cədvəlli işi API ilə yenidən "enable" edir (söndürmə sayğacı sıfırlanır).
+# Kod / sirr / server yoxdur — yalnız actions: write.
+# ═══════════════════════════════════════════════════════
+name: Keepalive (cədvəlli işlər)
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'   # hər bazar ertəsi 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Cədvəlli işləri yenidən aktiv et
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          fail=0
+          for wf in keepalive.yml film-render.yml ig-reel.yml ci.yml codeql.yml seo-nightly.yml trivy.yml uptime.yml; do
+            if gh api -X PUT "repos/$REPO/actions/workflows/$wf/enable" --silent; then echo "✓ $wf"; else echo "✗ $wf"; fail=1; fi
+          done
+          exit $fail
