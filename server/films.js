@@ -76,4 +76,57 @@ function parseFilmMeta(raw) {
   return { id, ref, title, verse, tafsir, tafsirRef: tafsirRef || `Tafsir Ibn Kathir (Abridged), ${ref}`, link, tags, coverMs, audio }
 }
 
-module.exports = { FILMS, isOn, byRef, forDay, until, caption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS }
+// ═══════════════════════════════════════════════════════════════════════
+// GÜNLÜK UZUN FİLM (YouTube, 16:9, 2–3+ dəq) — server/longfilm-queue.js, SOCIAL_DAILY_LONGFILM=1.
+// longfilm-render.yml filmi + yan-faylı (<gün>-long-<id>.json — render anında nəşrlə yoxlanmış mətn) "films"
+// buraxılışına qoyur; longfilm.yml ci-gate "longfilm"/"longfilm-meta" ilə serverə <gün>-long-<id>.{mp4,json} yazır.
+// YouTube təsviri YALNIZ yan-fayldakı yoxlanmış mətndən qurulur (burada şəbəkə / AI yoxdur).
+// ═══════════════════════════════════════════════════════════════════════
+const LONG = require('./longfilm-queue')
+const LONG_TAGS = ['#Islam', '#Quran', '#IslamicHistory', '#Tafsir', '#Hadith']
+const longFileBase = (day, id) => `${day}-long-${id}`
+/** Bu günün uzun filmi (növbədən) — { id, ref, title, link } | null */
+const longForDay = (day) => { const e = LONG.forDay(day); return e ? { id: e.id, type: e.kind, ref: refOf(e.items[0]), title: e.title, link: e.link } : null }
+
+const str = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '').slice(0, max + 1)
+/**
+ * Uzun film yan-faylı → yoxlanmış meta | null. Sərt: hər elementin tərcüməsi və təfsiri boş ola bilməz, hədlər var;
+ * hekayə (story) — 1 element, kolleksiya (collection) — 2–8 element.
+ */
+function parseLongMeta(raw) {
+  let o
+  try { o = typeof raw === 'string' || Buffer.isBuffer(raw) ? JSON.parse(String(raw)) : raw } catch { return null }
+  if (!o || typeof o !== 'object' || Array.isArray(o) || o.kind !== 'long') return null
+  const type = o.type === 'collection' ? 'collection' : o.type === 'story' ? 'story' : null
+  const id = typeof o.id === 'string' && FILM_ID_RE.test(o.id) ? o.id : null
+  const title = str(o.title, 100), hadith = str(o.hadith, 3000), hadithRef = str(o.hadithRef, 80)
+  const link = typeof o.link === 'string' && /^\/[\x21-\x7e]{0,80}$/.test(o.link) ? o.link : null
+  const durationS = Number(o.durationS)
+  if (!type || !id || !title || title.length > 100 || /[<>]/.test(title) || !link || o.audio !== 'alafasy') return null
+  if (hadith.length > 3000 || hadithRef.length > 80 || Boolean(hadith) !== Boolean(hadithRef)) return null
+  if (!Number.isFinite(durationS) || durationS < 60 || durationS > 1200) return null
+  if (!Array.isArray(o.items) || o.items.length < 1 || o.items.length > 8 || (type === 'story' && o.items.length !== 1) || (type === 'collection' && o.items.length < 2)) return null
+  const items = []
+  for (const it of o.items) {
+    if (!it || typeof it !== 'object') return null
+    const ref = typeof it.ref === 'string' && REF_RE.test(it.ref) ? it.ref : null
+    const verse = str(it.verse, 3000), tafsir = str(it.tafsir, 4000), tafsirRef = str(it.tafsirRef, 120)
+    if (!ref || !verse || !tafsir || !tafsirRef || verse.length > 3000 || tafsir.length > 4000 || tafsirRef.length > 120) return null
+    items.push({ ref, verse, tafsir, tafsirRef })
+  }
+  if (items.reduce((n, x) => n + x.verse.length + x.tafsir.length, 0) > 12000) return null
+  return { kind: 'long', type, id, title, items, hadith: hadith || null, hadithRef: hadithRef || null, link, durationS: Math.round(durationS), audio: 'alafasy', tags: LONG_TAGS.slice() }
+}
+/**
+ * YouTube təsviri variantları (ən doludan ən qısaya; youtube.js ≤ 5000 baytlıq ilkini seçir). Dini mətn KƏSİLMİR:
+ * sığmırsa əvvəl hədisin, sonra təfsirlərin mətni BÜTÖV çıxarılır (istinad qalır; mətn videodadır), sonra tərcümələr.
+ */
+function longDescriptions(m, origin = 'https://muslims.cc') {
+  const verse = (full) => m.items.map((it) => (full ? `“${it.verse}”\n— Quran ${it.ref} (Saheeh International)` : `Quran ${it.ref}`)).join('\n\n')
+  const taf = (full) => (full ? m.items.map((it) => `“${it.tafsir}”\n— ${it.tafsirRef}`).join('\n\n') : `Tafsir: ${[...new Set(m.items.map((it) => it.tafsirRef))].join('; ')}`)
+  const had = (full) => (m.hadith ? (full ? `“${m.hadith}”\n— ${m.hadithRef}` : `Hadith: ${m.hadithRef}`) : null)
+  const tail = ['Recitation: Mishary Rashid Alafasy\nTranslation: Saheeh International\nNarration: synthetic voice', `Read more: ${origin}${m.link}`, m.tags.join(' ')]
+  return [[1, 1, 1], [1, 1, 0], [1, 0, 0], [0, 0, 0]].map(([v, t, h]) => [m.title, verse(v), taf(t), had(h), ...tail].filter(Boolean).join('\n\n'))
+}
+
+module.exports = { FILMS, isOn, byRef, forDay, until, caption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS, LONG, LONG_TAGS, longFileBase, longForDay, parseLongMeta, longDescriptions }

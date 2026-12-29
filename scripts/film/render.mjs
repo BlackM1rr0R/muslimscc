@@ -11,9 +11,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import http from 'node:http'
 import { spawn } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
-import { SEERAH_FILMS, fromQueue, rfetch, sidecar } from './films.mjs'
+import { SEERAH_FILMS, fromQueue, rfetch, sidecar, longEntry, longFilm, longSidecar, normText } from './films.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]) }
@@ -22,13 +22,17 @@ fs.mkdirSync(path.join(work, 'tiles'), { recursive: true })
 const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await rfetch(u); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())) }
 
 // --id: tanınan film (badr, sharh) VƏ YA günlük növbə id-si (server/film-queue.js → q94-5, …)
-const _id = arg('id', 'badr')
-const film = await (SEERAH_FILMS[_id] || ((l) => fromQueue(_id, l)))(lang)
+// --long: günlük UZUN film (server/longfilm-queue.js; 16:9) — hekayə: map-film.js (+ maps/<id>.js), kolleksiya: collection-film.js
+//   Rejimlər (yalnız --long): --print-plan (JSON: müddət, kadr, seqmentlər) · --from-frame A --to-frame B (yalnız video, seqment)
+//   · --audio-only (tam səs, m4a) · heç biri — tam film (video + səs).
+const _id = arg('id', 'badr'), LONG = arg('long', false) === true || arg('long', false) === 'true'
+const mapOf = async (id) => { const f = path.join(HERE, 'maps', `${id}.js`); return fs.existsSync(f) ? (await import(pathToFileURL(f).href)).default : null }
+const film = LONG ? await longFilm(await longEntry(_id), lang, { map: await mapOf(_id) }) : await (SEERAH_FILMS[_id] || ((l) => fromQueue(_id, l)))(lang)
 if (arg('theme') && film.theme) film.theme = arg('theme') // önizləmə üçün mövzunu dəyişdir (yalnız universal ayə filmi)
 // Relyef yalnız xəritəli filmdə (Badr); universal ayə filmində film.dem yoxdur
 if (film.dem) for (const d of [film.dem]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))
 const mp3 = path.join(work, `qdc-${film.verse.s}-${film.verse.a}.mp3`) // söz vaxtları məhz bu fayla aiddir
-if (film.verse.audioParts && !arg('stills')) {
+if (LONG) { /* uzun filmdə səs aşağıda (longAudio) audioEvents-dən qurulur */ } else if (film.verse.audioParts && !arg('stills')) {
   // Çox ayəli tilavət: hər ayəni öz `at` anına yerləşdir (adelay) və birləşdir (amix) — söz vaxtları ilə üst-üstə düşsün
   const parts = []
   for (const p of film.verse.audioParts) { const f = path.join(work, path.basename(new URL(p.url).pathname)); await get(p.url, f); parts.push({ f, at: p.at }) }
@@ -42,7 +46,9 @@ if (film.verify) {
   // Universal film: hər ayənin tərcüməsi və təfsir cümlələri nəşrlə eynilə (uyğunsuzluqda throw)
   for (const v of film.verify) {
     if (v.type === 'translation') { const pub = (await (await rfetch(v.url)).json()).data.text; if (pub !== v.expect) throw new Error(`tərcümə nəşrlə eyni deyil: ${v.url}\n  gözlənilən: ${v.expect}\n  gələn:      ${pub}`) }
-    if (v.type === 'tafsir') { const taf = (await (await rfetch(v.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); for (const l of v.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`) }
+    if (v.type === 'tafsir') { const raw = (await (await rfetch(v.api)).json()).tafsir.text, taf = v.norm ? normText(raw) : raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); for (const l of v.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`) }
+    // Hədis (yalnız Səhih Buxari / Muslim, ingiliscə — fawazahmed0/hadith-api): hər sətir sözbəsöz parça olmalıdır
+    if (v.type === 'hadith') { const pub = normText((await (await rfetch(v.url)).json()).hadiths[0].text); for (const l of v.lines) if (!pub.includes(l)) throw new Error(`hədis nəşrlə eyni deyil: ${l}`) }
   }
 } else {
   const pub = (await (await rfetch(`https://api.alquran.cloud/v1/ayah/${film.verse.s}:${film.verse.a}/${film.verse.edition}`)).json()).data.text
@@ -53,16 +59,37 @@ if (film.verify) {
 }
 const voice = path.join(HERE, 'voice', `${arg('id', 'badr')}-${lang}.mp3`)
 film.plan()
+if (LONG && arg('print-plan')) {
+  // Seqment planı (CI matrix job-u < 50 dəq): xəritə (2D) ≤ 8 seqment ~28 s; kolleksiya (3D, CI CPU-da ~2 s/kadr) ≤ 20 seqment ~20 s
+  const COL = film.type === 'collection', frames = Math.round(film.time.total * FPS), segSec = +arg('seg-sec', COL ? 20 : 28)
+  const per = Math.max(Math.ceil(segSec * FPS), Math.ceil(frames / +arg('max-seg', COL ? 20 : 8))), segments = []
+  for (let a = 0, i = 0; a < frames; a += per, i++) segments.push({ i, from: a, to: Math.min(frames, a + per) })
+  console.log(JSON.stringify({ id: _id, type: film.type, total: film.time.total, frames, segments }))
+  process.exit()
+}
 // Paylaşım yan-faylı (sidecar): mətn YUXARIDA nəşrlə yoxlandıqdan sonra, yalnız təsdiqlənmiş mətnlərlə qurulur.
 // --day verilirsə sidecar-a yazılır (server fayl adından da gün bilir; bu çarpaz yoxlamadır).
 if (arg('sidecar')) {
   const day = arg('day'); const d = typeof day === 'string' ? day : null
-  fs.writeFileSync(path.resolve(String(arg('sidecar'))), JSON.stringify(sidecar(film, String(arg('id', 'badr')), d), null, 1) + '\n')
+  fs.writeFileSync(path.resolve(String(arg('sidecar'))), JSON.stringify((LONG ? longSidecar : sidecar)(film, String(arg('id', 'badr')), d), null, 1) + '\n')
 }
-Object.assign(film, wide ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
+Object.assign(film, wide || LONG ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
+
+// ── Uzun filmin səsi: tilavət hissələri (mütləq anlarda) + diktor faylının hissələri (atrim → adelay), musiqi / fon səsi YOX ──
+async function longAudio(file) {
+  const { rec, voice: vs } = film.audioEvents, inputs = [], fc = []
+  for (const [i, r] of rec.entries()) { const f = path.join(work, path.basename(new URL(r.url).pathname)); await get(r.url, f); inputs.push('-i', f); fc.push(`[${i}:a]aresample=48000,aformat=channel_layouts=mono,volume=1.25,adelay=${Math.round(r.at * 1000)}:all=1[r${i}]`) }
+  const vi = rec.length; inputs.push('-i', voice)
+  fc.push(`[${vi}:a]aresample=48000,aformat=channel_layouts=mono,asplit=${vs.length}${vs.map((_, k) => `[vs${k}]`).join('')}`)
+  vs.forEach((v, k) => fc.push(`[vs${k}]atrim=start=${v.from}:end=${v.to},asetpts=PTS-STARTPTS,adelay=${Math.round(v.at * 1000)}:all=1[n${k}]`))
+  fc.push(`${rec.map((_, i) => `[r${i}]`).join('')}${vs.map((_, k) => `[n${k}]`).join('')}amix=inputs=${rec.length + vs.length}:duration=longest:normalize=0,apad=whole_dur=${film.time.total},alimiter=limit=0.95,pan=stereo|c0=c0|c1=c0[a]`)
+  if (vs.length === 1) fc[vi] = fc[vi].replace(/,asplit=1\[vs0\]$/, '[vs0]')
+  await new Promise((res, rej) => { const p = spawn(ff, ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', fc.join(';'), '-map', '[a]', '-c:a', 'aac', '-b:a', '160k', '-t', String(film.time.total), file], { stdio: ['ignore', 'inherit', 'inherit'] }); p.once('close', (c) => (c ? rej(new Error('ffmpeg uzun film səsi ' + c)) : res())) })
+}
+if (LONG && arg('audio-only')) { await longAudio(out); console.log(`✓ səs ${out} — ${film.time.total.toFixed(1)} s`); process.exit() }
 
 // Səhnə faylı filmə görə dəyişir: Badr → film.js, universal ayə → ayah-scene.js (film.scene)
-const files = { '/': 'film.html', '/film.js': film.scene || 'film.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
+const files = { '/': 'film.html', '/film.js': film.scene || 'film.js', '/text.js': 'long-text.js', '/themes3d.js': 'themes3d.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
 // node_modules worktree-də olmaya bilər: yuxarı qovluqlarda three/-i axtar (Badr də daxil hər film üçün)
 const nmRoot = (() => { let d = ROOT; for (let i = 0; i < 6; i++) { if (fs.existsSync(path.join(d, 'node_modules', 'three'))) return d; const up = path.dirname(d); if (up === d) break; d = up } return ROOT })()
 const srv = http.createServer((q, r) => {
@@ -80,6 +107,29 @@ if (arg('stills')) {
   const p = await open(); console.log(film.time)
   for (const t of String(arg('stills')).split(',')) { const s = Date.now(); fs.writeFileSync(path.join(work, `still-${wide ? 'w-' : ''}${t}.jpg`), await shot(p, +t)); console.log(t, Date.now() - s, 'ms') }
   await browser.close(); srv.close(); process.exit()
+}
+if (LONG) {
+  // Uzun film: kadr aralığı (seqment) və ya bütöv; YALNIZ video kodlanır (eyni parametrlər → concat -c copy), səs ayrıca
+  const frames = Math.round(film.time.total * FPS), A = Math.max(0, +arg('from-frame', 0)), B = Math.min(frames, +arg('to-frame', frames)), N = +arg('pages', 3)
+  const pages = await Promise.all(Array.from({ length: N }, open)), seg = arg('from-frame') != null && arg('from-frame') !== false
+  // Bitrate tavanı filmin uzunluğuna görə: bütöv fayl ≤ ~88 MB qalsın (server/ci-gate həddi 100 MB; səs ~160 kb/s)
+  const vk = Math.max(1200, Math.min(3600, Math.floor(88e6 * 8 / film.time.total / 1000) - 180)), maxrate = String(arg('maxrate', vk + 'k'))
+  const vtmp = seg ? `${out}.part.mp4` : path.join(work, `long-${_id}-video.mp4`)
+  const venc = spawn(ff, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0',
+    '-c:v', 'libx264', '-preset', 'medium', '-crf', String(arg('crf', '21')), '-maxrate', maxrate, '-bufsize', (parseInt(maxrate) * 2) + 'k',
+    '-g', '60', '-keyint_min', '60', '-sc_threshold', '0', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-video_track_timescale', '15360', '-an', vtmp], { stdio: ['pipe', 'inherit', 'inherit'] })
+  const ended = new Promise((r) => venc.once('close', r)), t0 = Date.now()
+  for (let f = A; f < B; f += N) {
+    const bufs = await Promise.all(pages.map((p, i) => (f + i < B ? shot(p, (f + i) / FPS) : null)))
+    for (const b of bufs) if (b && !venc.stdin.write(b)) await new Promise((r) => venc.stdin.once('drain', r))
+  }
+  venc.stdin.end(); const code = await ended; await browser.close(); srv.close()
+  if (code) { console.error('ffmpeg', code); process.exit(1) }
+  if (seg) { fs.renameSync(vtmp, out); console.log(`✓ seqment ${out} — kadr ${A}–${B} (${((B - A) / FPS).toFixed(1)} s), çəkiliş ${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit() }
+  const atmp = path.join(work, `long-${_id}-audio.m4a`); await longAudio(atmp)
+  await new Promise((res, rej) => { const p = spawn(ff, ['-y', '-loglevel', 'error', '-i', vtmp, '-i', atmp, '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy', '-movflags', '+faststart', '-t', String(film.time.total), out], { stdio: ['ignore', 'inherit', 'inherit'] }); p.once('close', (c) => (c ? rej(new Error('mux ' + c)) : res())) })
+  console.log(`✓ ${out} — ${film.time.total.toFixed(1)} s, ${(fs.statSync(out).size / 1e6).toFixed(1)} MB, çəkiliş ${((Date.now() - t0) / 1000).toFixed(0)} s`)
+  process.exit()
 }
 const remux = arg('remux', false) // yalnız səsi təzələ: hazır videonun şəkli olduğu kimi qalır
 const total = remux ? 0 : Math.round(film.time.total * FPS), N = +arg('pages', 3), pages = await Promise.all(Array.from({ length: remux ? 0 : N }, open)), T = film.time

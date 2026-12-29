@@ -1,0 +1,205 @@
+# ═══════════════════════════════════════════════════════
+# Muslims.cc — günün UZUN YouTube videosunu (16:9, 2–6 dəq) CI-də ÇƏK və "films" buraxılışına yüklə.
+#
+# Bu iş HEÇ NƏYİ paylaşmır və serverə YAZMIR (o, longfilm.yml + ci-gate-in işidir). Növbə: server/longfilm-queue.js
+# (hekayə = animasiyalı xəritə, kolleksiya = 3D mövzu mənzərələri; gün-gün növbələşir). Mətnlər render anında
+# nəşrlə sözbəsöz yoxlanır (ayə tərcüməsi quran.com, təfsir quran.com tafsir 169, hədis fawazahmed0) → uyğunsuzluqda throw.
+#
+# Uzun film bir job-a sığmır (CPU runner), ona görə SEQMENTLƏRƏ bölünür:
+#   1) plan   — id + diktor səsi (Kokoro + Whisper) + tam səs (m4a) + yan-fayl + seqment planı → artifact
+#   2) seg    — matrix: hər job yalnız öz kadr aralığını çəkir (video-only, eyni kodlayıcı parametrləri) → artifact
+#               (səhnə hər kadrda yalnız t-dən asılıdır — deterministik, seqmentlər tikişsiz birləşir)
+#   3) concat — ffmpeg concat -c copy (yenidən kodlama YOX) + bütöv səs + faststart → yoxlama (ffprobe ≥ 120 s,
+#               ≤ 100 MB, video+səs axını) → "films" buraxılışına <gün>-long-<id>.mp4 + .json
+# Default SÖNÜLÜ: yalnız repo dəyişəni SOCIAL_DAILY_LONGFILM=1 olanda işləyir (server tərəfdə ayrıca api.env açarı).
+# Yeni sirr yoxdur.
+# ═══════════════════════════════════════════════════════
+name: Long film render (CI)
+
+on:
+  schedule:
+    # 02:00 UTC (06:00 Baku) — paylaşım 20:00 Baku; qısa film render-i (01:00 UTC) ilə üst-üstə düşmür
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Gün (YYYY-MM-DD, Asia/Baku) — boş olsa bu gün. Yalnız test üçün.'
+        required: false
+        default: ''
+      id:
+        description: 'Element id (məs. l3-123) — boş olsa günün növbəsi. Yalnız test üçün.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: longfilm-render
+  cancel-in-progress: false
+
+env:
+  WORK: film-work
+
+jobs:
+  plan:
+    name: Plan + diktor + səs
+    if: vars.SOCIAL_DAILY_LONGFILM == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      date: ${{ steps.pick.outputs.date }}
+      id: ${{ steps.pick.outputs.id }}
+      segments: ${{ steps.seg.outputs.segments }}
+      total: ${{ steps.seg.outputs.total }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - id: pick
+        env:
+          DATE_IN: ${{ github.event.inputs.date }}
+          ID_IN: ${{ github.event.inputs.id }}
+        run: |
+          set -euo pipefail
+          D="$DATE_IN"; [ -n "$D" ] || D="$(TZ=Asia/Baku date +%F)"
+          echo "$D" | grep -Eq '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$' || { echo "yanlış tarix: $D"; exit 1; }
+          if [ -n "$ID_IN" ]; then
+            ID="$(node -e 'const e=require("./server/longfilm-queue").byId(process.argv[1]);if(!e)process.exit(1);console.log(e.id)' "$ID_IN")"
+          else
+            ID="$(node -e 'const e=require("./server/longfilm-queue").forDay(process.argv[1]);console.log(e?e.id:"")' "$D")"
+          fi
+          [ -n "$ID" ] || { echo "növbədə element yoxdur"; exit 1; }
+          echo "Gün (Asia/Baku): $D — uzun film: $ID"
+          echo "date=$D" >> "$GITHUB_OUTPUT"; echo "id=$ID" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - name: Tam ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Hugging Face model keşi
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            .cache
+            ~/.cache/huggingface
+          key: hf-models-v2
+          restore-keys: |
+            hf-models-
+      - name: Diktor asılılıqları → ${{ env.WORK }}
+        run: |
+          mkdir -p "$WORK"
+          npm install --prefix "$WORK" --registry=https://registry.npmjs.org \
+            kokoro-js "@huggingface/transformers@^3.5.1" sharp
+      - name: Diktor + tam səs + yan-fayl
+        env:
+          D: ${{ steps.pick.outputs.date }}
+          ID: ${{ steps.pick.outputs.id }}
+        run: |
+          set -euo pipefail
+          node scripts/film/voice.mjs --long --id "$ID" --work "$WORK" --ffmpeg ffmpeg
+          # mətn burada da nəşrlə yoxlanır; yan-fayl yalnız yoxlanmış mətnlə yazılır
+          node scripts/film/render.mjs --long --id "$ID" --work "$WORK" --ffmpeg ffmpeg --audio-only --out long-audio.m4a \
+            --sidecar "$D-long-$ID.json" --day "$D"
+          mkdir -p long-plan && cp scripts/film/voice/"$ID"-en.mp3 scripts/film/voice/"$ID"-en.json long-audio.m4a "$D-long-$ID.json" long-plan/
+      - id: seg
+        env:
+          ID: ${{ steps.pick.outputs.id }}
+        run: |
+          set -euo pipefail
+          P="$(node scripts/film/render.mjs --long --id "$ID" --print-plan 2>/dev/null | tail -n 1)"
+          echo "$P"
+          echo "segments=$(node -e 'console.log(JSON.stringify(JSON.parse(process.argv[1]).segments))' "$P")" >> "$GITHUB_OUTPUT"
+          echo "total=$(node -e 'console.log(JSON.parse(process.argv[1]).total)' "$P")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: long-plan
+          path: long-plan/
+          retention-days: 2
+
+  seg:
+    name: Seqment ${{ matrix.s.i }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: true
+      max-parallel: 20
+      matrix:
+        s: ${{ fromJSON(needs.plan.outputs.segments) }}
+    env:
+      ID: ${{ needs.plan.outputs.id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Tam ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: long-plan
+          path: long-plan
+      - name: Çək (kadr ${{ matrix.s.from }}–${{ matrix.s.to }})
+        env:
+          A: ${{ matrix.s.from }}
+          B: ${{ matrix.s.to }}
+          I: ${{ matrix.s.i }}
+        run: |
+          set -euo pipefail
+          # plan job-unun səsi (Kokoro hər işdə bit-bit eyni olmaya bilər — vaxtlar hamıda eyni olsun deyə)
+          mkdir -p scripts/film/voice && cp long-plan/"$ID"-en.mp3 long-plan/"$ID"-en.json scripts/film/voice/
+          t0=$(date +%s)
+          node scripts/film/render.mjs --long --id "$ID" --work "$WORK" --ffmpeg ffmpeg --from-frame "$A" --to-frame "$B" \
+            --out "seg-$(printf %02d "$I").mp4"
+          echo "seqment $I: $((B-A)) kadr, $(( $(date +%s)-t0 )) san"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: long-seg-${{ matrix.s.i }}
+          path: seg-*.mp4
+          retention-days: 2
+
+  concat:
+    name: Birləşdir + yoxla + yüklə
+    needs: [plan, seg]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      D: ${{ needs.plan.outputs.date }}
+      ID: ${{ needs.plan.outputs.id }}
+      TOTAL: ${{ needs.plan.outputs.total }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - name: Tam ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: long-*
+          path: art
+          merge-multiple: true
+      - name: Birləşdir, yoxla, buraxılışa yüklə
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          OUT="$D-long-$ID.mp4"; META="$D-long-$ID.json"
+          SEGS="$(ls art/seg-*.mp4 | sort | paste -sd, -)"
+          echo "seqmentlər: $SEGS"
+          node scripts/film/assemble.mjs --ffmpeg ffmpeg --segments "$SEGS" --audio art/long-audio.m4a --total "$TOTAL" --out "$OUT"
+          cp "art/$META" "$META"
+          node -e 'const F=require("./server/films");const m=F.parseLongMeta(require("fs").readFileSync(process.argv[1],"utf8"));if(!m||m.id!==process.argv[2])throw new Error("yan-fayl yararsız")' "$META" "$ID"
+          S=$(stat -c %s "$OUT")
+          [ "$S" -le 104857600 ] || { echo "$OUT 100 MB-dan böyükdür: $S bayt"; exit 1; }
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT")
+          node -e 'process.exit(Number(process.argv[1]) >= 120 ? 0 : 1)' "$DUR" || { echo "$OUT çox qısadır ($DUR s)"; exit 1; }
+          V=$(ffprobe -v error -select_streams v -show_entries stream=codec_name,width,height -of csv=p=0 "$OUT")
+          A=$(ffprobe -v error -select_streams a -show_entries stream=codec_name -of csv=p=0 "$OUT")
+          [ "$V" = "h264,1920,1080" ] && [ "$A" = "aac" ] || { echo "axınlar yanlışdır: v=$V a=$A"; exit 1; }
+          ffmpeg -v error -i "$OUT" -f null - || { echo "$OUT dekod olunmur"; exit 1; }
+          echo "$ID: $S bayt, $DUR s, $V + $A"
+          gh release upload films "$OUT" "$META" --clobber
+          echo "✓ yükləndi: $OUT + $META"

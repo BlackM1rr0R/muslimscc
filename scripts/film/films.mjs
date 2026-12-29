@@ -53,6 +53,7 @@ function chunk({ text, lines }) {
 // YENİ/AI dini mətn yoxdur: tərcümə mətni API-nin verdiyi mətndir, render.mjs eyni API ilə yenidən tutuşdurur.
 // Diktor (voice.mjs) varsa onun söz vaxtları işlədilir; yoxdursa (yalnız still) oxu tempi ilə stub-lanır. Kreditdə "synthetic voice" qalır.
 const meta = JSON.parse(fs.readFileSync(new URL('../../seo-data/quran/meta.json', import.meta.url), 'utf8'))
+const BASMALA = () => quran('quran-uthmani', 1, 1).replace(/^\uFEFF/, '') // 1:1 = bəsmələ (yerli məlumatdan)
 const arWords = (ar) => ar.split(' ').reduce((acc, w) => { if (/[\u0621-\u064A\u0671]/.test(w)) acc.push(w); else acc[acc.length - 1] += ' ' + w; return acc }, [])
 const sahihUrl = (s, a) => `https://api.alquran.cloud/v1/ayah/${s}:${a}/en.sahih`
 const segUrl = (s, a) => `https://api.quran.com/api/v4/recitations/7/by_ayah/${s}:${a}?fields=segments`
@@ -186,4 +187,155 @@ export const SEERAH_FILMS = {
       },
     }
   },
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// GÜNLÜK UZUN FİLM (YouTube, 16:9, 2–3+ dəq) — server/longfilm-queue.js. İki növ:
+//   • story      — "ayənin hekayəsi / İslam tarixi": map-film.js (animasiyalı illüstrasiyalı xəritə, qoşunlar = nöqtələr,
+//                  xoreoqrafiya scripts/film/maps/<id>.js) — CANLI VARLIQ YOX.
+//   • collection — mövzu üzrə 4–7 ayə: collection-film.js (3D mövzu mənzərələri, hər ayədə mövzu dəyişir, keçidlə).
+// Ardıcıllıq: başlıq lövhəsi → [ərəbcə ayə(lər) + Alafasy tilavəti → Saheeh tərcümə kartları → Ibn Kathir diktor] × element →
+// Səhih hədis diktor (varsa) → son kadr (mənbələr + "Narration: synthetic voice").
+// BÜTÜN dini mətn render anında nəşrlə yoxlanır (render.mjs: verify[], normText), uyğunsuzluqda throw. Yeni dini mətn YOXDUR.
+// ═══════════════════════════════════════════════════════════════════════
+
+/**
+ * Yoxlama normallaşdırması — content-reviewer-in yoxlayıcısı ilə EYNİ (longfilm-verify.mjs): blok teqləri
+ * (p/div/br/h1-6/li/ul/ol/blockquote/table/tr/td) → bir boşluq, qalan teqlər silinir, rəqəmli + amp/lt/gt/quot/apos/nbsp
+ * entity-ləri açılır, boşluqlar bir boşluğa, kənarlar kəsilir. Dırnaq ƏVƏZLƏNMİR.
+ */
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+export const normText = (h) => String(h ?? '')
+  .replace(/<\/?(p|div|br|h[1-6]|li|ul|ol|blockquote|table|tr|td)\b[^>]*>/gi, ' ')
+  .replace(/<[^>]*>/g, '')
+  .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#'
+    ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)))
+    : (ENT[e.toLowerCase()] ?? m)))
+  .replace(/\s+/g, ' ').trim()
+
+/** YALNIZ diktor (TTS) üçün: ﷺ işarəsi səssiz, ` [ ] silinir, yapışıq durğudan sonra boşluq. Ekrandakı mətn DƏYİŞMİR. */
+export const ttsText = (l) => String(l).replace(/\(?\s*ﷺ\s*\)?/g, ' ').replace(/[`[\]"“”]/g, '').replace(/([a-z])([.,;:])([A-Za-z])/g, '$1$2 $3').replace(/\s+/g, ' ').trim()
+
+export const LONG_GAP = 0.34, LONG_SECTION_GAP = 1.1   // diktor faylında sətirlər / bölmələr arası sükut (san) — voice.mjs ilə eyni
+
+// TEST/DEV fiksturu (kolleksiya): YALNIZ artıq yoxlanmış günlük növbə elementləri (server/film-queue.js) — yeni mətn YOXDUR.
+export async function devEntry(id) {
+  if (id !== 'cdev-mix') return null
+  const fq = (await import('../../server/film-queue.js')).default
+  const items = ['q94-5', 'q2-153', 'q42-19'].map((q) => { const e = fq.byId(q); return { s: e.s, ayahs: e.ayahs, theme: e.theme, tafsir: { key: `${e.s}:${e.ayahs[0]}`, ref: e.tafsir.ref, api: e.tafsir.api, lines: e.tafsir.lines } } })
+  return { id: 'cdev-mix', kind: 'collection', title: 'Ease, Patience and Provision', items, hadith: null, link: `/en/quran/${items[0].s}` }
+}
+/** Uzun film elementi: dev fiksturu və ya server/longfilm-queue.js (hold olsa da id ilə tapılır — render yoxlaması üçün) */
+export async function longEntry(id) {
+  const d = await devEntry(id); if (d) return d
+  const lq = (await import('../../server/longfilm-queue.js')).default
+  const e = lq.byId(id)
+  if (!e) throw new Error(`uzun film növbədə yoxdur: ${id}`)
+  return e
+}
+/** Diktorun bölmələri (sıra ilə): hər elementin təfsiri, sonra hədis. voice.mjs və longFilm EYNİ sıranı işlədir. */
+export const longSections = (e) => [
+  ...e.items.map((it, i) => ({ name: 'tafsir', item: i, ref: it.tafsir.ref, lines: it.tafsir.lines })),
+  ...(e.hadith ? [{ name: 'hadith', item: -1, ref: e.hadith.ref, lines: e.hadith.lines }] : []),
+]
+const refOfItem = (it) => `${it.s}:${it.ayahs[0]}${it.ayahs.length > 1 ? '-' + it.ayahs.at(-1) : ''}`
+
+export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
+  if (lang !== 'en') throw new Error('hələlik yalnız en')
+  const type = e.kind === 'collection' ? 'collection' : 'story'
+  const verify = [], items = []
+  for (const it of e.items) {
+    let off = 0; const phrases = [], parts = [], cards = []
+    for (const a of it.ayahs) {
+      const seg = (await (await rfetch(segUrl(it.s, a))).json()).audio_files[0].segments
+      let words = arWords(quran('quran-uthmani', it.s, a))
+      // Yerli Uthmani mətnində 1-ci ayənin əvvəlində bəsmələ var (Fatihə/Tövbədən başqa), tilavət seqmentlərində yox → çıxarılır
+      if (a === 1 && it.s !== 1 && it.s !== 9 && words.length === seg.length + 4 && words.slice(0, 4).join(' ') === BASMALA()) { words = words.slice(4) }
+      if (seg.length !== words.length) throw new Error(`${it.s}:${a}: söz sayı (${words.length}) ≠ segment sayı (${seg.length})`)
+      const starts = words.map((_, i) => +(off + seg[i][2] / 1000).toFixed(3)), to = +(off + seg.at(-1)[3] / 1000).toFixed(3)
+      const tr = (await (await rfetch(sahihUrl(it.s, a))).json()).data.text
+      phrases.push({ ar: words, arStarts: starts, from: starts[0], to })
+      cards.push({ a, words: tr.split(' ') })
+      verify.push({ type: 'translation', url: sahihUrl(it.s, a), expect: tr, ref: `${it.s}:${a}` })
+      parts.push({ url: `https://verses.quran.com/Alafasy/mp3/${pad3(it.s)}${pad3(a)}.mp3`, at: +off.toFixed(3) })
+      off = to + gap
+    }
+    verify.push({ type: 'tafsir', api: it.tafsir.api, lines: it.tafsir.lines, norm: true })
+    const m = meta[String(it.s - 1)]
+    items.push({ s: it.s, ayahs: it.ayahs, theme: it.theme || e.theme || 'desert', ref: `Quran ${refOfItem(it)}`, surah: m.en, tafsir: it.tafsir, phrases, parts, cards, recLen: off - gap })
+  }
+  if (e.hadith) verify.push({ type: 'hadith', url: e.hadith.api || `https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-${e.hadith.book}/${e.hadith.n}.json`, lines: e.hadith.lines })
+  const secs = longSections(e), allLines = secs.flatMap((s) => s.lines)
+  // Diktor (voice.mjs --long): bütün sətirlər bir faylda, hər sətrin söz vaxtları; yoxdursa (yalnız still) oxu tempi ilə stub
+  let vj = null
+  try { vj = JSON.parse(fs.readFileSync(new URL(`./voice/${e.id}-${lang}.json`, import.meta.url), 'utf8')) } catch { vj = null }
+  if (vj && vj.text.join('\n') !== allLines.join('\n')) throw new Error(`səs köhnəlib (${e.id}): voice.mjs --long-u yenidən işə sal`)
+  let vlines
+  if (vj) vlines = vj.lines
+  else {
+    const ends = new Set(); let n = 0; for (const s of secs) { n += s.lines.length; ends.add(n - 1) }
+    let at = 0; vlines = allLines.map((l, i) => {
+      const w = l.split(' '), starts = w.map((_, k) => +(at + k * 0.36).toFixed(2)), from = +at.toFixed(2), to = +(at + w.length * 0.36).toFixed(2)
+      at = to + LONG_GAP + (ends.has(i) && i < allLines.length - 1 ? LONG_SECTION_GAP : 0)
+      return { from, to, starts }
+    })
+  }
+  const credit = ['Translation: Saheeh International', 'Recitation: Mishary Rashid Alafasy', 'Tafsir Ibn Kathir (Abridged), excerpts', ...(e.hadith ? [`Hadith: ${e.hadith.ref} (English)`] : []), 'Narration: synthetic voice']
+  return {
+    long: true, type, fps: 30, scene: type === 'collection' ? 'collection-film.js' : 'map-film.js', theme: items[0].theme,
+    title: e.title, head: e.title, link: e.link || `/${lang}/quran/${items[0].s}`, mapData: map,
+    plateSub: map?.plate?.sub || items.map((x) => x.ref).join(' · '),
+    verse: { ref: items[0].ref }, items, hadith: e.hadith ? { ref: e.hadith.ref, lines: e.hadith.lines } : null,
+    tafsir: { ref: items.length === 1 ? items[0].tafsir.ref : 'Tafsir Ibn Kathir (Abridged), excerpts', lines: items.flatMap((x) => x.tafsir.lines) },
+    verify, brand: 'muslims.cc', url: `muslims.cc${e.link || `/${lang}/quran/${items[0].s}`}`, credit,
+    plan() {
+      // Mütləq zaman xətti: lövhə → hər element (tilavət → kartlar → diktor) → hədis → son kadr
+      const title = 4.2; let t = title, li = 0
+      const chunks = [], sections = [], lineAt = [], lineEnd = [], rec = [], voice = [], itemsT = []
+      const narrate = (sec, start, item) => {
+        const first = li, L = sec.lines.length, base = vlines[first].from
+        for (let k = 0; k < L; k++, li++) {
+          const v = vlines[li], sh = start - base
+          const abs = { from: v.from + sh, to: v.to + sh, starts: v.starts.map((x) => +(x + sh).toFixed(3)) }
+          lineAt.push(+abs.from.toFixed(2)); lineEnd.push(+abs.to.toFixed(2))
+          for (const c of chunk({ text: [allLines[li]], lines: [abs] })) chunks.push({ ...c, line: li, item })
+        }
+        const end = vlines[li - 1].to + (start - base)
+        voice.push({ from: +Math.max(0, base - 0.02).toFixed(3), to: +(vlines[li - 1].to + 0.15).toFixed(3), at: +(start - 0.02).toFixed(3) })
+        sections.push({ name: sec.name, ref: sec.ref, from: +(start - 0.25).toFixed(2), to: +(end + 0.4).toFixed(2) })
+        void first
+        return end
+      }
+      items.forEach((it, i) => {
+        const from = t, audio = +(t + 0.5).toFixed(2), verseEnd = +(audio + it.recLen).toFixed(2)
+        for (const p of it.parts) rec.push({ url: p.url, at: +(audio + p.at).toFixed(3) })
+        it.phrasesT = it.phrases.map((p, k) => ({ ar: p.ar, arStarts: p.arStarts.map((x) => +(audio + x).toFixed(3)), to: +(audio + p.to).toFixed(3), from: +(audio + p.from).toFixed(3), until: +(k + 1 < it.phrases.length ? audio + it.phrases[k + 1].from - 0.3 : verseEnd + 0.35).toFixed(3) }))
+        let c = +(verseEnd + 0.5).toFixed(2)
+        it.cardsT = it.cards.map((cd) => { const d = Math.min(10, Math.max(3.6, cd.words.length * 0.3 + 1.2)); const r = { words: cd.words, ref: `Quran ${it.s}:${cd.a} · Saheeh International`, from: c, to: +(c + d).toFixed(2) }; c = +(c + d + 0.25).toFixed(2); return r })
+        sections.push({ name: 'verse', ref: it.ref, from: +(audio - 0.3).toFixed(2), to: +(c - 0.1).toFixed(2) })
+        const narr = +(c + 0.35).toFixed(2), end = narrate(secs[i], narr, i)
+        t = +(end + 0.9).toFixed(2)
+        itemsT.push({ theme: it.theme, from, audio, verseEnd, narr, to: t })
+      })
+      if (e.hadith) { const end = narrate(secs.at(-1), +(t + 0.3).toFixed(2), -1); t = +(end + 0.6).toFixed(2) }
+      const outro = +(t + 0.6).toFixed(2)
+      this.chunks = chunks; this.sections = sections; this.audioEvents = { rec, voice }
+      this.time = { title, outro, total: +(outro + 5).toFixed(2), lineAt, lineEnd, items: itemsT, voice: items.length ? itemsT[0].narr : title, audio: itemsT[0].audio, verseEnd: itemsT[0].verseEnd, trans: itemsT[0].verseEnd + 0.5 }
+    },
+  }
+}
+
+/** Uzun film yan-faylı (render anında, mətn YOXLANDIQDAN sonra) — server FILMS.parseLongMeta oxuyur. */
+export function longSidecar(film, id, day = null) {
+  const tr = film.verify.filter((v) => v.type === 'translation')
+  return {
+    kind: 'long', type: film.type, id, day, title: String(film.title),
+    items: film.items.map((it) => ({
+      ref: it.ref.replace(/^Quran\s+/i, ''),
+      verse: tr.filter((v) => v.ref.split(':')[0] === String(it.s) && it.ayahs.includes(Number(v.ref.split(':')[1]))).map((v) => v.expect).join(' ').trim(),
+      tafsir: it.tafsir.lines.join(' ').trim(), tafsirRef: it.tafsir.ref,
+    })),
+    hadith: film.hadith ? film.hadith.lines.join(' ').trim() : null, hadithRef: film.hadith ? film.hadith.ref : null,
+    link: film.link, durationS: Math.round(film.time.total), audio: 'alafasy',
+  }
 }

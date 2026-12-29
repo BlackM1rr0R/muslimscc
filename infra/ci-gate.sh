@@ -29,6 +29,9 @@
 #                            server FILMS.parseFilmMeta ilə yoxlayır — ci-gate yalnız ölçü/ilk simvol yoxlayır)
 #   film <TARİX> <id>        stdin (MP4, ≤ 15 MB) → /data/ig-cards/<TARİX>-film-<id>.mp4
 #                            id: server/film-queue.js növbə id-si (^[a-z][a-z0-9-]{1,23}$). Əvvəlcə film-meta, sonra film.
+#   longfilm-meta <TARİX> <id>  stdin (JSON, ≤ 32 KB) → /data/ig-cards/<TARİX>-long-<id>.json (günlük uzun film yan-faylı;
+#                            server FILMS.parseLongMeta ilə yoxlayır)
+#   longfilm <TARİX> <id>    stdin (MP4, ≤ 100 MB) → /data/ig-cards/<TARİX>-long-<id>.mp4 (server/longfilm-queue.js id-si)
 # TAG: 7-40 simvollu git hash (yalnız [0-9a-f]) — yol hücumu mümkün deyil. SRC: 40 simvollu git hash.
 # ═══════════════════════════════════════════════════════
 set -eu
@@ -140,6 +143,34 @@ case "$CMD" in
     else
       head -c 15728641 > "$TMP"; SIZE=$(wc -c < "$TMP")
       [ "$SIZE" -ge 10240 ] && [ "$SIZE" -le 15728640 ] || { echo "ölçü yararsızdır: $SIZE" >&2; exit 1; }
+      [ "$(dd if="$TMP" bs=1 skip=4 count=4 2>/dev/null)" = ftyp ] || { echo "MP4 deyil" >&2; exit 1; }
+      EXT=mp4
+    fi
+    CUR=$(cat .current_tag 2>/dev/null || true)
+    [ -n "$CUR" ] || { echo "cari versiya yoxdur" >&2; exit 1; }
+    C=$(TAG="$CUR" docker compose ps -q --status running api 2>/dev/null | head -n 1)
+    [ -n "$C" ] || { echo "api konteyneri işləmir" >&2; exit 1; }
+    docker exec -i "$C" sh -c "mkdir -p $D && cat > $D/.$BASE.$EXT.tmp && mv $D/.$BASE.$EXT.tmp $D/$BASE.$EXT" < "$TMP"
+    logger -t ci-gate "$CMD $DATE $ID $SIZE"
+    echo "$CMD yazıldı: $BASE.$EXT ($SIZE bayt)"
+    ;;
+  longfilm|longfilm-meta)
+    # GÜNLÜK UZUN FİLM (.github/workflows/longfilm.yml → server/youtube.js, 16:9 adi video). film blokunun eynisi:
+    # /data/ig-cards/<tarix>-long-<id>.{mp4,json} (atomik mv). Server təsviri YALNIZ yan-fayldan qurur (FILMS.parseLongMeta).
+    DATE="$TAG"; ID="$NAME"
+    echo "$DATE" | grep -Eq '^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' || deny
+    echo "$ID" | grep -Eq '^[a-z][a-z0-9-]{1,23}$' || deny
+    TMP=$(mktemp /tmp/longfilm.XXXXXX)
+    trap 'rm -f "$TMP"' EXIT
+    BASE="$DATE-long-$ID"; D=/data/ig-cards
+    if [ "$CMD" = longfilm-meta ]; then
+      head -c 32768 > "$TMP"; SIZE=$(wc -c < "$TMP")
+      [ "$SIZE" -ge 2 ] && [ "$SIZE" -le 32768 ] || { echo "yan-fayl ölçüsü yararsızdır: $SIZE" >&2; exit 1; }
+      [ "$(dd if="$TMP" bs=1 count=1 2>/dev/null)" = '{' ] || { echo "JSON deyil" >&2; exit 1; }
+      EXT=json
+    else
+      head -c 104857601 > "$TMP"; SIZE=$(wc -c < "$TMP")
+      [ "$SIZE" -ge 10240 ] && [ "$SIZE" -le 104857600 ] || { echo "ölçü yararsızdır: $SIZE" >&2; exit 1; }
       [ "$(dd if="$TMP" bs=1 skip=4 count=4 2>/dev/null)" = ftyp ] || { echo "MP4 deyil" >&2; exit 1; }
       EXT=mp4
     fi

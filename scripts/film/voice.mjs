@@ -7,15 +7,19 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
-import { TAFSIR, AYAH_FILMS } from './films.mjs'
+import { TAFSIR, AYAH_FILMS, longEntry, longSections, ttsText, LONG_GAP, LONG_SECTION_GAP } from './films.mjs'
 
 const require = createRequire(import.meta.url)
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1] }
-const work = path.resolve(arg('work', 'film-work')), ff = arg('ffmpeg', 'ffmpeg'), id = arg('id', 'badr'), voice = arg('voice', 'bm_george'), GAP = 0.34, SR = 24000
+const work = path.resolve(arg('work', 'film-work')), ff = arg('ffmpeg', 'ffmpeg'), id = arg('id', 'badr'), voice = arg('voice', 'bm_george'), GAP = LONG_GAP, SR = 24000
 // Təfsir sətirləri: Badr → TAFSIR, universal ayə filmləri → AYAH_FILMS, günlük növbə → server/film-queue.js (hamısı şəbəkəsiz, sözbəsöz nəşrdən)
 const fromQueue = (() => { try { return require('../../server/film-queue.js').byId(id)?.tafsir } catch { return undefined } })()
-const TLINES = (TAFSIR[id] || AYAH_FILMS[id]?.tafsir || fromQueue)?.lines
+// --long: günlük uzun film (server/longfilm-queue.js və ya dev fiksturu) — təfsir + hədis sətirləri, bölmə arasında uzun sükut
+const LONG = process.argv.includes('--long')
+const SECS = LONG ? longSections(await longEntry(id)) : null
+const TLINES = LONG ? SECS.flatMap((x) => x.lines) : (TAFSIR[id] || AYAH_FILMS[id]?.tafsir || fromQueue)?.lines
 if (!TLINES) throw new Error(`naməlum film id: ${id}`)
+const SEC_END = new Set(); if (SECS) { let n = 0; for (const x of SECS) { n += x.lines.length; SEC_END.add(n - 1) } }
 const mod = (p) => import(pathToFileURL(path.join(work, 'node_modules', p)).href)
 // transformers.js 'sharp'-i sonradan (ASR konveyeri qurulanda) yükləyir; onnxruntime-node aktiv olandan sonra Windows-da
 // libvips DLL-i "procedure not found" ilə yıxılır. Ona görə sharp-i ƏVVƏLCƏDƏN ES modul keşinə yüklə — transformers həmin
@@ -26,8 +30,9 @@ const tts = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX
 const asr = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base.en_timestamped', { dtype: 'fp32', device: 'cpu' })
 
 const chunks = [], lines = []; let at = 0
-for (const text of TLINES) {
-  let { audio } = await tts.generate(text, { voice, speed: 1.12 })
+for (const [li, text] of TLINES.entries()) {
+  // TTS-ə təmizlənmiş variant (ﷺ səssiz, mötərizə işarələri yox) — ekranda və json-da mətn OLDUĞU KİMİ qalır
+  let { audio } = await tts.generate(LONG ? ttsText(text) : text, { voice, speed: 1.12 })
   let a = 0, b = audio.length - 1; while (Math.abs(audio[a]) < 0.01) a++; while (Math.abs(audio[b]) < 0.01) b--
   audio = audio.slice(Math.max(0, a - 480), b + 1200); const sec = audio.length / SR
   const pcm = new Float32Array(Math.floor(audio.length * 2 / 3)).map((_, i) => { const x = i * 1.5, j = x | 0; return audio[j] * (1 - x + j) + (audio[j + 1] ?? 0) * (x - j) })
@@ -40,7 +45,8 @@ for (const text of TLINES) {
   for (let i = 0; i < starts.length; i++) if (starts[i] == null) { let j = i; while (j < starts.length && starts[j] == null) j++; const s = starts[i - 1], e = starts[j] ?? sec; for (let m = i; m < j; m++) starts[m] = s + (e - s) * (m - i + 1) / (j - i + 1) }
   for (let i = 1; i < starts.length - 1; i++) if (starts[i] >= starts[i + 1]) starts[i] = (starts[i - 1] + starts[i + 1]) / 2
   lines.push({ from: +at.toFixed(2), to: +(at + sec).toFixed(2), starts: starts.map((s) => +(at + s).toFixed(2)) })
-  chunks.push(audio, new Float32Array(Math.round(GAP * SR))); at += sec + GAP
+  const gap = GAP + (SEC_END.has(li) && li < TLINES.length - 1 ? LONG_SECTION_GAP : 0)
+  chunks.push(audio, new Float32Array(Math.round(gap * SR))); at += sec + gap
 }
 const all = new Float32Array(chunks.reduce((n, c) => n + c.length, 0)); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length }
 const raw = path.join(work, 'voice.f32'), base = path.join(path.dirname(fileURLToPath(import.meta.url)), 'voice', `${id}-en`)

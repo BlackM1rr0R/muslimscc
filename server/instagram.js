@@ -79,6 +79,8 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 // HİBRİD günlük film faylı: <gün>-film-<növbə id>.mp4 / .json (<gün>-reel.mp4 köhnə yolundan ayrı ad sahəsi)
 const FILM_MP4_RE = /^(\d{4}-\d{2}-\d{2})-film-[a-z][a-z0-9-]{1,23}\.mp4$/
 const FILM_META_RE = /^(\d{4}-\d{2}-\d{2})-film-[a-z][a-z0-9-]{1,23}\.json$/
+// Günlük uzun film (YouTube, server/youtube.js) — ≤ 100 MB; eyni qısa saxlama
+const LONG_MP4_RE = /^(\d{4}-\d{2}-\d{2})-long-[a-z][a-z0-9-]{1,23}\.(?:mp4|json)$/
 const FILM_TTL_MS = 2 * 864e5          // 3 film/gün × 15 MB — yalnız bu gün + dünən saxlanır
 
 const SAHIH = { az: 'Səhih', en: 'Sahih', ru: 'Сахих', ar: 'صحيح', tr: 'Sahih' }
@@ -790,7 +792,7 @@ function createInstagram(opts = {}) {
     let list = []
     try { list = fs.readdirSync(cardDir) } catch { return 0 }
     for (const f of list) {
-      const fm = FILM_MP4_RE.exec(f) || FILM_META_RE.exec(f)
+      const fm = FILM_MP4_RE.exec(f) || FILM_META_RE.exec(f) || LONG_MP4_RE.exec(f)
       const m = fm || CARD_NAME_RE.exec(f) || CAROUSEL_NAME_RE.exec(f) || RAMADAN_NAME_RE.exec(f) || RSERIES_NAME_RE.exec(f) || REEL.VIDEO_MP4_RE.exec(f) || REEL.VIDEO_META_RE.exec(f)
       const p = path.join(cardDir, f)
       try {

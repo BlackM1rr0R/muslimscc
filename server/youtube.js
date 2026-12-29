@@ -20,6 +20,7 @@ const { nowAt } = require('./telegramBot')
 const { parseCookies } = require('./auth')
 const { parseTimes, SLOT_KEYS } = require('./tiktok')
 const { SocialError, redirectUriOf, openStore, createOauth, adminGuards, callbackRoute, connectRoute } = require('./socialOauth')
+const FILMS = require('./films')
 
 const TZ = 'Asia/Baku'
 const NS = 'youtube'
@@ -39,6 +40,12 @@ function parseFilmTimes(raw, def = DEFAULT_FILM_TIMES) {
   }
   return out.length === 3 ? out : def.slice()
 }
+// GÜNLÜK UZUN FİLM (SOCIAL_DAILY_LONGFILM=1): gündə 1 adi (Shorts DEYİL, 16:9, 2–3+ dəq) video — server/longfilm-queue.js
+const DEFAULT_LONG_TIME = '20:00'
+const parseLongTime = (raw) => { const m = /^\s*(\d{1,2}):(\d{2})\s*$/.exec(String(raw || '')); return m && Number(m[1]) <= 23 && Number(m[2]) <= 59 ? `${m[1].padStart(2, '0')}:${m[2]}` : DEFAULT_LONG_TIME }
+const LONG_MAX_BYTES = 100 * 1024 * 1024
+const SMALL_MAX_BYTES = 16 * 1024 * 1024     // bundan böyük fayl hissə-hissə (diskdən) göndərilir — api konteyneri 320 MB-dır
+const CHUNK_BYTES = 8 * 1024 * 1024          // 256 KiB-ın misli (YouTube resumable upload tələbi)
 const TITLE_MAX = 100
 const DESC_MAX_BYTES = 5000
 const CATCHUP_MIN = 240
@@ -63,6 +70,7 @@ function parseConfig(env = {}, origin = 'https://muslims.cc') {
     enabled: !reason, reason, clientId, clientSecret,
     slots: parseTimes(TIMES_RE.test(times) ? times : DEFAULT_TIMES),
     dailyFilms: String(env.SOCIAL_DAILY_FILMS || '') === '1', filmTimes: parseFilmTimes(env.YOUTUBE_FILM_TIMES),
+    dailyLong: String(env.SOCIAL_DAILY_LONGFILM || '') === '1', longTime: String(env.YOUTUBE_LONG_TIME || '').trim().toLowerCase() === 'off' ? null : parseLongTime(env.YOUTUBE_LONG_TIME),
     redirectUri: redirectUriOf(env.YOUTUBE_REDIRECT_URI, origin, NS),
   }
 }
@@ -189,10 +197,80 @@ function createYouTube(opts = {}) {
     throw new SocialError('unknown', 'upload_interrupted')
   }
 
+  const doneOf = async (r) => {
+    let v = null
+    try { v = await r.json() } catch { /* */ }
+    if (!v || !ID_RE.test(String(v.id || ''))) throw new SocialError('unknown', 'bad_upload_response', r.status)
+    return v
+  }
+  /**
+   * Böyük fayl (uzun film): diskdən 8 MiB hissələrlə (Content-Range). Hər 308 cavabında server qəbul etdiyi son baytı
+   * deyir (Range) — oradan davam. Şəbəkə / 5xx-də sessiya soruşulur; PUT_TRIES ardıcıl uğursuzluqdan sonra 'unknown'.
+   */
+  async function sendChunked({ url, token }, file, total) {
+    const auth = { Authorization: `Bearer ${token}` }
+    const range = (r) => { const m = /^bytes=0-(\d+)$/.exec(r.headers.get('range') || ''); return m ? Math.min(Number(m[1]) + 1, total) : 0 }
+    const fh = await fs.promises.open(file, 'r')
+    try {
+      let from = 0, fails = 0
+      for (;;) {
+        if (fails) {
+          if (fails > PUT_TRIES) throw new SocialError('unknown', 'upload_interrupted')
+          await sleep(2000 * 2 ** (fails - 1))
+          let q
+          try { q = await fetchImpl(url, { method: 'PUT', headers: { ...auth, 'Content-Length': '0', 'Content-Range': `bytes */${total}` }, signal: AbortSignal.timeout(30000) }) } catch { fails++; continue }
+          if (q.ok) return doneOf(q)
+          if (q.status === 308) from = range(q)
+          else if (q.status >= 500) { fails++; continue }
+          else { const e = await failOf(q); throw new SocialError('unknown', e.code, q.status) }
+        }
+        const len = Math.min(CHUNK_BYTES, total - from)
+        const part = Buffer.alloc(len)
+        const { bytesRead } = await fh.read(part, 0, len, from)
+        if (bytesRead !== len) throw new SocialError('fatal', 'file_changed')
+        let r
+        try {
+          r = await fetchImpl(url, {
+            method: 'PUT', body: part, signal: AbortSignal.timeout(300000),
+            headers: { ...auth, 'Content-Type': 'video/mp4', 'Content-Length': String(len), 'Content-Range': `bytes ${from}-${from + len - 1}/${total}` },
+          })
+        } catch { fails++; continue }
+        if (r.ok) return doneOf(r)
+        if (r.status === 308) { const nx = range(r); if (nx > from) { from = nx; fails = 0 } else fails++; continue }
+        if (r.status >= 500) { fails++; continue }
+        const e = await failOf(r)
+        if (r.status === 404 || r.status === 410 || e.kind === 'transient' || e.kind === 'auth') throw new SocialError('unknown', e.code, r.status)
+        throw e
+      }
+    } finally { await fh.close().catch(() => {}) }
+  }
+
+  // ── Uzun film faylları: /data/ig-cards/<gün>-long-<id>.{mp4,json} (ci-gate longfilm / longfilm-meta) ──
+  function longInfo(day, id) {
+    if (!/^20\d\d-\d\d-\d\d$/.test(String(day || '')) || !/^[a-z][a-z0-9-]{1,23}$/.test(String(id || '')) || !media || !media.cardDir) return null
+    const base = FILMS.longFileBase(day, id)
+    let st, meta
+    try { st = fs.statSync(path.join(media.cardDir, `${base}.mp4`)) } catch { return null }
+    if (!st.isFile() || st.size < 10240 || st.size > LONG_MAX_BYTES) return null
+    try { meta = FILMS.parseLongMeta(fs.readFileSync(path.join(media.cardDir, `${base}.json`), 'utf8')) } catch { return null }
+    if (!meta || meta.id !== id) return null
+    return { kind: 'long', id, file: `${base}.mp4`, size: st.size, durationMs: meta.durationS * 1000, meta }
+  }
+  /** Başlıq + təsvir YALNIZ yan-fayldan (yoxlanmış mətn). Shorts DEYİL: #Shorts yoxdur, video 16:9-dur. → { title, description } | null */
+  function longText(meta) {
+    const title = validTitle(meta.title)
+    if (!title) return null
+    const description = FILMS.longDescriptions(meta, String(publicOrigin).replace(/\/+$/, '')).map(validDescription).find((d) => d != null)
+    return description ? { title, description } : null
+  }
+
   async function run(row, info, meta, isAuto) {
     try {
-      const buf = await fs.promises.readFile(path.join(media.cardDir, info.file))
-      const v = await sendBytes(await openSession(buf.length, meta), buf)
+      const file = path.join(media.cardDir, info.file)
+      const size = info.size || (await fs.promises.stat(file)).size
+      const v = size > SMALL_MAX_BYTES
+        ? await sendChunked(await openSession(size, meta), file, size)
+        : await (async () => { const buf = await fs.promises.readFile(file); return sendBytes(await openSession(buf.length, meta), buf) })()
       const privacy = v.status && PRIVACY.includes(v.status.privacyStatus) ? v.status.privacyStatus : meta.privacy
       store.post.finish.run('published', v.id, privacy, null, null, now(), row.id)
       if (v.snippet && typeof v.snippet.channelTitle === 'string') store.set('account', JSON.stringify({ name: v.snippet.channelTitle.slice(0, 100) }), now())
@@ -269,6 +347,23 @@ function createYouTube(opts = {}) {
           if (row && await run(row, info, { ...text, privacy: a.privacy, synthetic: true }, true)) n++
         }
       }
+      // GÜNLÜK UZUN FİLM: 1 adi video (16:9, Shorts deyil) — YOUTUBE_LONG_TIME (20:00)
+      if (cfg.dailyLong && cfg.longTime && !oauth.authError()) {
+        const L = FILMS.longForDay(t.dateKey), sm = toMin(cfg.longTime)
+        if (L && cur >= sm && cur <= sm + CATCHUP_MIN) {
+          const done = store.post.get.get(t.dateKey, 'long')
+          if (!done || (done.status === 'retry' && done.next_at <= now())) {
+            const info = longInfo(t.dateKey, L.id)
+            const text = info && longText(info.meta)
+            if (!info || !text) {
+              if (store.claim(`missing:${t.dateKey}:long`, '1', now())) log.warn(`YouTube: ${t.dateKey} uzun film (${L.id}) faylı yoxdur və ya yararsızdır — atlandı (.github/workflows/longfilm.yml)`)
+            } else {
+              const row = claim(t.dateKey, 'long', 'long', a.privacy, true)
+              if (row && await run(row, info, { ...text, privacy: a.privacy, synthetic: true }, true)) n++
+            }
+          }
+        }
+      }
     } catch (e) {
       log.error('YouTube tick:', e && (e.code || e.message))
     } finally { busy = false }
@@ -331,9 +426,21 @@ function createYouTube(opts = {}) {
           post: row ? { status: row.status, privacy: row.privacy, error: row.error, url: row.ref ? `https://www.youtube.com/shorts/${row.ref}` : null } : null,
         }
       }) : []
+    let long = null
+    if (cfg.enabled && cfg.dailyLong) {
+      const L = FILMS.longForDay(dayNow)
+      const info = L ? longInfo(dayNow, L.id) : null
+      const row = store.post.get.get(dayNow, 'long')
+      const text = info ? longText(info.meta) : null
+      long = {
+        slot: 'long', time: cfg.longTime, id: L ? L.id : null, ref: L ? L.ref : null, file: info ? info.file : null, size: info ? info.size : null,
+        durationMs: info ? info.durationMs : null, title: text ? text.title : (L ? L.title : ''), description: text ? text.description : '',
+        post: row ? { status: row.status, privacy: row.privacy, error: row.error, url: row.ref ? `https://www.youtube.com/watch?v=${row.ref}` : null } : null,
+      }
+    }
     const a = auto()
     return {
-      enabled: cfg.enabled, reason: cfg.reason, connected: cfg.enabled && oauth.connected(), account: jsonState('account'), authError: oauth.authError(),
+      long, enabled: cfg.enabled, reason: cfg.reason, connected: cfg.enabled && oauth.connected(), account: jsonState('account'), authError: oauth.authError(),
       token: cfg.enabled ? oauth.tokenStatus() : null, redirectUri: cfg.enabled ? cfg.redirectUri : null, day, timezone: TZ, privacyOptions: PRIVACY,
       auto: a ? { privacy: a.privacy, at: a.at } : null, items, films, posts: store.post.recent.all(21),
     }
@@ -383,9 +490,9 @@ function createYouTube(opts = {}) {
   }
 
   return {
-    enabled: cfg.enabled, config: cfg, router, adminRouter, tick, status, uploadNow, setAuto, purge: () => store.purge(now()),
+    enabled: cfg.enabled, config: cfg, router, adminRouter, tick, status, uploadNow, setAuto, purge: () => store.purge(now()), longInfo,
     keepAlive: () => (cfg.enabled ? oauth.keepAlive() : Promise.resolve(false)), _oauth: oauth, _store: store,
   }
 }
 
-module.exports = { createYouTube, parseConfig, textFrom, validTitle, validDescription, SCOPES, PRIVACY, DEFAULT_TIMES }
+module.exports = { createYouTube, parseConfig, textFrom, validTitle, validDescription, SCOPES, PRIVACY, DEFAULT_TIMES, DEFAULT_LONG_TIME, LONG_MAX_BYTES }

@@ -1,0 +1,264 @@
+// Günlük UZUN film (hekayə növü) — ANİMASİYALI İLLÜSTRASİYALI XƏRİTƏ (render.mjs idarə edir). window.draw(t) → JPEG data URL.
+// Yuxarıdan baxış, rənglənmiş prosedural relyef (qum / dağ / vadi / quyu / çadır / xurmalıq / xəndək / ev blokları), qoşunlar =
+// NÖQTƏ DƏSTƏLƏRİ (insan / heyvan təsviri YOXDUR), hərəkət oxları, toz, işıq (gecə / dan / gündüz), kamera (pan / zoom).
+// Xoreoqrafiya film.json → mapData (scripts/film/maps/<id>.js; yalnız data). Vaxtlar: rəqəm (san) və ya "anchor+san" /
+// "anchor%pay" (anchor: title, audio, voice, outro, total və ya diktor sətrinin beat adı — maps/<id>.js `beats`).
+// Bayraqlarda YALNIZ mətn (yer adı / say — yoxlanmış mənbədən); emblem, şəxs nişanı YOXDUR. Musiqi yoxdur.
+// Hər kadr yalnız t-dən asılıdır (deterministik) — seqmentlər ayrı proseslərdə çəkilib birləşdirilə bilər.
+/* global document, window, OffscreenCanvas */
+import { makeText } from '/text.js'
+
+const F = await (await fetch('/film.json')).json()
+const { W, H } = F, S = F.time
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) }
+const lerp = (a, b, t) => a + (b - a) * t
+const h2 = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v) }
+const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = ss(0, 1, x - i), b = ss(0, 1, y - j); return lerp(lerp(h2(i, j), h2(i + 1, j), a), lerp(h2(i, j + 1), h2(i + 1, j + 1), a), b) }
+const fbm = (x, y, o = 5) => { let r = 0, a = 0.5, f = 1; for (let k = 0; k < o; k++) { r += a * vn(x * f + k * 17.3, y * f + k * 9.1); f *= 2.03; a *= 0.5 } return r / (1 - 0.5 ** o) }
+let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+
+const out = document.getElementById('out'); out.width = W; out.height = H
+const g = out.getContext('2d')
+await Promise.all(['AQ', 'AB', 'MI', 'MS'].map((f) => document.fonts.load(`40px ${f}`)))
+const u = H / 1080
+const TXT = makeText(g, F, W, H)
+
+// ── Xəritə məlumatı — yoxdursa mövzuya görə ümumi mənzərə (yalnız kamera gəzintisi, etiket yoxdur) ──
+const PALETTES = {
+  desert: { ramp: [[0, '#dcc092'], [0.45, '#d0a874'], [0.68, '#bb8c5c'], [0.86, '#946b46'], [1, '#6e5038']], bed: '#ead7ae', bank: '#9c7650' },
+  mountains: { ramp: [[0, '#cdbd99'], [0.4, '#b29c76'], [0.65, '#8f7859'], [0.85, '#6b5a48'], [1, '#ece6da']], bed: '#ddd0b4', bank: '#7f6a52' },
+  garden: { ramp: [[0, '#bdb680'], [0.4, '#929d5c'], [0.7, '#717f46'], [0.9, '#5c5c3d'], [1, '#7a6a50']], bed: '#d2ca9c', bank: '#6a6240' },
+}
+const PAL_OF = { desert: 'desert', mountains: 'mountains', dawn: 'mountains', cosmos: 'mountains', water: 'garden', garden: 'garden', sea: 'desert' }
+const defaultMap = () => ({
+  world: { w: 3600, h: 2250 }, palette: PAL_OF[F.theme] || 'desert', features: { mountains: [{ x: 700, y: 600, r: 520 }, { x: 2900, y: 1700, r: 600 }], wadis: [{ pts: [[200, 1900], [1200, 1300], [2400, 1100], [3500, 500]], w: 90 }] },
+  camera: [{ t: 0, x: 1500, y: 1000, z: 1.05 }, { t: 'voice', x: 1900, y: 1150, z: 1.35 }, { t: 'outro', x: 2200, y: 1200, z: 1.15 }],
+  light: [{ t: 0, v: 1.6 }, { t: 'voice', v: 0.2 }],
+})
+const M = F.mapData || defaultMap()
+const WW = M.world.w, WH = M.world.h, PAL = PALETTES[M.palette] || PALETTES.desert
+
+// ── Vaxt ifadələri ──
+const anchors = { title: S.title, audio: S.audio, voice: S.voice, outro: S.outro, total: S.total }
+const beats = {}; (M.beats || []).forEach((b, i) => { if (b && S.lineAt[i] != null) beats[b] = [S.lineAt[i], S.lineEnd[i]] })
+const T = (x) => {
+  if (typeof x === 'number') return x
+  const m = /^([A-Za-z][A-Za-z0-9_]*)(?:([+-])(\d+(?:\.\d+)?)|%(\d*\.?\d+))?$/.exec(String(x))
+  if (!m) return 0
+  const b = beats[m[1]], a = b ? b[0] : anchors[m[1]] ?? S.voice
+  if (m[4] != null) return b ? lerp(b[0], b[1], +m[4]) : a
+  return a + (m[2] ? (m[2] === '-' ? -1 : 1) * +m[3] : 0)
+}
+// sahə mirası (açarlar qısa yazılsın) + vaxta görə sıra
+const keysOf = (arr) => { let p = {}; return (arr || []).map((k) => (p = { ...p, ...k })).map((k) => ({ ...k, t: T(k.t) })).sort((a, b) => a.t - b.t) }
+function at(keys, t, fields) {
+  if (!keys.length) return null
+  if (t <= keys[0].t) return keys[0]
+  const last = keys.at(-1); if (t >= last.t) return last
+  let i = 0; while (keys[i + 1].t < t) i++
+  const a = keys[i], b = keys[i + 1], k = ss(0, 1, (t - a.t) / Math.max(1e-3, b.t - a.t)), r = { ...a }
+  for (const f of fields) if (typeof a[f] === 'number' && typeof b[f] === 'number') r[f] = lerp(a[f], b[f], k)
+  return r
+}
+
+// ── Rənglənmiş relyef (bir dəfə, yüklənəndə) ──
+const hex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]
+const RAMP = PAL.ramp.map(([p, c]) => [p, hex(c)])
+const ramp = (v) => { let i = 0; while (i < RAMP.length - 2 && v > RAMP[i + 1][0]) i++; const [p0, c0] = RAMP[i], [p1, c1] = RAMP[i + 1], k = clamp((v - p0) / (p1 - p0)); return [lerp(c0[0], c1[0], k), lerp(c0[1], c1[1], k), lerp(c0[2], c1[2], k)] }
+const FE = M.features || {}
+const segDist = (px, py, pts) => { let d = 1e9; for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1, k = clamp(((px - ax) * dx + (py - ay) * dy) / l); d = Math.min(d, Math.hypot(px - ax - k * dx, py - ay - k * dy)) } return d }
+function heightAt(x, y) {
+  let h = fbm(x / 900, y / 900, 5) * 0.5 + fbm(x / 240 + 40, y / 240, 3) * 0.1
+  for (const m of FE.mountains || []) { const d = Math.hypot(x - m.x, y - m.y) / m.r; if (d < 1.8) h += (m.h ?? 0.62) * Math.exp(-d * d * 2.0) * (0.5 + 0.5 * fbm(x / 110 + m.x, y / 110, 4)) }
+  for (const w of FE.wadis || []) { const d = segDist(x, y, w.pts) / (w.w ?? 70); if (d < 3) h -= 0.12 * Math.exp(-d * d) }
+  return h
+}
+const R3 = 2, TW = Math.round(WW / R3), TH = Math.round(WH / R3)
+const terr = new OffscreenCanvas(WW, WH), tg = terr.getContext('2d')
+{
+  const lo = new OffscreenCanvas(TW, TH), lg = lo.getContext('2d'), img = lg.createImageData(TW, TH), hh = new Float32Array(TW * TH)
+  for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) hh[j * TW + i] = heightAt(i * R3, j * R3)
+  for (let j = 0; j < TH; j++) for (let i = 0; i < TW; i++) {
+    const v = hh[j * TW + i], dx = hh[j * TW + Math.min(TW - 1, i + 1)] - hh[j * TW + Math.max(0, i - 1)], dy = hh[Math.min(TH - 1, j + 1) * TW + i] - hh[Math.max(0, j - 1) * TW + i]
+    const shade = clamp(0.96 - (dx * 0.8 + dy * 0.6) * 34, 0.5, 1.3), c = ramp(clamp(v)), n = (h2(i * 0.37, j * 0.61) - 0.5) * 9
+    const o = (j * TW + i) * 4; img.data[o] = c[0] * shade + n; img.data[o + 1] = c[1] * shade + n; img.data[o + 2] = c[2] * shade + n; img.data[o + 3] = 255
+  }
+  lg.putImageData(img, 0, 0)
+  tg.imageSmoothingQuality = 'high'; tg.drawImage(lo, 0, 0, WW, WH)
+  // boya ləkələri + incə dən (illüstrasiya / kağız hissi)
+  for (let k = 0; k < 900; k++) { const x = h2(k, 1.3) * WW, y = h2(k, 7.7) * WH, r = 30 + h2(k, 3.1) * 140; const gr = tg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${h2(k, 9) > 0.5 ? '255,240,210' : '120,85,50'},0.07)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); tg.fillStyle = gr; tg.fillRect(x - r, y - r, 2 * r, 2 * r) }
+  const gr = new OffscreenCanvas(256, 256), gg = gr.getContext('2d'), gi = gg.createImageData(256, 256)
+  for (let k = 0; k < 256 * 256; k++) { const v = h2(k % 256 * 1.7, (k / 256 | 0) * 2.3) * 255; gi.data.set([v, v * 0.95, v * 0.85, 22], k * 4) }
+  gg.putImageData(gi, 0, 0); tg.globalCompositeOperation = 'overlay'; tg.fillStyle = tg.createPattern(gr, 'repeat'); tg.fillRect(0, 0, WW, WH); tg.globalCompositeOperation = 'source-over'
+}
+const path2 = (c, pts) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; c.quadraticCurveTo(pts[i][0], pts[i][1], mx, my) } const l = pts.at(-1); c.lineTo(l[0], l[1]) }
+for (const w of FE.wadis || []) {
+  const ww = w.w ?? 70; tg.lineCap = tg.lineJoin = 'round'
+  tg.save(); tg.filter = 'blur(12px)'; tg.strokeStyle = PAL.bank; tg.globalAlpha = 0.4; tg.lineWidth = ww * 1.6; path2(tg, w.pts); tg.stroke(); tg.restore()
+  tg.save(); tg.filter = 'blur(5px)'; tg.strokeStyle = PAL.bed; tg.globalAlpha = 0.9; tg.lineWidth = ww; path2(tg, w.pts); tg.stroke(); tg.restore()
+  tg.save(); tg.strokeStyle = 'rgba(120,90,60,.32)'; tg.lineWidth = 2.5; tg.setLineDash([16, 12]); for (const s of [-1, 1]) { tg.save(); tg.translate(s * ww * 0.4, s * ww * 0.15); path2(tg, w.pts); tg.stroke(); tg.restore() } tg.restore()
+}
+for (const tr of FE.trenches || []) { tg.save(); tg.lineCap = 'round'; tg.strokeStyle = '#5b4330'; tg.lineWidth = tr.w ?? 26; path2(tg, tr.pts); tg.stroke(); tg.strokeStyle = 'rgba(30,20,12,.6)'; tg.lineWidth = (tr.w ?? 26) * 0.45; path2(tg, tr.pts); tg.stroke(); tg.restore() }
+for (const r of FE.roads || []) { tg.save(); tg.strokeStyle = 'rgba(110,80,50,.42)'; tg.lineWidth = 6; tg.lineCap = 'round'; tg.setLineDash([20, 16]); path2(tg, r.pts); tg.stroke(); tg.restore() }
+seed = 23
+for (const gv of FE.palms || []) for (let k = 0; k < (gv.n ?? 20); k++) {
+  const a = rnd() * 6.283, r = Math.sqrt(rnd()) * gv.r, x = gv.x + Math.cos(a) * r, y = gv.y + Math.sin(a) * r, s = (gv.s ?? 26) * (0.75 + rnd() * 0.5)
+  tg.save(); tg.translate(x, y); tg.fillStyle = 'rgba(40,30,18,.32)'; tg.beginPath(); tg.ellipse(s * 0.35, s * 0.3, s * 0.95, s * 0.8, 0, 0, 7); tg.fill()
+  for (let f = 0; f < 8; f++) { tg.save(); tg.rotate(f / 8 * 6.283 + rnd() * 0.3); tg.fillStyle = f % 2 ? '#3f5a2a' : '#4e6b31'; tg.beginPath(); tg.ellipse(s * 0.5, 0, s * 0.55, s * 0.14, 0, 0, 7); tg.fill(); tg.restore() }
+  tg.fillStyle = '#6b5a36'; tg.beginPath(); tg.arc(0, 0, s * 0.12, 0, 7); tg.fill(); tg.restore()
+}
+for (const w of FE.wells || []) { tg.save(); tg.translate(w.x, w.y); tg.fillStyle = 'rgba(40,30,18,.35)'; tg.beginPath(); tg.arc(5, 6, 21, 0, 7); tg.fill(); tg.fillStyle = '#a39a8c'; tg.beginPath(); tg.arc(0, 0, 20, 0, 7); tg.fill(); tg.fillStyle = '#756d62'; tg.beginPath(); tg.arc(0, 0, 14, 0, 7); tg.fill(); tg.fillStyle = '#2d4f63'; tg.beginPath(); tg.arc(0, 0, 10, 0, 7); tg.fill(); tg.fillStyle = 'rgba(200,230,255,.55)'; tg.beginPath(); tg.arc(-3, -3, 3.5, 0, 7); tg.fill(); tg.restore() }
+seed = 41
+for (const c of FE.camps || []) for (let k = 0; k < (c.n ?? 12); k++) {
+  const a = rnd() * 6.283, r = Math.sqrt(rnd()) * c.r, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r, s = (c.s ?? 24) * (0.8 + rnd() * 0.4), rot = (rnd() - 0.5) * 0.8
+  tg.save(); tg.translate(x, y); tg.rotate(rot); tg.fillStyle = 'rgba(40,30,18,.35)'; tg.fillRect(-s * 0.55 + 5, -s * 0.4 + 5, s * 1.1, s * 0.8)
+  tg.fillStyle = c.color ?? '#efe3c6'; tg.fillRect(-s * 0.55, -s * 0.4, s * 1.1, s * 0.4); tg.fillStyle = c.shade ?? '#cdbb94'; tg.fillRect(-s * 0.55, 0, s * 1.1, s * 0.4)
+  tg.strokeStyle = 'rgba(70,50,30,.6)'; tg.lineWidth = 1.5; tg.strokeRect(-s * 0.55, -s * 0.4, s * 1.1, s * 0.8); tg.beginPath(); tg.moveTo(-s * 0.55, 0); tg.lineTo(s * 0.55, 0); tg.stroke(); tg.restore()
+}
+seed = 57
+for (const c of FE.towns || []) for (let k = 0; k < (c.n ?? 40); k++) {
+  const a = rnd() * 6.283, r = Math.sqrt(rnd()) * c.r, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r, s = 14 + rnd() * 18
+  tg.fillStyle = 'rgba(40,30,18,.3)'; tg.fillRect(x + 4, y + 4, s, s * 0.8); tg.fillStyle = rnd() > 0.5 ? '#d9c7a3' : '#cdb48a'; tg.fillRect(x, y, s, s * 0.8); tg.strokeStyle = 'rgba(80,60,40,.5)'; tg.lineWidth = 1; tg.strokeRect(x, y, s, s * 0.8)
+}
+tg.strokeStyle = 'rgba(70,45,22,.55)'; tg.lineWidth = 10; tg.strokeRect(40, 40, WW - 80, WH - 80); tg.lineWidth = 3; tg.strokeRect(64, 64, WW - 128, WH - 128)
+
+const vig = new OffscreenCanvas(W, H)
+{ const v = vig.getContext('2d'), r = v.createRadialGradient(W / 2, H / 2, H * 0.38, W / 2, H / 2, W * 0.75); r.addColorStop(0, 'rgba(30,18,8,0)'); r.addColorStop(1, 'rgba(30,18,8,.55)'); v.fillStyle = r; v.fillRect(0, 0, W, H) }
+
+// ── Dinamik qatlar ──
+const SIDE = Object.assign({ a: { fill: '#2f7a52', edge: '#163d28' }, b: { fill: '#b2412f', edge: '#5a1c12' }, c: { fill: '#c9a24a', edge: '#5e4416' } }, M.sides || {})
+const CAM = keysOf(M.camera), LIGHT = keysOf(M.light)
+seed = 71
+const GROUPS = (M.groups || []).map((gr) => {
+  const n = gr.dots ?? 60, w = gr.w ?? 300, h = gr.h ?? 80, offs = []
+  const cols = Math.max(1, Math.round(Math.sqrt(n * w / h))), rows = Math.ceil(n / cols)
+  for (let k = 0; k < n; k++) {
+    const c = k % cols, r = (k / cols) | 0, jx = (rnd() - 0.5) * 0.55, jy = (rnd() - 0.5) * 0.55
+    offs.push({ x: ((c + 0.5 + jx) / cols - 0.5) * w, y: ((r + 0.5 + jy) / rows - 0.5) * h, ang: rnd() * 6.283, sd: 0.4 + rnd() * 0.9, ph: rnd() * 6.283 })
+  }
+  return { ...gr, offs, keys: keysOf(gr.keys) }
+})
+const ARROWS = (M.arrows || []).map((a) => ({ ...a, t0: T(a.t0), t1: T(a.t1), t2: a.t2 != null ? T(a.t2) : null }))
+const DUST = (M.dust || []).map((d) => ({ ...d, t0: T(d.t0), t1: T(d.t1), ps: Array.from({ length: d.n ?? 30 }, () => [rnd(), rnd(), rnd(), rnd()]) }))
+const PULSES = (M.pulses || []).map((p) => ({ ...p, t: T(p.t) }))
+const LABELS = (M.labels || []).map((l) => ({ ...l, t0: l.t0 != null ? T(l.t0) : -1, t1: l.t1 != null ? T(l.t1) : 1e9 }))
+const FIRES = FE.fires || []
+
+function camAt(t) {
+  const c = at(CAM, t, ['x', 'y', 'z']) || { x: WW / 2, y: WH / 2, z: 1 }
+  // ölçü: xəritə ekranı HƏMİŞƏ doldurur (kənarda boş zolaq yoxdur); mərkəz xəritə sərhədləri içində saxlanır
+  const s = Math.max(W / WW, H / WH) * Math.max(1, c.z) * (1 + Math.sin(t * 0.07) * 0.006), hw = W / 2 / s, hh = H / 2 / s
+  return { x: clamp(c.x + Math.sin(t * 0.11) * 10, hw, WW - hw), y: clamp(c.y + Math.cos(t * 0.09) * 7, hh, WH - hh), s }
+}
+function flag(text, x, y, col, a, cam, t) {
+  const k = u / cam.s, fs = 30 * k, top = -112 * k
+  g.save(); g.globalAlpha = a; g.translate(x, y)
+  g.font = `${fs}px AB`; const tw = g.measureText(text).width, fw = tw + 40 * k, fh = 52 * k, wv = Math.sin(t * 2.2) * 3 * k
+  g.strokeStyle = '#3b2a1a'; g.lineWidth = 4 * k; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, top); g.stroke()
+  g.fillStyle = 'rgba(30,20,10,.35)'; g.fillRect(6 * k, top + 6 * k, fw, fh)
+  g.beginPath(); g.moveTo(0, top); g.quadraticCurveTo(fw / 2, top + wv, fw, top - wv * 0.5); g.lineTo(fw, top + fh - wv * 0.5); g.quadraticCurveTo(fw / 2, top + fh + wv, 0, top + fh); g.closePath()
+  g.fillStyle = col.fill; g.fill(); g.strokeStyle = col.edge; g.lineWidth = 2.5 * k; g.stroke()
+  g.fillStyle = '#fff8e8'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(text, 20 * k, top + fh / 2 + 2 * k)
+  g.restore()
+}
+function drawGroups(t, cam) {
+  const R = (M.dotR ?? 8)
+  for (const gr of GROUPS) {
+    const k = at(gr.keys, t, ['x', 'y', 'rot', 'spread', 'scatter', 'a']); if (!k) continue
+    const a = k.a ?? 1; if (a <= 0.01) continue
+    const nx = at(gr.keys, t + 0.25, ['x', 'y']), moving = nx ? Math.min(1, Math.hypot(nx.x - k.x, nx.y - k.y) / 5) : 0
+    const rot = (k.rot ?? 0) * Math.PI / 180, sp = k.spread ?? 1, sc0 = k.scatter ?? 0, col = SIDE[gr.side] || SIDE.a, cs = Math.cos(rot), sn = Math.sin(rot)
+    const pts = gr.offs.map((o) => {
+      const ox = o.x * sp, oy = o.y * sp, bob = moving * Math.sin(t * 7 + o.ph) * 2.5, sc = sc0 * (gr.scatterR ?? 280) * o.sd
+      return [k.x + ox * cs - oy * sn + Math.cos(o.ang) * sc, k.y + ox * sn + oy * cs + Math.sin(o.ang) * sc * 0.8 + bob]
+    })
+    g.globalAlpha = a * 0.42; g.fillStyle = '#1e140a'
+    for (const [x, y] of pts) { g.beginPath(); g.arc(x + 3, y + 4, R, 0, 7); g.fill() }
+    g.globalAlpha = a; g.fillStyle = col.fill; g.strokeStyle = col.edge; g.lineWidth = 2.2
+    for (const [x, y] of pts) { g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.stroke() }
+    g.fillStyle = 'rgba(255,255,255,.3)'
+    for (const [x, y] of pts) { g.beginPath(); g.arc(x - R * 0.3, y - R * 0.35, R * 0.34, 0, 7); g.fill() }
+    g.globalAlpha = 1
+    if (gr.label) {
+      const f0 = T(gr.labelFrom ?? 0), f1 = T(gr.labelTo ?? 'outro'), la = a * ss(f0, f0 + 0.6, t) * (1 - ss(f1, f1 + 0.5, t))
+      if (la > 0.01) flag(gr.label, k.x, k.y - (gr.h ?? 80) * sp * 0.5 - 24, col, la, cam, t)
+    }
+  }
+}
+function curve(pts) {
+  const n = pts.length, P = []
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)]
+    for (let s = 0; s < 20; s++) { const q = s / 20, q2 = q * q, q3 = q2 * q; P.push([0, 1].map((d) => 0.5 * (2 * p1[d] + (-p0[d] + p2[d]) * q + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * q2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * q3))) }
+  }
+  P.push(pts[n - 1]); return P
+}
+function drawArrows(t) {
+  for (const a of ARROWS) {
+    if (t < a.t0) continue
+    const op = a.t2 != null ? 1 - ss(a.t2, a.t2 + 0.8, t) : 1; if (op <= 0) continue
+    const P = curve(a.pts), k = ss(a.t0, a.t1, t), Q = P.slice(0, Math.max(3, Math.round(P.length * k))), w = a.w ?? 26, col = SIDE[a.side] || SIDE.a
+    g.save(); g.globalAlpha = op * 0.92; g.lineCap = g.lineJoin = 'round'
+    if (a.dashed) g.setLineDash([w * 1.2, w * 0.9])
+    const stroke = (dx, dy, c, lw) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); Q.forEach(([x, y], i) => (i ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy))); g.stroke() }
+    stroke(4, 5, 'rgba(30,20,10,.32)', w + 8); stroke(0, 0, col.edge, w + 6); stroke(0, 0, col.fill, w)
+    g.setLineDash([])
+    const [x1, y1] = Q.at(-1), [x0, y0] = Q.at(-3), an = Math.atan2(y1 - y0, x1 - x0)
+    g.translate(x1, y1); g.rotate(an); g.beginPath(); g.moveTo(w * 1.7, 0); g.lineTo(-w * 0.5, -w * 1.35); g.lineTo(-w * 0.5, w * 1.35); g.closePath(); g.fillStyle = col.fill; g.fill(); g.strokeStyle = col.edge; g.lineWidth = 4; g.stroke()
+    g.restore()
+  }
+}
+function drawDust(t) {
+  for (const d of DUST) {
+    if (t < d.t0 || t > d.t1 + 2.6) continue
+    for (const [a, b, c, e] of d.ps) {
+      const born = lerp(d.t0, d.t1, a), age = t - born; if (age < 0 || age > 2.6) continue
+      const k = age / 2.6, r = (d.r ?? 70) * (0.4 + k * 1.5) * (0.6 + e * 0.6), x = d.x + (b - 0.5) * (d.w ?? 300) + (c - 0.5) * 90 * k, y = d.y + (c - 0.5) * (d.h ?? 90) - 34 * k
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${d.color ?? '214,190,150'},${0.6 * Math.sin(k * Math.PI)})`); gr.addColorStop(1, `rgba(${d.color ?? '214,190,150'},0)`)
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill()
+    }
+  }
+}
+function drawPulses(t) {
+  for (const p of PULSES) { const k = (t - p.t) / 1.8; if (k < 0 || k > 1) continue; g.save(); g.strokeStyle = p.color ?? '#ffe6a0'; g.globalAlpha = (1 - k) * 0.95; g.lineWidth = 9 * (1 - k) + 2; g.beginPath(); g.arc(p.x, p.y, (p.r ?? 130) * (0.3 + k), 0, 7); g.stroke(); g.restore() }
+}
+function drawLabels(t, cam) {
+  const k = u / cam.s
+  for (const l of LABELS) {
+    const a = ss(l.t0, l.t0 + 0.8, t) * (1 - ss(l.t1, l.t1 + 0.8, t)); if (a <= 0.01) continue
+    const region = l.style === 'region', fs = (l.size ?? (region ? 50 : 34)) * k
+    g.save(); g.globalAlpha = a * (region ? 0.72 : 0.96); g.font = `${fs}px AB`; g.letterSpacing = (region ? 14 : 2) * k + 'px'; g.textAlign = 'center'; g.textBaseline = 'middle'
+    const txt = region ? l.text.toUpperCase() : l.text
+    g.lineJoin = 'round'; g.lineWidth = 7 * k; g.strokeStyle = 'rgba(246,234,206,.88)'; g.strokeText(txt, l.x, l.y); g.fillStyle = region ? '#5a3f26' : '#3b2814'; g.fillText(txt, l.x, l.y)
+    g.restore()
+  }
+}
+const lightAt = (t) => { const l = at(LIGHT, t, ['v']); return l ? l.v : 0 }   // 0 gündüz, 1 dan / qürub, 2 gecə
+function drawLight(t, cam) {
+  const v = lightAt(t); if (v <= 0.01) return
+  const night = clamp(v - 1), dusk = clamp(v) * (1 - night)
+  g.save(); g.globalCompositeOperation = 'multiply'
+  if (dusk > 0) { g.fillStyle = `rgba(238,168,108,${0.42 * dusk})`; g.fillRect(0, 0, W, H) }
+  if (night > 0) { g.fillStyle = `rgba(52,72,128,${0.72 * night})`; g.fillRect(0, 0, W, H); g.fillStyle = `rgba(30,40,78,${0.22 * night})`; g.fillRect(0, 0, W, H) }
+  g.restore()
+  if (night > 0.05 && FIRES.length) {
+    g.save(); g.globalCompositeOperation = 'lighter'; g.setTransform(cam.s, 0, 0, cam.s, W / 2 - cam.x * cam.s, H / 2 - cam.y * cam.s)
+    FIRES.forEach((f, i) => { const fl = 0.82 + 0.18 * Math.sin(t * 9 + i * 3.1) * Math.sin(t * 5.3 + i), r = (f.r ?? 110) * fl, gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r); gr.addColorStop(0, `rgba(255,200,110,${0.95 * night})`); gr.addColorStop(0.22, `rgba(255,135,45,${0.5 * night})`); gr.addColorStop(1, 'rgba(255,100,20,0)'); g.fillStyle = gr; g.beginPath(); g.arc(f.x, f.y, r, 0, 7); g.fill() })
+    g.restore()
+  }
+}
+
+window.draw = (t, q = 0.93) => {
+  const cam = camAt(t)
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#2a1e12'; g.fillRect(0, 0, W, H)
+  g.setTransform(cam.s, 0, 0, cam.s, W / 2 - cam.x * cam.s, H / 2 - cam.y * cam.s)
+  g.imageSmoothingQuality = 'high'; g.drawImage(terr, 0, 0)
+  drawArrows(t); drawDust(t); drawGroups(t, cam); drawPulses(t); drawLabels(t, cam)
+  g.setTransform(1, 0, 0, 1, 0, 0)
+  drawLight(t, cam)
+  g.drawImage(vig, 0, 0)
+  TXT.drawText(t)
+  return out.toDataURL('image/jpeg', q)
+}
+window.ready = true
