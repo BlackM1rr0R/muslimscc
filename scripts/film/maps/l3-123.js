@@ -20,6 +20,7 @@ export default {
     wells: [{ x: 1790, y: 1150 }, { x: 1850, y: 1182 }, { x: 1822, y: 1108 }, { x: 1886, y: 1132 }],
     camps: [{ x: 1620, y: 640, r: 110, n: 14 }, { x: 1960, y: 2010, r: 230, n: 34 }],
     roads: [{ pts: [[1450, 2200], [1620, 1700], [1800, 1180], [2050, 720], [2380, 90]] }],
+    palms: [{ x: 2170, y: 1150, r: 90, n: 12 }, { x: 1440, y: 950, r: 80, n: 9 }, { x: 2560, y: 860, r: 140, n: 18 }, { x: 1080, y: 1480, r: 130, n: 14 }],
     fires: [{ x: 1590, y: 630 }, { x: 1670, y: 670 }, { x: 1900, y: 1980 }, { x: 2030, y: 2040 }, { x: 1950, y: 2090 }],
   },
   camera: [
@@ -58,15 +59,17 @@ export default {
   arrows: [
     { side: 'b', pts: [[1960, 2060], [1930, 1800], [1890, 1590]], t0: 'enemy+0.6', t1: 'enemy%0.85', t2: 'victory', w: 30 },
     { side: 'a', pts: [[1748, 1035], [1758, 1075], [1768, 1105]], t0: 'victory', t1: 'victory%0.35', t2: 'lesson', w: 30 },
-    { side: 'b', pts: [[1860, 1380], [1900, 1650], [1960, 2000]], t0: 'victory%0.55', t1: 'victory%0.95', t2: 'lesson%0.6', w: 26 },
+    { side: 'b', pts: [[1860, 1380], [1890, 1580], [1930, 1780]], t0: 'victory%0.55', t1: 'victory%0.95', t2: 'lesson%0.6', w: 26 },
     { side: 'c', pts: [[2380, 120], [2120, 600], [1880, 1060]], t0: 'place', t1: 'place%0.5', t2: 'hadith', w: 20, dashed: true },
     { side: 'c', pts: [[1450, 2180], [1650, 1650], [1800, 1240]], t0: 'place', t1: 'place%0.5', t2: 'hadith', w: 20, dashed: true },
   ],
-  dust: [{ x: 1815, y: 1160, w: 640, h: 120, r: 80, n: 46, t0: 'victory%0.28', t1: 'victory%0.78' }],
+  dust: [{ x: 1815, y: 1190, w: 680, h: 150, r: 90, n: 90, t0: 'victory%0.15', t1: 'victory%0.8' }],
   pulses: [{ x: 1830, y: 1145, r: 160, t: 'place%0.6' }, { x: 1830, y: 1145, r: 160, t: 'place%0.75' }, { x: 1760, y: 1000, r: 260, t: 'hadith+0.4', color: '#bfe8c8' }],
   labels: [
     { text: 'Badr', x: 1800, y: 470, style: 'region', size: 64 },
     { text: 'Well of Badr', x: 1575, y: 1185, t0: 'intro' },
+    // yol — ümumi təsvir (karvan cığırı); təfsir: 'Badr is an area between Makkah and Al-Madinah'
+    { text: 'Makkah – Al-Madinah route', x: 1570, y: 1960, rot: -71, style: 'route', t0: 'audio', t1: 'place' },
     { text: 'Al-Madinah', x: 2380, y: 200, t0: 'place', t1: 'hadith' },
     { text: 'Makkah', x: 1450, y: 2110, t0: 'place', t1: 'hadith' },
   ],
