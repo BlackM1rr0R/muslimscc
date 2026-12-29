@@ -2732,6 +2732,12 @@ function normalise(e) {
 }
 
 const ALL = [...ENTRIES, ...COLLECTIONS].filter(validEntry).map(normalise)
+// Hekayə yalnız xəritə xoreoqrafiyası (scripts/film/maps/<id>.js) HAZIR olanda rotasiyaya girir — yoxsa boş xəritə çəkilərdi.
+// Yeni xoreoqrafiya əlavə edəndə id-ni bura yazın (content-reviewer yoxlamasından sonra).
+const MAP_READY = new Set(['l3-123'])
+// Sahib baxana qədər saxlanılır (həssas mövzu: Mədinə yəhudiləri)
+const OWNER_REVIEW = new Set(['l59-2', 'l2-144'])
+for (const e of ALL) if (e.kind === 'story' && (!MAP_READY.has(e.id) || OWNER_REVIEW.has(e.id))) e.hold = true
 const QUEUE = ALL.filter((e) => !e.hold)
 const byId = (id, list = ALL) => list.find((f) => f.id === id) || null
 const gcd = (a, b) => (b ? gcd(b, a % b) : a)

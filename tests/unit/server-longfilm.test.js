@@ -25,7 +25,10 @@ describe('longfilm-queue — növbə', () => {
     expect(L.ALL.filter((e) => e.kind === 'collection')).toHaveLength(15)
     expect(L.QUEUE.map((e) => e.id)).not.toContain('l9-117')
     expect(L.QUEUE.map((e) => e.id)).not.toContain('l11-44')
-    expect(L.QUEUE).toHaveLength(33)
+    // hekayə yalnız xəritəsi hazır olanda (MAP_READY) və sahib baxışı tələb olunmayanda canlıdır
+    expect(L.QUEUE.filter((e) => e.kind === 'story').map((e) => e.id)).toEqual(['l3-123'])
+    expect(L.QUEUE.filter((e) => e.kind === 'collection')).toHaveLength(15)
+    expect(L.byId('l59-2')?.hold).toBe(true); expect(L.byId('l2-144')?.hold).toBe(true)
     expect(new Set(L.ALL.map((e) => e.id)).size).toBe(35)
     for (const e of L.ALL) {
       expect(e.items.length, e.id).toBeGreaterThanOrEqual(1)
@@ -34,11 +37,13 @@ describe('longfilm-queue — növbə', () => {
     }
   })
   it('növlər gün-gün növbələşir; ardıcıl günlərdə eyni element yoxdur; hold heç vaxt çıxmır; hər element dövrdə görünür', () => {
-    const seq = Array.from({ length: 60 }, (_, i) => L.forDay(dayOf(i)))
+    // tam hovuz (bütün xəritələr hazır olduqda) — yalnız ilkin hold-lar (l9-117, l11-44) çıxarılır
+    const pool = L.ALL.map((e) => ({ ...e, hold: ['l9-117', 'l11-44'].includes(e.id) }))
+    const seq = Array.from({ length: 60 }, (_, i) => L.forDay(dayOf(i), pool))
     for (let i = 1; i < seq.length; i++) { expect(seq[i].kind).not.toBe(seq[i - 1].kind); expect(seq[i].id).not.toBe(seq[i - 1].id) }
     expect(seq.some((e) => e.hold)).toBe(false)
     const seen = new Set(seq.map((e) => e.id))
-    for (const e of L.QUEUE) expect(seen.has(e.id), e.id).toBe(true)
+    for (const e of pool.filter((x) => !x.hold)) expect(seen.has(e.id), e.id).toBe(true)
     // ardıcıl iki HEKAYƏ günündə Badr (3:121-126) mövzusu təkrarlanmır
     const stories = seq.filter((e) => e.kind === 'story').map((e) => e.id)
     for (let i = 1; i < stories.length; i++) expect(/^l3-12/.test(stories[i]) && /^l3-12/.test(stories[i - 1]), `${stories[i - 1]} → ${stories[i]}`).toBe(false)
