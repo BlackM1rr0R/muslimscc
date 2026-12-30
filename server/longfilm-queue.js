@@ -1494,7 +1494,7 @@ const ENTRIES = [
       "key": "2:158",
       "ref": "Tafsir Ibn Kathir (Abridged), 2:158",
       "lines": [
-        "Allah's Messenger ﷺ has made it the Sunnah to perform Tawaf between them (As-Safa and Al-Marwah), and thus, no one should abandon performing Tawaf between them.",
+        "`A'ishah then said, \" Allah's Messenger ﷺ has made it the Sunnah to perform Tawaf between them (As-Safa and Al-Marwah), and thus, no one should abandon performing Tawaf between them.\"",
         "Earlier we mentioned the Hadith by Ibn `Abbas that the origin of Tawaf comes from the Tawaf of Hajar (Prophet Ibrahim's wife), between As-Safa and Al-Marwah seeking water for her son (Isma`il) Ibrahim had left them in Makkah, where there was no habitation for her.",
         "When Hajar feared that her son would die, she stood up and begged Allah for His help and kept going back and forth in that blessed area between As-Safa and Al-Marwah.",
         "She was humble, fearful, frightened and meek before Allah.",
