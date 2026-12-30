@@ -14,8 +14,8 @@ const FILMS = require('../../server/films.js')
 const dayOf = (i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)
 
 describe('shortmap-queue: kəsiklər', () => {
-  it('29 kəsik, s-l8-5 yoxdur, id-lər unikal və server FILM_ID_RE-yə uyğun', () => {
-    expect(SQ.CUTS).toHaveLength(29)
+  it('27 kəsik, s-l8-5 yoxdur, id-lər unikal və server FILM_ID_RE-yə uyğun', () => {
+    expect(SQ.CUTS).toHaveLength(27)
     const ids = SQ.CUTS.map((c) => c.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).not.toContain('s-l8-5')

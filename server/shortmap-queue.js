@@ -210,24 +210,10 @@ const CUTS = [
     ],
   },
   {
-    id: "s-l8-9-b", story: "l8-9", title: "The Battle of Badr — Quran 8:9-10", ayahs: [9],
-    lines: [
-      { src: "tafsir", i: 9, text: "Allah made sending down the angels and informing you of this fact as glad tidings," },
-      { src: "tafsir", i: 10, text: "(and that your hearts be at rest therewith.) Surely, Allah is able to give you (O Muslims) victory over your enemies, and victory only comes from Him, without need to send the angels," },
-    ],
-  },
-  {
     id: "s-l3-123-d", story: "l3-123", title: "The Day of Badr — Quran 3:123-126", ayahs: [123],
     lines: [
       { src: "tafsir", i: 0, text: "And Allah has already made you victorious at Badr,meaning, during the battle of Badr, which occurred on a Friday, the seventeenth of Ramadan, in the second year of Hijrah." },
       { src: "tafsir", i: 6, text: "Badr is an area between Makkah and Al-Madinah and is known by the well that bears its name, which in turn was so named after Badr bin An-Narayn, the person who dug the well." },
-    ],
-  },
-  {
-    id: "s-l33-9-c", story: "l33-9", title: "The Battle of the Trench (Al-Ahzab) — Quran 33:9-11", ayahs: [11],
-    lines: [
-      { src: "tafsir", i: 0, text: "That was the year of Al-Khandaq, in Shawwal of the year 5 AH according to the well-known correct view." },
-      { src: "tafsir", i: 3, text: "Then Allah sent an intensely cold wind with strong gusts against the Confederates, and they were left with no tents or anything else; they could not light any fires or do anything, and so they departed, disappointed and defeated," },
     ],
   },
   {
