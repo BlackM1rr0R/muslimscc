@@ -209,6 +209,8 @@ export const test = base.extend({
       // adminAuth.js EMPTY_SUMMARY, tests/e2e/admin-users-mail.spec.js)
       return route.fulfill({ status: 401, json: { error: 'Unauthorized' } })
     })
+    // Öz YouTube videolarımız (server/youtube-videos.js, components/media/SiteVideo) — susmaya görə yoxdur (tests/e2e/site-video.spec.js öz siyahısını qoyur)
+    await page.route((u) => u.pathname === '/api/videos/map', (route) => route.fulfill({ json: { videos: [] } }))
     // İstifadəçi hesabı (server/users.js) — susmaya görə DAXİL OLMAYIB. Passkey avtomatik doldurma
     // (/login) seçimləri alır; real WebAuthn testdə işləmir (rpId saxtadır) — klient səssizcə dayanır.
     // Spec-lər (tests/e2e/userAuth.js) öz saxta sessiyası ilə əvəz edir.

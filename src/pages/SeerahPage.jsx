@@ -17,6 +17,7 @@ import HeroOrnament from '../components/HeroOrnament'
 import Breadcrumb from '../components/Breadcrumb'
 import Icon from '../components/Icon'
 import RelatedLinks from '../components/media/RelatedLinks'
+import SiteVideo from '../components/media/SiteVideo'
 import SeerahMap from '../components/seerah/SeerahMap'
 import { SEERAH_T, yearText, calligraphicYear } from '../components/seerah/seerahText'
 import { SEERAH_EVENTS, SEERAH_PLACES, SEERAH_BY_ID, parseSeerahSource, periodOf } from '../data/seerah'
@@ -26,6 +27,7 @@ import { localizeSource } from '../utils/sourceNames'
 import { pickUi } from '../utils/uiText'
 import '../styles/SeerahPage.css'
 import { nbspSaw } from '../utils/textTypo'
+import { loadSiteVideos } from '../utils/siteVideos'
 
 const L = (o, lang) => (o && pickUi(o, lang, 'en')) || ''
 
@@ -101,6 +103,8 @@ function EventItem({ e, lang, t, kids, active, setRef }) {
             <a href={pathFor('history', lang)}><Icon name="history" size={15} /> {e.link === 'isra' ? t.isra : t.letters}</a>
           </p>
         )}
+        {/* Öz videomuz (varsa); uşaq rejimində yoxdur — videolar uşaqlar üçün hazırlanmayıb */}
+        {!kids && <SiteVideo lang={lang} eventId={e.id} />}
         <Sources e={e} lang={lang} t={t} />
       </article>
     </li>
@@ -152,8 +156,14 @@ export default function SeerahPage({ setPage }) {
     const m = /^#ev-([a-z]+)$/.exec(window.location.hash || '')
     if (m && SEERAH_BY_ID[m[1]]) {
       const id = m[1]
-      const tm = setTimeout(() => goTo(id, { focus: false }), 60)
-      return () => clearTimeout(tm)
+      // Əvvəl video siyahısı (ən çox 800 ms): yoxsa hamar sürüşmə zamanı yuxarıya blok əlavə olunar və hədəf sürüşər
+      let tm = 0, alive = true
+      const cap = new Promise((r) => { tm = setTimeout(r, 800) })
+      Promise.race([loadSiteVideos(), cap]).then(() => {
+        clearTimeout(tm)
+        if (alive) tm = setTimeout(() => goTo(id, { focus: false }), 60)
+      })
+      return () => { alive = false; clearTimeout(tm) }
     }
     return undefined
   }, [goTo])

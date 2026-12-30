@@ -601,6 +601,8 @@ const REVEAL_CARDS = 8
 // Təfsir paneli (components/TafsirPanel.jsx): bağlı kartda tafsirId = 0 —
 // seçim dəyişəndə yalnız açıq kartlar yenidən çəkilir; panel yalnız açılanda render olunur
 const KaraokeAyah = lazy(() => import('../components/quran/KaraokeAyah'))
+// Surənin sonunda saytın öz YouTube videosu (varsa)
+const SiteVideo = lazy(() => import('../components/media/SiteVideo'))
 // v5.7: Zen — surə tam ekranda, ayə-ayə (səhifənin pleyeri ilə)
 const QuranZen = lazy(() => import('../components/quran/QuranZen'))
 const SajdahMoment = lazy(() => import('../components/quran/SajdahMoment'))
@@ -2097,6 +2099,9 @@ export default function QuranPage() {
               <SurahFinishCard key={surah.number} surah={surah.number} lang={lang} siteLang={tlang}
                 title={surahTitle(surah, lang) || String(surah.number)} nextTitle={nextS ? surahTitle(nextS, lang) : ''}
                 onNext={linkTo(selected + 1)} cardRef={finishRef} />
+            )}
+            {clientReady && viewVerses && shownN >= viewVerses.length && (
+              <Suspense fallback={null}><SiteVideo key={`v${surah.number}`} lang={lang} surah={surah.number} heading /></Suspense>
             )}
             {/* Surənin sonunda: əvvəlki / növbəti surə (telefonda paneldə yalnız ox görünür) */}
             <div className="reader-pager" data-reveal="">

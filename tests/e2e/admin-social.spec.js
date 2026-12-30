@@ -92,7 +92,8 @@ async function fakeSocial(page, on) {
   await fakeAdminSession(page, 'site', { role: 'superadmin' })
   const state = { bodies: {} }
   const base = on ? { enabled: true, reason: null, connected: true, authError: null, token: { scopeOk: true } } : { enabled: false, reason: 'disabled', connected: false }
-  const yt = { ...base, day: DAY, auto: null, account: null, items: ['hadith', 'extra', 'ayah'].map((slot) => ({ slot, time: '10:00', kind: slot === 'extra' ? 'dua' : slot, file: slot === 'extra' ? null : `${DAY}-reel.mp4`, title: `Title ${slot}`, description: 'Description', post: null })) }
+  const yt = { ...base, day: DAY, auto: null, account: null, items: ['hadith', 'extra', 'ayah'].map((slot) => ({ slot, time: '10:00', kind: slot === 'extra' ? 'dua' : slot, file: slot === 'extra' ? null : `${DAY}-reel.mp4`, title: `Title ${slot}`, description: 'Description', post: null })),
+    videoStats: { available: true, ageDays: 7, minSamples: 5, tracked: 9, hidden: 1, checkedAt: null, lastError: null, slots: [{ slot: 'film-0', time: '09:30', n: 6, medianViews: 120 }, { slot: 'long', time: '20:00', n: 2, medianViews: null }] } }
   const pin = { ...base, day: DAY, sandbox: false, items: ['ayah', 'hadith', 'extra'].map((slot) => ({ slot, kind: slot, post: null })) }
   const cards = { day: DAY, items: ['ayah', 'hadith'].map((slot) => ({ slot, kind: slot, ready: true, title: `Pin ${slot}`, description: 'Text', link: 'https://muslims.cc/en/quran', alt: 'alt' })) }
   await page.route((u) => /^\/api\/admin\/(youtube|pinterest)/.test(u.pathname) || u.pathname.startsWith('/api/admin/tiktok/manual/video/'), async (route) => {
@@ -128,6 +129,13 @@ test.describe('admin — YouTube və Pinterest', () => {
     expect(state.bodies).toEqual({})                                                    // əvvəlcə təsdiq soruşulur
     await page.getByTestId('sp-yt-hadith').getByRole('button', { name: 'Bəli' }).click()
     await expect.poll(() => state.bodies['/api/admin/youtube/upload']).toEqual({ confirm: true, slot: 'hadith', title: 'Title hadith', description: 'Description', privacy: 'unlisted' })
+  })
+
+  test('YouTube statistikası: median və say; az məlumat ayrıca yazılır', async ({ page }) => {
+    await fakeSocial(page, true)
+    await page.goto(`${ADMIN_PANEL}?social=open`)
+    await expect(page.getByTestId('sp-yt-stats-film-0').getByRole('cell')).toHaveText(['09:30 · Qısa video', '6', '120'])
+    await expect(page.getByTestId('sp-yt-stats-long').getByRole('cell')).toHaveText(['20:00 · Uzun video', '2', 'Məlumat azdır'])
   })
 
   test('Pinterest: yalnız işarələnən pin göndərilir', async ({ page }) => {

@@ -25,6 +25,7 @@ const T = {
     playlistsReconnect: 'Pleylistləri açmaq üçün YouTube-u yenidən qoşun (sonra avtomatik yükləməni yenidən açın).',
     captionsReconnect: 'Altyazılar və köhnə videoların yenilənməsi üçün YouTube-u yenidən qoşun (sonra avtomatik yükləməni yenidən açın).',
     seoTitle: 'Köhnə videoların başlıq və təsvirləri', seoLead: 'Əvvəl yüklənmiş film videolarına yeni başlıq, təsvir və açar sözlər verilir (gündə ən çox 20). Başlığını YouTube-da özünüz dəyişdiyiniz videolara toxunulmur.', seoStart: 'Yeniləməni başlat', seoStop: 'Dayandır', seoProgress: (u, k) => `Yeniləndi: ${u} · atlandı: ${k}`, seoDone: 'Hamısı yeniləndi.',
+    vsTitle: 'Video statistikası', vsLead: 'Hər vaxt üçün: video 7 günlük olanda baxışların medianı. Yükləmə vaxtları avtomatik dəyişmir.', vsScope: 'Statistika əlçatmazdır — YouTube-u yenidən qoşun və bütün icazələri təsdiqləyin.', vsTime: 'Vaxt', vsVideos: 'Videolar', vsMedian: 'Baxış medianı', vsFew: 'Məlumat azdır', vsShort: 'Qısa video', vsLong: 'Uzun video', vsError: 'Son yoxlama alınmadı:',
     results: { connected: 'Hesab qoşuldu.', denied: 'İcazə verilmədi.', scope_missing: 'Qoşuldu, amma lazımi icazə verilmədi — yenidən qoşun.', bad_state: 'Qoşulma vaxtı keçib və ya başqa brauzerdə açılıb — yenidən cəhd edin.', error: 'Qoşulma alınmadı.' },
     kinds: { hadith: 'Hədis', dua: 'Dua', name: 'Allahın adı', ayah: 'Quran ayələri' }, missing: 'Bu gün üçün hələ hazır deyil.', none: 'hələ paylaşılmayıb',
     st: { claimed: 'Gedir', retry: 'Təkrar gözləyir', published: 'Paylaşılıb', failed: 'Alınmadı', unknown: 'Nəticə məlum deyil — təkrar etməzdən əvvəl hesabda yoxlayın' },
@@ -45,6 +46,7 @@ const T = {
     playlistsReconnect: 'Reconnect YouTube to enable playlists (then turn automatic upload back on).',
     captionsReconnect: 'Reconnect YouTube to enable subtitles and updating older videos (then turn automatic upload back on).',
     seoTitle: 'Titles and descriptions of older videos', seoLead: 'Older film uploads get the new title, description and tags (at most 20 a day). Videos whose title you changed on YouTube are left alone.', seoStart: 'Start updating', seoStop: 'Stop', seoProgress: (u, k) => `Updated: ${u} · skipped: ${k}`, seoDone: 'All done.',
+    vsTitle: 'Video statistics', vsLead: 'For each time: the median number of views when a video is 7 days old. Upload times do not change automatically.', vsScope: 'Statistics are unavailable — reconnect YouTube and approve all permissions.', vsTime: 'Time', vsVideos: 'Videos', vsMedian: 'Median views', vsFew: 'Not enough data', vsShort: 'Short video', vsLong: 'Long video', vsError: 'The last check failed:',
     results: { connected: 'The account is connected.', denied: 'Access was not granted.', scope_missing: 'Connected, but a required permission was not granted — reconnect.', bad_state: 'The connection expired or was opened in another browser — please try again.', error: 'The connection failed.' },
     kinds: { hadith: 'Hadith', dua: 'Dua', name: 'Name of Allah', ayah: 'Quran verses' }, missing: 'Not ready for today yet.', none: 'not shared yet',
     st: { claimed: 'In progress', retry: 'Waiting to retry', published: 'Shared', failed: 'Failed', unknown: 'The result is unknown — check the account before trying again' },
@@ -65,6 +67,7 @@ const T = {
     playlistsReconnect: 'Переподключите YouTube, чтобы включить плейлисты (затем снова включите автозагрузку).',
     captionsReconnect: 'Переподключите YouTube, чтобы включить субтитры и обновление старых видео (затем снова включите автозагрузку).',
     seoTitle: 'Заголовки и описания старых видео', seoLead: 'Ранее загруженные фильмы получают новые заголовок, описание и теги (не более 20 в день). Видео, заголовок которых вы изменили на YouTube, не трогаются.', seoStart: 'Начать обновление', seoStop: 'Остановить', seoProgress: (u, k) => `Обновлено: ${u} · пропущено: ${k}`, seoDone: 'Готово.',
+    vsTitle: 'Статистика видео', vsLead: 'Для каждого времени: медиана просмотров, когда видео исполняется 7 дней. Время загрузки автоматически не меняется.', vsScope: 'Статистика недоступна — переподключите YouTube и подтвердите все разрешения.', vsTime: 'Время', vsVideos: 'Видео', vsMedian: 'Медиана просмотров', vsFew: 'Недостаточно данных', vsShort: 'Короткое видео', vsLong: 'Длинное видео', vsError: 'Последняя проверка не удалась:',
     results: { connected: 'Аккаунт подключён.', denied: 'Доступ не предоставлен.', scope_missing: 'Подключено, но нужное разрешение не выдано — подключите заново.', bad_state: 'Время подключения истекло или оно открыто в другом браузере — попробуйте ещё раз.', error: 'Подключиться не удалось.' },
     kinds: { hadith: 'Хадис', dua: 'Дуа', name: 'Имя Аллаха', ayah: 'Аяты Корана' }, missing: 'На сегодня ещё не готово.', none: 'ещё не опубликовано',
     st: { claimed: 'Отправляется', retry: 'Ждёт повтора', published: 'Опубликовано', failed: 'Не удалось', unknown: 'Результат неизвестен — проверьте аккаунт, прежде чем повторять' },
@@ -85,6 +88,7 @@ const T = {
     playlistsReconnect: 'أعد ربط YouTube لتفعيل قوائم التشغيل (ثم أعد تشغيل الرفع التلقائي).',
     captionsReconnect: 'أعد ربط YouTube لتفعيل الترجمة النصية وتحديث الفيديوهات السابقة (ثم أعد تشغيل الرفع التلقائي).',
     seoTitle: 'عناوين وأوصاف الفيديوهات السابقة', seoLead: 'تحصل الأفلام المرفوعة سابقًا على العنوان والوصف والوسوم الجديدة (20 في اليوم على الأكثر). لا تُمسّ الفيديوهات التي غيّرتَ عنوانها في YouTube.', seoStart: 'ابدأ التحديث', seoStop: 'إيقاف', seoProgress: (u, k) => `تم التحديث: ${u} · تم التخطي: ${k}`, seoDone: 'اكتمل التحديث.',
+    vsTitle: 'إحصاءات الفيديو', vsLead: 'لكل وقت: وسيط عدد المشاهدات عندما يبلغ عمر الفيديو 7 أيام. لا تتغير أوقات الرفع تلقائيًا.', vsScope: 'الإحصاءات غير متاحة — أعد ربط يوتيوب ووافق على جميع الأذونات.', vsTime: 'الوقت', vsVideos: 'الفيديوهات', vsMedian: 'وسيط المشاهدات', vsFew: 'لا توجد بيانات كافية', vsShort: 'فيديو قصير', vsLong: 'فيديو طويل', vsError: 'تعذّر الفحص الأخير:',
     results: { connected: 'تم ربط الحساب.', denied: 'لم يُمنح الإذن.', scope_missing: 'تم الربط، لكن لم يُمنح إذن مطلوب — أعد الربط.', bad_state: 'انتهت مدة الربط أو فُتح في متصفح آخر — حاول مرة أخرى.', error: 'تعذّر الربط.' },
     kinds: { hadith: 'حديث', dua: 'دعاء', name: 'اسم من أسماء الله', ayah: 'آيات من القرآن' }, missing: 'غير جاهز لهذا اليوم بعد.', none: 'لم يُنشر بعد',
     st: { claimed: 'جارٍ الإرسال', retry: 'بانتظار إعادة المحاولة', published: 'نُشر', failed: 'لم ينجح', unknown: 'النتيجة غير معروفة — تحقق من الحساب قبل إعادة المحاولة' },
@@ -105,6 +109,7 @@ const T = {
     playlistsReconnect: 'Oynatma listelerini etkinleştirmek için YouTube’u yeniden bağlayın (sonra otomatik yüklemeyi yeniden açın).',
     captionsReconnect: 'Altyazıları ve eski videoların güncellenmesini etkinleştirmek için YouTube’u yeniden bağlayın (sonra otomatik yüklemeyi yeniden açın).',
     seoTitle: 'Eski videoların başlık ve açıklamaları', seoLead: 'Daha önce yüklenen filmlere yeni başlık, açıklama ve etiketler verilir (günde en fazla 20). Başlığını YouTube’da kendiniz değiştirdiğiniz videolara dokunulmaz.', seoStart: 'Güncellemeyi başlat', seoStop: 'Durdur', seoProgress: (u, k) => `Güncellendi: ${u} · atlandı: ${k}`, seoDone: 'Hepsi güncellendi.',
+    vsTitle: 'Video istatistikleri', vsLead: 'Her saat için: video 7 günlük olduğunda görüntülenmelerin medyanı. Yükleme saatleri otomatik değişmez.', vsScope: 'İstatistikler kullanılamıyor — YouTube’u yeniden bağlayın ve tüm izinleri onaylayın.', vsTime: 'Saat', vsVideos: 'Videolar', vsMedian: 'Medyan görüntülenme', vsFew: 'Yeterli veri yok', vsShort: 'Kısa video', vsLong: 'Uzun video', vsError: 'Son kontrol başarısız:',
     results: { connected: 'Hesap bağlandı.', denied: 'İzin verilmedi.', scope_missing: 'Bağlandı ama gerekli izin verilmedi — yeniden bağlayın.', bad_state: 'Bağlantının süresi doldu veya başka bir tarayıcıda açıldı — tekrar deneyin.', error: 'Bağlantı kurulamadı.' },
     kinds: { hadith: 'Hadis', dua: 'Dua', name: 'Allah’ın ismi', ayah: 'Kur’an ayetleri' }, missing: 'Bugün için henüz hazır değil.', none: 'henüz paylaşılmadı',
     st: { claimed: 'Gönderiliyor', retry: 'Tekrar bekliyor', published: 'Paylaşıldı', failed: 'Başarısız', unknown: 'Sonuç bilinmiyor — tekrar denemeden önce hesabı kontrol edin' },
@@ -264,10 +269,41 @@ function YouTube({ l, superAdmin, result }) {
           <div className="tt-ap-items">
             {data.items.map((it) => <YtItem key={`${data.day}-${it.slot}`} l={l} it={it} superAdmin={superAdmin} onSent={() => { load(); follow() }} />)}
           </div>
+          {data.videoStats && <VideoStats l={l} s={data.videoStats} />}
           <p className="tt-ap-decl">{l.terms} <a href={YT_TERMS} target="_blank" rel="noopener noreferrer">{l.termsLink}</a> · <a href={G_PRIVACY} target="_blank" rel="noopener noreferrer">{l.privacyLink}</a></p>
         </>
       )}
     </section>
+  )
+}
+
+/** Yuva üzrə 7 günlük videoların baxış medianı (server/youtube-videos.js) — yalnız göstərir, vaxtları dəyişmir. */
+function VideoStats({ l, s }) {
+  return (
+    <div data-testid="sp-yt-stats">
+      <h3 className="ig-caption-title">{l.vsTitle}</h3>
+      {!s.available && <p className="rt-note">{l.vsScope}</p>}
+      {s.available && (
+        <>
+          <p className="admin-section-lead">{l.vsLead}</p>
+          <div className="ig-table-wrap">
+            <table className="ig-table">
+              <thead><tr><th scope="col">{l.vsTime}</th><th scope="col">{l.vsVideos}</th><th scope="col">{l.vsMedian}</th></tr></thead>
+              <tbody>
+                {s.slots.map((r) => (
+                  <tr key={r.slot} data-testid={`sp-yt-stats-${r.slot}`}>
+                    <td>{r.time ? `${r.time} · ` : ''}{r.slot === 'long' ? l.vsLong : /^film-/.test(r.slot) ? l.vsShort : (l.kinds[r.slot] || r.slot)}</td>
+                    <td>{r.n}</td>
+                    <td>{r.medianViews ?? l.vsFew}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {s.lastError && <p className="rt-note">{l.vsError} <bdi lang="en">{s.lastError}</bdi></p>}
+        </>
+      )}
+    </div>
   )
 }
 

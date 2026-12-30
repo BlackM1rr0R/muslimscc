@@ -28,7 +28,7 @@ for (const m of ['./auth', './users', './security', './syncKeys', './mailer', '.
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './returnPush', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './ramadanRoad', './adminSso',
   './prayerRooms', './janaza', './volunteers', './classWeekly',
-  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './youtube-seo', './social-seo', './pinterest',
+  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './youtube-seo', './youtube-videos', './social-seo', './pinterest',
   './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity', './webVitals', './searchMisses']) require(m)
 // Paket asılılıqları da (server/package.json → npm ci) — image-də yoxdursa bazadan ƏVVƏL çöksün
 for (const m of ['@simplewebauthn/server']) require(m)
@@ -90,6 +90,8 @@ app.use('/api/tiktok', limit(60000, 30))
 // YouTube / Pinterest (server/youtube.js, server/pinterest.js): yalnız OAuth qoşulması (connect / callback)
 app.use('/api/youtube', limit(60000, 30))
 app.use('/api/pinterest', limit(60000, 30))
+// Saytda göstərilən YouTube videolarımızın siyahısı (server/youtube-videos.js) — açıq, keşlənən GET
+app.use('/api/videos', limit(60000, 60))
 // Tərcümə təklifləri (server/i18nSuggest.js) — girişsiz POST; modulun öz IP heşi limiti də var (10 dəq 10, gündə 60)
 app.use('/api/i18n', limit(60000, 20))
 
@@ -517,6 +519,8 @@ for (const m of [youtube, pinterest]) {
 }
 // Pinterest-də planlayıcı yoxdur (hər pini sahib seçir); YouTube-da yalnız paneldəki "Hər gün avtomatik" açarı açıqdırsa yükləyir
 if (youtube.enabled) setInterval(() => { youtube.tick().catch((e) => console.error('youtube tick:', e && e.message)) }, 60000).unref()
+// Videoların gündəlik yoxlaması və statistikası — yükləmədən ayrı dövrədə (gecikməsi / xətası yükləməyə dəyməsin); özü gündə bir dəfə işləyir
+if (youtube.enabled) setInterval(() => { youtube.syncVideos().catch((e) => console.error('youtube videos:', e && e.message)) }, 5 * 60000).unref()
 
 app.use(express.json())
 

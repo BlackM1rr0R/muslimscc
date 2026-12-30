@@ -146,5 +146,20 @@ və hadisə adlarıdır (`src/data/seerah.js` ilə sözbəsöz eyni — test yox
 |---|---|---|
 | `POST /api/admin/youtube/seo-backfill` `{confirm, on}` | superadmin | köhnə videoların SEO yenilənməsi |
 
+## Videolar saytda və statistika (2026-12-30)
+
+Kod: `server/youtube-videos.js`, `src/components/media/SiteVideo.jsx`, `src/utils/siteVideos.js`. Test: `tests/unit/server-youtube-videos.test.js`.
+
+- **Hansı film idi:** film id-si, surə, ayə, hadisə **yükləmə anında** `youtube_videos` cədvəlinə yazılır. Növbənin rotasiyası dəyişir,
+  ona görə keçmiş gün üçün yuvadan film hesablanmır. Əvvəlki videolar gündəlik yoxlamada yan-fayl + YouTube başlığı ilə tapılır;
+  birmənalı deyilsə saytda göstərilmir. Yan-fayllar qısa saxlanır (qısa film 2 gün, uzun 7 gün), ondan köhnə videolar bərpa olunmur.
+- **`GET /api/videos/map`** (açıq, 10 dəq keş, dəqiqədə 60): hər hadisə və surə üzrə ən yeni qısa + ən yeni uzun video. Saytda: `/seerah`
+  hadisə kartı və surə səhifəsinin sonu. YouTube pleyeri yalnız basanda yüklənir.
+- **Gizlədilir:** `EXCLUDED` siyahısı; YouTube-un public olmayan, yerləşdirilə bilməyən, yaş həddi olan, silinmiş və ya hər hansı ölkədə
+  bloklanmış saydığı videolar. Yoxlama gündə bir dəfə (21:00-dan sonra, 50 video = 1 vahid).
+- **Statistika:** eyni sorğuda baxış / bəyənmə / şərh → `youtube_video_stats` (30 gün saxlanır). Panel hər yuva üçün 7 günlük yaşda baxış
+  medianını və video sayını göstərir; 5 videodan az olanda "məlumat azdır". Yükləmə vaxtları avtomatik dəyişmir.
+- **İcazə:** `videos.list` `youtube.force-ssl` (və ya `youtube`) scope-u istəyir. Yoxdursa yoxlama və statistika işləmir, yükləmə işləyir.
+
 Instagram Reels və TikTok caption-ları üçün eyni qayda: `server/social-seo.js` (açar sözlü ilk sətir, mövzu heşteqləri sonda —
 IG 5–8, TikTok 3–5, spam heşteq yox — "Full tafsir: muslims.cc/en/quran/…" keçidi, ≤ 2200 simvol).
