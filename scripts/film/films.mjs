@@ -325,6 +325,40 @@ export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
   }
 }
 
+/**
+ * YouTube fəsilləri (chapters) — film.plan() zaman xəttindən. Adlar YALNIZ sabit ingiliscə sözlər + istinad (dini mətn yox).
+ * Hekayə: Introduction → Recitation — Quran s:a → Translation → Tafsir Ibn Kathir → Hadith — <istinad> → Closing.
+ * Kolleksiya: hər element bir fəsil ("Quran s:a") (+ hədis, son kadr). YouTube qaydası: ilki 0:00, hər biri ≥ 10 s —
+ * 10 s-dən yaxın fəsil əvvəlkini əvəz edir (ilk fəsil 0:00-da qalır, adı yenisinin adı olur); sonuncu sona ≥ 10 s qalmalıdır.
+ */
+export function longChapters(film) {
+  const T = film.time, total = T && T.total
+  if (!T || !Array.isArray(T.items) || !(total > 0)) return null
+  const raw = [{ t: 0, label: 'Introduction' }]
+  const sec = (name, ref) => (film.sections || []).find((x) => x.name === name && (ref == null || x.ref === ref))
+  film.items.forEach((it, i) => {
+    const IT = T.items[i], ref = it.ref.replace(/^Quran\s+/i, '')
+    if (!IT) return
+    if (film.type === 'collection') { raw.push({ t: IT.from, label: `Quran ${ref}` }); return }
+    raw.push({ t: IT.audio, label: `Recitation — Quran ${ref}` })
+    if (it.cardsT && it.cardsT.length) raw.push({ t: it.cardsT[0].from, label: 'Translation' })
+    raw.push({ t: IT.narr, label: 'Tafsir Ibn Kathir' })
+  })
+  const h = film.hadith && sec('hadith')
+  if (h) raw.push({ t: Math.max(0, h.from), label: `Hadith — ${film.hadith.ref}`.slice(0, 60) })
+  raw.push({ t: T.outro, label: 'Closing' })
+  const out = []
+  for (const c of raw) {
+    const t = Math.floor(c.t)
+    if (!out.length) { out.push({ t: 0, label: c.label }); continue }
+    if (t - out.at(-1).t >= 10) { out.push({ t, label: c.label }); continue }
+    if (out.length === 1) out[0].label = c.label
+    else { out.pop(); if (t - out.at(-1).t >= 10) out.push({ t, label: c.label }) }
+  }
+  while (out.length > 1 && Math.floor(total) - out.at(-1).t < 10) out.pop()
+  return out.length >= 3 ? out.slice(0, 20) : null
+}
+
 /** Uzun film yan-faylı (render anında, mətn YOXLANDIQDAN sonra) — server FILMS.parseLongMeta oxuyur. */
 export function longSidecar(film, id, day = null) {
   const tr = film.verify.filter((v) => v.type === 'translation')
@@ -337,5 +371,6 @@ export function longSidecar(film, id, day = null) {
     })),
     hadith: film.hadith ? film.hadith.lines.join(' ').trim() : null, hadithRef: film.hadith ? film.hadith.ref : null,
     link: film.link, durationS: Math.round(film.time.total), audio: 'alafasy',
+    ...(longChapters(film) ? { chapters: longChapters(film) } : {}),
   }
 }

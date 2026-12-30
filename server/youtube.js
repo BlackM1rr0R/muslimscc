@@ -26,6 +26,19 @@ const TZ = 'Asia/Baku'
 const NS = 'youtube'
 const UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos'
 const SCOPES = ['https://www.googleapis.com/auth/youtube.upload']
+// ƏLAVƏ (istəyə bağlı) icazə: pleylistlər (playlists.insert / playlistItems.insert). Qoşulmada istənir, amma yükləmə
+// YALNIZ youtube.upload ilə də işləyir (scopeOk dəyişməyib) — köhnə token-lə pleylist addımı sadəcə atlanır.
+const PLAYLIST_SCOPE = 'https://www.googleapis.com/auth/youtube'
+const API = 'https://www.googleapis.com/youtube/v3'
+const THUMB_URL = 'https://www.googleapis.com/upload/youtube/v3/thumbnails/set'
+const THUMB_MAX_BYTES = 2 * 1024 * 1024
+// Kanal pleylistləri (ingiliscə, neytral təsvir). Açar → hansı yükləmələr düşür: story = uzun hekayə filmi, collection = uzun
+// mövzu filmi, shorts = qısa ayə filmləri / reel-lər.
+const PLAYLISTS = {
+  story: { title: 'Seerah & Battle Maps', description: 'Animated maps of events from the life of the Prophet and early Islamic history, with the Quran verses revealed about them, Tafsir Ibn Kathir and authentic hadith. More: https://muslims.cc' },
+  collection: { title: 'Quran Themes', description: 'Several Quran verses on one theme, recited by Mishary Rashid Alafasy, with the Saheeh International translation and Tafsir Ibn Kathir. More: https://muslims.cc' },
+  shorts: { title: 'Daily Ayah Shorts', description: 'A short Quran verse every day: recitation, translation and a line of Tafsir Ibn Kathir. More: https://muslims.cc' },
+}
 const PRIVACY = ['public', 'unlisted', 'private']
 const DEFAULT_TIMES = '10:00,15:00,20:00'      // hədis, dua / ad, Quran passajı (Asia/Baku)
 const TIMES_RE = /^\s*(off|([01]?\d|2[0-3]):[0-5]\d)\s*(,\s*(off|([01]?\d|2[0-3]):[0-5]\d)\s*){2}$/i
@@ -112,6 +125,7 @@ function createYouTube(opts = {}) {
     ns: NS, label: 'YouTube', store, clientId: cfg.clientId, clientSecret: cfg.clientSecret, redirectUri: cfg.redirectUri, scopes: SCOPES,
     authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth', authorizeParams: { access_type: 'offline', prompt: 'consent' },
     tokenUrl: 'https://oauth2.googleapis.com/token', revokeUrl: 'https://oauth2.googleapis.com/revoke', fetchImpl, now, sleep, log,
+    optionalScopes: [PLAYLIST_SCOPE],
   })
   // Film rejimində (server/films.js) — faylı hazır olan ən son filmin günü: kanal sonra qoşulsa da film bir dəfə yüklənir
   const mediaDay = (d) => (typeof media.mediaDay === 'function' ? media.mediaDay(d) : d)
@@ -254,14 +268,115 @@ function createYouTube(opts = {}) {
     if (!st.isFile() || st.size < 10240 || st.size > LONG_MAX_BYTES) return null
     try { meta = FILMS.parseLongMeta(fs.readFileSync(path.join(media.cardDir, `${base}.json`), 'utf8')) } catch { return null }
     if (!meta || meta.id !== id) return null
-    return { kind: 'long', id, file: `${base}.mp4`, size: st.size, durationMs: meta.durationS * 1000, meta }
+    // Kadr şəkli (ci-gate longfilm-thumb): istəyə bağlı — yoxdursa video yenə yüklənir
+    let thumb = null
+    try { const ts = fs.statSync(path.join(media.cardDir, `${base}.jpg`)); if (ts.isFile() && ts.size >= 1024 && ts.size <= THUMB_MAX_BYTES) thumb = `${base}.jpg` } catch { /* */ }
+    return { kind: 'long', id, file: `${base}.mp4`, size: st.size, durationMs: meta.durationS * 1000, meta, thumb }
   }
   /** Başlıq + təsvir YALNIZ yan-fayldan (yoxlanmış mətn). Shorts DEYİL: #Shorts yoxdur, video 16:9-dur. → { title, description } | null */
   function longText(meta) {
     const title = validTitle(meta.title)
     if (!title) return null
-    const description = FILMS.longDescriptions(meta, String(publicOrigin).replace(/\/+$/, '')).map(validDescription).find((d) => d != null)
+    // Fəsillər (chapters) varsa — başlıq abzasından sonra "0:00 Introduction" sətirləri; sığmırsa fəsilsiz variantlar
+    const variants = FILMS.longDescriptions(meta, String(publicOrigin).replace(/\/+$/, ''))
+    const ch = FILMS.chapterLines(meta)
+    const withCh = ch ? variants.map((d) => { const i = d.indexOf('\n\n'); return i < 0 ? `${d}\n\n${ch}` : `${d.slice(0, i)}\n\n${ch}${d.slice(i)}` }) : []
+    const description = [...withCh, ...variants].map(validDescription).find((d) => d != null)
     return description ? { title, description } : null
+  }
+
+  // ── Yükləmədən SONRAKI addımlar (kadr şəkli, pleylist) — heç biri yükləməni uğursuz saymır ──
+  const once = (key) => store.claim(`once:${key}`, '1', now())     // gündə bir log (purge 3 gündən sonra silir)
+  async function apiCall(method, url, body, headers = {}) {
+    return oauth.authed(async (token) => {
+      let r
+      try {
+        r = await fetchImpl(url, {
+          method, signal: AbortSignal.timeout(60000), body,
+          headers: { Authorization: `Bearer ${token}`, ...(body && !headers['Content-Type'] ? { 'Content-Type': 'application/json; charset=UTF-8' } : {}), ...headers },
+        })
+      } catch { throw new SocialError('transient', 'network', 0) }
+      if (!r.ok) throw await failOf(r)
+      try { return await r.json() } catch { return {} }
+    })
+  }
+  /** Uzun filmin kadr şəkli (thumbnails.set). 403 (kanal təsdiqlənməyib və s.) — yükləmə yenə uğurludur; statusda görünür. */
+  async function setThumb(day, videoId, info) {
+    if (!info || !info.thumb) return false
+    try {
+      const buf = await fs.promises.readFile(path.join(media.cardDir, info.thumb))
+      if (buf.length < 1024 || buf.length > THUMB_MAX_BYTES || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) throw new SocialError('fatal', 'bad_thumb')
+      await apiCall('POST', `${THUMB_URL}?videoId=${encodeURIComponent(videoId)}`, buf, { 'Content-Type': 'image/jpeg', 'Content-Length': String(buf.length) })
+      store.set('thumbs', JSON.stringify({ lastError: null, day, at: now() }), now())
+      return true
+    } catch (e) {
+      const code = String((e && e.code) || 'error').slice(0, 80)
+      store.set('thumbs', JSON.stringify({ lastError: code, day, at: now() }), now())
+      if (once(`thumb:${day}`)) log.warn(`YouTube: ${day} kadr şəkli qoyulmadı (${code}) — video yükləndi; xüsusi şəkil üçün kanal telefonla təsdiqlənməlidir`)
+      return false
+    }
+  }
+
+  const playlistsOk = () => cfg.enabled && oauth.hasScope(PLAYLIST_SCOPE)
+  const plState = () => { const p = jsonState('playlists'); return p && typeof p === 'object' && p.ids && typeof p.ids === 'object' ? p : { channelId: null, ids: {} } }
+  const plError = (code) => store.set('playlists_err', JSON.stringify({ code: code ? String(code).slice(0, 80) : null, at: now() }), now())
+  /** Pleylist id-si: saxlanmış → kanalda eyni adlı (təkrar yaranmasın) → yenisi (playlists.insert, public). */
+  async function ensurePlaylist(key, channelId) {
+    let st = plState()
+    if (channelId && st.channelId && st.channelId !== channelId) st = { channelId, ids: {} }   // başqa kanal qoşulub
+    if (channelId) st.channelId = channelId
+    const PL_ID = /^[A-Za-z0-9_-]{10,64}$/
+    if (PL_ID.test(String(st.ids[key] || ''))) return st.ids[key]
+    const want = PLAYLISTS[key]
+    const list = await apiCall('GET', `${API}/playlists?part=snippet&mine=true&maxResults=50`)
+    const found = Array.isArray(list.items) && list.items.find((x) => x && x.snippet && x.snippet.title === want.title && PL_ID.test(String(x.id || '')))
+    let id = found ? found.id : null
+    if (!id) {
+      const made = await apiCall('POST', `${API}/playlists?part=snippet,status`, JSON.stringify({
+        snippet: { title: want.title, description: want.description, defaultLanguage: 'en' }, status: { privacyStatus: 'public' },
+      }))
+      id = PL_ID.test(String(made.id || '')) ? made.id : null
+      if (!id) throw new SocialError('fatal', 'bad_playlist_response')
+      log.log(`YouTube: pleylist yaradıldı — ${want.title}`)
+    }
+    st.ids[key] = id
+    store.set('playlists', JSON.stringify(st), now())
+    return id
+  }
+  async function addToPlaylist(key, videoId, channelId) {
+    if (!playlistsOk() || !PLAYLISTS[key]) return false
+    store.delOld('pl_lock', now() - 120e3)
+    if (!store.claim('pl_lock', '1', now())) return false            // digər proses yaradır / əlavə edir
+    try {
+      for (const key2 of Object.keys(PLAYLISTS)) await ensurePlaylist(key2, channelId)   // 3 pleylist bir dəfə
+      for (let n = 0; n < 2; n++) {
+        const playlistId = await ensurePlaylist(key, channelId)
+        try {
+          await apiCall('POST', `${API}/playlistItems?part=snippet`, JSON.stringify({ snippet: { playlistId, resourceId: { kind: 'youtube#video', videoId } } }))
+          plError(null)
+          return true
+        } catch (e) {
+          // Saxlanmış pleylist silinib → id unudulur və yenidən yaradılır (bir dəfə)
+          if (n === 0 && e && (e.status === 404 || e.code === 'playlistNotFound')) { const st = plState(); delete st.ids[key]; store.set('playlists', JSON.stringify(st), now()); continue }
+          throw e
+        }
+      }
+      return false
+    } catch (e) {
+      const code = String((e && e.code) || 'error').slice(0, 80)
+      plError(code)
+      if (once(`playlist:${nowAt(TZ, now()).dateKey}`)) log.warn(`YouTube: pleylistə əlavə olunmadı (${code}) — video yükləndi`)
+      return false
+    } finally { store.del('pl_lock') }
+  }
+  /** Yükləmə uğurlu olandan sonra (xəta udulur). */
+  async function afterUpload(row, info, v) {
+    const channelId = v.snippet && typeof v.snippet.channelId === 'string' && /^[A-Za-z0-9_-]{10,40}$/.test(v.snippet.channelId) ? v.snippet.channelId : null
+    try {
+      if (row.slot === 'long') await setThumb(row.day, v.id, info)
+      const key = row.slot === 'long' ? (info && info.meta && info.meta.type === 'collection' ? 'collection' : 'story') : 'shorts'
+      await addToPlaylist(key, v.id, channelId)
+    } catch (e) { log.warn('YouTube: yükləmədən sonrakı addım —', e && (e.code || e.message)) }
   }
 
   async function run(row, info, meta, isAuto) {
@@ -275,6 +390,7 @@ function createYouTube(opts = {}) {
       store.post.finish.run('published', v.id, privacy, null, null, now(), row.id)
       if (v.snippet && typeof v.snippet.channelTitle === 'string') store.set('account', JSON.stringify({ name: v.snippet.channelTitle.slice(0, 100) }), now())
       log.log(`YouTube: ${row.day} ${row.slot} yükləndi (${privacy})`)
+      await afterUpload(row, info, v)
       return true
     } catch (e) {
       const kind = (e && e.kind) || 'fatal'
@@ -439,7 +555,11 @@ function createYouTube(opts = {}) {
       }
     }
     const a = auto()
+    const th = jsonState('thumbs'), pe = jsonState('playlists_err')
+    const connected = cfg.enabled && oauth.connected()
     return {
+      thumbs: { lastError: th ? th.lastError || null : null, day: th ? th.day || null : null },
+      playlists: { ok: connected && playlistsOk(), needsReconnect: connected && !playlistsOk(), lastError: pe ? pe.code || null : null },
       long, enabled: cfg.enabled, reason: cfg.reason, connected: cfg.enabled && oauth.connected(), account: jsonState('account'), authError: oauth.authError(),
       token: cfg.enabled ? oauth.tokenStatus() : null, redirectUri: cfg.enabled ? cfg.redirectUri : null, day, timezone: TZ, privacyOptions: PRIVACY,
       auto: a ? { privacy: a.privacy, at: a.at } : null, items, films, posts: store.post.recent.all(21),
@@ -495,4 +615,4 @@ function createYouTube(opts = {}) {
   }
 }
 
-module.exports = { createYouTube, parseConfig, textFrom, validTitle, validDescription, SCOPES, PRIVACY, DEFAULT_TIMES, DEFAULT_LONG_TIME, LONG_MAX_BYTES }
+module.exports = { createYouTube, parseConfig, textFrom, validTitle, validDescription, SCOPES, PLAYLIST_SCOPE, PLAYLISTS, PRIVACY, DEFAULT_TIMES, DEFAULT_LONG_TIME, LONG_MAX_BYTES }

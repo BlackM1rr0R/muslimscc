@@ -22,6 +22,7 @@ const T = {
     reasons: { disabled: 'Serverdə açılmayıb', missing_credentials: 'Tətbiq açarları yoxdur', bad_format: 'Tətbiq açarı yararsızdır' }, guide: 'Qoşulma addımları:',
     connect: 'Hesabı qoş', reconnect: 'Yenidən qoş', disconnect: 'Hesabı ayır', disconnectAsk: 'Hesab ayrılsın?', yes: 'Bəli', cancel: 'Ləğv et',
     authError: 'Giriş qəbul edilmədi — hesabı yenidən qoşun.', scopeMissing: 'Lazımi icazə verilməyib — yenidən qoşun və bütün icazələri təsdiqləyin.',
+    playlistsReconnect: 'Pleylistləri açmaq üçün YouTube-u yenidən qoşun (sonra avtomatik yükləməni yenidən açın).',
     results: { connected: 'Hesab qoşuldu.', denied: 'İcazə verilmədi.', scope_missing: 'Qoşuldu, amma lazımi icazə verilmədi — yenidən qoşun.', bad_state: 'Qoşulma vaxtı keçib və ya başqa brauzerdə açılıb — yenidən cəhd edin.', error: 'Qoşulma alınmadı.' },
     kinds: { hadith: 'Hədis', dua: 'Dua', name: 'Allahın adı', ayah: 'Quran ayələri' }, missing: 'Bu gün üçün hələ hazır deyil.', none: 'hələ paylaşılmayıb',
     st: { claimed: 'Gedir', retry: 'Təkrar gözləyir', published: 'Paylaşılıb', failed: 'Alınmadı', unknown: 'Nəticə məlum deyil — təkrar etməzdən əvvəl hesabda yoxlayın' },
@@ -39,6 +40,7 @@ const T = {
     reasons: { disabled: 'Not turned on on the server', missing_credentials: 'The app keys are missing', bad_format: 'The app key is invalid' }, guide: 'Setup steps:',
     connect: 'Connect account', reconnect: 'Reconnect', disconnect: 'Disconnect account', disconnectAsk: 'Disconnect the account?', yes: 'Yes', cancel: 'Cancel',
     authError: 'The sign-in was rejected — connect the account again.', scopeMissing: 'A required permission was not granted — reconnect and approve all permissions.',
+    playlistsReconnect: 'Reconnect YouTube to enable playlists (then turn automatic upload back on).',
     results: { connected: 'The account is connected.', denied: 'Access was not granted.', scope_missing: 'Connected, but a required permission was not granted — reconnect.', bad_state: 'The connection expired or was opened in another browser — please try again.', error: 'The connection failed.' },
     kinds: { hadith: 'Hadith', dua: 'Dua', name: 'Name of Allah', ayah: 'Quran verses' }, missing: 'Not ready for today yet.', none: 'not shared yet',
     st: { claimed: 'In progress', retry: 'Waiting to retry', published: 'Shared', failed: 'Failed', unknown: 'The result is unknown — check the account before trying again' },
@@ -56,6 +58,7 @@ const T = {
     reasons: { disabled: 'Не включено на сервере', missing_credentials: 'Нет ключей приложения', bad_format: 'Неверный ключ приложения' }, guide: 'Шаги подключения:',
     connect: 'Подключить аккаунт', reconnect: 'Подключить заново', disconnect: 'Отключить аккаунт', disconnectAsk: 'Отключить аккаунт?', yes: 'Да', cancel: 'Отмена',
     authError: 'Вход отклонён — подключите аккаунт заново.', scopeMissing: 'Не выдано нужное разрешение — подключите заново и подтвердите все разрешения.',
+    playlistsReconnect: 'Переподключите YouTube, чтобы включить плейлисты (затем снова включите автозагрузку).',
     results: { connected: 'Аккаунт подключён.', denied: 'Доступ не предоставлен.', scope_missing: 'Подключено, но нужное разрешение не выдано — подключите заново.', bad_state: 'Время подключения истекло или оно открыто в другом браузере — попробуйте ещё раз.', error: 'Подключиться не удалось.' },
     kinds: { hadith: 'Хадис', dua: 'Дуа', name: 'Имя Аллаха', ayah: 'Аяты Корана' }, missing: 'На сегодня ещё не готово.', none: 'ещё не опубликовано',
     st: { claimed: 'Отправляется', retry: 'Ждёт повтора', published: 'Опубликовано', failed: 'Не удалось', unknown: 'Результат неизвестен — проверьте аккаунт, прежде чем повторять' },
@@ -73,6 +76,7 @@ const T = {
     reasons: { disabled: 'غير مفعّل على الخادم', missing_credentials: 'مفاتيح التطبيق غير موجودة', bad_format: 'مفتاح التطبيق غير صالح' }, guide: 'خطوات الربط:',
     connect: 'ربط الحساب', reconnect: 'إعادة الربط', disconnect: 'فصل الحساب', disconnectAsk: 'هل تريد فصل الحساب؟', yes: 'نعم', cancel: 'إلغاء',
     authError: 'رُفض تسجيل الدخول — أعد ربط الحساب.', scopeMissing: 'لم يُمنح إذن مطلوب — أعد الربط ووافق على كل الأذونات.',
+    playlistsReconnect: 'أعد ربط YouTube لتفعيل قوائم التشغيل (ثم أعد تشغيل الرفع التلقائي).',
     results: { connected: 'تم ربط الحساب.', denied: 'لم يُمنح الإذن.', scope_missing: 'تم الربط، لكن لم يُمنح إذن مطلوب — أعد الربط.', bad_state: 'انتهت مدة الربط أو فُتح في متصفح آخر — حاول مرة أخرى.', error: 'تعذّر الربط.' },
     kinds: { hadith: 'حديث', dua: 'دعاء', name: 'اسم من أسماء الله', ayah: 'آيات من القرآن' }, missing: 'غير جاهز لهذا اليوم بعد.', none: 'لم يُنشر بعد',
     st: { claimed: 'جارٍ الإرسال', retry: 'بانتظار إعادة المحاولة', published: 'نُشر', failed: 'لم ينجح', unknown: 'النتيجة غير معروفة — تحقق من الحساب قبل إعادة المحاولة' },
@@ -90,6 +94,7 @@ const T = {
     reasons: { disabled: 'Sunucuda açılmamış', missing_credentials: 'Uygulama anahtarları yok', bad_format: 'Uygulama anahtarı geçersiz' }, guide: 'Bağlantı adımları:',
     connect: 'Hesabı bağla', reconnect: 'Yeniden bağla', disconnect: 'Hesabın bağlantısını kes', disconnectAsk: 'Hesabın bağlantısı kesilsin mi?', yes: 'Evet', cancel: 'İptal',
     authError: 'Giriş reddedildi — hesabı yeniden bağlayın.', scopeMissing: 'Gerekli izin verilmedi — yeniden bağlayın ve tüm izinleri onaylayın.',
+    playlistsReconnect: 'Oynatma listelerini etkinleştirmek için YouTube’u yeniden bağlayın (sonra otomatik yüklemeyi yeniden açın).',
     results: { connected: 'Hesap bağlandı.', denied: 'İzin verilmedi.', scope_missing: 'Bağlandı ama gerekli izin verilmedi — yeniden bağlayın.', bad_state: 'Bağlantının süresi doldu veya başka bir tarayıcıda açıldı — tekrar deneyin.', error: 'Bağlantı kurulamadı.' },
     kinds: { hadith: 'Hadis', dua: 'Dua', name: 'Allah’ın ismi', ayah: 'Kur’an ayetleri' }, missing: 'Bugün için henüz hazır değil.', none: 'henüz paylaşılmadı',
     st: { claimed: 'Gönderiliyor', retry: 'Tekrar bekliyor', published: 'Paylaşıldı', failed: 'Başarısız', unknown: 'Sonuç bilinmiyor — tekrar denemeden önce hesabı kontrol edin' },
@@ -209,6 +214,7 @@ function YouTube({ l, superAdmin, result }) {
       {failed && <AdminAlert>{l.loadErr}</AdminAlert>}
       {!data && !failed && <AdminEmpty icon="play" busy>{l.loading}</AdminEmpty>}
       {data && <Head l={l} ns="youtube" name="YouTube" doc="docs/YOUTUBE.md" icon="play" data={data} result={result} superAdmin={superAdmin} accountName={data.account && data.account.name} onChange={load} />}
+      {live && data.playlists && data.playlists.needsReconnect && <p className="rt-note" data-testid="sp-yt-playlists-reconnect">{l.playlistsReconnect}</p>}
       {live && superAdmin && (
         <>
           <h3 className="ig-caption-title">{l.auto}</h3>

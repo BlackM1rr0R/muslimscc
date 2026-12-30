@@ -32,6 +32,7 @@
 #   longfilm-meta <TARİX> <id>  stdin (JSON, ≤ 32 KB) → /data/ig-cards/<TARİX>-long-<id>.json (günlük uzun film yan-faylı;
 #                            server FILMS.parseLongMeta ilə yoxlayır)
 #   longfilm <TARİX> <id>    stdin (MP4, ≤ 100 MB) → /data/ig-cards/<TARİX>-long-<id>.mp4 (server/longfilm-queue.js id-si)
+#   longfilm-thumb <TARİX> <id>  stdin (JPEG, 1 KB – 2 MB, FF D8 FF) → /data/ig-cards/<TARİX>-long-<id>.jpg (YouTube kadr şəkli)
 # TAG: 7-40 simvollu git hash (yalnız [0-9a-f]) — yol hücumu mümkün deyil. SRC: 40 simvollu git hash.
 # ═══════════════════════════════════════════════════════
 set -eu
@@ -154,9 +155,10 @@ case "$CMD" in
     logger -t ci-gate "$CMD $DATE $ID $SIZE"
     echo "$CMD yazıldı: $BASE.$EXT ($SIZE bayt)"
     ;;
-  longfilm|longfilm-meta)
+  longfilm|longfilm-meta|longfilm-thumb)
     # GÜNLÜK UZUN FİLM (.github/workflows/longfilm.yml → server/youtube.js, 16:9 adi video). film blokunun eynisi:
-    # /data/ig-cards/<tarix>-long-<id>.{mp4,json} (atomik mv). Server təsviri YALNIZ yan-fayldan qurur (FILMS.parseLongMeta).
+    # /data/ig-cards/<tarix>-long-<id>.{mp4,json,jpg} (atomik mv). Server təsviri YALNIZ yan-fayldan qurur (FILMS.parseLongMeta).
+    # jpg — YouTube kadr şəkli (thumbnails.set), istəyə bağlı.
     DATE="$TAG"; ID="$NAME"
     echo "$DATE" | grep -Eq '^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' || deny
     echo "$ID" | grep -Eq '^[a-z][a-z0-9-]{1,23}$' || deny
@@ -168,6 +170,11 @@ case "$CMD" in
       [ "$SIZE" -ge 2 ] && [ "$SIZE" -le 32768 ] || { echo "yan-fayl ölçüsü yararsızdır: $SIZE" >&2; exit 1; }
       [ "$(dd if="$TMP" bs=1 count=1 2>/dev/null)" = '{' ] || { echo "JSON deyil" >&2; exit 1; }
       EXT=json
+    elif [ "$CMD" = longfilm-thumb ]; then
+      head -c 2097153 > "$TMP"; SIZE=$(wc -c < "$TMP")
+      [ "$SIZE" -ge 1024 ] && [ "$SIZE" -le 2097152 ] || { echo "şəkil ölçüsü yararsızdır: $SIZE" >&2; exit 1; }
+      [ "$(od -An -tx1 -N3 "$TMP" | tr -d ' \n')" = ffd8ff ] || { echo "JPEG deyil" >&2; exit 1; }
+      EXT=jpg
     else
       head -c 104857601 > "$TMP"; SIZE=$(wc -c < "$TMP")
       [ "$SIZE" -ge 10240 ] && [ "$SIZE" -le 104857600 ] || { echo "ölçü yararsızdır: $SIZE" >&2; exit 1; }

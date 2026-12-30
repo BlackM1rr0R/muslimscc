@@ -80,7 +80,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const FILM_MP4_RE = /^(\d{4}-\d{2}-\d{2})-film-[a-z][a-z0-9-]{1,23}\.mp4$/
 const FILM_META_RE = /^(\d{4}-\d{2}-\d{2})-film-[a-z][a-z0-9-]{1,23}\.json$/
 // Günlük uzun film (YouTube, server/youtube.js) — ≤ 100 MB; eyni qısa saxlama
-const LONG_MP4_RE = /^(\d{4}-\d{2}-\d{2})-long-[a-z][a-z0-9-]{1,23}\.(?:mp4|json)$/
+const LONG_MP4_RE = /^(\d{4}-\d{2}-\d{2})-long-[a-z][a-z0-9-]{1,23}\.(?:mp4|json|jpg)$/   // + kadr şəkli (longfilm-thumb), eyni TTL
 const FILM_TTL_MS = 2 * 864e5          // 3 film/gün × 15 MB — yalnız bu gün + dünən saxlanır
 
 const SAHIH = { az: 'Səhih', en: 'Sahih', ru: 'Сахих', ar: 'صحيح', tr: 'Sahih' }

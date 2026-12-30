@@ -91,3 +91,19 @@ yalnız onları yükləyin: `YOUTUBE_TIMES=10:00,15:00,off`.
 ## Yalnız animasiyalı filmlər (2026-12-26-dan)
 
 Sahibin qərarı ilə köhnə gündəlik postlar dayandırılıb: paylaşılan yalnız `server/films.js`-dəki filmlərdir (`.github/workflows/film.yml`, `scripts/film`). Instagram 18:00 və YouTube avtomatik, TikTok paneldən əl ilə. Yeni film: MP4 (≤ 15 MB) `films` buraxılışına, qeyd `FILMS`-ə öz günü ilə. Geri qaytarmaq: `api.env`-də və repo dəyişənlərində `SOCIAL_FILMS_ONLY=0`.
+
+## Kanal cilası: kadr şəkli, fəsillər, pleylistlər (2026-12-30)
+
+- **Kadr şəkli (uzun film):** `longfilm-render.yml` concat işi filmin ~55%-dəki kadrından `scripts/film/thumb.mjs` (+ `thumb.html`)
+  ilə 1280×720 JPEG (≤ 2 MB) qurur: sol tərəfdə tünd keçid, yan-faylın başlığı (" — Quran s:a" kiçik ikinci sətirdə), pirinc /
+  perqament vurğu, "muslims.cc". Yeni dini mətn yoxdur. `longfilm.yml` onu `ci-gate longfilm-thumb <gün> <id>` ilə
+  `/data/ig-cards/<gün>-long-<id>.jpg`-ə yazır (uzun film faylları ilə eyni TTL). Server uzun video yükləndikdən sonra
+  `thumbnails.set` çağırır (youtube.upload scope-u kifayətdir). Xüsusi kadr şəkli üçün **kanal telefonla təsdiqlənməlidir**
+  (https://www.youtube.com/verify); yoxsa 403 — video yenə yüklənir, xəta gündə bir dəfə loglanır və statusda `thumbs.lastError`.
+- **Fəsillər:** render planı yan-fayla `chapters: [{ t, label }]` yazır (sabit ingiliscə adlar + istinad). Server ≥ 3 fəsil,
+  ilki 0:00, hər biri ≥ 10 s olanda təsvirin başlıqdan sonrakı abzasına "0:00 Introduction" sətirlərini qoyur (≤ 5000 bayt).
+- **Pleylistlər:** qoşulmada əlavə (istəyə bağlı) `https://www.googleapis.com/auth/youtube` icazəsi istənir. Yükləmə yalnız
+  `youtube.upload` ilə də işləyir; əlavə icazə varsa 3 public pleylist ("Seerah & Battle Maps", "Quran Themes",
+  "Daily Ayah Shorts") bir dəfə yaradılır (eyni adlı varsa o götürülür) və hər yükləmə uyğun pleylistə əlavə olunur
+  (playlistItems.insert, 50 vahid). Köhnə token-lə panel "Reconnect YouTube to enable playlists" göstərir. Yenidən qoşulma
+  avtomatik yükləmə razılığını sıfırlayır — qoşulandan sonra "Hər gün avtomatik"-i yenidən açın.

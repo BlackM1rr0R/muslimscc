@@ -4,6 +4,7 @@
 # Video "films" buraxılışında hazırdır (longfilm-render.yml). Bu iş ci-gate.sh ilə serverə yazır:
 #   longfilm-meta <gün> <id>  (stdin = JSON) → /data/ig-cards/<gün>-long-<id>.json  (yoxlanmış mətn)
 #   longfilm <gün> <id>       (stdin = MP4)  → /data/ig-cards/<gün>-long-<id>.mp4   (≤ 100 MB)
+#   longfilm-thumb <gün> <id> (stdin = JPEG) → /data/ig-cards/<gün>-long-<id>.jpg   (≤ 2 MB, istəyə bağlı — YouTube kadr şəkli)
 # server/youtube.js "long" slotunda (YOUTUBE_LONG_TIME, default 20:00 Baku) adi video kimi (Short deyil) paylaşır.
 # Default SÖNÜLÜ: repo dəyişəni SOCIAL_DAILY_LONGFILM=1 lazımdır. Yeni sirr yoxdur (deploy ilə eyni).
 # ═══════════════════════════════════════════════════════
@@ -83,6 +84,11 @@ jobs:
           gh release download films --pattern "$MP4" --output long.mp4 || { echo "::error::$MP4 buraxılışda yoxdur"; exit 1; }
           gh release download films --pattern "$META" --output long.json || { echo "::error::$META buraxılışda yoxdur"; exit 1; }
           S=$(stat -c %s long.mp4); [ "$S" -le 104857600 ] || { echo "::error::$MP4 100 MB-dan böyük ($S)"; exit 1; }
+          # Kadr şəkli istəyə bağlıdır: yoxdursa / yazılmasa video yenə gedir (köhnə ci-gate "longfilm-thumb"-u tanımır → xəbərdarlıq)
+          rm -f long.jpg
+          if gh release download films --pattern "$D-long-$ID.jpg" --output long.jpg 2>/dev/null && [ "$(stat -c %s long.jpg)" -le 2097152 ]; then
+            ssh prod "longfilm-thumb $D $ID" < long.jpg && echo "✓ kadr şəkli serverdə" || echo "::warning::kadr şəkli serverə yazılmadı"
+          else echo "kadr şəkli buraxılışda yoxdur — atlanır"; fi
           for i in 1 2 3; do
             if ssh prod "longfilm-meta $D $ID" < long.json && ssh prod "longfilm $D $ID" < long.mp4; then echo "✓ serverdə: $ID ($S bayt)"; exit 0; fi
             echo "cəhd $i alınmadı — 60 s sonra"; sleep 60
@@ -91,4 +97,4 @@ jobs:
 
       - name: Təmizlə
         if: always()
-        run: rm -f ~/.ssh/deploy long.mp4 long.json
+        run: rm -f ~/.ssh/deploy long.mp4 long.json long.jpg

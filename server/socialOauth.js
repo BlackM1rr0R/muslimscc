@@ -103,7 +103,7 @@ function openStore(raw, ns) {
     claim: raw.prepare('INSERT OR IGNORE INTO social_state (k, v, at) VALUES (?, ?, ?)'),
     del: raw.prepare('DELETE FROM social_state WHERE k = ?'),
     delOld: raw.prepare('DELETE FROM social_state WHERE k = ? AND at < ?'),
-    purge: raw.prepare('DELETE FROM social_state WHERE at < ? AND (k LIKE ? OR k LIKE ?)'),
+    purge: raw.prepare('DELETE FROM social_state WHERE at < ? AND (k LIKE ? OR k LIKE ? OR k LIKE ?)'),
   }
   const k = (x) => `${ns}:${x}`
   const post = {
@@ -125,13 +125,15 @@ function openStore(raw, ns) {
     del: (x) => p.del.run(k(x)),
     delOld: (x, at) => p.delOld.run(k(x), at),
     post,
-    purge: (t) => post.purge.run(t - ROW_TTL_MS).changes + p.purge.run(t - 3 * 864e5, `${ns}:oauth:%`, `${ns}:missing:%`).changes,
+    purge: (t) => post.purge.run(t - ROW_TTL_MS).changes + p.purge.run(t - 3 * 864e5, `${ns}:oauth:%`, `${ns}:missing:%`, `${ns}:once:%`).changes,
   }
 }
 
 /**
- * OAuth müştərisi. o: { ns, label, store, clientId, clientSecret, redirectUri, scopes: string[], scopeSep?, authorizeUrl, authorizeParams?,
+ * OAuth müştərisi. o: { ns, label, store, clientId, clientSecret, redirectUri, scopes: string[], optionalScopes?: string[], scopeSep?, authorizeUrl, authorizeParams?,
  *   tokenUrl, tokenExtra?, basicAuth? (client_id:secret Basic başlıqda), revokeUrl?, fetchImpl, now, sleep, log }
+ * optionalScopes: qoşulmada ƏLAVƏ istənir, amma scopeOk YALNIZ `scopes`-u yoxlayır (köhnə token-lər işləməyə davam edir);
+ * əlavə imkan hasScope(s) ilə yoxlanır.
  */
 function createOauth(o) {
   const { ns, label, store, clientId, clientSecret, scopes, fetchImpl, now, sleep, log } = o
@@ -180,10 +182,9 @@ function createOauth(o) {
     store.set('token', seal(ns, clientSecret, rec), t)
     return rec
   }
-  const scopeOk = (rec) => {
-    const got = String((rec && rec.scope) || '').split(/[\s,]+/)
-    return Boolean(rec) && scopes.every((s) => got.includes(s))
-  }
+  const granted = (rec) => String((rec && rec.scope) || '').split(/[\s,]+/)
+  const scopeOk = (rec) => Boolean(rec) && scopes.every((s) => granted(rec).includes(s))
+  const optional = Array.isArray(o.optionalScopes) ? o.optionalScopes.filter((s) => typeof s === 'string' && s && !scopes.includes(s)) : []
 
   async function refresh(force = false) {
     const rec = record()
@@ -232,7 +233,7 @@ function createOauth(o) {
     store.set(nonceKey(nonce), id, now())
     const u = new URL(o.authorizeUrl)
     const q = {
-      client_id: clientId, redirect_uri: o.redirectUri, response_type: 'code', scope: scopes.join(o.scopeSep || ' '),
+      client_id: clientId, redirect_uri: o.redirectUri, response_type: 'code', scope: [...scopes, ...optional].join(o.scopeSep || ' '),
       state: signState(ns, clientSecret, nonce, now() + STATE_TTL_MS, id), ...(o.authorizeParams || {}),
     }
     for (const [key, v] of Object.entries(q)) u.searchParams.set(key, v)
@@ -288,7 +289,9 @@ function createOauth(o) {
     const rec = record()
     return rec ? { scopeOk: scopeOk(rec), refreshedAt: rec.at, refreshExpiresAt: rec.rExp } : null
   }
-  return { cookie, record, connected: () => Boolean(record()), authError, authed, connectUrl, handleCallback, disconnect, keepAlive, tokenStatus }
+  /** Token-də bu icazə varmı (məs. əlavə youtube scope-u — pleylistlər üçün) */
+  const hasScope = (s) => { const rec = record(); return Boolean(rec) && granted(rec).includes(s) }
+  return { cookie, record, connected: () => Boolean(record()), authError, authed, connectUrl, handleCallback, disconnect, keepAlive, tokenStatus, hasScope }
 }
 
 /** Admin marşrutları üçün ortaq yoxlamalar (instagram.js / tiktok.js ilə eyni qayda). */

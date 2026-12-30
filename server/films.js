@@ -89,6 +89,32 @@ const longFileBase = (day, id) => `${day}-long-${id}`
 const longForDay = (day) => { const e = LONG.forDay(day); return e ? { id: e.id, type: e.kind, ref: refOf(e.items[0]), title: e.title, link: e.link } : null }
 
 const str = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '').slice(0, max + 1)
+// Fəsil (chapter) adı: render planının SABİT ingiliscə sözləri + istinad ("Recitation — Quran 3:121-126",
+// "Hadith — Sahih al-Bukhari 3957") — sadə mətn, ≤ 60 simvol, dini mətn YOX.
+const CHAPTER_LABEL_RE = /^[A-Za-z0-9][A-Za-z0-9 :.,'()&\u2014-]{0,59}$/
+const CHAPTERS_MAX = 20, CHAPTER_MIN_GAP_S = 10
+/** chapters: [{ t, label }] → yoxlanmış massiv | null (yararsızdırsa fəsillər sadəcə atılır — video yenə gedir). */
+function parseChapters(v, durationS) {
+  if (!Array.isArray(v) || v.length < 1 || v.length > CHAPTERS_MAX) return null
+  const out = []
+  for (const c of v) {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return null
+    const t = c.t, label = typeof c.label === 'string' ? c.label.replace(/\s+/g, ' ').trim() : ''
+    if (!Number.isFinite(t) || t < 0 || !CHAPTER_LABEL_RE.test(label)) return null
+    const ts = Math.floor(t)
+    if (out.length === 0 ? ts !== 0 : ts - out[out.length - 1].t < CHAPTER_MIN_GAP_S) return null
+    if (ts > durationS - CHAPTER_MIN_GAP_S && out.length) return null
+    out.push({ t: ts, label })
+  }
+  return out
+}
+const clock = (s) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}` }
+/** YouTube fəsil siyahısı ("0:00 Introduction" sətirləri) | null. YouTube qaydası: ≥ 3 fəsil, ilki 0:00, hər biri ≥ 10 s. */
+function chapterLines(m) {
+  const ch = m && Array.isArray(m.chapters) ? m.chapters : null
+  if (!ch || ch.length < 3 || ch[0].t !== 0) return null
+  return ch.map((c) => `${clock(c.t)} ${c.label}`).join('\n')
+}
 /**
  * Uzun film yan-faylı → yoxlanmış meta | null. Sərt: hər elementin tərcüməsi və təfsiri boş ola bilməz, hədlər var;
  * hekayə (story) — 1 element, kolleksiya (collection) — 2–8 element.
@@ -115,7 +141,8 @@ function parseLongMeta(raw) {
     items.push({ ref, verse, tafsir, tafsirRef })
   }
   if (items.reduce((n, x) => n + x.verse.length + x.tafsir.length, 0) > 12000) return null
-  return { kind: 'long', type, id, title, items, hadith: hadith || null, hadithRef: hadithRef || null, link, durationS: Math.round(durationS), audio: 'alafasy', tags: LONG_TAGS.slice() }
+  const chapters = o.chapters == null ? null : parseChapters(o.chapters, durationS)
+  return { kind: 'long', type, id, title, items, hadith: hadith || null, hadithRef: hadithRef || null, link, durationS: Math.round(durationS), audio: 'alafasy', tags: LONG_TAGS.slice(), chapters }
 }
 /**
  * YouTube təsviri variantları (ən doludan ən qısaya; youtube.js ≤ 5000 baytlıq ilkini seçir). Dini mətn KƏSİLMİR:
@@ -129,4 +156,4 @@ function longDescriptions(m, origin = 'https://muslims.cc') {
   return [[1, 1, 1], [1, 1, 0], [1, 0, 0], [0, 0, 0]].map(([v, t, h]) => [m.title, verse(v), taf(t), had(h), ...tail].filter(Boolean).join('\n\n'))
 }
 
-module.exports = { FILMS, isOn, byRef, forDay, until, caption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS, LONG, LONG_TAGS, longFileBase, longForDay, parseLongMeta, longDescriptions }
+module.exports = { FILMS, isOn, byRef, forDay, until, caption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS, LONG, LONG_TAGS, longFileBase, longForDay, parseLongMeta, longDescriptions, parseChapters, chapterLines }
