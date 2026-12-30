@@ -53,6 +53,8 @@ const PRIVACY = ['public', 'unlisted', 'private']
 const DEFAULT_TIMES = '10:00,15:00,20:00'      // hədis, dua / ad, Quran passajı (Asia/Baku)
 const TIMES_RE = /^\s*(off|([01]?\d|2[0-3]):[0-5]\d)\s*(,\s*(off|([01]?\d|2[0-3]):[0-5]\d)\s*){2}$/i
 // HİBRİD günlük filmlər (SOCIAL_DAILY_FILMS=1): 3 film Shorts kimi; IG-dən bir az sonra (eyni MP4 eyni dəqiqədə iki yerə getməsin)
+// Content ID iddialı səsi olan Short 60 s-dən uzundursa YouTube onu bloklayır → film Short-ları üçün hədd (+0.5 s kodlaşdırma payı)
+const SHORT_MAX_MS = 60500
 const DEFAULT_FILM_TIMES = ['09:30', '14:30', '19:30']
 function parseFilmTimes(raw, def = DEFAULT_FILM_TIMES) {
   const out = []
@@ -600,6 +602,12 @@ function createYouTube(opts = {}) {
           const info = media.filmInfo(t.dateKey, films[i].id)
           if (!info) {
             if (store.claim(`missing:${t.dateKey}:${slot}`, '1', now())) log.warn(`YouTube: ${t.dateKey} ${slot} (${films[i].id}) film faylı yoxdur — atlandı (.github/workflows/film.yml)`)
+            continue
+          }
+          // YouTube 60 s-dən uzun Short-u, içində müəllif hüququ iddiası olan səs (məs. Alafasy tilavəti, Content ID) varsa,
+          // BÜTÜN DÜNYADA bloklayır (2026-12-30: 17:1, 72 s). Ona görə YouTube-a yalnız ≤ 60 s Short gedir; IG / TikTok dəyişmir.
+          if (!(info.durationMs > 0) || info.durationMs > SHORT_MAX_MS) {
+            if (store.claim(`toolong:${t.dateKey}:${slot}`, '1', now())) log.warn(`YouTube: ${t.dateKey} ${slot} (${films[i].id}) ${Math.round(info.durationMs / 1000)} s > 60 s — Short bloklanmasın deyə atlandı`)
             continue
           }
           let text

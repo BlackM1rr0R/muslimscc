@@ -285,6 +285,13 @@ describe('youtube — SEO yükləmə + altyazı', () => {
     expect(s.captions.lastError).toBe('forbidden')
     expect(s.authError).toBe(null)
   })
+  it('60 s-dən uzun film Short-u YouTube-a yüklənmir (Content ID bloku)', async () => {
+    const f = google()
+    const m = mk({ fetchImpl: f, media: { filmInfo: (day, id) => { const meta = FILMS.parseFilmMeta(fs.readFileSync(path.join(dir, `${day}-film-${id}.json`), 'utf8')); return { kind: 'film', id, file: `${day}-film-${id}.mp4`, size: 20000, durationMs: 72730, meta } } } })
+    await connect(m); m.setAuto({ on: true, privacy: 'public' }); putShort(DAY, SHORT)
+    expect(await m.tick()).toBe(0)
+    expect(f.of('init')).toHaveLength(0)
+  })
   it('qoşulma URL-i youtube.force-ssl istəyir (youtube yox)', () => {
     const m = mk()
     expect(new URL(m._oauth.connectUrl('a1').url).searchParams.get('scope')).toBe(`${UP} ${FSSL}`)
