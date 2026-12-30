@@ -45,6 +45,26 @@ const QUEUE = require('./film-queue')
 const DAILY_TAGS = ['#Islam', '#Quran', '#Ayah', '#QuranRecitation', '#IslamicReminder']
 const FILM_ID_RE = /^[a-z][a-z0-9-]{1,23}$/
 const REF_RE = /^\d{1,3}:\d{1,3}(?:-\d{1,3})?$/
+// Altyazı cues (istəyə bağlı, scripts/film/films.mjs filmCues): ekrandakı sətirlərin ÖZÜ (tərcümə kartları + diktor parçaları)
+// başlanğıc / son saniyələri ilə. Yararsızdırsa yalnız cues atılır (null) — film yenə paylaşılır, sadəcə altyazı yüklənmir.
+const CUES_MAX = 400, CUE_TEXT_MAX = 300
+const CUE_BAD_RE = /[\u0000-\u001f\u007f<>]|-->/
+function parseCues(v, maxS) {
+  if (!Array.isArray(v) || v.length < 1 || v.length > CUES_MAX) return null
+  const out = []
+  let prev = 0
+  for (const c of v) {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return null
+    const s = c.s, e = c.e
+    const text = typeof c.text === 'string' ? c.text.replace(/\s+/g, ' ').trim() : ''
+    if (!Number.isFinite(s) || !Number.isFinite(e) || s < 0 || e <= s || s < prev || e > maxS) return null
+    if (!text || text.length > CUE_TEXT_MAX || CUE_BAD_RE.test(text)) return null
+    out.push({ s: Math.round(s * 1000) / 1000, e: Math.round(e * 1000) / 1000, text })
+    prev = s
+  }
+  return out
+}
+const SHORT_MAX_S = 180   // Shorts ≤ 3 dəq
 const refOf = (f) => `${f.s}:${f.ayahs[0]}${f.ayahs.length > 1 ? '-' + f.ayahs[f.ayahs.length - 1] : ''}`
 
 /** Serverdə film faylının adı (asset deyil — ci-gate bu adla yazır). */
@@ -73,7 +93,8 @@ function parseFilmMeta(raw) {
     && o.tags.every((t) => typeof t === 'string' && /^#[0-9A-Za-z_\u0400-\u04ff\u0600-\u06ff]{1,40}$/.test(t)) ? o.tags.slice() : DAILY_TAGS.slice()
   if (!id || !ref || !title || !verse || !tafsir || !link || !audio) return null
   if (title.length > 200 || verse.length > 1500 || tafsir.length > 1500 || tafsirRef.length > 200) return null
-  return { id, ref, title, verse, tafsir, tafsirRef: tafsirRef || `Tafsir Ibn Kathir (Abridged), ${ref}`, link, tags, coverMs, audio }
+  const cues = o.cues == null ? null : parseCues(o.cues, SHORT_MAX_S)
+  return { id, ref, title, verse, tafsir, tafsirRef: tafsirRef || `Tafsir Ibn Kathir (Abridged), ${ref}`, link, tags, coverMs, audio, cues }
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -142,7 +163,8 @@ function parseLongMeta(raw) {
   }
   if (items.reduce((n, x) => n + x.verse.length + x.tafsir.length, 0) > 12000) return null
   const chapters = o.chapters == null ? null : parseChapters(o.chapters, durationS)
-  return { kind: 'long', type, id, title, items, hadith: hadith || null, hadithRef: hadithRef || null, link, durationS: Math.round(durationS), audio: 'alafasy', tags: LONG_TAGS.slice(), chapters }
+  const cues = o.cues == null ? null : parseCues(o.cues, durationS + 1)
+  return { kind: 'long', type, id, title, items, hadith: hadith || null, hadithRef: hadithRef || null, link, durationS: Math.round(durationS), audio: 'alafasy', tags: LONG_TAGS.slice(), chapters, cues }
 }
 /**
  * YouTube təsviri variantları (ən doludan ən qısaya; youtube.js ≤ 5000 baytlıq ilkini seçir). Dini mətn KƏSİLMİR:
@@ -156,4 +178,4 @@ function longDescriptions(m, origin = 'https://muslims.cc') {
   return [[1, 1, 1], [1, 1, 0], [1, 0, 0], [0, 0, 0]].map(([v, t, h]) => [m.title, verse(v), taf(t), had(h), ...tail].filter(Boolean).join('\n\n'))
 }
 
-module.exports = { FILMS, isOn, byRef, forDay, until, caption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS, LONG, LONG_TAGS, longFileBase, longForDay, parseLongMeta, longDescriptions, parseChapters, chapterLines }
+module.exports = { FILMS, isOn, byRef, forDay, until, caption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS, LONG, LONG_TAGS, longFileBase, longForDay, parseLongMeta, longDescriptions, parseChapters, chapterLines, parseCues, CUES_MAX, CUE_TEXT_MAX }

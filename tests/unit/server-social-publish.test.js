@@ -95,7 +95,7 @@ describe('social — ortaq OAuth', () => {
     const { url, nonce } = m._oauth.connectUrl('a1')
     const u = new URL(url)
     expect(u.origin + u.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
-    expect(Object.fromEntries(u.searchParams)).toMatchObject({ scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube', access_type: 'offline', prompt: 'consent', redirect_uri: 'https://muslims.cc/api/youtube/callback' })
+    expect(Object.fromEntries(u.searchParams)).toMatchObject({ scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl', access_type: 'offline', prompt: 'consent', redirect_uri: 'https://muslims.cc/api/youtube/callback' })
     const args = { code: 'auth-code-1', state: u.searchParams.get('state'), error: '', cookieNonce: nonce }
     expect(await m._oauth.handleCallback(args)).toBe('connected')
     expect(await m._oauth.handleCallback(args)).toBe('bad_state')          // ikinci dəfə olmur

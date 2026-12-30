@@ -14,6 +14,7 @@
 'use strict'
 
 const fs = require('node:fs')
+const crypto = require('node:crypto')
 const path = require('node:path')
 const express = require('express')
 const { nowAt } = require('./telegramBot')
@@ -21,14 +22,23 @@ const { parseCookies } = require('./auth')
 const { parseTimes, SLOT_KEYS } = require('./tiktok')
 const { SocialError, redirectUriOf, openStore, createOauth, adminGuards, callbackRoute, connectRoute } = require('./socialOauth')
 const FILMS = require('./films')
+const SEO = require('./youtube-seo')
 
 const TZ = 'Asia/Baku'
 const NS = 'youtube'
 const UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos'
 const SCOPES = ['https://www.googleapis.com/auth/youtube.upload']
-// ƏLAVƏ (istəyə bağlı) icazə: pleylistlər (playlists.insert / playlistItems.insert). Qoşulmada istənir, amma yükləmə
-// YALNIZ youtube.upload ilə də işləyir (scopeOk dəyişməyib) — köhnə token-lə pleylist addımı sadəcə atlanır.
-const PLAYLIST_SCOPE = 'https://www.googleapis.com/auth/youtube'
+// ƏLAVƏ (istəyə bağlı) icazə: youtube.force-ssl — pleylistlər (playlists / playlistItems), altyazı (captions.insert) və
+// köhnə videoların SEO yenilənməsi (videos.update). Qoşulmada istənir, amma yükləmə YALNIZ youtube.upload ilə də işləyir
+// (scopeOk dəyişməyib) — köhnə token-lə bu addımlar sadəcə atlanır. Əvvəlki optional scope (youtube) pleylist / videos.update
+// üçün də qəbul olunur, amma captions.insert YALNIZ force-ssl ilə işləyir (2026-12-30).
+const MANAGE_SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl'
+const LEGACY_MANAGE_SCOPE = 'https://www.googleapis.com/auth/youtube'
+const PLAYLIST_SCOPE = MANAGE_SCOPE
+const CAPTION_URL = 'https://www.googleapis.com/upload/youtube/v3/captions'
+// Köhnə videoların SEO yenilənməsi (sahib panelden açır): videos.update = 50 vahid (+ videos.list 1). Gündəlik kvota 10 000:
+// 4 yükləmə × 1600 + 4 altyazı × 400 + pleylist / şəkil ≈ 8 250 → geri doldurmaya gündə ≤ 20 video (≈ 1 020 vahid) qalır.
+const BACKFILL_PER_DAY = 20
 const API = 'https://www.googleapis.com/youtube/v3'
 const THUMB_URL = 'https://www.googleapis.com/upload/youtube/v3/thumbnails/set'
 const THUMB_MAX_BYTES = 2 * 1024 * 1024
@@ -125,7 +135,7 @@ function createYouTube(opts = {}) {
     ns: NS, label: 'YouTube', store, clientId: cfg.clientId, clientSecret: cfg.clientSecret, redirectUri: cfg.redirectUri, scopes: SCOPES,
     authorizeUrl: 'https://accounts.google.com/o/oauth2/v2/auth', authorizeParams: { access_type: 'offline', prompt: 'consent' },
     tokenUrl: 'https://oauth2.googleapis.com/token', revokeUrl: 'https://oauth2.googleapis.com/revoke', fetchImpl, now, sleep, log,
-    optionalScopes: [PLAYLIST_SCOPE],
+    optionalScopes: [MANAGE_SCOPE],
   })
   // Film rejimində (server/films.js) — faylı hazır olan ən son filmin günü: kanal sonra qoşulsa da film bir dəfə yüklənir
   const mediaDay = (d) => (typeof media.mediaDay === 'function' ? media.mediaDay(d) : d)
@@ -151,14 +161,19 @@ function createYouTube(opts = {}) {
   const openSession = (total, meta) => oauth.authed(async (token) => {
     let r
     try {
-      r = await fetchImpl(`${UPLOAD_URL}?uploadType=resumable&part=snippet,status`, {
+      r = await fetchImpl(`${UPLOAD_URL}?uploadType=resumable&part=snippet,status${meta.localizations ? ',localizations' : ''}`, {
         method: 'POST', signal: AbortSignal.timeout(30000),
         headers: {
           Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8',
           'X-Upload-Content-Length': String(total), 'X-Upload-Content-Type': 'video/mp4',
         },
         body: JSON.stringify({
-          snippet: { title: meta.title, description: meta.description, categoryId: '27', defaultLanguage: 'en' },     // 27 — Education
+          snippet: {
+            title: meta.title, description: meta.description, categoryId: '27', defaultLanguage: 'en',     // 27 — Education
+            // Avtomatik film yükləmələri (server/youtube-seo.js): etiketlər + səs dili; əl ilə yükləmədə yoxdur
+            ...(Array.isArray(meta.tags) && meta.tags.length ? { tags: meta.tags } : {}), ...(meta.audioLang ? { defaultAudioLanguage: meta.audioLang } : {}),
+          },
+          ...(meta.localizations ? { localizations: meta.localizations } : {}),
           // Filmlərdə diktor sintetik səsdir → containsSyntheticMedia=true (YouTube açıqlama qaydası)
           status: { privacyStatus: meta.privacy, selfDeclaredMadeForKids: false, containsSyntheticMedia: Boolean(meta.synthetic) },
         }),
@@ -273,8 +288,31 @@ function createYouTube(opts = {}) {
     try { const ts = fs.statSync(path.join(media.cardDir, `${base}.jpg`)); if (ts.isFile() && ts.size >= 1024 && ts.size <= THUMB_MAX_BYTES) thumb = `${base}.jpg` } catch { /* */ }
     return { kind: 'long', id, file: `${base}.mp4`, size: st.size, durationMs: meta.durationS * 1000, meta, thumb }
   }
-  /** Başlıq + təsvir YALNIZ yan-fayldan (yoxlanmış mətn). Shorts DEYİL: #Shorts yoxdur, video 16:9-dur. → { title, description } | null */
+  const ORIGIN = String(publicOrigin).replace(/\/+$/, '')
+  const playlistUrl = (key) => { const id = plState().ids[key]; return /^[A-Za-z0-9_-]{10,64}$/.test(String(id || '')) ? `https://www.youtube.com/playlist?list=${id}` : null }
+  const plKeyOf = (meta) => (meta && meta.kind === 'long' ? (meta.type === 'collection' ? 'collection' : 'story') : 'shorts')
+  /**
+   * SEO şablonları (server/youtube-seo.js): başlıq, təsvir (qarmaq → mətn → mənbələr → keçidlər → heşteqlər), etiketlər,
+   * lokallaşdırılmış başlıqlar, altyazı cues. Yararsızdırsa → null (çağıran köhnə formula qayıdır).
+   */
+  function seoText(meta) {
+    let o = null
+    try { o = SEO.seoFor(meta, { origin: ORIGIN, playlistUrl: playlistUrl(plKeyOf(meta)), chapters: meta.kind === 'long' ? FILMS.chapterLines(meta) : null }) } catch { o = null }
+    if (!o) return null
+    const title = validTitle(o.title), description = validDescription(o.description)
+    if (!title || description == null) return null
+    const loc = o.localizations ? Object.fromEntries(Object.entries(o.localizations).filter(([, v]) => validTitle(v.title) && validDescription(v.description) != null)) : null
+    return { title, description, tags: o.tags, audioLang: o.audioLang, localizations: loc && Object.keys(loc).length ? loc : null, cues: o.cues }
+  }
+  /** Günlük film (Short) mətni: yan-fayl meta varsa SEO şablonu, yoxdursa köhnə caption → { title, description, … } */
+  function filmText(day, id, info) {
+    const seo = info && info.meta ? seoText(info.meta) : null
+    return seo || textFrom(media.captionForFilm(day, id).caption)
+  }
+  /** Başlıq + təsvir YALNIZ yan-fayldan (yoxlanmış mətn). Shorts DEYİL: #Shorts yoxdur, video 16:9-dur. → { title, description, … } | null */
   function longText(meta) {
+    const seo = seoText(meta)
+    if (seo) return seo
     const title = validTitle(meta.title)
     if (!title) return null
     // Fəsillər (chapters) varsa — başlıq abzasından sonra "0:00 Introduction" sətirləri; sığmırsa fəsilsiz variantlar
@@ -317,7 +355,31 @@ function createYouTube(opts = {}) {
     }
   }
 
-  const playlistsOk = () => cfg.enabled && oauth.hasScope(PLAYLIST_SCOPE)
+  const manageOk = () => cfg.enabled && (oauth.hasScope(MANAGE_SCOPE) || oauth.hasScope(LEGACY_MANAGE_SCOPE))
+  const playlistsOk = manageOk
+  const captionsOk = () => cfg.enabled && oauth.hasScope(MANAGE_SCOPE)
+  /**
+   * İngiliscə altyazı (captions.insert, multipart; 400 vahid): yan-faylın cues-larından SRT. Scope yoxdursa — atlanır;
+   * xəta yükləməni uğursuz saymır (statusda captions.lastError).
+   */
+  async function uploadCaptions(day, videoId, cues) {
+    if (!captionsOk() || !Array.isArray(cues) || !cues.length) return false
+    try {
+      const srt = SEO.toSrt(cues)
+      if (!srt) return false
+      const b = `mcc${crypto.randomBytes(12).toString('hex')}`
+      const head = JSON.stringify({ snippet: { videoId, language: 'en', name: 'English', isDraft: false } })
+      const body = Buffer.from(`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${head}\r\n--${b}\r\nContent-Type: application/octet-stream\r\n\r\n${srt}\r\n--${b}--\r\n`, 'utf8')
+      await apiCall('POST', `${CAPTION_URL}?uploadType=multipart&part=snippet`, body, { 'Content-Type': `multipart/related; boundary=${b}`, 'Content-Length': String(body.length) })
+      store.set('captions', JSON.stringify({ lastError: null, day, at: now() }), now())
+      return true
+    } catch (e) {
+      const code = String((e && e.code) || 'error').slice(0, 80)
+      store.set('captions', JSON.stringify({ lastError: code, day, at: now() }), now())
+      if (once(`captions:${day}`)) log.warn(`YouTube: ${day} altyazı yüklənmədi (${code}) — video yükləndi`)
+      return false
+    }
+  }
   const plState = () => { const p = jsonState('playlists'); return p && typeof p === 'object' && p.ids && typeof p.ids === 'object' ? p : { channelId: null, ids: {} } }
   const plError = (code) => store.set('playlists_err', JSON.stringify({ code: code ? String(code).slice(0, 80) : null, at: now() }), now())
   /** Pleylist id-si: saxlanmış → kanalda eyni adlı (təkrar yaranmasın) → yenisi (playlists.insert, public). */
@@ -376,6 +438,8 @@ function createYouTube(opts = {}) {
       if (row.slot === 'long') await setThumb(row.day, v.id, info)
       const key = row.slot === 'long' ? (info && info.meta && info.meta.type === 'collection' ? 'collection' : 'story') : 'shorts'
       await addToPlaylist(key, v.id, channelId)
+      await uploadCaptions(row.day, v.id, info && info.meta ? info.meta.cues : null)
+      if (info && info.meta) store.set(`seo:${row.id}`, 'new', now())          // yeni şablonla yükləndi → geri doldurma atlayır
     } catch (e) { log.warn('YouTube: yükləmədən sonrakı addım —', e && (e.code || e.message)) }
   }
 
@@ -410,6 +474,87 @@ function createYouTube(opts = {}) {
     if (!row) return null
     const took = isAuto ? store.post.retakeAuto.run(privacy, t, row.id, t) : store.post.retakeManual.run(privacy, t, row.id)
     return took.changes === 1 ? store.post.get.get(day, slot) : null
+  }
+
+  // ── Köhnə videoların SEO yenilənməsi (geri doldurma, sahib paneldən açır): yalnız yan-faylı hələ diskdə olan və başlığı
+  //    köhnə formulaya (və ya artıq yenisinə) uyğun gələn videolar — sahibin YouTube-da əl ilə dəyişdiyi başlıqlara toxunulmur. ──
+  const DB = db.raw || db
+  const bfRows = DB.prepare(`SELECT id, day, slot, ref FROM social_posts WHERE network = '${NS}' AND status = 'published' AND ref IS NOT NULL AND (slot = 'long' OR slot LIKE 'film-%') ORDER BY day DESC, id DESC LIMIT 500`)
+  const bfState = () => { const b = jsonState('seo_backfill'); return b && typeof b === 'object' ? b : null }
+  const bfSave = (b) => store.set('seo_backfill', JSON.stringify(b), now())
+  const BF_RUN = 5, BF_EVERY_MS = 10 * 60e3
+  /** Bu sətrin günündə diskdə qalan yan-fayllar (parse olunmuş). */
+  function metasFor(row) {
+    if (!/^20\d\d-\d\d-\d\d$/.test(String(row.day)) || !media || !media.cardDir) return []
+    const long = row.slot === 'long'
+    const re = new RegExp(`^${row.day}-${long ? 'long' : 'film'}-([a-z][a-z0-9-]{1,23})\\.json$`)
+    let names = []
+    try { names = fs.readdirSync(media.cardDir) } catch { return [] }
+    const out = []
+    for (const n of names) {
+      const m = re.exec(n); if (!m) continue
+      let meta = null
+      try { const raw = fs.readFileSync(path.join(media.cardDir, n), 'utf8'); meta = long ? FILMS.parseLongMeta(raw) : FILMS.parseFilmMeta(raw) } catch { meta = null }
+      if (meta && meta.id === m[1]) out.push(meta)
+    }
+    return out
+  }
+  const sameTags = (a, b) => JSON.stringify(a || []) === JSON.stringify(b || [])
+  async function seoBackfill() {
+    const st = bfState()
+    if (!cfg.enabled || !st || !st.on || st.done || !manageOk() || !oauth.connected() || oauth.authError()) return 0
+    const day = nowAt(TZ, now()).dateKey
+    if (st.pausedDay === day) return 0
+    const used = st.day === day ? Number(st.count) || 0 : 0
+    if (used >= BACKFILL_PER_DAY) return 0
+    store.delOld('bf_lock', now() - BF_EVERY_MS)
+    if (!store.claim('bf_lock', '1', now())) return 0                      // ən çox 10 dəqiqədə bir dəfə (və bir proses)
+    const b = { ...st, day, count: used, updated: Number(st.updated) || 0, skipped: Number(st.skipped) || 0 }
+    const mark = (row, v) => { store.set(`seo:${row.id}`, v, now()); if (v !== 'ok') b.skipped++ }
+    let n = 0
+    try {
+      const rows = bfRows.all().filter((r) => ID_RE.test(String(r.ref)) && !store.get(`seo:${r.id}`))
+      if (!rows.length) { b.done = true; b.lastError = null; return 0 }
+      const batch = rows.slice(0, Math.min(BF_RUN, BACKFILL_PER_DAY - used))
+      const list = await apiCall('GET', `${API}/videos?part=snippet&id=${batch.map((r) => r.ref).join(',')}&maxResults=50`)   // 1 vahid
+      const found = new Map((Array.isArray(list.items) ? list.items : []).filter((x) => x && x.snippet && typeof x.id === 'string').map((x) => [x.id, x.snippet]))
+      for (const row of batch) {
+        const cur = found.get(row.ref)
+        if (!cur) { mark(row, 'skip:gone'); continue }
+        const metas = metasFor(row)
+        const cands = metas.map((m) => ({ m, seo: seoText(m) })).filter((x) => x.seo && (cur.title === SEO.legacyTitle(x.m) || cur.title === x.seo.title))
+        if (cands.length !== 1) { mark(row, metas.length ? 'skip:title_changed' : 'skip:no_sidecar'); continue }
+        const { seo } = cands[0]
+        if (cur.title === seo.title && cur.description === seo.description && sameTags(cur.tags, seo.tags)) { mark(row, 'ok'); continue }
+        const body = {
+          id: row.ref,
+          snippet: { title: seo.title, description: seo.description, tags: seo.tags, categoryId: /^\d{1,3}$/.test(String(cur.categoryId || '')) ? cur.categoryId : '27', defaultLanguage: 'en', defaultAudioLanguage: seo.audioLang },
+          ...(seo.localizations ? { localizations: seo.localizations } : {}),
+        }
+        await apiCall('PUT', `${API}/videos?part=snippet${seo.localizations ? ',localizations' : ''}`, JSON.stringify(body))   // 50 vahid
+        mark(row, 'ok'); b.count++; b.updated++; n++
+        if (b.count >= BACKFILL_PER_DAY) break
+      }
+      b.lastError = null
+    } catch (e) {
+      const code = String((e && e.code) || 'error').slice(0, 80)
+      b.lastError = code
+      if (e && e.kind === 'limit') b.pausedDay = day                         // kvota bitdi → sabaha qədər
+      if (once(`seo_bf:${day}:${code}`)) log.warn(`YouTube: SEO yenilənməsi dayandı (${code})`)
+    } finally { bfSave(b) }
+    if (n) log.log(`YouTube: ${n} köhnə video yeni başlıq / təsvirlə yeniləndi`)
+    return n
+  }
+  /** Sahibin açarı: geri doldurmanı aç / söndür. */
+  function setSeoBackfill({ on, adminId } = {}) {
+    if (typeof on !== 'boolean') return { error: 'bad_param' }
+    if (!on) { const b = bfState(); if (b) bfSave({ ...b, on: false }); return { ok: true } }
+    const pre = precheck()
+    if (pre) return { error: pre }
+    if (!manageOk()) return { error: 'scope_missing' }
+    const b = bfState() || {}
+    bfSave({ ...b, on: true, done: false, pausedDay: null, by: String(adminId || '').slice(0, 40), at: now() })
+    return { ok: true }
   }
 
   let busy = false
@@ -458,7 +603,7 @@ function createYouTube(opts = {}) {
             continue
           }
           let text
-          try { text = textFrom(media.captionForFilm(t.dateKey, films[i].id).caption) } catch { continue }
+          try { text = filmText(t.dateKey, films[i].id, info) } catch { continue }
           const row = claim(t.dateKey, slot, 'film', a.privacy, true)
           if (row && await run(row, info, { ...text, privacy: a.privacy, synthetic: true }, true)) n++
         }
@@ -480,6 +625,8 @@ function createYouTube(opts = {}) {
           }
         }
       }
+      // Köhnə videoların SEO yenilənməsi — yükləmələrdən SONRA, kvota həddi ilə (yükləmə sayına daxil deyil)
+      if (!oauth.authError()) await seoBackfill()
     } catch (e) {
       log.error('YouTube tick:', e && (e.code || e.message))
     } finally { busy = false }
@@ -536,7 +683,7 @@ function createYouTube(opts = {}) {
         const info = media.filmInfo(dayNow, f.id)
         const row = store.post.get.get(dayNow, `film-${i}`)
         let text = { title: '', description: '' }
-        if (info) { try { text = textFrom(media.captionForFilm(dayNow, f.id).caption) } catch { /* */ } }
+        if (info) { try { const x = filmText(dayNow, f.id, info); text = { title: x.title, description: x.description } } catch { /* */ } }
         return {
           slot: `film-${i}`, time: cfg.filmTimes[i] || null, id: f.id, ref: f.ref, file: info ? info.file : null, durationMs: info ? info.durationMs : null, ...text,
           post: row ? { status: row.status, privacy: row.privacy, error: row.error, url: row.ref ? `https://www.youtube.com/shorts/${row.ref}` : null } : null,
@@ -555,11 +702,18 @@ function createYouTube(opts = {}) {
       }
     }
     const a = auto()
-    const th = jsonState('thumbs'), pe = jsonState('playlists_err')
+    const th = jsonState('thumbs'), pe = jsonState('playlists_err'), cp = jsonState('captions'), bf = bfState()
     const connected = cfg.enabled && oauth.connected()
+    const bfToday = bf && bf.day === dayNow ? Number(bf.count) || 0 : 0
     return {
       thumbs: { lastError: th ? th.lastError || null : null, day: th ? th.day || null : null },
       playlists: { ok: connected && playlistsOk(), needsReconnect: connected && !playlistsOk(), lastError: pe ? pe.code || null : null },
+      captions: { ok: connected && captionsOk(), needsReconnect: connected && !captionsOk(), lastError: cp ? cp.lastError || null : null, day: cp ? cp.day || null : null },
+      seoBackfill: {
+        on: Boolean(bf && bf.on), done: Boolean(bf && bf.done), today: bfToday, perDay: BACKFILL_PER_DAY,
+        updated: bf ? Number(bf.updated) || 0 : 0, skipped: bf ? Number(bf.skipped) || 0 : 0, lastError: bf ? bf.lastError || null : null,
+        needsReconnect: connected && !manageOk(),
+      },
       long, enabled: cfg.enabled, reason: cfg.reason, connected: cfg.enabled && oauth.connected(), account: jsonState('account'), authError: oauth.authError(),
       token: cfg.enabled ? oauth.tokenStatus() : null, redirectUri: cfg.enabled ? cfg.redirectUri : null, day, timezone: TZ, privacyOptions: PRIVACY,
       auto: a ? { privacy: a.privacy, at: a.at } : null, items, films, posts: store.post.recent.all(21),
@@ -573,7 +727,7 @@ function createYouTube(opts = {}) {
     const guards = adminGuards({ adminRoleOf, now })
     const { err, adminOnly, superOnly, allow, bodyOf } = guards
     const json = express.json({ limit: '16kb' })
-    const CONFLICT = ['disabled', 'not_connected', 'auth_error', 'already', 'video_missing']
+    const CONFLICT = ['disabled', 'not_connected', 'auth_error', 'already', 'video_missing', 'scope_missing']
     const fail = (res, code) => err(res, CONFLICT.includes(code) ? 409 : 400, code)
     connectRoute({ router: r, ns: NS, enabled: cfg.enabled, oauth, requireAdmin, guards })
     r.get('/admin/youtube', requireAdmin, adminOnly, async (req, res) => {
@@ -599,6 +753,14 @@ function createYouTube(opts = {}) {
       const out = setAuto({ on: b.on, privacy: b.privacy, adminId: req.adminUser.id })
       return out.error ? fail(res, out.error) : res.json(out)
     })
+    // Köhnə videoların SEO yenilənməsi (videos.update, gündə ≤ 20) — baş admin, açıq təsdiqlə
+    r.post('/admin/youtube/seo-backfill', requireAdmin, adminOnly, superOnly, json, (req, res) => {
+      const b = bodyOf(req)
+      if (b.confirm !== true) return err(res, 400, 'confirm_required')
+      if (!allow(`b:${req.adminUser.id}`, 12)) return err(res, 429, 'rate_limited')
+      const out = setSeoBackfill({ on: b.on, adminId: req.adminUser.id })
+      return out.error ? fail(res, out.error) : res.json(out)
+    })
     r.post('/admin/youtube/disconnect', requireAdmin, adminOnly, superOnly, json, async (req, res) => {
       if (bodyOf(req).confirm !== true) return err(res, 400, 'confirm_required')
       if (!cfg.enabled) return err(res, 409, 'disabled')
@@ -610,9 +772,9 @@ function createYouTube(opts = {}) {
   }
 
   return {
-    enabled: cfg.enabled, config: cfg, router, adminRouter, tick, status, uploadNow, setAuto, purge: () => store.purge(now()), longInfo,
+    enabled: cfg.enabled, config: cfg, router, adminRouter, tick, status, uploadNow, setAuto, setSeoBackfill, seoBackfill, purge: () => store.purge(now()), longInfo,
     keepAlive: () => (cfg.enabled ? oauth.keepAlive() : Promise.resolve(false)), _oauth: oauth, _store: store,
   }
 }
 
-module.exports = { createYouTube, parseConfig, textFrom, validTitle, validDescription, SCOPES, PLAYLIST_SCOPE, PLAYLISTS, PRIVACY, DEFAULT_TIMES, DEFAULT_LONG_TIME, LONG_MAX_BYTES }
+module.exports = { createYouTube, parseConfig, textFrom, validTitle, validDescription, SCOPES, PLAYLIST_SCOPE, MANAGE_SCOPE, LEGACY_MANAGE_SCOPE, BACKFILL_PER_DAY, PLAYLISTS, PRIVACY, DEFAULT_TIMES, DEFAULT_LONG_TIME, LONG_MAX_BYTES }

@@ -107,3 +107,44 @@ Sahibin qərarı ilə köhnə gündəlik postlar dayandırılıb: paylaşılan y
   "Daily Ayah Shorts") bir dəfə yaradılır (eyni adlı varsa o götürülür) və hər yükləmə uyğun pleylistə əlavə olunur
   (playlistItems.insert, 50 vahid). Köhnə token-lə panel "Reconnect YouTube to enable playlists" göstərir. Yenidən qoşulma
   avtomatik yükləmə razılığını sıfırlayır — qoşulandan sonra "Hər gün avtomatik"-i yenidən açın.
+
+## Axtarış görünməsi (SEO): başlıq, təsvir, etiketlər, altyazı (2026-12-30)
+
+Şablonlar bir yerdədir: `server/youtube-seo.js` (test: `tests/unit/server-youtube-seo.test.js`). Dini mətn yalnız yan-faylın
+yoxlanmış mətnidir; əlavə olunan sözlər sabit ingiliscə şablonlar, surə adları (Quran.com, `src/data/mushafIndex.js` ilə eyni)
+və hadisə adlarıdır (`src/data/seerah.js` ilə sözbəsöz eyni — test yoxlayır). AI / tərcümə yoxdur.
+
+- **Başlıq (≤ 100, açar söz əvvəldə):** xəritə Short-u `The Day of Badr | Quran 3:123 | Animated Seerah Map` (siyər hadisəsi
+  deyilsə `Animated Map`); uzun hekayə `The Day of Badr Explained | Quran 3:123-126 | Animated Map & Tafsir Ibn Kathir`;
+  kolleksiya `Patience in the Quran | 7 Ayahs with Tafsir Ibn Kathir`; 3D ayə Short-u `Surah Ar-Rum 30:50 | Quran Recitation & Translation`.
+  Sığmırsa sondakı hissələr atılır.
+- **Təsvir:** 1-ci sətir faktiki qarmaqdır (~150 simvol: "Animated map of the Battle of Badr (2 AH) with Quran 3:123 recited by
+  Mishary Rashid Alafasy, the Saheeh International translation and Tafsir Ibn Kathir."), sonra fəsillər (uzun), sözbəsöz ayə /
+  təfsir / hədis, mənbələr + "Narration: synthetic voice", saytın səhifəsi (`/en/seerah` — hadisə varsa, `/en/quran/<s>?a=<a>`),
+  pleylist keçidi (məlumdursa), sonda 3–5 heşteq (YouTube ilk 3-ü başlığın üstündə göstərir). ≤ 5000 bayt; sığmırsa sözbəsöz
+  mətn bütöv çıxarılır.
+- **snippet.tags** (cəmi ≤ 500, YouTube sayımı ilə): hadisə, surə, `Quran s:a`, yer adları (seerah.js), Tafsir Ibn Kathir,
+  Mishary Alafasy, Saheeh International və s. `defaultLanguage: en`, `defaultAudioLanguage: en` (diktor ingiliscə sintetik
+  səsdir), `categoryId: 27`. Əl ilə yükləmədə (panel) dəyişiklik yoxdur.
+- **Lokallaşdırılmış başlıqlar** (`part=…,localizations`): yalnız hekayə `STORY_EVENT` xəritəsində olanda (əmin olunanlar) —
+  az/ru/ar/tr başlıq = seerah.js hadisə adı + ` | Quran s:a` (başqa söz yoxdur); təsvir ingiliscə ilə eyni.
+- **Altyazı (ingiliscə SRT):** render yan-fayla `cues: [{ s, e, text }]` yazır (`scripts/film/films.mjs` `filmCues`/`withCues`:
+  Saheeh tərcümə kartları + diktor parçaları, ekrandakı mətnin özü, ≤ 300 simvolluq hissələr). Yan-fayl artıq kompakt JSON-dur;
+  ci-gate həddinə (film-meta 8 KB, longfilm-meta 32 KB) sığmırsa cue-lar birləşdirilir, yenə sığmırsa yazılmır. Server
+  `FILMS.parseCues` yoxlayır (≤ 400, artan, mətn ≤ 300, `<>`/`-->` yox; yararsızdırsa yalnız altyazı atılır) və yükləmədən
+  sonra `captions.insert` (multipart, 400 vahid) çağırır. Xəta yükləməni uğursuz saymır; statusda `captions.lastError`.
+- **İcazə:** əlavə (istəyə bağlı) scope indi `https://www.googleapis.com/auth/youtube.force-ssl`-dir (pleylist, altyazı,
+  videos.update). Yalnız `youtube.upload` ilə yükləmə əvvəlki kimi işləyir (`scopeOk`); əvvəlki `youtube` scope-u pleylist və
+  geri doldurma üçün qəbul olunur, altyazı üçün yox. Panel "Reconnect YouTube to enable subtitles…" göstərir.
+- **Köhnə videoların yenilənməsi (geri doldurma):** Admin → YouTube → "Titles and descriptions of older videos" →
+  `POST /api/admin/youtube/seo-backfill {confirm, on}` (superadmin, CSRF). Planlayıcı 10 dəqiqədə bir ≤ 5, gündə ≤ 20 video
+  (`videos.list` 1 + `videos.update` 50 vahid) yeniləyir — gündəlik 10 000 kvotadan 4 yükləmə (6 400) + 4 altyazı (1 600) +
+  pleylist / şəkil qalandan sonra. Yalnız yan-faylı diskdə olan və YouTube-dakı başlığı köhnə formulaya (və ya artıq yenisinə)
+  uyğun gələn videolar; sahibin əl ilə dəyişdiyi başlıqlara toxunulmur. `quotaExceeded` → sabaha qədər dayanır. Hamısı bitəndə `done`.
+
+| Marşrut | Rol | |
+|---|---|---|
+| `POST /api/admin/youtube/seo-backfill` `{confirm, on}` | superadmin | köhnə videoların SEO yenilənməsi |
+
+Instagram Reels və TikTok caption-ları üçün eyni qayda: `server/social-seo.js` (açar sözlü ilk sətir, mövzu heşteqləri sonda —
+IG 5–8, TikTok 3–5, spam heşteq yox — "Full tafsir: muslims.cc/en/quran/…" keçidi, ≤ 2200 simvol).

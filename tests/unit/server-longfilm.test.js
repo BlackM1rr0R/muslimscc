@@ -176,7 +176,8 @@ describe('youtube — günlük uzun film slotu', () => {
     expect(init).toHaveLength(1)
     const { snippet, status } = init[0].json
     expect(status).toEqual({ privacyStatus: 'public', selfDeclaredMadeForKids: false, containsSyntheticMedia: true })
-    expect(snippet.title).toBe(e.title.slice(0, 100))
+    expect(snippet.title).toBe(require('../../server/youtube-seo.js').seoFor(FILMS.parseLongMeta(JSON.parse(fs.readFileSync(path.join(dir, `${DAY}-long-${e.id}.json`), 'utf8')))).title)
+    expect(snippet.title.startsWith(e.title.split(' — ')[0])).toBe(true)
     expect(snippet.title + snippet.description).not.toMatch(/#shorts/i)
     expect(snippet.description).toMatch(/synthetic voice/)
     const s = await m.status()

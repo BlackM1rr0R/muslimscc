@@ -13,7 +13,7 @@ const L = require('../../server/longfilm-queue.js')
 const FILMS = require('../../server/films.js')
 const yt = require('../../server/youtube.js')
 
-const UP = 'https://www.googleapis.com/auth/youtube.upload', FULL = 'https://www.googleapis.com/auth/youtube'
+const UP = 'https://www.googleapis.com/auth/youtube.upload', FULL = 'https://www.googleapis.com/auth/youtube.force-ssl'
 const CH = [{ t: 0, label: 'Introduction' }, { t: 12, label: 'Recitation — Quran 3:123-126' }, { t: 40, label: 'Translation' }, { t: 70, label: 'Tafsir Ibn Kathir' }, { t: 150, label: 'Hadith — Sahih al-Bukhari 3957' }]
 const META = {
   kind: 'long', type: 'story', id: 'l3-123', title: 'The Day of Badr — Quran 3:123-126',
@@ -147,7 +147,7 @@ describe('youtube — kadr şəkli', () => {
     const desc = f.of('init')[0].json.snippet.description
     if (e.kind === 'story') {
       expect(desc).toContain('0:00 Introduction\n0:12 Recitation — Quran 3:123-126')
-      expect(desc.indexOf('0:00 Introduction')).toBeLessThan(desc.indexOf('Saheeh International'))
+      expect(desc.indexOf('0:00 Introduction')).toBeLessThan(desc.indexOf('(Saheeh International)'))
     } else expect(desc).not.toMatch(/^0:00 /m)
     expect(Buffer.byteLength(desc)).toBeLessThanOrEqual(5000)
   })

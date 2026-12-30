@@ -13,7 +13,7 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
-import { SEERAH_FILMS, fromQueue, rfetch, sidecar, longEntry, longFilm, longSidecar, normText, isMapShort, mapShortFilm, SHORT_MAX_SEC } from './films.mjs'
+import { SEERAH_FILMS, fromQueue, rfetch, sidecar, longEntry, longFilm, longSidecar, normText, isMapShort, mapShortFilm, SHORT_MAX_SEC, withCues, FILM_META_MAX, LONG_META_MAX } from './films.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]) }
@@ -76,7 +76,10 @@ if (LONG && arg('print-plan')) {
 // --day verilirsə sidecar-a yazılır (server fayl adından da gün bilir; bu çarpaz yoxlamadır).
 if (arg('sidecar')) {
   const day = arg('day'); const d = typeof day === 'string' ? day : null
-  fs.writeFileSync(path.resolve(String(arg('sidecar'))), JSON.stringify((LONG && !SHORTMAP ? longSidecar : sidecar)(film, String(arg('id', 'badr')), d), null, 1) + '\n')
+  // cues — YouTube altyazısı (ekrandakı sətirlər + vaxt); kompakt JSON, ci-gate ölçü həddinə sığmırsa cues-suz
+  const isLongSide = LONG && !SHORTMAP
+  const side = withCues((isLongSide ? longSidecar : sidecar)(film, String(arg('id', 'badr')), d), film, isLongSide ? LONG_META_MAX : FILM_META_MAX)
+  fs.writeFileSync(path.resolve(String(arg('sidecar'))), JSON.stringify(side) + '\n')
 }
 Object.assign(film, SHORTMAP ? { W: 1080, H: 1920 } : wide || LONG ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
 

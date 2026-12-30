@@ -23,6 +23,8 @@ const T = {
     connect: 'Hesabı qoş', reconnect: 'Yenidən qoş', disconnect: 'Hesabı ayır', disconnectAsk: 'Hesab ayrılsın?', yes: 'Bəli', cancel: 'Ləğv et',
     authError: 'Giriş qəbul edilmədi — hesabı yenidən qoşun.', scopeMissing: 'Lazımi icazə verilməyib — yenidən qoşun və bütün icazələri təsdiqləyin.',
     playlistsReconnect: 'Pleylistləri açmaq üçün YouTube-u yenidən qoşun (sonra avtomatik yükləməni yenidən açın).',
+    captionsReconnect: 'Altyazılar və köhnə videoların yenilənməsi üçün YouTube-u yenidən qoşun (sonra avtomatik yükləməni yenidən açın).',
+    seoTitle: 'Köhnə videoların başlıq və təsvirləri', seoLead: 'Əvvəl yüklənmiş film videolarına yeni başlıq, təsvir və açar sözlər verilir (gündə ən çox 20). Başlığını YouTube-da özünüz dəyişdiyiniz videolara toxunulmur.', seoStart: 'Yeniləməni başlat', seoStop: 'Dayandır', seoProgress: (u, k) => `Yeniləndi: ${u} · atlandı: ${k}`, seoDone: 'Hamısı yeniləndi.',
     results: { connected: 'Hesab qoşuldu.', denied: 'İcazə verilmədi.', scope_missing: 'Qoşuldu, amma lazımi icazə verilmədi — yenidən qoşun.', bad_state: 'Qoşulma vaxtı keçib və ya başqa brauzerdə açılıb — yenidən cəhd edin.', error: 'Qoşulma alınmadı.' },
     kinds: { hadith: 'Hədis', dua: 'Dua', name: 'Allahın adı', ayah: 'Quran ayələri' }, missing: 'Bu gün üçün hələ hazır deyil.', none: 'hələ paylaşılmayıb',
     st: { claimed: 'Gedir', retry: 'Təkrar gözləyir', published: 'Paylaşılıb', failed: 'Alınmadı', unknown: 'Nəticə məlum deyil — təkrar etməzdən əvvəl hesabda yoxlayın' },
@@ -32,7 +34,7 @@ const T = {
     terms: 'Yükləməklə YouTube-un istifadə şərtləri ilə razılaşırsınız.', termsLink: 'YouTube şərtləri', privacyLink: 'Google məxfilik siyasəti',
     board: 'Lövhə', boardsErr: 'Lövhələri yükləmək olmadı.', noBoards: 'Lövhə yoxdur — əvvəlcə Pinterest-də yaradın.', showCards: 'Bu günün kartlarını göstər', choose: 'Bu pini paylaş', link: 'Keçid', publish: 'Seçilənləri paylaş', publishAsk: 'Seçilmiş pinlər paylaşılsın?',
     trial: 'Sınaq rejimi: pinləri yalnız siz görürsünüz.', pinRule: 'Pinterest qaydası: hər pini özünüz seçirsiniz, avtomatik paylaşım yoxdur.',
-    errs: { privacy_required: 'Videonu kimlərin görə biləcəyini seçin.', bad_title: 'Başlıq boş, çox uzun və ya icazəsiz simvolludur.', bad_description: 'Təsvir çox uzundur və ya icazəsiz simvol var.', bad_text: 'Mətn çox uzundur və ya başlıq boşdur.', board_required: 'Lövhə seçin.', already: 'Bu artıq paylaşılıb.', video_missing: 'Video hələ hazır deyil.', rate_limited: 'Çox tez-tez — bir az gözləyin.', default: 'Alınmadı — bir az sonra yenidən cəhd edin.' },
+    errs: { scope_missing: 'Əvvəlcə YouTube-u yenidən qoşun.', privacy_required: 'Videonu kimlərin görə biləcəyini seçin.', bad_title: 'Başlıq boş, çox uzun və ya icazəsiz simvolludur.', bad_description: 'Təsvir çox uzundur və ya icazəsiz simvol var.', bad_text: 'Mətn çox uzundur və ya başlıq boşdur.', board_required: 'Lövhə seçin.', already: 'Bu artıq paylaşılıb.', video_missing: 'Video hələ hazır deyil.', rate_limited: 'Çox tez-tez — bir az gözləyin.', default: 'Alınmadı — bir az sonra yenidən cəhd edin.' },
   },
   en: {
     title: 'YouTube and Pinterest', lead: 'The videos and cards of the day are shared on the site’s own accounts — only the site’s public content, with its source.',
@@ -41,6 +43,8 @@ const T = {
     connect: 'Connect account', reconnect: 'Reconnect', disconnect: 'Disconnect account', disconnectAsk: 'Disconnect the account?', yes: 'Yes', cancel: 'Cancel',
     authError: 'The sign-in was rejected — connect the account again.', scopeMissing: 'A required permission was not granted — reconnect and approve all permissions.',
     playlistsReconnect: 'Reconnect YouTube to enable playlists (then turn automatic upload back on).',
+    captionsReconnect: 'Reconnect YouTube to enable subtitles and updating older videos (then turn automatic upload back on).',
+    seoTitle: 'Titles and descriptions of older videos', seoLead: 'Older film uploads get the new title, description and tags (at most 20 a day). Videos whose title you changed on YouTube are left alone.', seoStart: 'Start updating', seoStop: 'Stop', seoProgress: (u, k) => `Updated: ${u} · skipped: ${k}`, seoDone: 'All done.',
     results: { connected: 'The account is connected.', denied: 'Access was not granted.', scope_missing: 'Connected, but a required permission was not granted — reconnect.', bad_state: 'The connection expired or was opened in another browser — please try again.', error: 'The connection failed.' },
     kinds: { hadith: 'Hadith', dua: 'Dua', name: 'Name of Allah', ayah: 'Quran verses' }, missing: 'Not ready for today yet.', none: 'not shared yet',
     st: { claimed: 'In progress', retry: 'Waiting to retry', published: 'Shared', failed: 'Failed', unknown: 'The result is unknown — check the account before trying again' },
@@ -50,7 +54,7 @@ const T = {
     terms: 'By uploading you agree to the YouTube Terms of Service.', termsLink: 'YouTube terms', privacyLink: 'Google privacy policy',
     board: 'Board', boardsErr: 'Could not load the boards.', noBoards: 'There are no boards — create one on Pinterest first.', showCards: 'Show today’s cards', choose: 'Share this Pin', link: 'Link', publish: 'Share selected', publishAsk: 'Share the selected Pins?',
     trial: 'Test mode: only you can see the Pins.', pinRule: 'Pinterest rule: you choose every Pin yourself; there is no automatic sharing.',
-    errs: { privacy_required: 'Choose who can see the video.', bad_title: 'The title is empty, too long or has characters that are not allowed.', bad_description: 'The description is too long or has characters that are not allowed.', bad_text: 'The text is too long or the title is empty.', board_required: 'Choose a board.', already: 'This has already been shared.', video_missing: 'The video is not ready yet.', rate_limited: 'Too often — please wait a little.', default: 'It did not work — try again a little later.' },
+    errs: { scope_missing: 'Reconnect YouTube first.', privacy_required: 'Choose who can see the video.', bad_title: 'The title is empty, too long or has characters that are not allowed.', bad_description: 'The description is too long or has characters that are not allowed.', bad_text: 'The text is too long or the title is empty.', board_required: 'Choose a board.', already: 'This has already been shared.', video_missing: 'The video is not ready yet.', rate_limited: 'Too often — please wait a little.', default: 'It did not work — try again a little later.' },
   },
   ru: {
     title: 'YouTube и Pinterest', lead: 'Видео и карточки дня публикуются в собственных аккаунтах сайта — только открытые материалы сайта, с источником.',
@@ -59,6 +63,8 @@ const T = {
     connect: 'Подключить аккаунт', reconnect: 'Подключить заново', disconnect: 'Отключить аккаунт', disconnectAsk: 'Отключить аккаунт?', yes: 'Да', cancel: 'Отмена',
     authError: 'Вход отклонён — подключите аккаунт заново.', scopeMissing: 'Не выдано нужное разрешение — подключите заново и подтвердите все разрешения.',
     playlistsReconnect: 'Переподключите YouTube, чтобы включить плейлисты (затем снова включите автозагрузку).',
+    captionsReconnect: 'Переподключите YouTube, чтобы включить субтитры и обновление старых видео (затем снова включите автозагрузку).',
+    seoTitle: 'Заголовки и описания старых видео', seoLead: 'Ранее загруженные фильмы получают новые заголовок, описание и теги (не более 20 в день). Видео, заголовок которых вы изменили на YouTube, не трогаются.', seoStart: 'Начать обновление', seoStop: 'Остановить', seoProgress: (u, k) => `Обновлено: ${u} · пропущено: ${k}`, seoDone: 'Готово.',
     results: { connected: 'Аккаунт подключён.', denied: 'Доступ не предоставлен.', scope_missing: 'Подключено, но нужное разрешение не выдано — подключите заново.', bad_state: 'Время подключения истекло или оно открыто в другом браузере — попробуйте ещё раз.', error: 'Подключиться не удалось.' },
     kinds: { hadith: 'Хадис', dua: 'Дуа', name: 'Имя Аллаха', ayah: 'Аяты Корана' }, missing: 'На сегодня ещё не готово.', none: 'ещё не опубликовано',
     st: { claimed: 'Отправляется', retry: 'Ждёт повтора', published: 'Опубликовано', failed: 'Не удалось', unknown: 'Результат неизвестен — проверьте аккаунт, прежде чем повторять' },
@@ -68,7 +74,7 @@ const T = {
     terms: 'Загружая видео, вы соглашаетесь с условиями использования YouTube.', termsLink: 'Условия YouTube', privacyLink: 'Политика конфиденциальности Google',
     board: 'Доска', boardsErr: 'Не удалось загрузить доски.', noBoards: 'Досок нет — сначала создайте доску в Pinterest.', showCards: 'Показать карточки дня', choose: 'Опубликовать этот пин', link: 'Ссылка', publish: 'Опубликовать выбранные', publishAsk: 'Опубликовать выбранные пины?',
     trial: 'Тестовый режим: пины видите только вы.', pinRule: 'Правило Pinterest: каждый пин вы выбираете сами, автоматической публикации нет.',
-    errs: { privacy_required: 'Выберите, кто может видеть видео.', bad_title: 'Заголовок пуст, слишком длинный или содержит недопустимые символы.', bad_description: 'Описание слишком длинное или содержит недопустимые символы.', bad_text: 'Текст слишком длинный или заголовок пуст.', board_required: 'Выберите доску.', already: 'Это уже опубликовано.', video_missing: 'Видео ещё не готово.', rate_limited: 'Слишком часто — подождите немного.', default: 'Не получилось — попробуйте чуть позже.' },
+    errs: { scope_missing: 'Сначала переподключите YouTube.', privacy_required: 'Выберите, кто может видеть видео.', bad_title: 'Заголовок пуст, слишком длинный или содержит недопустимые символы.', bad_description: 'Описание слишком длинное или содержит недопустимые символы.', bad_text: 'Текст слишком длинный или заголовок пуст.', board_required: 'Выберите доску.', already: 'Это уже опубликовано.', video_missing: 'Видео ещё не готово.', rate_limited: 'Слишком часто — подождите немного.', default: 'Не получилось — попробуйте чуть позже.' },
   },
   ar: {
     title: 'يوتيوب وبنترست', lead: 'تُنشر فيديوهات اليوم وبطاقاته على حسابات الموقع نفسه — محتوى الموقع العام فقط، مع مصدره.',
@@ -77,6 +83,8 @@ const T = {
     connect: 'ربط الحساب', reconnect: 'إعادة الربط', disconnect: 'فصل الحساب', disconnectAsk: 'هل تريد فصل الحساب؟', yes: 'نعم', cancel: 'إلغاء',
     authError: 'رُفض تسجيل الدخول — أعد ربط الحساب.', scopeMissing: 'لم يُمنح إذن مطلوب — أعد الربط ووافق على كل الأذونات.',
     playlistsReconnect: 'أعد ربط YouTube لتفعيل قوائم التشغيل (ثم أعد تشغيل الرفع التلقائي).',
+    captionsReconnect: 'أعد ربط YouTube لتفعيل الترجمة النصية وتحديث الفيديوهات السابقة (ثم أعد تشغيل الرفع التلقائي).',
+    seoTitle: 'عناوين وأوصاف الفيديوهات السابقة', seoLead: 'تحصل الأفلام المرفوعة سابقًا على العنوان والوصف والوسوم الجديدة (20 في اليوم على الأكثر). لا تُمسّ الفيديوهات التي غيّرتَ عنوانها في YouTube.', seoStart: 'ابدأ التحديث', seoStop: 'إيقاف', seoProgress: (u, k) => `تم التحديث: ${u} · تم التخطي: ${k}`, seoDone: 'اكتمل التحديث.',
     results: { connected: 'تم ربط الحساب.', denied: 'لم يُمنح الإذن.', scope_missing: 'تم الربط، لكن لم يُمنح إذن مطلوب — أعد الربط.', bad_state: 'انتهت مدة الربط أو فُتح في متصفح آخر — حاول مرة أخرى.', error: 'تعذّر الربط.' },
     kinds: { hadith: 'حديث', dua: 'دعاء', name: 'اسم من أسماء الله', ayah: 'آيات من القرآن' }, missing: 'غير جاهز لهذا اليوم بعد.', none: 'لم يُنشر بعد',
     st: { claimed: 'جارٍ الإرسال', retry: 'بانتظار إعادة المحاولة', published: 'نُشر', failed: 'لم ينجح', unknown: 'النتيجة غير معروفة — تحقق من الحساب قبل إعادة المحاولة' },
@@ -86,7 +94,7 @@ const T = {
     terms: 'برفع الفيديو فإنك توافق على شروط خدمة يوتيوب.', termsLink: 'شروط يوتيوب', privacyLink: 'سياسة خصوصية غوغل',
     board: 'اللوحة', boardsErr: 'تعذّر تحميل اللوحات.', noBoards: 'لا توجد لوحات — أنشئ لوحة في بنترست أولًا.', showCards: 'عرض بطاقات اليوم', choose: 'انشر هذا الدبوس', link: 'الرابط', publish: 'نشر المحدد', publishAsk: 'هل تريد نشر الدبابيس المحددة؟',
     trial: 'وضع التجربة: لا يرى الدبابيس أحد سواك.', pinRule: 'قاعدة بنترست: تختار كل دبوس بنفسك، ولا يوجد نشر تلقائي.',
-    errs: { privacy_required: 'اختر من يمكنه مشاهدة الفيديو.', bad_title: 'العنوان فارغ أو طويل جدًا أو يحتوي على رموز غير مسموح بها.', bad_description: 'الوصف طويل جدًا أو يحتوي على رموز غير مسموح بها.', bad_text: 'النص طويل جدًا أو العنوان فارغ.', board_required: 'اختر لوحة.', already: 'نُشر هذا من قبل.', video_missing: 'الفيديو غير جاهز بعد.', rate_limited: 'محاولات كثيرة — انتظر قليلًا.', default: 'لم ينجح ذلك — حاول بعد قليل.' },
+    errs: { scope_missing: 'أعد ربط YouTube أولًا.', privacy_required: 'اختر من يمكنه مشاهدة الفيديو.', bad_title: 'العنوان فارغ أو طويل جدًا أو يحتوي على رموز غير مسموح بها.', bad_description: 'الوصف طويل جدًا أو يحتوي على رموز غير مسموح بها.', bad_text: 'النص طويل جدًا أو العنوان فارغ.', board_required: 'اختر لوحة.', already: 'نُشر هذا من قبل.', video_missing: 'الفيديو غير جاهز بعد.', rate_limited: 'محاولات كثيرة — انتظر قليلًا.', default: 'لم ينجح ذلك — حاول بعد قليل.' },
   },
   tr: {
     title: 'YouTube ve Pinterest', lead: 'Günün videoları ve kartları sitenin kendi hesaplarında paylaşılır — yalnızca sitenin herkese açık içeriği, kaynağıyla.',
@@ -95,6 +103,8 @@ const T = {
     connect: 'Hesabı bağla', reconnect: 'Yeniden bağla', disconnect: 'Hesabın bağlantısını kes', disconnectAsk: 'Hesabın bağlantısı kesilsin mi?', yes: 'Evet', cancel: 'İptal',
     authError: 'Giriş reddedildi — hesabı yeniden bağlayın.', scopeMissing: 'Gerekli izin verilmedi — yeniden bağlayın ve tüm izinleri onaylayın.',
     playlistsReconnect: 'Oynatma listelerini etkinleştirmek için YouTube’u yeniden bağlayın (sonra otomatik yüklemeyi yeniden açın).',
+    captionsReconnect: 'Altyazıları ve eski videoların güncellenmesini etkinleştirmek için YouTube’u yeniden bağlayın (sonra otomatik yüklemeyi yeniden açın).',
+    seoTitle: 'Eski videoların başlık ve açıklamaları', seoLead: 'Daha önce yüklenen filmlere yeni başlık, açıklama ve etiketler verilir (günde en fazla 20). Başlığını YouTube’da kendiniz değiştirdiğiniz videolara dokunulmaz.', seoStart: 'Güncellemeyi başlat', seoStop: 'Durdur', seoProgress: (u, k) => `Güncellendi: ${u} · atlandı: ${k}`, seoDone: 'Hepsi güncellendi.',
     results: { connected: 'Hesap bağlandı.', denied: 'İzin verilmedi.', scope_missing: 'Bağlandı ama gerekli izin verilmedi — yeniden bağlayın.', bad_state: 'Bağlantının süresi doldu veya başka bir tarayıcıda açıldı — tekrar deneyin.', error: 'Bağlantı kurulamadı.' },
     kinds: { hadith: 'Hadis', dua: 'Dua', name: 'Allah’ın ismi', ayah: 'Kur’an ayetleri' }, missing: 'Bugün için henüz hazır değil.', none: 'henüz paylaşılmadı',
     st: { claimed: 'Gönderiliyor', retry: 'Tekrar bekliyor', published: 'Paylaşıldı', failed: 'Başarısız', unknown: 'Sonuç bilinmiyor — tekrar denemeden önce hesabı kontrol edin' },
@@ -104,7 +114,7 @@ const T = {
     terms: 'Yükleyerek YouTube Hizmet Şartları’nı kabul etmiş olursunuz.', termsLink: 'YouTube şartları', privacyLink: 'Google gizlilik politikası',
     board: 'Pano', boardsErr: 'Panolar yüklenemedi.', noBoards: 'Pano yok — önce Pinterest’te bir pano oluşturun.', showCards: 'Bugünün kartlarını göster', choose: 'Bu pini paylaş', link: 'Bağlantı', publish: 'Seçilenleri paylaş', publishAsk: 'Seçilen pinler paylaşılsın mı?',
     trial: 'Deneme modu: pinleri yalnızca siz görürsünüz.', pinRule: 'Pinterest kuralı: her pini kendiniz seçersiniz, otomatik paylaşım yoktur.',
-    errs: { privacy_required: 'Videoyu kimlerin görebileceğini seçin.', bad_title: 'Başlık boş, çok uzun veya izin verilmeyen karakter içeriyor.', bad_description: 'Açıklama çok uzun veya izin verilmeyen karakter içeriyor.', bad_text: 'Metin çok uzun veya başlık boş.', board_required: 'Bir pano seçin.', already: 'Bu zaten paylaşıldı.', video_missing: 'Video henüz hazır değil.', rate_limited: 'Çok sık — biraz bekleyin.', default: 'Olmadı — biraz sonra tekrar deneyin.' },
+    errs: { scope_missing: 'Önce YouTube’u yeniden bağlayın.', privacy_required: 'Videoyu kimlerin görebileceğini seçin.', bad_title: 'Başlık boş, çok uzun veya izin verilmeyen karakter içeriyor.', bad_description: 'Açıklama çok uzun veya izin verilmeyen karakter içeriyor.', bad_text: 'Metin çok uzun veya başlık boş.', board_required: 'Bir pano seçin.', already: 'Bu zaten paylaşıldı.', video_missing: 'Video henüz hazır değil.', rate_limited: 'Çok sık — biraz bekleyin.', default: 'Olmadı — biraz sonra tekrar deneyin.' },
   },
 }
 const YT_TERMS = 'https://www.youtube.com/t/terms'
@@ -209,12 +219,18 @@ function YouTube({ l, superAdmin, result }) {
     apiFetch('/api/admin/youtube/auto', { method: 'POST', admin: true, body: { confirm: true, on, ...(on ? { privacy: autoPrivacy } : {}) } })
       .then(load).catch((e) => setErr(l.errs[e && e.code] || l.errs.default))
   }
+  const setSeo = (on) => {
+    setErr(null)
+    apiFetch('/api/admin/youtube/seo-backfill', { method: 'POST', admin: true, body: { confirm: true, on } })
+      .then(load).catch((e) => setErr(l.errs[e && e.code] || l.errs.default))
+  }
   return (
     <section className="admin-section" aria-label="YouTube" data-testid="sp-youtube">
       {failed && <AdminAlert>{l.loadErr}</AdminAlert>}
       {!data && !failed && <AdminEmpty icon="play" busy>{l.loading}</AdminEmpty>}
       {data && <Head l={l} ns="youtube" name="YouTube" doc="docs/YOUTUBE.md" icon="play" data={data} result={result} superAdmin={superAdmin} accountName={data.account && data.account.name} onChange={load} />}
       {live && data.playlists && data.playlists.needsReconnect && <p className="rt-note" data-testid="sp-yt-playlists-reconnect">{l.playlistsReconnect}</p>}
+      {live && data.captions && data.captions.needsReconnect && !(data.playlists && data.playlists.needsReconnect) && <p className="rt-note" data-testid="sp-yt-captions-reconnect">{l.captionsReconnect}</p>}
       {live && superAdmin && (
         <>
           <h3 className="ig-caption-title">{l.auto}</h3>
@@ -229,6 +245,16 @@ function YouTube({ l, superAdmin, result }) {
               <Privacy l={l} id="sp-yt-auto-privacy" value={autoPrivacy} onChange={setAutoPrivacy} />
               <button type="button" className="ui-btn ui-btn--secondary tt-tap" disabled={!autoPrivacy} onClick={() => setAuto(true)} data-testid="sp-yt-auto-start">{l.autoStart}</button>
             </div>
+          )}
+          {data.seoBackfill && !data.seoBackfill.needsReconnect && (
+            <>
+              <h3 className="ig-caption-title">{l.seoTitle}</h3>
+              <p className="admin-section-lead">{l.seoLead}</p>
+              <div className="ig-row">
+                <span className="rt-note" role="status" data-testid="sp-yt-seo-status">{data.seoBackfill.done ? l.seoDone : l.seoProgress(data.seoBackfill.updated, data.seoBackfill.skipped)}</span>
+                <button type="button" className="ui-btn ui-btn--secondary tt-tap" onClick={() => setSeo(!(data.seoBackfill.on && !data.seoBackfill.done))} data-testid="sp-yt-seo-toggle">{data.seoBackfill.on && !data.seoBackfill.done ? l.seoStop : l.seoStart}</button>
+              </div>
+            </>
           )}
           {err && <AdminAlert>{err}</AdminAlert>}
         </>

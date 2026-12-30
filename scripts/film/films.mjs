@@ -159,6 +159,60 @@ export function sidecar(film, id, day = null) {
   }
 }
 
+// ── Altyazı cues (YouTube ingiliscə SRT, server/youtube.js captions.insert) — film.plan()-dan SONRA. Mətn ekrandakı sətirlərin ÖZÜDÜR
+// (Saheeh tərcümə kartları + diktorun təfsir/hədis parçaları), yeni söz yoxdur. ≤ 300 simvolluq hissələrə söz sərhədində bölünür
+// (vaxt hərf sayına görə paylanır). Server FILMS.parseCues yoxlayır: ≤ 400 cue, artan, mətn ≤ 300.
+export const CUES_MAX = 400, CUE_TEXT_MAX = 300
+function splitCue(text, s, e) {
+  if (text.length <= CUE_TEXT_MAX) return [{ s, e, text }]
+  const parts = []; let cur = ''
+  for (const w of text.split(' ')) { if (cur && cur.length + 1 + w.length > CUE_TEXT_MAX) { parts.push(cur); cur = w } else cur = cur ? `${cur} ${w}` : w }
+  if (cur) parts.push(cur)
+  const total = parts.reduce((n, p) => n + p.length, 0); let at = s
+  return parts.map((p, i) => { const to = i === parts.length - 1 ? e : +(at + (e - s) * (p.length / total)).toFixed(2); const c = { s: +at.toFixed(2), e: to, text: p }; at = to; return c })
+}
+export function filmCues(film) {
+  const T = film && film.time
+  if (!T) return null
+  const out = []
+  const add = (s, e, text) => {
+    const t = String(text || '').replace(/\s+/g, ' ').trim(), a = +Number(s).toFixed(2), b = +Number(e).toFixed(2)
+    if (t && Number.isFinite(a) && Number.isFinite(b) && b > a && a >= 0) out.push(...splitCue(t, a, b))
+  }
+  if (film.long) {
+    for (const it of film.items || []) for (const c of it.cardsT || []) add(c.from, c.to, c.words.join(' '))
+    for (const c of film.chunks || []) add(c.from, c.to, c.words.join(' '))
+  } else {
+    const ph = (film.verse && film.verse.phrases) || []
+    if (ph.some((p) => Array.isArray(p.en))) add(T.trans, T.voice, ph.flatMap((p) => p.en).join(' '))     // ayə filmi: tərcümə tək kadrda
+    else for (const p of ph) if (p.text) add(T.audio + p.from, T.audio + p.to, p.text)                      // Badr: tərcümə ifadələri
+    for (const c of (film.tafsir && film.tafsir.chunks) || []) add(T.voice + c.from, T.voice + c.to, c.words.join(' '))
+  }
+  out.sort((x, y) => x.s - y.s)
+  return out.length && out.length <= CUES_MAX ? out : null
+}
+/** Qonşu cue-ları birləşdir (≤ 300 simvol) — yan-fayl ölçü həddinə sığmayanda (film-meta ≤ 8 KB). */
+function mergeCues(cues) {
+  const out = []
+  for (const c of cues) {
+    const l = out[out.length - 1]
+    if (l && l.text.length + 1 + c.text.length <= CUE_TEXT_MAX && c.s - l.e < 0.6) out[out.length - 1] = { s: l.s, e: Math.max(l.e, c.e), text: `${l.text} ${c.text}` }
+    else out.push(c)
+  }
+  return out
+}
+/** Yan-fayla cues əlavə et, kompakt JSON ölçüsü maxBytes-ı keçməsin (ci-gate: film-meta 8 KB, longfilm-meta 32 KB); sığmırsa cues-suz. */
+export function withCues(side, film, maxBytes) {
+  let cues = filmCues(film)
+  const size = (o) => Buffer.byteLength(JSON.stringify(o), 'utf8')
+  for (let k = 0; cues && k < 4; k++) {
+    if (size({ ...side, cues }) <= maxBytes) return { ...side, cues }
+    const m = mergeCues(cues); if (m.length === cues.length) break; cues = m
+  }
+  return side
+}
+export const FILM_META_MAX = 8000, LONG_META_MAX = 32000
+
 export const SEERAH_FILMS = {
   sharh: (lang = 'en') => ayahFilm({ id: 'sharh', ...AYAH_FILMS.sharh, lang }),
   async badr(lang = 'en') {
