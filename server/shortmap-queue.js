@@ -27,7 +27,6 @@ const CUTS = [
     id: "s-l3-123", story: "l3-123", title: "The Day of Badr — Quran 3:123-126", ayahs: [123],
     lines: [
       { src: "tafsir", i: 2, text: "The Muslims numbered three hundred and thirteen men, with two horses and seventy camels. The rest were foot soldiers without enough supplies for the battle." },
-      { src: "tafsir", i: 3, text: "The enemy army consisted of nine hundred to a thousand men, having enough shields and supplies, battle-ready horses and even various adornments." },
       { src: "tafsir", i: 4, text: "However, Allah gave victory to His Messenger, supported His revelation, and illuminated success on the faces of the Prophet and his following.Allah also brought disgrace to Shaytan and his army." },
     ],
   },
@@ -42,7 +41,6 @@ const CUTS = [
   {
     id: "s-l3-121", story: "l3-121", title: "The March to Uhud — Quran 3:121-122", ayahs: [121],
     lines: [
-      { src: "tafsir", i: 0, text: "The battle of Uhud occurred on a Saturday, in the month of Shawwal on the third year of Hijrah." },
       { src: "tafsir", i: 2, text: "The caravan that Abu Sufyan led (before Badr) returned safely to Makkah, prompting the remaining Makkan leaders and the children of those who were killed at Badr to demand from Abu Sufyan to, \"Spend this money on fighting Muhammad!\"" },
       { src: "tafsir", i: 3, text: "They gathered three thousand soldiers and marched until they camped near Uhud facing Al-Madinah." },
     ],
@@ -59,7 +57,6 @@ const CUTS = [
     lines: [
       { src: "tafsir", i: 0, text: "That was the year of Al-Khandaq, in Shawwal of the year 5 AH according to the well-known correct view." },
       { src: "tafsir", i: 1, text: "In all they numbered nearly ten thousand." },
-      { src: "tafsir", i: 2, text: "When the Messenger of Allah ﷺ heard that they had set out, he commanded the Muslims to dig a ditch (Khandaq) around Al-Madinah from the east. This was on the advice of Salman Al-Farisi, may Allah be pleased with him." },
     ],
   },
   {
@@ -85,7 +82,6 @@ const CUTS = [
       { src: "tafsir", i: 5, text: "\"On the day of Hudaybiyyah, eighty armed men from Makkah went down the valley coming from Mount At-Tan`im to ambush" },
       { src: "tafsir", i: 6, text: "The Messenger invoked Allah against them, and they were taken prisoners.\"" },
       { src: "tafsir", i: 7, text: "The Messenger ﷺ pardoned them, and this Ayah was later on revealed," },
-      { src: "tafsir", i: 8, text: "(And He it is Who has withheld their hands from you and your hands from them in the midst of Makkah, after He had made you victors over them.)" },
     ],
   },
   {
@@ -110,21 +106,18 @@ const CUTS = [
     lines: [
       { src: "tafsir", i: 1, text: "(from Al-Masjid Al-Haram) means the Masjid in Makkah." },
       { src: "tafsir", i: 2, text: "(to Al-Masjid Al-Aqsa,) means the Sacred House which is in Jerusalem, the origin of the Prophets from the time of Ibrahim Al-Khalil." },
-      { src: "tafsir", i: 3, text: "The truth is that the Prophet was taken on the Night Journey when he was awake, not in a dream, and he went from Makkah to Bayt Al-Maqdis riding on Al-Buraq." },
     ],
   },
   {
     id: "s-l26-61", story: "l26-61", title: "Musa and the Parting of the Sea — Quran 26:61-63", ayahs: [61,62],
     lines: [
       { src: "tafsir", i: 1, text: "(So, they pursued them at sunrise.) means, they caught up with the Children of Israel at sunrise." },
-      { src: "tafsir", i: 2, text: "This was because Fir`awn and his people caught up with them on the shores of the Red Sea, so the sea was ahead of them and Fir`awn and his troops were behind them." },
       { src: "tafsir", i: 3, text: "(Musa) said: \"Nay, verily with me is my Lord. He will guide me.\")" },
     ],
   },
   {
     id: "s-l110-1", story: "l110-1", title: "The Conquest and Surah An-Nasr — Quran 110:1-3", ayahs: [1,2],
     lines: [
-      { src: "tafsir", i: 0, text: "The meaning of Al-Fath here is the conquest of Makkah, and there is only one view concerning it." },
       { src: "tafsir", i: 1, text: "For indeed the different areas of the Arabs were waiting for the conquest of Makkah before they would accept Islam." },
       { src: "tafsir", i: 2, text: "So when Allah gave him victory over Makkah, they entered into the religion of Allah (Islam) in crowds." },
       { src: "tafsir", i: 3, text: "Thus, two years did not pass (after the conquest of Makkah) before the peninsula of the Arabs was laden with faith." },
@@ -135,13 +128,12 @@ const CUTS = [
     lines: [
       { src: "tafsir", i: 0, text: "These Ayat were revealed about the victory of Sabur, the king of Persia, over Ash-Sham (Greater Syria), the adjoining partisan states of the Arabian Peninsula, and the outlying regions of the land of the Romans." },
       { src: "tafsir", i: 1, text: "Heraclius, the emperor of the Romans, was forced to flee to Constantinople where he was besieged for a lengthy period. Then Heraclius regained the upper hand." },
-      { src: "tafsir", i: 6, text: "Sa`id bin Jubayr said: \"Bid` means less than ten.\"" },
     ],
   },
   {
     id: "s-l3-123-b", story: "l3-123", title: "The Day of Badr — Quran 3:123-126", ayahs: [126],
     lines: [
-      { src: "tafsir", i: 1, text: "The day of Badr is known as Yawm Al-Furqan (the Day of the Clarification), by which Allah gave victory and dominance to Islam and its people and disgraced and destroyed Shirk, even though the Muslims were few." },
+      { src: "tafsir", i: 2, text: "The Muslims numbered three hundred and thirteen men, with two horses and seventy camels. The rest were foot soldiers without enough supplies for the battle." },
       { src: "tafsir", i: 5, text: "This Ayah reminds them that victory is only from Allah, not because of a large army and adequate supplies." },
     ],
   },
@@ -150,8 +142,6 @@ const CUTS = [
     lines: [
       { src: "tafsir", i: 6, text: "The Messenger of Allah ﷺ marched with a thousand of his Companions." },
       { src: "tafsir", i: 7, text: "When they reached the Shawt area, `Abdullah bin Ubayy went back to Al-Madinah with a third of the army, claiming he was angry the Prophet did not listen to his advice." },
-      { src: "tafsir", i: 8, text: "The Messenger of Allah ﷺ marched until he reached the hillside in the area of Uhud, where they camped in the valley with Mount Uhud behind them." },
-      { src: "tafsir", i: 9, text: "He appointed `Abdullah bin Jubayr, from Bani `Amr bin `Awf, to lead the archers who were fifty men." },
     ],
   },
   {
@@ -201,14 +191,14 @@ const CUTS = [
     lines: [
       { src: "tafsir", i: 5, text: "At that point Allah commanded his Prophet Musa, peace be upon him, to strike the sea with his staff, so he struck it, and it parted, by the will of Allah." },
       { src: "tafsir", i: 6, text: "(And it parted, and each separate part became like huge mountain.) meaning, like mighty mountains." },
-      { src: "tafsir", i: 7, text: "Ibn `Abbas said, \"The sea divided into twelve paths, one for each of the tribes.\"" },
     ],
   },
 ]
 
-// Real diktorla (≈ 0.365 s/söz) + Alafasy tilavəti ilə 90 s-i keçən kəsiklər — rotasiyadan avtomatik çıxır.
-// scripts/film/render.mjs --id s-… --print-plan ölçür; CI-də də 90 s həddi yoxlanır (keçərsə yüklənmir).
-// 2026-12-30 ölçü (oxu tempi 0.36 s/söz, real tilavət seqmentləri): s-l8-42 ≈ 93 s, s-l3-152 ≈ 97 s, s-l9-40 ≈ 100 s, s-l48-25 ≈ 102 s.
+// TOO_LONG: 90 s-i keçən kəsiklər (Instagram Reels həddi) — rotasiyadan avtomatik çıxır.
+// scripts/film/render.mjs --id s-… --print-plan --allow-long ölçür; CI-də də 90 s həddi yoxlanır (keçərsə yüklənmir).
+// 2026-12-30 ölçü (oxu tempi 0.36 s/söz): s-l8-42 92.6 s, s-l3-152 96.3 s, s-l9-40 100.1 s, s-l48-25 101.3 s.
+// YouTube həddi ayrıdır (≤ 60 s, server/youtube.js SHORT_MAX_MS): 2026-12-30-da 12 kəsik ≤ 58 s-ə qısaldıldı (yalnız bütöv sətirlər).
 const TOO_LONG = new Set(['s-l8-42', 's-l3-152', 's-l9-40', 's-l48-25'])
 
 const byId = (id) => CUTS.find((c) => c.id === id) || null
