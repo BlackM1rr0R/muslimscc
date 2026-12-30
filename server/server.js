@@ -28,7 +28,7 @@ for (const m of ['./auth', './users', './security', './syncKeys', './mailer', '.
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './returnPush', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './ramadanRoad', './adminSso',
   './prayerRooms', './janaza', './volunteers', './classWeekly',
-  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './youtube-seo', './pinterest',
+  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './youtube-seo', './social-seo', './pinterest',
   './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity', './webVitals', './searchMisses']) require(m)
 // Paket asılılıqları da (server/package.json → npm ci) — image-də yoxdursa bazadan ƏVVƏL çöksün
 for (const m of ['@simplewebauthn/server']) require(m)

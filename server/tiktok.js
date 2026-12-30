@@ -598,7 +598,7 @@ function createTikTok(opts = {}) {
     if (!durationMs) return null
     return { kind: 'film', id, item: `film:${id}`, file: `${base}.mp4`, size: st.size, audio: meta.audio, durationMs, meta }
   }
-  const captionForFilm = (day, id) => { const info = filmInfo(day, id); return info ? { caption: FILMS.caption(info.meta, origin), item: `film:${id}` } : null }
+  const captionForFilm = (day, id) => { const info = filmInfo(day, id); return info ? { caption: FILMS.socialCaption(info.meta, origin, 'tiktok'), item: `film:${id}` } : null }
 
   // ── Caption: instagram.js reel caption-u ilə eyni qayda, ingiliscə (mətn alquran.cloud-dan, dəyişdirilmir) ──
   const ayahCache = new Map()
@@ -622,7 +622,7 @@ function createTikTok(opts = {}) {
   }
   async function captionFor(day, info) {
     // Günlük film: caption YALNIZ yan-fayldakı yoxlanmış mətndən (şəbəkə / AI yoxdur)
-    if (info.kind === 'film' && info.meta) return { caption: FILMS.caption(info.meta, origin), item: info.item }
+    if (info.kind === 'film' && info.meta) return { caption: FILMS.socialCaption(info.meta, origin, 'tiktok'), item: info.item }
     const film = info.film && FILMS.forDay(day)
     if (film) return { caption: FILMS.caption(film, origin), item: `film:${film.id}` }
     const IG = require('./instagram')
@@ -1080,7 +1080,7 @@ function createTikTok(opts = {}) {
         const info = filmInfo(day, films[i].id), slot = `film-${i}`, man = q.manGet.get(day, slot), row = todayRow(day, slot)
         items.push({
           slot, kind: 'film', film: films[i].id, file: info ? info.file : null, size: info ? info.size : null, durationMs: info ? info.durationMs : null,
-          ref: films[i].ref, caption: info ? FILMS.caption(info.meta, origin) : null, posted: Boolean(man), postedAt: man ? man.at : null,
+          ref: films[i].ref, caption: info ? FILMS.socialCaption(info.meta, origin, 'tiktok') : null, posted: Boolean(man), postedAt: man ? man.at : null,
           viaApi: Boolean(row && ['processing', 'sent', 'published'].includes(row.status)),
         })
       }

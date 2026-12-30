@@ -34,6 +34,16 @@ function caption(film, origin = 'https://muslims.cc') {
   ].join('\n\n')
 }
 
+/**
+ * Günlük film (yan-fayl meta) caption-u şəbəkə üçün axtarışa uyğun (server/social-seo.js: açar sözlü ilk sətir, mövzu
+ * heşteqləri sonda, sayt keçidi). Qurula bilməsə — köhnə caption (geriyə uyğun).
+ */
+function socialCaption(meta, origin = 'https://muslims.cc', net = 'instagram') {
+  let s = null
+  try { s = require('./social-seo').caption(meta, origin, net) } catch { s = null }
+  return s || caption(meta, origin)
+}
+
 // ═══════════════════════════════════════════════════════════════════════
 // Günlük 3-film NÖVBƏSİ (server/film-queue.js) — HİBRİD rejim (SOCIAL_DAILY_FILMS=1): köhnə Stories ilə YANAŞI
 // hər gün 3 ayə-filmi paylaşılır. film-render.yml filmi + yan-faylı (<gün>-<id>.json, scripts/film render anında
@@ -178,4 +188,4 @@ function longDescriptions(m, origin = 'https://muslims.cc') {
   return [[1, 1, 1], [1, 1, 0], [1, 0, 0], [0, 0, 0]].map(([v, t, h]) => [m.title, verse(v), taf(t), had(h), ...tail].filter(Boolean).join('\n\n'))
 }
 
-module.exports = { FILMS, isOn, byRef, forDay, until, caption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS, LONG, LONG_TAGS, longFileBase, longForDay, parseLongMeta, longDescriptions, parseChapters, chapterLines, parseCues, CUES_MAX, CUE_TEXT_MAX }
+module.exports = { FILMS, isOn, byRef, forDay, until, caption, socialCaption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS, LONG, LONG_TAGS, longFileBase, longForDay, parseLongMeta, longDescriptions, parseChapters, chapterLines, parseCues, CUES_MAX, CUE_TEXT_MAX }

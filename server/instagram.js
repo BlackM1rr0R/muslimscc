@@ -1012,7 +1012,7 @@ function createInstagram(opts = {}) {
       const info = filmInfo(dateKey, id)
       if (!info) throw failure('fatal', 'film file missing')
       const thumb = Math.min(info.meta.coverMs || info.durationMs - 1000, info.durationMs - 1000)
-      const mid = await publishReel(`${origin}/api/ig/card/${info.file}`, { caption: FILMS.caption(info.meta, origin), thumbOffsetMs: Math.max(0, thumb) })
+      const mid = await publishReel(`${origin}/api/ig/card/${info.file}`, { caption: FILMS.socialCaption(info.meta, origin, 'instagram'), thumbOffsetMs: Math.max(0, thumb) })
       q.done.run(mid, `film:${id}`, now(), row.id)
       log.log(`Instagram: film dərc olundu — ${dateKey} ${slotIndex} ${id}`)
       return true
