@@ -78,3 +78,24 @@ export function readMyDay(today = toKey()) {
     hifz: { reviewed: Number(hl.reviews) || 0, learned: Number(hl.new) || 0 },
   }
 }
+
+/** Şəxsi vird qurulubmu (utils/wird → WIRD_KEY). Boşdursa ana səhifədə yeri saxlanmır. */
+export const hasWird = () => Boolean(readJSON('wird_v1', null)?.items?.length)
+
+/**
+ * Bu cihazda heç olmasa bir ibadət qeydi varmı? Yoxdursa ana səhifədə sıfırlarla dolu «Mənim günüm»
+ * əvəzinə «Haradan başlamalı?» göstərilir (HomePage). Ucuz və sinxron: yalnız açarların boş olub-olmaması.
+ */
+export function hasMyDayHistory() {
+  const filled = (v) => Boolean(v && typeof v === 'object' && Object.values(v).some((x) => (x && typeof x === 'object' ? Object.values(x).some(Boolean) : Boolean(x))))
+  try {
+    if (filled(readJSON(DHIKR_DAY_KEY, null)) || filled(readJSON('daily_tracker', null))) return true
+    if (readJSON('quran_stats', {})?.dates?.length) return true
+    const snap = loadSnapshot(), today = toKey()
+    for (let i = 0; i < 30; i++) {
+      const st = dayStatuses(snap, addDays(today, -i))
+      if (PRAYERS.some((p) => isPerformed(st[p]))) return true
+    }
+  } catch { /* yaddaş bağlıdır */ }
+  return false
+}

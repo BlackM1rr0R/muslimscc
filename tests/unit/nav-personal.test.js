@@ -199,7 +199,9 @@ describe('SideNav — SSR', () => {
       for (const mode of ['rail', 'drawer']) {
         mem.clear()
         const empty = render('/quran', mode)
-        expect(empty).toContain('qm-sn-filter')
+        // Sadə menyuda yan paneldə süzgəc yoxdur (yalnız axtarış düyməsi) — telefon menyusunda qalır
+        if (mode === 'drawer') expect(empty).toContain('qm-sn-filter')
+        else expect(empty).not.toContain('qm-sn-filter')
         expect(empty).not.toContain('qm-sn-shelf')
         // Yüngül yan panel: əməliyyat düymələri yalnız aktiv sətirdə (ilk HTML-də heç biri yoxdur)
         expect(empty).not.toContain('qm-sn-item-act')
@@ -214,7 +216,7 @@ describe('SideNav — SSR', () => {
 
   it('5 dildə və ərəbcə (rtl) render olunur', () => {
     for (const l of ['', '/en', '/ru', '/tr', '/ar']) {
-      const html = render(`${l}/quran`)
+      const html = render(`${l}/quran`, 'drawer')
       expect(html).toContain('qm-sn-filter')
       if (l === '/ar') expect(html).toContain('dir="rtl"')
     }

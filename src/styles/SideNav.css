@@ -120,7 +120,7 @@
 .qm-sn--rail .qm-sn-group + .qm-sn-group { margin-top: 8px; }
 /* v3: yan panel sıx — 50+ bəndi bir baxışda görmək üçün 34px sətir
    (siçan üçün; toxunma ekranında rail yoxdur) */
-.qm-sn--rail .qm-sn-item { min-height: 34px; padding-block: 6px; font-size: 13.5px; gap: 10px; }
+.qm-sn--rail .qm-sn-item { min-height: 34px; padding-block: 6px; font-size: var(--step--1); gap: 10px; }
 .qm-sn--rail .qm-sn-items { gap: 1px; }
 
 /* ── Sətir: ikon yumşaq kafeldə, üstünə gələndə oxu istiqamətinə sürüşür.
@@ -211,7 +211,7 @@
   background: var(--qm-sn-field);
   color: var(--text-tertiary);
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: var(--step--1);
   font-weight: 500;
   line-height: 1;
   text-align: start;
@@ -246,7 +246,7 @@
   background: var(--surface-0);
   color: var(--text-tertiary);
   font-family: var(--font-sans);
-  font-size: 10.5px;
+  font-size: var(--step--2);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.02em;
@@ -297,7 +297,7 @@
   background: none;
   color: var(--text-tertiary);
   font-family: var(--font-label);   /* v3.1: Inter, kiçik adi etiket */
-  font-size: 12px;
+  font-size: var(--step--2);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0;
@@ -314,7 +314,7 @@
 /* Ərəb yazısında böyük hərf və hərf aralığı yoxdur — bir az iri */
 [dir="rtl"] .qm-sn-group-btn {
   letter-spacing: 0;
-  font-size: 12.5px;
+  font-size: var(--step--1);
 }
 
 .qm-sn-group-label {
@@ -385,7 +385,7 @@
   border-radius: 10px;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--step-0);
   font-weight: 500;
   line-height: 1.3;
   text-decoration: none;
@@ -428,7 +428,7 @@
   width: 22px;
   height: 22px;
   color: var(--text-tertiary);
-  font-size: 15px;   /* emoji ehtiyatı üçün */
+  font-size: var(--step-0);   /* emoji ehtiyatı üçün */
   line-height: 1;
   transition: color var(--dur-1, 150ms) ease;
 }
@@ -711,7 +711,7 @@
   height: 46px;
   padding-inline: 14px;
   border-radius: 12px;
-  font-size: 14.5px;
+  font-size: var(--step-0);
 }
 
 /* Sətirlərin öz 12px boşluğu var — ikonlar axtarış sahəsinin kənarı ilə bir xətdə */
@@ -723,16 +723,16 @@
 .qm-sn--drawer .qm-sn-group-btn {
   min-height: 44px;
   padding: 14px 10px 8px;
-  font-size: 11.5px;
+  font-size: var(--step--2);
 }
 
 [dir="rtl"] .qm-sn--drawer .qm-sn-group-btn,
-.qm-sn--drawer[dir="rtl"] .qm-sn-group-btn { font-size: 13px; }
+.qm-sn--drawer[dir="rtl"] .qm-sn-group-btn { font-size: var(--step--1); }
 
 .qm-sn--drawer .qm-sn-item {
   min-height: 46px;
   padding: 7px 12px 7px 8px;
-  font-size: 15.5px;
+  font-size: var(--step-0);
   gap: 14px;
 }
 
@@ -827,7 +827,7 @@
   padding-inline: var(--qm-sn-pad) max(var(--qm-sn-pad), var(--qm-sn-edge, 0px));
   border-top: 1px solid var(--line);
   color: var(--text-tertiary);
-  font-size: 12px;
+  font-size: var(--step--2);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -895,7 +895,7 @@ a.qm-sn-tool { text-decoration: none; }
   background: var(--qm-sn-field);
   color: var(--text-strong);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--step--1);
   font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -953,7 +953,7 @@ a.qm-sn-tool { text-decoration: none; }
   gap: 10px;
   margin-top: 8px;
   color: var(--text-secondary);
-  font-size: 12.5px;
+  font-size: var(--step--1);
   font-weight: 600;
 }
 .qm-sn-morelangs__label { flex: 1; min-width: 0; }
@@ -993,7 +993,7 @@ a.qm-sn-tool { text-decoration: none; }
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: var(--step--1);
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -1193,7 +1193,7 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
 @media (min-width: 1024px) and (max-width: 1439.98px) { .qm-sn-rail-foot { display: block; } }
 .qm-sn-account {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px;
-  border-radius: var(--radius-md); color: var(--text-body); font-size: 14px; font-weight: 600; text-decoration: none;
+  border-radius: var(--radius-md); color: var(--text-body); font-size: var(--step-0); font-weight: 600; text-decoration: none;
 }
 .qm-sn-account[aria-current="page"] { background: var(--qm-sn-current, var(--surface-2)); color: var(--text-strong); }
 @media (hover: hover) { .qm-sn-account:hover { background: var(--surface-2); color: var(--text-strong); } }
@@ -1221,12 +1221,12 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   pointer-events: none;
   display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px;
   background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line, transparent);
-  font-family: var(--font-label); font-size: 10.5px; font-weight: 700; line-height: 1; letter-spacing: .02em;
+  font-family: var(--font-label); font-size: var(--step--2); font-weight: 700; line-height: 1; letter-spacing: .02em;
 }
 /* ── «Kəşf et» (sadə menyu): bütün qruplar bir başlığın içində.
    Öz sinifləri var — içindəki bağlı qruplar .is-expanded qaydasına düşməsin ── */
 .qm-sn-disc { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
-.qm-sn-disc-btn { gap: 11px; min-height: 44px; padding: 8px 10px; color: var(--text-strong); font-size: 14px; }
+.qm-sn-disc-btn { gap: 11px; min-height: 44px; padding: 8px 10px; color: var(--text-strong); font-size: var(--step-0); }
 .qm-sn-disc-btn .qm-sn-item-icon { color: var(--accent); }
 .qm-sn-disc:not(.is-open) .qm-sn-disc-btn .qm-sn-chevron { transform: rotate(-90deg); }
 [dir="rtl"] .qm-sn-disc:not(.is-open) .qm-sn-disc-btn .qm-sn-chevron { transform: rotate(90deg); }
@@ -1305,7 +1305,7 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   background: transparent;
   color: var(--text-body);
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: var(--step--1);
   font-weight: 500;
   -webkit-appearance: none;
   appearance: none;
@@ -1361,7 +1361,7 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   margin: 0;
   padding: 14px 10px;
   color: var(--text-tertiary);
-  font-size: 13.5px;
+  font-size: var(--step--1);
 }
 
 /* ── «Mənim bölmələrim» / «Son açdıqlarım» ── */
@@ -1377,12 +1377,12 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   padding: 10px 10px 6px;
   color: var(--text-tertiary);
   font-family: var(--font-label);
-  font-size: 12px;
+  font-size: var(--step--2);
   font-weight: 600;
   line-height: 1.3;
 }
-.qm-sn--drawer .qm-sn-shelf-h { min-height: 44px; padding: 14px 10px 8px; font-size: 11.5px; }
-.qm-sn--drawer[dir="rtl"] .qm-sn-shelf-h { font-size: 13px; }
+.qm-sn--drawer .qm-sn-shelf-h { min-height: 44px; padding: 14px 10px 8px; font-size: var(--step--2); }
+.qm-sn--drawer[dir="rtl"] .qm-sn-shelf-h { font-size: var(--step--1); }
 /* «Mənim bölmələrim»in son sətrindən sonra nazik ayırıcı */
 .qm-sn-shelf .qm-sn-items { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 @keyframes qm-sn-shelf-in {
@@ -1402,7 +1402,7 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   border-radius: 999px;
   background: var(--surface-2);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--step--2);
   font-weight: 700;
   line-height: 1.5;
   text-align: center;

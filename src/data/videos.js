@@ -82,6 +82,9 @@ export function thumbFallback(img, youtubeId, onDead) {
   }
 }
 
+/** Silinmiş/bağlı videoda YouTube xəta əvəzinə 120×90 boz şəkil qaytarır */
+export const isDeadThumb = (img) => Boolean(img && img.naturalWidth === 120 && img.naturalHeight === 90)
+
 export function getEmbedUrl(youtubeId, opts = {}) {
   const params = new URLSearchParams({
     autoplay: opts.autoplay === false ? '0' : '1',

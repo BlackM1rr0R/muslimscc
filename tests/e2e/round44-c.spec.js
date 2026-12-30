@@ -9,13 +9,14 @@
 //   • peyğəmbərlər arası keçidlər (/quran-prophets ↔ /history#prophet-N), kök → lüğət
 //   • /ar RTL, 360 px
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, reach, expectCleanConsole } from './fixtures.js'
+import { test, expect, settle, reach, expectCleanConsole, showAllHomeSections } from './fixtures.js'
 import { fakeUserSession } from './userAuth.js'
 import { fakeSecurityApi } from './securityApi.js'
 
 test.describe('ana səhifə — Günün Quran sözü', () => {
   test('bölmə görünür, söz + məna + keçidlər; redaktorda gizlədilir', async ({ page, consoleProblems }) => {
     await page.clock.setFixedTime(new Date('2026-12-20T10:00:00+04:00'))
+    await showAllHomeSections(page)
     await page.goto('/')
     await settle(page)
     const sec = await reach(page, 'home-arabic-word')

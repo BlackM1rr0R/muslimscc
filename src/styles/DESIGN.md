@@ -94,8 +94,8 @@ qonşusunu dartmır. Ardıcıl ayə/hədis/dua blokları `LessonBlocks` tərəfi
 
 | Token | Ölçü | Rol |
 |---|---|---|
-| `--step--2` | 12 | etiket, nişan, cədvəl başlığı, qrafik qeydi |
-| `--step--1` | 13 | köməkçi mətn, kart təsviri, düymə (sm), çip |
+| `--step--2` | 12 (telefonda 13) | etiket, nişan, cədvəl başlığı, qrafik qeydi |
+| `--step--1` | 13 (telefonda 14) | köməkçi mətn, kart təsviri, düymə (sm), çip |
 | `--step-0` | **15** | əsas mətn |
 | `--step-1` | 16–18 | kart başlığı, `.ui-lead` |
 | `--step-2` | 18–22 | h3, `.ui-title--sm`, hero statistikası |
@@ -605,3 +605,12 @@ Sahibin rəyi (2026-11-07): ana səhifədə dil zolağı, günəşli "bir gün" 
 - **İkon A** — `<Icon draw />` (hər xəttə `pathLength="1"`) + valideyndə `data-draw`: qızılı xətt görünəndə özünü çəkir, siçanla üzərinə gələndə yenidən (`ui.css → .ic-draw`). Yaşıl 3D kafel yoxdur.
 - **Footer A** — səhifə rəngində, yuxarıda açılan qızılı xətt (`data-reveal="line"`), zəif xatəm naxışı, dillər zolağı. Tünd CTA zolağı və iri söz-nişanı yoxdur.
 - **CTA B** — saytda TƏK CTA: ana səhifənin sonunda tünd zolaq + növbəti namaz halqası + "Bildirişi aç" (`HomeSections.jsx → CtaSection`, `.hp-ctab`).
+
+## Sadələşdirmə qaydaları (2026-12-30, sahibin təsdiqi)
+
+1. **Ana səhifə qısadır.** Susmaya görə: Günün oxusu → hero → Tövhid → «Nə axtarırsınız?» → İndi → Günün paneli → Mənim günüm / Haradan başlamalı → Bir gün (yığcam kart) → Toplular → Video → Kitab. Yeni bölmə əlavə edəndə onu `utils/homeLayout.js → DEFAULT_HIDDEN`-ə qoy (istifadəçi «Ana səhifəni fərdiləşdir»-də açır) və ya köhnəsini çıxar.
+2. **Sıfır göstərmə.** Qeyd yoxdursa panel yerinə «Haradan başlamalı?» (`hasMyDayHistory`), vird yoxdursa yeri də yoxdur (`hasWird`).
+3. **Məzmun birinci.** Surə səhifəsində ilk ayə telefonun ilk ekranındadır; infoqrafika, ritm, köklər ayələrdən SONRA. Bir valideynin uşaqlarında açarlar təkrarlanmasın (`fc…`, `rc…`).
+4. **Bir naviqasiya, bir axtarış.** ≥1024px-də başlıqda link və axtarış yoxdur — yan paneldədir; süzgəc sahəsi yalnız tam menyuda.
+5. **Bəzək yazının arxasında durmur.** Telefonda səma qövsü və ay başlığın yanındakı boş yerdədir.
+6. **Yazı ölçüsü yalnız token** (`--step-*`); telefonda ən kiçik yazı 13px.

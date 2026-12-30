@@ -1933,18 +1933,6 @@ export default function QuranPage() {
                 {surahJuz && <div><dt>{pk(QURAN_GUIDE.ui.juzLabel, lang)}</dt><dd className="ui-num" dir="ltr">{surahJuz}</dd></div>}
               </dl>
             </header>
-            {/* Batch Q: "Surə bir baxışda" — nazil olma sırası (114), cüz halqası, səcdə, müqəttəə, gecə səması */}
-            <Suspense fallback={null}>
-              <SurahInfographic key={`gi${surah.number}`} n={surah.number} lang={lang} onPick={(n) => goToAyah(n)}
-                onNightSky={() => { haptic(); setNightSky(true) }} nightRef={nightBtnRef} />
-            </Suspense>
-            {/* v5.6: surənin ritmi — hər ayə bir sütun (söz sayı); toxunuş → ayəyə keçid.
-                Batch Q: səslənən ayə dalğada işıqlanır (active), kompüterdə açıq başlayır */}
-            <Suspense fallback={null}>
-              <SurahRhythm key={`rh${surah.number}`} verses={surah.verses} madani={surah.revelationType === 'Medinan'} lang={lang} onPick={(n) => goToAyah(n)}
-                active={playerBusy ? player.current : null} defaultOpen />
-            </Suspense>
-            <SurahRootCloud key={surah.number} surah={surah.number} lang={lang} />
             {/* Tərcümə seçicisi: standart nəşr + QuranEnc.com tərcümələri (mətn dəyişmir; mənbə, versiya, tarix) */}
             {extra && (
               <p className="qp-trans-src qp-trans-src__meta">
@@ -2096,13 +2084,26 @@ export default function QuranPage() {
             )}
             {/* Surənin sonu: növbəti surə, oxunmuş kimi qeyd, virdə əlavə, xatırlatma (yalnız brauzerdə, bütün ayələr görünəndə) */}
             {clientReady && viewVerses && shownN >= viewVerses.length && (
-              <SurahFinishCard key={surah.number} surah={surah.number} lang={lang} siteLang={tlang}
+              <SurahFinishCard key={`fc${surah.number}`} surah={surah.number} lang={lang} siteLang={tlang}
                 title={surahTitle(surah, lang) || String(surah.number)} nextTitle={nextS ? surahTitle(nextS, lang) : ''}
                 onNext={linkTo(selected + 1)} cardRef={finishRef} />
             )}
             {clientReady && viewVerses && shownN >= viewVerses.length && (
               <Suspense fallback={null}><SiteVideo key={`v${surah.number}`} lang={lang} surah={surah.number} heading /></Suspense>
             )}
+            {/* 2026-12-30: surənin məlumatı (infoqrafika, ritm, köklər) ayələrdən SONRA — əvvəl ilk ayəni 1.5 ekran aşağı itələyirdi */}
+            {/* Batch Q: "Surə bir baxışda" — nazil olma sırası (114), cüz halqası, səcdə, müqəttəə, gecə səması */}
+            <Suspense fallback={null}>
+              <SurahInfographic key={`gi${surah.number}`} n={surah.number} lang={lang} onPick={(n) => goToAyah(n)}
+                onNightSky={() => { haptic(); setNightSky(true) }} nightRef={nightBtnRef} />
+            </Suspense>
+            {/* v5.6: surənin ritmi — hər ayə bir sütun (söz sayı); toxunuş → ayəyə keçid.
+                Batch Q: səslənən ayə dalğada işıqlanır (active), kompüterdə açıq başlayır */}
+            <Suspense fallback={null}>
+              <SurahRhythm key={`rh${surah.number}`} verses={surah.verses} madani={surah.revelationType === 'Medinan'} lang={lang} onPick={(n) => goToAyah(n)}
+                active={playerBusy ? player.current : null} defaultOpen />
+            </Suspense>
+            <SurahRootCloud key={`rc${surah.number}`} surah={surah.number} lang={lang} />
             {/* Surənin sonunda: əvvəlki / növbəti surə (telefonda paneldə yalnız ox görünür) */}
             <div className="reader-pager" data-reveal="">
               {selected > 1 && (

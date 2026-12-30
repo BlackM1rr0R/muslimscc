@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useLang } from '../contexts/LangContext'
-import { VIDEO_CATEGORIES, getThumbnail, getEmbedUrl, DEFAULT_VIDEOS, subscribeToVideos } from '../data/videos'
+import { VIDEO_CATEGORIES, getThumbnail, getEmbedUrl, DEFAULT_VIDEOS, subscribeToVideos, thumbFallback, isDeadThumb } from '../data/videos'
 import Pagination from './Pagination'
 import Icon from './Icon'
 import '../styles/VideoSection.css'
@@ -23,7 +23,9 @@ export default function VideoSection({ setPage }) {
 
   const [allVideos, setVideos] = useState([])
   // Başlığı cari dildə olmayan admin məzmunu bu dildə göstərilmir (başqa dilə düşmür)
-  const videos = allVideos.filter(v => hasLang(v.title, lang))
+  const [dead, setDead] = useState([])   // YouTube-da silinmiş videolar (şəkli yoxdur) — kartı gizlədilir
+  const hideDead = (id) => setDead(d => (d.includes(id) ? d : [...d, id]))
+  const videos = allVideos.filter(v => hasLang(v.title, lang) && !dead.includes(v.youtubeId))
   const [loading, setLoading] = useState(true)
   const [selectedCat, setSelectedCat] = useState('all')
   const [playingVideo, setPlayingVideo] = useState(null)
@@ -129,7 +131,8 @@ export default function VideoSection({ setPage }) {
                   <img
                     src={getThumbnail(v.youtubeId)}
                     alt=""
-                    onError={(e) => { if (!e.target.dataset.fb) { e.target.dataset.fb = '1'; e.target.src = `https://img.youtube.com/vi/${v.youtubeId}/hqdefault.jpg` } }}
+                    onError={(e) => thumbFallback(e.currentTarget, v.youtubeId, hideDead)}
+                    onLoad={(e) => { if (isDeadThumb(e.currentTarget)) hideDead(v.youtubeId) }}
                     loading="lazy"
                   />
                   <span className="vsx-play" aria-hidden="true"><Icon name="play" size={28} strokeWidth={1.5} /></span>

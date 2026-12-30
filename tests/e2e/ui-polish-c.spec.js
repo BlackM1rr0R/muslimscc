@@ -132,7 +132,7 @@ test.describe('geniş ekran: V1 «Ada» başlıq', () => {
     // Üfüq hapın içindədir (sol kənarı yan paneldən sonra)
     const z = await page.locator('.hdr-hz').boundingBox()
     expect(z.x).toBeGreaterThan(256)
-    await page.locator('.nav-desktop a[href="/hadith"]').click()
+    await page.locator('.qm-sn--rail a.qm-sn-item[href="/hadith"]').click()
     await expect(page).toHaveURL(/\/hadith$/)
   })
 })

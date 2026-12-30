@@ -109,7 +109,7 @@ test('başqa səhifəyə keçib geri qayıdanda mövqe bərpa olunur', async ({ 
   expect(y).toBeGreaterThan(1500)
 
   // SPA keçidi (başlıqdakı "Haqqımızda" linki) — tam yükləmə yox
-  await page.evaluate(() => document.querySelector('a.nav-link[href="/about"]').click())
+  await page.evaluate(() => document.querySelector('footer a[href="/about"]').click())
   await expect(page).toHaveURL(/\/about$/)
   await expect(page.locator(CARDS)).toHaveCount(0)
 
@@ -126,11 +126,11 @@ test('menyudan yenidən açılan siyahı yuxarıdan başlayır', async ({ page }
   await settle(page)
   await expect(page.locator(CARDS).first()).toBeVisible()
   await scrollToLoad(page, 2)
-  await page.evaluate(() => document.querySelector('a.nav-link[href="/about"]').click())
+  await page.evaluate(() => document.querySelector('footer a[href="/about"]').click())
   await expect(page).toHaveURL(/\/about$/)
   // Keçid tamamlansın (yeni səhifənin kodu yüklənənədək köhnəsi ekranda qalır)
   await expect(page.locator(CARDS)).toHaveCount(0)
-  await page.evaluate(() => document.querySelector('a.nav-link[href="/hadith"]').click())
+  await page.evaluate(() => document.querySelector('.qm-sn a[href="/hadith"], footer a[href="/hadith"]').click())
   await expect(page).toHaveURL(/\/hadith$/)
   await expect(page.locator(CARDS).first()).toBeVisible()
   expect(await page.locator(CARDS).count()).toBeLessThanOrEqual(30)

@@ -57,7 +57,8 @@ function Footer({ setPage }) {
   // Domen kimi: "Muslims" + vurğulu ".cc" (başlıqdakı loqo kimi)
   const brandSplit = brand.lastIndexOf('.')
 
-  const goTo = (p) => { setPage(p); window.scrollTo({ top:0, behavior:'smooth' }) }
+  // Yuxarı sürüşmə App.navigate-dədir; burada əlavə scrollTo köhnə səhifənin yadda saxlanan yerini pozurdu (Geri → səhv yer)
+  const goTo = (p) => setPage(p)
 
   // Bölmə linki: href həqiqi ünvandır, adi klik SPA ilə keçir
   const navLink = (k) => (

@@ -1,9 +1,10 @@
 // 2026-12-23: ana səhifə «Tarixdə bu gün» (hicri təqvim) + /hijri-converter#on-this-day siyahısı;
 // /quran-places — Quranda adı keçən yerlər xəritədə, ayələr (ərəbcə + tərcümə), mübahisəli yerlər, RTL.
 // Saat Asia/Baku zonasında sabitlənir (TEAM.md: tarixə bağlı testlər).
-import { test, expect, settle, reach, expectCleanConsole } from './fixtures.js'
+import { test, expect, settle, reach, expectCleanConsole, showAllHomeSections } from './fixtures.js'
 
 test.describe('Tarixdə bu gün', () => {
+  test.beforeEach(({ page }) => showAllHomeSections(page))
   test('24 Rəcəb 1448 (2 yanvar 2027): ən-Nəvəvinin vəfatı bu gün; «Bütün tarixlər» siyahıda işarələnir', async ({ page, consoleProblems }) => {
     await page.clock.setFixedTime(new Date('2027-01-02T10:00:00+04:00'))
     await page.goto('/en/')

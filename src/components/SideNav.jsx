@@ -1545,7 +1545,8 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
             <kbd className="qm-sn-kbd" aria-hidden="true">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
         </div>
-        {filterBox}
+        {/* Sadə menyuda (10 bölmə) süzgəc lazım deyil — iki axtarış sahəsi üst-üstə durmasın */}
+        {(!simple || filtering) && filterBox}
         {liveRegion}
         <div className={`qm-sn-body has-pill${ind.on ? ' has-ind' : ''}`} ref={bodyRef} {...bodyEvents}>
           {/* v6: siçanın üstündə olduğu sətrin arxasında sürüşən "hap" (src/motion/HoverPill) */}

@@ -29,7 +29,9 @@ import HeroGreeting from '../components/home/HeroGreeting'
 import { lazyWhenIdle } from '../utils/idle'
 import { slotAnchors } from '../utils/sunRail'
 import { setupEligible } from '../utils/firstSetup'
-import { readLayout, visibleIds, LAYOUT_EVENT, LAYOUT_KEY, HOME_SECTIONS, SUN_STOPS } from '../utils/homeLayout'
+import { hasMyDayHistory, hasWird } from '../utils/myDay'
+import { PRAYER_SYNC_EVENT } from '../utils/prayerTracker'
+import { readLayout, isDefault, visibleIds, LAYOUT_EVENT, LAYOUT_KEY, HOME_SECTIONS, SUN_STOPS } from '../utils/homeLayout'
 // Sadə rejim başlanğıc ekran kimi seçilibsə — ilk açılışda /simple (heç nə render etmir)
 import SimpleStart from '../components/simple/SimpleStart'
 // Bələdçi turu (batch D) — kiçik düymə; tur özü App-dəki TourHost-dadır
@@ -53,10 +55,12 @@ const CtaSection = lazy(() => HS().then((m) => ({ default: m.CtaSection })))
 const CV = {
   start: { '--cv-h': '420px' },
   feats: { '--cv-h': '560px' },
-  tw:    { '--cv-h': '1800px' },   // + «Bu günün şərti» kartı (ölçülüb: 1440px — ~1720, 360px — ~2200–2400)
+  tw:    { '--cv-h': '940px' },    // 2026-12-30: faktlar, kartlar və «Bu günün şərti» «Daha çox göstər» altındadır
   names: { '--cv-h': '680px' },
   cta:   { '--cv-h': '420px' },
   coll:  { '--cv-h': '440px' },
+  day:   { '--cv-h': '430px' },
+  tdb:   { '--cv-h': '420px' },
   awd:   { '--cv-h': '520px' },
   otd:   { '--cv-h': '560px' },
 }
@@ -91,7 +95,7 @@ const HeroBannerDisplay = lazy(() => import('../components/HeroBannerDisplay'))
 // v5.7: ~46 KB (gzip) məlumat — yalnız bölməyə yaxınlaşanda (DeferRender), boş vaxtda yox
 const TadabburCard = lazy(() => import('../components/TadabburCard'))
 // v5.8: "bir gün" sürüşmə hekayəsi — bölməyə yaxınlaşanda (v6: tam ekran səma + şəhərin namaz vaxtları)
-const DayStory = lazy(() => import('../components/home/DayStory'))
+const DayStory = lazy(() => import('../components/home/DayStoryCard'))
 // v5.9 "Günün hekayələri" (story dairələri) ana səhifədən çıxarıldı (2026-12-11): eyni dördlük
 // indi ən yuxarıdakı «Günün oxusu» blokundadır — səhifədə iki nüsxə olmasın.
 // v3.2: "Bu gün" bento paneli (davam et, hicri tarix; günün hədisi və ayəsi 2026-12-11-dən
@@ -487,11 +491,29 @@ export default function HomePage({ setPage }) {
   // İlk qurulum kartının (HomeNudge, boş vaxtda yüklənir) yeri əvvəlcədən saxlanır — kart gələndə sıçrayış yoxdur.
   // layout kimi sinxron oxunur (createRoot, hidrasiya yoxdur); prerender HTML-də (homeBody) bu hissə yoxdur.
   const [nudgeSlot, setNudgeSlot] = useState(() => setupEligible())
+  // Sıfırlarla dolu panel yox: qeyd yoxdursa «Haradan başlamalı?», ilk qeyddən sonra «Mənim günüm»
+  const [used, setUsed] = useState(() => hasMyDayHistory())
+  const [wird, setWird] = useState(() => hasWird())
+  useEffect(() => {
+    const on = () => setWird(hasWird())
+    const evs = ['mcc-wird', 'storage', 'mcc-acctsync']
+    evs.forEach((e) => window.addEventListener(e, on))
+    return () => evs.forEach((e) => window.removeEventListener(e, on))
+  }, [])
+  useEffect(() => {
+    if (used) return undefined
+    const on = () => { if (hasMyDayHistory()) setUsed(true) }
+    const evs = [PRAYER_SYNC_EVENT, 'storage', 'qm-badge', 'mcc-acctsync']
+    evs.forEach((e) => window.addEventListener(e, on))
+    return () => evs.forEach((e) => window.removeEventListener(e, on))
+  }, [used])
   const freeNudgeSlot = useCallback(() => setNudgeSlot(false), [])
   // B «Günəş yolu»: faza bölmənin adına yox, GÖRÜNƏN slotun sırasına bağlıdır (şəxsi sıra ilə də
   // səma həmişə irəliləyir): hero — Sübh, n-ci slot — SUN_STOPS[1 + ⌊n·5/N⌋]; hər fazanın ilk slotu
   // id="hs-<faza>" alır (relsin linkləri — components/home/HomeSunRail.jsx)
-  const slots = slotAnchors(visibleIds(layout.s).filter((id) => HOME_SECTIONS.includes(id)), SUN_STOPS)
+  // («Haradan başlamalı?» / «Mənim günüm» seçimi yalnız susmaya görə düzülüşdə — istifadəçinin öz seçimi pozulmur)
+  const spare = isDefault(layout) ? [used ? 'start' : 'myday', wird ? '' : 'wird'] : []
+  const slots = slotAnchors(visibleIds(layout.s).filter((id) => HOME_SECTIONS.includes(id) && !spare.includes(id)), SUN_STOPS)
   useEffect(() => {
     const on = () => setLayout(readLayout())
     const st = (e) => { if (e.key === LAYOUT_KEY || e.key === null) on() }
@@ -580,10 +602,9 @@ export default function HomePage({ setPage }) {
     ),
     daystory: (
       <>
-      {/* ═══ BİR GÜN — sürüşdükcə açılan hekayə (Sübh → İşa) ═══ */}
-      {/* v6: tam ekran səhnə (5 × 100svh) — yer tutucu təxminən eyni hündürlükdədir */}
-      <DeferRender height="calc(500svh + 340px)" idle={false} rootMargin="600px 0px">
-        <Suspense fallback={<div style={{ minHeight: 'calc(500svh + 340px)' }} />}>
+      {/* ═══ BİR GÜN — yığcam kart; tam ekran hekayə (5 × 100svh) yalnız düymə ilə açılır ═══ */}
+      <DeferRender height={CV.day['--cv-h']} idle={false} rootMargin={NEAR}>
+        <Suspense fallback={<Ph h={CV.day} />}>
           <DayStory lang={lang} onNavigate={goTo} />
         </Suspense>
       </DeferRender>
@@ -607,6 +628,13 @@ export default function HomePage({ setPage }) {
       <DeferRender height={CV.tw['--cv-h']} delay={1500} rootMargin="300px 0px">
         <Suspense fallback={<Ph h={CV.tw} />}><TawheedSection lang={lang} cv={CV.tw} /></Suspense>
       </DeferRender>
+    ),
+    tadabbur: (
+      <section className="ui-section ui-section--tight hp-tadabbur">
+        <div className="ui-container">
+          <DeferRender height={CV.tdb['--cv-h']} idle={false} rootMargin="500px 0px"><Suspense fallback={<Ph h={CV.tdb} />}><TadabburCard /></Suspense></DeferRender>
+        </div>
+      </section>
     ),
     names: (
       <DeferRender height={CV.names['--cv-h']} idle={false} rootMargin={NEAR}>
@@ -730,13 +758,6 @@ export default function HomePage({ setPage }) {
 
         {/* ═══ DAILY ADMIN CONTENT ═══ */}
         <DailyContentDisplay />
-
-        {/* ═══ GÜNÜN TƏDDƏBÜR SUALI ═══ */}
-        <section className="ui-section ui-section--tight hp-tadabbur">
-          <div className="ui-container">
-            <DeferRender height="420px" idle={false} rootMargin="500px 0px"><TadabburCard /></DeferRender>
-          </div>
-        </section>
 
         {/* ═══ VIDEO SECTION ═══ */}
         <VideoSection setPage={goTo} />

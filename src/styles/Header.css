@@ -295,7 +295,7 @@ html.qm-hs-strip .hdr-hz__sun { opacity: 0; }
 
 .lang-code {
   font-family: var(--font-label);
-  font-size: 12.5px;
+  font-size: var(--step--1);
   font-weight: 600;
   letter-spacing: 0.04em;
 }
@@ -364,75 +364,6 @@ html.qm-hs-strip .hdr-hz__sun { opacity: 0; }
   color: var(--accent-text);
 }
 
-/* ══════════════════════════════════════════════════════════
-   ORTA: 5 əsas link
-   ══════════════════════════════════════════════════════════ */
-.nav-desktop {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.nav-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  color: var(--text-secondary);
-  font-family: var(--font-label);   /* Inter etiket */
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  text-decoration: none;
-  transition: background-color var(--dur-1, 150ms) ease, color var(--dur-1, 150ms) ease;
-}
-
-.nav-link:hover {
-  background: var(--surface-2);
-  color: var(--text-strong);
-}
-
-/* Navbar A (2026-11-24): aktiv link — güclü mətn rəngi (fon "hapı" yoxdur); altında qızılı
-   xətt + nöqtə (.nav-ind, Header.jsx → PrimaryNav) linkdən linkə sürüşür. Çəki dəyişmir —
-   naviqasiyada linklərin eni "atılmır". */
-.nav-link.active {
-  color: var(--text-strong);
-}
-.nav-link { transition: background-color var(--dur-2, 240ms) ease, color var(--dur-2, 240ms) ease, transform var(--dur-1, 150ms) var(--ease-out, ease); }
-.nav-link:active { transform: scale(0.96); }
-
-.nav-ind {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  width: 0;
-  border-radius: 2px;
-  background: var(--accent);
-  opacity: 0;
-  pointer-events: none;
-}
-.nav-ind::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -5px;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.nav-ind.is-on { opacity: 1; }
-.nav-ind.is-moving {
-  transition: transform 450ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), width 450ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
-}
-
 /* Navbar A: sürüşəndə ≥1024px-də başlıq 64 → 52px yığılır və kölgə alır. --header-h DƏYİŞMİR
    (body boşluğu sabitdir — səhifə tullanmır); yapışqan panellər --header-offset ilə qalxır,
    yan panelin üstündəki 12px boşluğu onun ::before uzantısı örtür (SideNav.css). */
@@ -481,7 +412,7 @@ html.qm-hs-strip .hdr-hz__sun { opacity: 0; }
   background: none;
   color: var(--text-body);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: var(--step-0);
   font-weight: 500;
   text-align: start;
   cursor: pointer;
@@ -509,7 +440,7 @@ html.qm-hs-strip .hdr-hz__sun { opacity: 0; }
 
 .lang-option-code {
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--step--2);
   font-weight: 600;
   letter-spacing: 0.06em;
 }
@@ -520,7 +451,7 @@ html.qm-hs-strip .hdr-hz__sun { opacity: 0; }
   padding: 8px 6px 4px;
   border-top: 1px solid var(--line);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--step--2);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -533,7 +464,7 @@ html.qm-hs-strip .hdr-hz__sun { opacity: 0; }
 .lang-option--mini {
   min-height: 36px;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: var(--step--1);
   animation: none;
 }
 .lang-option--mini .lang-option-native {
@@ -612,12 +543,6 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
     /* Loqo işarəsi yan paneldəki axtarış sahəsi ilə eyni kənarda */
     padding-inline: 12px 16px;
   }
-  .nav-desktop {
-    grid-column: 3;
-    padding-inline: 16px;
-    /* V3: naviqasiya başlığın tam hündürlüyündədir — .nav-ind (bottom: 0) düz üfüqün üstündə durur */
-    align-self: stretch;
-  }
   .header-right {
     grid-column: 4;
   }
@@ -625,14 +550,6 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
 
 /* 1024–1199px: linklər bir az sıx, ad bir az kiçik */
 @media (min-width: 1024px) and (max-width: 1199.98px) {
-  .nav-desktop {
-    gap: 2px;
-    padding-inline: 12px;
-  }
-  .nav-link {
-    padding: 0 12px;
-    font-size: 14px;
-  }
   .logo-text-wrap {
     font-size: 18px;
   }
@@ -641,7 +558,6 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
 /* <1024px: [loqo] … [🔍] [☰] — bölmələr, tema və dil ☰ ilə açılan
    çəkmə menyudadır (Header.jsx → SideNav "drawer", SideNav.css) */
 @media (max-width: 1023.98px) {
-  .nav-desktop,
   .theme-toggle,
   .lang-wrap {
     display: none;
@@ -746,7 +662,6 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
   .hdr-btn,
   .hdr-burger-line,
   .hdr-burger[aria-expanded="true"] .hdr-burger-line,
-  .nav-link,
   .lang-arrow,
   .lang-option {
     transition: none;
@@ -761,7 +676,7 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
   .hdr-hz__prog { display: none; }
   .hdr-hz__sun { transition: none; }
   .logo-text-wrap { transition: none; }
-  .header-inner, .nav-ind.is-moving { transition: none; }
+  .header-inner { transition: none; }
   .header.scrolled .logo-icon,
   .header.scrolled .logo-text-wrap,
   .logo:hover .logo-icon { transform: none; }
@@ -778,7 +693,7 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
   background: var(--brand);
   color: var(--on-brand);
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: var(--step--1);
   font-weight: 600;
   line-height: 1;
 }
@@ -799,8 +714,8 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
   animation: hdr-account-pop var(--dur-2, 240ms) var(--ease-out, ease) both;
 }
 .hdr-account-menu__who { display: grid; gap: 2px; padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
-.hdr-account-menu__who strong { color: var(--text-strong); font-size: 14px; overflow-wrap: anywhere; }
-.hdr-account-menu__who span { color: var(--text-tertiary); font-size: 13px; overflow-wrap: anywhere; }
+.hdr-account-menu__who strong { color: var(--text-strong); font-size: var(--step-0); overflow-wrap: anywhere; }
+.hdr-account-menu__who span { color: var(--text-tertiary); font-size: var(--step--1); overflow-wrap: anywhere; }
 .hdr-account-menu__item {
   display: flex;
   align-items: center;
@@ -813,7 +728,7 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
   background: transparent;
   color: var(--text-body);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--step-0);
   text-align: start;
   text-decoration: none;
   cursor: pointer;
@@ -876,8 +791,10 @@ html:not(.qm-input-pointer) .header .hdr-btn:focus-visible {
     border-radius: 2px;
     overflow: hidden;
   }
-  .header.scrolled .nav-ind { bottom: 7px; }
 }
 @media (min-width: 1440px) and (prefers-reduced-motion: reduce) {
   .header, .header-inner::before, .header .hdr-hz { transition: none; }
 }
+
+/* ≥1024px-də naviqasiya və axtarış sol paneldədir (SideNav) — başlıqda təkrarlanmır (2026-12-30) */
+@media (min-width: 1024px) { .header .nav-search-btn { display: none; } }

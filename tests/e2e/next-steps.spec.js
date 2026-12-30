@@ -110,7 +110,8 @@ test('axtarış: heç nə tapılmadıqda "Bəlkə bunu" + məşhur bölmələr; 
   await page.goto('/en/learn')
   await settle(page)
   // Telefonda da başlıqdakı axtarış düyməsi — bir toxunuş
-  const open = page.locator('.nav-search-btn')
+  // Kompüterdə axtarış yalnız yan paneldədir (2026-12-30)
+  const open = page.locator(isMobile ? '.nav-search-btn' : '.qm-sn--rail .qm-sn-search')
   await expect(open).toBeVisible()
   if (isMobile) {
     const b = await open.boundingBox()
@@ -131,7 +132,7 @@ test('axtarış: heç nə tapılmadıqda "Bəlkə bunu" + məşhur bölmələr; 
   await page.keyboard.press('Enter')
   await expect(dlg).toBeHidden()
   await page.waitForFunction(() => !history.state?.qmOverlay)
-  await page.locator('.nav-search-btn').click()
+  await open.click()
   await input.fill('')
   const recent = dlg.locator('.gs-recent')
   await expect(recent.getByRole('button', { name: 'zakat', exact: true })).toBeVisible()

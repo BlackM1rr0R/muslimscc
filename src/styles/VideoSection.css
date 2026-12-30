@@ -211,3 +211,10 @@
   .vsx .vsx-card, .vsx-thumb img, .vsx-play { transition: none; }
   .vsx .vsx-card:hover, .vsx .vsx-card:hover .vsx-thumb img, .vsx .vsx-card:hover .vsx-play { transform: none; }
 }
+
+/* Telefonda üç video alt-alta 2 ekran tuturdu — üfüqi sürüşən sıra */
+@media (max-width: 640px) {
+  .vsx-grid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--page-gutter) * -1); padding: 4px var(--page-gutter) 10px; scrollbar-width: none; }
+  .vsx-grid::-webkit-scrollbar { display: none; }
+  .vsx .vsx-grid > * { flex: 0 0 82%; scroll-snap-align: center; }
+}

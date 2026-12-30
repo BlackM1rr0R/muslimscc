@@ -36,6 +36,7 @@ const pickL = (lk) => (obj) => obj[lk] || obj.en || obj.az || ''
 // içində fokuslana bilən element yoxdur, ona görə zolağın özü fokuslanır
 // (tabIndex=0) ki, klaviatura ilə ox düymələri ilə sürüşdürmək olsun
 // (axe: scrollable-region-focusable). role="region" + ad — ekran oxuyucusu üçün.
+const TW_REST = { az: 'Daha çox göstər', en: 'Show more', ru: 'Показать ещё', ar: 'عرض المزيد', tr: 'Daha fazla göster' }
 const TW_REGION = {
   facts: { az: 'Tövhid haqqında faktlar', en: 'Facts about Tawheed', ru: 'Факты о Таухиде', ar: 'حقائق عن التوحيد', tr: 'Tevhid hakkında gerçekler' },
   info:  { az: 'Tövhid haqqında məlumat kartları', en: 'Information cards about Tawheed', ru: 'Карточки о Таухиде', ar: 'بطاقات معلومات عن التوحيد', tr: 'Tevhid hakkında bilgi kartları' },
@@ -344,6 +345,9 @@ export function TawheedSection({ lang, cv }) {
           </div>
         </div>
 
+        {/* 2026-12-30: ana səhifə qısalsın deyə faktlar, izah kartları və «Bu günün şərti» açılan hissədədir */}
+        <details className="hp-tw-rest" data-testid="hp-tw-rest">
+        <summary className="ui-btn ui-btn--secondary ui-btn--sm">{L(TW_REST)} <Icon name="arrowDown" size={16} className="ui-btn__icon ui-btn__icon--end" /></summary>
         {/* Faktlar — telefonda üfüqi sürüşən sıra */}
         <div className="hp-tw-facts" data-reveal="stagger" tabIndex={0} role="region" aria-label={L(TW_REGION.facts)}>
           {TAWHEED_FACTS.map((f,i)=>(
@@ -389,6 +393,7 @@ export function TawheedSection({ lang, cv }) {
         <Suspense fallback={<div className="hp-twd hp-twd--ph" aria-hidden="true" data-testid="hp-twd-ph" />}>
           <TawDailyCard lang={lang} />
         </Suspense>
+        </details>
 
         {/* Tam səhifə: /tawheed — üç növ ətraflı, kəlmənin mənası, nəfy və isbat, şərtlər */}
         <div className="hp-tw-more" data-reveal>

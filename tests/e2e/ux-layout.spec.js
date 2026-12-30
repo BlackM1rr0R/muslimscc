@@ -35,16 +35,16 @@ test.describe('başlığın işıq keçidi', () => {
   })
 })
 
-test('1280px: namaz halqası və idarələr orta menyuya dəymir (/prayer, /quran)', async ({ page, isMobile }) => {
+test('1280px: namaz halqası və idarələr loqoya dəymir (/prayer, /quran)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'yalnız kompüter')
   await page.setViewportSize({ width: 1280, height: 800 })
   for (const path of ['/prayer', '/quran']) {
     await page.goto(path)
     await settle(page)
     const right = await page.locator('.header-right').boundingBox()
-    const nav = await page.locator('.nav-desktop').boundingBox()
+    const nav = await page.locator('header .logo').boundingBox()
     expect(right && nav, path).toBeTruthy()
-    // LTR: menyunun sağ kənarı idarələrdən solda qalır
+    // LTR: loqonun sağ kənarı idarələrdən solda qalır
     expect(nav.x + nav.width, path).toBeLessThanOrEqual(right.x + 1)
   }
 })

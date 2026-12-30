@@ -84,7 +84,7 @@
   border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--text-secondary);
-  font-size: 11.5px;
+  font-size: var(--step--2);
   font-weight: 600;
 }
 .duas-fav-chip[aria-pressed="true"] .duas-chip-num {
@@ -201,7 +201,7 @@
   padding-top: var(--space-3);
   border-top: 1px solid var(--line);
   color: var(--text-tertiary);
-  font-size: 13px;
+  font-size: var(--step--1);
   font-weight: 500;
 }
 .dua-source svg { flex-shrink: 0; color: var(--accent); }
@@ -213,7 +213,7 @@
   min-height: 44px;
   margin-top: var(--space-1);
   color: var(--accent-text, var(--accent));
-  font-size: 13px;
+  font-size: var(--step--1);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -281,7 +281,7 @@
   font-style: italic;
   line-height: 1.6;
 }
-.duas-banner-ref { color: var(--accent-text); font-size: 13px; font-weight: 600; }
+.duas-banner-ref { color: var(--accent-text); font-size: var(--step--1); font-weight: 600; }
 
 /* Ayə yüklənərkən — eyni ölçülü qutuda parıltılı skelet sətirləri */
 .duas-banner-skel { gap: 12px; }
@@ -340,7 +340,7 @@
     font-size: 1.4rem;
     line-height: 2;
   }
-  .dua-meaning { font-size: 15px; line-height: 1.6; }
+  .dua-meaning { font-size: var(--step-0); line-height: 1.6; }
 
   .duas-empty { padding-block: var(--space-7); }
 

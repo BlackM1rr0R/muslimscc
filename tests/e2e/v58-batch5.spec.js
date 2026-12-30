@@ -1,12 +1,15 @@
 // v5.8 (5-ci partiya): "bir gün" sürüşmə hekayəsi, kart → səhifə keçidi
 // (hero ulduz tozu Hero A ilə 2026-11-24-də götürüldü — bir naxış, bir hərəkət)
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, reach } from './fixtures.js'
 
 test('Bir gün hekayəsi: sürüşdükcə addım və səma dəyişir', async ({ page }) => {
   await page.goto('/')
   await settle(page)
+  // Ana səhifədə yığcam kart (2026-12-30) — tam ekran hekayə düymə ilə yerindəcə açılır
+  const card = await reach(page, 'ds-card')
+  await expect(card.locator('.dsc__it')).toHaveCount(5)
+  await card.getByTestId('ds-open').click()
   const ds = page.locator('.ds')
-  for (let i = 0; i < 40 && !(await ds.count()); i++) { await page.mouse.wheel(0, 600); await page.waitForTimeout(150) }
   await ds.scrollIntoViewIfNeeded()
   const last = page.locator('.ds__step').last()
   await last.scrollIntoViewIfNeeded()

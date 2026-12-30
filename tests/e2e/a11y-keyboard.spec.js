@@ -111,7 +111,8 @@ for (const url of ['/prayer', '/zakat']) {
 test('axtarış dialoqu: fokus sahəyə düşür, Esc bağlayır və fokusu düyməyə qaytarır', async ({ page, consoleProblems }) => {
   await page.goto('/')
   await settle(page)
-  const btn = page.getByRole('button', { name: /^Axtar/ }).first()
+  // Kompüterdə axtarış yalnız yan paneldədir, telefonda — başlıqda
+  const btn = page.locator('.qm-sn--rail .qm-sn-search:visible, .header .nav-search-btn:visible').first()
   await btn.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()

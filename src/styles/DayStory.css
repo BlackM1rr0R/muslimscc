@@ -2,7 +2,7 @@
    Səhnə yapışqandır (100svh), kartlar onun üstündən keçir. Səma qatları yalnız opacity, günəş qolu yalnız
    rotate ilə dəyişir. animation-timeline varsa — sürüşməyə bağlı (aşağıda @supports), yoxsa data-step sinifləri. */
 .ds { padding-bottom: 0; }
-.ds__city { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 10px 0 0; color: var(--text-secondary); font-size: .95rem; }
+.ds__city { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 10px 0 0; color: var(--text-secondary); font-size: var(--step-0); }
 .ds__change { font-weight: 700; color: var(--link, var(--accent-strong, #8a6418)); text-decoration: underline; text-underline-offset: 3px; }
 .ds__track { position: relative; margin-top: clamp(12px, 3vw, 28px); }
 .ds__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
@@ -34,7 +34,7 @@
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 90 Q100 70 200 88 T400 84 V120 H0Z M150 88 V52 Q150 30 175 22 Q200 30 200 52 V88Z M230 88 V18 h6 V88Z M236 18 l-3 -10 l-3 10Z' fill='%23000'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 90 Q100 70 200 88 T400 84 V120 H0Z M150 88 V52 Q150 30 175 22 Q200 30 200 52 V88Z M230 88 V18 h6 V88Z M236 18 l-3 -10 l-3 10Z' fill='%23000'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 /* Səhnənin altında beş vaxt — irəliləyiş */
-.ds__ticks { position: absolute; z-index: 8; inset: auto 0 0 0; display: flex; justify-content: center; gap: 4px; margin: 0 auto; padding: 0 12px 14px; max-width: 760px; list-style: none; font-size: .78rem; color: rgba(255, 255, 255, .72); }
+.ds__ticks { position: absolute; z-index: 8; inset: auto 0 0 0; display: flex; justify-content: center; gap: 4px; margin: 0 auto; padding: 0 12px 14px; max-width: 760px; list-style: none; font-size: var(--step--1); color: rgba(255, 255, 255, .72); }
 .ds__ticks li { position: relative; flex: 1; display: grid; justify-items: center; gap: 1px; padding-top: 10px; text-align: center; }
 .ds__ticks li::before { content: ''; position: absolute; top: 0; inset-inline: 10%; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .28); }
 .ds__ticks li.is-done::before, .ds__ticks li.is-on::before { background: #f0c75e; }
@@ -47,8 +47,8 @@
   background: color-mix(in srgb, var(--surface-1, #fff) 92%, transparent); color: var(--text-body); box-shadow: var(--shadow-3, 0 10px 30px rgba(0, 0, 0, .25)); border: 1px solid var(--border); }
 .ds__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .ds__time { margin: 0; font-family: var(--font-display); font-size: var(--step-3, 2rem); line-height: 1.1; color: var(--text-strong); }
-.ds__badge { padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 800; background: var(--accent-soft, #f6ecd4); color: var(--accent-strong, #7a5512); }
-.ds__clock { display: flex; align-items: baseline; gap: 10px; margin: 0; color: var(--text-secondary); font-size: .9rem; }
+.ds__badge { padding: 3px 10px; border-radius: 999px; font-size: var(--step--2); font-weight: 800; background: var(--accent-soft, #f6ecd4); color: var(--accent-strong, #7a5512); }
+.ds__clock { display: flex; align-items: baseline; gap: 10px; margin: 0; color: var(--text-secondary); font-size: var(--step-0); }
 .ds__clock time, .ds__clock-ph { font-size: clamp(1.9rem, 4.2vw, 2.6rem); font-weight: 800; line-height: 1; color: var(--text-strong); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 .ds__clock-ph { opacity: .35; }
 .ds__text { margin: 0; font-size: 1.05rem; line-height: 1.6; color: var(--text-secondary); max-width: 38ch; }
@@ -83,7 +83,7 @@
   .ds__step { justify-items: center; align-items: end; padding: 0 14px 22svh; }
   .ds__card { gap: 8px; padding: 16px 18px; border-radius: 18px; }
   .ds__text { font-size: .98rem; }
-  .ds__ticks { font-size: .7rem; padding-bottom: 10px; }
+  .ds__ticks { font-size: var(--step--2); padding-bottom: 10px; }
   .ds__sun { width: 46px; height: 46px; left: -23px; top: calc(-23px - min(58cqh, 40cqw)); }
   .ds__moon { width: 42px; height: 42px; left: 66%; }
 }

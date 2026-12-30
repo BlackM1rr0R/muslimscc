@@ -67,7 +67,7 @@
   background: var(--accent-soft);
   border: 1px solid var(--accent-line);
   color: var(--accent-text);
-  font-size: 11.5px;
+  font-size: var(--step--2);
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: .01em;
@@ -125,7 +125,7 @@
 .drb-tx {
   flex: 1 1 0;
   min-width: 0;
-  font-size: 14px;
+  font-size: var(--step-0);
   line-height: 1.45;
   color: var(--text-body);
   white-space: nowrap;
@@ -148,7 +148,7 @@
 .drb-src {
   grid-area: src;
   max-width: 200px;
-  font-size: 12.5px;
+  font-size: var(--step--1);
   color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
@@ -233,7 +233,7 @@
   background: none;
   color: var(--brand);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--step--1);
   font-weight: 600;
   border-radius: var(--radius-sm);
 }
@@ -278,7 +278,7 @@
   -webkit-line-clamp: unset;
 }
 .drb--open .drb-ar { font-size: 22px; line-height: 1.75; text-align: start; }
-.drb--open .drb-tx { font-size: 15px; line-height: 1.6; }
+.drb--open .drb-tx { font-size: var(--step-0); line-height: 1.6; }
 
 /* ── Keçid animasiyası ──
    fill-mode "backwards": animasiya bitəndən sonra elementə toxunmur —
@@ -324,8 +324,8 @@
     padding-inline: 10px 4px;
   }
 
-  .drb-chip { font-size: 11px; padding: 2px 8px; gap: 5px; }
-  .drb-src { justify-self: start; max-width: 100%; font-size: 11.5px; }
+  .drb-chip { font-size: var(--step--2); padding: 2px 8px; gap: 5px; }
+  .drb-src { justify-self: start; max-width: 100%; font-size: var(--step--2); }
 
   /* globals.css toxunma ekranında bütün düymələrə min-height:44px verir —
      24px-lik sətirdə bu, düymələri ərəbcə sətrin üstünə daşıyardı.
@@ -356,11 +356,11 @@
     -webkit-line-clamp: 2;
     white-space: normal;
     /* 12.5px telefonda kiçik idi — əsas mətn 14px */
-    font-size: 14px;
+    font-size: var(--step-0);
     line-height: 18px;
     max-height: 36px;
   }
-  .drb--ar .drb-tx { -webkit-line-clamp: 1; font-size: 14.5px; line-height: 22px; max-height: 22px; }
+  .drb--ar .drb-tx { -webkit-line-clamp: 1; font-size: var(--step-0); line-height: 22px; max-height: 22px; }
 
   /* Tərcümə yoxdursa (ərəb dili) ərəbcə mətn iki sətirə qədər və
      sətrin ortasında — əvvəl yuxarıda qalır, altında ~40px boşluq olurdu */
@@ -386,7 +386,7 @@
     padding-block: 8px;
   }
   .drb--open .drb-ar { height: auto; font-size: 19px; }
-  .drb--open .drb-tx { font-size: 14px; line-height: 1.55; }
+  .drb--open .drb-tx { font-size: var(--step-0); line-height: 1.55; }
   .drb--open .drb-body-in { gap: 4px; }
 }
 
@@ -407,8 +407,8 @@
     border-radius: 16px;
     box-shadow: var(--shadow-sm);
   }
-  .drb-chip { font-size: 12px; }
-  .drb-src { font-size: 12px; }
+  .drb-chip { font-size: var(--step--2); }
+  .drb-src { font-size: var(--step--2); }
 
   /* Çəkilən mətn kartın kənarından çıxmasın (şaquli istiqamətdə ərəbcə
      hərəkələr kəsilməsin deyə yalnız üfüqi kəsilir) */
@@ -482,8 +482,8 @@
    nişan yığcamlaşır (dekorativ nöqtə gizlənir) */
 @container (max-width: 370px) {
   .drb { column-gap: 4px; padding-inline: 8px 2px; }
-  .drb-chip { padding: 2px 7px; font-size: 11.5px; }
-  .drb-src { font-size: 11.5px; }
+  .drb-chip { padding: 2px 7px; font-size: var(--step--2); }
+  .drb-src { font-size: var(--step--2); }
   .drb-chip-dot { display: none; }
   .drb-close { width: 26px; }
 }
