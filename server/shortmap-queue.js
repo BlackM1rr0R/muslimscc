@@ -95,12 +95,9 @@ const CUTS = [
     ],
   },
   {
-    id: "s-l9-25", story: "l9-25", title: "The Battle of Hunayn — Quran 9:25-26", ayahs: [25],
+    id: "s-l9-25", story: "l9-25", title: "The Battle of Hunayn — Quran 9:25-26", ayahs: [26],
     lines: [
-      { src: "tafsir", i: 0, text: "The battle of Hunayn occurred after the victory of Makkah, in the month of Shawwal of the eighth year of Hijrah." },
-      { src: "tafsir", i: 3, text: "The battle started in the early part of the morning, when the Huwazin forces, who were lying in ambush, descended on the valley when the Muslims entered." },
-      { src: "tafsir", i: 4, text: "Muslims were suddenly struck by the ambush, the arrows descended on them and the swords struck them." },
-      { src: "tafsir", i: 5, text: "The Messenger of Allah ﷺ remained firm in his position while riding his mule, Ash-Shahba'." },
+      { src: "hadith", i: 1, text: "I saw the Prophet (ﷺ) riding his white mule while Abu Sufyan was holding its reins, and the Prophet (ﷺ) was saying \"I am the Prophet (ﷺ) undoubtedly.\"" },
     ],
   },
   {
@@ -164,43 +161,36 @@ const CUTS = [
   {
     id: "s-l33-9-b", story: "l33-9", title: "The Battle of the Trench (Al-Ahzab) — Quran 33:9-11", ayahs: [9],
     lines: [
-      { src: "tafsir", i: 6, text: "(O Hudhayfah, get up and bring us news of the people.) When he called me by name, I had no choice but to get up." },
-      { src: "tafsir", i: 7, text: "So I went, walking as if I were walking among pigeons, until I came to them." },
-      { src: "tafsir", i: 8, text: "I saw Abu Sufyan warming his back by the fire, and I put an arrow in my bow, wanting to shoot it at him, then I remembered what the Messenger of Allah ﷺ said," },
-      { src: "tafsir", i: 9, text: "(Do not alarm them.) If I shot the arrow, I would have hit him." },
-    ],
-  },
-  {
-    id: "s-l48-25-b", story: "l48-25", title: "The Road to Al-Hudaybiyah — Quran 48:25-26", ayahs: [26],
-    lines: [
-      { src: "tafsir", i: 5, text: "The she-camel of the Prophet sat down. The people tried their best to cause her to rise, but it was in vain." },
-      { src: "tafsir", i: 6, text: "(Al-Qaswa' has not become stubborn, for stubbornness is not her habit, but she was stopped by Him Who stopped the elephant.)" },
-      { src: "tafsir", i: 7, text: "The Prophet then rebuked the she-camel and she got up." },
-      { src: "tafsir", i: 8, text: "The Prophet changed his direction, until he dismounted at the farthest end of Al-Hudaybiyyah." },
+      { src: "tafsir", i: 3, text: "Then Allah sent an intensely cold wind with strong gusts against the Confederates, and they were left with no tents or anything else; they could not light any fires or do anything, and so they departed, disappointed and defeated," },
     ],
   },
   {
     id: "s-l9-25-b", story: "l9-25", title: "The Battle of Hunayn — Quran 9:25-26", ayahs: [26],
     lines: [
-      { src: "tafsir", i: 8, text: "When a large crowd gathered around the Messenger of Allah ﷺ, he commanded them to fight in sincerity and took a handful of sand and threw it in the faces of the disbelievers, after supplicating to Allah," },
-      { src: "tafsir", i: 9, text: "(O Allah! Fulfill Your promise to me!)" },
-      { src: "tafsir", i: 10, text: "Then he threw that handful of sand which entered the eyes and mouth of all the disbelievers, thus distracting them from fighting, and they retreated in defeat." },
+      { src: "tafsir", i: 4, text: "Muslims were suddenly struck by the ambush, the arrows descended on them and the swords struck them." },
+      { src: "tafsir", i: 5, text: "The Messenger of Allah ﷺ remained firm in his position while riding his mule, Ash-Shahba'." },
     ],
   },
   {
-    id: "s-l9-118-b", story: "l9-118", title: "The Three Whose Case Was Deferred — Quran 9:118-119", ayahs: [118],
+    id: "s-l9-118-b", story: "l9-118", title: "The Three Whose Case Was Deferred — Quran 9:118-119", ayahs: [119],
     lines: [
+      { src: "tafsir", i: 6, text: "Allah's Messenger ﷺ forbade all the Muslims from talking to us, the three aforesaid persons, out of all those who remained behind for that battle." },
       { src: "tafsir", i: 7, text: "We remained in that condition for fifty nights." },
-      { src: "tafsir", i: 9, text: "There I heard the voice of a man who had ascended the mountain of Sal` calling with his loudest voice, `O Ka`b bin Malik! Be happy (by receiving good tidings).'" },
       { src: "tafsir", i: 10, text: "I fell down in prostration before Allah, realizing that relief has come with His forgiveness for us." },
-      { src: "tafsir", i: 11, text: "When I greeted Allah's Messenger ﷺ, his face was bright with joy." },
+      { src: "tafsir", i: 15, text: "Therefore, the consequence of being truthful was better for them, for they gained forgiveness." },
+    ],
+  },
+  {
+    id: "s-l33-9-c", story: "l33-9", title: "The Battle of the Trench (Al-Ahzab) — Quran 33:9-11", ayahs: [9],
+    lines: [
+      { src: "tafsir", i: 2, text: "When the Messenger of Allah ﷺ heard that they had set out, he commanded the Muslims to dig a ditch (Khandaq) around Al-Madinah from the east. This was on the advice of Salman Al-Farisi, may Allah be pleased with him." },
     ],
   },
   {
     id: "s-l17-1-b", story: "l17-1", title: "The Night Journey (Al-Isra) — Quran 17:1", ayahs: [1],
     lines: [
-      { src: "tafsir", i: 5, text: "Then the Mi`raj was brought to him, which is a ladder with steps which one climbs up. So he went up on it to the first heaven, then he went up to the rest of the seven heavens." },
-      { src: "tafsir", i: 6, text: "He saw Paradise and Hell, and Allah enjoined upon him fifty prayers, then reduced it to five, as an act of mercy and kindness towards His servants. In this is a strong indication of the greatness and virtue of the prayers." },
+      { src: "tafsir", i: 7, text: "Then he came back down to Bayt Al-Maqdis, and the Prophets came down with him and he led them in prayer there when the time for prayer came." },
+      { src: "tafsir", i: 8, text: "Then he came out of Bayt Al-Maqdis and rode on Al-Buraq back to Makkah in the darkness of the night." },
     ],
   },
   {
@@ -223,6 +213,9 @@ const CUTS = [
 // scripts/film/render.mjs --id s-… --print-plan --allow-long ölçür; CI-də də 90 s həddi yoxlanır (keçərsə yüklənmir).
 // 2026-12-30 ölçü (oxu tempi 0.36 s/söz): s-l8-42 92.6 s, s-l3-152 96.3 s, s-l9-40 100.1 s, s-l48-25 101.3 s.
 // YouTube həddi ayrıdır (≤ 60 s, server/youtube.js SHORT_MAX_MS): 2026-12-30-da 12 kəsik ≤ 58 s-ə qısaldıldı (yalnız bütöv sətirlər).
+// 2026-12-30 (2): bütün rotasiya REAL diktor səsi ilə ölçüldü (render.mjs --print-plan). 6 kəsik 60 s-i keçirdi (təxmin yalnız mətn sayırdı,
+// uzun tilavəti yox) → YERİNDƏ qısaldıldı ki, sıra sürüşməsin: s-l9-25, s-l9-25-b, s-l9-118-b, s-l17-1-b, s-l33-9-b; s-l48-25-b əvəzinə s-l33-9-c.
+// Yeni kəsik əlavə edəndə səsi çəkib ölçün — söz sayı ilə təxmin kifayət deyil.
 const TOO_LONG = new Set(['s-l8-42', 's-l3-152', 's-l9-40', 's-l48-25'])
 
 CUTS.push(...require('./shortmap-more'))

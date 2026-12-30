@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import path from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import { require } from './server-helpers.js'
-import { beatTimes, isMapShort, sidecar, ttsText } from '../../scripts/film/films.mjs'
+import { beatTimes, isMapShort, sidecar, trText, ttsText } from '../../scripts/film/films.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SQ = require('../../server/shortmap-queue.js')
@@ -26,7 +26,7 @@ describe('shortmap-queue: kəsiklər', () => {
     for (const c of SQ.CUTS) {
       const e = LQ.byId(c.story); expect(e, c.id).toBeTruthy()
       const T = e.items.flatMap((it) => it.tafsir.lines), Hd = e.hadith ? e.hadith.lines : []
-      expect(c.lines.length).toBeGreaterThanOrEqual(2); expect(c.lines.length).toBeLessThanOrEqual(4)
+      expect(c.lines.length).toBeGreaterThanOrEqual(1); expect(c.lines.length).toBeLessThanOrEqual(4)
       for (const l of c.lines) expect(l.text, `${c.id} ${l.src}${l.i}`).toBe(l.src === 'tafsir' ? T[l.i] : Hd[l.i])
       for (const a of c.ayahs) expect(e.items[0].ayahs, c.id).toContain(a)
     }
@@ -103,6 +103,10 @@ describe('films.mjs: kəsik köməkçiləri', () => {
     expect(meta).toBeTruthy()
     expect(FILMS.caption(meta).split('\n')[0]).toBe('The Day of Badr — Quran 3:123')
     expect(meta.tafsirRef).toBe('Tafsir Ibn Kathir (Abridged), 3:121-123')
+  })
+  it('trText: hər iki tərcümə mənbəyi; quran.com-dan yalnız haşiyə nömrəsi atılır, [i.e., …] qalır', () => {
+    expect(trText({ data: { text: 'abc' } })).toBe('abc')
+    expect(trText({ translations: [{ text: 'soldiers [i.e., angels]<sup foot_note="1">1</sup> whom' }] })).toBe('soldiers [i.e., angels] whom')
   })
   it('TTS: mötərizələr (cüt olmayanlar da) səslənmir, "following.Allah" ayrılır — ekrandakı mətn dəyişmir', () => {
     expect(ttsText('his following.Allah also')).toBe('his following. Allah also')

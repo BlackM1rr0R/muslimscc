@@ -13,7 +13,7 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
-import { SEERAH_FILMS, fromQueue, rfetch, sidecar, longEntry, longFilm, longSidecar, normText, isMapShort, mapShortFilm, SHORT_MAX_SEC, withCues, FILM_META_MAX, LONG_META_MAX } from './films.mjs'
+import { SEERAH_FILMS, fromQueue, rfetch, trText, sidecar, longEntry, longFilm, longSidecar, normText, isMapShort, mapShortFilm, SHORT_MAX_SEC, withCues, FILM_META_MAX, LONG_META_MAX } from './films.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]) }
@@ -48,7 +48,7 @@ if (LONG) { /* uzun filmdə səs aşağıda (longAudio) audioEvents-dən qurulur
 if (film.verify) {
   // Universal film: hər ayənin tərcüməsi və təfsir cümlələri nəşrlə eynilə (uyğunsuzluqda throw)
   for (const v of film.verify) {
-    if (v.type === 'translation') { const pub = (await (await rfetch(v.url)).json()).data.text; if (pub !== v.expect) throw new Error(`tərcümə nəşrlə eyni deyil: ${v.url}\n  gözlənilən: ${v.expect}\n  gələn:      ${pub}`) }
+    if (v.type === 'translation') { const pub = trText(await (await rfetch(v.url)).json()); if (pub !== v.expect) throw new Error(`tərcümə nəşrlə eyni deyil: ${v.url}\n  gözlənilən: ${v.expect}\n  gələn:      ${pub}`) }
     if (v.type === 'tafsir') { const raw = (await (await rfetch(v.api)).json()).tafsir.text, taf = v.norm ? normText(raw) : raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); for (const l of v.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`) }
     // Hədis (yalnız Səhih Buxari / Muslim, ingiliscə — fawazahmed0/hadith-api): hər sətir sözbəsöz parça olmalıdır
     if (v.type === 'hadith') { const pub = normText((await (await rfetch(v.url)).json()).hadiths[0].text); for (const l of v.lines) if (!pub.includes(l)) throw new Error(`hədis nəşrlə eyni deyil: ${l}`) }

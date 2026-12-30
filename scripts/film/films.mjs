@@ -57,7 +57,12 @@ const BASMALA = () => quran('quran-uthmani', 1, 1).replace(/^\uFEFF/, '') // 1:1
 // 95 və 97-ci surələrdə bəsmələ "بِّسْمِ" (şəddəli) yazılır — müqayisə şəddəsiz
 const noShadda = (x) => x.replace(/\u0651/g, '')
 const arWords = (ar) => ar.split(' ').reduce((acc, w) => { if (/[\u0621-\u064A\u0671]/.test(w)) acc.push(w); else acc[acc.length - 1] += ' ' + w; return acc }, [])
-const sahihUrl = (s, a) => `https://api.alquran.cloud/v1/ayah/${s}:${a}/en.sahih`
+// alquran.cloud nüsxəsi izah mötərizələrini atır; bu ayələrdə nəticə pozuq çıxır (9:26 "soldiers angels"; nəşrdə "soldiers [i.e., angels]") →
+// həmin Saheeh International mətni quran.com-dan (nəşr 20) götürülür. Yoxlama (render.mjs) eyni URL ilə aparılır.
+const SAHIH_QC = new Set(['9:26'])
+const sahihUrl = (s, a) => SAHIH_QC.has(`${s}:${a}`) ? `https://api.quran.com/api/v4/quran/translations/20?verse_key=${s}:${a}` : `https://api.alquran.cloud/v1/ayah/${s}:${a}/en.sahih`
+/** Tərcümə cavabından mətn (hər iki mənbə); quran.com-da yalnız haşiyə nömrəsi <sup> atılır. */
+export const trText = (j) => j.data ? j.data.text : j.translations[0].text.replace(/<sup[^>]*>.*?<\/sup>/g, '')
 const segUrl = (s, a) => `https://api.quran.com/api/v4/recitations/7/by_ayah/${s}:${a}?fields=segments`
 const pad3 = (n) => String(n).padStart(3, '0')
 
@@ -92,7 +97,7 @@ export async function ayahFilm({ id, s, ayahs, tafsir, theme = 'dawn', lang = 'e
     const seg = (await (await rfetch(segUrl(s, a))).json()).audio_files[0].segments // [idx, söz#, başMs, sonMs]
     if (seg.length !== words.length) throw new Error(`${s}:${a}: söz sayı (${words.length}) ≠ segment sayı (${seg.length})`)
     const starts = words.map((_, i) => +(off + seg[i][2] / 1000).toFixed(3)), to = +(off + seg.at(-1)[3] / 1000).toFixed(3)
-    const tr = (await (await rfetch(sahihUrl(s, a))).json()).data.text // Saheeh International, olduğu kimi
+    const tr = trText(await (await rfetch(sahihUrl(s, a))).json()) // Saheeh International, olduğu kimi
     phrases.push({ ar: words, arStarts: starts, en: tr.split(' '), from: starts[0], to })
     verify.push({ type: 'translation', url: sahihUrl(s, a), expect: tr })
     // tilavət audio hissəsi: bu ayə məhz `off` anında başlasın — söz vaxtları ilə üst-üstə düşsün
@@ -332,7 +337,7 @@ export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
       if (a === 1 && it.s !== 1 && it.s !== 9 && words.length === seg.length + 4 && noShadda(words.slice(0, 4).join(' ')) === noShadda(BASMALA())) { words = words.slice(4) }
       if (seg.length !== words.length) throw new Error(`${it.s}:${a}: söz sayı (${words.length}) ≠ segment sayı (${seg.length})`)
       const starts = words.map((_, i) => +(off + seg[i][2] / 1000).toFixed(3)), to = +(off + seg.at(-1)[3] / 1000).toFixed(3)
-      const tr = (await (await rfetch(sahihUrl(it.s, a))).json()).data.text
+      const tr = trText(await (await rfetch(sahihUrl(it.s, a))).json())
       phrases.push({ ar: words, arStarts: starts, from: starts[0], to })
       cards.push({ a, words: tr.split(' ') })
       verify.push({ type: 'translation', url: sahihUrl(it.s, a), expect: tr, ref: `${it.s}:${a}` })
