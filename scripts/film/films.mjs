@@ -54,6 +54,8 @@ function chunk({ text, lines }) {
 // Diktor (voice.mjs) varsa onun söz vaxtları işlədilir; yoxdursa (yalnız still) oxu tempi ilə stub-lanır. Kreditdə "synthetic voice" qalır.
 const meta = JSON.parse(fs.readFileSync(new URL('../../seo-data/quran/meta.json', import.meta.url), 'utf8'))
 const BASMALA = () => quran('quran-uthmani', 1, 1).replace(/^\uFEFF/, '') // 1:1 = bəsmələ (yerli məlumatdan)
+// 95 və 97-ci surələrdə bəsmələ "بِّسْمِ" (şəddəli) yazılır — müqayisə şəddəsiz
+const noShadda = (x) => x.replace(/\u0651/g, '')
 const arWords = (ar) => ar.split(' ').reduce((acc, w) => { if (/[\u0621-\u064A\u0671]/.test(w)) acc.push(w); else acc[acc.length - 1] += ' ' + w; return acc }, [])
 const sahihUrl = (s, a) => `https://api.alquran.cloud/v1/ayah/${s}:${a}/en.sahih`
 const segUrl = (s, a) => `https://api.quran.com/api/v4/recitations/7/by_ayah/${s}:${a}?fields=segments`
@@ -324,7 +326,7 @@ export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
       const seg = (await (await rfetch(segUrl(it.s, a))).json()).audio_files[0].segments
       let words = arWords(quran('quran-uthmani', it.s, a))
       // Yerli Uthmani mətnində 1-ci ayənin əvvəlində bəsmələ var (Fatihə/Tövbədən başqa), tilavət seqmentlərində yox → çıxarılır
-      if (a === 1 && it.s !== 1 && it.s !== 9 && words.length === seg.length + 4 && words.slice(0, 4).join(' ') === BASMALA()) { words = words.slice(4) }
+      if (a === 1 && it.s !== 1 && it.s !== 9 && words.length === seg.length + 4 && noShadda(words.slice(0, 4).join(' ')) === noShadda(BASMALA())) { words = words.slice(4) }
       if (seg.length !== words.length) throw new Error(`${it.s}:${a}: söz sayı (${words.length}) ≠ segment sayı (${seg.length})`)
       const starts = words.map((_, i) => +(off + seg[i][2] / 1000).toFixed(3)), to = +(off + seg.at(-1)[3] / 1000).toFixed(3)
       const tr = (await (await rfetch(sahihUrl(it.s, a))).json()).data.text
