@@ -19,21 +19,21 @@ const yt = require('../../server/youtube.js')
 const dayOf = (i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)
 
 describe('longfilm-queue — növbə', () => {
-  it('35 element (20 hekayə + 15 kolleksiya), hamısı keçərli; hold olanlar (l9-117, l11-44) növbədə yoxdur', () => {
-    expect(L.ALL).toHaveLength(35)
-    expect(L.ALL.filter((e) => e.kind === 'story')).toHaveLength(20)
+  it('48 element (33 hekayə + 15 kolleksiya), hamısı keçərli; hold olanlar (l9-117, l11-44) növbədə yoxdur', () => {
+    expect(L.ALL).toHaveLength(48)
+    expect(L.ALL.filter((e) => e.kind === 'story')).toHaveLength(33)
     expect(L.ALL.filter((e) => e.kind === 'collection')).toHaveLength(15)
     expect(L.QUEUE.map((e) => e.id)).not.toContain('l9-117')
     expect(L.QUEUE.map((e) => e.id)).not.toContain('l11-44')
     // hekayə yalnız xəritəsi hazır olanda (MAP_READY) və sahib baxışı tələb olunmayanda canlıdır
     const live = L.QUEUE.filter((e) => e.kind === 'story').map((e) => e.id)
-    expect(live).toHaveLength(16)
+    expect(live).toHaveLength(22)   // 16 + 6 yeni (2027-01-03-dən)
     for (const id of ['l9-117', 'l11-44', 'l59-2', 'l2-144']) expect(live).not.toContain(id)
     // hər canlı hekayənin xəritə xoreoqrafiyası var
     for (const id of live) expect(fs.existsSync(new URL(`../../scripts/film/maps/${id}.js`, import.meta.url)), id).toBe(true)
     expect(L.QUEUE.filter((e) => e.kind === 'collection')).toHaveLength(15)
     expect(L.byId('l59-2')?.hold).toBe(true); expect(L.byId('l2-144')?.hold).toBe(true)
-    expect(new Set(L.ALL.map((e) => e.id)).size).toBe(35)
+    expect(new Set(L.ALL.map((e) => e.id)).size).toBe(48)
     for (const e of L.ALL) {
       expect(e.items.length, e.id).toBeGreaterThanOrEqual(1)
       for (const it of e.items) { expect(L.THEMES).toContain(it.theme); expect(it.tafsir.lines.length).toBeGreaterThan(0); expect(it.tafsir.api).toMatch(/^https:\/\/api\.quran\.com\//) }
@@ -43,16 +43,23 @@ describe('longfilm-queue — növbə', () => {
   it('növlər gün-gün növbələşir; ardıcıl günlərdə eyni element yoxdur; hold heç vaxt çıxmır; hər element dövrdə görünür', () => {
     // tam hovuz (bütün xəritələr hazır olduqda) — yalnız ilkin hold-lar (l9-117, l11-44) çıxarılır
     const pool = L.ALL.map((e) => ({ ...e, hold: ['l9-117', 'l11-44'].includes(e.id) }))
-    const seq = Array.from({ length: 60 }, (_, i) => L.forDay(dayOf(i), pool))
+    const seq = Array.from({ length: 2 * pool.length }, (_, i) => L.forDay(dayOf(i), pool))
     for (let i = 1; i < seq.length; i++) { expect(seq[i].kind).not.toBe(seq[i - 1].kind); expect(seq[i].id).not.toBe(seq[i - 1].id) }
     expect(seq.some((e) => e.hold)).toBe(false)
     const seen = new Set(seq.map((e) => e.id))
-    for (const e of pool.filter((x) => !x.hold)) expect(seen.has(e.id), e.id).toBe(true)
+    // l8-5 çıxarılıb (dayOf(0) = 2027-01-01, POOL2_FROM-dan əvvəlki 2 gün istisna)
+    for (const e of pool.filter((x) => !x.hold && !L.RETIRED.has(x.id))) expect(seen.has(e.id), e.id).toBe(true)
     // ardıcıl iki HEKAYƏ günündə Badr (3:121-126) mövzusu təkrarlanmır
     const stories = seq.filter((e) => e.kind === 'story').map((e) => e.id)
     for (let i = 1; i < stories.length; i++) expect(/^l3-12/.test(stories[i]) && /^l3-12/.test(stories[i - 1]), `${stories[i - 1]} → ${stories[i]}`).toBe(false)
     expect(L.forDay('bad')).toBeNull()
     expect(L.byId('l9-117')?.hold).toBe(true)
+  })
+  it('l8-5 POOL2_FROM günündən seçilmir, amma silinməyib', () => {
+    expect([...L.RETIRED]).toEqual(['l8-5'])
+    expect(L.byId('l8-5')).toBeTruthy()
+    const after = Array.from({ length: 400 }, (_, i) => L.forDay(dayOf(i + 2)).id)
+    expect(after).not.toContain('l8-5')
   })
   it('validEntry: yararsız kolleksiya / hekayə rədd olunur', () => {
     const c = L.COLLECTIONS[0]

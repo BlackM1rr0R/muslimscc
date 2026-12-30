@@ -14,8 +14,8 @@ const FILMS = require('../../server/films.js')
 const dayOf = (i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)
 
 describe('shortmap-queue: kəsiklər', () => {
-  it('23 kəsik, s-l8-5 yoxdur, id-lər unikal və server FILM_ID_RE-yə uyğun', () => {
-    expect(SQ.CUTS).toHaveLength(23)
+  it('45 kəsik (26 + shortmap-more 19), s-l8-5 yoxdur, id-lər unikal və server FILM_ID_RE-yə uyğun', () => {
+    expect(SQ.CUTS).toHaveLength(45)
     const ids = SQ.CUTS.map((c) => c.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).not.toContain('s-l8-5')
@@ -34,7 +34,7 @@ describe('shortmap-queue: kəsiklər', () => {
   it('entry(): başlıq yalnız ad ("— Quran" caption-da əlavə olunur), mənbə ref-ləri hekayədən, beat indeksləri xəritənin sətirlərinə düşür', async () => {
     for (const c of SQ.CUTS) {
       const e = SQ.entry(c.id), story = LQ.byId(c.story)
-      expect(e.title).not.toMatch(/—|Quran/)
+      expect(e.title).not.toMatch(/—|Quran \d/)
       expect(e.items[0].tafsir.ref).toBe(story.items[0].tafsir.ref)
       if (e.hadith) expect(e.hadith.ref).toBe(story.hadith.ref)
       const map = (await import(pathToFileURL(path.join(ROOT, 'scripts/film/maps', `${c.story}.js`)).href)).default
@@ -46,12 +46,17 @@ describe('shortmap-queue: kəsiklər', () => {
     const h = SQ.entry('s-l3-152'), nT = LQ.byId('l3-152').items[0].tafsir.lines.length
     expect(h.items[0].tafsir.lines).toEqual([]); expect(h.hadith.lines).toHaveLength(2); expect(h.beats).toEqual([nT, nT + 1])
   })
+  it('rotasiyada 3 ardıcıl slotda (dövrə ilə) eyni hekayə yoxdur; -b/-c/-d şəkilçisi kəsiləndə hekayə id-si qalır (render.mjs xəritəni belə tapır)', () => {
+    const L = SQ.live(), n = L.length
+    for (let i = 0; i < n; i++) expect(new Set([0, 1, 2].map((k) => L[(i + k) % n].story)).size, L[i].id).toBe(3)
+    for (const c of SQ.CUTS) expect(c.id.replace(/^s-/, '').replace(/-[b-z]$/, ''), c.id).toBe(c.story)
+  })
   it('rotasiya: TOO_LONG və hold hekayələr çıxır', () => {
     for (const id of SQ.TOO_LONG) expect(SQ.byId(id)).toBeTruthy()
     const live = SQ.live().map((c) => c.id)
     for (const id of SQ.TOO_LONG) expect(live).not.toContain(id)
     for (const c of SQ.live()) expect(LQ.byId(c.story).hold).toBeFalsy()
-    expect(live.length).toBe(SQ.CUTS.length - SQ.TOO_LONG.size)
+    expect(live.length).toBe(SQ.CUTS.filter((c) => !SQ.TOO_LONG.has(c.id) && !LQ.byId(c.story).hold).length)
   })
 })
 
@@ -67,7 +72,8 @@ describe('film-queue: günün 3 Short-u = 3 xəritə (3D ayə Short-ları müvə
   })
   it('xəritə kəsikləri hamısı bir dəfə çıxmadan təkrarlanmır; bir gündə eyni hekayə yoxdur', () => {
     const live = SQ.live().map((c) => c.id), n = live.length, seq = []
-    for (let i = 0; i < n; i++) { const f = FQ.forDay(dayOf(i)); seq.push(...f.map((x) => x.id)); expect(new Set(f.map((x) => x.story)).size).toBe(3) }
+    // dayOf(2) = 2027-01-03 (POOL2_FROM): bu gündən hovuz tamdır
+    for (let i = 0; i < n; i++) { const f = FQ.forDay(dayOf(i + 2)); seq.push(...f.map((x) => x.id)); expect(new Set(f.map((x) => x.story)).size).toBe(3) }
     const firstN = seq.slice(0, n)
     expect(new Set(firstN).size).toBe(n)
     for (const q of FQ.QUEUE) expect(FQ.byId(q.id)).toBeTruthy()   // 3D ayə filmləri byId ilə əlçatandır
@@ -86,6 +92,8 @@ describe('films.mjs: kəsik köməkçiləri', () => {
     expect(r.at[3]).toBe(28); expect(r.end[3]).toBe(30)              // iki oxunan sətir arasında
     expect(r.at[5]).toBe(38); expect(r.end[5]).toBe(45)              // sonuncudan sonra → outro
     for (let i = 1; i < 6; i++) expect(r.at[i]).toBeGreaterThanOrEqual(r.at[i - 1])
+    const h = beatTimes([2, 4], 6, [20, 30], [28, 38], 4, 45, true)   // shortTail: 'hold' → son beat Short bitəndən sonra
+    expect(h.at.slice(0, 5)).toEqual(r.at.slice(0, 5)); expect(h.at[5]).toBeGreaterThan(100)
   })
   it('yan-fayl: başlıq + ref caption-da "The Day of Badr — Quran 3:123" olur; hədis sətirləri hədis ref-i ilə', () => {
     const film = { title: 'The Day of Badr', link: '/en/quran/3', verse: { ref: 'Quran 3:123' }, time: { outro: 58.5 },

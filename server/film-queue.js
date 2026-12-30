@@ -61,7 +61,7 @@ function forDay(day) {
   if (!DAY_RE.test(String(day || ''))) return []
   const epoch = Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000)
   const mod = (a, n) => ((a % n) + n) % n
-  const maps = MAPS.live().map(MAPS.queueItem).filter(Boolean)
+  const maps = MAPS.live(day).map(MAPS.queueItem).filter(Boolean)
   if (!maps.length) { const n = QUEUE.length, i0 = mod(epoch * 3, n); return [0, 1, 2].map((k) => QUEUE[(i0 + k) % n]) }
   if (AYAH_SHORTS) { const m = (k) => maps[mod(epoch * 2 + k, maps.length)]; return [m(0), QUEUE[mod(epoch, QUEUE.length)], m(1)] }
   // Sahib (2026-12-30): xəritə Short-ları "super" — hər gün 3 xəritə; ardıcıl üçlük (3 ilə n qarşılıqlı sadədirsə hamısı təkrardan əvvəl çıxır),

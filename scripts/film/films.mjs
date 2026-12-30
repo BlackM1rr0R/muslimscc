@@ -54,6 +54,8 @@ function chunk({ text, lines }) {
 // Diktor (voice.mjs) varsa onun söz vaxtları işlədilir; yoxdursa (yalnız still) oxu tempi ilə stub-lanır. Kreditdə "synthetic voice" qalır.
 const meta = JSON.parse(fs.readFileSync(new URL('../../seo-data/quran/meta.json', import.meta.url), 'utf8'))
 const BASMALA = () => quran('quran-uthmani', 1, 1).replace(/^\uFEFF/, '') // 1:1 = bəsmələ (yerli məlumatdan)
+// 95 və 97-ci surələrdə bəsmələ "بِّسْمِ" (şəddəli) yazılır — müqayisə şəddəsiz
+const noShadda = (x) => x.replace(/\u0651/g, '')
 const arWords = (ar) => ar.split(' ').reduce((acc, w) => { if (/[\u0621-\u064A\u0671]/.test(w)) acc.push(w); else acc[acc.length - 1] += ' ' + w; return acc }, [])
 const sahihUrl = (s, a) => `https://api.alquran.cloud/v1/ayah/${s}:${a}/en.sahih`
 const segUrl = (s, a) => `https://api.quran.com/api/v4/recitations/7/by_ayah/${s}:${a}?fields=segments`
@@ -299,14 +301,17 @@ const refOfItem = (it) => `${it.s}:${it.ayahs[0]}${it.ayahs.length > 1 ? '-' + i
  * Kəsikdə oxunan sətir k → hekayə beat-i beats[k] (artan). Oxunmayan beat-lər qonşu oxunan sətirlər arasındakı boşluğa bərabər
  * paylanır (ilk oxunandan əvvəlkilər tilavət vaxtına [audio, ilk sətir − 0.4], sonuncudan sonrakılar [son sətir, outro]) — xəritə
  * vəziyyəti hər oxunan sətrin əvvəlində uzun filmdəki kimi olur.
+ * hold (xəritədə shortTail: 'hold'): sonuncu oxunandan SONRAKI beat-lər heç oynanmır (outro-dan çox sonra) — əks halda onlar
+ * son ~1 saniyəyə sıxılır: kamera tullanır, halqalar üst-üstə düşür.
  */
-export function beatTimes(beats, n, lineAt, lineEnd, audio, outro) {
+export function beatTimes(beats, n, lineAt, lineEnd, audio, outro, hold = false) {
   const at = new Array(n).fill(null), end = new Array(n).fill(null)
   beats.forEach((b, k) => { at[b] = lineAt[k]; end[b] = lineEnd[k] })
   for (let b = 0; b < n; b++) {
     if (at[b] != null) continue
     let pb = b - 1; while (pb >= 0 && !beats.includes(pb)) pb--
     let nb = b + 1; while (nb < n && !beats.includes(nb)) nb++
+    if (hold && nb >= n) { at[b] = +(outro + 60 + b).toFixed(2); end[b] = at[b] + 1; continue }
     const lo = pb >= 0 ? end[pb] : audio, hi = nb < n ? at[nb] - (pb >= 0 ? 0 : 0.4) : outro
     const m = nb - pb - 1, j = b - pb - 1, w = Math.max(0, hi - lo) / m
     at[b] = +(lo + j * w).toFixed(2); end[b] = +(lo + (j + 1) * w).toFixed(2)
@@ -324,7 +329,7 @@ export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
       const seg = (await (await rfetch(segUrl(it.s, a))).json()).audio_files[0].segments
       let words = arWords(quran('quran-uthmani', it.s, a))
       // Yerli Uthmani mətnində 1-ci ayənin əvvəlində bəsmələ var (Fatihə/Tövbədən başqa), tilavət seqmentlərində yox → çıxarılır
-      if (a === 1 && it.s !== 1 && it.s !== 9 && words.length === seg.length + 4 && words.slice(0, 4).join(' ') === BASMALA()) { words = words.slice(4) }
+      if (a === 1 && it.s !== 1 && it.s !== 9 && words.length === seg.length + 4 && noShadda(words.slice(0, 4).join(' ')) === noShadda(BASMALA())) { words = words.slice(4) }
       if (seg.length !== words.length) throw new Error(`${it.s}:${a}: söz sayı (${words.length}) ≠ segment sayı (${seg.length})`)
       const starts = words.map((_, i) => +(off + seg[i][2] / 1000).toFixed(3)), to = +(off + seg.at(-1)[3] / 1000).toFixed(3)
       const tr = (await (await rfetch(sahihUrl(it.s, a))).json()).data.text
@@ -399,7 +404,7 @@ export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
       if (hsec) { const end = narrate(hsec, +(t + 0.3).toFixed(2), -1); t = +(end + 0.6).toFixed(2) }
       const outro = +(t + 0.6).toFixed(2)
       // Kəsik: xəritə beat-ləri hekayənin BÜTÜN sətirlərinə görədir → oxunan sətirlər öz beat-inə, oxunmayanlar ara boşluqlara sıxılır
-      if (e.beats) { const r = beatTimes(e.beats, map?.beats?.length || Math.max(...e.beats) + 1, lineAt, lineEnd, itemsT[0].audio, outro); lineAt.splice(0, lineAt.length, ...r.at); lineEnd.splice(0, lineEnd.length, ...r.end) }
+      if (e.beats) { const r = beatTimes(e.beats, map?.beats?.length || Math.max(...e.beats) + 1, lineAt, lineEnd, itemsT[0].audio, outro, map?.shortTail === 'hold'); lineAt.splice(0, lineAt.length, ...r.at); lineEnd.splice(0, lineEnd.length, ...r.end) }
       this.chunks = chunks; this.sections = sections; this.audioEvents = { rec, voice }
       this.time = { title, outro, total: +(outro + (e.short ? 4 : 5)).toFixed(2), lineAt, lineEnd, items: itemsT, voice: items.length ? itemsT[0].narr : title, audio: itemsT[0].audio, verseEnd: itemsT[0].verseEnd, trans: itemsT[0].verseEnd + 0.5 }
     },

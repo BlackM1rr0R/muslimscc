@@ -3,13 +3,16 @@
 // Şaquli XƏRİTƏ Shorts (9:16, ≤ 90 s) — uzun film hekayələrindən (server/longfilm-queue.js) qısa "kəsiklər".
 // content-reviewer seçdi və təsdiqlədi (2026-12-30, 23 kəsik; s-l8-5 çıxarıldı — dərəcəsiz Ibn Ishaq rəvayəti).
 //
+// 2026-12-30: daha 6 kəsik (-c / -d / -b) — eyni hekayələrin fərqli hissələri, hamısı ≤ 58 s. Id şəkilçisi tək hərfdir
+// (-b, -c, …): render.mjs xəritəni hekayə id-sinə görə məhz bunu kəsib tapır.
 // MƏTN QAYDALARI (sahib, qəti): heç bir AI/yeni dini mətn yoxdur. Hər sətir hekayənin ÖZ sətrinin (təfsir və ya hədis,
 // indeks `i`) SÖZBƏSÖZ surətidir (tests/unit/shortmap-queue.test.js yoxlayır) və render anında nəşrlə yenidən yoxlanır
 // (scripts/film/render.mjs). `ayahs` — hekayənin ayələrinin alt çoxluğu; tərcümə Saheeh International (render anında).
 // `i` həm də xəritə xoreoqrafiyasının (scripts/film/maps/<story>.js beats) sətir indeksidir: təfsir → i, hədis → təfsir sayı + i.
 // Dəyişməyin — hər dəyişiklik content-reviewer-dən keçməlidir.
 //
-// Sıra: əvvəl hər hekayənin əsas kəsiyi, sonra "-b" kəsikləri → ardıcıl iki slotda eyni hekayə düşmür (film-queue.js).
+// (s-l3-123-c / -d ortadadır: POOL2 elementləri olduğu üçün yeri əvvəlki günlərin sırasını dəyişmir; 3 slotda Bədr təkrarlanmır.)
+// Sıra: əvvəl hər hekayənin əsas kəsiyi, sonra "-b", sonra "-c"/"-d" → bir günün 3 slotunda eyni hekayə düşmür (film-queue.js).
 // ═══════════════════════════════════════════════════════════════════════
 const LQ = require('./longfilm-queue')
 
@@ -85,6 +88,13 @@ const CUTS = [
     ],
   },
   {
+    id: "s-l3-123-c", story: "l3-123", title: "The Day of Badr — Quran 3:123-126", ayahs: [123],
+    lines: [
+      { src: "tafsir", i: 1, text: "The day of Badr is known as Yawm Al-Furqan (the Day of the Clarification), by which Allah gave victory and dominance to Islam and its people and disgraced and destroyed Shirk, even though the Muslims were few." },
+      { src: "tafsir", i: 3, text: "The enemy army consisted of nine hundred to a thousand men, having enough shields and supplies, battle-ready horses and even various adornments." },
+    ],
+  },
+  {
     id: "s-l9-25", story: "l9-25", title: "The Battle of Hunayn — Quran 9:25-26", ayahs: [25],
     lines: [
       { src: "tafsir", i: 0, text: "The battle of Hunayn occurred after the victory of Makkah, in the month of Shawwal of the eighth year of Hijrah." },
@@ -106,6 +116,13 @@ const CUTS = [
     lines: [
       { src: "tafsir", i: 1, text: "(from Al-Masjid Al-Haram) means the Masjid in Makkah." },
       { src: "tafsir", i: 2, text: "(to Al-Masjid Al-Aqsa,) means the Sacred House which is in Jerusalem, the origin of the Prophets from the time of Ibrahim Al-Khalil." },
+    ],
+  },
+  {
+    id: "s-l3-123-d", story: "l3-123", title: "The Day of Badr — Quran 3:123-126", ayahs: [123],
+    lines: [
+      { src: "tafsir", i: 0, text: "And Allah has already made you victorious at Badr,meaning, during the battle of Badr, which occurred on a Friday, the seventeenth of Ramadan, in the second year of Hijrah." },
+      { src: "tafsir", i: 6, text: "Badr is an area between Makkah and Al-Madinah and is known by the well that bears its name, which in turn was so named after Badr bin An-Narayn, the person who dug the well." },
     ],
   },
   {
@@ -193,6 +210,13 @@ const CUTS = [
       { src: "tafsir", i: 6, text: "(And it parted, and each separate part became like huge mountain.) meaning, like mighty mountains." },
     ],
   },
+  {
+    id: "s-l3-121-c", story: "l3-121", title: "The March to Uhud — Quran 3:121-122", ayahs: [121],
+    lines: [
+      { src: "tafsir", i: 8, text: "The Messenger of Allah ﷺ marched until he reached the hillside in the area of Uhud, where they camped in the valley with Mount Uhud behind them." },
+      { src: "tafsir", i: 9, text: "He appointed `Abdullah bin Jubayr, from Bani `Amr bin `Awf, to lead the archers who were fifty men." },
+    ],
+  },
 ]
 
 // TOO_LONG: 90 s-i keçən kəsiklər (Instagram Reels həddi) — rotasiyadan avtomatik çıxır.
@@ -201,10 +225,17 @@ const CUTS = [
 // YouTube həddi ayrıdır (≤ 60 s, server/youtube.js SHORT_MAX_MS): 2026-12-30-da 12 kəsik ≤ 58 s-ə qısaldıldı (yalnız bütöv sətirlər).
 const TOO_LONG = new Set(['s-l8-42', 's-l3-152', 's-l9-40', 's-l48-25'])
 
+CUTS.push(...require('./shortmap-more'))
+
+// Növbəyə yeni element əlavə etmək BÜTÜN günlərin sırasını sürüşdürür, sabahın videoları isə bir gün əvvəl çəkilir (film-render.yml).
+// Ona görə yeni kəsiklər yalnız POOL2_FROM günündən rotasiyaya düşür; əvvəlki günlərin seçimi dəyişmir.
+const POOL2_FROM = '2027-01-03'
+const POOL2 = new Set(['s-l3-123-c', 's-l3-123-d', 's-l3-121-c', ...require('./shortmap-more').map((c) => c.id)])
+
 const byId = (id) => CUTS.find((c) => c.id === id) || null
 const storyOf = (c) => LQ.byId(c.story)
 /** Rotasiyaya düşən kəsiklər: hekayəsi hold deyil (MAP_READY, sahib baxışı) və 90 s-dən uzun deyil. */
-const live = () => CUTS.filter((c) => { const e = storyOf(c); return e && !e.hold && !TOO_LONG.has(c.id) })
+const live = (day = null) => CUTS.filter((c) => { const e = storyOf(c); return e && !e.hold && !TOO_LONG.has(c.id) && !(day && day < POOL2_FROM && POOL2.has(c.id)) })
 /** film-queue.js üçün vahid element (server/films.js refOf: s + ayahs; link). */
 function queueItem(c) {
   const e = storyOf(c); if (!e) return null
@@ -228,4 +259,4 @@ function entry(id) {
   }
 }
 
-module.exports = { CUTS, TOO_LONG, byId, live, queueItem, entry }
+module.exports = { CUTS, TOO_LONG, POOL2, POOL2_FROM, byId, live, queueItem, entry }

@@ -1249,6 +1249,702 @@ const ENTRIES = [
     "words": 241,
     "hold": true
   },
+  // ── Yeni hekayələr (2026-12-30): mənbədən sözbəsöz yoxlanıb; xəritələri hələ yoxdur (MAP_READY-də deyil → rotasiyaya düşmür).
+  {
+    "kind": "story",
+    "id": "l106-1",
+    "title": "The Winter and Summer Caravans of Quraysh — Quran 106:1-4",
+    "theme": "desert",
+    "s": 106,
+    "ayahs": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "tafsir": {
+      "key": "106:1",
+      "ref": "Tafsir Ibn Kathir (Abridged), 106:1-4",
+      "lines": [
+        "It has also been said that the meaning of this (Ilaf) is what they would gather during their journey in the winter to Yemen and in the summer to Ash-Sham through trade and other than that.",
+        "Then they would return to their city in safety during their journeys due to the respect that the people had for them because they were the residents of Allah's sanctuary.",
+        "Therefore, whoever knew them would honor them.",
+        "Even those who came to them and traveled with them, would be safe because of them.",
+        "This was their situation during their journeys and travels during their winter and summer.",
+        "(So, let them worship the Lord of this House.) meaning, then let them single Him out for worship, just as He has given them a safe sanctuary and a Sacred House.",
+        "(Who has fed them against hunger,) meaning, He is the Lord of the House and He is the One Who feeds them against hunger.",
+        "(And has made them safe from fear.) meaning, He favors them with safety and gentleness, so they should single Him out for worship alone, without any partner."
+      ]
+    },
+    "hadith": null,
+    "facts": [
+      {
+        "fact": "Winter journey to Yemen, summer to Ash-Sham (reported view)",
+        "src": "journey in the winter to Yemen and in the summer to Ash-Sham",
+        "from": "tafsir 106:1"
+      },
+      {
+        "fact": "They return to their city in safety",
+        "src": "return to their city in safety",
+        "from": "tafsir 106:1"
+      },
+      {
+        "fact": "They live at the sanctuary and the House",
+        "src": "a safe sanctuary and a Sacred House",
+        "from": "tafsir 106:1"
+      }
+    ],
+    "words": 228
+  },
+  {
+    "kind": "story",
+    "id": "l95-1",
+    "shortsOnly": true,
+    "title": "The Fig, the Olive, Mount Sinai and Makkah — Quran 95:1-3",
+    "theme": "mountains",
+    "s": 95,
+    "ayahs": [
+      1,
+      2,
+      3
+    ],
+    "tafsir": {
+      "key": "95:1",
+      "ref": "Tafsir Ibn Kathir (Abridged), 95:1-8",
+      "lines": [
+        "(By this city of security.) meaning Makkah.",
+        "There is no difference of opinion about this.",
+        "Mujahid said, \"It is this fig that you have.\"",
+        "Mujahid and `Ikrimah said, \"It is this olive which you press (to extract the oil).\"",
+        "Some of the Imams have said that these are three different places, and that Allah sent a Messenger to each of them from the Leading Messengers, who delivered the Great Codes of Law.",
+        "The first place is that of the fig and the olive, which was Jerusalem, where Allah sent `Isa bin Maryam.",
+        "The second place is Mount Sinin, which is Mount Sinai where Allah spoke to Musa bin `Imran.",
+        "The third place is Makkah, and it is the city of security where whoever enters is safe.",
+        "It is also the city in which Muhammad was sent."
+      ]
+    },
+    "hadith": null,
+    "facts": [
+      {
+        "fact": "City of security is Makkah",
+        "src": "meaning Makkah",
+        "from": "tafsir 95:1"
+      },
+      {
+        "fact": "Three places (view of some Imams)",
+        "src": "Some of the Imams have said that these are three different places",
+        "from": "tafsir 95:1"
+      },
+      {
+        "fact": "Fig and olive: Jerusalem",
+        "src": "fig and the olive, which was Jerusalem",
+        "from": "tafsir 95:1"
+      },
+      {
+        "fact": "Mount Sinai",
+        "src": "Mount Sinin, which is Mount Sinai",
+        "from": "tafsir 95:1"
+      }
+    ],
+    "words": 152
+  },
+
+  {
+    "kind": "story",
+    "id": "l14-37",
+    "title": "Hajar and Isma`il in the Valley of Makkah — Quran 14:37",
+    "theme": "desert",
+    "s": 14,
+    "ayahs": [
+      37
+    ],
+    "tafsir": {
+      "key": "14:37",
+      "ref": "Tafsir Ibn Kathir (Abridged), 14:37",
+      "lines": [
+        "Allah accepted Ibrahim's supplication,",
+        "This only indicates Allah's compassion, kindness, mercy and blessing, in that there are no fruit producing trees in the Sacred City, Makkah, yet all kinds of fruits are being brought to it from all around;"
+      ]
+    },
+    "hadith": {
+      "book": "bukhari",
+      "n": 3364,
+      "ref": "Sahih al-Bukhari 3364",
+      "lines": [
+        "The first lady to use a girdle was the mother of Ishmael.",
+        "Abraham brought her and her son Ishmael while she was suckling him, to a place near the Ka`ba under a tree on the spot of Zamzam, at the highest place in the mosque.",
+        "During those days there was nobody in Mecca, nor was there any water So he made them sit over there and placed near them a leather bag containing some dates, and a small water-skin containing some water, and set out homeward.",
+        "Ishmael's mother followed him saying, \"O Abraham! Where are you going, leaving us in this valley where there is no person whose company we may enjoy, nor is there anything (to enjoy)?\"",
+        "Then she asked him, \"Has Allah ordered you to do so?\" He said, \"Yes.\" She said, \"Then He will not neglect us,\" and returned while Abraham proceeded onwards,",
+        "When the water in the water-skin had all been used up, she became thirsty and her child also became thirsty.",
+        "She started looking at him (i.e. Ishmael) tossing in agony; She left him, for she could not endure looking at him, and found that the mountain of Safa was the nearest mountain to her on that land.",
+        "Then she descended from Safa and when she reached the valley, she tucked up her robe and ran in the valley like a person in distress and trouble, till she crossed the valley and reached the Marwa mountain",
+        "And behold! She saw an angel at the place of Zamzam, digging the earth with his heel (or his wing), till water flowed from that place.",
+        "She lived in that way till some people from the tribe of Jurhum or a family from Jurhum passed by her and her child, as they (i.e. the Jurhum people) were coming through the way of Kada'.",
+        "They landed in the lower part of Mecca where they saw a bird that had the habit of flying around water and not leaving it.",
+        "They said, 'This bird must be flying around water, though we know that there is no water in this valley.'",
+        "They sent one or two messengers who discovered the source of water, and returned to inform them of the water.",
+        "They asked her, 'Do you allow us to stay with you?\" She replied, 'Yes, but you will have no right to possess the water.'",
+        "They agreed to that.\"",
+        "So, they settled there, and later on they sent for their families who came and settled with them so that some families became permanent residents there."
+      ]
+    },
+    "facts": [
+      {
+        "fact": "Ibrahim brings them to a place near the Ka`ba, on the spot of Zamzam",
+        "src": "to a place near the Ka`ba under a tree on the spot of Zamzam",
+        "from": "hadith bukhari 3364"
+      },
+      {
+        "fact": "Safa the nearest mountain",
+        "src": "the mountain of Safa was the nearest mountain",
+        "from": "hadith bukhari 3364"
+      },
+      {
+        "fact": "Across the valley to Marwa",
+        "src": "crossed the valley and reached the Marwa mountain",
+        "from": "hadith bukhari 3364"
+      },
+      {
+        "fact": "Water flows at Zamzam",
+        "src": "at the place of Zamzam",
+        "from": "hadith bukhari 3364"
+      },
+      {
+        "fact": "Jurhum arrive by the way of Kada'",
+        "src": "coming through the way of Kada'",
+        "from": "hadith bukhari 3364"
+      },
+      {
+        "fact": "They camp in the lower part of Mecca",
+        "src": "the lower part of Mecca",
+        "from": "hadith bukhari 3364"
+      }
+    ],
+    "words": 507
+  },
+
+  {
+    "kind": "story",
+    "id": "l2-127",
+    "shortsOnly": true,
+    "title": "Raising the Foundations of the Ka`bah — Quran 2:127",
+    "theme": "desert",
+    "s": 2,
+    "ayahs": [
+      127
+    ],
+    "tafsir": {
+      "key": "2:127",
+      "ref": "Tafsir Ibn Kathir (Abridged), 2:126-128",
+      "lines": [
+        "The Prophets Ibrahim and Isma`il were performing a good deed, yet they asked Allah to accept this good deed from them."
+      ]
+    },
+    "hadith": {
+      "book": "bukhari",
+      "n": 3364,
+      "ref": "Sahih al-Bukhari 3364",
+      "lines": [
+        "Then Abraham stayed away from them for a period as long as Allah wished, and called on them afterwards.",
+        "He saw Ishmael under a tree near Zamzam, sharpening his arrows.",
+        "Abraham said, 'O Ishmael! Allah has given me an order.' Ishmael said, 'Do what your Lord has ordered you to do.'",
+        "Abraham asked, 'Will you help me?' Ishmael said, 'I will help you.'",
+        "Abraham said, Allah has ordered me to build a house here,' pointing to a hillock higher than the land surrounding it.\"",
+        "The Prophet (ﷺ) added, \"Then they raised the foundations of the House (i.e. the Ka`ba).",
+        "Ishmael brought the stones and Abraham was building, and when the walls became high, Ishmael brought this stone and put it for Abraham who stood over it and carried on building, while Ishmael was handing him the stones,",
+        "and both of them were saying, 'O our Lord! Accept (this service) from us, Verily, You are the All-Hearing, the All-Knowing.'"
+      ]
+    },
+    "facts": [
+      {
+        "fact": "Isma`il near Zamzam",
+        "src": "under a tree near Zamzam",
+        "from": "hadith bukhari 3364"
+      },
+      {
+        "fact": "A hillock higher than the land around it",
+        "src": "a hillock higher than the land surrounding it",
+        "from": "hadith bukhari 3364"
+      },
+      {
+        "fact": "The foundations of the House are raised",
+        "src": "they raised the foundations of the House",
+        "from": "hadith bukhari 3364"
+      },
+      {
+        "fact": "The House is the Ka`bah",
+        "src": "the House (i.e. the Ka`ba)",
+        "from": "hadith bukhari 3364"
+      }
+    ],
+    "words": 208
+  },
+
+  {
+    "kind": "story",
+    "id": "l2-158",
+    "title": "As-Safa and Al-Marwah — Quran 2:158",
+    "theme": "mountains",
+    "s": 2,
+    "ayahs": [
+      158
+    ],
+    "tafsir": {
+      "key": "2:158",
+      "ref": "Tafsir Ibn Kathir (Abridged), 2:158",
+      "lines": [
+        "`A'ishah then said, \" Allah's Messenger ﷺ has made it the Sunnah to perform Tawaf between them (As-Safa and Al-Marwah), and thus, no one should abandon performing Tawaf between them.\"",
+        "Earlier we mentioned the Hadith by Ibn `Abbas that the origin of Tawaf comes from the Tawaf of Hajar (Prophet Ibrahim's wife), between As-Safa and Al-Marwah seeking water for her son (Isma`il) Ibrahim had left them in Makkah, where there was no habitation for her.",
+        "When Hajar feared that her son would die, she stood up and begged Allah for His help and kept going back and forth in that blessed area between As-Safa and Al-Marwah.",
+        "She was humble, fearful, frightened and meek before Allah.",
+        "Allah answered her prayers, relieved her of her loneliness, ended her dilemma and made the well of Zamzam bring forth its water for her,",
+        "Therefore, whoever performs Sa`i between As-Safa and Al-Marwah should remember his meekness, humbleness and need for Allah to guide his heart, lead his affairs to success and forgive his sins.",
+        "He should also want Allah to eliminate his shortcomings and errors and to guide him to the straight path.",
+        "He should ask Allah to keep him firm on this path until he meets death, and to change his situation from that of sin and errors to that of perfection and being forgiven, --- the same providence which was provided to Hajar."
+      ]
+    },
+    "hadith": null,
+    "facts": [
+      {
+        "fact": "Between As-Safa and Al-Marwah",
+        "src": "between As-Safa and Al-Marwah",
+        "from": "tafsir 2:158"
+      },
+      {
+        "fact": "In Makkah, no habitation",
+        "src": "left them in Makkah",
+        "from": "tafsir 2:158"
+      },
+      {
+        "fact": "The well of Zamzam",
+        "src": "the well of Zamzam",
+        "from": "tafsir 2:158"
+      }
+    ],
+    "words": 269
+  },
+
+  {
+    "kind": "story",
+    "id": "l22-27",
+    "title": "The Call to Hajj and the Road to Makkah — Quran 22:27",
+    "theme": "desert",
+    "s": 22,
+    "ayahs": [
+      27
+    ],
+    "tafsir": {
+      "key": "22:27",
+      "ref": "Tafsir Ibn Kathir (Abridged), 22:26-27",
+      "lines": [
+        "Allah tells us that He showed Ibrahim the site of the `Atiq House, i.e., He guided him to it, entrusted it to him and granted him permission to build it.",
+        "(And proclaim to mankind the Hajj) meaning, `announce the pilgrimage to mankind and call them to perform pilgrimage to this House which We have commanded you to build.'",
+        "(they will come from every Fajj) means every route,",
+        "There is no one among the Muslims who does not long to see the Ka`bah and perform Tawaf, people come to this spot from every corner of the world."
+      ]
+    },
+    "hadith": {
+      "book": "bukhari",
+      "n": 1545,
+      "ref": "Sahih al-Bukhari 1545",
+      "lines": [
+        "The Prophet (ﷺ) with his companions started from Medina after combing and oiling his hair and putting on two sheets of Ihram (upper body cover and waist cover).",
+        "And so in the early morning, the Prophet (ﷺ) mounted his Mount while in Dhul-Hulaifa and set out till they reached Baida', where he and his companions recited Talbiya, and then they did the ceremony of Taqlid (which means to put the colored garlands around the necks of the Budn (camels for sacrifice).",
+        "And all that happened on the 25th of Dhul-Qa'da.",
+        "And when he reached Mecca on the 4th of Dhul-Hijja he performed the Tawaf round the Ka`ba and performed the Tawaf between Safa and Marwa.",
+        "And as he had a Badana and had garlanded it, he did not finish his Ihram.",
+        "He proceeded towards the highest places of Mecca near Al-Hajun and he was assuming the Ihram for Hajj and did not go near the Ka`ba after he performed Tawaf (round it) till he returned from `Arafat."
+      ]
+    },
+    "facts": [
+      {
+        "fact": "Sets out from Medina",
+        "src": "started from Medina",
+        "from": "hadith bukhari 1545"
+      },
+      {
+        "fact": "Dhul-Hulaifa then Baida'",
+        "src": "in Dhul-Hulaifa and set out till they reached Baida'",
+        "from": "hadith bukhari 1545"
+      },
+      {
+        "fact": "Reaches Mecca on 4 Dhul-Hijja",
+        "src": "reached Mecca on the 4th of Dhul-Hijja",
+        "from": "hadith bukhari 1545"
+      },
+      {
+        "fact": "Al-Hajun, highest places of Mecca",
+        "src": "near Al-Hajun",
+        "from": "hadith bukhari 1545"
+      },
+      {
+        "fact": "Returns from `Arafat",
+        "src": "returned from `Arafat",
+        "from": "hadith bukhari 1545"
+      }
+    ],
+    "words": 291
+  },
+
+  {
+    "kind": "story",
+    "id": "l2-199",
+    "shortsOnly": true,
+    "title": "From `Arafat to Al-Muzdalifah — Quran 2:199",
+    "theme": "mountains",
+    "s": 2,
+    "ayahs": [
+      199
+    ],
+    "tafsir": {
+      "key": "2:199",
+      "ref": "Tafsir Ibn Kathir (Abridged), 2:199",
+      "lines": [
+        "This Ayah contains Allah's order to those who stand at `Arafat to also move on to Al-Muzdalifah, so that they remember Allah at Al-Mash`ar Al-Haram.",
+        "Allah commands the Muslim to stand with the rest of the pilgrims at `Arafat, unlike Quraysh who (before Islam) used to remain in the sanctuary, near Al-Muzdalifah, saying that they are the people of Allah's Town and the servants of His House.",
+        "Al-Bukhari reported that `A'ishah said, \"Quraysh and their allies, who used to be called Al-Hums, used to stay in Al-Muzdalifah while the rest of the Arabs would stand at `Arafat.",
+        "When Islam came, Allah commanded His Prophet to stand at `Arafat and then proceed from there.",
+        "Imam Ahmad reported that Jubayr bin Mut`im said, \"My camel was lost and I went out in search of it on the day of `Arafah, and I saw the Prophet standing in `Arafat.",
+        "I said to myself, `By Allah he is from the Hums.",
+        "What has brought him here\"'",
+        "This Hadith is also reported in the Sahihayn.",
+        "Allah frequently orders remembrance of Him after acts of worship are finished."
+      ]
+    },
+    "hadith": null,
+    "facts": [
+      {
+        "fact": "From `Arafat to Al-Muzdalifah",
+        "src": "stand at `Arafat to also move on to Al-Muzdalifah",
+        "from": "tafsir 2:199"
+      },
+      {
+        "fact": "Al-Mash`ar Al-Haram",
+        "src": "at Al-Mash`ar Al-Haram",
+        "from": "tafsir 2:199"
+      },
+      {
+        "fact": "Quraysh used to stay in Al-Muzdalifah",
+        "src": "used to stay in Al-Muzdalifah",
+        "from": "tafsir 2:199"
+      }
+    ],
+    "words": 204
+  },
+
+  {
+    "kind": "story",
+    "id": "l28-22",
+    "title": "Musa Travels to Madyan — Quran 28:22-23",
+    "theme": "desert",
+    "s": 28,
+    "ayahs": [
+      22,
+      23
+    ],
+    "tafsir": {
+      "key": "28:22",
+      "ref": "Tafsir Ibn Kathir (Abridged), 28:21-24",
+      "lines": [
+        "When the man told Musa about how Fir`awn and his chiefs were conspiring against him, he left Egypt on his own.",
+        "He was not used to being alone, because before that he had been living a life of luxury and ease, in a position of leadership.",
+        "(And when he went towards (the land of) Madyan,) means, he took a smooth and easy route -- and he rejoiced because of that.",
+        "(he said: \"It may be that my Lord guides me to the right way.\") meaning, the most straight route.",
+        "And Allah did indeed do that, for He guided him to the straight path in this world and the Hereafter, and caused him to be guided and to guide others.",
+        "(And when he arrived at the water (a well) of Madyan,) means, when he reached Madyan and went to drink from its water, for it had a well where shepherds used to water their flocks,",
+        "(he found there a group of men watering, and besides them he found two women who were keeping back.) means, they were stopping their sheep from drinking with the sheep of those shepherds, lest some harm come to them.",
+        "When Musa, peace be upon him, saw them, he felt sorry for them and took pity on them.",
+        "(He said: \"What is the matter with you\") meaning, `why do you not water your flocks with these people'",
+        "(And our father is a very old man.) means, `this is what has driven us to what you see.'"
+      ]
+    },
+    "hadith": null,
+    "facts": [
+      {
+        "fact": "Musa leaves Egypt on his own",
+        "src": "he left Egypt on his own",
+        "from": "tafsir 28:22"
+      },
+      {
+        "fact": "Toward Madyan",
+        "src": "went towards (the land of) Madyan",
+        "from": "tafsir 28:22"
+      },
+      {
+        "fact": "A well where shepherds water flocks",
+        "src": "a well where shepherds used to water their flocks",
+        "from": "tafsir 28:22"
+      }
+    ],
+    "words": 324
+  },
+
+  {
+    "kind": "story",
+    "id": "l28-29",
+    "title": "The Fire at At-Tur — Quran 28:29-30",
+    "theme": "mountains",
+    "s": 28,
+    "ayahs": [
+      29,
+      30
+    ],
+    "tafsir": {
+      "key": "28:29",
+      "ref": "Tafsir Ibn Kathir (Abridged), 28:29-32",
+      "lines": [
+        "(he saw a fire in the direction of At-Tur) he saw a fire burning from a far.",
+        "(He said to his family: \"Wait, I have seen a fire...\") meaning, `wait while I go there, '",
+        "This was because they lost their way.",
+        "(or a burning firebrand that you may warm yourselves.) so that they could get warm and find relief from the cold.",
+        "(So when he reached it (the fire), he was called from the right side of the valley,) From the side of the valley that adjoined the mountain on his right, to the west.",
+        "He found the fire burning in a green bush on the side of the mountain adjoining the valley, and he stood there amazed at what he was seeing."
+      ]
+    },
+    "hadith": null,
+    "facts": [
+      {
+        "fact": "A fire in the direction of At-Tur",
+        "src": "he saw a fire in the direction of At-Tur",
+        "from": "tafsir 28:29"
+      },
+      {
+        "fact": "They had lost their way",
+        "src": "This was because they lost their way.",
+        "from": "tafsir 28:29"
+      },
+      {
+        "fact": "Called from the right side of the valley",
+        "src": "from the right side of the valley",
+        "from": "tafsir 28:29"
+      },
+      {
+        "fact": "Mountain to the west",
+        "src": "the mountain on his right, to the west",
+        "from": "tafsir 28:29"
+      },
+      {
+        "fact": "A green bush beside the valley",
+        "src": "a green bush on the side of the mountain adjoining the valley",
+        "from": "tafsir 28:29"
+      }
+    ],
+    "words": 214
+  },
+
+  {
+    "kind": "story",
+    "id": "l37-139",
+    "title": "Yunus and the Laden Ship — Quran 37:139-141",
+    "theme": "sea",
+    "s": 37,
+    "ayahs": [
+      139,
+      140,
+      141
+    ],
+    "tafsir": {
+      "key": "21:87",
+      "ref": "Tafsir Ibn Kathir (Abridged), 21:87-88",
+      "lines": [
+        "Yunus bin Matta, upon him be peace, was sent by Allah to the people of Nineveh, which was a town in the area of Mawsil in northern Iraq.",
+        "He called them to Allah, but they rejected him and persisted in their disbelief.",
+        "(Was there any town that believed (after seeing the punishment), and its faith saved it Except the people of Yunus; when they believed, We removed from them the torment of disgrace in the life of the world, and permitted them to enjoy for a while) 10:98.",
+        "Yunus, meanwhile, went and traveled with some people on a ship, which was tossed about on the sea.",
+        "The people were afraid that they would drown, so they cast lots to choose a man whom they would throw overboard.",
+        "The lot fell to Yunus, but they refused to throw him overboard.",
+        "This happened a second and a third time.",
+        "(Then he (agreed to) cast lots, and he was among the losers.) 37:141 meaning, the draw went against him, so Yunus stood up, removed his garment and cast himself into the sea."
+      ]
+    },
+    "hadith": null,
+    "facts": [
+      {
+        "fact": "Nineveh, in the area of Mawsil, northern Iraq",
+        "src": "the people of Nineveh, which was a town in the area of Mawsil in northern Iraq",
+        "from": "tafsir 21:87"
+      },
+      {
+        "fact": "Yunus leaves and travels on a ship",
+        "src": "traveled with some people on a ship",
+        "from": "tafsir 21:87"
+      },
+      {
+        "fact": "The ship is tossed on the sea",
+        "src": "tossed about on the sea",
+        "from": "tafsir 21:87"
+      },
+      {
+        "fact": "His people believed and were spared",
+        "src": "when they believed, We removed from them the torment",
+        "from": "tafsir 21:87"
+      }
+    ],
+    "words": 204,
+    "shortsOnly": true
+  },
+
+  {
+    "kind": "story",
+    "id": "l29-56",
+    "shortsOnly": true,
+    "title": "The Migration to Abyssinia — Quran 29:56",
+    "theme": "sea",
+    "s": 29,
+    "ayahs": [
+      56
+    ],
+    "tafsir": {
+      "key": "29:56",
+      "ref": "Tafsir Ibn Kathir (Abridged), 29:56-59",
+      "lines": [
+        "Allah commands His believing servants to migrate from a land in which they are not able to establish Islam, to the spacious earth of Allah where they can do so, by declaring Allah to be One and worshipping Him as He has commanded.",
+        "When things became too difficult for the believers in Makkah who were in a weak position and were oppressed, they left and migrated to Ethiopia, where they were able to practice their religion.",
+        "The Muslims found Ethiopia the best place for guest;",
+        "where Ashamah, the Negus or king, may Allah have mercy on him, gave them refuge, helped them, supported them, and honored them in his land.",
+        "Later, the Messenger of Allah ﷺ and his remaining Companions migrated to Al-Madinah, formerly known as Yathrib, may Allah protect it."
+      ]
+    },
+    "hadith": {
+      "book": "bukhari",
+      "n": 3876,
+      "ref": "Sahih al-Bukhari 3876",
+      "lines": [
+        "We received the news of the departure of the Prophet (to Medina) while we were in Yemen.",
+        "So we went on board a ship but our ship took us away to An-Najashi (the Negus) in Ethiopia.",
+        "There we met Ja`far bin Abi Talib and stayed with him till we came (to Medina) by the time when the Prophet (ﷺ) had conquered Khaibar.",
+        "The Prophet (ﷺ) said, \"O you people of the ship! You will have (the reward of) two migrations"
+      ]
+    },
+    "facts": [
+      {
+        "fact": "From Makkah to Ethiopia",
+        "src": "believers in Makkah",
+        "from": "tafsir 29:56"
+      },
+      {
+        "fact": "The Negus gives refuge",
+        "src": "gave them refuge",
+        "from": "tafsir 29:56"
+      },
+      {
+        "fact": "Later to Al-Madinah",
+        "src": "migrated to Al-Madinah",
+        "from": "tafsir 29:56"
+      },
+      {
+        "fact": "From Yemen by ship to Ethiopia",
+        "src": "while we were in Yemen",
+        "from": "hadith bukhari 3876"
+      }
+    ],
+    "words": 226
+  },
+
+  {
+    "kind": "story",
+    "id": "l72-1",
+    "shortsOnly": true,
+    "title": "Listening to the Quran at Nakhlah — Quran 72:1",
+    "theme": "cosmos",
+    "s": 72,
+    "ayahs": [
+      1
+    ],
+    "tafsir": {
+      "key": "46:29",
+      "ref": "Tafsir Ibn Kathir (Abridged), 46:29-32",
+      "lines": [
+        "Allah's Messenger ﷺ was heading with a group of his Companions towards the `Ukaz market.",
+        "At that time, the devils had been prevented from eavesdropping on the news of the heavens, and they were being attacked by burning flames (whenever they tried to listen).",
+        "Thus they traveled all over the earth, east and west, seeking that which had obstructed them from eavesdropping on the news of the heavens.",
+        "A group of them went towards Tihamah, and found Allah's Messenger ﷺ while he was at a place called Nakhlah along the way to the `Ukaz market.",
+        "He was leading his Companions in the Fajr prayer.",
+        "When the Jinns heard the recitation of the Qur'an, they stopped to listen to it,"
+      ]
+    },
+    "hadith": {
+      "book": "bukhari",
+      "n": 4921,
+      "ref": "Sahih al-Bukhari 4921",
+      "lines": [
+        "Allah's Messenger (ﷺ) went out along with a group of his companions towards `Ukaz Market.",
+        "Those of the devils who had set out towards Tihama, went to Allah's Messenger (ﷺ) at Nakhla (a place between Mecca and Taif) while he was on his way to `Ukaz Market.",
+        "When they heard the Holy Qur'an being recited (by Allah's Messenger (ﷺ)), they listened to it and said (to each other). This is the thing which has intervened between you and the news of the Heavens.\"",
+        "Then they returned to their people and said, \"O our people! We have really heard a wonderful recital (Qur'an).",
+        "It gives guidance to the right, and we have believed therein.",
+        "Then Allah revealed to His Prophet (Surat al- Jinn): 'Say: It has been revealed to me that a group (3 to 9) of Jinns listened (to the Qur'an).'"
+      ]
+    },
+    "facts": [
+      {
+        "fact": "Toward the `Ukaz market",
+        "src": "towards the `Ukaz market",
+        "from": "tafsir 46:29"
+      },
+      {
+        "fact": "Nakhlah, between Mecca and Taif",
+        "src": "at Nakhla (a place between Mecca and Taif)",
+        "from": "hadith bukhari 4921"
+      },
+      {
+        "fact": "Tihamah",
+        "src": "went towards Tihamah",
+        "from": "tafsir 46:29"
+      },
+      {
+        "fact": "Fajr prayer",
+        "src": "leading his Companions in the Fajr prayer",
+        "from": "tafsir 46:29"
+      }
+    ],
+    "words": 285
+  },
+
+  {
+    "kind": "story",
+    "id": "l34-18",
+    "shortsOnly": true,
+    "title": "The Road of Saba' from Yemen to Syria — Quran 34:18",
+    "theme": "garden",
+    "s": 34,
+    "ayahs": [
+      18
+    ],
+    "tafsir": {
+      "key": "34:18",
+      "ref": "Tafsir Ibn Kathir (Abridged), 34:18-19",
+      "lines": [
+        "Allah tells us about the blessings which the people of Saba' enjoyed, and the luxuries and plentiful provision which was theirs in their land, with its secure dwellings and towns which were joined to one another, with many trees, crops and fruits.",
+        "When they traveled, they had no need to carry provisions or water with them;",
+        "wherever they stopped, they would find water and fruits, so they could take their noontime rest in one town, and stay overnight in another, according to their needs on their journey.",
+        "It means they used to travel from Yemen to Syria via towns easy to be seen and connected to one another.",
+        "towns easy to be seen, meaning, clear and visible, known to travelers, so they could take their noontime rest in one town and stay overnight in another.",
+        "(and We made the stages (of journey) between them easy) meaning, `We made it in a way that met the needs of the travelers.'",
+        "(Travel in them safely both by night and day.) means, those who travel in them will be safe both by night and by day."
+      ]
+    },
+    "hadith": null,
+    "facts": [
+      {
+        "fact": "From Yemen to Syria through connected towns",
+        "src": "travel from Yemen to Syria via towns",
+        "from": "tafsir 34:18"
+      },
+      {
+        "fact": "Noon rest in one town, night in another",
+        "src": "take their noontime rest in one town",
+        "from": "tafsir 34:18"
+      },
+      {
+        "fact": "Safe by night and by day",
+        "src": "safe both by night and by day",
+        "from": "tafsir 34:18"
+      }
+    ],
+    "words": 217
+  },
 ]
 
 // ── KOLLEKSİYA (collection) elementləri — mövzu üzrə 4–7 ayə (3D mövzu səhnələri). content-reviewer hazırlayır.
@@ -2734,12 +3430,19 @@ function normalise(e) {
 const ALL = [...ENTRIES, ...COLLECTIONS].filter(validEntry).map(normalise)
 // Hekayə yalnız xəritə xoreoqrafiyası (scripts/film/maps/<id>.js) HAZIR olanda rotasiyaya girir — yoxsa boş xəritə çəkilərdi.
 // Yeni xoreoqrafiya əlavə edəndə id-ni bura yazın (content-reviewer yoxlamasından sonra).
-const MAP_READY = new Set(['l3-123', 'l8-5', 'l8-42', 'l8-9', 'l3-121', 'l3-152', 'l33-9', 'l9-40', 'l48-25', 'l48-24', 'l9-25', 'l9-118', 'l17-1', 'l26-61', 'l110-1', 'l30-2'])   // content-reviewer təsdiqi 2026-12-30
+const MAP_READY = new Set(['l3-123', 'l8-5', 'l8-42', 'l8-9', 'l3-121', 'l3-152', 'l33-9', 'l9-40', 'l48-25', 'l48-24', 'l9-25', 'l9-118', 'l17-1', 'l26-61', 'l110-1', 'l30-2',
+  'l106-1', 'l95-1', 'l14-37', 'l2-127', 'l2-158', 'l22-27', 'l2-199', 'l28-22', 'l28-29', 'l37-139', 'l29-56', 'l72-1', 'l34-18'])   // content-reviewer təsdiqi 2026-12-30
 // Sahib baxana qədər saxlanılır (həssas mövzu: Mədinə yəhudiləri)
 const OWNER_REVIEW = new Set(['l59-2', 'l2-144'])
 for (const e of ALL) if (e.kind === 'story' && (!MAP_READY.has(e.id) || OWNER_REVIEW.has(e.id))) e.hold = true
-const QUEUE = ALL.filter((e) => !e.hold)
+// shortsOnly: true — 2 dəqiqəyə çatmır: yalnız Shorts kəsikləri üçün (xəritə hazır olsa da uzun film rotasiyasına girmir)
+const QUEUE = ALL.filter((e) => !e.hold && !e.shortsOnly)
 const byId = (id, list = ALL) => list.find((f) => f.id === id) || null
+// Yeni hekayələr yalnız bu gündən rotasiyadadır: növbənin uzunluğu dəyişəndə artıq çəkilmiş sabahkı filmin seçimi sürüşməsin.
+const POOL2_FROM = '2027-01-03'
+const POOL2 = new Set(['l106-1', 'l95-1', 'l14-37', 'l2-127', 'l2-158', 'l22-27', 'l2-199', 'l28-22', 'l28-29', 'l37-139', 'l29-56', 'l72-1', 'l34-18'])
+// Çıxarılmış (silinmir): bütünlüklə dərəcəsiz Ibn Ishaq rəvayətinə söykənir — POOL2_FROM günündən seçilmir; əvvəlki günlər dəyişmir.
+const RETIRED = new Set(['l8-5'])
 const gcd = (a, b) => (b ? gcd(b, a % b) : a)
 const epochOf = (day) => Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000)
 /** Növ daxilində deterministik "qarışıq" sıra: i = (k × addım) mod n (addım n ilə qarşılıqlı sadə) → n gündə hər biri bir dəfə. */
@@ -2754,7 +3457,7 @@ const pick = (list, k) => {
  */
 function forDay(day, list = QUEUE) {
   if (!DAY_RE.test(String(day || ''))) return null
-  const live = list.filter((e) => !e.hold)
+  const live = list.filter((e) => !e.hold && !(day < POOL2_FROM ? POOL2.has(e.id) : RETIRED.has(e.id)))
   const stories = live.filter((e) => e.kind !== 'collection'), cols = live.filter((e) => e.kind === 'collection')
   if (!stories.length && !cols.length) return null
   const ep = epochOf(day)
@@ -2762,4 +3465,4 @@ function forDay(day, list = QUEUE) {
   return ep % 2 === 1 ? pick(cols, Math.floor(ep / 2)) : pick(stories, Math.floor(ep / 2))
 }
 
-module.exports = { QUEUE, ALL, ENTRIES, COLLECTIONS, forDay, byId, validEntry, normalise, tafsirApi, hadithApi, THEMES }
+module.exports = { POOL2, POOL2_FROM, RETIRED, QUEUE, ALL, ENTRIES, COLLECTIONS, forDay, byId, validEntry, normalise, tafsirApi, hadithApi, THEMES }
