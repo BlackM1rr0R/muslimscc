@@ -32,15 +32,22 @@ import { GLOSSARY, GLOSSARY_CATS, GLOSSARY_BY_ID } from '../src/data/glossary.js
 import { setGlossarySource } from '../src/seo/glossarySource.js'
 import { LESSON_SLUGS } from '../src/seo/detailSlugs.js'
 import { SAHABA, slugOf } from '../src/data/sahaba.js'
+import { buildCrossLinks } from '../src/seo/crossLinks.js'
 import { SCHOLARS, ERAS, ERA_LABEL, ERA_SPAN, dateText, lifeSpan } from '../src/data/scholars.js'
 import { LESSONS, LESSON_CATS, CAT_BY_KEY } from '../src/data/lessons/index.js'
 import { localizeSource } from '../src/utils/sourceNames.js'
 import { BASMALA_DISPLAY, displayAyah, hasSeparateBasmala, stripTranslationNotes } from '../src/utils/quranText.js'
 import { PRAYER_CITIES } from '../src/data/prayerCities.js'
-import { prayerCity, cityName, citySlug, monthTable, isAzCity, WORLD_PAGE_CITIES, PRAYER_KEYS, PRAYER_LABELS, PRAYER_CITY_T } from '../src/seo/prayerCity.js'
+import { prayerCity, cityName, citySlug, monthTable, isAzCity, methodOf, WORLD_PAGE_CITIES, PRAYER_KEYS, PRAYER_LABELS, PRAYER_CITY_T } from '../src/seo/prayerCity.js'
 import { G_MONTHS } from '../src/utils/hijri.js'
 import { BABY_NAMES, nameIn } from '../src/data/babyNames.js'
 import { HADITH_IDS } from '../src/seo/hadithIds.js'
+import { NAMES_99 } from '../src/data/names99.js'
+import { txt } from '../src/utils/uiText.js'
+import { computeTimes, tzOffsetHours } from '../src/utils/prayCalc.js'
+import { addGDays, formatGregorian, weekdayName } from '../src/utils/hijri.js'
+import { SEO_L } from '../src/data/guides/SeoLabels.js'
+import { makeGuideBodies, ramadanGYear, ramadanOf } from './seo-body-guides.mjs'
 import { splitHadithAr, dropMatnMarkers, noteText } from '../src/utils/hadithMatn.js'
 import { MT_LANGS, MT2_LANGS, mtLabel, hadithTr } from '../src/utils/hadithMt.js'
 import { HISN_DUA_IDS } from '../src/seo/hisnIds.js'
@@ -274,6 +281,19 @@ function quranListBody(lang) {
 
 // ═══ 99 ad ═══
 
+/** Adın keçdiyi ayə (names99.js → proof.q): Quran mətni və nəşrin tərcüməsi olduğu kimi, surəyə keçid. */
+function nameProof(lang, n) {
+  const q = /^(\d+):(\d+)$/.exec(NAMES_99[n - 1]?.proof?.q || '')
+  if (!q) return ''
+  const [su, ay] = [Number(q[1]), Number(q[2])]
+  const ar = edition('quran-uthmani').ayahs[su - 1]?.[ay - 1]
+  if (!ar) return ''
+  const tr = lang === 'ar' ? '' : trAyah(edition(EDITION[lang]).ayahs[su - 1][ay - 1], lang)
+  const s = surahInfo(su, lang)
+  return `<h2>${esc(pick(SEO_L.verse, lang))}</h2><blockquote class="seo-static__quote"><p class="ui-arabic" lang="ar" dir="rtl">${esc(displayAyah(ar, su, ay - 1))}</p>` +
+    (tr ? `<p>${esc(tr)}</p>` : '') + `<cite>— <a href="${pathFor('quran', lang, su)}#ayah-${ay}">${esc(lang === 'ar' ? s.arName : s.name)} ${su}:${ay}</a></cite></blockquote>`
+}
+
 function nameBody(lang, n) {
   const L = ui(lang)
   const m = detailMeta('names', lang, n)
@@ -290,15 +310,17 @@ function nameBody(lang, n) {
     `<p class="seo-static__lead">${esc(m.intro)}</p>` +
     facts([[L.number, `${n} / 99`], [L.translit, x.translit], [L.meaning, x.meaning]]) +
     `</header>` +
+    nameProof(lang, n) +
     pager(near(n - 1, L.prevName), near(n + 1, L.nextName)) +
     `<p><a href="${pathFor('names', lang)}">${esc(L.allNames)}</a></p>`,
   )
 }
 
 function namesListBody(lang) {
-  const L = ui(lang)
+  const base = LANGS.includes(lang)
+  const L = base ? ui(lang) : { nameList: txt(BODY_UI.en.nameList) }
   const items = detailParams('names').map(n => {
-    const x = nameInfo(n, lang)
+    const x = nameInfo(n, base ? lang : 'en')
     return `<li><a href="${pathFor('names', lang, n)}">${n}. ${esc(lang === 'ar' ? x.ar : x.translit)}</a>` +
       (lang === 'ar' ? '' : ` <span class="ui-arabic" lang="ar" dir="rtl">${esc(x.ar)}</span>`) +
       (x.meaning ? ` — ${esc(x.meaning)}` : '') + `</li>`
@@ -308,7 +330,13 @@ function namesListBody(lang) {
 
 // ═══ Səhabə ═══
 
-const pick = (obj, lang) => (obj && (typeof obj === 'string' ? obj : (obj[lang] || obj.en))) || ''
+// Əlavə dildə (LANGS-dən kənar) mətn ingiliscədən lüğətlə tərcümə olunur — React-dakı pickUi ilə eyni nəticə
+// (lüğəti prerender.mjs qoyur; lüğətdə olmayan sətir — məs. dini mətn — ingiliscə qalır, səhifədə də belədir).
+const pick = (obj, lang) => {
+  if (!obj) return ''
+  const v = typeof obj === 'string' ? obj : (obj[lang] || obj.en) || ''
+  return LANGS.includes(lang) || obj[lang] ? v : txt(v)
+}
 // Kateqoriyalar — SahabePage.jsx → FILTERS ilə eyni (yalnız məlumatdan)
 const isCaliph = (s) => s.id <= 4
 const isWoman = (s) => /\bbint\b/i.test(s.name.en)
@@ -324,6 +352,10 @@ function relatedOf(s) {
   const i = SAHABA.indexOf(s)
   return SAHABA.filter((x, j) => x !== s && Math.abs(j - i) <= 3).slice(0, 6)
 }
+
+// Termin ↔ səhabə: terminin tərifində adı keçən səhabə (src/seo/crossLinks.js) — iki tərəfli daxili keçid
+const XL = buildCrossLinks(GLOSSARY, SAHABA.map(slugOf))
+const SAHABA_BY_SLUG = new Map(SAHABA.map(s => [slugOf(s), s]))
 
 function sahabaBody(lang, slug) {
   const L = ui(lang)
@@ -346,6 +378,7 @@ function sahabaBody(lang, slug) {
       `<cite>— ${esc(sourceText(h, lang))}</cite></blockquote>`
   }).join('')
 
+  const terms = (XL.sahabaToTerms.get(slug) || []).map(id => termInfo(id, lang)).filter(Boolean)
   const related = relatedOf(s).map(x =>
     `<li><a href="${pathFor('sahaba', lang, slugOf(x))}">${esc(pick(x.name, lang))}</a> — ${esc(pick(x.title, lang))}</li>`).join('')
 
@@ -359,6 +392,8 @@ function sahabaBody(lang, slug) {
     `<h2>${esc(L.bio)}</h2>${paras.map(p => `<p>${esc(p)}</p>`).join('')}` +
     `<h2>${esc(L.facts)}</h2><ol>${s.facts.map(f => `<li>${esc(pick(f, lang))}</li>`).join('')}</ol>` +
     (hadiths ? `<h2>${esc(L.hadiths)}</h2>${hadiths}` : '') +
+    (terms.length ? `<h2>${esc(shortName('glossary', lang))}</h2><ul>${terms.map(t =>
+      `<li><a href="${pathFor('glossary', lang, t.id)}">${esc(t.name)}</a> — ${esc(clip(t.definition))}</li>`).join('')}</ul>` : '') +
     `<h2>${esc(L.related)}</h2><ul>${related}</ul>` +
     pager(near(SAHABA[idx - 1], L.prevSahaba), near(SAHABA[idx + 1], L.nextSahaba)) +
     `<p><a href="${pathFor('sahaba', lang)}">${esc(L.allSahaba)}</a></p>`,
@@ -454,7 +489,10 @@ const LESSON_BODY = Object.fromEntries(await Promise.all(LESSONS.map(async (l) =
 function lessonBlock(b, lang) {
   const p = (o) => esc(pick(o, lang))
   const ar = (t) => (t ? `<p class="ui-arabic" lang="ar" dir="rtl">${esc(t)}</p>` : '')
-  const tr = (o, hasAr) => (lang === 'ar' && hasAr ? '' : `<p>${p(o)}</p>`)
+  // Əlavə dildə tərcüməsi olmayan iqtibas ingiliscə göstərilmir: ayə/dua yalnız ərəbcə, hədis isə ümumiyyətlə yox (sayt qaydası)
+  const noTr = (o) => !LANGS.includes(lang) && !!o?.en && pick(o, lang) === o.en
+  const tr = (o, hasAr) => ((lang === 'ar' || noTr(o)) && hasAr ? '' : `<p>${p(o)}</p>`)
+  if (b.t === 'hadith' && noTr(b.text)) return ''
   switch (b.t) {
     case 'p': return `<p>${p(b.text)}</p>`
     case 'list': { const t = b.ordered ? 'ol' : 'ul'; return `<${t}>${b.items.map(i => `<li>${p(i)}</li>`).join('')}</${t}>` }
@@ -462,7 +500,7 @@ function lessonBlock(b, lang) {
     case 'ayah': return `<blockquote class="seo-static__quote">${ar(b.ar)}${tr(b.text, b.ar)}<cite>— ${esc(b.ref)}</cite></blockquote>`
     case 'hadith': return `<blockquote class="seo-static__quote">${ar(b.ar)}${tr(b.text, b.ar)}<cite>— ${p(b.src)}${b.grade ? ` · ${p(b.grade)}` : ''}</cite></blockquote>`
     case 'quote': return `<blockquote class="seo-static__quote">${ar(b.ar)}${tr(b.text, b.ar)}<cite>— ${p(b.by)}${b.ref ? `, ${p(b.ref)}` : ''}</cite></blockquote>`
-    case 'dua': return `<blockquote class="seo-static__quote">${ar(b.ar)}${lang === 'ar' ? '' : `<p>${p(b.text)}</p>`}${b.src ? `<cite>— ${p(b.src)}</cite>` : ''}</blockquote>`
+    case 'dua': return `<blockquote class="seo-static__quote">${ar(b.ar)}${lang === 'ar' || noTr(b.text) ? '' : `<p>${p(b.text)}</p>`}${b.src ? `<cite>— ${p(b.src)}</cite>` : ''}</blockquote>`
     case 'note': return `<p><strong>※</strong> ${p(b.text)}</p>`
     case 'table': return `<table>${b.head ? `<thead><tr>${b.head.map(h => `<th>${p(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${p(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
     case 'qa': return b.items.map(i => `<h3>${p(i.q)}</h3><p>${p(i.a)}</p>${i.ref ? `<p><cite>${p(i.ref)}</cite></p>` : ''}`).join('')
@@ -533,6 +571,7 @@ function termBody(lang, id) {
   const start = Math.max(0, Math.min(same.length - 12, same.findIndex(y => GLOSSARY.indexOf(y) > idx) - 6))
   const sameSlice = same.slice(start, start + 12)
   const lessonOk = x.lesson && LESSON_SLUGS.includes(x.lesson)
+  const people = (XL.termToSahaba.get(id) || []).map(sl => SAHABA_BY_SLUG.get(sl)).filter(Boolean)
   return shell(lang,
     detailCrumbs('glossary', lang, id) +
     `<header>` +
@@ -544,6 +583,8 @@ function termBody(lang, id) {
     `</header>` +
     (rel.length ? `<h2>${esc(L.termRelated)}</h2><ul>${rel.map(y => `<li>${link(y)} — ${esc(clip(termInfo(y.id, lang).definition))}</li>`).join('')}</ul>` : '') +
     (lessonOk ? `<p><a href="${pathFor('learn', lang, x.lesson)}">${esc(L.termLesson)}</a></p>` : '') +
+    (people.length ? `<h2>${esc(shortName('sahaba', lang))}</h2><ul>${people.map(p =>
+      `<li><a href="${pathFor('sahaba', lang, slugOf(p))}">${esc(pick(p.name, lang))}</a> — ${esc(pick(p.title, lang))}</li>`).join('')}</ul>` : '') +
     (sameSlice.length ? `<h2>${esc(L.sameCat)}</h2><ul>${sameSlice.map(y => `<li>${link(y)}</li>`).join('')}</ul>` : '') +
     pager(near(GLOSSARY[idx - 1], L.prevTerm), near(GLOSSARY[idx + 1], L.nextTerm)) +
     `<p><a href="${pathFor('glossary', lang)}">${esc(L.allTerms)}</a></p>`,
@@ -592,20 +633,70 @@ const BUILD_YM = (() => {
 const cityLinks = (lang, except, list = AZ_CITIES) => list.filter(c => c !== except)
   .map(c => `<li><a href="${pathFor('prayer', lang, citySlug(c))}">${esc(cityName(c, lang))}</a></li>`).join('')
 
+// Kəbə (utils/rasdQibla.js → KAABA ilə eyni nöqtə) — istiqamət və böyük dairə məsafəsi
+export const KAABA = { lat: 21.4225, lng: 39.8262 }
+const RAD = Math.PI / 180
+export function bearing(a, b) {
+  const [p1, p2, dl] = [a.lat * RAD, b.lat * RAD, (b.lng - a.lng) * RAD]
+  return (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / RAD + 360) % 360
+}
+export function haversineKm(a, b) {
+  const h = Math.sin((b.lat - a.lat) * RAD / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin((b.lng - a.lng) * RAD / 2) ** 2
+  return 2 * 6371 * Math.asin(Math.sqrt(h))
+}
+const nextYm = ({ y, m }) => (m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 })
+const mins = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m }
+const timesOn = (c, year, month, day) => computeTimes({ year, month, day }, c.lat, c.lng, tzOffsetHours(c.tz, year, month, day), methodOf(c))
+const RAM_SHOW_DAYS = 150
+
+/** Şəhərin öz faktları — hər səhifədə fərqli rəqəmlər (75 şəhər səhifəsi bir-birinin surəti olmasın). */
+function cityFacts(c, lang, T) {
+  const { y } = BUILD_YM
+  const len = (mo) => { const t = timesOn(c, y, mo, 21); const d = mins(t.maghrib) - mins(t.sunrise); return T.hm(Math.floor(d / 60), d % 60) }
+  const baku = prayerCity('baku')
+  const diff = isAzCity(c) && c !== baku ? mins(timesOn(c, y, 3, 21).dhuhr) - mins(timesOn(baku, y, 3, 21).dhuhr) : null
+  return `<h2>${esc(T.about(cityName(c, lang)))}</h2>` + facts([
+    [T.qib, citySlug(c) === 'mecca' ? '' : T.deg(Math.round(bearing(c, KAABA)))],
+    [T.km, citySlug(c) === 'mecca' ? '' : `${Math.round(haversineKm(c, KAABA))} km`],
+    [T.diff, diff == null ? '' : diff > 0 ? T.later(diff) : diff < 0 ? T.earlier(-diff) : T.same],
+    [T.longDay, len(6)], [T.shortDay, len(12)],
+    [T.coord, `${c.lat.toFixed(2)}, ${c.lng.toFixed(2)}`],
+  ])
+}
+
+/** Ramazana az qalanda (və ayın içində) Azərbaycan şəhərinin imsakiyyəsi — /ramadan ilə eyni hesab (imsak = sübh). */
+function cityRamadan(c, lang, T) {
+  if (!isAzCity(c)) return ''
+  const gy = ramadanGYear()
+  const r = ramadanOf(gy)
+  if (!r) return ''
+  const at = (g) => Date.UTC(g.year, g.month - 1, g.day)
+  if (at(r.start) - Date.now() > RAM_SHOW_DAYS * 864e5 || Date.now() - at(r.end) > 864e5) return ''
+  const rows = []
+  for (let g = r.start, d = 1; at(g) <= at(r.end); g = addGDays(g, 1), d++) {
+    const t = timesOn(c, g.year, g.month, g.day)
+    rows.push(`<tr><td>${d}</td><td>${esc(formatGregorian(g, lang))}, ${esc(weekdayName(g, lang))}</td><td>${t.fajr}</td><td>${t.maghrib}</td></tr>`)
+  }
+  return `<h2>${esc(T.ram(cityName(c, lang), gy))}</h2><table class="seo-static__table"><thead><tr>${[T.day, T.date, T.imsak, T.iftar].map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>` +
+    `<p>${esc(T.ramNote)}</p><p><a href="${pathFor('ramadan', lang)}">${esc(T.ramLink)}</a></p>`
+}
+
 function prayerCityBody(lang, slug) {
   const c = prayerCity(slug)
   const m = detailMeta('prayer', lang, slug)
   const T = PRAYER_CITY_T[lang] || PRAYER_CITY_T.az
-  const { y, m: mo } = BUILD_YM
   const months = G_MONTHS[lang] || G_MONTHS.en
   const head = `<tr><th scope="col">${esc(T.day)}</th>${PRAYER_KEYS.map(k => `<th scope="col" data-k="${k}">${esc(PRAYER_LABELS[k][lang] || PRAYER_LABELS[k].en)}</th>`).join('')}</tr>`
-  const rows = monthTable(c, y, mo).map(r => `<tr><th scope="row">${r.d}</th>${PRAYER_KEYS.map(k => `<td>${r[k]}</td>`).join('')}</tr>`).join('')
+  // Build ayı + növbəti ay: ay dəyişəndə (yeni build olmasa da) robot köhnə cədvəl görməsin.
+  // data-city / data-ym: brauzerdə Hənəfi seçilibsə əsr sütunu yenidən hesablanır (src/seo/staticPrayerAsr.js)
+  const monthly = [BUILD_YM, nextYm(BUILD_YM)].map(({ y, m: mo }) =>
+    `<h2>${esc(T.month)}: ${esc(months[mo - 1])} ${y}</h2>` +
+    `<table class="seo-static__table" data-city="${esc(citySlug(c))}" data-ym="${y}-${mo}"><thead>${head}</thead><tbody>` +
+    monthTable(c, y, mo).map(r => `<tr><th scope="row">${r.d}</th>${PRAYER_KEYS.map(k => `<td>${r[k]}</td>`).join('')}</tr>`).join('') + `</tbody></table>`).join('')
   return shell(lang,
     detailCrumbs('prayer', lang, slug) +
     `<header><h1>${esc(m.h1)}</h1><p class="seo-static__lead">${esc(m.intro)}</p><p>${esc(T.live)}</p></header>` +
-    `<h2>${esc(T.month)}: ${esc(months[mo - 1])} ${y}</h2>` +
-    // data-city / data-ym: brauzerdə Hənəfi seçilibsə əsr sütunu yenidən hesablanır (src/seo/staticPrayerAsr.js)
-    `<table class="seo-static__table" data-city="${esc(citySlug(c))}" data-ym="${y}-${mo}"><thead>${head}</thead><tbody>${rows}</tbody></table>` +
+    monthly + cityFacts(c, lang, T) + cityRamadan(c, lang, T) +
     (isAzCity(c)
       ? `<h2>${esc(T.others)}</h2><ul class="seo-static__list">${cityLinks(lang, c)}</ul>`
       : `<h2>${esc(T.world)}</h2><ul class="seo-static__list">${cityLinks(lang, c, WORLD_PAGE_CITIES)}</ul>`) +
@@ -725,14 +816,22 @@ const GUIDES = {
 }
 export const GUIDE_KEYS = Object.keys(GUIDES)
 
+const G2 = makeGuideBodies({
+  esc, shell, crumbs, facts, lessonBlock, pick, shortName, descFor, brandName, pathFor, cityList: (lang) => cityLinks(lang, null),
+})
+// Əlavə dillərdə (44) statik mətn yazılan alət səhifələri: mətni lüğətlə tam tərcümə olunur və axtarışda real tələbi var
+// (Search Console, 2026-11…12). Dini mətnli səhifələr (namaz bələdçisi, dualar) orada ingiliscədir — statik yazılmır.
+export const EXTRA_STATIC = ['calendar', 'qibla', 'mosques', 'names', 'hijri']
+
 function guideBody(key, lang) {
   const g = GUIDES[key]()
   if (!g || !g.sections?.length) return ''
-  const L = ui(lang)
+  const L = LANGS.includes(lang) ? ui(lang) : { sources: txt(BODY_UI.en.sources) }
   const lesson = g.lesson && LESSONS.find(l => l.slug === g.lesson)
   return shell(lang,
     crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName(key, lang) }]) +
     `<header><h1>${esc(shortName(key, lang))}</h1><p class="seo-static__lead">${esc(descFor(key, lang))}</p></header>` +
+    (key === 'calendar' ? G2.calendarTables(lang) : '') +
     (g.title ? `<h2>${esc(pick(g.title, lang))}</h2>` : '') +
     (g.lead ? `<p>${esc(pick(g.lead, lang))}</p>` : '') +
     g.sections.map(sec => `<section>${sec.title ? `<h2>${esc(pick(sec.title, lang))}</h2>` : ''}${(sec.blocks || []).map(b => lessonBlock(b, lang)).join('')}</section>`).join('') +
@@ -1695,7 +1794,7 @@ function listShell(key, lang, heading, items) {
   return shell(lang,
     crumbs(lang, [
       { name: brandName(lang), href: pathFor('home', lang) },
-      { name: SECTION_LABEL[key][lang] || SECTION_LABEL[key].az },
+      { name: SECTION_LABEL[key][lang] || shortName(key, lang) },
     ]) +
     `<header><h1>${esc(shortName(key, lang))}</h1><p class="seo-static__lead">${esc(descFor(key, lang))}</p></header>` +
     `<h2>${esc(heading)}</h2><ol class="seo-static__list">${items}</ol>`,
@@ -1797,8 +1896,17 @@ export function nextStepsHtml(key, lang) {
     keys.map(k => `<li><a href="${pathFor(k, lang)}">${esc(shortName(k, lang))}</a></li>`).join('') + `</ul></nav>`
 }
 
+let ssrPages = new Map()
+/** Komponentdən çıxarılmış mətnlər (scripts/ssr-pages.mjs) — öz statik bloku olmayan səhifələr üçün */
+export const setSsrPages = (m) => { ssrPages = m }
+function ssrBody(key, lang) {
+  const inner = ssrPages.get(`${key}:${lang}`)
+  return !inner ? '' : shell(lang, crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName(key, lang) }]) +
+    `<header><h1>${esc(shortName(key, lang))}</h1><p class="seo-static__lead">${esc(descFor(key, lang))}</p></header>${inner}`)
+}
+
 export function staticBodyFor(key, lang, param = null) {
-  const body = staticBodyCore(key, lang, param)
+  const body = staticBodyCore(key, lang, param) || (param == null ? ssrBody(key, lang) : '')
   if (!body || param != null || !LANGS.includes(lang)) return body
   const next = nextStepsHtml(key, lang)
   const end = '</main></div>'
@@ -1809,7 +1917,7 @@ function staticBodyCore(key, lang, param = null) {
   // Əlavə dildə yalnız mövcud bölmələr (Quran) — src/seo/langs.js
   // Əlavə dildə statik blok yalnız öz məzmunu olan bölmədə (Quran); qalan
   // səhifələri React çəkir (interfeys lüğətlə, məzmun ingiliscə)
-  if (!LANGS.includes(lang) && !(EXTRA_LANGS[lang] && EXTRA_PAGES.includes(key))) return ''
+  if (!LANGS.includes(lang) && !(EXTRA_LANGS[lang] && (EXTRA_PAGES.includes(key) || (param == null && EXTRA_STATIC.includes(key))))) return ''
   if (key === 'home') return param == null ? homeBody(lang) : ''
   if (key === 'quran') return param ? surahBody(lang, param) : quranListBody(lang)
   if (key === 'names') return param ? nameBody(lang, param) : namesListBody(lang)
@@ -1871,6 +1979,7 @@ function staticBodyCore(key, lang, param = null) {
   if (key === 'hadith') return param ? hadithBody(lang, param) : hadithListBody(lang)
   // Hisnul-Müslim: zikr səhifəsi və siyahının statik bloku yalnız ərəbcə (routes.js → DETAILS.hisn.langs)
   if (key === 'hisn') return lang !== 'ar' ? '' : param ? hisnDuaBody(param) : hisnListBody()
+  if (param == null && G2.bodies[key]) return G2.bodies[key](lang)
   if (param == null && GUIDES[key]) return guideBody(key, lang)
   return ''
 }

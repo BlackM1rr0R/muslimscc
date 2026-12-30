@@ -519,7 +519,7 @@ export function detailParams(key) {
  * Əlavə dil (id, ur…) yalnız EXTRA_PAGES üçün prefiks alır; digər səhifə
  * ingiliscə yola düşür (/id + prayer → /en/prayer).
  */
-export function pathFor(key, lang = DEFAULT_LANG, param) {
+export function exactPathFor(key, lang = DEFAULT_LANG, param) {
   // Əlavə dildə olmayan səhifə → ingiliscə variantı (məzmunsuz /id/prayer yaranmasın)
   if (!LANGS.includes(lang)) lang = hasPageInLang(key, lang) ? lang : (isExtraLang(lang) ? EXTRA_UI_LANG : DEFAULT_LANG)
   const page = PAGES.find(p => p.key === key)
@@ -531,9 +531,22 @@ export function pathFor(key, lang = DEFAULT_LANG, param) {
   return seg ? `${prefix}/${slug}/${seg}` : `${prefix}/${slug}`
 }
 
+// ── Daxili keçidin dili ──
+// Əlavə dildə (/fr/…) komponentlərin `lang`-ı 'en'-dir (useLang → uiLang), ona görə menyu, footer və mətndəki
+// ~140 keçidin href-i /en/…-ə aparırdı: klik öz dilində qalırdı, amma axtarış robotu və "yeni vərəqdə aç"
+// ingiliscəyə düşürdü (2026-12-26). İndi LangProvider saytın dilini bildirir, pathFor(…, 'en') həmin dilə keçir.
+// Detal səhifələri (Quran-dan başqa) ingiliscə qalır — əlavə dildə onların canonical-ı /en-dir.
+// Dilin DƏQİQ olması lazım olan yerlər (hreflang, canonical, dil seçimi) — exactPathFor.
+let linkLang = ''
+export const setLinkLang = (l) => { linkLang = isExtraLang(l) ? l : '' }
+export function pathFor(key, lang = DEFAULT_LANG, param) {
+  const own = linkLang && lang === EXTRA_UI_LANG && (param == null || key === 'quran') && hasPageInLang(key, linkLang)
+  return exactPathFor(key, own ? linkLang : lang, param)
+}
+
 /** Səhifə + dil (+ param) → tam mütləq URL (canonical / sitemap üçün). */
 export function urlFor(key, lang = DEFAULT_LANG, param) {
-  return SITE + pathFor(key, lang, param)
+  return SITE + exactPathFor(key, lang, param)
 }
 
 /**

@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useRef, Fragment } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ALL_LANGS, DEFAULT_LANG, parsePath, pathFor, uiLang, dirOf, hasPageInLang } from '../seo/routes'
+import { ALL_LANGS, DEFAULT_LANG, parsePath, exactPathFor, setLinkLang, uiLang, dirOf, hasPageInLang } from '../seo/routes'
 import { browserLang, canAutoRedirect } from '../utils/browserLang'
 import { applyUiDict } from '../i18n/load'
 import { uiDictLang } from '../utils/uiText'
@@ -59,6 +59,8 @@ export function LangProvider({ children }) {
   //   siteLang — URL-in dili (Quran tərcüməsi, pathFor, <html lang>)
   const { lang: siteLang, key, param } = parsePath(location.pathname)
   const lang = uiLang(siteLang)
+  // Render zamanı (effektdə yox): uşaq komponentlərin exactPathFor() çağırışları artıq bu dili görsün
+  setLinkLang(siteLang)
   // Əlavə dilin interfeys lüğəti (src/i18n/<dil>.json; main.jsx ilk render-dən
   // əvvəl yükləyir). Dil dəyişəndə yenisi yüklənir — dictLang dəyişir, kontekst
   // istifadəçiləri yenidən çəkilir və pickUi() tərcüməni qaytarır
@@ -84,7 +86,7 @@ export function LangProvider({ children }) {
     if (!ALL_LANGS.includes(l)) return
     try { localStorage.setItem('muslim_cc_lang', l) } catch { /* yaddaş bağlıdır */ } // növbəti gəlişdə tərcih kimi
     // Əlavə dildə bu səhifə yoxdursa — həmin dildə Quran (dil seçicisi bunu yazır)
-    const to = hasPageInLang(key, l) ? pathFor(key, l, param) : pathFor('quran', l)
+    const to = hasPageInLang(key, l) ? exactPathFor(key, l, param) : exactPathFor('quran', l)
     // Lüğət ƏVVƏL yüklənir, keçid və dictLang eyni render-də dəyişir: əks halda
     // səhifə əvvəl ingiliscə çəkilir, sonra lüğət gələndə ağac ikinci dəfə qurulur
     // (yanıb-sönmə; açıq menyu bağlanırdı)
@@ -267,10 +269,10 @@ export function useStoredLangRedirect() {
     if (!saved || saved === DEFAULT_LANG || !ALL_LANGS.includes(saved)) return
     const { lang, key, param } = parsePath(location.pathname)
     if (lang !== DEFAULT_LANG) return
-    if (location.pathname !== pathFor(key, DEFAULT_LANG, param)) return
+    if (location.pathname !== exactPathFor(key, DEFAULT_LANG, param)) return
     // Əlavə dildə olmayan səhifə (ana səhifə, namaz…) — pathFor ingiliscəni verir
     // Sorğu və fraqment saxlanır: e-poçt keçidinin tokeni (/account/verify#token=…) itməsin
-    navigate(`${pathFor(key, saved, param)}${location.search}${location.hash}`, { replace: true })
+    navigate(`${exactPathFor(key, saved, param)}${location.search}${location.hash}`, { replace: true })
     // Yalnız bir dəfə — sonrakı naviqasiyalarda URL hakimdir
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

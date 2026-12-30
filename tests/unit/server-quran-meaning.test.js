@@ -127,10 +127,10 @@ describe('POST /api/quran-meaning', () => {
     expect(j.results).toEqual([])
   })
 
-  it('model xətası → 502 upstream (keşə düşmür); vaxt aşımı → 504', async () => {
+  it('model xətası → 503 upstream (keşə düşmür); vaxt aşımı → 503', async () => {
     reply = async () => { throw new Error('AI 500') }
     const r = await post({ q: 'gratitude', lang: 'en' })
-    expect(r.status).toBe(502)
+    expect(r.status).toBe(503)
     expect((await r.json()).code).toBe('upstream')
     reply = async () => '[{"s":14,"a":7}]'
     const ok = await (await post({ q: 'gratitude', lang: 'en' })).json()
@@ -138,7 +138,7 @@ describe('POST /api/quran-meaning', () => {
 
     reply = (_m, signal) => new Promise((_res, rej) => signal.addEventListener('abort', () => rej(new Error('aborted'))))
     const t = await post({ q: 'slow topic', lang: 'en' })
-    expect(t.status).toBe(504)
+    expect(t.status).toBe(503)
     expect((await t.json()).code).toBe('timeout')
   })
 })

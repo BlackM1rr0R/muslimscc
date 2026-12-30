@@ -3,7 +3,7 @@ import { reportError } from './utils/errorReport'
 import OfflineBadge from './components/OfflineBadge'
 import { Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { LangProvider, useStoredLangRedirect } from './contexts/LangContext'
-import { ALL_LANGS, parsePath, pathFor, legacyDetailParam, uiLang } from './seo/routes'
+import { ALL_LANGS, parsePath, pathFor, exactPathFor, legacyDetailParam, uiLang } from './seo/routes'
 import Seo from './seo/Seo'
 import { isOverlayEntry } from './utils/useBackToClose'
 import Header from './components/Header'
@@ -761,7 +761,7 @@ function AppInner() {
   const kidLock = useKidLock()
   // H5: uşaq rejimində icazəsiz səhifə (AI, hesab, admin, 404 …) → /kids (eyni dil)
   if (kidLock && !kidAllowed(page)) return <Navigate to={pathFor('kids', lang)} replace />
-  if (legacy) return <Navigate to={pathFor(legacy.to, legacy.lang)} replace />
+  if (legacy) return <Navigate to={exactPathFor(legacy.to, legacy.lang)} replace />
   // Köhnə siyahıdan çıxarılmış ad (/names/23-al-khafid) → /names siyahısı (replace)
   if (removed) return <Navigate to={pathFor(key, lang)} replace />
   // Əlavə dildə olmayan səhifə (/id/prayer) → ingiliscə variantı (src/seo/langs.js)

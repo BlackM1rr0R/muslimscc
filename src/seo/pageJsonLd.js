@@ -7,7 +7,7 @@
 // • İndekslənməyən səhifədə (noindex — hesab, şəxsi dəftərlər, paylaşma hədəfi) sxem
 //   yazılmır: robotlar onu onsuz da nəzərə almır, 45k səhifəlik image-də boş baytdır.
 // ═══════════════════════════════════════════════════════
-import { SITE, pathFor } from './routes.js'
+import { SITE, exactPathFor as pathFor } from './routes.js'
 import { brandName } from '../config/brand.js'
 
 /**

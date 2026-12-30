@@ -156,7 +156,8 @@ describe('statik bələdçi blokları (GEO)', () => {
     expect(staticBodyFor('zakat', 'en')).toMatch(/595 g/)
   })
   it('əlavə dildə bələdçi bloku yazılmır (məzmun 5 dildədir)', () => {
-    expect(staticBodyFor('qibla', 'fr')).toBe('')
+    // 2026-12-26: əlavə dildə də statik mətn var (EXTRA_STATIC — tests/unit/seo-static-guides.test.js)
+    expect(staticBodyFor('zakat', 'fr')).toBe('')
   })
   it('/hadith siyahısı hər hədis səhifəsinə link verir', () => {
     const b = staticBodyFor('hadith', 'en')

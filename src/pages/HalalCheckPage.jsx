@@ -1118,7 +1118,9 @@ function ProductCard({ code, p, data, lang, L }) {
 }
 
 function Ayah({ a, lang }) {
-  const k = Object.keys(AYAH).find((x) => AYAH[x] === a)
+  // Ərəb mətninə görə tapılır: əlavə dildə pickUi(FIQH) tərcümə olunmuş SURƏT qaytarır, obyekt eyni deyil
+  // (2026-12-26-ya qədər `=== a` idi — səhifə 44 əlavə dildə çökürdü)
+  const k = Object.keys(AYAH).find((x) => AYAH[x].ar === a.ar) || ''
   const [s, v] = k.split(':')
   return (
     <figure className="ui-quote hc-quote">

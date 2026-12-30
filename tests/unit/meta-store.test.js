@@ -11,7 +11,7 @@ const BASE = Object.keys(FALLBACK)
 const KEYS = [...Object.keys(FULL.META), 'no-such-page']
 // Brauzerə gedən JSON — build-də JSON.stringify olunur
 const json = (o) => JSON.parse(JSON.stringify(o))
-const table = (lang) => json(langTable(FULL.META, FULL.pickMeta, lang))
+const table = (lang) => json(langTable(FULL.META, FULL.pickRaw, lang))
 const clientApi = (lang) => makeMeta(BASE.includes(lang)
   ? tableFor(lang, table(lang))
   : tableFor(lang, null, table('en'), table('intl')))
@@ -41,7 +41,7 @@ describe('seo-meta dil cədvəlləri', () => {
     const full = JSON.stringify(FULL.META).length
     for (const l of BASE) {
       const t = table(l)
-      expect(Object.values(t).every((v) => typeof v.t === 'string' && typeof v.d === 'string' && Object.keys(v).length === 2)).toBe(true)
+      expect(Object.values(t).every((v) => typeof v.t === 'string' && typeof v.d === 'string' && Object.keys(v).every((k) => ['t', 'd', 's'].includes(k)))).toBe(true)
       expect(JSON.stringify(t).length).toBeLessThan(full / 3)
     }
     const intl = table('intl')

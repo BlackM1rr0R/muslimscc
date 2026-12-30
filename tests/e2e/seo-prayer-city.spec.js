@@ -5,7 +5,7 @@ const raw = async (request, p) => (await request.get(p)).text()
 
 test('statik HTML: title, h1, aylıq cədvəl, canonical, digər şəhərlərə keçidlər', async ({ request }) => {
   const h = await raw(request, '/prayer/ganja/')
-  expect(h).toContain('<title>Gəncə namaz vaxtları — bu gün və aylıq cədvəl')
+  expect(h).toContain('<title>Gəncə namaz vaxtı bu gün — azan vaxtları, təqvim')
   expect(h).toContain('<h1>Gəncə namaz vaxtları</h1>')
   expect(h).toContain('<link rel="canonical" href="https://muslims.cc/prayer/ganja"')
   expect(h).toContain('hreflang="ru" href="https://muslims.cc/ru/prayer/ganja"')
@@ -26,7 +26,7 @@ test('tətbiq: şəhər səhifəsi öz şəhərini göstərir, istifadəçinin s
   await page.goto('/prayer/sheki')
   await settle(page)
   await expect(page.getByTestId('prayer-h1')).toHaveText('Şəki namaz vaxtları')
-  await expect(page).toHaveTitle(/Şəki namaz vaxtları/)
+  await expect(page).toHaveTitle(/Şəki namaz vaxtı bu gün/)
   expect(await page.evaluate(() => localStorage.getItem('muslim_cc_selected_city'))).toBeNull()
   await page.goto('/prayer')
   await settle(page)

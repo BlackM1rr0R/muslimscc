@@ -11,7 +11,7 @@ const IS_PROD = process.env.NODE_ENV === 'production'
 // ─── Config (env-dən oxunur — heç bir açar kodda yoxdur) ─────────────
 const PORT = process.env.PORT || 3001
 const OPENROUTER_KEY = process.env.OPENROUTER_KEY
-const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash'
+const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || ''
 const DB_PATH = process.env.DB_PATH || '/data/muslims.db'
 
 // Vacib env dəyişənləri yoxdursa serveri başlatma (səssiz sınıqdan yaxşıdır)
@@ -23,7 +23,7 @@ if (!OPENROUTER_KEY) { console.error('FATAL: env dəyişəni yoxdur → OPENROUT
 // (köhnə kod yeni sxemi açmır) — 2026-11-04 hadisəsi. require keşlənir, ikinci
 // çağırış pulsuzdur.
 for (const m of ['./auth', './users', './security', './syncKeys', './mailer', './analytics', './csp', './clientErrors', './ummah', './sightings', './content', './feedback', './groups', './sync', './ics', './push',
-  './prompts', './ai-utils', './prayer-utils', './daily-ayah', './checkin', './fasting', './reminders', './prayCalc', './eclipse', './eclipse-lib', './daily-hadith', './daily-hadith-data', './personal', './hijri',
+  './prompts', './ai-utils', './ai-models', './prayer-utils', './daily-ayah', './checkin', './fasting', './reminders', './prayCalc', './eclipse', './eclipse-lib', './daily-hadith', './daily-hadith-data', './personal', './hijri',
   './readTogether', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './returnPush', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './ramadanRoad', './adminSso',
@@ -529,9 +529,11 @@ const OPENROUTER_API_URL = process.env.OPENROUTER_API_URL || ai.OPENROUTER_URL
 const OPENROUTER_REASONING = process.env.OPENROUTER_REASONING || ''
 const AI_MAX_TOKENS = Number(process.env.OPENROUTER_MAX_TOKENS) || ai.LIMITS.maxTokens
 
-// Modelin reasoning imkanları (mandatory / supported_efforts) — OpenRouter-in
-// açıq /models siyahısından bir dəfə oxunur (açar lazım deyil), 6 saatlıq keş.
-let modelMeta = null
+// Əsas model + ehtiyatlar (server/ai-models.js). OpenRouter-in açıq /models siyahısı
+// (açar lazım deyil) 6 saatdan bir oxunur: reasoning imkanları və modelin hələ mövcudluğu.
+const aiClient = require('./ai-models').createModelClient({
+  url: OPENROUTER_API_URL, key: OPENROUTER_KEY, model: OPENROUTER_MODEL, reasoning: OPENROUTER_REASONING, maxTokens: AI_MAX_TOKENS,
+})
 let modelMetaAt = 0
 async function refreshModelMeta() {
   if (Date.now() - modelMetaAt < 6 * 3600e3) return
@@ -539,10 +541,9 @@ async function refreshModelMeta() {
   try {
     const r = await fetch(ai.OPENROUTER_MODELS_URL, { signal: AbortSignal.timeout(8000) })
     if (!r.ok) throw new Error('models ' + r.status)
-    const j = await r.json()
-    const m = (j.data || []).find(x => x.id === OPENROUTER_MODEL)
-    modelMeta = m ? (m.reasoning || { mandatory: false }) : null
-    console.log('AI model:', OPENROUTER_MODEL, 'reasoning →', JSON.stringify(ai.pickReasoning(OPENROUTER_MODEL, modelMeta, OPENROUTER_REASONING)))
+    aiClient.setCatalog((await r.json()).data)
+    const m = aiClient.current()
+    console.log('AI model:', m, 'reasoning →', JSON.stringify(ai.pickReasoning(m, aiClient.meta(m), OPENROUTER_REASONING)))
   } catch {
     // şəbəkə yoxdur — ad üzrə təxmin istifadə olunur; 5 dəqiqədən sonra yenə cəhd
     modelMetaAt = Date.now() - 6 * 3600e3 + 5 * 60e3
@@ -550,28 +551,8 @@ async function refreshModelMeta() {
 }
 refreshModelMeta()
 
-// OpenRouter-ə sorğu; reasoning parametrinə 400 cavabı gəlsə, bir dəfə onsuz təkrarla
-async function callOpenRouter(messages, stream, signal) {
-  const send = (reasoning) => fetch(OPENROUTER_API_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + OPENROUTER_KEY,
-      'HTTP-Referer': 'https://muslims.cc',
-      'X-Title': 'Muslims.cc',
-    },
-    body: JSON.stringify(ai.buildOpenRouterBody({ model: OPENROUTER_MODEL, messages, stream, reasoning, maxTokens: AI_MAX_TOKENS })),
-    signal,
-  })
-  const reasoning = ai.pickReasoning(OPENROUTER_MODEL, modelMeta, OPENROUTER_REASONING)
-  let r = await send(reasoning)
-  if (r.status === 400 && reasoning) {
-    const t = await r.text().catch(() => '')
-    console.error('AI 400 (reasoning ilə), onsuz təkrar:', t.slice(0, 300))
-    r = await send(undefined)
-  }
-  return r
-}
+// Cloudflare 502/504 cavabının gövdəsini öz səhifəsi ilə əvəz edir (izahlı mesaj itirdi) — ona görə 503
+const AI_FAIL = 503
 
 app.post('/api/ask-ai', async (req, res) => {
   const body = req.body || {}
@@ -592,21 +573,16 @@ app.post('/api/ask-ai', async (req, res) => {
   if (!stream) {
     // ─── Köhnə JSON rejimi (mobil tətbiq) ───
     try {
-      const r = await callOpenRouter(messages, false, ac.signal)
-      if (!r.ok) {
-        const e = await r.text().catch(() => '')
-        console.error('AI error:', r.status, e.slice(0, 300))
-        return res.status(502).json({ error: ai.errorText('upstream', lang), code: 'upstream' })
-      }
+      const r = await aiClient.call(messages, false, ac.signal)
       const data = await r.json()
       const reply = data?.choices?.[0]?.message?.content
-      if (!reply || !String(reply).trim()) return res.status(502).json({ error: ai.errorText('empty', lang), code: 'empty' })
+      if (!reply || !String(reply).trim()) return res.status(AI_FAIL).json({ error: ai.errorText('empty', lang), code: 'empty' })
       res.json({ reply })
     } catch (e) {
       if (res.headersSent || res.destroyed) return
       const code = timedOut ? 'timeout' : 'upstream'
       if (!timedOut) console.error('AI error:', e?.message)
-      res.status(code === 'timeout' ? 504 : 502).json({ error: ai.errorText(code, lang), code })
+      res.status(AI_FAIL).json({ error: ai.errorText(code, lang), code, ...(e?.reason ? { reason: e.reason } : {}) })
     } finally {
       clearTimeout(timer)
       console.log(`AI json ${Date.now() - t0}ms`)
@@ -630,20 +606,16 @@ app.post('/api/ask-ai', async (req, res) => {
     res.flushHeaders()
     res.write(': ok\n\n')
   }
-  const fail = (code, status) => {
+  const fail = (code, reason) => {
     if (res.writableEnded || res.destroyed) return
-    if (!started) return res.status(status).json({ error: ai.errorText(code, lang), code })
+    if (!started) return res.status(AI_FAIL).json({ error: ai.errorText(code, lang), code, ...(reason ? { reason } : {}) })
     res.write(ai.sseEvent({ error: ai.errorText(code, lang), code }))
     res.end()
   }
 
   try {
-    const r = await callOpenRouter(messages, true, ac.signal)
-    if (!r.ok || !r.body) {
-      const e = await r.text().catch(() => '')
-      console.error('AI error:', r.status, e.slice(0, 300))
-      return fail('upstream', 502)
-    }
+    const r = await aiClient.call(messages, true, ac.signal)
+    if (!r.body) return fail('upstream')
     start()
     let upstreamError = ''
     const parser = ai.createSSEParser((ev) => {
@@ -670,15 +642,15 @@ app.post('/api/ask-ai', async (req, res) => {
     }
     parser.end()
     // Axının ortasında xəta (finish_reason: "error") — yarımçıq cavabı tam kimi göstərmə
-    if (upstreamError) { console.error('AI stream error:', upstreamError.slice(0, 300)); return fail('upstream', 502) }
-    if (!total.trim()) return fail('empty', 502)
+    if (upstreamError) { console.error('AI stream error:', upstreamError.slice(0, 300)); return fail('upstream') }
+    if (!total.trim()) return fail('empty')
     res.write(ai.sseEvent({ done: true }))
     res.end()
   } catch (e) {
     if (res.destroyed) return // klient özü kəsdi
-    if (timedOut) return fail('timeout', 504)
+    if (timedOut) return fail('timeout')
     console.error('AI stream error:', e?.message)
-    fail('upstream', 502)
+    fail('upstream', e?.reason)
   } finally {
     clearTimeout(timer)
     console.log(`AI stream ttft=${ttft}ms total=${Date.now() - t0}ms chars=${total.length}`)
@@ -689,11 +661,7 @@ app.post('/api/ask-ai', async (req, res) => {
 // Model yalnız ayə istinadlarını seçir (JSON); server yoxlayır, mətn klientdə saytın Quran mənbəyindən gəlir.
 async function callModelText(messages, signal) {
   refreshModelMeta()
-  const r = await callOpenRouter(messages, false, signal)
-  if (!r.ok) {
-    const e = await r.text().catch(() => '')
-    throw new Error(`AI ${r.status}: ${e.slice(0, 200)}`)
-  }
+  const r = await aiClient.call(messages, false, signal)
   const data = await r.json()
   return String(data?.choices?.[0]?.message?.content || '')
 }

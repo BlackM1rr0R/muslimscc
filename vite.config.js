@@ -178,7 +178,7 @@ function nawawiHomePlugin() {
 // ── PERFORMANS (2026-12-20): "virtual:seo-meta/<dil>" ──
 // NƏ: src/seo/meta.js-in (bütün səhifələrin title/description mətnləri, 5 dil + əlavə dillərin Quran
 // siyahısı; ~249 KB xam / ~82 KB gzip) brauzerə YALNIZ cari dilin hazır seçilmiş dəyərləri gedir:
-// { <açar>: { t, d } } — pickMeta(key, dil)-in nəticəsi (FALLBACK zənciri build-də tətbiq olunub).
+// { <açar>: { t, d, s? } } — pickRaw(key, dil)-in nəticəsi (FALLBACK zənciri build-də tətbiq olunub).
 // "intl" — əsas 5 dildən başqa dillərin ÖZ mətnləri ({ quran: { id: {t,d}, … } }); əlavə dil = en + intl.
 // NİYƏ: hər səhifə ~3 s sonra seoApply chunk-ı ilə bütöv meta.js-i yükləyirdi (SPA naviqasiyası üçün),
 // GlobalSearch / PageHelp / açıq profil də onu birbaşa import edirdi. Yükləyici: src/seo/metaStore.js;
@@ -203,9 +203,9 @@ function seoMetaPlugin() {
       deps.forEach(f => this.addWatchFile(f))
       if (!cache) {
         const [m, core] = await Promise.all([file, path.resolve('src/seo/metaCore.js')].map(f => import(pathToFileURL(f).href + '?t=' + Date.now())))
-        cache = { META: m.META, pickMeta: m.pickMeta, langTable: core.langTable }
+        cache = { META: m.META, pickRaw: m.pickRaw, langTable: core.langTable }
       }
-      const out = cache.langTable(cache.META, cache.pickMeta, lang)
+      const out = cache.langTable(cache.META, cache.pickRaw, lang)
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(out))})`
     },
     handleHotUpdate({ file: f, server }) {

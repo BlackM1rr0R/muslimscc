@@ -4,6 +4,7 @@ import HeroOrnament from '../components/HeroOrnament'
 import { brandName } from '../config/brand'
 import { T } from '../data/i18n'
 import { DUAS_DATA } from '../data/duas'
+import { CAT_LABELS } from '../data/guides/DuaCats'
 import { subscribeToDuas } from '../data/adminContent'
 import { localizeSource } from '../utils/sourceNames'
 import { normArabic, normText } from '../utils/uniqueHadiths'
@@ -26,30 +27,6 @@ import { EmptyArt } from '../components/ornament/EmptyState'
 import ArchDivider from '../components/ornament/ArchDivider'
 
 // ── Kateqoriya tərcümələri ──────────────────────────────
-const CAT_LABELS = {
-  All:        { az:'Hamısı',     en:'All',          ru:'Все',           ar:'الكل',         tr:'Hepsi'        },
-  Morning:    { az:'Səhər',      en:'Morning',      ru:'Утро',          ar:'الصباح',       tr:'Sabah'        },
-  Evening:    { az:'Axşam',      en:'Evening',      ru:'Вечер',         ar:'المساء',       tr:'Akşam'        },
-  Eating:     { az:'Yemək',      en:'Eating',       ru:'Еда',           ar:'الطعام',       tr:'Yemek'        },
-  Sleeping:   { az:'Yatmaq',     en:'Sleeping',     ru:'Сон',           ar:'النوم',        tr:'Uyku'         },
-  'Waking Up':{ az:'Oyanmaq',    en:'Waking Up',    ru:'Пробуждение',   ar:'الاستيقاظ',   tr:'Uyanış'       },
-  Forgiveness:{ az:'Bağışlanma', en:'Forgiveness',  ru:'Прощение',      ar:'المغفرة',      tr:'Bağışlanma'   },
-  Anxiety:    { az:'Narahatlıq', en:'Anxiety',      ru:'Тревога',       ar:'القلق',        tr:'Endişe'       },
-  Gratitude:  { az:'Şükür',      en:'Gratitude',    ru:'Благодарность', ar:'الشكر',        tr:'Şükür'        },
-  Prayer:     { az:'Namaz',      en:'Prayer',       ru:'Молитва',       ar:'الصلاة',       tr:'Namaz'        },
-  Travel:     { az:'Səfər',      en:'Travel',       ru:'Путешествие',   ar:'السفر',        tr:'Seyahat'      },
-  Health:     { az:'Sağlamlıq',  en:'Health',       ru:'Здоровье',      ar:'الصحة',        tr:'Sağlık'       },
-  Rizq:       { az:'Ruzi',       en:'Provision',    ru:'Пропитание',    ar:'الرزق',        tr:'Rızık'        },
-  Guidance:   { az:'Hidayət',    en:'Guidance',     ru:'Руководство',   ar:'الهداية',      tr:'Hidayet'      },
-  Family:     { az:'Ailə',       en:'Family',       ru:'Семья',         ar:'الأسرة',       tr:'Aile'         },
-  Knowledge:  { az:'Elm',        en:'Knowledge',    ru:'Знание',        ar:'العلم',        tr:'İlim'         },
-  Protection: { az:'Qorunma',    en:'Protection',   ru:'Защита',        ar:'الحماية',      tr:'Korunma'      },
-  Repentance: { az:'Tövbə',      en:'Repentance',   ru:'Покаяние',      ar:'التوبة',       tr:'Tövbe'        },
-  Hardship:   { az:'Çətinlik',   en:'Hardship',     ru:'Трудности',     ar:'الشدة',        tr:'Zorluk'       },
-  Salawat:    { az:'Salavat',    en:'Salawat',      ru:'Салават',       ar:'الصلاة على النبي', tr:'Salavat' },
-  Dhikr:      { az:'Zikr',       en:'Dhikr',        ru:'Зикр',          ar:'الذكر',        tr:'Zikir'        },
-  Misc:       { az:'Digər',      en:'Other',        ru:'Другое',        ar:'متنوع',        tr:'Diğer'        },
-}
 
 const EN_CATS = Object.keys(CAT_LABELS)
 

@@ -87,6 +87,20 @@ export function ogImageFor(lang = 'az') {
 }
 
 /**
+ * Başlıqdakı il nişanları (axtarışda il ilə yazılır: "islamic calendar 2027", "ramazan 2027"):
+ *   {Y} — miladi il (noyabrdan növbəti il: axtarış artıq onundur), {H} — həmin ilə düşən hicri illər
+ *   ("1448–1449"), {R} — növbəti Ramazanın miladi ili (aprel–dekabrda növbəti il; 2029-dək doğrudur).
+ * Lüğətin (src/i18n) açarı nişanlı sətirdir — əvəzləmə tərcümədən SONRA olur.
+ */
+export function fillYears(s, now = new Date()) {
+  if (typeof s !== 'string' || !/\{[YHR]\}/.test(s)) return s
+  const y = now.getFullYear(), m = now.getMonth() + 1
+  const Y = m >= 11 ? y + 1 : y
+  const h = Math.floor((Y - 622) * 33 / 32)
+  return s.replaceAll('{Y}', Y).replaceAll('{H}', `${h}–${h + 1}`).replaceAll('{R}', m >= 4 ? y + 1 : y)
+}
+
+/**
  * META cədvəli (META[key][lang] = { t, d }) üzrə seçicilər. Cədvəl tam (meta.js) və ya bir dilin
  * hazır seçilmiş dəyərləri ola bilər (metaStore.js) — eyni açar/dil üçün nəticə eynidir.
  */
@@ -95,17 +109,23 @@ export function makeMeta(META) {
    * Verilmiş səhifə + dil üçün ən uyğun meta-nı seç.
    * Dil boşluğu FALLBACK zənciri ilə örtülür.
    */
-  function pickMeta(key, lang = 'az') {
+  function pickRaw(key, lang = 'az') {
     const entry = META[key] || META.home
     // Əlavə dil, öz mətni yoxdur: ingiliscə title/description lüğətdən (src/i18n/<dil>.json)
     if (!entry[lang] && !FALLBACK[lang] && uiDictLang() === lang && entry.en) {
-      return { t: txt(entry.en.t), d: txt(entry.en.d) }
+      return { t: txt(entry.en.t), d: txt(entry.en.d), ...(entry.en.s && txt(entry.en.s) !== entry.en.s ? { s: txt(entry.en.s) } : {}) }
     }
     // Əlavə dil (src/seo/langs.js): öz mətni (yalnız Quran), yoxdursa ingiliscə
     for (const l of (FALLBACK[lang] || [lang, 'en', 'az'])) {
       if (entry[l]) return entry[l]
     }
     return entry.az || entry.en || META.home.az
+  }
+
+  /** pickRaw + il nişanları doldurulmuş mətn. */
+  const pickMeta = (key, lang = 'az') => {
+    const m = pickRaw(key, lang)
+    return { ...m, t: fillYears(m.t), d: fillYears(m.d) }
   }
 
   /** Tam <title> — səhifə adı + brend şəkilçisi (sığırsa). */
@@ -120,23 +140,24 @@ export function makeMeta(META) {
     return fitDesc(pickMeta(key, lang).d)
   }
 
-  /** Qısa ad — menyu və breadcrumb üçün (başlığın ilk hissəsi). */
+  /** Qısa ad — menyu, h1 və breadcrumb üçün: öz `s` sahəsi, yoxdursa başlığın ilk hissəsi. */
   function shortName(key, lang = 'az') {
-    return pickMeta(key, lang).t.split(' — ')[0].trim()
+    const m = pickMeta(key, lang)
+    return m.s || m.t.split(' — ')[0].trim()
   }
 
-  return { META, pickMeta, titleFor, descFor, shortName }
+  return { META, pickRaw, pickMeta, titleFor, descFor, shortName }
 }
 
 // ── Brauzer üçün dil cədvəlləri (vite.config.js → "virtual:seo-meta/<dil>", src/seo/metaStore.js) ──
-// Əsas dil: { key: { t, d } } — pickMeta(key, dil)-in nəticəsi. "intl": əsas 5 dildən başqa dillərin öz
+// Əsas dil: { key: { t, d } } — pickRaw(key, dil)-in nəticəsi; il nişanları brauzerdə doldurulur. "intl": əsas 5 dildən başqa dillərin öz
 // mətnləri { key: { <dil>: { t, d } } }.
-export function langTable(META, pickMeta, lang) {
+export function langTable(META, pickRaw, lang) {
   const out = {}
   for (const key of Object.keys(META)) {
-    if (lang !== 'intl') { const { t, d } = pickMeta(key, lang); out[key] = { t, d }; continue }
+    if (lang !== 'intl') { const { t, d, s } = pickRaw(key, lang); out[key] = s ? { t, d, s } : { t, d }; continue }
     const own = Object.entries(META[key]).filter(([l]) => !FALLBACK[l])
-    if (own.length) out[key] = Object.fromEntries(own.map(([l, v]) => [l, { t: v.t, d: v.d }]))
+    if (own.length) out[key] = Object.fromEntries(own.map(([l, v]) => [l, { t: v.t, d: v.d, ...(v.s ? { s: v.s } : {}) }]))
   }
   return out
 }

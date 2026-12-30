@@ -22,7 +22,7 @@
 // türkcə söz yox, tr-də "ə" yox; scripts/check-lang.mjs bu faylı yoxlayır.
 // ═══════════════════════════════════════════════════════
 
-import { SITE, pathFor, canonicalLang, EXTRA_PAGES, isExtraLang } from './routes.js'
+import { SITE, exactPathFor as pathFor, canonicalLang, EXTRA_PAGES, isExtraLang } from './routes.js'
 import { txt } from '../utils/uiText.js'
 import { SURAH_META } from './surahMeta.js'
 import { getSurahLocal } from '../data/surahNamesAz.js'

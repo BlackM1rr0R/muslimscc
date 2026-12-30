@@ -165,9 +165,9 @@ function createQuranMeaningRouter({ callModel, allowedOrigins = [], now = () => 
       res.json({ results, cached: false })
     } catch (e) {
       if (res.headersSent) return
-      if (e && e.code === 'timeout') return err(res, 504, 'timeout')
+      if (e && e.code === 'timeout') return err(res, 503, 'timeout')
       console.error('quran-meaning AI xətası:', String(e && e.message || e).slice(0, 200))
-      err(res, 502, 'upstream')
+      err(res, 503, 'upstream')
     }
   })
 

@@ -5,7 +5,7 @@
 // aria-hidden, linkləri fokuslanmır (ekran oxuyucu siyahını bir dəfə eşidir).
 import { memo } from 'react'
 import { useLang } from '../contexts/LangContext'
-import { LANGS, EXTRA_CODES, EXTRA_LANGS, hasPageInLang, pathFor } from '../seo/routes'
+import { LANGS, EXTRA_CODES, EXTRA_LANGS, hasPageInLang, exactPathFor } from '../seo/routes'
 // Stillər öz faylındadır (2026-11-25: giriş CSS-indən köçürüldü — yalnız bu komponentlə yüklənir)
 import '../styles/LangMarquee.css'
 
@@ -25,7 +25,7 @@ function LangMarquee({ label, duration }) {
   const row = (hidden) => (
     <ul className="vx-marquee__row" aria-hidden={hidden || undefined}>
       {MARQUEE_LANGS.map(x => {
-        const href = pathFor(hasPageInLang('home', x.code) ? 'home' : 'quran', x.code)
+        const href = exactPathFor(hasPageInLang('home', x.code) ? 'home' : 'quran', x.code)
         return (
           <li key={x.code}>
             <a

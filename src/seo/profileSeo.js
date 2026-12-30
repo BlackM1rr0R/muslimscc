@@ -10,7 +10,7 @@
 // öz dilindədir; /en/u/<ləqəb> yalnız interfeysi ingiliscə göstərir). Sitemap-a düşmür.
 // tests/unit/profile-seo.test.js
 // ═══════════════════════════════════════════════════════
-import { SITE, DEFAULT_LANG, pathFor } from './routes.js'
+import { SITE, DEFAULT_LANG, exactPathFor as pathFor } from './routes.js'
 import { fitDesc, fitTitle } from './metaCore.js'
 
 export const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1'

@@ -66,7 +66,7 @@ import {
   recentKeys, buildFilterIndex, filterKeys, MAX_PINS, MAX_RECENT, SHOW_RECENT,
 } from '../utils/navPersonal'
 import { readNavMode, writeNavMode, readDisc, writeDisc, discFor, DISCOVER_KEY, NAV_MODE_EVENT, NAV_MODE_KEY } from '../utils/navMode'
-import { pathFor, parsePath, hasPageInLang, EXTRA_LANGS, EXTRA_CODES } from '../seo/routes'
+import { pathFor, exactPathFor, parsePath, hasPageInLang, EXTRA_LANGS, EXTRA_CODES } from '../seo/routes'
 import { isOverlayEntry } from '../utils/useBackToClose'
 import Icon, { BrandMark } from './Icon'
 import '../styles/SideNav.css'
@@ -1289,8 +1289,8 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
       // Detal səhifəsində (/quran/2-…) eyni surə yeni dildə açılsın; əlavə
       // dildə bu səhifə yoxdursa — həmin dildə Quran (src/seo/langs.js)
       const to = hasPageInLang(currentPage, code)
-        ? pathFor(currentPage, code, parsePath(window.location.pathname).param)
-        : pathFor('quran', code)
+        ? exactPathFor(currentPage, code, parsePath(window.location.pathname).param)
+        : exactPathFor('quran', code)
       // Lüğət əvvəl yüklənsin — səhifə bir anlıq ingiliscə görünməsin (LangContext → setLang ilə eyni)
       applyUiDict(code).catch(() => {}).then(() => routerNavigate(to, { replace: true }))
       return

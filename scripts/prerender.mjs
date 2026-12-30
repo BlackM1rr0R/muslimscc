@@ -42,7 +42,8 @@ import { brandName } from '../src/config/brand.js'
 import { siteSchema } from '../src/seo/siteSchema.js'
 import { pageJsonLd } from '../src/seo/pageJsonLd.js'
 import { detailMeta, titleForDetail, detailJsonLd } from '../src/seo/detailData.js'
-import { staticBodyFor, staticPreloadFor, hasQuranData, seerahItemList } from './seo-body.mjs'
+import { staticBodyFor, staticPreloadFor, hasQuranData, seerahItemList, setSsrPages } from './seo-body.mjs'
+import { renderStaticPages } from './ssr-pages.mjs'
 import { setUiDict } from '../src/utils/uiText.js'
 import { buildLlmsTxt, buildLlmsFullTxt } from './llms-txt.mjs'
 import { feedLinksFor } from '../src/seo/feeds.js'
@@ -630,6 +631,14 @@ if (!hasQuranData()) {
 }
 
 const t0 = Date.now()
+// Öz statik bloku olmayan səhifələr — mətn komponentin özündən (ssr-pages.mjs)
+{
+  const keys = PAGES.filter((p) => !p.noindex).map((p) => p.key)
+  const pages = await renderStaticPages({ langs: ['en', ...new Set(PAGES.flatMap((p) => langsFor(p.key)).filter((l) => l !== 'en' && (LANGS.includes(l) || uiDictFor(l))))], keys, dictFor: uiDictFor, log: (m) => console.warn(m) })
+  if (pages.size < 1000) throw new Error(`ssr-pages: cəmi ${pages.size} səhifə çəkildi`)
+  setSsrPages(pages)
+  console.log(`ssr-pages: ${pages.size} səhifənin mətni, ${((Date.now() - t0) / 1000).toFixed(1)} san.`)
+}
 let count = 0
 for (const p of PAGES) {
   // İdarə paneli (/account/panel) də HƏR DİLDƏ statik yazılır: server naməlum

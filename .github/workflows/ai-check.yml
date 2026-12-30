@@ -1,0 +1,33 @@
+# ═══════════════════════════════════════════════════════
+# Muslims.cc — AI köməkçinin gündəlik yoxlaması
+#
+# NİYƏ: 2026-12-də model OpenRouter-dən çıxarıldı və AI dayandı; /api/health "ok" olduğu üçün Uptime bunu görmürdü.
+# Gündə bir dəfə canlı AI-a bir qısa sual göndərilir. Alınmasa iş qırmızı olur → GitHub repo sahibinə yazır.
+# Cavabdakı "reason": credit — OpenRouter balansı bitib; auth — açar səhvdir; model — modellər bağlanıb; busy — müvəqqəti.
+# ═══════════════════════════════════════════════════════
+name: AI check
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Bir sual
+        run: |
+          for i in 1 2 3; do
+            r=$(curl -s --max-time 40 -X POST https://muslims.cc/api/ask-ai -H 'content-type: application/json' \
+              -d '{"message":"How many obligatory daily prayers are there? Answer with one number.","lang":"en","history":[]}' || true)
+            if echo "$r" | grep -q '"reply":"'; then echo "AI işləyir"; exit 0; fi
+            echo "cəhd $i: ${r:0:300}"
+            sleep 30
+          done
+          echo "::error::AI köməkçi cavab vermir: ${r:0:200}"
+          exit 1

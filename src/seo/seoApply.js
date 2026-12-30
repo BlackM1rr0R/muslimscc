@@ -10,7 +10,7 @@
 // Məntiq Seo.jsx-dəki əvvəlki applySeo/applySelfSeo ilə EYNİDİR.
 // ═══════════════════════════════════════════════════════
 import { feedLinksFor } from './feeds'
-import { SITE, LANGS, LOCALES, DETAILS, NOINDEX_KEYS, urlFor, pathFor, seoLangsFor, canonicalLang, xDefaultLang, uiLang, detailNoindex } from './routes'
+import { SITE, LANGS, LOCALES, DETAILS, NOINDEX_KEYS, urlFor, exactPathFor as pathFor, seoLangsFor, canonicalLang, xDefaultLang, uiLang, detailNoindex } from './routes'
 // title/description — YALNIZ cari dilin cədvəli (seo/metaStore.js; Seo.jsx yükləyib `meta` kimi ötürür)
 import { fitDesc, ogImageFor, OG_ALT } from './metaCore.js'
 import { brandName } from '../config/brand'

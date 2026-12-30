@@ -99,29 +99,29 @@ export const META = {
   },
 
   prayer: {
-    az: { t: 'Namaz Vaxtları — Azərbaycanın 75 Şəhəri, Əzan Bildirişi',
-          d: 'Bakı, Gəncə, Şəki, Lənkəran və Azərbaycanın daha 70+ şəhəri üçün dəqiq namaz vaxtları: Sübh, Günorta, Əsr, Məğrib, İşa. Əzan bildirişi, geri sayım və həftəlik statistika.' },
-    en: { t: 'Prayer Times — Salah Times & Adhan Alerts',
+    az: { t: 'Namaz vaxtları bu gün — namaz təqvimi, 75 şəhər', s: 'Namaz Vaxtları',
+          d: 'Bu günün namaz və azan vaxtları: Bakı, Gəncə, Şəki, Lənkəran və Azərbaycanın 75 şəhəri. Aylıq namaz təqvimi, azan bildirişi və geri sayım.' },
+    en: { t: 'Prayer Times — Salah Times & Adhan Alerts', s: 'Prayer Times',
           d: 'Accurate prayer times for 98 cities, 75 of them in Azerbaijan: Fajr, Dhuhr, Asr, Maghrib and Isha, with adhan notifications and a live countdown.' },
-    ru: { t: 'Время намаза — расписание и уведомления азана',
+    ru: { t: 'Время намаза — расписание и уведомления азана', s: 'Время намаза',
           d: 'Точное время намаза для 98 городов, из них 75 в Азербайджане: Фаджр, Зухр, Аср, Магриб, Иша. Уведомления азана, обратный отсчёт до следующего намаза и недельная статистика.' },
-    tr: { t: 'Namaz Vakitleri — Şehirlere Göre Ezan Saatleri',
+    tr: { t: 'Namaz Vakitleri — Şehirlere Göre Ezan Saatleri', s: 'Namaz Vakitleri',
           d: 'Azerbaycan’ın 75 şehri dahil 98 şehir için doğru namaz vakitleri: İmsak, Öğle, İkindi, Akşam, Yatsı. Ezan bildirimi, sonraki vakte geri sayım ve haftalık namaz istatistikleri.' },
-    ar: { t: 'مواقيت الصلاة — أوقات دقيقة وتنبيهات الأذان',
+    ar: { t: 'مواقيت الصلاة — أوقات دقيقة وتنبيهات الأذان', s: 'مواقيت الصلاة',
           d: 'مواقيت الصلاة الدقيقة لـ ٩٨ مدينة، منها ٧٥ في أذربيجان: الفجر والظهر والعصر والمغرب والعشاء. تنبيهات الأذان والعد التنازلي للصلاة القادمة وإحصاءات أسبوعية.' },
   },
 
   ramadan: {
-    az: { t: 'İmsakiyyə — Ramazan təqvimi, səhur və iftar vaxtları',
-          d: 'Seçdiyiniz şəhər üçün Ramazan ayının imsakiyyəsi: hər gün imsak (səhur), namaz vaxtları və iftar. İftara canlı geri sayım, çap üçün cədvəl.' },
-    en: { t: 'Ramadan Timetable — Suhoor and Iftar Times',
-          d: 'The full Ramadan timetable for your city: imsak (end of suhoor), prayer times and iftar for every day, a live countdown to iftar and a printable table.' },
-    ru: { t: 'Расписание на Рамадан — время сухура и ифтара',
-          d: 'Расписание Рамадана для вашего города: имсак (окончание сухура), время намазов и ифтар на каждый день, обратный отсчёт до ифтара и таблица для печати.' },
-    tr: { t: 'İmsakiye — Ramazan Sahur ve İftar Vakitleri',
-          d: 'Seçtiğiniz şehir için Ramazan imsakiyesi: her gün imsak (sahur), namaz vakitleri ve iftar. İftara canlı geri sayım ve yazdırılabilir tablo.' },
-    ar: { t: 'إمساكية رمضان — مواعيد السحور والإفطار',
-          d: 'إمساكية شهر رمضان لمدينتك: وقت الإمساك ومواقيت الصلاة والإفطار لكل يوم، مع عدّ تنازلي حتى الإفطار وجدول قابل للطباعة.' },
+    az: { t: 'Ramazan {R} — imsakiyyə, iftar və imsak vaxtları', s: 'İmsakiyyə',
+          d: 'Ramazan {R} nə vaxt başlayır? Şəhəriniz üçün imsakiyyə: hər gün imsak (səhur), namaz vaxtları və iftar, geri sayım və çap üçün cədvəl.' },
+    en: { t: 'Ramadan {R} Timetable — Suhoor and Iftar Times', s: 'Ramadan Timetable',
+          d: 'When does Ramadan {R} start? Ramadan timetable for your city: imsak (end of suhoor), prayer times and iftar for every day, countdown and a printable table.' },
+    ru: { t: 'Рамадан {R} — расписание, время сухура и ифтара', s: 'Расписание на Рамадан',
+          d: 'Когда начинается Рамадан {R}? Расписание для вашего города: имсак (окончание сухура), намазы и ифтар на каждый день, обратный отсчёт, таблица для печати.' },
+    tr: { t: 'İmsakiye {R} — Ramazan sahur ve iftar vakitleri', s: 'İmsakiye',
+          d: 'Ramazan {R} ne zaman başlıyor? Şehriniz için imsakiye: her gün imsak (sahur), namaz vakitleri ve iftar, geri sayım ve yazdırılabilir tablo.' },
+    ar: { t: 'إمساكية رمضان {R} — مواعيد السحور والإفطار', s: 'إمساكية رمضان',
+          d: 'متى يبدأ رمضان {R}؟ إمساكية مدينتك: وقت الإمساك ومواقيت الصلاة والإفطار لكل يوم، مع عدّ تنازلي وجدول قابل للطباعة.' },
   },
 
   // Say: təkrarsız 1394 hədis (Quran ayələri və "Məşhur" sözlər sayılmır) →
@@ -193,29 +193,29 @@ export const META = {
   },
 
   qibla: {
-    az: { t: 'Qiblə İstiqaməti — GPS və Kompasla Kəbə Yönü',
+    az: { t: 'Qiblə istiqaməti onlayn — canlı qiblə kompası', s: 'Qiblə İstiqaməti',
           d: 'Olduğun yerdən Kəbəyə dəqiq qiblə istiqamətini tap. GPS və telefon kompası ilə işləyir, açı dərəcəsi və Məkkəyə məsafə göstərilir.' },
-    en: { t: 'Qibla Direction Compass Online — Find the Kaaba Now',
+    en: { t: 'Qibla Direction Compass Online — Find the Kaaba Now', s: 'Qibla Direction Compass Online',
           d: 'Find the qibla direction instantly: a free online qibla compass with live phone sensor, camera view and map to the Kaaba. Exact bearing and distance — no app.' },
-    ru: { t: 'Направление киблы — компас на Каабу по GPS',
+    ru: { t: 'Направление киблы онлайн — компас на Каабу', s: 'Направление киблы',
           d: 'Определите точное направление киблы на Каабу из любой точки. Работает с GPS и компасом телефона, показывает угол и расстояние до Мекки.' },
-    tr: { t: 'Kıble Yönü — GPS ve Pusula ile Kâbe Yönü',
+    tr: { t: 'Kıble yönü bulma — online kıble pusulası', s: 'Kıble Yönü',
           d: 'Bulunduğun yerden Kâbe’ye tam kıble yönünü bul. GPS ve telefon pusulası ile çalışır, açı derecesi ve Mekke’ye uzaklık gösterilir.' },
-    ar: { t: 'اتجاه القبلة — بوصلة القبلة أونلاين لتحديد الكعبة',
+    ar: { t: 'اتجاه القبلة — بوصلة القبلة أونلاين لتحديد الكعبة', s: 'اتجاه القبلة',
           d: 'حدد اتجاه القبلة فورًا: بوصلة قبلة مجانية أونلاين بمستشعر الهاتف والكاميرا وخريطة إلى الكعبة، مع زاوية الاتجاه والمسافة إلى مكة — دون تطبيق.' },
   },
 
   calendar: {
-    az: { t: 'İslami Təqvim — Hicri Tarix və Bayram Günləri',
-          d: 'Bugünkü hicri tarixi öyrən, miladi təqvimlə müqayisə et. Ramazan, Qurban bayramı, Aşura və digər mübarək günlər üçün xatırlatma qur.' },
-    en: { t: 'Islamic Calendar — Hijri Date & Holy Days',
-          d: 'See today’s Hijri date alongside the Gregorian calendar. Track Ramadan, Eid al-Fitr, Eid al-Adha, Ashura and other blessed days with reminders.' },
-    ru: { t: 'Исламский календарь — дата по хиджре и праздники',
-          d: 'Узнайте сегодняшнюю дату по хиджре рядом с григорианским календарём. Отслеживайте Рамадан, Ураза-байрам, Курбан-байрам и Ашуру с напоминаниями.' },
-    tr: { t: 'İslami Takvim — Hicri Tarih ve Mübarek Günler',
-          d: 'Bugünün hicri tarihini öğren, miladi takvimle karşılaştır. Ramazan, Ramazan Bayramı, Kurban Bayramı ve Aşure için hatırlatma kur.' },
-    ar: { t: 'التقويم الهجري — التاريخ الهجري والأيام المباركة',
-          d: 'اعرف تاريخ اليوم بالهجري إلى جانب التقويم الميلادي، وتابع رمضان وعيد الفطر وعيد الأضحى وعاشوراء وغيرها مع التذكيرات.' },
+    az: { t: 'İslami təqvim {Y} — bu gün hicri ayın neçəsidir', s: 'İslami Təqvim',
+          d: 'Bu gün hicri təqvimlə ayın neçəsidir? {Y}-ci il (hicri {H}) üçün aylar, Ramazan, Ramazan və Qurban bayramları, Aşura — miladi tarixləri ilə.' },
+    en: { t: 'Islamic Calendar {Y} — Today’s Hijri Date ({H} AH)', s: 'Islamic Calendar',
+          d: 'What is the Hijri date today? Islamic calendar for {Y} ({H} AH): the start of every month, Ramadan, Eid al-Fitr, Eid al-Adha and Ashura with Gregorian dates.' },
+    ru: { t: 'Какой сегодня день по исламскому календарю — {Y} год', s: 'Исламский календарь',
+          d: 'Какой сегодня день по хиджре: мусульманский календарь на {Y} год ({H} г. х.) — начало месяцев, Рамадан, Ураза-байрам, Курбан-байрам и Ашура.' },
+    tr: { t: 'Hicri takvim {Y} — bugün hicri ayın kaçı?', s: 'İslami Takvim',
+          d: 'Bugün hicri takvime göre ayın kaçı? {Y} yılı (hicri {H}) için ay başlangıçları, Ramazan, bayramlar ve Aşure günü miladi tarihleriyle.' },
+    ar: { t: 'التقويم الهجري {H} — تاريخ اليوم هجري وميلادي', s: 'التقويم الهجري',
+          d: 'كم التاريخ الهجري اليوم؟ تقويم {H} هـ الموافق {Y} م: بدايات الأشهر، ورمضان، وعيد الفطر، وعيد الأضحى، وعاشوراء بالتاريخ الميلادي.' },
   },
 
   tracker: {
@@ -2098,6 +2098,7 @@ export const META = {
 
 // Seçicilər və köməkçilər — src/seo/metaCore.js (brauzer yalnız cari dilin cədvəlini yükləyir: metaStore.js)
 const API = makeMeta(META)
+export const pickRaw = API.pickRaw
 export const pickMeta = API.pickMeta
 export const titleFor = API.titleFor
 export const descFor = API.descFor
