@@ -301,14 +301,17 @@ const refOfItem = (it) => `${it.s}:${it.ayahs[0]}${it.ayahs.length > 1 ? '-' + i
  * Kəsikdə oxunan sətir k → hekayə beat-i beats[k] (artan). Oxunmayan beat-lər qonşu oxunan sətirlər arasındakı boşluğa bərabər
  * paylanır (ilk oxunandan əvvəlkilər tilavət vaxtına [audio, ilk sətir − 0.4], sonuncudan sonrakılar [son sətir, outro]) — xəritə
  * vəziyyəti hər oxunan sətrin əvvəlində uzun filmdəki kimi olur.
+ * hold (xəritədə shortTail: 'hold'): sonuncu oxunandan SONRAKI beat-lər heç oynanmır (outro-dan çox sonra) — əks halda onlar
+ * son ~1 saniyəyə sıxılır: kamera tullanır, halqalar üst-üstə düşür.
  */
-export function beatTimes(beats, n, lineAt, lineEnd, audio, outro) {
+export function beatTimes(beats, n, lineAt, lineEnd, audio, outro, hold = false) {
   const at = new Array(n).fill(null), end = new Array(n).fill(null)
   beats.forEach((b, k) => { at[b] = lineAt[k]; end[b] = lineEnd[k] })
   for (let b = 0; b < n; b++) {
     if (at[b] != null) continue
     let pb = b - 1; while (pb >= 0 && !beats.includes(pb)) pb--
     let nb = b + 1; while (nb < n && !beats.includes(nb)) nb++
+    if (hold && nb >= n) { at[b] = +(outro + 60 + b).toFixed(2); end[b] = at[b] + 1; continue }
     const lo = pb >= 0 ? end[pb] : audio, hi = nb < n ? at[nb] - (pb >= 0 ? 0 : 0.4) : outro
     const m = nb - pb - 1, j = b - pb - 1, w = Math.max(0, hi - lo) / m
     at[b] = +(lo + j * w).toFixed(2); end[b] = +(lo + (j + 1) * w).toFixed(2)
@@ -401,7 +404,7 @@ export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
       if (hsec) { const end = narrate(hsec, +(t + 0.3).toFixed(2), -1); t = +(end + 0.6).toFixed(2) }
       const outro = +(t + 0.6).toFixed(2)
       // Kəsik: xəritə beat-ləri hekayənin BÜTÜN sətirlərinə görədir → oxunan sətirlər öz beat-inə, oxunmayanlar ara boşluqlara sıxılır
-      if (e.beats) { const r = beatTimes(e.beats, map?.beats?.length || Math.max(...e.beats) + 1, lineAt, lineEnd, itemsT[0].audio, outro); lineAt.splice(0, lineAt.length, ...r.at); lineEnd.splice(0, lineEnd.length, ...r.end) }
+      if (e.beats) { const r = beatTimes(e.beats, map?.beats?.length || Math.max(...e.beats) + 1, lineAt, lineEnd, itemsT[0].audio, outro, map?.shortTail === 'hold'); lineAt.splice(0, lineAt.length, ...r.at); lineEnd.splice(0, lineEnd.length, ...r.end) }
       this.chunks = chunks; this.sections = sections; this.audioEvents = { rec, voice }
       this.time = { title, outro, total: +(outro + (e.short ? 4 : 5)).toFixed(2), lineAt, lineEnd, items: itemsT, voice: items.length ? itemsT[0].narr : title, audio: itemsT[0].audio, verseEnd: itemsT[0].verseEnd, trans: itemsT[0].verseEnd + 0.5 }
     },

@@ -92,6 +92,8 @@ describe('films.mjs: kəsik köməkçiləri', () => {
     expect(r.at[3]).toBe(28); expect(r.end[3]).toBe(30)              // iki oxunan sətir arasında
     expect(r.at[5]).toBe(38); expect(r.end[5]).toBe(45)              // sonuncudan sonra → outro
     for (let i = 1; i < 6; i++) expect(r.at[i]).toBeGreaterThanOrEqual(r.at[i - 1])
+    const h = beatTimes([2, 4], 6, [20, 30], [28, 38], 4, 45, true)   // shortTail: 'hold' → son beat Short bitəndən sonra
+    expect(h.at.slice(0, 5)).toEqual(r.at.slice(0, 5)); expect(h.at[5]).toBeGreaterThan(100)
   })
   it('yan-fayl: başlıq + ref caption-da "The Day of Badr — Quran 3:123" olur; hədis sətirləri hədis ref-i ilə', () => {
     const film = { title: 'The Day of Badr', link: '/en/quran/3', verse: { ref: 'Quran 3:123' }, time: { outro: 58.5 },

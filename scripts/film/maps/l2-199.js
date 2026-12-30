@@ -13,6 +13,7 @@ const GO = [[AR[0] - 60, AR[1] - 50], [2160, 1090], [2060, 1050], [MZ[0] + 70, M
 const blob = ([x, y], rx, ry) => Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283, k = 1 + 0.1 * Math.sin(i * 2.7 + x); return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k] })
 const glow = (keys) => keys.map(([t, a]) => ({ t, color: '#ffe6a0', a }))
 export default {
+  shortTail: 'hold',
   world: { w: 3600, h: 2250 },
   palette: 'mountains',
   plate: { sub: 'Quran 2:199' },

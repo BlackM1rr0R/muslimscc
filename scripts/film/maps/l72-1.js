@@ -13,6 +13,7 @@ const blob = ([x, y], rx, ry, tilt = 0) => Array.from({ length: 12 }, (_, i) => 
 const tone = (color, keys) => keys.map(([t, a]) => ({ t, color, a }))
 const A1 = [[MK[0] + 60, MK[1] - 60], [1870, 1040], [NK[0] - 50, NK[1] + 30]], A2 = [[NK[0] + 60, NK[1] - 50], [2170, 830], [2260, 740], [UK[0] - 50, UK[1] + 70]]
 export default {
+  shortTail: 'hold',
   world: { w: 3600, h: 2250 },
   palette: 'mountains',
   plate: { sub: 'Quran 72:1' },
