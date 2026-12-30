@@ -21,7 +21,7 @@ export default {
   world: { w: 3600, h: 2250 },
   palette: 'desert',
   plate: { sub: 'Quran 22:27' },
-  beats: ['site', 'proclaim', 'fajj', 'corner', 'medina', 'dhulhulaifa', 'date', 'mecca', 'hajun'],
+  beats: ['site', 'proclaim', 'fajj', 'corner', 'medina', 'dhulhulaifa', 'date', 'mecca', 'badana', 'hajun'],
   dotR: 8,
   features: hijazK({
     mountains: [
@@ -36,7 +36,7 @@ export default {
     { t: 0, x: 2200, y: 950, z: 1.0 }, { t: 'site', x: 2220, y: 1000, z: 1.2 }, { t: 'site%0.8', x: 2230, y: 1080, z: 1.7 }, { t: 'proclaim', x: 2230, y: 1070, z: 1.7 },
     { t: 'proclaim%0.7', x: 2210, y: 1040, z: 1.2 }, { t: 'fajj', x: 2210, y: 1040, z: 1.15 }, { t: 'corner', x: 2210, y: 1040, z: 1.1 }, { t: 'corner%0.9', x: 2220, y: 1150, z: 1.4 },
     { t: 'medina', x: 2090, y: 620, z: 1.5 }, { t: 'medina%0.8', x: 2030, y: 640, z: 1.8 }, { t: 'dhulhulaifa', x: 1990, y: 660, z: 1.8 }, { t: 'date', x: 2010, y: 730, z: 1.5 },
-    { t: 'mecca', x: 2020, y: 760, z: 1.45 }, { t: 'mecca%0.55', x: 2200, y: 1070, z: 1.7 }, { t: 'hajun', x: 2230, y: 1080, z: 1.7 }, { t: 'hajun%0.5', x: 2380, y: 1120, z: 1.5 }, { t: 'outro', x: 2220, y: 950, z: 1.05 },
+    { t: 'mecca', x: 2020, y: 760, z: 1.45 }, { t: 'mecca%0.55', x: 2200, y: 1070, z: 1.7 }, { t: 'badana', x: 2230, y: 1080, z: 1.7 }, { t: 'hajun', x: 2240, y: 1080, z: 1.6 }, { t: 'hajun%0.5', x: 2380, y: 1120, z: 1.5 }, { t: 'outro', x: 2220, y: 950, z: 1.05 },
   ],
   light: [{ t: 0, v: 0.8 }, { t: 'site', v: 0.4 }, { t: 'proclaim', v: 0 }, { t: 'medina', v: 0.2 }, { t: 'dhulhulaifa', v: 0.9 }, { t: 'date', v: 0.1 }, { t: 'mecca', v: 0.1 }, { t: 'hajun', v: 0.4 }],
   arrows: [
@@ -52,7 +52,7 @@ export default {
     ...ROUTES.flatMap(([pts], i) => beads(pts, 'corner', { n: 9, from: 0.1 + i * 0.06, to: 0.42 + i * 0.06, r: 38 })), ...rings(MK, 'corner', { n: 4, r: 240, from: 0.4, to: 0.95 }),
     ...rings(MD, 'medina', { n: 2, r: 160, to: 0.15 }), ...rings(DH, 'medina', { n: 2, r: 130, from: 0.78, to: 0.92 }),
     ...rings(BD, 'dhulhulaifa', { n: 3, r: 150, from: 0.5, to: 0.8 }), ...rings(BD, 'date', { n: 2, r: 130 }),
-    ...rings(MK, 'mecca', { n: 5, r: 190, from: 0.52, to: 0.95 }), ...rings(HJN, 'hajun', { n: 2, r: 120, from: 0.22, to: 0.34 }), ...rings(AR, 'hajun', { n: 2, r: 150, from: 0.52, to: 0.62 }),
+    ...rings(MK, 'mecca', { n: 5, r: 190, from: 0.52, to: 0.95 }), ...rings(MK, 'badana', { n: 3, r: 180 }), ...rings(HJN, 'hajun', { n: 2, r: 120, from: 0.22, to: 0.34 }), ...rings(AR, 'hajun', { n: 2, r: 150, from: 0.52, to: 0.62 }),
   ],
   labels: [
     { text: '`Atiq House', x: MK[0], y: MK[1] - 125, size: 36, t0: 'site%0.2', t1: 'proclaim%0.5' },

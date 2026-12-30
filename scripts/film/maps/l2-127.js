@@ -1,5 +1,5 @@
 // Xoreoqrafiya: l2-127 "Raising the Foundations of the Ka`bah — Quran 2:127" (map-film.js). YALNIZ data. Makkah vadisi yaxından (yalnız Short).
-// ── Ekran etiketləri və mənbə (sözbəsöz): "Makkah", "Ka`bah" (src: "the Ka`bah at Makkah"), "Zamzam" (src: "under a tree near
+// ── Ekran etiketləri və mənbə (sözbəsöz): "Ka`ba" (src: "the House (i.e. the Ka`ba)"), "Zamzam" (src: "under a tree near
 //    Zamzam"), "a hillock" (src: "a hillock higher than the land surrounding it"), "the foundations of the House" (src: "they raised
 //    the foundations of the House"). Say YOXDUR.
 //    Şəxs nişanı / fiqur / usta YOXDUR (Ibrahim, Isma`il — heç nə işarələnmir); ox YOXDUR. Bünövrə və divarlar sadə daş xətləridir:
@@ -12,7 +12,7 @@ export default {
   world: { w: 3600, h: 2250 },
   palette: 'desert',
   plate: { sub: 'Quran 2:127' },
-  beats: ['foundations', 'tree', 'order', 'help', 'hillock', 'raised', 'walls', 'accept'],
+  beats: ['deed', 'away', 'tree', 'order', 'help', 'hillock', 'raised', 'walls', 'accept'],
   dotR: 8,
   features: valley({ wells: [{ x: zx, y: zy }] }),
   camera: [
@@ -26,16 +26,15 @@ export default {
     ...house('raised', 'walls'),
   ],
   pulses: [
-    ...rings(V.hill, 'foundations', { n: 3, r: 230 }), ...rings(V.zam, 'tree', { n: 3, r: 120, color: '#cfeaf0' }),
+    ...rings(V.hill, 'deed', { n: 3, r: 230 }), ...rings(V.zam, 'away', { n: 3, r: 200 }), ...rings(V.zam, 'tree', { n: 3, r: 120, color: '#cfeaf0' }),
     ...rings(V.zam, 'order', { n: 3, r: 110, to: 0.45, color: '#cfeaf0' }), ...rings(V.hill, 'order', { n: 4, r: 190, from: 0.5, to: 0.95 }),
     ...rings(V.hill, 'help', { n: 5, r: 240, to: 0.95 }), ...rings(V.hill, 'hillock', { n: 5, r: 260, from: 0.3, to: 0.95 }),
     ...rings(V.hill, 'raised', { n: 3, r: 280, from: 0.15 }), ...rings([hx, hy - 60], 'accept', { n: 4, r: 320 }),
   ],
   labels: [
-    { text: 'Makkah', x: 1700, y: 700, style: 'region', size: 46, t1: 'hillock' },
     { text: 'Zamzam', x: zx + 125, y: zy + 4 },
     { text: 'a hillock', x: hx - 20, y: hy - 165, t0: 'hillock%0.45', t1: 'raised' },
     { text: 'the foundations of the House', x: hx + 10, y: hy - 165, size: 32, t0: 'raised%0.2', t1: 'walls' },
-    { text: 'Ka`bah', x: hx + 10, y: hy - 230, size: 40, t0: 'walls%0.3' },
+    { text: 'Ka`ba', x: hx + 10, y: hy - 230, size: 40, t0: 'walls%0.3' },
   ],
 }

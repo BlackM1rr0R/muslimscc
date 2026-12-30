@@ -1,6 +1,6 @@
 // Xoreoqrafiya: l2-158 "As-Safa and Al-Marwah — Quran 2:158" (map-film.js). YALNIZ data. Makkah vadisi yaxından.
 // ── Ekran etiketləri və mənbə (sözbəsöz): "As-Safa", "Al-Marwah" (src: "between As-Safa and Al-Marwah"), "Makkah" (src: "left them
-//    in Makkah"), "the well of Zamzam" (src: "the well of Zamzam"), "straight path" (sətir 5: "to guide him to the straight path").
+//    in Makkah"), "the well of Zamzam" (src: "the well of Zamzam"), "straight path" (sətir 6: "to guide him to the straight path").
 //    Gediş-gəliş SAYI YOXDUR (ekranda da, mətn etiketində də): iki tərəfə xətt eyni vaxtda çəkilir, işıq hər iki istiqamətdə axır.
 //    Şəxs nişanı / fiqur YOXDUR (Hajar, Isma`il, Ibrahim — heç nə işarələnmir). Ka`bah adı çəkilmir → təpəcik etiketsizdir.
 // ── Mövqelər sxematikdir (_makkah.js): As-Safa cənubda, Al-Marwah şimalda, Zamzam aralarındakı vadinin qərb tərəfində.
@@ -14,11 +14,11 @@ export default {
   world: { w: 3600, h: 2250 },
   palette: 'mountains',
   plate: { sub: 'Quran 2:158' },
-  beats: ['origin', 'between', 'humble', 'zamzam', 'sai', 'guide', 'firm'],
+  beats: ['sunnah', 'origin', 'between', 'humble', 'zamzam', 'sai', 'guide', 'firm'],
   dotR: 8,
   features: valley(),
   camera: [
-    { t: 0, x: 1950, y: 1000, z: 1.05 }, { t: 'origin', x: 1950, y: 1030, z: 1.15 }, { t: 'origin%0.8', x: 1980, y: 1030, z: 1.45 }, { t: 'between', x: 1990, y: 1030, z: 1.5 },
+    { t: 0, x: 1950, y: 1000, z: 1.05 }, { t: 'sunnah', x: 1950, y: 1030, z: 1.15 }, { t: 'sunnah%0.6', x: 1970, y: 1030, z: 1.35 }, { t: 'origin', x: 1960, y: 1030, z: 1.25 }, { t: 'origin%0.8', x: 1980, y: 1030, z: 1.45 }, { t: 'between', x: 1990, y: 1030, z: 1.5 },
     { t: 'humble', x: 1980, y: 1030, z: 1.6 }, { t: 'zamzam', x: 1900, y: 1000, z: 1.7 }, { t: 'zamzam%0.5', x: 1830, y: 1010, z: 2.3 }, { t: 'sai', x: 1860, y: 1000, z: 1.9 },
     { t: 'sai%0.4', x: 1980, y: 1030, z: 1.45 }, { t: 'guide', x: 1990, y: 1030, z: 1.5 }, { t: 'firm', x: 1970, y: 1040, z: 1.4 }, { t: 'outro', x: 1950, y: 1000, z: 1.1 },
   ],
@@ -31,6 +31,7 @@ export default {
     { side: 'c', pts: DOWN, t0: 'sai%0.2', t1: 'sai%0.6', w: 15, dashed: true },
   ],
   pulses: [
+    ...rings(V.safa, 'sunnah', { n: 3, r: 180, from: 0.12, to: 0.4 }), ...rings(V.marwa, 'sunnah', { n: 3, r: 180, from: 0.2, to: 0.48 }), ...both('sunnah', { from: 0.5, to: 0.95 }),
     ...rings(V.safa, 'origin', { n: 2, r: 170, from: 0.36, to: 0.45 }), ...rings(V.marwa, 'origin', { n: 2, r: 170, from: 0.4, to: 0.49 }),
     ...both('between', { from: 0.05 }), ...rings(MID[1], 'humble', { n: 3, r: 260 }),
     ...rings(V.zam, 'zamzam', { n: 6, r: 170, from: 0.3, to: 0.95, color: '#cfeaf0' }),

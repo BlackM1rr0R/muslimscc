@@ -1,8 +1,8 @@
 // Xoreoqrafiya: l72-1 "Listening to the Quran at Nakhlah — Quran 72:1" (map-film.js). YALNIZ data. Marşrut xəritəsi (yalnız Short).
-// ── Ekran etiketləri və mənbə (sözbəsöz): "`Ukaz market" (src: "towards the `Ukaz market"), "Nakhlah" (sətir 1: "at a place called
+// ── Ekran etiketləri və mənbə (sözbəsöz): "`Ukaz market" (src: "towards the `Ukaz market"), "Nakhlah" (sətir 3: "at a place called
 //    Nakhlah along the way to the `Ukaz market"), "Mecca", "Taif" (src: "at Nakhla (a place between Mecca and Taif)"), "Tihamah" (src:
 //    "went towards Tihamah"), "Fajr prayer" (src: "leading his Companions in the Fajr prayer"). "(3 to 9)" ekranda YOXDUR.
-//    Cinlər və şeytanlar üçün HEÇ BİR vizual yoxdur (nöqtə, ox, alov, göydən enən işıq — heç biri). Şəxs nişanı YOXDUR (Peyğəmbər ﷺ, səhabələr).
+//    Cinlər və şeytanlar üçün HEÇ BİR vizual yoxdur (nöqtə, ox, alov, göydən enən işıq — heç biri); 'prevented' / 'seeking' sətirlərində yalnız sakit kamera və işıq dəyişir. Şəxs nişanı YOXDUR (Peyğəmbər ﷺ, səhabələr).
 //    Nakhlah üzərindəki halqalar = tilavətin eşidilməsi (səs); işığın geniş yayılması = dan.
 // ── Mövqelər sxematikdir. Nakhlah və `Ukaz dəqiq nöqtə kimi GÖSTƏRİLMİR — yumşaq ərazi tonu (yerləri təxminidir). Tihamah — sahil düzənliyi.
 //    Yolun Makkah tərəfdən başlanması yalnız istiqamət üçündür (sətirdə çıxış yeri deyilmir).
@@ -16,7 +16,7 @@ export default {
   world: { w: 3600, h: 2250 },
   palette: 'mountains',
   plate: { sub: 'Quran 72:1' },
-  beats: ['ukaz', 'nakhlah', 'fajr', 'listen', 'wentout', 'between', 'heard', 'recital', 'guidance', 'revealed'],
+  beats: ['ukaz', 'prevented', 'seeking', 'nakhlah', 'fajr', 'listen', 'wentout', 'between', 'heard', 'recital', 'guidance', 'revealed'],
   dotR: 8,
   features: {
     dunes: false, rocks: 170, wadiPalms: false,
