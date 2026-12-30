@@ -19,8 +19,8 @@ name: Long film render (CI)
 
 on:
   schedule:
-    # 02:00 UTC (06:00 Baku) — paylaşım 20:00 Baku; qısa film render-i (01:00 UTC) ilə üst-üstə düşmür
-    - cron: '0 2 * * *'
+    # SABAHIN uzun filmi bu gün çəkilir (GitHub cədvəli saatlarla gecikə bilir). 10:47 UTC (14:47 Baku) → paylaşım sabah 20:00.
+    - cron: '47 10 * * *'
   workflow_dispatch:
     inputs:
       date:
@@ -63,9 +63,14 @@ jobs:
         env:
           DATE_IN: ${{ github.event.inputs.date }}
           ID_IN: ${{ github.event.inputs.id }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          D="$DATE_IN"; [ -n "$D" ] || D="$(TZ=Asia/Baku date +%F)"
+          D="$DATE_IN"
+          # cədvəl → SABAHIN günü; əl ilə boş → bu gün
+          if [ -z "$D" ]; then
+            if [ "$EVENT" = schedule ]; then D="$(TZ=Asia/Baku date -d tomorrow +%F)"; else D="$(TZ=Asia/Baku date +%F)"; fi
+          fi
           echo "$D" | grep -Eq '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$' || { echo "yanlış tarix: $D"; exit 1; }
           if [ -n "$ID_IN" ]; then
             ID="$(node -e 'const e=require("./server/longfilm-queue").byId(process.argv[1]);if(!e)process.exit(1);console.log(e.id)' "$ID_IN")"

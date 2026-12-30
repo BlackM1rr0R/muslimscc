@@ -13,8 +13,9 @@ name: Film render (CI)
 
 on:
   schedule:
-    # Sosial paylaşım pəncərəsindən (IG 18:00, YT 20:00) saatlarla əvvəl — 01:00 UTC
-    - cron: '0 1 * * *'
+    # SABAHIN filmləri bu gün çəkilir (GitHub cədvəli saatlarla gecikə bilir — 2026-12-29-da 01:00 işi 07:57-də başladı).
+    # 09:23 UTC (13:23 Baku): gecikmə 10 saat olsa belə filmlər sabah 09:00-dan əvvəl serverdə olur. :00 dəqiqəsindən qaçılır.
+    - cron: '23 9 * * *'
   workflow_dispatch:
     inputs:
       date:
@@ -48,15 +49,26 @@ jobs:
       - id: pick
         env:
           DATE_IN: ${{ github.event.inputs.date }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           D="$DATE_IN"
-          [ -n "$D" ] || D="$(TZ=Asia/Baku date +%F)"
+          # cədvəl (schedule) → SABAHIN günü; əl ilə boş → bu gün
+          if [ -z "$D" ]; then
+            if [ "$EVENT" = schedule ]; then D="$(TZ=Asia/Baku date -d tomorrow +%F)"; else D="$(TZ=Asia/Baku date +%F)"; fi
+          fi
           IDS="$(node -e 'console.log(JSON.stringify(require("./server/film-queue").forDay(process.argv[1]).map(f=>f.id)))' "$D")"
           echo "Gün (Asia/Baku): $D — filmlər: $IDS"
           echo "date=$D" >> "$GITHUB_OUTPUT"
           echo "ids=$IDS"  >> "$GITHUB_OUTPUT"
           if [ "$IDS" = "[]" ]; then echo "any=no" >> "$GITHUB_OUTPUT"; else echo "any=yes" >> "$GITHUB_OUTPUT"; fi
+          echo "$D" > film-plan.txt
+      # Push işi (film.yml, workflow_run) günü buradan götürür — sabahın filmləri bu gün çəkilir
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: film-plan
+          path: film-plan.txt
+          retention-days: 3
 
   # 2) Hər film öz job-unda paralel çəkilir.
   render:

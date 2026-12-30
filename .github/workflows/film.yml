@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # render işinin film-plan artefaktı (gün)
 
 concurrency:
   group: ig-reel
@@ -37,9 +38,15 @@ jobs:
 
       - name: Günün filmləri
         id: pick
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          D="$(TZ=Asia/Baku date +%F)"
+          D=""
+          # workflow_run: gün render işindən (sabahın filmləri bu gün çəkilir); yoxdursa bu gün
+          if [ -n "${RUN_ID:-}" ] && gh run download "$RUN_ID" -n film-plan -D plan-art 2>/dev/null; then read -r D < plan-art/film-plan.txt || true; fi
+          echo "$D" | grep -Eq '^20[0-9]{2}-[0-9]{2}-[0-9]{2}$' || D="$(TZ=Asia/Baku date +%F)"
           IDS="$(node -e 'console.log(require("./server/film-queue").forDay(process.argv[1]).map(f=>f.id).join(" "))' "$D")"
           echo "Gün (Asia/Baku): $D — filmlər: $IDS"
           echo "date=$D" >> "$GITHUB_OUTPUT"
