@@ -19,9 +19,9 @@ const yt = require('../../server/youtube.js')
 const dayOf = (i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)
 
 describe('longfilm-queue — növbə', () => {
-  it('35 element (20 hekayə + 15 kolleksiya), hamısı keçərli; hold olanlar (l9-117, l11-44) növbədə yoxdur', () => {
-    expect(L.ALL).toHaveLength(35)
-    expect(L.ALL.filter((e) => e.kind === 'story')).toHaveLength(20)
+  it('48 element (33 hekayə + 15 kolleksiya), hamısı keçərli; hold olanlar (l9-117, l11-44) növbədə yoxdur', () => {
+    expect(L.ALL).toHaveLength(48)
+    expect(L.ALL.filter((e) => e.kind === 'story')).toHaveLength(33)
     expect(L.ALL.filter((e) => e.kind === 'collection')).toHaveLength(15)
     expect(L.QUEUE.map((e) => e.id)).not.toContain('l9-117')
     expect(L.QUEUE.map((e) => e.id)).not.toContain('l11-44')
@@ -33,7 +33,7 @@ describe('longfilm-queue — növbə', () => {
     for (const id of live) expect(fs.existsSync(new URL(`../../scripts/film/maps/${id}.js`, import.meta.url)), id).toBe(true)
     expect(L.QUEUE.filter((e) => e.kind === 'collection')).toHaveLength(15)
     expect(L.byId('l59-2')?.hold).toBe(true); expect(L.byId('l2-144')?.hold).toBe(true)
-    expect(new Set(L.ALL.map((e) => e.id)).size).toBe(35)
+    expect(new Set(L.ALL.map((e) => e.id)).size).toBe(48)
     for (const e of L.ALL) {
       expect(e.items.length, e.id).toBeGreaterThanOrEqual(1)
       for (const it of e.items) { expect(L.THEMES).toContain(it.theme); expect(it.tafsir.lines.length).toBeGreaterThan(0); expect(it.tafsir.api).toMatch(/^https:\/\/api\.quran\.com\//) }
@@ -43,7 +43,7 @@ describe('longfilm-queue — növbə', () => {
   it('növlər gün-gün növbələşir; ardıcıl günlərdə eyni element yoxdur; hold heç vaxt çıxmır; hər element dövrdə görünür', () => {
     // tam hovuz (bütün xəritələr hazır olduqda) — yalnız ilkin hold-lar (l9-117, l11-44) çıxarılır
     const pool = L.ALL.map((e) => ({ ...e, hold: ['l9-117', 'l11-44'].includes(e.id) }))
-    const seq = Array.from({ length: 60 }, (_, i) => L.forDay(dayOf(i), pool))
+    const seq = Array.from({ length: 2 * pool.length }, (_, i) => L.forDay(dayOf(i), pool))
     for (let i = 1; i < seq.length; i++) { expect(seq[i].kind).not.toBe(seq[i - 1].kind); expect(seq[i].id).not.toBe(seq[i - 1].id) }
     expect(seq.some((e) => e.hold)).toBe(false)
     const seen = new Set(seq.map((e) => e.id))
