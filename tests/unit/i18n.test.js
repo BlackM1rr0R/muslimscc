@@ -38,7 +38,7 @@ describe('brand.js', () => {
       expect(types).toEqual(['WebSite', 'Organization'])
       expect(d['@graph'][0].inLanguage).toBe(l)
       // Rəsmi Instagram hesabı (@muslimscc) — Organization.sameAs
-      expect(d['@graph'][1].sameAs).toEqual(['https://www.instagram.com/muslimscc/'])
+      expect(d['@graph'][1].sameAs).toEqual(['https://www.instagram.com/muslimscc/', 'https://www.youtube.com/@muslimscc', 'https://www.tiktok.com/@muslimscc'])
     }
     expect(BRAND.instagram).toBe('muslimscc')
     expect(BRAND.instagramUrl).toBe(`https://www.instagram.com/${BRAND.instagram}/`)

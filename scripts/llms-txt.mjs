@@ -115,6 +115,8 @@ export function buildLlmsTxt({ date } = {}) {
   out.push('## Contact')
   out.push('')
   out.push(`- Instagram: ${BRAND.instagramUrl} (@${BRAND.instagram}) — daily verse, hadith and dua cards with their sources, taken from the site's own texts`)
+  out.push(`- YouTube: ${BRAND.youtubeUrl} — animated seerah maps and Quran videos with their sources`)
+  out.push(`- TikTok: ${BRAND.tiktokUrl}`)
   out.push('')
   out.push('## Optional')
   out.push('')

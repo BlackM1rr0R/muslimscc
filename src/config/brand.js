@@ -71,6 +71,8 @@ export const BRAND = {
   hashtag: '#muslimscc',
   instagram: 'muslimscc',
   instagramUrl: 'https://www.instagram.com/muslimscc/',
+  youtubeUrl: 'https://www.youtube.com/@muslimscc',
+  tiktokUrl: 'https://www.tiktok.com/@muslimscc',
 
   // AI köməkçinin görünən adı
   aiName: {
@@ -187,7 +189,7 @@ export function siteJsonLd(lang = 'az') {
         url: BRAND.url + '/',
         logo: BRAND.url + '/android-chrome-512x512.png',
         image: BRAND.url + '/og-image.png',
-        sameAs: [BRAND.instagramUrl],
+        sameAs: [BRAND.instagramUrl, BRAND.youtubeUrl, BRAND.tiktokUrl],
       },
     ],
   }

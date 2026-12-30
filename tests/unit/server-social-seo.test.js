@@ -15,22 +15,22 @@ const AYAH = FILMS.parseFilmMeta({ id: 'q30-50', ref: '30:50', title: 'Surah Ar-
 const tagsOf = (c) => c.split('\n').at(-1).split(' ')
 
 describe('social-seo — Instagram Reel caption', () => {
-  it('ilk sətir açar sözlər; mətn + mənbələr + synthetic voice; CTA; 5–8 heşteq SONDA', () => {
+  it('ilk sətir açar sözlər; mətn + mənbələr + synthetic voice; CTA; 5 heşteq SONDA', () => {
     const c = FILMS.socialCaption(SHORT, 'https://muslims.cc', 'instagram')
     expect(c.split('\n')[0]).toBe('The Day of Badr · Quran 3:123 · Animated Seerah map')
     expect(c).toContain(`“${VERSE}”\n— Quran 3:123 (Saheeh International)`)
     expect(c).toContain('Narration: synthetic voice')
     expect(c).toContain('Full tafsir: muslims.cc/en/quran/3?a=123\nSeerah map: muslims.cc/en/seerah')
-    expect(tagsOf(c)).toEqual(['#Quran', '#QuranRecitation', '#Seerah', '#IslamicHistory', '#BattleOfBadr', '#Tafsir', '#SurahAliImran', '#muslimscc'])
+    expect(tagsOf(c)).toEqual(['#Quran', '#Seerah', '#IslamicHistory', '#BattleOfBadr', '#Tafsir'])
     expect(c.slice(0, c.lastIndexOf('\n'))).not.toMatch(/(^|\s)#[A-Za-z]/)
   })
-  it('bütün növbə Short-ları: ≤ 2200, heşteq sayı 5–8 (IG) / 3–5 (TikTok), spam heşteq yox', () => {
+  it('bütün növbə Short-ları: ≤ 2200, heşteq sayı ≤ 5 (IG həddi) / 3–5 (TikTok), spam heşteq yox', () => {
     const metas = [
       ...SM.CUTS.map((c) => ({ ...SHORT, id: c.id, ref: `${L.byId(c.story).s}:${c.ayahs[0]}` })),
       ...FQ.QUEUE.map((f) => ({ ...AYAH, id: f.id, ref: `${f.s}:${f.ayahs[0]}` })),
     ]
     for (const m of metas) {
-      for (const [net, lo, hi] of [['instagram', 5, 8], ['tiktok', 3, 5]]) {
+      for (const [net, lo, hi] of [['instagram', 3, 5], ['tiktok', 3, 5]]) {
         const c = SOC.caption(m, 'https://muslims.cc', net)
         expect(c, `${net} ${m.id}`).toBeTruthy()
         expect(c.length).toBeLessThanOrEqual(2200)

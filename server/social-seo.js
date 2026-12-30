@@ -11,7 +11,8 @@
 const SEO = require('./youtube-seo')
 
 const IG_MAX = 2200, TT_MAX = 2200
-const IG_TAGS_MIN = 5, IG_TAGS_MAX = 8, TT_TAGS_MIN = 3, TT_TAGS_MAX = 5
+// Instagram 2025-12-dən post / reel üçün ən çox 5 heşteq qəbul edir
+const IG_TAGS_MIN = 3, IG_TAGS_MAX = 5, TT_TAGS_MIN = 3, TT_TAGS_MAX = 5
 const BANNED = new Set(['#fyp', '#foryou', '#foryoupage', '#viral', '#trending', '#explore', '#explorepage', '#reels', '#like4like', '#follow'])
 
 // Hadisə heşteqi (adın özü, server/youtube-seo.js EVENTS id-ləri ilə)
@@ -22,9 +23,9 @@ const EVENT_TAG = {
 // Seçilmiş dəstlər: geniş → niş. {event}/{surah} — məzmuna görə doldurulur (yoxdursa atlanır).
 const CURATED = {
   instagram: {
-    map: ['#Quran', '#QuranRecitation', '#Seerah', '#IslamicHistory', '{event}', '#Tafsir', '{surah}', '#muslimscc'],
-    mapNoEvent: ['#Quran', '#QuranRecitation', '#IslamicHistory', '#QuranStories', '#Tafsir', '{surah}', '#muslimscc'],
-    ayah: ['#Quran', '#QuranRecitation', '#Ayah', '{surah}', '#Tafsir', '#IbnKathir', '#Alafasy', '#muslimscc'],
+    map: ['#Quran', '#Seerah', '#IslamicHistory', '{event}', '#Tafsir'],
+    mapNoEvent: ['#Quran', '#IslamicHistory', '#QuranStories', '{surah}', '#Tafsir'],
+    ayah: ['#Quran', '#QuranRecitation', '{surah}', '#Tafsir', '#muslimscc'],
   },
   tiktok: {
     map: ['#Quran', '#Seerah', '#IslamicHistory', '{event}', '#Tafsir'],

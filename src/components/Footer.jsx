@@ -119,6 +119,8 @@ function Footer({ setPage }) {
               {filled(BRAND.instagram) && (
                 <a href={BRAND.instagramUrl} target="_blank" rel="noopener noreferrer" data-testid="footer-instagram"><Icon name="instagram" size={16} /><span>Instagram</span></a>
               )}
+              <a href={BRAND.youtubeUrl} target="_blank" rel="noopener noreferrer" data-testid="footer-youtube"><Icon name="youtube" size={16} /><span>YouTube</span></a>
+              <a href={BRAND.tiktokUrl} target="_blank" rel="noopener noreferrer" data-testid="footer-tiktok"><Icon name="tiktok" size={16} /><span>TikTok</span></a>
               {navLink('about')}
             </div>
           </nav>
