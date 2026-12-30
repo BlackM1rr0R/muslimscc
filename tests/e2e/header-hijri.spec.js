@@ -82,7 +82,7 @@ test('kiçik qiblə: masaüstündə yoxdur', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'yalnız geniş ekran')
   await page.goto('/')
   await settle(page)
-  await expect(page.locator('header .nav-desktop')).toBeVisible()
+  await expect(page.locator('.qm-sn--rail')).toBeVisible()
   await page.waitForTimeout(1500)
   await expect(page.getByTestId('header-qibla')).toHaveCount(0)
 })

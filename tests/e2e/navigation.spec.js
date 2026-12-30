@@ -2,7 +2,7 @@
 // Naviqasiya: yan panel (kompüter), burger menyu (telefon), axtarış,
 // dil dəyişmə, tema, yönləndirmələr və 404.
 // ═══════════════════════════════════════════════════════
-import { test, expect, expectCleanConsole, settle } from './fixtures.js'
+import { test, expect, expectCleanConsole, settle, useFullMenu } from './fixtures.js'
 
 test.describe('kompüter', () => {
   test.skip(({ isMobile }) => isMobile, 'yalnız geniş ekran')
@@ -197,6 +197,7 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
   })
 
   test('arxiv: qrupdan çıxır, «Arxiv»dən qaytarılır; cari səhifə arxivdə əlçatan qalır', async ({ page, consoleProblems }) => {
+    await useFullMenu(page)
     await page.goto('/quran-history')
     await settle(page)
     const rail = railOf(page)
@@ -223,8 +224,8 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
     await filter.press('Escape')
     await expect(filter).toHaveValue('')
     await expect(railOf(page).getByRole('button', { name: 'Arxiv', exact: true })).toHaveCount(0)
-    // Qrupuna qayıtdı («Kəşf et» → Quran; başqa səhifədə yığılı ola bilər)
-    await expect(railOf(page).locator('.qm-sn-disc a[href="/quran-history"]')).toHaveCount(1)
+    // Qrupuna qayıtdı
+    await expect(railOf(page).locator('a.qm-sn-item[href="/quran-history"]').first()).toBeAttached()
     expectCleanConsole(consoleProblems)
   })
 
@@ -253,6 +254,7 @@ test.describe('menyu — şəxsi hissə (kompüter)', () => {
   })
 
   test('süzgəc: diakritiksiz, 5 dilin adları, ↓/↑ ilə gəzinti, Enter açır, Esc təmizləyir', async ({ page, consoleProblems }) => {
+    await useFullMenu(page)
     await page.goto('/')
     await settle(page)
     const rail = railOf(page)
@@ -327,6 +329,7 @@ test.describe('menyu — şəxsi hissə (telefon)', () => {
 })
 
 test('menyu süzgəci rusca və ərəbcə (rtl) adları tapır', async ({ page, isMobile }) => {
+  await useFullMenu(page)
   for (const [url, burgerName, filterName, q, hit] of [
     ['/ru', 'Меню', 'Фильтр разделов', 'время', 'Время намаза'],
     ['/ar', 'القائمة', 'تصفية الأقسام', 'مواقيت', 'مواقيت الصلاة'],

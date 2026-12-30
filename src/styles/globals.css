@@ -690,11 +690,11 @@ html[lang="ar"] .anim-slideInRight { animation-name: slideInLeft; }
    "›" və cari səhifə adı onunla bir xətdə qalsın */
 .breadcrumb {
   display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px;
-  margin-bottom:16px; font-size:13px; color:var(--text-tertiary);
+  margin-bottom:16px; font-size:var(--step--1); color:var(--text-tertiary);
   position:relative; z-index:1;
 }
 .breadcrumb button {
-  color:var(--brand); background:none; border:none; cursor:pointer; font-size:13px;
+  color:var(--brand); background:none; border:none; cursor:pointer; font-size:var(--step--1);
 }
 .breadcrumb button:hover { text-decoration:underline; }
 
@@ -722,7 +722,7 @@ html[lang="ar"] .anim-slideInRight { animation-name: slideInLeft; }
 .input-base {
   width:100%; min-height: 44px; padding:11px 14px; background:var(--surface-1);
   border:1px solid var(--line-strong); border-radius:var(--radius-md);
-  font-family:var(--font-sans); font-size:15px; color:var(--text-body);
+  font-family:var(--font-sans); font-size:var(--step-0); color:var(--text-body);
   outline:none; transition: border-color .18s ease, box-shadow .18s ease;
   box-shadow: inset 0 1px 2px rgba(17,24,21,0.04);
 }
@@ -733,7 +733,7 @@ html[lang="ar"] .anim-slideInRight { animation-name: slideInLeft; }
 /* ── Loading Spinner ── */
 .spinner-wrap { display:flex; align-items:center; justify-content:center; padding:60px 20px; flex-direction:column; gap:14px; }
 .spinner { width:32px; height:32px; border:2.5px solid var(--brand-soft-2); border-top-color:var(--brand); border-radius:50%; animation:spin .7s linear infinite; }
-.spinner-text { font-size:14px; color:var(--text-tertiary); }
+.spinner-text { font-size:var(--step-0); color:var(--text-tertiary); }
 
 /* ── Arabic text ── */
 .arabic-text {
@@ -775,7 +775,7 @@ html[lang="ar"] .anim-slideInRight { animation-name: slideInLeft; }
      Əlçatanlıq paneli (html.a11y-text-*) font-size-ı dəyişəndə hamısı
      birlikdə böyüyür — rem olduğu üçün. */
   html { font-size: 15.5px; }
-  :root { --step--2: 0.7742rem; --step--1: 0.8387rem; --step-0: 0.9677rem; }
+  :root { --step--2: 0.8387rem; --step--1: 0.9032rem; --step-0: 0.9677rem; }   /* 13 / 14 / 15px — telefonda ən kiçik yazı 13px (2026-12-30) */
   body { line-height: 1.6; }
 
   .section-header { margin-bottom: 32px; }
@@ -804,10 +804,10 @@ html[lang="ar"] .anim-slideInRight { animation-name: slideInLeft; }
   .page-hero-arabic { font-size: clamp(18px, 4.5vw, 28px); margin-bottom: 6px; }
 
   /* Breadcrumb mobile */
-  .breadcrumb { font-size: 12px; margin-bottom: 10px; }
+  .breadcrumb { font-size: var(--step--2); margin-bottom: 10px; }
 
   /* Tags */
-  .tag { font-size: 12px; padding: 5px 11px; }
+  .tag { font-size: var(--step--2); padding: 5px 11px; }
 
   /* CTA */
   .cta-section { padding-block: 48px; }
@@ -816,7 +816,7 @@ html[lang="ar"] .anim-slideInRight { animation-name: slideInLeft; }
 /* ── Mobile (≤480px) ── */
 @media (max-width: 480px) {
   html { font-size: 15px; }
-  :root { --step--2: 0.8rem; --step--1: 0.8667rem; --step-0: 1rem; }
+  :root { --step--2: 0.8667rem; --step--1: 0.9333rem; --step-0: 1rem; }
   /* Tam genişlikdə düymələr — primary call-to-action mobil */
   .btn-primary.btn-mobile-full,
   .btn-secondary.btn-mobile-full {
@@ -961,7 +961,7 @@ html.qm-has-bottom-bar {
   background: var(--brand);
   color: var(--on-brand);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--step-0);
   box-shadow: var(--shadow-3);
   transform: translateY(-200%);
   transition: transform .15s ease;
@@ -1044,15 +1044,15 @@ img { max-width: 100%; height: auto; }
 .install-banner-text {
   flex: 1; display: flex; flex-direction: column; gap: 2px;
 }
-.install-banner-text strong { font-size: 14px; color: var(--text-strong); }
-.install-banner-text span { font-size: 12.5px; color: var(--text-tertiary); }
+.install-banner-text strong { font-size: var(--step-0); color: var(--text-strong); }
+.install-banner-text span { font-size: var(--step--1); color: var(--text-tertiary); }
 
 .install-banner-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
 .install-banner-btn, .install-banner-info {
   padding: 10px 18px; border-radius: var(--radius-pill); border: none;
   background: var(--brand); color: var(--on-brand);
-  font-size: 13px; font-weight: 600; font-family: var(--font-sans);
+  font-size: var(--step--1); font-weight: 600; font-family: var(--font-sans);
   cursor: pointer; transition: background-color 0.18s ease; white-space: nowrap;
 }
 .install-banner-btn:hover, .install-banner-info:hover { background: var(--brand-hover); }
@@ -1101,13 +1101,13 @@ img { max-width: 100%; height: auto; }
 .ios-guide-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
 .ios-step {
   display: flex; align-items: center; gap: 14px;
-  text-align: start; font-size: 15px; color: var(--text-secondary);
+  text-align: start; font-size: var(--step-0); color: var(--text-secondary);
 }
 .ios-step-num {
   width: 32px; height: 32px; flex-shrink: 0;
   background: var(--brand-soft); color: var(--brand);
   border-radius: 50%; display: flex; align-items: center;
-  justify-content: center; font-weight: 700; font-size: 14px;
+  justify-content: center; font-weight: 700; font-size: var(--step-0);
 }
 .ios-guide-arrow {
   font-size: 28px; color: var(--brand); animation: bounce 1.5s infinite;
@@ -1215,7 +1215,7 @@ body.panel-open .notif-fab {
 .seo-static__table th, .seo-static__table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: center; }
 .seo-static__table thead th { color: var(--text-tertiary); font-weight: 600; }
 @media (max-width: 480px) {
-  .seo-static__table { font-size: 0.72rem; }
+  .seo-static__table { font-size: var(--step--2); }
   .seo-static__table th, .seo-static__table td { padding: 6px 2px; }
 }
 .seo-static__ayah { margin: 0 0 var(--space-2); font-size: 1.65rem; }

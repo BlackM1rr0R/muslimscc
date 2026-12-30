@@ -121,3 +121,13 @@ html.a11y-reduce-motion .psky__sun { animation: none; }
 }
 @keyframes psky-draw { to { clip-path: inset(0 0 0 0); } }
 @keyframes psky-mark { to { opacity: .7; transform: none; } }
+
+/* Telefonda namaz səhifəsi: qövs, ay və nöqtələr yazının arxasında deyil — başlığın yanındakı boş yerdə kiçik qövs
+   (ana səhifə: HomePage.css). Rəng qatları bütün hero-ya yayılır (2026-12-30) */
+@media (max-width: 767.98px) {
+  .psky:not(.hp-sky) { inset-block: 18px auto; inset-inline: 62% 12px; height: 64px; overflow: visible; }
+  .psky:not(.hp-sky) .psky__layer { inset: -18px -200% auto; height: 360px; }
+  .psky:not(.hp-sky) .psky__haze { display: none; }
+  .psky:not(.hp-sky) .psky__sun { width: 38px; height: 38px; margin: -19px; box-shadow: 0 0 34px 14px rgba(255, 205, 110, .35); }
+  .psky:not(.hp-sky) .psky__moon { width: 32px; height: 32px; margin: -16px; }
+}

@@ -591,3 +591,11 @@ export async function mockAdminHealth(page, opts = {}) {
   })
   return state
 }
+
+/** Ana səhifənin BÜTÜN bölmələri görünsün (2026-12-30-dan bir neçəsi susmaya görə gizlidir — utils/homeLayout DEFAULT_HIDDEN). goto-dan əvvəl çağırın. */
+export const showAllHomeSections = (page) => page.addInitScript(() => {
+  try { if (!localStorage.getItem('home_layout_v1')) localStorage.setItem('home_layout_v1', JSON.stringify({ v: 1, s: { o: [], h: [] } })) } catch { /* */ }
+})
+
+/** Yan menyunun tam görünüşü (kompüterdə süzgəc sahəsi yalnız tam menyudadır). goto-dan əvvəl çağırın. */
+export const useFullMenu = (page) => page.addInitScript(() => { try { localStorage.setItem('qm_sidenav_mode_v1', 'full') } catch { /* */ } })

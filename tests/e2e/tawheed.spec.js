@@ -130,6 +130,7 @@ test('ana səhifə: «Bu günün şərti» — tarixə görə şərt, ayə və /
   await page.clock.setFixedTime(new Date('2026-12-02T09:00:00+04:00'))
   await page.goto('/en')
   await settle(page)
+  await (await reach(page, 'hp-tw-rest')).locator('summary').click()   // «Daha çox göstər»
   const card = await reach(page, 'hp-twd')
   await expect(card).toHaveAttribute('data-cond', 'ikhlas')
   await expect(card.locator('.hp-twd__ayah')).toHaveAttribute('data-range', '39:14')
@@ -151,6 +152,7 @@ test('ana səhifə: «Bu günün şərti» — tünd rejim və ərəbcə (RTL): 
   await page.addInitScript(() => { localStorage.setItem('muslim_cc_theme', 'dark') })
   await page.goto('/ar')
   await settle(page)
+  await (await reach(page, 'hp-tw-rest')).locator('summary').click()   // «Daha çox göstər»
   const card = await reach(page, 'hp-twd')
   await expect(card).toHaveAttribute('data-cond', 'kufr')
   await expect(card.locator('.hp-twd__a-tr')).toHaveCount(0)

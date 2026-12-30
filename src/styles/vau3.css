@@ -296,9 +296,6 @@ html[data-season="ramadan"][dir="rtl"] .ui-page-hero {
     radial-gradient(ellipse 60% 90% at 85% 0%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 70%),
     var(--surface-0);
 }
-html[data-season="ramadan"] .nav-desktop .nav-link.active {
-  color: var(--accent-text);
-}
 html[data-season="ramadan"] .ui-icon-tile::after { opacity: .95; }
 html:is([data-season="eid"], [data-season="hajj"]) .ui-page-hero::after { height: 2px; }
 

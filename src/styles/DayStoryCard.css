@@ -1,0 +1,33 @@
+/* Ana səhifə: «Bir gün» yığcam kartı (components/home/DayStoryCard.jsx) */
+.dsc__card { overflow: hidden; }
+.dsc__sky { position: relative; height: clamp(84px, 13vw, 128px); overflow: hidden;
+  background: linear-gradient(90deg, #1b2b55 0%, #f2a774 13%, #8cc4ee 28%, #a9d3ee 44%, #f0cf95 60%, #f08a4b 74%, #2a2f63 86%, #050b1d 100%); }
+[dir="rtl"] .dsc__sky { transform: scaleX(-1); }
+/* Günəş növbəti namazın sütununun üstündədir (qövs); İşada — ay */
+.dsc__orb { position: absolute; left: var(--x, 30%); top: var(--y, 18%); width: 30px; height: 30px; margin-left: -15px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fff7d6, #ffd36a 60%, #f4a83a); box-shadow: 0 0 30px 8px rgba(255, 210, 110, .5); }
+.dsc__sky[data-at="0"] { --x: 10%; --y: 48%; }
+.dsc__sky[data-at="1"] { --x: 30%; --y: 16%; }
+.dsc__sky[data-at="2"] { --x: 50%; --y: 14%; }
+.dsc__sky[data-at="3"] { --x: 70%; --y: 46%; }
+.dsc__sky[data-at="4"] { --x: 90%; --y: 16%; }
+.dsc__sky[data-at="4"] .dsc__orb { background: radial-gradient(circle at 68% 34%, transparent 40%, #f3ecd2 42%); box-shadow: none; }
+.dsc__ground { position: absolute; inset: auto 0 0 0; height: 46%; background: #0b1426;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='xMidYMax slice'%3E%3Cpath d='M0 52Q100 44 200 50T400 49V60H0ZM166 50V34Q166 22 184 16Q202 22 202 34V50ZM216 50V12h4V50ZM220 12l-2-8-2 8Z'/%3E%3C/svg%3E") center bottom / cover no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='xMidYMax slice'%3E%3Cpath d='M0 52Q100 44 200 50T400 49V60H0ZM166 50V34Q166 22 184 16Q202 22 202 34V50ZM216 50V12h4V50ZM220 12l-2-8-2 8Z'/%3E%3C/svg%3E") center bottom / cover no-repeat; }
+.dsc__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 0; }
+.dsc__title { margin: 0; min-width: 0; font-family: var(--font-display); font-size: var(--step-2); line-height: 1.25; color: var(--text-strong); }
+.dsc__head .ui-btn { flex-shrink: 0; }
+.dsc__city { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 0; padding: 0 18px; font-size: var(--step--1); color: var(--text-secondary); }
+.dsc__city a { font-weight: 600; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.dsc__list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 14px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.dsc__list li + li { border-inline-start: 1px solid var(--line); }
+.dsc__it { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; box-sizing: border-box; padding: 12px 2px 14px; text-align: center; text-decoration: none; color: var(--text-secondary); font-size: var(--step--1); }
+.dsc__name { max-width: 100%; overflow-wrap: anywhere; font-weight: 600; color: var(--text-strong); }
+.dsc__time { font-size: var(--step-1); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-strong); }
+.dsc__cta { max-width: 100%; font-size: var(--step--2); overflow-wrap: anywhere; line-height: 1.25; }
+.dsc__it.is-next { background: var(--brand-soft); }
+.dsc__it.is-next :is(.dsc__name, .dsc__time) { color: var(--brand); }
+@media (hover: hover) { .dsc__it:hover { background: var(--surface-2); } }
+.dsc-full:focus { outline: none; }
+.dsc-full__ph { min-height: 100svh; }

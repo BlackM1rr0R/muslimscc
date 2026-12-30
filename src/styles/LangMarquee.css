@@ -49,7 +49,7 @@
 }
 @media (pointer: coarse) { .vx-marquee__item { min-height: 40px; } }
 .vx-marquee__item b {
-  font-size: 10.5px;
+  font-size: var(--step--2);
   font-weight: 600;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -88,4 +88,14 @@ html.a11y-reduce-motion .vx-marquee__row[aria-hidden="true"] { display: none; }
    onun "font: inherit"-i bu fayldan sonra yüklənir və buranı üstələyərdi). */
 .vx-marquee__item, .vx-marquee__item * {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+}
+
+/* Telefonda hərəkət azaldılıbsa: 50 dil 20+ sətir yox, barmaqla sürüşən bir sıradır */
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .vx-marquee { overflow-x: auto; }
+  .vx-marquee__track, .vx-marquee__row { flex-wrap: nowrap; }
+}
+@media (max-width: 640px) {
+  html.a11y-reduce-motion .vx-marquee { overflow-x: auto; }
+  html.a11y-reduce-motion :is(.vx-marquee__track, .vx-marquee__row) { flex-wrap: nowrap; }
 }

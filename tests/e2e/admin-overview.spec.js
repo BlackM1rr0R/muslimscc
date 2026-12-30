@@ -91,9 +91,9 @@ test.describe('ana səhifə: Mənim həftəm', () => {
 
   test('qeyd yoxdursa — zolaq yoxdur', async ({ page }) => {
     await page.goto('/')
-    const md = page.locator('.vx-md')
-    await md.scrollIntoViewIfNeeded()
-    await expect(md.locator('.vx-md-grid')).toBeVisible({ timeout: 15000 })
+    // Yeni qonaq: sıfırlarla dolu «Mənim günüm» əvəzinə «Haradan başlamalı?» (HomePage → used)
+    await expect(page.locator('[data-home-section="start"]')).toHaveCount(1)
+    await expect(page.locator('[data-home-section="myday"]')).toHaveCount(0)
     await page.waitForTimeout(800)
     await expect(page.getByTestId('my-week')).toHaveCount(0)
   })

@@ -96,17 +96,12 @@ test.describe('CTA B', () => {
 
 test.describe('Navbar A', () => {
   test.skip(({ isMobile }) => isMobile, 'yalnız kompüter')
-  test('aktiv linkin altında qızılı xətt; sürüşəndə başlıq 52px-ə yığılır', async ({ page }) => {
+  test('təkrar naviqasiya yoxdur (yalnız yan panel); sürüşəndə başlıq 52px-ə yığılır', async ({ page }) => {
     await page.goto('/quran')
     await settle(page)
-    const link = page.locator('.nav-desktop a[aria-current="page"]')
-    await expect(link).toHaveAttribute('href', '/quran')
-    const ind = page.locator('.nav-desktop .nav-ind.is-on')
-    await expect(ind).toHaveCount(1)
-    const [l, i] = [await link.boundingBox(), await ind.boundingBox()]
-    expect(i.x).toBeGreaterThanOrEqual(l.x - 1)
-    expect(i.x + i.width).toBeLessThanOrEqual(l.x + l.width + 1)
-    expect(i.y).toBeGreaterThan(l.y + l.height - 4)
+    await expect(page.locator('header .nav-desktop, header .nav-link')).toHaveCount(0)
+    await expect(page.locator('.header .nav-search-btn')).toBeHidden()
+    await expect(page.locator('.qm-sn--rail a[aria-current="page"]').first()).toHaveAttribute('href', '/quran')
     const h = () => page.locator('.header-inner').evaluate(el => Math.round(el.getBoundingClientRect().height))
     expect(await h()).toBe(64)
     await page.evaluate(() => window.scrollTo(0, 400))

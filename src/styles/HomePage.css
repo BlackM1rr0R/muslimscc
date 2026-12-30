@@ -256,7 +256,7 @@
   align-items: center;
   gap: 5px;
   color: var(--text-tertiary);
-  font-size: 13px;
+  font-size: var(--step--1);
   font-weight: 500;
 }
 .hp-pc-sub svg { flex-shrink: 0; color: var(--accent); }
@@ -289,7 +289,7 @@
 [data-theme="dark"] .hp-pc-next { box-shadow: inset 0 0 0 1px var(--brand-line); }
 .hp-pc-next-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .hp-pc-next-nm { font-size: 16px; font-weight: 600; line-height: 1.3; }
-.hp-pc-next-cap { color: var(--text-on-inverse-dim); font-size: 12.5px; font-weight: 500; }
+.hp-pc-next-cap { color: var(--text-on-inverse-dim); font-size: var(--step--1); font-weight: 500; }
 
 .hp-pc-cd {
   color: #f0e2c2;
@@ -414,12 +414,12 @@
   flex-wrap: wrap;
   gap: 8px;
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--step-0);
   font-weight: 500;
 }
 .hp-pr-tm {
   color: var(--text-strong);
-  font-size: 15.5px;
+  font-size: var(--step-0);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -443,7 +443,7 @@
   height: 20px;
   padding: 0 7px;
   border-radius: var(--radius-pill);
-  font-size: 11px;
+  font-size: var(--step--2);
   font-weight: 600;
   line-height: 1;
 }
@@ -453,7 +453,7 @@
 /* Yüklənmə — vaxtın yerində zolaq (hündürlük dəyişmir) */
 .hp-skel { display: inline-block; width: 46px; height: 14px; border-radius: 6px; vertical-align: middle; }
 
-.hp-pc-err { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--text-secondary); font-size: 14px; }
+.hp-pc-err { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--text-secondary); font-size: var(--step-0); }
 .hp-pc-retry {
   min-height: 40px;
   padding: 0 16px;
@@ -462,10 +462,10 @@
   background: var(--surface-1);
   color: var(--text-strong);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--step-0);
 }
 
-.hp-pc-note { color: var(--text-tertiary); font-size: 12.5px; line-height: 1.5; }
+.hp-pc-note { color: var(--text-tertiary); font-size: var(--step--1); line-height: 1.5; }
 .hp-pc-more { margin-top: -2px; }
 
 /* ═══ 2. "NƏ AXTARIRSINIZ?" — 12 bölmə (ui.css → .ui-tiles) ══════════ */
@@ -557,7 +557,7 @@
   line-height: 1.15;
   letter-spacing: var(--tracking-tight);
 }
-.hp-bq-desc { color: var(--text-on-inverse-dim); font-size: 15px; }
+.hp-bq-desc { color: var(--text-on-inverse-dim); font-size: var(--step-0); }
 
 .hp-qban-l { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
 .hp-root .hp-qban-ar {
@@ -573,7 +573,7 @@
   font-style: italic;
   line-height: 1.55;
 }
-.hp-qban-ref { font-family: var(--font-sans); font-style: normal; font-size: 13px; white-space: nowrap; color: #e6cc95; }
+.hp-qban-ref { font-family: var(--font-sans); font-style: normal; font-size: var(--step--1); white-space: nowrap; color: #e6cc95; }
 
 .hp-qban-r {
   display: flex;
@@ -607,6 +607,14 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
+
+/* «Daha çox göstər» — faktlar, izah kartları, «Bu günün şərti» (ana səhifə qısa qalsın) */
+.hp-tw-rest { margin: 0 0 20px; }
+.hp-root .hp-tw-rest > summary { display: flex; width: fit-content; margin: 0 auto; list-style: none; cursor: pointer; }
+.hp-tw-rest > summary::-webkit-details-marker { display: none; }
+.hp-tw-rest > summary .icon, .hp-tw-rest > summary svg { transition: rotate var(--dur-2) ease; }
+.hp-tw-rest[open] > summary { margin-bottom: 20px; }
+.hp-tw-rest[open] > summary svg { rotate: 180deg; }
 
 /* Kəlmə — tünd zümrüd panel, ərəbcə qum rəngində */
 .hp-kalima {
@@ -700,7 +708,7 @@
   background: var(--surface-1);
   box-shadow: inset 0 0 0 1px var(--line-strong);
   color: var(--text-tertiary);
-  font-size: 13px;
+  font-size: var(--step--1);
   font-weight: 600;
 }
 .hp-tw-tab--on .hp-twtab-num { background: var(--brand); color: var(--on-brand); box-shadow: none; animation: hpPop var(--dur-3) var(--ease-spring); }
@@ -708,7 +716,7 @@
 .hp-twtab-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .hp-twtab-ar { align-self: flex-start; font-family: var(--font-arabic); font-size: 16px; line-height: 1.5; text-align: start; }
 html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
-.hp-twtab-nm { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.hp-twtab-nm { font-size: var(--step--1); font-weight: 600; line-height: 1.3; }
 
 /* Seçilmiş növün paneli */
 .hp-tw-panel {
@@ -774,7 +782,7 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
   border-inline-start: 2px solid var(--accent);
 }
 .hp-twp-a-ar { color: var(--text-strong); font-family: var(--font-arabic); font-size: 22px; line-height: 1.9; }
-.hp-twp-a-ref { margin-top: 2px; color: var(--text-tertiary); font-size: 13px; font-weight: 500; }
+.hp-twp-a-ref { margin-top: 2px; color: var(--text-tertiary); font-size: var(--step--1); font-weight: 500; }
 
 /* Faktlar */
 .hp-tw-facts {
@@ -800,7 +808,7 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
   .hp-root .hp-twi-card:hover .hp-twi-ic { transform: rotate(-6deg) scale(1.08); }
 }
 .hp-twf-ar { color: var(--brand); font-family: var(--font-arabic); font-size: 20px; line-height: 1.8; }
-.hp-twf-tr { color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+.hp-twf-tr { color: var(--text-secondary); font-size: var(--step-0); line-height: 1.6; }
 
 /* İzah kartları */
 .hp-tw-info {
@@ -857,8 +865,8 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
   font-size: 28px;
   line-height: 1.6;
 }
-.hp-name-az { color: var(--text-strong); font-size: 14px; font-weight: 600; }
-.hp-name-en { color: var(--text-tertiary); font-size: 13px; line-height: 1.4; }
+.hp-name-az { color: var(--text-strong); font-size: var(--step-0); font-weight: 600; }
+.hp-name-en { color: var(--text-tertiary); font-size: var(--step--1); line-height: 1.4; }
 .hp-names-grid--ar .hp-name-ar { font-size: 32px; }
 .hp-names-more { display: flex; justify-content: center; margin-top: 28px; }
 /* Tövhid → /tawheed (tam səhifə) */
@@ -903,7 +911,7 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
   .hp-names-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .hp-name { padding: 16px 6px 14px; }
   .hp-name-ar { font-size: 24px; }
-  .hp-name-en { font-size: 12px; }
+  .hp-name-en { font-size: var(--step--2); }
 }
 
 /* Admin məzmunu bölmələri: video bölməsi AdminPage.css-dən əlavə 48px yuxarı
@@ -1154,7 +1162,7 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
   }
   .hp-names-grid > .hp-name:first-child .hp-name-ar { color: #f0e2c2; font-size: 60px; }
   .hp-names-grid > .hp-name:first-child .hp-name-az { color: var(--text-on-inverse); font-size: 18px; }
-  .hp-names-grid > .hp-name:first-child .hp-name-en { color: var(--text-on-inverse-dim); font-size: 14px; }
+  .hp-names-grid > .hp-name:first-child .hp-name-en { color: var(--text-on-inverse-dim); font-size: var(--step-0); }
 }
 @media (hover: hover) {
   .hp-name:hover .hp-name-ar { transform: scale(1.12) translate3d(0, -2px, 0); }
@@ -1197,6 +1205,8 @@ html.a11y-reduce-motion .hp-kalima::after { animation: none !important; }
 
 /* İlk qurulum kartının saxlanan yeri (components/home/HomeNudge → ən hündür sual; 360 / 700 / 1200 / 1280px-də yoxlanılır) */
 .hn-slot { min-height: 390px; }
+@media (max-width: 767.98px) { .hn-slot { min-height: 394px; } }
+@media (max-width: 480px) { .hn-slot { min-height: 419px; } }
 @media (min-width: 1200px) { .hn-slot { min-height: 356px; } }
 
 /* ── "İndi sizin üçün" (components/home/NowForYou) ──
@@ -1293,7 +1303,7 @@ html.a11y-reduce-motion .hp-kalima::after { animation: none !important; }
 .hp-ctab__ey {
   color: #e6cc95;
   font-family: var(--font-label);
-  font-size: 12px;
+  font-size: var(--step--2);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1326,7 +1336,7 @@ html.a11y-reduce-motion .hp-kalima::after { animation: none !important; }
 .hp-ctab__ring.is-on .fg { transition: stroke-dashoffset 1.6s var(--ease-out); }
 .hp-ctab__ring.is-live .fg { transition: none; }
 .hp-ctab__ring-in { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.hp-ctab__ring small { color: var(--text-on-inverse-dim); font-size: 12.5px; line-height: 1.3; }
+.hp-ctab__ring small { color: var(--text-on-inverse-dim); font-size: var(--step--1); line-height: 1.3; }
 .hp-ctab__ring small:first-child { color: #e6cc95; font-weight: 600; }
 .hp-ctab__ring b { color: #fff; font-family: var(--font-sans); font-size: 26px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; direction: ltr; }
 @media (max-width: 700px) {
@@ -1373,6 +1383,23 @@ html .qm-home-first .hp-hero-title.hp-shine { animation: none; background: none;
     -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent);
     mask-image: linear-gradient(180deg, #000 80%, transparent);
   }
+}
+/* Telefonda qövs, ay və nöqtələr yazının ARXASINDA idi və oxumağa mane olurdu (2026-12-30): kiçik qövs
+   loqo-başlığın yanındakı boş yerdədir (.hp-sunctl eyni yerdə), rəng qatları isə bütün hero-ya yayılır */
+@media (max-width: 767.98px) {
+  .hp-hero-bg .psky.hp-sky, .hp-hero .hp-sunctl { inset-block: 62px auto; inset-inline: 60% 10px; height: 92px; }
+  .hp-hero-bg .psky.hp-sky { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .hp-hero-bg .psky.hp-sky .psky__layer { inset: -62px -200% auto; height: 330px; }
+  .hp-hero-bg .psky.hp-sky .psky__haze { display: none; }
+  .hp-hero-bg .psky.hp-sky .psky__sun { width: 38px; height: 38px; margin: -19px; box-shadow: 0 0 34px 14px rgba(255, 205, 110, .35); }
+  .hp-hero-bg .psky.hp-sky .psky__moon { width: 32px; height: 32px; margin: -16px; }
+  .hp-hero .hp-sunctl__pill { top: -58px; inset-inline: auto 0; width: max-content; max-width: calc(100vw - 40px); }
+
+  /* Bölmə başlıqları telefonda yığcamdır: izah cümləsi ekranda yer tutmasın (Tövhid istisna) */
+  .hp-root .ui-section-head:not(.hp-tw *) > .ui-lead,
+  .hp-root :is(.hp-head-text, .vsx-head-text, .bsx-head-text) > .ui-lead { display: none; }
+  .hp-root :is(.vsx-head, .bsx-head) { flex-wrap: nowrap; align-items: center; }
+  .hp-root :is(.vsx, .bsx) :is(.vsx-all, .bsx-all) { width: auto; }
 }
 
 /* Qaranlıq rejimdə günəşin parıltısı salamın («Gününüz xeyir») üstünə düşüb mətni oxunmaz edirdi —

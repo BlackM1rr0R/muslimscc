@@ -22,14 +22,14 @@ const order = (page) => page.locator('[data-home-section]').evaluateAll((els) =>
 test('ana səhifə: bölmələrin sırası və görünməsi yadda qalır', async ({ page, consoleProblems }) => {
   await page.goto('/')
   await settle(page)
-  expect((await order(page)).slice(0, 3)).toEqual(['tawheed', 'now', 'today'])
+  expect((await order(page)).slice(0, 3)).toEqual(['tawheed', 'quick', 'now'])
   await page.getByTestId('home-customize').click()
   const dlg = page.getByTestId('home-layout-editor')
   await expect(dlg).toBeVisible()
   // "Nə axtarırsınız?" ən yuxarıya — klaviatura alternativi (↑ düyməsi), fokus düymədə qalır
   const up = dlg.getByTestId('hl-up-quick')
-  for (let i = 0; i < 5; i++) await up.click()
-  await expect(dlg.getByTestId('hl-live')).toContainText('1 / 13')  // round 44: +«Günün Quran sözü», VAU 4: +«Bu gün tarixdə»
+  await up.click()
+  await expect(dlg.getByTestId('hl-live')).toContainText('1 / 14')  // round 44: +«Günün Quran sözü», VAU 4: +«Bu gün tarixdə», 2026-12-30: +təddəbür
   await expect(up).toBeDisabled()
   await expect(dlg.getByTestId('hl-down-quick')).toBeFocused()
   // "İndi sizin üçün" bölməsini və "Bu gün" panelindəki tarixi gizlət
@@ -50,7 +50,8 @@ test('ana səhifə: bölmələrin sırası və görünməsi yadda qalır', async
   await expect(page.locator('.hp-td-date')).toHaveCount(0)
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('home_layout_v1')))
   expect(saved.s.o[0]).toBe('quick')
-  expect(saved.s.h).toEqual(['now'])
+  // Susmaya görə gizli bölmələr gizli qalır (utils/homeLayout DEFAULT_HIDDEN)
+  expect([...saved.s.h].sort()).toEqual(['arabicword', 'feats', 'names', 'now', 'onthisday', 'tadabbur'])
   // Susmaya görə qaytar → açar silinir
   await page.getByTestId('home-customize').click()
   await page.getByTestId('hl-reset').click()

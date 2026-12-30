@@ -1,7 +1,6 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from "react";
 import { useLang } from "../contexts/LangContext";
 import { brandName } from "../config/brand";
-import { PRIMARY_NAV, navShortLabel } from "../data/navigation";
 import { pathFor, EXTRA_LANGS, EXTRA_CODES } from "../seo/routes";
 import { useBackToClose } from "../utils/useBackToClose";
 import { useScrollDirection } from "../hooks/useScrollDirection";
@@ -18,13 +17,11 @@ import { seqStep, isHelpKey, OPEN_SHORTCUTS_EVENT } from '../utils/shortcuts'
 // ═══════════════════════════════════════════════════════
 // Header — sahibin qərarları: #5 (geniş ekran) və #7 (dar ekran).
 //
-//   ≥1024px (#5 — DƏYİŞMƏYİB, ☰ yoxdur):
-//   [loqo + "Muslims.cc"] ── Quran · Namaz · Hədis · AI · Haqqımızda ── [🔍] [🌙] [AZ ▾]
+//   ≥1024px (#5; 2026-12-30: sahibin təsdiqi ilə təkrarlar çıxarıldı — linklər və axtarış yalnız sol paneldədir):
+//   [loqo + "Muslims.cc"] ……… [namaz halqası] [🌙] [AZ ▾]
 //   • Loqo bloku yan panelin (SideNav "rail") eni qədərdir — loqo panelin
 //     sətirləri ilə bir xətdə durur (Header.css → --sidenav-w)
-//   • Ortada YALNIZ 5 qısa link (PRIMARY_NAV + SHORT_LABELS, src/data/navigation.js),
-//     əsas sütunun ortasında
-//   • Sağda eyni ölçülü (40×40) "ghost" ikon düymələri: axtarış, tema, dil
+//   • Sağda eyni ölçülü (40×40) "ghost" ikon düymələri: tema, dil
 //   • Bütün bölmələr solda həmişə açıq yan paneldədir (ərəbcədə sağda)
 //
 //   <1024px (#7 — "Bölmələri yuxarıda burger menyuya köçür, aşağı zolaq olmasın"):
@@ -121,27 +118,27 @@ const ALL_OPTIONS = [...LANGS, ...EXTRA];
 
 const LABELS = {
   az: {
-    primaryNav: "Əsas bölmələr", home: "Ana səhifə", menu: "Menyu",
+    home: "Ana səhifə", menu: "Menyu",
     search: "Axtar", dark: "Qaranlıq rejim", light: "İşıqlı rejim",
     changeLang: "Dili dəyiş", selectLang: "Dil seçin", moreLangs: "Digər dillər", help: "Necə işləyir",
   },
   en: {
-    primaryNav: "Main sections", home: "Home", menu: "Menu",
+    home: "Home", menu: "Menu",
     search: "Search", dark: "Dark mode", light: "Light mode",
     changeLang: "Change language", selectLang: "Select language", moreLangs: "More languages", help: "How it works",
   },
   ru: {
-    primaryNav: "Основные разделы", home: "Главная", menu: "Меню",
+    home: "Главная", menu: "Меню",
     search: "Поиск", dark: "Тёмная тема", light: "Светлая тема",
     changeLang: "Изменить язык", selectLang: "Выберите язык", moreLangs: "Другие языки", help: "Как это работает",
   },
   ar: {
-    primaryNav: "الأقسام الرئيسية", home: "الرئيسية", menu: "القائمة",
+    home: "الرئيسية", menu: "القائمة",
     search: "بحث", dark: "الوضع الداكن", light: "الوضع الفاتح",
     changeLang: "تغيير اللغة", selectLang: "اختر اللغة", moreLangs: "لغات أخرى", help: "طريقة العمل",
   },
   tr: {
-    primaryNav: "Ana bölümler", home: "Ana sayfa", menu: "Menü",
+    home: "Ana sayfa", menu: "Menü",
     search: "Ara", dark: "Karanlık mod", light: "Aydınlık mod",
     changeLang: "Dili değiştir", selectLang: "Dil seçin", moreLangs: "Diğer diller", help: "Nasıl işler",
   },
@@ -204,47 +201,6 @@ function BurgerIcon() {
       <span className="hdr-burger-line" />
       <span className="hdr-burger-line" />
     </span>
-  );
-}
-
-// ── Navbar A (2026-11-24): 5 əsas link + altında linkdən linkə sürüşən qızılı xətt (ortasında nöqtə).
-// Ölçü yalnız ≥1024px-də (telefonda nav gizlidir — layout oxunuşu yoxdur); ResizeObserver şrift
-// yüklənəndə / en dəyişəndə yenidən ölçür. Yalnız transform + kiçik mütləq elementin eni.
-// İlk ölçüdə xətt yerində doğulur (keçidsiz), sonrakı keçidlər yumşaq sürüşür.
-function PrimaryNav({ items, current, label }) {
-  const ref = useRef(null);
-  const [ind, setInd] = useState(null);
-  useLayoutEffect(() => {
-    const box = ref.current;
-    if (!box || typeof window === "undefined" || !window.matchMedia?.(DESKTOP_MQ).matches) return undefined;
-    const measure = () => {
-      const a = box.querySelector('[aria-current="page"]');
-      if (!a || !a.offsetWidth) { setInd(p => (p ? null : p)); return; }
-      const x = a.offsetLeft + 14, w = Math.max(8, a.offsetWidth - 28);
-      setInd(p => (p && p.x === x && p.w === w ? p : { x, w, moved: Boolean(p) }));
-    };
-    measure();
-    if (typeof ResizeObserver !== "function") return undefined;
-    const ro = new ResizeObserver(measure);
-    ro.observe(box);
-    return () => ro.disconnect();
-  }, [current, items.length]);
-  return (
-    <nav ref={ref} aria-label={label} className="nav-desktop">
-      {items.map(it => {
-        const on = it.key === current;
-        return (
-          <a key={it.key} href={it.href} onClick={it.onClick} aria-current={on ? "page" : undefined} className={`nav-link${on ? " active" : ""}`}>
-            {it.label}
-          </a>
-        );
-      })}
-      <span
-        className={`nav-ind${ind ? " is-on" : ""}${ind?.moved ? " is-moving" : ""}`}
-        style={ind ? { transform: `translateX(${ind.x}px)`, width: `${ind.w}px` } : undefined}
-        aria-hidden="true"
-      />
-    </nav>
   );
 }
 
@@ -574,18 +530,6 @@ function Header({ currentPage, setPage }) {
               </span>
             </a>
           </div>
-
-          {/* ── ORTA: yalnız 5 əsas link (≥1024px, əsas sütunun ortasında) ── */}
-          <PrimaryNav
-            label={l.primaryNav}
-            current={currentPage}
-            items={PRIMARY_NAV.map(key => ({
-              key,
-              label: navShortLabel(key, lang),
-              href: pathFor(key, lang),
-              onClick: (e) => { if (isPlainClick(e)) { e.preventDefault(); goTo(key); } },
-            }))}
-          />
 
           {/* ── SAĞ: axtarış, tema, dil — eyni ölçülü ikon düymələri.
                  <1024px-də axtarış + ☰ (tema və dil çəkmə menyudadır) ── */}

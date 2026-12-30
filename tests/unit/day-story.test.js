@@ -5,13 +5,15 @@ import path from 'node:path'
 import React, { createElement as h } from 'react'
 import { renderToString } from 'react-dom/server'
 
-let DayStory, stepTimes, DAY_STEPS, ORB_DEG
+let DayStory, DayStoryCard, stepTimes, DAY_STEPS, ORB_DEG
 
 describe('DayStory', () => {
   beforeAll(async () => {
     globalThis.React = React
     const m = await import('../../src/components/home/DayStory.jsx')
-    ;({ default: DayStory, stepTimes, DAY_STEPS, ORB_DEG } = m)
+    ;({ default: DayStory, ORB_DEG } = m)
+    ;({ stepTimes, DAY_STEPS } = await import('../../src/components/home/dayStoryData.js'))
+    ;({ default: DayStoryCard } = await import('../../src/components/home/DayStoryCard.jsx'))
   })
   it('stepTimes: yalnız beş fərz namaz, düzgün HH:MM', () => {
     const prayers = [
@@ -33,6 +35,13 @@ describe('DayStory', () => {
       expect(html).toContain(lang === 'en' ? 'Today’s times' : 'مواقيت اليوم')
       expect(html).not.toContain('role="alert"')
     }
+  })
+  it('yığcam kart (ana səhifə): SSR-də 5 keçid, yer tutucu vaxt; tam ekran hekayə yalnız düymə ilə', () => {
+    const html = renderToString(h(DayStoryCard, { lang: 'en' }))
+    expect((html.match(/class="dsc__it"/g) || []).length).toBe(5)
+    expect(html).not.toMatch(/<time/)
+    expect(html).toContain('data-testid="ds-open"')
+    expect(html).not.toContain('ds__stage')
   })
   it('CSS: sürüşməyə bağlı animasiya yalnız dəstək və hərəkət icazəsi olanda; sinif adlarında stat/num/count yoxdur', () => {
     const css = fs.readFileSync(path.resolve(__dirname, '../../src/styles/DayStory.css'), 'utf8')

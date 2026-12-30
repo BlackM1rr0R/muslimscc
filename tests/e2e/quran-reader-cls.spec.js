@@ -30,8 +30,11 @@ test('birbaşa açılış: tənbəl hissələr gec gəlsə də ayələr yerində
   await page.goto('/en/quran/1-al-faatiha')
   await settle(page)
   const reader = page.locator('.quran-reader')
-  await expect(reader.getByTestId('surah-infographic')).toBeVisible({ timeout: 15_000 })
-  await expect(reader.locator('.ayahs-list')).toBeVisible()
+  await expect(reader.locator('.ayahs-list')).toBeVisible({ timeout: 15_000 })
+  await expect(reader.getByTestId('surah-infographic')).toBeAttached({ timeout: 15_000 })
+  // 2026-12-30: ilk ayə ilk ekranda, surənin məlumatı ayələrdən SONRA
+  expect((await reader.locator('.ayah-card').first().boundingBox()).y).toBeLessThan(823)
+  expect(await page.evaluate(() => Boolean(document.querySelector('.ayahs-list').compareDocumentPosition(document.querySelector('.sgi')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true)
   await expect(reader.locator('.srh-toggle, .srh').first()).toBeVisible()
   // Sonuncu chunk-dan sonra layout bir neçə kadr otursun
   await page.waitForTimeout(500)

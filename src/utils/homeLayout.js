@@ -26,7 +26,13 @@ export const LAYOUT_EVENT = 'mcc-homelayout'
 // 'collections' — mövzu topluları (components/home/HomeCollections, 2026-12-17): Ramazan, Siyər, Həcc…
 // 'arabicword' — «Günün Quran sözü» (components/home/ArabicWordOfDay, 2026-12-20): toplulardan sonra
 // 'onthisday' — «Tarixdə bu gün» hicri təqvimlə (components/onthisday/OnThisDayCard, 2026-12-23)
-export const HOME_SECTIONS = ['tawheed', 'now', 'today', 'myday', 'wird', 'quick', 'collections', 'arabicword', 'onthisday', 'daystory', 'start', 'feats', 'names']
+// 2026-12-30 (sahibin istəyi): telefonda ana səhifə ~22 ekran idi → əsas bölmələr yuxarı ('quick' 2-ci), qalanı susmaya
+// görə GİZLİDİR (DEFAULT_HIDDEN) — silinmir, «Ana səhifəni fərdiləşdir»-də bir toxunuşla açılır və öz səhifələrində qalır.
+// 'tadabbur' — günün təddəbür sualı (əvvəl sabit bölmə idi)
+export const HOME_SECTIONS = ['tawheed', 'quick', 'now', 'today', 'myday', 'wird', 'start', 'daystory', 'collections', 'arabicword', 'onthisday', 'tadabbur', 'feats', 'names']
+export const DEFAULT_HIDDEN = ['arabicword', 'onthisday', 'tadabbur', 'feats', 'names']
+// 2026-12-30-dan əvvəlki susmaya görə sıra: yalnız kartları dəyişmiş istifadəçidə bölmələr bu sırada saxlanıb — yeni susmaya keçir
+const OLD_DEFAULT = ['tawheed', 'now', 'today', 'myday', 'wird', 'quick', 'collections', 'arabicword', 'onthisday', 'daystory', 'start', 'feats', 'names']
 // B «Günəş yolu relsi»: ana səhifənin dayanacaqları (hero — Sübh; bölmələr görünən sıraya görə qalanlara bölünür)
 export const SUN_STOPS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
 // "Bu gün" panelinin kartları. 'hadith' və 'ayah' (2026-12-11) «Günün oxusu» blokuna köçdü —
@@ -53,18 +59,21 @@ export function applyOrder(saved, defaults) {
   return out
 }
 
-function cleanPart(p, defaults) {
-  const o = applyOrder(p?.o, defaults)
-  const h = known(p?.h, defaults)
-  return { o, h }
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
+
+function cleanPart(p, defaults, hidden = []) {
+  // Saxlanmış hissə yoxdursa — susmaya görə (gizlilər daxil); varsa istifadəçinin seçimi olduğu kimi qalır
+  if (!p || !Array.isArray(p.o)) return { o: applyOrder(p?.o, defaults), h: p && Array.isArray(p.h) ? known(p.h, defaults) : [...hidden] }
+  return { o: applyOrder(p.o, defaults), h: known(p.h, defaults) }
 }
+const oldDefault = (p) => Array.isArray(p?.o) && same(p.o, OLD_DEFAULT) && !(Array.isArray(p.h) && p.h.length)
 
 /** Xam dəyər (sətir / obyekt) → təmiz layout (həmişə tam) */
 export function sanitizeLayout(raw) {
   let o = raw
   if (typeof raw === 'string') { try { o = JSON.parse(raw) } catch { o = null } }
   if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}
-  return { v: 1, s: cleanPart(o.s, HOME_SECTIONS), c: cleanPart(o.c, TODAY_CELLS) }
+  return { v: 1, s: cleanPart(oldDefault(o.s) ? null : o.s, HOME_SECTIONS, DEFAULT_HIDDEN), c: cleanPart(o.c, TODAY_CELLS) }
 }
 
 export const defaultLayout = () => sanitizeLayout(null)
@@ -72,8 +81,7 @@ export const defaultLayout = () => sanitizeLayout(null)
 /** Layout susmaya görə ilə eynidirmi (yazmağa ehtiyac yoxdur) */
 export function isDefault(layout) {
   const l = sanitizeLayout(layout)
-  const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
-  return same(l.s.o, HOME_SECTIONS) && !l.s.h.length && same(l.c.o, TODAY_CELLS) && !l.c.h.length
+  return same(l.s.o, HOME_SECTIONS) && same([...l.s.h].sort(), [...DEFAULT_HIDDEN].sort()) && same(l.c.o, TODAY_CELLS) && !l.c.h.length
 }
 
 /** Görünən id-lər, sıra ilə */
