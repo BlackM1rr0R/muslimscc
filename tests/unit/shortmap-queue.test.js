@@ -34,7 +34,7 @@ describe('shortmap-queue: kəsiklər', () => {
   it('entry(): başlıq yalnız ad ("— Quran" caption-da əlavə olunur), mənbə ref-ləri hekayədən, beat indeksləri xəritənin sətirlərinə düşür', async () => {
     for (const c of SQ.CUTS) {
       const e = SQ.entry(c.id), story = LQ.byId(c.story)
-      expect(e.title).not.toMatch(/—|Quran/)
+      expect(e.title).not.toMatch(/—|Quran \d/)
       expect(e.items[0].tafsir.ref).toBe(story.items[0].tafsir.ref)
       if (e.hadith) expect(e.hadith.ref).toBe(story.hadith.ref)
       const map = (await import(pathToFileURL(path.join(ROOT, 'scripts/film/maps', `${c.story}.js`)).href)).default

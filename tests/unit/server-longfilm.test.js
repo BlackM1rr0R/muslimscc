@@ -27,7 +27,7 @@ describe('longfilm-queue — növbə', () => {
     expect(L.QUEUE.map((e) => e.id)).not.toContain('l11-44')
     // hekayə yalnız xəritəsi hazır olanda (MAP_READY) və sahib baxışı tələb olunmayanda canlıdır
     const live = L.QUEUE.filter((e) => e.kind === 'story').map((e) => e.id)
-    expect(live).toHaveLength(16)
+    expect(live).toHaveLength(22)   // 16 + 6 yeni (2027-01-03-dən)
     for (const id of ['l9-117', 'l11-44', 'l59-2', 'l2-144']) expect(live).not.toContain(id)
     // hər canlı hekayənin xəritə xoreoqrafiyası var
     for (const id of live) expect(fs.existsSync(new URL(`../../scripts/film/maps/${id}.js`, import.meta.url)), id).toBe(true)

@@ -1,5 +1,6 @@
 // Yeni xəritə Short kəsikləri (server/shortmap-more.js): hər sətir hekayənin ÖZ sətrinin sözbəsöz surəti; xəritə
 // hazır olmayana qədər hekayə rotasiyaya düşmür. Şəbəkə yoxdur.
+import { existsSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { require } from './server-helpers.js'
 
@@ -26,12 +27,12 @@ describe('shortmap-more: yeni kəsiklər', () => {
       for (const [i, a] of c.ayahs.entries()) { expect(e.items[0].ayahs, c.id).toContain(a); if (i) expect(a).toBe(c.ayahs[i - 1] + 1) }
     }
   })
-  it('yeni hekayələrin hər faktı yoxlanmış sətrin dəqiq hissəsidir; xəritəsiz hekayə hold-dur', () => {
+  it('yeni hekayələrin hər faktı yoxlanmış sətrin dəqiq hissəsidir; xəritə modulu var, hekayə yalnız POOL2_FROM-dan rotasiyadadır', () => {
     for (const id of new Set(CUTS.map((c) => c.story))) {
       const e = LQ.byId(id), lines = [...e.items[0].tafsir.lines, ...(e.hadith?.lines || [])]
       for (const f of e.facts) expect(lines.some((l) => l.includes(f.src)), `${id}: ${f.fact}`).toBe(true)
-      expect(e.hold, id).toBe(true)
-      expect(LQ.QUEUE.map((x) => x.id)).not.toContain(id)
+      expect(e.hold, id).toBeFalsy(); expect(existsSync(new URL(`../../scripts/film/maps/${id}.js`, import.meta.url)), id).toBe(true)
+      expect(LQ.POOL2.has(id), id).toBe(true)
     }
   })
   it('shortsOnly hekayələr uzun film rotasiyasında deyil (xəritə hazır olsa belə)', () => {
