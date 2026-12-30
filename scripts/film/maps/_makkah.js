@@ -24,10 +24,10 @@ const pct = (b, q) => `${b}%${Math.min(1, q).toFixed(3)}`
 export function water(b, [x, y] = V.zam) {
   const flow = Array.from({ length: 13 }, (_, i) => [x - 4 - i * 14 - 10 * Math.sin(i * 0.7), y + 46 + i * 15])   // ağacın qərbindən aşağı
   return [
-    ...flow.map(([fx, fy], i) => ({ pts: oval(fx, fy, 22 - i * 0.9, 17 - i * 0.6, 10), keys: on('#4f94a8', 0.9, pct(b, 0.45 + i * 0.03), pct(b, 0.53 + i * 0.03)) })),
-    { pts: oval(x, y, 62, 46), keys: on('#8a7350', 0.75, pct(b, 0.3), pct(b, 0.45)) },
-    { pts: oval(x, y, 50, 36), keys: on('#3f7d94', 1, pct(b, 0.38), pct(b, 0.55)) },
-    { pts: oval(x - 3, y - 3, 30, 20), keys: on('#7fbccb', 0.8, pct(b, 0.48), pct(b, 0.68)) },
+    ...flow.map(([fx, fy], i) => ({ pts: oval(fx, fy, 22 - i * 0.9, 17 - i * 0.6, 10), keys: on('#4f94a8', 0.9, pct(b, 0.74 + i * 0.012), pct(b, 0.8 + i * 0.012)) })),
+    { pts: oval(x, y, 62, 46), keys: on('#8a7350', 0.75, pct(b, 0.5), pct(b, 0.64)) },
+    { pts: oval(x, y, 50, 36), keys: on('#3f7d94', 1, pct(b, 0.66), pct(b, 0.78)) },
+    { pts: oval(x - 3, y - 3, 30, 20), keys: on('#7fbccb', 0.8, pct(b, 0.72), pct(b, 0.86)) },
   ]
 }
 /** Genişlənən işıq halqaları: beat daxilində bərabər paylanır (yalnız faiz — kəsikdə sıxılan beat-dən kənara çıxmır). */
