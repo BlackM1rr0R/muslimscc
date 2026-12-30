@@ -8,9 +8,10 @@ const SQ = require('../../server/shortmap-queue.js')
 const LQ = require('../../server/longfilm-queue.js')
 
 describe('shortmap-more: yeni kəsiklər', () => {
-  it('id-lər unikal (köhnələrlə də), server FILM_ID_RE-yə uyğun', () => {
-    const ids = CUTS.map((c) => c.id)
-    expect(new Set([...ids, ...SQ.CUTS.map((c) => c.id)]).size).toBe(ids.length + SQ.CUTS.length)
+  it('id-lər unikal (köhnələrlə də) və növbəyə qoşulub, server FILM_ID_RE-yə uyğun', () => {
+    const ids = CUTS.map((c) => c.id), all = SQ.CUTS.map((c) => c.id)
+    expect(new Set(all).size).toBe(all.length)
+    for (const id of ids) { expect(all, id).toContain(id); expect(SQ.POOL2.has(id), id).toBe(true) }
     for (const id of ids) expect(id).toMatch(/^s-[a-z][a-z0-9-]{1,21}$/)
   })
   it('sətirlər sözbəsöz və sıra ilə; ayələr hekayənin ardıcıl alt çoxluğudur', () => {
@@ -35,7 +36,7 @@ describe('shortmap-more: yeni kəsiklər', () => {
   })
   it('shortsOnly hekayələr uzun film rotasiyasında deyil (xəritə hazır olsa belə)', () => {
     const only = LQ.ALL.filter((e) => e.shortsOnly).map((e) => e.id)
-    expect([...only].sort()).toEqual(['l2-127', 'l2-199', 'l29-56', 'l34-18', 'l72-1', 'l95-1'])
+    expect([...only].sort()).toEqual(['l2-127', 'l2-199', 'l29-56', 'l34-18', 'l37-139', 'l72-1', 'l95-1'])
     for (const id of only) expect(CUTS.some((c) => c.story === id), id).toBe(true)
   })
 })

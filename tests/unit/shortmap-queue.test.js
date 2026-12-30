@@ -14,8 +14,8 @@ const FILMS = require('../../server/films.js')
 const dayOf = (i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)
 
 describe('shortmap-queue: kəsiklər', () => {
-  it('27 kəsik, s-l8-5 yoxdur, id-lər unikal və server FILM_ID_RE-yə uyğun', () => {
-    expect(SQ.CUTS).toHaveLength(27)
+  it('45 kəsik (26 + shortmap-more 19), s-l8-5 yoxdur, id-lər unikal və server FILM_ID_RE-yə uyğun', () => {
+    expect(SQ.CUTS).toHaveLength(45)
     const ids = SQ.CUTS.map((c) => c.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).not.toContain('s-l8-5')
@@ -56,7 +56,7 @@ describe('shortmap-queue: kəsiklər', () => {
     const live = SQ.live().map((c) => c.id)
     for (const id of SQ.TOO_LONG) expect(live).not.toContain(id)
     for (const c of SQ.live()) expect(LQ.byId(c.story).hold).toBeFalsy()
-    expect(live.length).toBe(SQ.CUTS.length - SQ.TOO_LONG.size)
+    expect(live.length).toBe(SQ.CUTS.filter((c) => !SQ.TOO_LONG.has(c.id) && !LQ.byId(c.story).hold).length)
   })
 })
 
@@ -72,7 +72,8 @@ describe('film-queue: günün 3 Short-u = 3 xəritə (3D ayə Short-ları müvə
   })
   it('xəritə kəsikləri hamısı bir dəfə çıxmadan təkrarlanmır; bir gündə eyni hekayə yoxdur', () => {
     const live = SQ.live().map((c) => c.id), n = live.length, seq = []
-    for (let i = 0; i < n; i++) { const f = FQ.forDay(dayOf(i)); seq.push(...f.map((x) => x.id)); expect(new Set(f.map((x) => x.story)).size).toBe(3) }
+    // dayOf(2) = 2027-01-03 (POOL2_FROM): bu gündən hovuz tamdır
+    for (let i = 0; i < n; i++) { const f = FQ.forDay(dayOf(i + 2)); seq.push(...f.map((x) => x.id)); expect(new Set(f.map((x) => x.story)).size).toBe(3) }
     const firstN = seq.slice(0, n)
     expect(new Set(firstN).size).toBe(n)
     for (const q of FQ.QUEUE) expect(FQ.byId(q.id)).toBeTruthy()   // 3D ayə filmləri byId ilə əlçatandır
