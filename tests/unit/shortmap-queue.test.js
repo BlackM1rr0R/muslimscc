@@ -55,23 +55,22 @@ describe('shortmap-queue: kəsiklər', () => {
   })
 })
 
-describe('film-queue: günün 3 Short-u = [xəritə, ayə, xəritə]', () => {
+describe('film-queue: günün 3 Short-u = 3 xəritə (3D ayə Short-ları müvəqqəti sönülü)', () => {
   it('slotlar, ref-lər və byId (server/films.js dailyForDay dəyişmədən işləyir)', () => {
     const d = dayOf(0), f = FQ.forDay(d)
     expect(f).toHaveLength(3)
-    expect(f[0].kind).toBe('map'); expect(f[2].kind).toBe('map'); expect(f[1].id).toMatch(/^q/)
+    for (const x of f) expect(x.kind).toBe('map')
     const daily = FILMS.dailyForDay(d)
     expect(daily.map((x) => x.id)).toEqual(f.map((x) => x.id))
     for (const x of daily) { expect(FQ.byId(x.id)).toBeTruthy(); expect(x.ref).toMatch(/^\d{1,3}:\d{1,3}(-\d{1,3})?$/); expect(x.link).toMatch(/^\/en\/quran\/\d+$/) }
     expect(FQ.forDay('bad')).toEqual([])
   })
-  it('xəritə kəsikləri hamısı bir dəfə çıxmadan təkrarlanmır; bir gündə eyni hekayə yoxdur; ayə filmi 15 gündə hamısı', () => {
+  it('xəritə kəsikləri hamısı bir dəfə çıxmadan təkrarlanmır; bir gündə eyni hekayə yoxdur', () => {
     const live = SQ.live().map((c) => c.id), n = live.length, seq = []
-    for (let i = 0; i < n; i++) { const f = FQ.forDay(dayOf(i)); seq.push(f[0].id, f[2].id); expect(f[0].story).not.toBe(f[2].story) }
+    for (let i = 0; i < n; i++) { const f = FQ.forDay(dayOf(i)); seq.push(...f.map((x) => x.id)); expect(new Set(f.map((x) => x.story)).size).toBe(3) }
     const firstN = seq.slice(0, n)
     expect(new Set(firstN).size).toBe(n)
-    const ay = Array.from({ length: FQ.QUEUE.length }, (_, i) => FQ.forDay(dayOf(i))[1].id)
-    expect(new Set(ay).size).toBe(FQ.QUEUE.length)
+    for (const q of FQ.QUEUE) expect(FQ.byId(q.id)).toBeTruthy()   // 3D ayə filmləri byId ilə əlçatandır
   })
   it('deterministikdir', () => {
     expect(FQ.forDay('2027-03-05').map((x) => x.id)).toEqual(FQ.forDay('2027-03-05').map((x) => x.id))

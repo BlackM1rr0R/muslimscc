@@ -55,14 +55,24 @@ const byId = (id) => QUEUE.find((f) => f.id === id) || (MAPS.byId(id) ? MAPS.que
  *  • 3D ayə filmi: hər gün növbəti 1-i (15 gündə hamısı).
  * Rotasiyada xəritə kəsiyi yoxdursa (hamısı hold) — köhnə davranış: 3 ayə filmi.
  */
+// 3D ayə Short-ları (QUEUE) — sahib daha real görünüş istədi (2026-12-30); hazır olana qədər rotasiyada deyil (byId işləyir).
+const AYAH_SHORTS = false
 function forDay(day) {
   if (!DAY_RE.test(String(day || ''))) return []
   const epoch = Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000)
   const mod = (a, n) => ((a % n) + n) % n
   const maps = MAPS.live().map(MAPS.queueItem).filter(Boolean)
   if (!maps.length) { const n = QUEUE.length, i0 = mod(epoch * 3, n); return [0, 1, 2].map((k) => QUEUE[(i0 + k) % n]) }
-  const m = (k) => maps[mod(epoch * 2 + k, maps.length)]
-  return [m(0), QUEUE[mod(epoch, QUEUE.length)], m(1)]
+  if (AYAH_SHORTS) { const m = (k) => maps[mod(epoch * 2 + k, maps.length)]; return [m(0), QUEUE[mod(epoch, QUEUE.length)], m(1)] }
+  // Sahib (2026-12-30): xəritə Short-ları "super" — hər gün 3 xəritə; ardıcıl üçlük (3 ilə n qarşılıqlı sadədirsə hamısı təkrardan əvvəl çıxır),
+  // eyni günün iki filmi eyni hekayədən olmasın
+  const out = [], used = new Set()
+  for (let k = 0; out.length < 3 && k < maps.length; k++) {
+    const c = maps[mod(epoch * 3 + k, maps.length)]
+    if (used.has(c.story || c.id)) continue
+    used.add(c.story || c.id); out.push(c)
+  }
+  return out
 }
 
 module.exports = { QUEUE, forDay, byId, tafsirApi }
