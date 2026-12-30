@@ -214,7 +214,7 @@ export const normText = (h) => String(h ?? '')
   .replace(/\s+/g, ' ').trim()
 
 /** YALNIZ diktor (TTS) üçün: ﷺ işarəsi səssiz, ` [ ] silinir, yapışıq durğudan sonra boşluq. Ekrandakı mətn DƏYİŞMİR. */
-export const ttsText = (l) => String(l).replace(/\(?\s*ﷺ\s*\)?/g, ' ').replace(/[`[\]"“”]/g, '').replace(/([a-z])([.,;:])([A-Za-z])/g, '$1$2 $3').replace(/\s+/g, ' ').trim()
+export const ttsText = (l) => String(l).replace(/\(?\s*ﷺ\s*\)?/g, ' ').replace(/[`[\]()"“”]/g, '').replace(/([a-z])([.,;:])([A-Za-z])/g, '$1$2 $3').replace(/\s+/g, ' ').trim()
 
 export const LONG_GAP = 0.34, LONG_SECTION_GAP = 1.1   // diktor faylında sətirlər / bölmələr arası sükut (san) — voice.mjs ilə eyni
 
@@ -228,6 +228,7 @@ export async function devEntry(id) {
 /** Uzun film elementi: dev fiksturu və ya server/longfilm-queue.js (hold olsa da id ilə tapılır — render yoxlaması üçün) */
 export async function longEntry(id) {
   const d = await devEntry(id); if (d) return d
+  if (isMapShort(id)) { const e = (await import('../../server/shortmap-queue.js')).default.entry(id); if (!e) throw new Error(`xəritə kəsiyi yoxdur: ${id}`); return e }
   const lq = (await import('../../server/longfilm-queue.js')).default
   const e = lq.byId(id)
   if (!e) throw new Error(`uzun film növbədə yoxdur: ${id}`)
@@ -237,8 +238,27 @@ export async function longEntry(id) {
 export const longSections = (e) => [
   ...e.items.map((it, i) => ({ name: 'tafsir', item: i, ref: it.tafsir.ref, lines: it.tafsir.lines })),
   ...(e.hadith ? [{ name: 'hadith', item: -1, ref: e.hadith.ref, lines: e.hadith.lines }] : []),
-]
+].filter((x) => x.lines.length)
 const refOfItem = (it) => `${it.s}:${it.ayahs[0]}${it.ayahs.length > 1 ? '-' + it.ayahs.at(-1) : ''}`
+
+/**
+ * Kəsikdə oxunan sətir k → hekayə beat-i beats[k] (artan). Oxunmayan beat-lər qonşu oxunan sətirlər arasındakı boşluğa bərabər
+ * paylanır (ilk oxunandan əvvəlkilər tilavət vaxtına [audio, ilk sətir − 0.4], sonuncudan sonrakılar [son sətir, outro]) — xəritə
+ * vəziyyəti hər oxunan sətrin əvvəlində uzun filmdəki kimi olur.
+ */
+export function beatTimes(beats, n, lineAt, lineEnd, audio, outro) {
+  const at = new Array(n).fill(null), end = new Array(n).fill(null)
+  beats.forEach((b, k) => { at[b] = lineAt[k]; end[b] = lineEnd[k] })
+  for (let b = 0; b < n; b++) {
+    if (at[b] != null) continue
+    let pb = b - 1; while (pb >= 0 && !beats.includes(pb)) pb--
+    let nb = b + 1; while (nb < n && !beats.includes(nb)) nb++
+    const lo = pb >= 0 ? end[pb] : audio, hi = nb < n ? at[nb] - (pb >= 0 ? 0 : 0.4) : outro
+    const m = nb - pb - 1, j = b - pb - 1, w = Math.max(0, hi - lo) / m
+    at[b] = +(lo + j * w).toFixed(2); end[b] = +(lo + (j + 1) * w).toFixed(2)
+  }
+  return { at, end }
+}
 
 export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
   if (lang !== 'en') throw new Error('hələlik yalnız en')
@@ -260,7 +280,7 @@ export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
       parts.push({ url: `https://verses.quran.com/Alafasy/mp3/${pad3(it.s)}${pad3(a)}.mp3`, at: +off.toFixed(3) })
       off = to + gap
     }
-    verify.push({ type: 'tafsir', api: it.tafsir.api, lines: it.tafsir.lines, norm: true })
+    if (it.tafsir.lines.length) verify.push({ type: 'tafsir', api: it.tafsir.api, lines: it.tafsir.lines, norm: true })
     const m = meta[String(it.s - 1)]
     items.push({ s: it.s, ayahs: it.ayahs, theme: it.theme || e.theme || 'desert', ref: `Quran ${refOfItem(it)}`, surah: m.en, tafsir: it.tafsir, phrases, parts, cards, recLen: off - gap })
   }
@@ -280,17 +300,20 @@ export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
       return { from, to, starts }
     })
   }
-  const credit = ['Translation: Saheeh International', 'Recitation: Mishary Rashid Alafasy', 'Tafsir Ibn Kathir (Abridged), excerpts', ...(e.hadith ? [`Hadith: ${e.hadith.ref} (English)`] : []), 'Narration: synthetic voice']
+  const hasTafsir = e.items.some((it) => it.tafsir.lines.length)
+  const credit = ['Translation: Saheeh International', 'Recitation: Mishary Rashid Alafasy', ...(hasTafsir ? ['Tafsir Ibn Kathir (Abridged), excerpts'] : []), ...(e.hadith ? [`Hadith: ${e.hadith.ref} (English)`] : []), 'Narration: synthetic voice']
+  // Şaquli xəritə kəsiyi (server/shortmap-queue.js): yan-fayl üçün diktorun BÜTÜN sətirləri (təfsir + hədis) və mənbələri
+  const shortTafsir = e.short ? { ref: [...(hasTafsir ? [items[0].tafsir.ref] : []), ...(e.hadith ? [e.hadith.ref] : [])].join(' · '), lines: allLines } : null
   return {
     long: true, type, fps: 30, scene: type === 'collection' ? 'collection-film.js' : 'map-film.js', theme: items[0].theme,
     title: e.title, head: e.title, link: e.link || `/${lang}/quran/${items[0].s}`, mapData: map,
-    plateSub: map?.plate?.sub || items.map((x) => x.ref).join(' · '),
+    plateSub: (!e.short && map?.plate?.sub) || items.map((x) => x.ref).join(' · '), short: Boolean(e.short),
     verse: { ref: items[0].ref }, items, hadith: e.hadith ? { ref: e.hadith.ref, lines: e.hadith.lines } : null,
-    tafsir: { ref: items.length === 1 ? items[0].tafsir.ref : 'Tafsir Ibn Kathir (Abridged), excerpts', lines: items.flatMap((x) => x.tafsir.lines) },
+    tafsir: shortTafsir || { ref: items.length === 1 ? items[0].tafsir.ref : 'Tafsir Ibn Kathir (Abridged), excerpts', lines: items.flatMap((x) => x.tafsir.lines) },
     verify, brand: 'muslims.cc', url: `muslims.cc${e.link || `/${lang}/quran/${items[0].s}`}`, credit,
     plan() {
       // Mütləq zaman xətti: lövhə → hər element (tilavət → kartlar → diktor) → hədis → son kadr
-      const title = 4.2; let t = title, li = 0
+      const title = e.short ? 3.2 : 4.2; let t = title, li = 0   // Short: qısa giriş (ilk saniyələr həlledicidir)
       const chunks = [], sections = [], lineAt = [], lineEnd = [], rec = [], voice = [], itemsT = []
       const narrate = (sec, start, item) => {
         const first = li, L = sec.lines.length, base = vlines[first].from
@@ -313,14 +336,18 @@ export async function longFilm(e, lang = 'en', { gap = 0.6, map = null } = {}) {
         let c = +(verseEnd + 0.5).toFixed(2)
         it.cardsT = it.cards.map((cd) => { const d = Math.min(10, Math.max(3.6, cd.words.length * 0.3 + 1.2)); const r = { words: cd.words, ref: `Quran ${it.s}:${cd.a} · Saheeh International`, from: c, to: +(c + d).toFixed(2) }; c = +(c + d + 0.25).toFixed(2); return r })
         sections.push({ name: 'verse', ref: it.ref, from: +(audio - 0.3).toFixed(2), to: +(c - 0.1).toFixed(2) })
-        const narr = +(c + 0.35).toFixed(2), end = narrate(secs[i], narr, i)
+        const sec = secs.find((x) => x.name === 'tafsir' && x.item === i)
+        const narr = +(c + 0.35).toFixed(2), end = sec ? narrate(sec, narr, i) : c
         t = +(end + 0.9).toFixed(2)
         itemsT.push({ theme: it.theme, from, audio, verseEnd, narr, to: t })
       })
-      if (e.hadith) { const end = narrate(secs.at(-1), +(t + 0.3).toFixed(2), -1); t = +(end + 0.6).toFixed(2) }
+      const hsec = secs.find((x) => x.name === 'hadith')
+      if (hsec) { const end = narrate(hsec, +(t + 0.3).toFixed(2), -1); t = +(end + 0.6).toFixed(2) }
       const outro = +(t + 0.6).toFixed(2)
+      // Kəsik: xəritə beat-ləri hekayənin BÜTÜN sətirlərinə görədir → oxunan sətirlər öz beat-inə, oxunmayanlar ara boşluqlara sıxılır
+      if (e.beats) { const r = beatTimes(e.beats, map?.beats?.length || Math.max(...e.beats) + 1, lineAt, lineEnd, itemsT[0].audio, outro); lineAt.splice(0, lineAt.length, ...r.at); lineEnd.splice(0, lineEnd.length, ...r.end) }
       this.chunks = chunks; this.sections = sections; this.audioEvents = { rec, voice }
-      this.time = { title, outro, total: +(outro + 5).toFixed(2), lineAt, lineEnd, items: itemsT, voice: items.length ? itemsT[0].narr : title, audio: itemsT[0].audio, verseEnd: itemsT[0].verseEnd, trans: itemsT[0].verseEnd + 0.5 }
+      this.time = { title, outro, total: +(outro + (e.short ? 4 : 5)).toFixed(2), lineAt, lineEnd, items: itemsT, voice: items.length ? itemsT[0].narr : title, audio: itemsT[0].audio, verseEnd: itemsT[0].verseEnd, trans: itemsT[0].verseEnd + 0.5 }
     },
   }
 }
@@ -373,4 +400,13 @@ export function longSidecar(film, id, day = null) {
     link: film.link, durationS: Math.round(film.time.total), audio: 'alafasy',
     ...(longChapters(film) ? { chapters: longChapters(film) } : {}),
   }
+}
+
+// ── Şaquli XƏRİTƏ Short (9:16, ≤ 90 s): server/shortmap-queue.js kəsiyi → longFilm (eyni yoxlama / səs / xəritə), portret kadr ──
+export const SHORT_MAX_SEC = 90
+export const isMapShort = (id) => /^s-[a-z0-9-]+$/.test(String(id || ''))
+export async function mapShortFilm(id, lang = 'en', { map = null } = {}) {
+  const e = await longEntry(id)
+  const film = await longFilm(e, lang, { map })
+  return Object.assign(film, { portrait: true, story: e.story })
 }

@@ -13,7 +13,7 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
-import { SEERAH_FILMS, fromQueue, rfetch, sidecar, longEntry, longFilm, longSidecar, normText } from './films.mjs'
+import { SEERAH_FILMS, fromQueue, rfetch, sidecar, longEntry, longFilm, longSidecar, normText, isMapShort, mapShortFilm, SHORT_MAX_SEC } from './films.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]) }
@@ -25,9 +25,12 @@ const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await rfet
 // --long: günlük UZUN film (server/longfilm-queue.js; 16:9) — hekayə: map-film.js (+ maps/<id>.js), kolleksiya: collection-film.js
 //   Rejimlər (yalnız --long): --print-plan (JSON: müddət, kadr, seqmentlər) · --from-frame A --to-frame B (yalnız video, seqment)
 //   · --audio-only (tam səs, m4a) · heç biri — tam film (video + səs).
-const _id = arg('id', 'badr'), LONG = arg('long', false) === true || arg('long', false) === 'true'
+// --id s-<hekayə>[-b]: ŞAQULİ XƏRİTƏ Short (server/shortmap-queue.js; 1080×1920, ≤ 90 s) — uzun filmin mühərriki (səs / seqment / yoxlama), portret kadr.
+//   Uzun film rejimləri (--print-plan, --from-frame/--to-frame, --audio-only) burada da işləyir; yan-fayl günlük film formatındadır.
+const _id = arg('id', 'badr'), SHORTMAP = isMapShort(_id), LONG = SHORTMAP || arg('long', false) === true || arg('long', false) === 'true'
 const mapOf = async (id) => { const f = path.join(HERE, 'maps', `${id}.js`); return fs.existsSync(f) ? (await import(pathToFileURL(f).href)).default : null }
-const film = LONG ? await longFilm(await longEntry(_id), lang, { map: await mapOf(_id) }) : await (SEERAH_FILMS[_id] || ((l) => fromQueue(_id, l)))(lang)
+const film = SHORTMAP ? await mapShortFilm(_id, lang, { map: await mapOf(_id.replace(/^s-/, '').replace(/-b$/, '')) })
+  : LONG ? await longFilm(await longEntry(_id), lang, { map: await mapOf(_id) }) : await (SEERAH_FILMS[_id] || ((l) => fromQueue(_id, l)))(lang)
 if (arg('theme') && film.theme) film.theme = arg('theme') // önizləmə üçün mövzunu dəyişdir (yalnız universal ayə filmi)
 // Relyef yalnız xəritəli filmdə (Badr); universal ayə filmində film.dem yoxdur
 if (film.dem) for (const d of [film.dem]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))
@@ -59,21 +62,23 @@ if (film.verify) {
 }
 const voice = path.join(HERE, 'voice', `${arg('id', 'badr')}-${lang}.mp3`)
 film.plan()
+// Instagram Reels ≤ 90 s (server: durationMs > 90e3 → atlanır). Ayə HEÇ VAXT kəsilmir — uzun kəsik render olunmur (çıxış kodu 3; CI xəbərdarlıq yazır).
+if (SHORTMAP && film.time.total > SHORT_MAX_SEC && !arg('allow-long')) { console.error(`::warning::${_id}: ${film.time.total.toFixed(1)} s > ${SHORT_MAX_SEC} s — kəsik rotasiyadan çıxarılmalıdır (server/shortmap-queue.js TOO_LONG)`); process.exit(3) }
 if (LONG && arg('print-plan')) {
   // Seqment planı (CI matrix job-u < 50 dəq): xəritə (2D) ≤ 8 seqment ~28 s; kolleksiya (3D, CI CPU-da ~2 s/kadr) ≤ 20 seqment ~20 s
   const COL = film.type === 'collection', frames = Math.round(film.time.total * FPS), segSec = +arg('seg-sec', COL ? 20 : 28)
   const per = Math.max(Math.ceil(segSec * FPS), Math.ceil(frames / +arg('max-seg', COL ? 20 : 8))), segments = []
   for (let a = 0, i = 0; a < frames; a += per, i++) segments.push({ i, from: a, to: Math.min(frames, a + per) })
-  console.log(JSON.stringify({ id: _id, type: film.type, total: film.time.total, frames, segments }))
+  console.log(JSON.stringify({ id: _id, type: SHORTMAP ? 'shortmap' : film.type, total: film.time.total, frames, segments }))
   process.exit()
 }
 // Paylaşım yan-faylı (sidecar): mətn YUXARIDA nəşrlə yoxlandıqdan sonra, yalnız təsdiqlənmiş mətnlərlə qurulur.
 // --day verilirsə sidecar-a yazılır (server fayl adından da gün bilir; bu çarpaz yoxlamadır).
 if (arg('sidecar')) {
   const day = arg('day'); const d = typeof day === 'string' ? day : null
-  fs.writeFileSync(path.resolve(String(arg('sidecar'))), JSON.stringify((LONG ? longSidecar : sidecar)(film, String(arg('id', 'badr')), d), null, 1) + '\n')
+  fs.writeFileSync(path.resolve(String(arg('sidecar'))), JSON.stringify((LONG && !SHORTMAP ? longSidecar : sidecar)(film, String(arg('id', 'badr')), d), null, 1) + '\n')
 }
-Object.assign(film, wide || LONG ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
+Object.assign(film, SHORTMAP ? { W: 1080, H: 1920 } : wide || LONG ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
 
 // ── Uzun filmin səsi: tilavət hissələri (mütləq anlarda) + diktor faylının hissələri (atrim → adelay), musiqi / fon səsi YOX ──
 async function longAudio(file) {
@@ -89,7 +94,7 @@ async function longAudio(file) {
 if (LONG && arg('audio-only')) { await longAudio(out); console.log(`✓ səs ${out} — ${film.time.total.toFixed(1)} s`); process.exit() }
 
 // Səhnə faylı filmə görə dəyişir: Badr → film.js, universal ayə → ayah-scene.js (film.scene)
-const files = { '/': 'film.html', '/film.js': film.scene || 'film.js', '/text.js': 'long-text.js', '/themes3d.js': 'themes3d.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
+const files = { '/': 'film.html', '/film.js': film.scene || 'film.js', '/text.js': 'long-text.js', '/themes3d.js': 'themes3d.js', '/fx.js': 'fx2d.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
 // node_modules worktree-də olmaya bilər: yuxarı qovluqlarda three/-i axtar (Badr də daxil hər film üçün)
 const nmRoot = (() => { let d = ROOT; for (let i = 0; i < 6; i++) { if (fs.existsSync(path.join(d, 'node_modules', 'three'))) return d; const up = path.dirname(d); if (up === d) break; d = up } return ROOT })()
 const srv = http.createServer((q, r) => {
@@ -99,7 +104,8 @@ const srv = http.createServer((q, r) => {
   fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[path.extname(f)] || 'application/octet-stream' }); r.end(b) })
 }).listen(0, '127.0.0.1')
 await new Promise((r) => srv.once('listening', r))
-const browser = await chromium.launch({ args: process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+// FILM_SWIFTSHADER=1 — CI kimi CPU (swiftshader) ilə çək: yerli ölçü → CI müddətinin təxmini
+const browser = await chromium.launch({ args: process.platform === 'win32' && process.env.FILM_SWIFTSHADER !== '1' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const open = async () => { const p = await browser.newPage(); p.on('pageerror', (e) => console.error('səhifə:', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.error('səhifə:', m.text()) }); await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => window.ready, null, { timeout: 90000 }); return p }
 const shot = async (p, t) => Buffer.from((await p.evaluate((x) => window.draw(x), t)).split(',')[1], 'base64')
 
@@ -113,7 +119,7 @@ if (LONG) {
   const frames = Math.round(film.time.total * FPS), A = Math.max(0, +arg('from-frame', 0)), B = Math.min(frames, +arg('to-frame', frames)), N = +arg('pages', 3)
   const pages = await Promise.all(Array.from({ length: N }, open)), seg = arg('from-frame') != null && arg('from-frame') !== false
   // Bitrate tavanı filmin uzunluğuna görə: bütöv fayl ≤ ~88 MB qalsın (server/ci-gate həddi 100 MB; səs ~160 kb/s)
-  const vk = Math.max(1200, Math.min(3600, Math.floor(88e6 * 8 / film.time.total / 1000) - 180)), maxrate = String(arg('maxrate', vk + 'k'))
+  const cap = SHORTMAP ? 14.2e6 : 88e6, vk = Math.max(SHORTMAP ? 600 : 1200, Math.min(SHORTMAP ? 4000 : 3600, Math.floor(cap * 8 / film.time.total / 1000) - 180)), maxrate = String(arg('maxrate', vk + 'k'))
   const vtmp = seg ? `${out}.part.mp4` : path.join(work, `long-${_id}-video.mp4`)
   const venc = spawn(ff, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', String(arg('crf', '21')), '-maxrate', maxrate, '-bufsize', (parseInt(maxrate) * 2) + 'k',
@@ -134,10 +140,12 @@ if (LONG) {
 const remux = arg('remux', false) // yalnız səsi təzələ: hazır videonun şəkli olduğu kimi qalır
 const total = remux ? 0 : Math.round(film.time.total * FPS), N = +arg('pages', 3), pages = await Promise.all(Array.from({ length: remux ? 0 : N }, open)), T = film.time
 const tmp = `${out}.part.mp4`
+// Bitrate tavanı: Short faylı ≤ ~14 MB qalsın (instagramReel REEL_MAX_BYTES 15 MB; yağış / zərrə qatları sıxılmanı çətinləşdirir)
+const vmax = Math.max(900, Math.min(6000, Math.floor(14.2e6 * 8 / Math.max(1, T.total) / 1000) - 180))
 const enc = spawn(ff, ['-y', '-loglevel', 'error', ...(remux ? ['-i', out] : ['-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0']), '-i', mp3,
   // yalnız tilavət və diktor: fon səsi, musiqi, effekt yoxdur
   '-i', voice, '-filter_complex', `[1:a]aresample=48000,adelay=${Math.round(T.audio * 1000)}:all=1,volume=1.25,aformat=channel_layouts=mono[r];[2:a]aresample=48000,adelay=${Math.round(T.voice * 1000)}:all=1,aformat=channel_layouts=mono[n];[r][n]amix=inputs=2:duration=longest:normalize=0,apad=whole_dur=${T.total},alimiter=limit=0.95,pan=stereo|c0=c0|c1=c0[a]`,
-  '-map', '0:v', '-map', '[a]', ...(remux ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', String(arg('crf', '19')), '-pix_fmt', 'yuv420p']), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', String(T.total), tmp], { stdio: ['pipe', 'inherit', 'inherit'] })
+  '-map', '0:v', '-map', '[a]', ...(remux ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', String(arg('crf', '19')), '-maxrate', vmax + 'k', '-bufsize', vmax * 2 + 'k', '-pix_fmt', 'yuv420p']), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', String(T.total), tmp], { stdio: ['pipe', 'inherit', 'inherit'] })
 const ended = new Promise((r) => enc.once('close', r)), t0 = Date.now()
 for (let f = 0; f < total; f += N) {
   const bufs = await Promise.all(pages.map((p, i) => (f + i < total ? shot(p, (f + i) / FPS) : null)))

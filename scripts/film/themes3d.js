@@ -91,8 +91,9 @@ export function createWorld(THREE, THEME, S, { W, H, V, renderer }) {
     [S.total + 0.1, (k) => [at3(C, lerp(-3, 2, ss(0, 1, k)), lowY + lerp(3, 7, ss(0, 1, k)), lerp(6, 18, ss(0, 1, k))), at3(C, 0, lowY + horizon + 2, -46)], [52, 58]],
   ].map((x, i, all) => [i ? all[i - 1][0] : 0, ...x])
 
+  const LAPSE = 3 // buludların time-lapse sürəti (canlı səma)
   function applyLight(dawn, dir, t, cfg) {
-    sky.material.uniforms.dawn.value = dawn; sky.material.uniforms.sun.value.copy(dir); sky.material.uniforms.tt.value = t; sky.material.uniforms.ct.value = t * cfg.cloud
+    sky.material.uniforms.dawn.value = dawn; sky.material.uniforms.sun.value.copy(dir); sky.material.uniforms.tt.value = t; sky.material.uniforms.ct.value = t * cfg.cloud * LAPSE
     sun.position.copy(dir).multiplyScalar(180); sun.intensity = lerp(cfg.sun0, cfg.sun1, dawn); sun.color.set(cfg.sunColD).lerp(new THREE.Color(cfg.sunColB), dawn)
     hemi.intensity = lerp(cfg.hemi0, cfg.hemi1, dawn); hemi.color.set(cfg.hemiD).lerp(new THREE.Color(cfg.hemiB), dawn)
     scene.fog.color.set(cfg.fogD).lerp(new THREE.Color(cfg.fogB), dawn); scene.fog.density = cfg.fogDen
@@ -173,12 +174,15 @@ export function createWorld(THREE, THEME, S, { W, H, V, renderer }) {
       // Bitki siluetləri (abstrakt billboard; CANLI VARLIQ YOX — yalnız yarpaq/kol formaları)
       const FO = 260, foliage = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.4, 3.2), new THREE.MeshBasicMaterial({ map: leafTex, transparent: true, color: 0x24341c, depthWrite: false, opacity: 0.92, fog: true }), FO)
       foliage.frustumCulled = false; scene.add(foliage); const o3 = new THREE.Object3D()
-      for (let i = 0; i < FO; i++) { const x = (rnd() - 0.5) * 120, z = -rnd() * 90 - 4, sc = 0.7 + rnd() * 1.8; o3.position.set(x, gy(x, z) + 1.5 * sc, z); o3.scale.set(sc, sc * (0.8 + rnd() * 0.5), sc); o3.updateMatrix(); foliage.setMatrixAt(i, o3.matrix) }
+      foliage.geometry.translate(0, 1.6, 0) // pivot dibdə — külək yelləməsi gövdədən
+      const FB = []; for (let i = 0; i < FO; i++) { const x = (rnd() - 0.5) * 120, z = -rnd() * 90 - 4, sc = 0.7 + rnd() * 1.8; FB.push([x, gy(x, z) - 0.1 * sc, z, sc, sc * (0.8 + rnd() * 0.5), rnd() * 6.283]) }
+      const sway = (t) => { for (let i = 0; i < FO; i++) { const [x, y, z, sc, sy, ph] = FB[i], gust = 0.5 + 0.5 * Math.sin(t * 0.35 + x * 0.02); o3.position.set(x, y, z); o3.rotation.set(0, 0, (Math.sin(t * 1.6 + ph) * 0.05 + Math.sin(t * 2.7 + ph * 2) * 0.02) * (0.6 + gust)); o3.scale.set(sc, sy, sc); o3.updateMatrix(); foliage.setMatrixAt(i, o3.matrix) } foliage.instanceMatrix.needsUpdate = true }
+      sway(0)
       const fall = pts(520, 0.7, 0xfff0c0, 0), fallA = Array.from({ length: 520 }, () => [rnd(), rnd(), rnd(), rnd()])
       const cfg = { ...DEF, cloud: 0.012, hemi1: 1.35, hemiB: 0xcfe0b0, fogB: 0xd8e0a0, fogDen: 0.013, sun1: 3.0, sunColB: 0xffe6b0 }
       return { shots: terrainShots(), shadows: true, cfg,
         light: (t) => ({ dawn: 0.93 + 0.04 * Math.sin(t * 0.1), dir: new THREE.Vector3(0.26, lerp(0.34, 0.42, ss(0, 12, t)), -0.9).normalize() }),
-        update(t) { foliage.material.color.setHex(0x24341c); const fp = fall.geometry.attributes.position; fallA.forEach(([x, y, z, r], i) => { const X = cam.position.x + (wr(x + t * 0.01) - 0.5) * 70, Z = cam.position.z + (wr(z) - 0.5) * 70 - 12, Y = cam.position.y + 10 - wr(y + t * (0.04 + r * 0.03)) * 26; fp.array.set([X, Y, Z], i * 3) }); fp.needsUpdate = true; fall.material.opacity = 0.55 }
+        update(t) { foliage.material.color.setHex(0x24341c); sway(t); const fp = fall.geometry.attributes.position; fallA.forEach(([x, y, z, r], i) => { const X = cam.position.x + (wr(x + t * 0.01) - 0.5) * 70, Z = cam.position.z + (wr(z) - 0.5) * 70 - 12, Y = cam.position.y + 10 - wr(y + t * (0.04 + r * 0.03)) * 26; fp.array.set([X, Y, Z], i * 3) }); fp.needsUpdate = true; fall.material.opacity = 0.55 }
       }
     },
     cosmos() {
@@ -198,7 +202,7 @@ export function createWorld(THREE, THEME, S, { W, H, V, renderer }) {
         [S.total + 0.1, (k) => [at3(C, lerp(-2, 1, ss(0, 1, k)), 2.5, lerp(4, 9, ss(0, 1, k))), at3(C, 2, 3, -44)], [58, 64]],
       ].map((x, i, all) => [i ? all[i - 1][0] : 0, ...x]), shadows: false, cfg,
         light: () => ({ dawn: 0.0, dir: new THREE.Vector3(0.2, 0.1, -1).normalize() }),
-        update(t) { grp.rotation.y = t * 0.012; grp.rotation.x = Math.sin(t * 0.03) * 0.05 }
+        update(t) { grp.rotation.y = t * 0.028; grp.rotation.x = Math.sin(t * 0.05) * 0.07 }
       }
     },
   }
@@ -217,5 +221,5 @@ export function createWorld(THREE, THEME, S, { W, H, V, renderer }) {
   }
 
   const dispose = () => scene.traverse((o) => { o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : m ? [m] : []).forEach((x) => { x.map?.dispose?.(); x.dispose?.() }) })
-  return { shots: TH.shots, world, dispose }
+  return { shots: TH.shots, world, dispose, cam, light: TH.light, theme: THEME }
 }

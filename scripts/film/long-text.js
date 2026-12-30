@@ -5,7 +5,8 @@ const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 
 const lerp = (a, b, t) => a + (b - a) * t
 const h2 = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v) }
 export function makeText(g, F, W, H) {
-  const S = F.time, u = H / 1080, GOLD = '#ffd27a'
+  const S = F.time, u = Math.min(W, H) / 1080, GOLD = '#ffd27a', P = H > W   // P — 9:16 Short (xəritə kəsiyi)
+  const CAP = P ? 0.8 : 0.865, REF = P ? 0.7 : 0.765, BAND = P ? 0.6 : 0.64   // diktor altyazısı / mənbə / tünd zolaq (ekran payı)
   const wrapTo = (words, max) => { const lines = [[]]; for (const w of words) { const l = lines.at(-1); if (l.length && g.measureText([...l, w].join(' ')).width > max) lines.push([w]); else l.push(w) } return lines }
   const wrap = (words, max) => { let best = wrapTo(words, max); const n = best.length; for (let m = max * 0.96; n > 1 && m > max * 0.4; m *= 0.96) { const l = wrapTo(words, m); if (l.length > n) break; best = l } return best }
   const fit = (words, { font, max, maxH, lh, start, min, rtl = false }) => { for (let size = start; size > min; size -= 2) { g.save(); g.font = size + 'px ' + font; g.letterSpacing = rtl ? '0px' : (-size * 0.022) + 'px'; const n = wrap(words, max).length; g.restore(); if (n * size * lh <= maxH) return size } return min }
@@ -38,7 +39,7 @@ export function makeText(g, F, W, H) {
   // Başlıq lövhəsi: perqament + mis çərçivə (öz dizaynımız) — ad + alt sətir (il / ayələr)
   function plate(t) {
     const a = ss(0.15, 0.9, t) * (1 - ss(S.title - 0.7, S.title + 0.1, t)); if (a <= 0) return
-    const z = 0.965 + 0.035 * ss(0, S.title, t), pw = 1180 * u, ph = 310 * u
+    const z = 0.965 + 0.035 * ss(0, S.title, t), pw = Math.min(1180 * u, W * 0.92), ph = (P ? 360 : 310) * u
     g.save(); g.globalAlpha = a; g.translate(W / 2, H * 0.46); g.scale(z, z)
     g.shadowColor = 'rgba(20,10,0,.6)'; g.shadowBlur = 54 * u; g.shadowOffsetY = 18 * u
     const pg = g.createLinearGradient(0, -ph / 2, 0, ph / 2); pg.addColorStop(0, '#f2e6c6'); pg.addColorStop(0.5, '#e7d5a9'); pg.addColorStop(1, '#d4bc8a')
@@ -51,10 +52,14 @@ export function makeText(g, F, W, H) {
     g.textAlign = 'center'; g.textBaseline = 'middle'
     const name = String(F.title).split(' — ')[0]
     let fs = 78; g.font = `${fs * u}px AB`; while (g.measureText(name).width > pw * 0.86 && fs > 40) { fs -= 2; g.font = `${fs * u}px AB` }
-    g.fillStyle = '#3a2410'; g.fillText(name, 0, -24 * u)
-    g.fillStyle = br; g.fillRect(-150 * u, 30 * u, 300 * u, 2 * u)
+    if (P && g.measureText(name).width > pw * 0.86) { // 9:16: uzun ad iki sətirə
+      const ws = name.split(' '), cut = Math.ceil(ws.length / 2); fs = 70; g.font = `${fs * u}px AB`
+      const l1 = ws.slice(0, cut).join(' '), l2 = ws.slice(cut).join(' '); while (Math.max(g.measureText(l1).width, g.measureText(l2).width) > pw * 0.86 && fs > 40) { fs -= 2; g.font = `${fs * u}px AB` }
+      g.fillStyle = '#3a2410'; g.fillText(l1, 0, -62 * u); g.fillText(l2, 0, (-62 + fs * 1.08) * u)
+    } else { g.fillStyle = '#3a2410'; g.fillText(name, 0, -24 * u) }
+    g.fillStyle = br; g.fillRect(-150 * u, (P ? 58 : 30) * u, 300 * u, 2 * u)
     let ss2 = 29; const sub = String(F.plateSub || '').toUpperCase(); g.font = `${ss2 * u}px MS`; g.letterSpacing = 3 * u + 'px'; while (g.measureText(sub).width > pw * 0.86 && ss2 > 16) { ss2 -= 1; g.font = `${ss2 * u}px MS` }
-    g.fillStyle = '#6a4a22'; g.fillText(sub, 0, 74 * u)
+    g.fillStyle = '#6a4a22'; g.fillText(sub, 0, (P ? 104 : 74) * u)
     g.restore()
   }
   /** Bütün mətn qatı (pərdə daxil). scrimColor — ayə zamanı səhnənin üstünə tünd pərdə. */
@@ -81,10 +86,11 @@ export function makeText(g, F, W, H) {
     const nsec = F.sections.find((s) => s.name !== 'verse' && t >= s.from && t < s.to)
     if (nsec) {
       const op = ss(nsec.from, nsec.from + 0.4, t) * (1 - ss(nsec.to - 0.4, nsec.to, t))
-      const r = g.createLinearGradient(0, H * 0.64, 0, H); r.addColorStop(0, 'rgba(12,8,4,0)'); r.addColorStop(1, `rgba(12,8,4,${0.82 * op})`); g.fillStyle = r; g.fillRect(0, H * 0.64, W, H * 0.36)
-      line(nsec.ref, { y: H * 0.765, size: 25 * u, font: 'MS', color: GOLD, sp: 1.5 * u, op: op * 0.95 })
+      const r = g.createLinearGradient(0, H * BAND, 0, H); r.addColorStop(0, 'rgba(12,8,4,0)'); r.addColorStop(P ? 0.35 : 1, `rgba(12,8,4,${(P ? 0.7 : 0.82) * op})`); r.addColorStop(1, `rgba(12,8,4,${0.82 * op})`); g.fillStyle = r; g.fillRect(0, H * BAND, W, H * (1 - BAND))
+      line(nsec.ref, { y: H * REF, size: 25 * u, font: 'MS', color: GOLD, sp: 1.5 * u, op: op * 0.95 })
+      if (P) pill(String(F.title), W / 2, H * 0.075, op * (1 - ss(S.outro, S.outro + 0.5, t)))   // Short: hekayənin adı yuxarıda
     }
-    for (const c of F.chunks) if (t >= c.from - 0.1 && t < c.to) phrase(c.words, c.starts, c.end, t, { y: H * 0.865, size: u * 54, op: 1 - ss(c.to - 0.12, c.to, t), max: W * 0.8 })
+    for (const c of F.chunks) if (t >= c.from - 0.1 && t < c.to) phrase(c.words, c.starts, c.end, t, { y: H * CAP, size: u * (P ? 58 : 54), op: 1 - ss(c.to - 0.12, c.to, t), max: W * (P ? 0.86 : 0.8) })
     const end = ss(S.outro, S.outro + 0.5, t)
     const sec = F.sections.find((s) => t >= s.from && t < s.to)
     if (sec && sec.name === 'verse' && end < 1) pill(sec.ref, W / 2, H * 0.075, ss(sec.from, sec.from + 0.4, t) * (1 - ss(sec.to - 0.4, sec.to, t)) * (1 - end))

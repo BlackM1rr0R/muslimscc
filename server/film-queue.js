@@ -44,14 +44,25 @@ const QUEUE = [
 ]
 
 const DAY_RE = /^20\d\d-\d\d-\d\d$/
-const byId = (id) => QUEUE.find((f) => f.id === id) || null
+// Şaquli xəritə Shorts (server/shortmap-queue.js) — günün 3 slotundan 2-si. Eyni sidecar / fayl adı (<gün>-film-<id>),
+// ona görə server paylaşımı (instagram.js / youtube.js / tiktok.js) dəyişmir.
+const MAPS = require('./shortmap-queue')
+const byId = (id) => QUEUE.find((f) => f.id === id) || (MAPS.byId(id) ? MAPS.queueItem(MAPS.byId(id)) : null)
 
-// Deterministik gün rotasiyası: hər gün ardıcıl 3 film (növbə UTC günə görə fırlanır).
+/**
+ * Deterministik gün rotasiyası (UTC günü): [xəritə, ayə, xəritə].
+ *  • xəritə kəsikləri: hər gün sıradakı növbəti 2-si (k = gün×2, gün×2+1) → hamısı təkrardan əvvəl bir dəfə çıxır;
+ *  • 3D ayə filmi: hər gün növbəti 1-i (15 gündə hamısı).
+ * Rotasiyada xəritə kəsiyi yoxdursa (hamısı hold) — köhnə davranış: 3 ayə filmi.
+ */
 function forDay(day) {
   if (!DAY_RE.test(String(day || ''))) return []
   const epoch = Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000)
-  const n = QUEUE.length, i0 = (((epoch * 3) % n) + n) % n
-  return [0, 1, 2].map((k) => QUEUE[(i0 + k) % n])
+  const mod = (a, n) => ((a % n) + n) % n
+  const maps = MAPS.live().map(MAPS.queueItem).filter(Boolean)
+  if (!maps.length) { const n = QUEUE.length, i0 = mod(epoch * 3, n); return [0, 1, 2].map((k) => QUEUE[(i0 + k) % n]) }
+  const m = (k) => maps[mod(epoch * 2 + k, maps.length)]
+  return [m(0), QUEUE[mod(epoch, QUEUE.length)], m(1)]
 }
 
 module.exports = { QUEUE, forDay, byId, tafsirApi }

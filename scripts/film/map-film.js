@@ -21,7 +21,8 @@ let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return se
 const out = document.getElementById('out'); out.width = W; out.height = H
 const g = out.getContext('2d')
 await Promise.all(['AQ', 'AB', 'MI', 'MS'].map((f) => document.fonts.load(`40px ${f}`)))
-const u = H / 1080
+const u = Math.min(W, H) / 1080   // 16:9 → H/1080; 9:16 (Short) → W/1080 (etiket / bayraq ölçüsü ekran eninə görə)
+const PORTRAIT = H > W
 const TXT = makeText(g, F, W, H)
 
 // ── Xəritə məlumatı — yoxdursa mövzuya görə ümumi mənzərə (yalnız kamera gəzintisi, etiket yoxdur) ──
@@ -246,20 +247,52 @@ function drawWind(t) {
   }
 }
 
+// Portret (9:16) kadr: xoreoqrafiya 16:9 üçündür → kamera hərəkətdəki elementləri (dəstələr, ox ucları, nəbzlər) izləyir.
+// Fokus = görünən elementlərin ağırlıqlı mərkəzi, ±3 s pəncərədə hamarlanır (deterministik); zoom 16:9 açarından yumşaldılır.
+function focusAt(t) {
+  let sx = 0, sy = 0, sw = 0
+  for (const gr of GROUPS) { const k = at(gr.keys, t, ['x', 'y', 'a']); const a = k ? (k.a ?? 1) : 0; if (a > 0.05) { const w = a * Math.sqrt(gr.dots ?? 60); sx += k.x * w; sy += k.y * w; sw += w } }
+  for (const a of ARROWS) {
+    if (t < a.t0) continue; const op = a.t2 != null ? 1 - ss(a.t2, a.t2 + 0.8, t) : 1; if (op <= 0.05) continue
+    const k = ss(a.t0, a.t1, t), P = a.pts, i = Math.min(P.length - 1, Math.round(k * (P.length - 1))), w = op * 6 * (0.4 + 0.6 * (1 - ss(a.t1, a.t1 + 3, t)))
+    sx += P[i][0] * w; sy += P[i][1] * w; sw += w
+  }
+  for (const p of PULSES) { const d = t - p.t; if (d > -0.5 && d < 2.5) { sx += p.x * 4; sy += p.y * 4; sw += 4 } }
+  return sw > 0 ? { x: sx / sw, y: sy / sw, w: sw } : null
+}
+const FOCUS = new Map()
+function portraitAt(t, c) {
+  const key = Math.round(t * 10); if (FOCUS.has(key)) return FOCUS.get(key)
+  let fx = 0, fy = 0, fw = 0
+  for (let d = -3; d <= 3; d += 0.5) { const f = focusAt(t + d), k = Math.exp(-d * d / 4); if (f) { fx += f.x * k; fy += f.y * k; fw += k } }
+  // 16:9 açarı yaxın plandırsa (z böyük) mövzunu o özü çərçivələyir → ona etibar; geniş plandırsa (z ≈ 1) fokus izlənir
+  const trust = ss(1.05, 1.6, c.z ?? 1), fo = fw > 0 ? { x: fx / fw, y: fy / fw } : null
+  const r = fo ? { x: lerp(c.x, fo.x, lerp(0.75, 0.2, trust)), y: lerp(c.y, fo.y, lerp(0.45, 0.1, trust)) } : { x: c.x, y: c.y }
+  FOCUS.set(key, r); return r
+}
 function camAt(t) {
-  const c = at(CAM, t, ['x', 'y', 'z']) || { x: WW / 2, y: WH / 2, z: 1 }
+  let c = at(CAM, t, ['x', 'y', 'z']) || { x: WW / 2, y: WH / 2, z: 1 }
+  if (PORTRAIT) {
+    // 0.1 s addımla hesablanır və xətti qarışdırılır (kadrlar arası titrəmə yoxdur)
+    const t0 = Math.floor(t * 10) / 10, k = (t - t0) * 10, a = portraitAt(t0, at(CAM, t0, ['x', 'y', 'z']) || c), b = portraitAt(t0 + 0.1, at(CAM, t0 + 0.1, ['x', 'y', 'z']) || c)
+    // hərəkət ekranın yuxarı-orta hissəsində (aşağı ~35% altyazı zolağıdır) → mərkəzi bir az aşağı sürüşdür
+    c = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) + 0.05 * WH / Math.max(1, (c.z ?? 1) * 0.78), z: Math.max(1, (c.z ?? 1) * 0.78) }
+  }
   // ölçü: xəritə ekranı HƏMİŞƏ doldurur (kənarda boş zolaq yoxdur); mərkəz xəritə sərhədləri içində saxlanır
   const s = Math.max(W / WW, H / WH) * Math.max(1, c.z) * (1 + Math.sin(t * 0.07) * 0.006), hw = W / 2 / s, hh = H / 2 / s
   return { x: clamp(c.x + Math.sin(t * 0.11) * 10, hw, WW - hw), y: clamp(c.y + Math.cos(t * 0.09) * 7, hh, WH - hh), s }
 }
 // Bayraqlar iki mərhələdə: əvvəl ölçülür (yer etiketləri ilə toqquşma + altyazı zolağından uzaq), sonra çəkilir.
-const CAP_Y = 0.70 // ekran hündürlüyünün bu payından aşağısı altyazı zolağıdır — bayraq qutusu ora girmir
+const TOP_Y = 0.115 // portret: yuxarıdakı ad / ref lövhəsinin altı
+const CAP_Y = PORTRAIT ? 0.66 : 0.70 // ekran hündürlüyünün bu payından aşağısı altyazı zolağıdır — bayraq qutusu ora girmir
 function flagBox(text, x, y, cam) {
   const k = u / cam.s, fs = 30 * k
   g.save(); g.font = `${fs}px AB`; const tw = g.measureText(text).width; g.restore()
   const fw = tw + 40 * k, fh = 52 * k, yMax = cam.y + (H * CAP_Y - H / 2) / cam.s
   let top = -112 * k; if (y + top + fh > yMax) top = Math.min(top, yMax - fh - y)
-  return { text, x, y, k, fs, fw, fh, top, x0: x, y0: y + top, x1: x + fw, y1: y + top + fh }
+  if (PORTRAIT) { const yMin = cam.y + (H * TOP_Y - H / 2) / cam.s; if (y + top < yMin) top = Math.min(yMin - y, yMax - fh - y) }   // yuxarıdakı ad lövhəsinə girmir
+  const sx = (x - cam.x) * cam.s + W / 2, dx = PORTRAIT && sx + fw * cam.s > W - 28 * u ? -fw : 0
+  return { text, x, y, k, fs, fw, fh, top, dx, x0: x + dx, y0: y + top, x1: x + dx + fw, y1: y + top + fh }
 }
 function flag(b, col, a, t) {
   const { k, fs, fw, fh, top } = b
@@ -268,6 +301,7 @@ function flag(b, col, a, t) {
   // yüngül dalğalanma: kənara doğru güclənən qaçan dalğa
   const wv = (q) => Math.sin(t * 3.1 - q * 4.2) * 4.5 * k * q
   g.strokeStyle = '#3b2a1a'; g.lineWidth = 4 * k; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, top); g.stroke()
+  if (b.dx) g.translate(b.dx, 0)
   const edge = (yy) => { for (let i = 1; i <= 12; i++) { const q = i / 12; g.lineTo(fw * q, yy + wv(q)) } }
   const shape = () => { g.beginPath(); g.moveTo(0, top); edge(top); g.lineTo(fw, top + fh + wv(1)); for (let i = 11; i >= 0; i--) { const q = i / 12; g.lineTo(fw * q, top + fh + wv(q)) } g.closePath() }
   g.save(); g.translate(6 * k, 6 * k); g.fillStyle = 'rgba(30,20,10,.35)'; shape(); g.fill(); g.restore()
@@ -346,16 +380,17 @@ function drawLabels(t, cam) {
   const k = u / cam.s
   for (let l of LABELS) {
     let a = ss(l.t0, l.t0 + 0.8, t) * (1 - ss(l.t1, l.t1 + 0.8, t)); if (a <= 0.01) continue
-    const region = l.style === 'region', route = l.style === 'route', fs = (l.size ?? (region ? 50 : route ? 24 : 34)) * k
+    const region = l.style === 'region', route = l.style === 'route'; let fs = (l.size ?? (region ? 50 : route ? 24 : 34)) * k
     g.save(); g.font = `${route ? 'italic ' : ''}${fs}px AB`; g.letterSpacing = (region ? 14 : route ? 3 : 2) * k + 'px'
-    const txt = region ? l.text.toUpperCase() : l.text, tw = g.measureText(txt).width
+    const txt = region ? l.text.toUpperCase() : l.text; let tw = g.measureText(txt).width
+    if (PORTRAIT && !l.rot && tw * cam.s > W * 0.88) { const f = W * 0.88 / (tw * cam.s); fs *= f; g.font = `${route ? 'italic ' : ''}${fs}px AB`; g.letterSpacing = (region ? 14 : route ? 3 : 2) * k * f + 'px'; tw = g.measureText(txt).width }   // dar kadrda uzun etiket kiçilir
     if (!l.rot) { // qismən kadrdan çıxan etiket kadr kənarından təhlükəsiz məsafəyə itələnir (tam kənardakılar toxunulmur)
       // kənardan az çıxan → tam görünür, içəri itələnir; çox çıxdıqca hamar solur (birdən yox olmur)
       const M = 36, tx = tw / 2 * cam.s, ty = fs * 0.6 * cam.s, hw = tx + M, hh2 = ty + M, sx = (l.x - cam.x) * cam.s + W / 2, sy0 = (l.y - cam.y) * cam.s + H / 2
       const ovx = Math.max(0, hw - sx, sx - (W - hw)), ovy = Math.max(0, hh2 - sy0)
       a *= (1 - ss(tx, tx * 2 + M, ovx)) * (1 - ss(ty, ty * 2 + M, ovy))
       if (a > 0.01) {
-        const cx2 = clamp(sx, Math.min(hw, W / 2), Math.max(W - hw, W / 2)), cy2 = Math.max(sy0, hh2)
+        const cx2 = clamp(sx, Math.min(hw, W / 2), Math.max(W - hw, W / 2)), cy2 = Math.max(sy0, hh2 + (PORTRAIT ? H * TOP_Y - M : 0))
         l = { ...l, x: cam.x + (cx2 - W / 2) / cam.s, y: cam.y + (cy2 - H / 2) / cam.s }
       }
     }
