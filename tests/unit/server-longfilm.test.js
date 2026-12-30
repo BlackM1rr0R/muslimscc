@@ -47,12 +47,19 @@ describe('longfilm-queue — növbə', () => {
     for (let i = 1; i < seq.length; i++) { expect(seq[i].kind).not.toBe(seq[i - 1].kind); expect(seq[i].id).not.toBe(seq[i - 1].id) }
     expect(seq.some((e) => e.hold)).toBe(false)
     const seen = new Set(seq.map((e) => e.id))
-    for (const e of pool.filter((x) => !x.hold)) expect(seen.has(e.id), e.id).toBe(true)
+    // l8-5 çıxarılıb (dayOf(0) = 2027-01-01, POOL2_FROM-dan əvvəlki 2 gün istisna)
+    for (const e of pool.filter((x) => !x.hold && !L.RETIRED.has(x.id))) expect(seen.has(e.id), e.id).toBe(true)
     // ardıcıl iki HEKAYƏ günündə Badr (3:121-126) mövzusu təkrarlanmır
     const stories = seq.filter((e) => e.kind === 'story').map((e) => e.id)
     for (let i = 1; i < stories.length; i++) expect(/^l3-12/.test(stories[i]) && /^l3-12/.test(stories[i - 1]), `${stories[i - 1]} → ${stories[i]}`).toBe(false)
     expect(L.forDay('bad')).toBeNull()
     expect(L.byId('l9-117')?.hold).toBe(true)
+  })
+  it('l8-5 POOL2_FROM günündən seçilmir, amma silinməyib', () => {
+    expect([...L.RETIRED]).toEqual(['l8-5'])
+    expect(L.byId('l8-5')).toBeTruthy()
+    const after = Array.from({ length: 400 }, (_, i) => L.forDay(dayOf(i + 2)).id)
+    expect(after).not.toContain('l8-5')
   })
   it('validEntry: yararsız kolleksiya / hekayə rədd olunur', () => {
     const c = L.COLLECTIONS[0]

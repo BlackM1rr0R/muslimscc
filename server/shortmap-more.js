@@ -15,17 +15,10 @@ const CUTS = [
     ],
   },
   {
-    id: "s-l95-1", story: "l95-1", title: "The Fig, the Olive, Mount Sinai and Makkah — Quran 95:1-3", ayahs: [1,2,3],
-    lines: [
-      { src: "tafsir", i: 2, text: "Some of the Imams have said that these are three different places, and that Allah sent a Messenger to each of them from the Leading Messengers, who delivered the Great Codes of Law." },
-      { src: "tafsir", i: 3, text: "The first place is that of the fig and the olive, which was Jerusalem, where Allah sent `Isa bin Maryam." },
-    ],
-  },
-  {
     id: "s-l2-127", story: "l2-127", title: "Raising the Foundations of the Ka`bah — Quran 2:127", ayahs: [127],
     lines: [
-      { src: "hadith", i: 3, text: "Abraham said, Allah has ordered me to build a house here,' pointing to a hillock higher than the land surrounding it.\"" },
-      { src: "hadith", i: 4, text: "The Prophet (ﷺ) added, \"Then they raised the foundations of the House (i.e. the Ka`ba)." },
+      { src: "hadith", i: 4, text: "Abraham said, Allah has ordered me to build a house here,' pointing to a hillock higher than the land surrounding it.\"" },
+      { src: "hadith", i: 5, text: "The Prophet (ﷺ) added, \"Then they raised the foundations of the House (i.e. the Ka`ba)." },
     ],
   },
   {
@@ -50,27 +43,19 @@ const CUTS = [
     ],
   },
   {
-    id: "s-l37-139", story: "l37-139", title: "Yunus and the Laden Ship — Quran 37:139-146", ayahs: [139,140],
-    lines: [
-      { src: "tafsir", i: 0, text: "Yunus bin Matta, upon him be peace, was sent by Allah to the people of Nineveh, which was a town in the area of Mawsil in northern Iraq." },
-      { src: "tafsir", i: 1, text: "He called them to Allah, but they rejected him and persisted in their disbelief." },
-      { src: "tafsir", i: 2, text: "Yunus, meanwhile, went and traveled with some people on a ship, which was tossed about on the sea." },
-    ],
-  },
-  {
     id: "s-l29-56", story: "l29-56", title: "The Migration to Abyssinia — Quran 29:56", ayahs: [56],
     lines: [
       { src: "hadith", i: 0, text: "We received the news of the departure of the Prophet (to Medina) while we were in Yemen." },
       { src: "hadith", i: 1, text: "So we went on board a ship but our ship took us away to An-Najashi (the Negus) in Ethiopia." },
-      { src: "hadith", i: 2, text: "The Prophet (ﷺ) said, \"O you people of the ship! You will have (the reward of) two migrations" },
+      { src: "hadith", i: 2, text: "There we met Ja`far bin Abi Talib and stayed with him till we came (to Medina) by the time when the Prophet (ﷺ) had conquered Khaibar." },
     ],
   },
   {
     id: "s-l72-1", story: "l72-1", title: "Listening to the Quran at Nakhlah — Quran 72:1", ayahs: [1],
     lines: [
       { src: "tafsir", i: 0, text: "Allah's Messenger ﷺ was heading with a group of his Companions towards the `Ukaz market." },
-      { src: "tafsir", i: 2, text: "He was leading his Companions in the Fajr prayer." },
-      { src: "tafsir", i: 3, text: "When the Jinns heard the recitation of the Qur'an, they stopped to listen to it," },
+      { src: "tafsir", i: 4, text: "He was leading his Companions in the Fajr prayer." },
+      { src: "tafsir", i: 5, text: "When the Jinns heard the recitation of the Qur'an, they stopped to listen to it," },
     ],
   },
   {
@@ -88,17 +73,10 @@ const CUTS = [
     ],
   },
   {
-    id: "s-l95-1-b", story: "l95-1", title: "The Fig, the Olive, Mount Sinai and Makkah — Quran 95:1-3", ayahs: [1,2,3],
-    lines: [
-      { src: "tafsir", i: 2, text: "Some of the Imams have said that these are three different places, and that Allah sent a Messenger to each of them from the Leading Messengers, who delivered the Great Codes of Law." },
-      { src: "tafsir", i: 4, text: "The second place is Mount Sinin, which is Mount Sinai where Allah spoke to Musa bin `Imran." },
-    ],
-  },
-  {
     id: "s-l2-127-b", story: "l2-127", title: "Raising the Foundations of the Ka`bah — Quran 2:127", ayahs: [127],
     lines: [
-      { src: "hadith", i: 1, text: "Abraham said, 'O Ishmael! Allah has given me an order.' Ishmael said, 'Do what your Lord has ordered you to do.'" },
-      { src: "hadith", i: 2, text: "Abraham asked, 'Will you help me?' Ishmael said, 'I will help you.'" },
+      { src: "hadith", i: 2, text: "Abraham said, 'O Ishmael! Allah has given me an order.' Ishmael said, 'Do what your Lord has ordered you to do.'" },
+      { src: "hadith", i: 3, text: "Abraham asked, 'Will you help me?' Ishmael said, 'I will help you.'" },
     ],
   },
   {
@@ -114,22 +92,16 @@ const CUTS = [
       { src: "tafsir", i: 4, text: "Imam Ahmad reported that Jubayr bin Mut`im said, \"My camel was lost and I went out in search of it on the day of `Arafah, and I saw the Prophet standing in `Arafat." },
       { src: "tafsir", i: 5, text: "I said to myself, `By Allah he is from the Hums." },
       { src: "tafsir", i: 6, text: "What has brought him here\"'" },
+      { src: "tafsir", i: 7, text: "This Hadith is also reported in the Sahihayn." },
     ],
   },
   {
-    id: "s-l28-22-b", story: "l28-22", title: "Musa Travels to Madyan — Quran 28:22-23", ayahs: [22],
+    id: "s-l37-139-b", story: "l37-139", title: "Yunus and the Laden Ship — Quran 37:139-141", ayahs: [141],
     lines: [
-      { src: "tafsir", i: 4, text: "(And when he arrived at the water (a well) of Madyan,) means, when he reached Madyan and went to drink from its water, for it had a well where shepherds used to water their flocks," },
-      { src: "tafsir", i: 6, text: "When Musa, peace be upon him, saw them, he felt sorry for them and took pity on them." },
-    ],
-  },
-  {
-    id: "s-l37-139-b", story: "l37-139", title: "Yunus and the Laden Ship — Quran 37:139-146", ayahs: [141,142],
-    lines: [
-      { src: "tafsir", i: 3, text: "The people were afraid that they would drown, so they cast lots to choose a man whom they would throw overboard." },
-      { src: "tafsir", i: 4, text: "The lot fell to Yunus, but they refused to throw him overboard." },
-      { src: "tafsir", i: 5, text: "This happened a second and a third time." },
-      { src: "tafsir", i: 6, text: "meaning, the draw went against him, so Yunus stood up, removed his garment and cast himself into the sea." },
+      { src: "tafsir", i: 4, text: "The people were afraid that they would drown, so they cast lots to choose a man whom they would throw overboard." },
+      { src: "tafsir", i: 5, text: "The lot fell to Yunus, but they refused to throw him overboard." },
+      { src: "tafsir", i: 6, text: "This happened a second and a third time." },
+      { src: "tafsir", i: 7, text: "(Then he (agreed to) cast lots, and he was among the losers.) 37:141 meaning, the draw went against him, so Yunus stood up, removed his garment and cast himself into the sea." },
     ],
   },
   {
@@ -149,18 +121,11 @@ const CUTS = [
     ],
   },
   {
-    id: "s-l34-18-b", story: "l34-18", title: "The Road of Saba' from Yemen to Syria — Quran 34:18", ayahs: [18],
-    lines: [
-      { src: "tafsir", i: 1, text: "When they traveled, they had no need to carry provisions or water with them;" },
-      { src: "tafsir", i: 5, text: "(and We made the stages (of journey) between them easy) meaning, `We made it in a way that met the needs of the travelers.'" },
-    ],
-  },
-  {
     id: "s-l95-1-c", story: "l95-1", title: "The Fig, the Olive, Mount Sinai and Makkah — Quran 95:1-3", ayahs: [1,2,3],
     lines: [
       { src: "tafsir", i: 0, text: "(By this city of security.) meaning Makkah." },
       { src: "tafsir", i: 1, text: "There is no difference of opinion about this." },
-      { src: "tafsir", i: 6, text: "It is also the city in which Muhammad was sent." },
+      { src: "tafsir", i: 8, text: "It is also the city in which Muhammad was sent." },
     ],
   },
   {
@@ -180,7 +145,7 @@ const CUTS = [
   {
     id: "s-l29-56-c", story: "l29-56", title: "The Migration to Abyssinia — Quran 29:56", ayahs: [56],
     lines: [
-      { src: "tafsir", i: 0, text: "Allah commands His believing servants to migrate from a land in which they are not able to establish Islam, to the spacious earth of Allah where they can do so, by declaring Allah to be One and worshipping Him as He has commanded." },
+      { src: "tafsir", i: 1, text: "When things became too difficult for the believers in Makkah who were in a weak position and were oppressed, they left and migrated to Ethiopia, where they were able to practice their religion." },
       { src: "tafsir", i: 4, text: "Later, the Messenger of Allah ﷺ and his remaining Companions migrated to Al-Madinah, formerly known as Yathrib, may Allah protect it." },
     ],
   },
