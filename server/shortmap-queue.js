@@ -231,10 +231,17 @@ const CUTS = [
 // YouTube həddi ayrıdır (≤ 60 s, server/youtube.js SHORT_MAX_MS): 2026-12-30-da 12 kəsik ≤ 58 s-ə qısaldıldı (yalnız bütöv sətirlər).
 const TOO_LONG = new Set(['s-l8-42', 's-l3-152', 's-l9-40', 's-l48-25'])
 
+CUTS.push(...require('./shortmap-more'))
+
+// Növbəyə yeni element əlavə etmək BÜTÜN günlərin sırasını sürüşdürür, sabahın videoları isə bir gün əvvəl çəkilir (film-render.yml).
+// Ona görə yeni kəsiklər yalnız POOL2_FROM günündən rotasiyaya düşür; əvvəlki günlərin seçimi dəyişmir.
+const POOL2_FROM = '2027-01-03'
+const POOL2 = new Set(['s-l3-123-c', 's-l3-123-d', 's-l3-121-c', 's-l26-61-c', ...require('./shortmap-more').map((c) => c.id)])
+
 const byId = (id) => CUTS.find((c) => c.id === id) || null
 const storyOf = (c) => LQ.byId(c.story)
 /** Rotasiyaya düşən kəsiklər: hekayəsi hold deyil (MAP_READY, sahib baxışı) və 90 s-dən uzun deyil. */
-const live = () => CUTS.filter((c) => { const e = storyOf(c); return e && !e.hold && !TOO_LONG.has(c.id) })
+const live = (day = null) => CUTS.filter((c) => { const e = storyOf(c); return e && !e.hold && !TOO_LONG.has(c.id) && !(day && day < POOL2_FROM && POOL2.has(c.id)) })
 /** film-queue.js üçün vahid element (server/films.js refOf: s + ayahs; link). */
 function queueItem(c) {
   const e = storyOf(c); if (!e) return null
@@ -258,4 +265,4 @@ function entry(id) {
   }
 }
 
-module.exports = { CUTS, TOO_LONG, byId, live, queueItem, entry }
+module.exports = { CUTS, TOO_LONG, POOL2, POOL2_FROM, byId, live, queueItem, entry }

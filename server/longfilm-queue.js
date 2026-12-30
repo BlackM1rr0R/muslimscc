@@ -3427,6 +3427,9 @@ for (const e of ALL) if (e.kind === 'story' && (!MAP_READY.has(e.id) || OWNER_RE
 // shortsOnly: true — 2 dəqiqəyə çatmır: yalnız Shorts kəsikləri üçün (xəritə hazır olsa da uzun film rotasiyasına girmir)
 const QUEUE = ALL.filter((e) => !e.hold && !e.shortsOnly)
 const byId = (id, list = ALL) => list.find((f) => f.id === id) || null
+// Yeni hekayələr yalnız bu gündən rotasiyadadır: növbənin uzunluğu dəyişəndə artıq çəkilmiş sabahkı filmin seçimi sürüşməsin.
+const POOL2_FROM = '2027-01-03'
+const POOL2 = new Set(['l106-1', 'l95-1', 'l14-37', 'l2-127', 'l2-158', 'l22-27', 'l2-199', 'l28-22', 'l28-29', 'l37-139', 'l29-56', 'l72-1', 'l34-18'])
 const gcd = (a, b) => (b ? gcd(b, a % b) : a)
 const epochOf = (day) => Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000)
 /** Növ daxilində deterministik "qarışıq" sıra: i = (k × addım) mod n (addım n ilə qarşılıqlı sadə) → n gündə hər biri bir dəfə. */
@@ -3441,7 +3444,7 @@ const pick = (list, k) => {
  */
 function forDay(day, list = QUEUE) {
   if (!DAY_RE.test(String(day || ''))) return null
-  const live = list.filter((e) => !e.hold)
+  const live = list.filter((e) => !e.hold && !(day < POOL2_FROM && POOL2.has(e.id)))
   const stories = live.filter((e) => e.kind !== 'collection'), cols = live.filter((e) => e.kind === 'collection')
   if (!stories.length && !cols.length) return null
   const ep = epochOf(day)
@@ -3449,4 +3452,4 @@ function forDay(day, list = QUEUE) {
   return ep % 2 === 1 ? pick(cols, Math.floor(ep / 2)) : pick(stories, Math.floor(ep / 2))
 }
 
-module.exports = { QUEUE, ALL, ENTRIES, COLLECTIONS, forDay, byId, validEntry, normalise, tafsirApi, hadithApi, THEMES }
+module.exports = { POOL2, POOL2_FROM, QUEUE, ALL, ENTRIES, COLLECTIONS, forDay, byId, validEntry, normalise, tafsirApi, hadithApi, THEMES }
