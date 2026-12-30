@@ -25,11 +25,11 @@ const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await rfet
 // --long: günlük UZUN film (server/longfilm-queue.js; 16:9) — hekayə: map-film.js (+ maps/<id>.js), kolleksiya: collection-film.js
 //   Rejimlər (yalnız --long): --print-plan (JSON: müddət, kadr, seqmentlər) · --from-frame A --to-frame B (yalnız video, seqment)
 //   · --audio-only (tam səs, m4a) · heç biri — tam film (video + səs).
-// --id s-<hekayə>[-b]: ŞAQULİ XƏRİTƏ Short (server/shortmap-queue.js; 1080×1920, ≤ 90 s) — uzun filmin mühərriki (səs / seqment / yoxlama), portret kadr.
+// --id s-<hekayə>[-b|-c|…]: ŞAQULİ XƏRİTƏ Short (server/shortmap-queue.js; 1080×1920, ≤ 90 s) — uzun filmin mühərriki (səs / seqment / yoxlama), portret kadr.
 //   Uzun film rejimləri (--print-plan, --from-frame/--to-frame, --audio-only) burada da işləyir; yan-fayl günlük film formatındadır.
 const _id = arg('id', 'badr'), SHORTMAP = isMapShort(_id), LONG = SHORTMAP || arg('long', false) === true || arg('long', false) === 'true'
 const mapOf = async (id) => { const f = path.join(HERE, 'maps', `${id}.js`); return fs.existsSync(f) ? (await import(pathToFileURL(f).href)).default : null }
-const film = SHORTMAP ? await mapShortFilm(_id, lang, { map: await mapOf(_id.replace(/^s-/, '').replace(/-b$/, '')) })
+const film = SHORTMAP ? await mapShortFilm(_id, lang, { map: await mapOf(_id.replace(/^s-/, '').replace(/-[b-z]$/, '')) })
   : LONG ? await longFilm(await longEntry(_id), lang, { map: await mapOf(_id) }) : await (SEERAH_FILMS[_id] || ((l) => fromQueue(_id, l)))(lang)
 if (arg('theme') && film.theme) film.theme = arg('theme') // önizləmə üçün mövzunu dəyişdir (yalnız universal ayə filmi)
 // Relyef yalnız xəritəli filmdə (Badr); universal ayə filmində film.dem yoxdur

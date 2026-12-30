@@ -14,8 +14,8 @@ const FILMS = require('../../server/films.js')
 const dayOf = (i) => new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10)
 
 describe('shortmap-queue: kəsiklər', () => {
-  it('23 kəsik, s-l8-5 yoxdur, id-lər unikal və server FILM_ID_RE-yə uyğun', () => {
-    expect(SQ.CUTS).toHaveLength(23)
+  it('29 kəsik, s-l8-5 yoxdur, id-lər unikal və server FILM_ID_RE-yə uyğun', () => {
+    expect(SQ.CUTS).toHaveLength(29)
     const ids = SQ.CUTS.map((c) => c.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).not.toContain('s-l8-5')
@@ -45,6 +45,11 @@ describe('shortmap-queue: kəsiklər', () => {
     // yalnız hədis sətirli kəsik: təfsir bölməsi boş, hədis beat-i təfsir sayından sonra
     const h = SQ.entry('s-l3-152'), nT = LQ.byId('l3-152').items[0].tafsir.lines.length
     expect(h.items[0].tafsir.lines).toEqual([]); expect(h.hadith.lines).toHaveLength(2); expect(h.beats).toEqual([nT, nT + 1])
+  })
+  it('rotasiyada 3 ardıcıl slotda (dövrə ilə) eyni hekayə yoxdur; -b/-c/-d şəkilçisi kəsiləndə hekayə id-si qalır (render.mjs xəritəni belə tapır)', () => {
+    const L = SQ.live(), n = L.length
+    for (let i = 0; i < n; i++) expect(new Set([0, 1, 2].map((k) => L[(i + k) % n].story)).size, L[i].id).toBe(3)
+    for (const c of SQ.CUTS) expect(c.id.replace(/^s-/, '').replace(/-[b-z]$/, ''), c.id).toBe(c.story)
   })
   it('rotasiya: TOO_LONG və hold hekayələr çıxır', () => {
     for (const id of SQ.TOO_LONG) expect(SQ.byId(id)).toBeTruthy()

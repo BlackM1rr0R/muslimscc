@@ -3,13 +3,15 @@
 // Şaquli XƏRİTƏ Shorts (9:16, ≤ 90 s) — uzun film hekayələrindən (server/longfilm-queue.js) qısa "kəsiklər".
 // content-reviewer seçdi və təsdiqlədi (2026-12-30, 23 kəsik; s-l8-5 çıxarıldı — dərəcəsiz Ibn Ishaq rəvayəti).
 //
+// 2026-12-30: daha 6 kəsik (-c / -d / -b) — eyni hekayələrin fərqli hissələri, hamısı ≤ 58 s. Id şəkilçisi tək hərfdir
+// (-b, -c, …): render.mjs xəritəni hekayə id-sinə görə məhz bunu kəsib tapır.
 // MƏTN QAYDALARI (sahib, qəti): heç bir AI/yeni dini mətn yoxdur. Hər sətir hekayənin ÖZ sətrinin (təfsir və ya hədis,
 // indeks `i`) SÖZBƏSÖZ surətidir (tests/unit/shortmap-queue.test.js yoxlayır) və render anında nəşrlə yenidən yoxlanır
 // (scripts/film/render.mjs). `ayahs` — hekayənin ayələrinin alt çoxluğu; tərcümə Saheeh International (render anında).
 // `i` həm də xəritə xoreoqrafiyasının (scripts/film/maps/<story>.js beats) sətir indeksidir: təfsir → i, hədis → təfsir sayı + i.
 // Dəyişməyin — hər dəyişiklik content-reviewer-dən keçməlidir.
 //
-// Sıra: əvvəl hər hekayənin əsas kəsiyi, sonra "-b" kəsikləri → ardıcıl iki slotda eyni hekayə düşmür (film-queue.js).
+// Sıra: əvvəl hər hekayənin əsas kəsiyi, sonra "-b", sonra "-c"/"-d" → bir günün 3 slotunda eyni hekayə düşmür (film-queue.js).
 // ═══════════════════════════════════════════════════════════════════════
 const LQ = require('./longfilm-queue')
 
@@ -191,6 +193,48 @@ const CUTS = [
     lines: [
       { src: "tafsir", i: 5, text: "At that point Allah commanded his Prophet Musa, peace be upon him, to strike the sea with his staff, so he struck it, and it parted, by the will of Allah." },
       { src: "tafsir", i: 6, text: "(And it parted, and each separate part became like huge mountain.) meaning, like mighty mountains." },
+    ],
+  },
+  {
+    id: "s-l3-123-c", story: "l3-123", title: "The Day of Badr — Quran 3:123-126", ayahs: [123],
+    lines: [
+      { src: "tafsir", i: 1, text: "The day of Badr is known as Yawm Al-Furqan (the Day of the Clarification), by which Allah gave victory and dominance to Islam and its people and disgraced and destroyed Shirk, even though the Muslims were few." },
+      { src: "tafsir", i: 3, text: "The enemy army consisted of nine hundred to a thousand men, having enough shields and supplies, battle-ready horses and even various adornments." },
+    ],
+  },
+  {
+    id: "s-l3-121-c", story: "l3-121", title: "The March to Uhud — Quran 3:121-122", ayahs: [121],
+    lines: [
+      { src: "tafsir", i: 8, text: "The Messenger of Allah ﷺ marched until he reached the hillside in the area of Uhud, where they camped in the valley with Mount Uhud behind them." },
+      { src: "tafsir", i: 9, text: "He appointed `Abdullah bin Jubayr, from Bani `Amr bin `Awf, to lead the archers who were fifty men." },
+    ],
+  },
+  {
+    id: "s-l8-9-b", story: "l8-9", title: "The Battle of Badr — Quran 8:9-10", ayahs: [9],
+    lines: [
+      { src: "tafsir", i: 9, text: "Allah made sending down the angels and informing you of this fact as glad tidings," },
+      { src: "tafsir", i: 10, text: "(and that your hearts be at rest therewith.) Surely, Allah is able to give you (O Muslims) victory over your enemies, and victory only comes from Him, without need to send the angels," },
+    ],
+  },
+  {
+    id: "s-l3-123-d", story: "l3-123", title: "The Day of Badr — Quran 3:123-126", ayahs: [123],
+    lines: [
+      { src: "tafsir", i: 0, text: "And Allah has already made you victorious at Badr,meaning, during the battle of Badr, which occurred on a Friday, the seventeenth of Ramadan, in the second year of Hijrah." },
+      { src: "tafsir", i: 6, text: "Badr is an area between Makkah and Al-Madinah and is known by the well that bears its name, which in turn was so named after Badr bin An-Narayn, the person who dug the well." },
+    ],
+  },
+  {
+    id: "s-l33-9-c", story: "l33-9", title: "The Battle of the Trench (Al-Ahzab) — Quran 33:9-11", ayahs: [11],
+    lines: [
+      { src: "tafsir", i: 0, text: "That was the year of Al-Khandaq, in Shawwal of the year 5 AH according to the well-known correct view." },
+      { src: "tafsir", i: 3, text: "Then Allah sent an intensely cold wind with strong gusts against the Confederates, and they were left with no tents or anything else; they could not light any fires or do anything, and so they departed, disappointed and defeated," },
+    ],
+  },
+  {
+    id: "s-l26-61-c", story: "l26-61", title: "Musa and the Parting of the Sea — Quran 26:61-63", ayahs: [63],
+    lines: [
+      { src: "tafsir", i: 9, text: "(And We saved Musa and all those with him. Then We drowned the others.)" },
+      { src: "tafsir", i: 10, text: "meaning: `We saved Musa and the Children of Israel and whoever followed their religion, and none of them were destroyed, but Fir`awn and his troops were drowned and not one of them remained alive, but was destroyed.'" },
     ],
   },
 ]
