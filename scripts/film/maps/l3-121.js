@@ -2,7 +2,7 @@
 // ── Ekran etiketləri və mənbə (sözbəsöz):
 //    "a thousand" (src: "marched with a thousand of his Companions"), "seven hundred" (src: "his army was seven hundred men"),
 //    "a third of the army" (src: "went back to Al-Madinah with a third of the army"), "three thousand" (src: "They gathered three
-//    thousand soldiers"), "fifty men" (src: "to lead the archers who were fifty men"), "two hundred horsemen" (src: "with two hundred
+//    thousand soldiers"), "fifty men" (src: "to lead the archers who were fifty men"), "horsemen" (say yazılmır — mənbələrdə fərqlidir; src: "with two hundred
 //    horsemen on each flank"), "archers" (eyni src), "Mount Uhud" (src: "camped in the valley with Mount Uhud behind them"),
 //    "Shawt" (src: "When they reached the Shawt area"), "Al-Madinah" (src: "camped near Uhud facing Al-Madinah"),
 //    "Muslims" (sətir 4: "asked the Muslims for advice"), "Quraysh" (sətir 10: "The Quraysh mobilized their forces").
@@ -39,7 +39,7 @@ export default {
       keys: [{ t: 0, x: 1380, y: 780, a: 0 }, { t: 'archers-0.5', a: 0 }, { t: 'archers+0.5', a: 1 }] },
     { id: 'quraysh', side: 'b', dots: 150, w: 520, h: 150, labels: [{ text: 'Quraysh · three thousand', from: 'gather', to: 'outro' }],
       keys: [{ t: 0, x: 2700, y: 1300, a: 0 }, { t: 'gather-0.5', a: 0 }, { t: 'gather+0.5', a: 1 }, { t: 'gather%1', x: 2300, y: 1250 }, { t: 'flanks', x: 1900, y: 1150 }] },
-    { id: 'horseR', side: 'b', dots: 26, w: 160, h: 56, labels: [{ text: 'two hundred horsemen', from: 'flanks', to: 'outro' }],
+    { id: 'horseR', side: 'b', dots: 26, w: 160, h: 56, labels: [{ text: 'horsemen', from: 'flanks', to: 'outro' }],
       keys: [{ t: 0, x: 2580, y: 1120, a: 0 }, { t: 'flanks-0.5', a: 0 }, { t: 'flanks+0.5', a: 1 }] },
     { id: 'horseL', side: 'b', dots: 26, w: 160, h: 56,
       keys: [{ t: 0, x: 1480, y: 1120, a: 0 }, { t: 'flanks-0.5', a: 0 }, { t: 'flanks+0.5', a: 1 }] },

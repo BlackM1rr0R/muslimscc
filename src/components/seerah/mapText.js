@@ -67,7 +67,6 @@ export const MAP_WORDS = {
   'a third of the army': { az: 'Qoşunun üçdə biri', en: 'A third of the army', ru: 'Треть войска', ar: 'ثلث الجيش', tr: 'Ordunun üçte biri' },
   'archers · fifty men': { az: 'Oxatanlar · 50', en: 'Archers · 50', ru: 'Лучники · 50', ar: 'الرماة · ٥٠', tr: 'Okçular · 50' },
   'Quraysh · three thousand': { az: 'Qüreyş · 3000', en: 'Quraysh · 3,000', ru: 'Курайшиты · 3000', ar: 'قريش · ٣٠٠٠', tr: 'Kureyş · 3000' },
-  'two hundred horsemen': { az: 'Atlılar', en: 'Horsemen', ru: 'Всадники', ar: 'الفرسان', tr: 'Atlılar' }, // lang-ok: "atlılar" eyni sözdür; say yox — mənbədə "hər cinahda" 200
   Muslims: { az: 'Müsəlmanlar', en: 'Muslims', ru: 'Мусульмане', ar: 'المسلمون', tr: 'Müslümanlar' },
   Quraysh: { az: 'Qüreyş', en: 'Quraysh', ru: 'Курайшиты', ar: 'قريش', tr: 'Kureyş' },
   archers: { az: 'Oxatanlar', en: 'Archers', ru: 'Лучники', ar: 'الرماة', tr: 'Okçular' },
