@@ -21,7 +21,7 @@ import { NAV_GROUPS } from './navigation.js'
 
 export const NO_NEXT = new Set([
   'home', 'notfound', 'admin', 'login', 'signup', 'account', 'accountverify', 'accountreset',
-  'privacy', 'terms', 'licenses', 'share', 'mosquetv', 'readtogether', 'hifztest', 'together',
+  'privacy', 'terms', 'licenses', 'share', 'mosquetv', 'readtogether', 'livequiz', 'hifztest', 'together',
   'publicprofile', 'trustbox', 'aichat', 'simple', 'onroad', 'status',
 ])
 
@@ -56,7 +56,7 @@ export const NEXT_STEPS = {
   hifz: ['mushaf', 'focus', 'revelationorder'],
   kids: ['quiz', 'qurangame', 'arabic'],
   dailytracker: ['tracker', 'muhasabah', 'dhikr'],
-  arabic: ['quranroots', 'namecalligraphy', 'glossary'],
+  arabic: ['quranwords', 'quranroots', 'glossary'],
   namecalligraphy: ['babynames', 'squarekufic', 'arabic'],
   babynames: ['namecalligraphy', 'names', 'newborn'],
   quotes: ['hadith', 'duas', 'namecalligraphy'],
@@ -65,6 +65,7 @@ export const NEXT_STEPS = {
   group: ['khatm', 'dhikr', 'quran'],
   widget: ['prayer', 'calendar', 'jamaat'],
   quranroots: ['quranmeaning', 'arabic', 'glossary'],
+  quranwords: ['arabic', 'quranroots', 'mushaf'],
   newmuslim: ['prayerguide', 'tawheed', 'learn'],
   newborn: ['babynames', 'duas', 'learn'],
   bereavement: ['hisn', 'duas', 'learn'],

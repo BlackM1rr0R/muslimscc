@@ -50,7 +50,7 @@ import { OVERLAY_KEY } from '../utils/useBackToClose'
 import AyahJump from '../components/quran/AyahJump'
 import { previewWords } from '../components/quran/ayahPicker'
 import { quranEncOptions, quranEncUrl, readTranslationChoices, translationFor, saveTranslationChoice, fetchQuranEncSura, fetchQuranEncMeta, quranEncEntry } from '../utils/quranEnc'
-import { diffWords } from '../utils/wordDiff'
+import { diffPartners, diffWords } from '../utils/wordDiff'
 // Paralel tərcümə: seçim yaddaşı (kiçik); seçici, yükləyici və stillər — tənbəl komponentdə
 import { readParallel, writeParallel, defaultKeys } from '../utils/quranParallel'
 import { readTajweedOn, writeTajweedOn } from '../utils/tajweed'
@@ -708,7 +708,12 @@ const KARAOKE_LBL = { az: 'Sözbəsöz dinlə', en: 'Word by word', ru: 'Слу�
 
 // Seçib paylaş (components/SelectShare) üçün istinad: «Quran 2:255»
 const CITE_Q = { az: 'Quran', en: 'Quran', ru: 'Коран', tr: 'Kur’an', ar: 'القرآن' }
-const AyahCard = memo(function AyahCard({ verse, surahNum, lang, trLang = lang, showTrans, showTafsir, tafsirLabel, playLabels, active, playing, flash, numLabel, linkLabel, onToggle, onNumber, tafsirOpen, tafsirId, onTafsirToggle, onTafsirChange, saved, shared, onSave, onShare, onKaraoke, xl, note, onWordMenu, parCols, parSel, onParSel }) {
+/** Tərcümənin mətni olduğu kimi, digər tərcümədə olmayan sözlər işarəli (utils/wordDiff) */
+const DiffText = memo(function DiffText({ a, b, lang }) {
+  return diffWords(a, b, lang).map((x, i) => (x.same ? x.w : <mark key={i} className="ayah-cmp__d">{x.w}</mark>))
+})
+
+const AyahCard = memo(function AyahCard({ verse, surahNum, lang, trLang = lang, showTrans, showTafsir, tafsirLabel, playLabels, active, playing, flash, numLabel, linkLabel, onToggle, onNumber, tafsirOpen, tafsirId, onTafsirToggle, onTafsirChange, saved, shared, onSave, onShare, onKaraoke, xl, note, onWordMenu, parCols, parDiff, parSel, onParSel }) {
   const playLabel = playing ? playLabels.pause : playLabels.play
   const saveLabel = saved ? xl.unsave : xl.save
   // Əzbər rejimi: ərəb mətni CSS ilə bulanır; "Göstər" yalnız bu kartı açır.
@@ -752,7 +757,7 @@ const AyahCard = memo(function AyahCard({ verse, surahNum, lang, trLang = lang, 
               return (
                 <div key={c.key} className="par-cell" lang={c.lang} dir={c.dir} data-col={c.key}>
                   <span className="par-cell__by">{c.name}</span>
-                  {text ? <p className="ayah-trans">{text}</p>
+                  {text ? <p className="ayah-trans">{parDiff?.[j] >= 0 && verse.par[parDiff[j]] ? <DiffText a={verse.par[parDiff[j]]} b={text} lang={c.lang} /> : text}</p>
                     : c.status === 'loading' ? <span className="par-cell__wait-wrap" aria-hidden="true"><span className="par-cell__wait" /><span className="par-cell__wait" /></span>
                     : <p className="ayah-trans par-cell__empty">—</p>}
                 </div>
@@ -1030,9 +1035,11 @@ export default function QuranPage() {
   const toggleParallel = () => {
     haptic()
     const keys = par.keys.length ? par.keys : defaultKeys(lang, { transKey, cmpKey })
-    setPar(writeParallel({ on: !par.on, keys }))
+    setPar(writeParallel({ ...par, on: !par.on, keys }))
   }
-  const setParKeys = useCallback((keys) => { haptic(); setPar(writeParallel({ on: true, keys })) }, [])
+  const setParKeys = useCallback((keys) => { haptic(); setPar(p => writeParallel({ ...p, on: true, keys })) }, [])
+  const setParDiff = useCallback((diff) => { haptic(); setPar(p => writeParallel({ ...p, diff })) }, [])
+  const parDiff = useMemo(() => (par.diff && parCols ? diffPartners(parCols.map(c => c.lang)) : null), [par.diff, parCols])
   const pl = pickUi(PAR_LABELS, lang, 'en')
   const viewVerses = useMemo(() => {
     if (shownVerses && parLive) return shownVerses.map((v, i) => ({ ...v, par: parLive.map(c => c.rows?.[i] || '') }))
@@ -2062,7 +2069,7 @@ export default function QuranPage() {
             {parOn && surahReady && (
               <Suspense fallback={null}>
                 <ParallelPanel lang={lang} surah={selected} total={surah.verses.length} stdRows={stdRows}
-                  keys={par.keys} onKeys={setParKeys} onCols={onParCols} />
+                  keys={par.keys} onKeys={setParKeys} onCols={onParCols} diff={!!par.diff} onDiff={setParDiff} />
               </Suspense>
             )}
             {ipWanted && (
@@ -2102,7 +2109,7 @@ export default function QuranPage() {
                   saved={savedKeys.has(`${surah.number}:${v.n}`)} shared={sharedN === v.n}
                   onSave={saveAyah} onShare={shareAyah} onKaraoke={openKaraoke} xl={xlCard}
                   note={notes[`${surah.number}:${v.n}`]} onWordMenu={onWordMenu}
-                  parCols={parCols} parSel={!!parCols && parSel === v.n} onParSel={onParSel} />
+                  parCols={parCols} parDiff={parDiff} parSel={!!parCols && parSel === v.n} onParSel={onParSel} />
               ))}
             </div>
             {surah.verses?.some(v => v.sj) && (

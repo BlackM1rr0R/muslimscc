@@ -42,6 +42,7 @@ const EXCLUDE_KEYS = new Set([
   'mcc_acct_sync',    // hesab sinxronizasiyasının bu cihazdakı vəziyyəti (utils/accountSync)
   ACTIVE_KEY,         // bu cihazda aktiv profil (utils/profiles) — hər cihazın öz seçimi
   'mcc_rt_sessions',  // "Birlikdə oxu" otaqlarının bu cihazdakı iştirakçı sirləri (pages/ReadTogetherPage)
+  'quiz_friend_v1',   // dosta göndərilən kvizdə öz cavabları (utils/quizLink) — yalnız bu cihaz
   'mcc_kidlock',      // uşaq rejimi kilidi + valideyn PIN-inin heşi (utils/kidLock) — yalnız bu cihaz
   'mcc_dua_friend',   // gizli dua dostuna qoşulma ipucu (api/p3) — bu cihazın sorğu qərarı
   'simple_mode_v1',   // sadə rejim və başlanğıc ekran seçimi (utils/simpleMode) — yalnız bu cihaz

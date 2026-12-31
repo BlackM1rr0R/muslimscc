@@ -150,6 +150,7 @@ export const PAGES = [
   // Ümmətin Canlı Xətmi (server/globalKhatm.js) — izləmə hamıya açıqdır, səhifə götürmək girişlidir
   { key: 'khatm',        path: 'khatm',        priority: 0.80, changefreq: 'daily'   },
   { key: 'quranroots',   path: 'quran-roots',  priority: 0.80, changefreq: 'monthly' },
+  { key: 'quranwords',   path: 'quran-words',  priority: 0.75, changefreq: 'monthly' },
   // C dəstəsi: Quranda məna ilə axtarış (server/quranMeaning.js — AI yalnız ayə istinadlarını seçir;
   // mətn saytın Quran mənbəyindəndir). Səhifə alət qabığı kimi indekslənir (nəticələr klientdə).
   { key: 'quranmeaning', path: 'quran-meaning', priority: 0.75, changefreq: 'monthly' },
@@ -344,6 +345,8 @@ export const PAGES = [
   // D mərhələsi — şəxsi keçidlərlə açılan səhifələr (sirr URL fraqmentindədir: #j=…, #t=…);
   // indekslənmir, sitemap-a düşmür. "Birlikdə Quran oxu" otağı və "Məni yoxla" hifz keçidi.
   { key: 'readtogether',  path: 'read-together',  noindex: true },
+  // Canlı kviz otağı (kod fraqmentdə: #c=)
+  { key: 'livequiz',      path: 'live-quiz',      noindex: true },
   { key: 'hifztest',      path: 'hifz-test',      noindex: true },
   // I mərhələsi — qrup çağırışı / müəllim sinfi (#c=, #k=; dəvət #cj=, #kj= fraqmentdə)
   { key: 'together',      path: 'together',       noindex: true },

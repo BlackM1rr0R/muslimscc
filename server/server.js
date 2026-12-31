@@ -24,7 +24,7 @@ if (!OPENROUTER_KEY) { console.error('FATAL: env dəyişəni yoxdur → OPENROUT
 // çağırış pulsuzdur.
 for (const m of ['./auth', './users', './security', './syncKeys', './mailer', './analytics', './csp', './clientErrors', './ummah', './sightings', './content', './feedback', './groups', './sync', './ics', './push',
   './prompts', './ai-utils', './ai-models', './prayer-utils', './daily-ayah', './checkin', './fasting', './reminders', './prayCalc', './eclipse', './eclipse-lib', './daily-hadith', './daily-hadith-data', './personal', './hijri',
-  './readTogether', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
+  './readTogether', './quizRoom', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './pushSnooze', './returnPush', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './ramadanRoad', './adminSso',
   './prayerRooms', './janaza', './volunteers', './classWeekly',
@@ -139,7 +139,7 @@ const welcome = require('./welcome').createWelcome({ db, mailer, publicOrigin: P
 const usersRouter = usersLib.createUsersRouter({
   db, store: usersStore, requireAdmin, allowedOrigins: ALLOWED,
   hooks: {
-    beforeDeleteUser: (id) => { syncKeysStore.deleteUserData(id); readTogetherRouter.closeOwnerRooms(id); adminSso.deleteUserData(id); adminSecurity.deleteUserData(id) },
+    beforeDeleteUser: (id) => { syncKeysStore.deleteUserData(id); readTogetherRouter.closeOwnerRooms(id); quizRoomRouter.closeOwnerRooms(id); adminSso.deleteUserData(id); adminSecurity.deleteUserData(id) },
     passkeyRemoved: (userId, credId) => syncKeysStore.remove(userId, 'prf', credId),
     passwordReset: (userId) => syncKeysStore.remove(userId, 'password', ''),
     emailVerified: (userId, lang) => welcome.onVerified(userId, lang),
@@ -170,7 +170,7 @@ setInterval(() => adminSecurity.purge(), 3600e3).unref()
 app.use('/api/security', limit(60000, 30))
 app.use('/api', require('./security').createSecurityRouter({
   security, usersStore, requireUser: usersRouter.requireUser, mailer, publicOrigin: PUBLIC_ORIGIN,
-  sources: { personal: () => personalRouter.store, family: () => familyRouter, hifzTests: () => hifzTestRouter, sync: syncKeysStore, readTogether: () => readTogetherRouter, globalKhatm: () => khatmRouter,
+  sources: { personal: () => personalRouter.store, family: () => familyRouter, hifzTests: () => hifzTestRouter, sync: syncKeysStore, readTogether: () => readTogetherRouter, quizRooms: () => quizRoomRouter, globalKhatm: () => khatmRouter,
     challenges: () => challengesRouter, classes: () => classesRouter, familyRamadan: () => familyRamadanRouter, calFeed: () => calFeedRouter,
     publicProfile: () => publicProfileRouter, familyDuas: () => familyDuaRouter, duaWall: () => duaWallRouter, mosqueRep: () => mosqueRepRouter, weekly: () => weeklyRouter,
     duaFriend: () => duaFriendRouter, hajjJourney: () => hajjJourneyRouter, welcome, mailCampaigns: () => mailCampaignsRouter, adminPanel: adminSso, adminSecurity,
@@ -245,6 +245,11 @@ app.use('/api', personalRouter)
 app.use('/api/read-together', limit(60000, 300))
 const readTogetherRouter = require('./readTogether').createReadTogetherRouter({ requireUser: usersRouter.requireUser, allowedOrigins: ALLOWED })
 app.use('/api', readTogetherRouter)
+// "Canlı kviz" (server/quizRoom.js) — otaqlar YALNIZ yaddaşda; şagird hesabsız və adsızdır. Limit genişdir: bütün sinif
+// (60 telefon) bir IP-dən qoşulur və eyni anda cavab verir; modulun öz limitləri də var.
+app.use('/api/quiz-rooms', limit(60000, 900))
+const quizRoomRouter = require('./quizRoom').createQuizRoomRouter({ requireUser: usersRouter.requireUser, allowedOrigins: ALLOWED })
+app.use('/api', quizRoomRouter)
 // Ailə dairəsi (server/family.js) — yalnız istifadəçinin seçdiyi xülasə rəqəmləri + şablon kartlar; cədvəllər miqrasiyasız, CASCADE
 app.use('/api/family', limit(60000, 60))
 const familyRouter = require('./family').createFamilyRouter({ db, requireUser: usersRouter.requireUser })
@@ -1314,6 +1319,7 @@ for (const sig of ['SIGTERM', 'SIGINT']) {
     server.close(finishShutdown)               // dinləməni dayandır; bütün bağlantılar bağlananda bitir
     try { server.closeIdleConnections() } catch { /* */ }
     try { readTogetherRouter.shutdown() } catch { /* */ }   // açıq SSE axınları bağlansın
+    try { quizRoomRouter.shutdown() } catch { /* */ }
     try { khatmRouter.shutdown() } catch { /* */ }
     setTimeout(() => { try { server.closeAllConnections() } catch { /* */ } finishShutdown() }, DRAIN_MS).unref()
   })

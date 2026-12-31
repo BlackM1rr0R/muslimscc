@@ -121,3 +121,7 @@
   .qpar__chip { transition: none; }
 }
 .par-cell__wait-wrap { display: block; }
+
+/* "Fərqləri göstər": düymə + nəyin müqayisə olunduğu */
+.qpar__diff { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.qpar__diff .qpar__status { flex: 1 1 18rem; margin: 0; }

@@ -65,6 +65,13 @@ export function personalMergers(h) {
   }
   const dates = (a) => (Array.isArray(a) ? a.filter((d) => typeof d === 'string' && DATE_RE.test(d)) : [])
 
+  // Aralıqlı təkrar kartı { b, due }: iki cihazda cavablanıbsa daha tez təkrar olunan
+  const soonerCard = (l, r) => {
+    const ld = String(l?.due || ''), rd = String(r?.due || '')
+    if (ld !== rd) return rd < ld ? r : l
+    return (Number(r?.b) || 0) < (Number(l?.b) || 0) ? r : l
+  }
+
   return {
     // ── Sevimlilər (ulduzlar) — əlavə və silinmə hər iki cihazdan ──
     hadithlib_starred_v1: prim,
@@ -97,11 +104,21 @@ export function personalMergers(h) {
       return { ...L, v: L.v ?? R.v ?? 1, items, log, goal: scalar3(L.goal, R.goal, Bx.goal) }
     }, { ok: isObj }),
     // Hədis kartları { id: { b, due } } — iki cihazda cavablanıbsa daha tez təkrar olunan (ehtiyatlı)
-    hadith_srs_v1: json((L, R, B) => mergeMap3(L, R, B, (l, r) => {
-      const ld = String(l?.due || ''), rd = String(r?.due || '')
-      if (ld !== rd) return rd < ld ? r : l
-      return (Number(r?.b) || 0) < (Number(l?.b) || 0) ? r : l
-    }), { ok: isObj }),
+    hadith_srs_v1: json((L, R, B) => mergeMap3(L, R, B, soonerCard), { ok: isObj }),
+    // Quran sözləri { s: kartlar, day, new: günün 5 sözü } — kartlar hədis kartları kimi; gün — sonrakı, eyni gündürsə bir seçim
+    quran_words_v1: json((L, R, B) => {
+      const Bx = isObj(B) ? B : {}
+      const ld = String(L.day || ''), rd = String(R.day || '')
+      return { s: mergeMap3(L.s || {}, R.s || {}, Bx.s || {}, soonerCard), ...(rd > ld ? { day: rd, new: R.new || [] } : { day: ld, new: L.new || [] }) }
+    }, { ok: isObj }),
+    // 40 hədis planı { start, done: { nömrə: gün } } — oxunan hədislər birləşir (erkən gün), başlanğıc — erkən olan
+    nawawi40_plan_v1: json((L, R, B) => {
+      const day = (d) => (typeof d === 'string' && DATE_RE.test(d) ? d : '')
+      const l0 = day(L.start), r0 = day(R.start), b0 = isObj(B) ? day(B.start) : null
+      // Yalnız bir cihazda dəyişibsə (başladı / dayandırdı) — o; ikisində də — erkən olan
+      const start = l0 === b0 ? r0 : r0 === b0 ? l0 : [l0, r0].filter(Boolean).sort()[0] || ''
+      return { start, done: mergeMap3(L.done || {}, R.done || {}, (isObj(B) && B.done) || {}, (l, r) => (String(r) < String(l) ? r : l)) }
+    }, { ok: isObj }),
 
     // ── Öyrənmə ──
     // 99 ad məşqi { known: [n], best } — çoxluq + rekord
