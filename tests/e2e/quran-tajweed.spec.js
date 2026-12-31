@@ -2,7 +2,7 @@
 // susmaya görə sönülü (sorğu yoxdur), düymə ilə açılır — rəngli seqmentlər, rəng açarı (5 dil), seçim
 // yadda qalır; mənbə xətası → standart mətn + "Yenidən cəhd et"; ərəbcə (RTL) və qaranlıq rejim.
 // Fikstür (fixtures.js) quran.com cavabını 1:2-nin verbatim işarələməsi ilə qaytarır.
-import { test, expect, expectCleanConsole, settle, TAJWEED_1_2 } from './fixtures.js'
+import { test, expect, expectCleanConsole, settle, TAJWEED_1_2, openReaderView } from './fixtures.js'
 
 const TAJ_URL = /api\.quran\.com\/api\/v4\/quran\/verses\/uthmani_tajweed/
 const card = (page, n) => page.locator(`#ayah-${n}`)
@@ -22,8 +22,10 @@ test('susmaya görə sönülü; açılır, rənglər və açar görünür, seçi
   await expect(card(page, 1).locator('.ayah-arabic')).toHaveText('[test ayə 1]')
   expect(calls).toHaveLength(0)
 
+  await openReaderView(page)
   await btn.click()
   await expect(btn).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
   const legend = page.getByTestId('tajweed-legend')
   await expect(legend).toBeVisible()
   const ar = card(page, 2).locator('.ayah-arabic')
@@ -53,6 +55,7 @@ test('susmaya görə sönülü; açılır, rənglər və açar görünür, seçi
   await expect(card(page, 2).locator('.ayah-arabic .tj-ham_wasl')).toBeVisible()
   await expect(page.getByTestId('tajweed-toggle')).toHaveAttribute('aria-pressed', 'true')
 
+  await openReaderView(page)
   await page.getByTestId('tajweed-toggle').click()
   await expect(page.getByTestId('tajweed-toggle')).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByTestId('tajweed-legend')).toHaveCount(0)

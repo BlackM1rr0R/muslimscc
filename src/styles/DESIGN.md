@@ -623,3 +623,5 @@ Sahibin rəyi (2026-11-07): ana səhifədə dil zolağı, günəşli "bir gün" 
 - **Ən kiçik yazı** hər yerdə 13px (`--step--2`), köməkçi 14px (`--step--1`). Ayə hədis və duadan kiçik ola bilməz (26px / telefonda 22.5px).
 - **Heç nə məzmunun üstündə üzmür:** tur təklifi `[data-tour-slot]` yuvasındadır, «Yuxarı qayıt» telefonda yalnız yuxarı sürüşəndə çıxır, günəş relsi ≥1600px-dədir.
 - **Başlıq** hər endə bir bütöv zolaqdır (üzən hap yoxdur), altında bir xətt.
+- **Quran oxuyucusu:** zolaqda yalnız Geri · Ayəyə keç · Tərcümə · Əvvəlki/Növbəti · «Görünüş» · əlfəcin. Oxunuşu dəyişən hər yeni seçim «Görünüş» panelinə (`.qp-view`) düşür, zolağa yox. Paneldə nəsə açıqdırsa düymədə qızılı nöqtə var.
+- **/quran siyahısı:** gündəlik alətlər iki müstəqil sütundadır; yeni vizual kart bağlı «Kəşf et» bölməsinə (`.qp-more`) əlavə olunur.

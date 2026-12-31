@@ -1,7 +1,7 @@
 // Surə atmosferi (components/quran/SurahAtmosphere, data/surahAtmosphere) + ünvan başlığı (UnwanFrame):
 // düymə ilə söndürmə və yadda qalma, səhnəsiz surədə düymə yoxdur, hərəkət azaldılıbsa tam statik,
 // hərəkət açıqdırsa vərəq gizlənəndə fasilə; Mushaf vərəqində surə başlanğıcının çərçivəsi.
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, openReaderView } from './fixtures.js'
 
 const SURAHS = {
   89: { name: 'سُورَةُ ٱلْفَجْرِ', en: 'Al-Fajr', tr: 'The Dawn', n: 30 },
@@ -45,6 +45,7 @@ test('əl-Fəcr: ünvan başlığı, dan yeri səhnəsi; düymə söndürür və
   await expect(atmos).toHaveAttribute('aria-hidden', 'true')
   const toggle = page.getByTestId('atmos-toggle')
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await openReaderView(page)
   await expect(toggle).toHaveAccessibleName('Fon atmosferi')
 
   await toggle.click()
@@ -59,6 +60,7 @@ test('əl-Fəcr: ünvan başlığı, dan yeri səhnəsi; düymə söndürür və
   await expect(page.getByTestId('atmos-toggle')).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByTestId('surah-atmos')).toHaveCount(0)
 
+  await openReaderView(page)
   await page.getByTestId('atmos-toggle').click()
   await expect(page.getByTestId('surah-atmos')).toHaveAttribute('data-scene', 'dawn')
   expect(await page.evaluate(() => localStorage.getItem('quran_atmos'))).toBe('1')

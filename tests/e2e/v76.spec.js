@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════
 // v7.6: təyyarədə namaz vaxtları, qamış qələm, Ay kraterləri, Quranda su dövranı
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole, reach as reachDefer } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach as reachDefer, openQuranMore } from './fixtures.js'
 
 async function reach(page, testId) {
   return (await reachDefer(page, testId, { timeout: 40_000 })).first()
@@ -76,6 +76,7 @@ test('Quranda su dövranı: buludlar → Nur 24:43', async ({ page, consoleProbl
   test.setTimeout(60_000)
   await page.goto('/quran')
   await settle(page)
+  await openQuranMore(page)
   const qw = await reach(page, 'quran-water')
   await qw.locator('button[data-stage="clouds"]').click()
   const card = qw.getByTestId('qw-card')

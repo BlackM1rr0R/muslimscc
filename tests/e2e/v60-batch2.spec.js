@@ -1,5 +1,5 @@
 // v6.0 (2-ci partiya): iki tərcümə yan-yana, hədis qalaktikası
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, openReaderView } from './fixtures.js'
 
 const SURA_RE = /quranenc\.com\/api\/v1\/translation\/sura\/([a-z_]+)\/(\d+)/
 async function mockQuranEnc(page) {
@@ -14,6 +14,7 @@ test('İki tərcümə yan-yana: müqayisə seçilir, hər ayədə iki sütun, f�
   await mockQuranEnc(page)
   await page.goto('/quran/1-al-faatiha')
   await settle(page)
+  await openReaderView(page)
   await page.getByTestId('compare-select').selectOption('azeri_musayev')
   const cmp = page.getByTestId('ayah-cmp')
   await expect(cmp).toHaveCount(7)
@@ -23,6 +24,7 @@ test('İki tərcümə yan-yana: müqayisə seçilir, hər ayədə iki sütun, f�
   await page.reload()
   await settle(page)
   await expect(page.getByTestId('ayah-cmp')).toHaveCount(7)
+  await openReaderView(page)
   await page.getByTestId('compare-select').selectOption('')
   await expect(page.getByTestId('ayah-cmp')).toHaveCount(0)
 })

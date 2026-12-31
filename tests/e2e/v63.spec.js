@@ -1,6 +1,6 @@
 // v6.3: Rəsdül-qiblə, dünyada oruc müddəti, Surələr şəhəri 3D, adı mənası ilə cütlə,
 // uşaqlar üçün dəstəmaz oyunu, rəvayət qalaktikası
-import { test, expect, settle, reach } from './fixtures.js'
+import { test, expect, settle, reach, openQuranMore } from './fixtures.js'
 
 const scrollTo = (page, loc) => reach(page, loc)
 
@@ -34,6 +34,7 @@ test('Oruc xəritəsi: Ramazan günü dəyişir, sizin şəhər və reytinq', as
 test('Surələr şəhəri: siyahıdan surə seçilir, kart və "Surəni aç"', async ({ page }) => {
   await page.goto('/quran')
   await settle(page)
+  await openQuranMore(page)
   const sec = page.getByTestId('surah-city')
   await scrollTo(page, sec)
   await sec.getByTestId('scy-select').selectOption('96')

@@ -1,5 +1,5 @@
 // Paralel tərcümə: ərəb + 2–3 tərcümə sütunlarda, ayə sətri bütün sütunlarda vurğulanır, seçim yadda qalır
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, openReaderView } from './fixtures.js'
 
 // alquran.cloud — hər nəşrin ÖZ mətni (sütunların qarışmadığını yoxlamaq üçün)
 async function mockAlquran(page, seen = []) {
@@ -34,6 +34,7 @@ test('Paralel tərcümə: rejim açılır, 2 tərcümə seçilir, sütunlar, ay�
 
   const toggle = page.getByTestId('par-toggle')
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await openReaderView(page)
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
   const panel = page.getByTestId('par-panel')
@@ -93,6 +94,7 @@ test('Paralel tərcümə: rejim açılır, 2 tərcümə seçilir, sütunlar, ay�
   await expect(page.getByTestId('par-panel').locator('input[data-key="azeri_musayev"]')).not.toBeChecked()
 
   // Söndür — adi oxuma qayıdır
+  await openReaderView(page)
   await page.getByTestId('par-toggle').click()
   await expect(page.getByTestId('par-row')).toHaveCount(0)
   await expect(page.locator('#ayah-1 .ayah-trans')).toContainText('[az.mammadaliyev 1]')

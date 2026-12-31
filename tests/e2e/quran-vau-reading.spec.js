@@ -1,6 +1,6 @@
 // Quran oxusu VAU: "Şam işığı" gecə rejimi (CandleLight), mushafda vərəq səsi (utils/pageTurnSound),
 // sözbəsöz tilavətin kinetik tam ekranı (KaraokeAyah → "Tam ekran").
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, openReaderView } from './fixtures.js'
 
 // Mushaf — Quran.com səhifə cavabı yer tutucu sözlərlə (mushaf-curl.spec.js kimi)
 function fakePage(n) {
@@ -19,8 +19,12 @@ test('şam işığı (oxuyucu): susmaya görə sönülü, açılır, ayə qatdan
   const toggle = page.getByTestId('candle-toggle')
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByTestId('candle-light')).toHaveCount(0)
+  await openReaderView(page)
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')   // panel ayələrin üstündədir — bağlanır, fokus düyməyə qayıdır
+  await expect(page.getByTestId('reader-view')).toBeHidden()
+  await expect(page.getByTestId('reader-view-btn')).toBeFocused()
   const veil = page.getByTestId('candle-light')
   await expect(veil).toHaveAttribute('aria-hidden', 'true')
   await expect(veil).toHaveCSS('pointer-events', 'none')
@@ -38,6 +42,7 @@ test('şam işığı (oxuyucu): susmaya görə sönülü, açılır, ayə qatdan
   await settle(page)
   await expect(page.getByTestId('candle-toggle')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('candle-light')).toBeAttached()
+  await openReaderView(page)
   await page.getByTestId('candle-toggle').click()
   await expect(page.getByTestId('candle-light')).toHaveCount(0)
   await expect(page.locator('.ayah-card.is-candle')).toHaveCount(0)

@@ -249,6 +249,9 @@ function useVerseOfDay(lang) {
 }
 
 // "Ayəyə keç" idarəsi (oxuyucunun panelində) və ayə nömrəsinin linki
+const VIEW_LABELS = {
+  az: { view: 'Görünüş', more: 'Kəşf et' }, en: { view: 'Display', more: 'Discover' }, ru: { view: 'Вид', more: 'Обзор' }, ar: { view: 'العرض', more: 'اكتشف' }, tr: { view: 'Görünüm', more: 'Keşfet' },
+}
 const JUMP_LABELS = {
   az: { jump:'Ayəyə keç', field:'Ayənin nömrəsi', go:'Keç', pick:'Və ya siyahıdan seçin', link:'Bu ayənin linki', range: n => `1 ilə ${n} arasında rəqəm yazın`,
     list:'Ayələr', show:'Ayələrin siyahısını aç', hide:'Ayələrin siyahısını bağla', count: n => `Uyğun ayə sayı: ${n}` },
@@ -1185,6 +1188,19 @@ export default function QuranPage() {
   const jumpBtnRef = useRef(null)
   const jumpInputRef = useRef(null)
   const [jumpOpen, setJumpOpen] = useState(false)
+  // «Görünüş» paneli: kənara toxunanda və Esc ilə bağlanır (fon səsi pəncərəsi portaldadır — kənar sayılmır)
+  const [viewOpen, setViewOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)   // siyahıdakı «Kəşf et» kartları
+  const viewRef = useRef(null)
+  const viewBtnRef = useRef(null)
+  useEffect(() => {
+    if (!viewOpen) return undefined
+    const off = (e) => { if (!viewRef.current?.contains(e.target) && !viewBtnRef.current?.contains(e.target) && !e.target.closest?.('.amb__panel')) setViewOpen(false) }
+    const esc = (e) => { if (e.key === 'Escape' && !document.querySelector('.amb__panel')) { setViewOpen(false); viewBtnRef.current?.focus() } }
+    document.addEventListener('pointerdown', off)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc) }
+  }, [viewOpen])
   const [flash, setFlash] = useState({ n: 0, k: 0 })
   const currentAyahRef = useRef(null)     // ekranın yuxarısındakı ilk ayə
   const progressRef = useRef(null)        // paneldəki irəliləyiş xətti
@@ -1784,6 +1800,8 @@ export default function QuranPage() {
     // Surə atmosferi: yalnız adı təbiət/səma hadisəsi olan surələrdə (data/surahAtmosphere)
     const hasAtmos = !!atmosSceneOf(selected)
     const showAtmos = hasAtmos && atmosOn && ready
+    const vl = pickUi(VIEW_LABELS, lang, 'en')
+    const viewCustom = memorize || tajOn || candleOn || parOn || script === 'indopak' || Boolean(cmpKey)
     const al = pickUi(ATMOS_LABELS, lang)
     const candleL = pickUi(CANDLE_LABELS, lang)
     return (
@@ -1802,52 +1820,9 @@ export default function QuranPage() {
             {/* Ayəyə keç (qısayol: G) — surə yüklənənə qədər söndürülür */}
             <button type="button" ref={jumpBtnRef} className={`ctrl-btn ctrl-jump ${jumpOpen ? 'active' : ''}`}
               disabled={!ready} aria-expanded={jumpOpen} aria-controls="qp-jump" aria-keyshortcuts="G"
-              title={`${jl.jump} (G)`} onClick={() => { haptic(); setJumpOpen(o => !o) }}>
+              title={`${jl.jump} (G)`} onClick={() => { haptic(); setViewOpen(false); setJumpOpen(o => !o) }}>
               <Icon name="target" size={16} /><span className="ctrl-jump__label">{jl.jump}</span>
             </button>
-            {/* v5.7: Zen — tam ekran dinləmə (components/quran/QuranZen) */}
-            <button type="button" className="ctrl-btn ctrl-zen" disabled={!ready} title={xl.zenHint} aria-label={`${xl.zen} — ${xl.zenHint}`}
-              onClick={() => { haptic(); setZen(true) }} data-testid="zen-open">
-              <Icon name="moonStar" size={16} /><span className="ctrl-memo__label">{xl.zen}</span>
-            </button>
-            {/* Əzbər rejimi: ərəb mətni bulanır, hər ayə "Göstər" ilə açılır */}
-            <button type="button" className={`ctrl-btn ctrl-memo ${memorize ? 'active' : ''}`} aria-pressed={memorize}
-              disabled={!ready} title={xl.memorizeHint} aria-label={xl.memorize}
-              onClick={() => {
-                haptic()
-                listRef.current?.querySelectorAll('[data-revealed]').forEach(el => el.removeAttribute('data-revealed'))
-                listRef.current?.querySelectorAll('.ayah-reveal').forEach(b => { b.setAttribute('aria-pressed', 'false'); const l = b.querySelector('.ayah-reveal__label'); if (l) l.textContent = xl.reveal })
-                setMemorize(m => !m)
-              }}>
-              <Icon name="eye" size={16} /><span className="ctrl-memo__label">{xl.memorize}</span>
-            </button>
-            {/* Təcvid rəngləri (opt-in) — rəng açarı oxuyucunun başlığından sonra */}
-            <button type="button" className={`ctrl-btn ctrl-memo ctrl-tajweed ${tajOn ? 'active' : ''}`} aria-pressed={tajOn}
-              disabled={!ready} title={tjl.hint} aria-label={`${tjl.label} — ${tjl.hint}`} onClick={toggleTajweed} data-testid="tajweed-toggle">
-              <Icon name="palette" size={16} /><span className="ctrl-memo__label">{tjl.label}</span>
-            </button>
-            {/* v6.9: sakit fon səsi (yağış, külək, dəniz, gecə — cihazda sintez) */}
-            <AmbientSound lang={lang} className="qp-amb" variant="ctrl" />
-            {/* Fon atmosferi (yalnız səhnəsi olan surədə): adın mənasına uyğun çox zəif hərəkətli fon */}
-            {hasAtmos && (
-              <button type="button" className={`ctrl-btn ctrl-memo ctrl-atmos ${atmosOn ? 'active' : ''}`} aria-pressed={atmosOn}
-                title={al.hint} aria-label={al.label} onClick={toggleAtmos} data-testid="atmos-toggle">
-                <Icon name="sparkle" size={16} /><span className="ctrl-memo__label">{al.label}</span>
-              </button>
-            )}
-            {/* Şam işığı — gecə oxusu: kənarlar qaralır, oxunan / ortadakı ayə isti işıqda (CandleLight) */}
-            <button type="button" className={`ctrl-btn ctrl-memo ctrl-candle ${candleOn ? 'active' : ''}`} aria-pressed={candleOn}
-              disabled={!ready} title={candleL.hint} aria-label={`${candleL.label} — ${candleL.hint}`} onClick={toggleCandle} data-testid="candle-toggle">
-              <Icon name="candle" size={16} /><span className="ctrl-memo__label">{candleL.label}</span>
-            </button>
-            {/* dir="ltr": ərəbcədə "A−" bidi qaydası ilə "−A" kimi görünürdü.
-                Həddə çatanda düymə söndürülür (əvvəl basılırdı, heç nə olmurdu) */}
-            {/* Əlçatan ad görünən yazını da daşıyır (WCAG 2.5.3 "Label in Name" —
-                səsli idarədə "A− düyməsi" deyə bilmək üçün) */}
-            <button type="button" className="ctrl-btn" dir="ltr" aria-label={`A− · ${fl.smaller}`} title={fl.smaller}
-              disabled={fontSize <= FONT_MIN + 0.01} onClick={() => setFontSize(f => stepFont(f, -1))}>A−</button>
-            <button type="button" className="ctrl-btn" dir="ltr" aria-label={`A+ · ${fl.larger}`} title={fl.larger}
-              disabled={fontSize >= FONT_MAX - 0.01} onClick={() => setFontSize(f => stepFont(f, 1))}>A+</button>
             {hasTafsir ? (
               <button type="button" className={`ctrl-btn ${showTafsir ? 'active' : ''}`} aria-pressed={showTafsir}
                 onClick={() => { haptic(); setShowTafsir(s => !s) }}>
@@ -1867,6 +1842,11 @@ export default function QuranPage() {
               aria-label={nextLabel} title={nextLabel} onClick={() => openSurah(selected + 1)}>
               <span className="ctrl-label">{nextLabel}</span><DirArrow />
             </button>
+            {/* Görünüş: ölçü, yazı, əzbər, təcvid, Zen, şam işığı, fon səsi, paralel, müqayisə */}
+            <button type="button" ref={viewBtnRef} className={`ctrl-btn ctrl-view ${viewOpen ? 'active' : ''}${viewCustom ? ' has-dot' : ''}`}
+              aria-expanded={viewOpen} aria-controls="qp-view" onClick={() => { haptic(); setJumpOpen(false); setViewOpen(o => !o) }} data-testid="reader-view-btn">
+              <Icon name="palette" size={16} /><span>{vl.view}</span>
+            </button>
             {/* Əlfəcin — "hifz" ikonundakı lent (Icon.jsx-də ayrıca əlfəcin ikonu yoxdur) */}
             <button type="button" className={`ctrl-btn ctrl-bookmark ${bookmark && bookmark.surah === selected ? 'active' : ''}`}
               onClick={() => { haptic(); saveBookmark(selected, currentAyahRef.current || undefined) }} title={bmLabel} aria-label={bmLabel}
@@ -1876,6 +1856,89 @@ export default function QuranPage() {
           </div>
           {/* Surədə irəliləyiş — panelin alt kənarında nazik xətt (JS birbaşa transform yazır) */}
           <span className="reader-progress" aria-hidden="true"><span ref={progressRef} /></span>
+          {/* «Görünüş» paneli (2026-12-31): oxunuşu dəyişən hər şey bir yerdə — zolaqda 12 düymə əvəzinə bir sıra.
+              DOM-da həmişə var (hidden) — vəziyyət və əlçatan adlar itmir */}
+          <div className="qp-view" id="qp-view" ref={viewRef} hidden={!viewOpen} role="group" aria-label={vl.view} data-testid="reader-view">
+            <div className="qp-view__row">
+            {/* dir="ltr": ərəbcədə "A−" bidi qaydası ilə "−A" kimi görünürdü.
+                Həddə çatanda düymə söndürülür (əvvəl basılırdı, heç nə olmurdu) */}
+            {/* Əlçatan ad görünən yazını da daşıyır (WCAG 2.5.3 "Label in Name" —
+                səsli idarədə "A− düyməsi" deyə bilmək üçün) */}
+            <button type="button" className="ctrl-btn" dir="ltr" aria-label={`A− · ${fl.smaller}`} title={fl.smaller}
+              disabled={fontSize <= FONT_MIN + 0.01} onClick={() => setFontSize(f => stepFont(f, -1))}>A−</button>
+            <button type="button" className="ctrl-btn" dir="ltr" aria-label={`A+ · ${fl.larger}`} title={fl.larger}
+              disabled={fontSize >= FONT_MAX - 0.01} onClick={() => setFontSize(f => stepFont(f, 1))}>A+</button>
+            </div>
+            {/* Yazı seçimi: Osmani / Hind-Pakistan (yadda qalır; IndoPak şrifti yalnız seçiləndə yüklənir) */}
+            <div className="qp-script" data-testid="script-select">
+              <span className="qp-script__label" id="qp-script-lbl">{scl.label}</span>
+              <SegGroup id="qp-script">
+              <div className="ui-segmented qp-script__seg seg-pill-host" role="group" aria-labelledby="qp-script-lbl" aria-describedby="qp-script-hint" data-wow-off="">
+                {['uthmani', 'indopak'].map(k => (
+                  <button type="button" key={k} aria-pressed={script === k} onClick={() => chooseScript(k)}
+                    data-testid={`script-${k}`} title={k === 'indopak' ? scl.hint : undefined}>
+                    <SegPill on={script === k} />{scl[k]}
+                  </button>
+                ))}
+              </div>
+              </SegGroup>
+              <span className="ui-sr-only" id="qp-script-hint">{scl.hint}</span>
+            </div>
+            <div className="qp-view__grid">
+            {/* Əzbər rejimi: ərəb mətni bulanır, hər ayə "Göstər" ilə açılır */}
+            <button type="button" className={`ctrl-btn ctrl-memo ${memorize ? 'active' : ''}`} aria-pressed={memorize}
+              disabled={!ready} title={xl.memorizeHint} aria-label={xl.memorize}
+              onClick={() => {
+                haptic()
+                listRef.current?.querySelectorAll('[data-revealed]').forEach(el => el.removeAttribute('data-revealed'))
+                listRef.current?.querySelectorAll('.ayah-reveal').forEach(b => { b.setAttribute('aria-pressed', 'false'); const l = b.querySelector('.ayah-reveal__label'); if (l) l.textContent = xl.reveal })
+                setMemorize(m => !m)
+              }}>
+              <Icon name="eye" size={16} /><span className="ctrl-memo__label">{xl.memorize}</span>
+            </button>
+            {/* Təcvid rəngləri (opt-in) — rəng açarı oxuyucunun başlığından sonra */}
+            <button type="button" className={`ctrl-btn ctrl-memo ctrl-tajweed ${tajOn ? 'active' : ''}`} aria-pressed={tajOn}
+              disabled={!ready} title={tjl.hint} aria-label={`${tjl.label} — ${tjl.hint}`} onClick={toggleTajweed} data-testid="tajweed-toggle">
+              <Icon name="palette" size={16} /><span className="ctrl-memo__label">{tjl.label}</span>
+            </button>
+            {/* v5.7: Zen — tam ekran dinləmə (components/quran/QuranZen) */}
+            <button type="button" className="ctrl-btn ctrl-zen" disabled={!ready} title={xl.zenHint} aria-label={`${xl.zen} — ${xl.zenHint}`}
+              onClick={() => { haptic(); setViewOpen(false); setZen(true) }} data-testid="zen-open">
+              <Icon name="moonStar" size={16} /><span className="ctrl-memo__label">{xl.zen}</span>
+            </button>
+            {/* Şam işığı — gecə oxusu: kənarlar qaralır, oxunan / ortadakı ayə isti işıqda (CandleLight) */}
+            <button type="button" className={`ctrl-btn ctrl-memo ctrl-candle ${candleOn ? 'active' : ''}`} aria-pressed={candleOn}
+              disabled={!ready} title={candleL.hint} aria-label={`${candleL.label} — ${candleL.hint}`} onClick={toggleCandle} data-testid="candle-toggle">
+              <Icon name="candle" size={16} /><span className="ctrl-memo__label">{candleL.label}</span>
+            </button>
+            {/* Fon atmosferi (yalnız səhnəsi olan surədə): adın mənasına uyğun çox zəif hərəkətli fon */}
+            {hasAtmos && (
+              <button type="button" className={`ctrl-btn ctrl-memo ctrl-atmos ${atmosOn ? 'active' : ''}`} aria-pressed={atmosOn}
+                title={al.hint} aria-label={al.label} onClick={toggleAtmos} data-testid="atmos-toggle">
+                <Icon name="sparkle" size={16} /><span className="ctrl-memo__label">{al.label}</span>
+              </button>
+            )}
+            {/* v6.9: sakit fon səsi (yağış, külək, dəniz, gecə — cihazda sintez) */}
+            <AmbientSound lang={lang} className="qp-amb" variant="ctrl" />
+            {qeOptions.length > 0 && ready && (<>
+                {/* Paralel tərcümə: ərəb + 2–3 tərcümə sütunlarda (seçici və yükləyici tənbəl komponentdədir) */}
+                <button type="button" className={`ctrl-btn ${parOn ? 'active' : ''} qp-par-toggle`}
+                  aria-pressed={parOn} title={pl.hint} onClick={toggleParallel} data-testid="par-toggle">
+                  <Icon name="columns" size={16} />{pl.toggle}<span className="ui-sr-only"> — {pl.hint}</span>
+                </button>
+            </>)}
+            </div>
+            {qeOptions.length > 0 && !parOn && ready && (
+                <label className="qp-trans-src__field">
+                  <span className="qp-trans-src__label">{cl.label}</span>
+                  <select className="ui-select ui-select--sm qp-trans-src__select" value={cmpKey} onChange={e => setCompare(e.target.value)} data-testid="compare-select">
+                    <option value="">{cl.off}</option>
+                    {transKey && <option value="std">{pickUi(DEFAULT_TRANSLATOR, lang, 'en')}</option>}
+                    {qeOptions.filter(o => o.key !== transKey).map(o => <option key={o.key} value={o.key}>{o.name}</option>)}
+                  </select>
+                </label>
+            )}
+          </div>
           {jumpOpen && ready && (
             <AyahJump total={surah.verses.length} current={currentAyahRef.current} labels={jl}
               optionLabel={n => capFirst(ayahLabel(n, lang))}
@@ -1942,12 +2005,7 @@ export default function QuranPage() {
             )}
             {qeOptions.length > 0 && (
               <div className="qp-trans-src" data-reveal="fade">
-                {/* Paralel tərcümə: ərəb + 2–3 tərcümə sütunlarda (seçici və yükləyici tənbəl komponentdədir) */}
-                <button type="button" className={`ui-btn ui-btn--sm ${parOn ? 'ui-btn--primary' : 'ui-btn--ghost'} qp-par-toggle`}
-                  aria-pressed={parOn} title={pl.hint} onClick={toggleParallel} data-testid="par-toggle">
-                  <Icon name="columns" size={16} />{pl.toggle}<span className="ui-sr-only"> — {pl.hint}</span>
-                </button>
-                {!parOn && <>
+                {!parOn && (
                 <label className="qp-trans-src__field">
                   <span className="qp-trans-src__label">{ql.label}</span>
                   <select className="ui-select ui-select--sm qp-trans-src__select" value={transKey}
@@ -1958,15 +2016,7 @@ export default function QuranPage() {
                     </optgroup>
                   </select>
                 </label>
-                <label className="qp-trans-src__field">
-                  <span className="qp-trans-src__label">{cl.label}</span>
-                  <select className="ui-select ui-select--sm qp-trans-src__select" value={cmpKey} onChange={e => setCompare(e.target.value)} data-testid="compare-select">
-                    <option value="">{cl.off}</option>
-                    {transKey && <option value="std">{pickUi(DEFAULT_TRANSLATOR, lang, 'en')}</option>}
-                    {qeOptions.filter(o => o.key !== transKey).map(o => <option key={o.key} value={o.key}>{o.name}</option>)}
-                  </select>
-                </label>
-                </>}
+                )}
                 {!parOn && cmpKey && <p className="qp-trans-src__meta qp-cmp-hint">{cl.hint}{cmpKey !== 'std' && <> · {ql.source}: <a href={quranEncUrl(cmpKey, selected, lang)} target="_blank" rel="noopener noreferrer">QuranEnc.com</a></>}</p>}
                 <p className="qp-trans-src__meta" aria-live="polite">
                   {parOn ? null : qeShown ? (
@@ -1990,26 +2040,11 @@ export default function QuranPage() {
                   keys={par.keys} onKeys={setParKeys} onCols={onParCols} />
               </Suspense>
             )}
-            {/* Yazı seçimi: Osmani / Hind-Pakistan (yadda qalır; IndoPak şrifti yalnız seçiləndə yüklənir) */}
-            <div className="qp-script" data-testid="script-select">
-              <span className="qp-script__label" id="qp-script-lbl">{scl.label}</span>
-              <SegGroup id="qp-script">
-              <div className="ui-segmented qp-script__seg seg-pill-host" role="group" aria-labelledby="qp-script-lbl" aria-describedby="qp-script-hint" data-wow-off="">
-                {['uthmani', 'indopak'].map(k => (
-                  <button type="button" key={k} aria-pressed={script === k} onClick={() => chooseScript(k)}
-                    data-testid={`script-${k}`} title={k === 'indopak' ? scl.hint : undefined}>
-                    <SegPill on={script === k} />{scl[k]}
-                  </button>
-                ))}
-              </div>
-              </SegGroup>
-              <span className="ui-sr-only" id="qp-script-hint">{scl.hint}</span>
-              {ipWanted && (
-                <Suspense fallback={null}>
-                  <IndoPakNote lang={lang} status={ipStatus} onRetry={retryIndoPak} />
-                </Suspense>
-              )}
-            </div>
+            {ipWanted && (
+              <Suspense fallback={null}>
+                <IndoPakNote lang={lang} status={ipStatus} onRetry={retryIndoPak} />
+              </Suspense>
+            )}
             {/* Fatihədə Bəsmələ 1-ci ayənin özüdür, Tövbədə isə oxunmur */}
             {hasSeparateBasmala(surah.number) && (
               <div className="reader-basmalah" data-reveal="fade">
@@ -2479,6 +2514,7 @@ export default function QuranPage() {
       {/* v3.2: xətm planı + Quran radiosu (ruqyə siyahısı ilə) */}
       <section className="ui-section ui-section--tight qp-tools">
         <div className="ui-container qp-tools__grid">
+          <div className="qp-tools__col">
         {/* Günün ayəsi (API-dən; alınmasa görünmür) */}
         {votd && (
           <article className="qp-votd" aria-labelledby="qp-votd-h">
@@ -2504,22 +2540,61 @@ export default function QuranPage() {
                 carpetHref={`${pathFor('myprogress', lang)}#carpet`} onCarpet={() => routerNavigate(`${pathFor('myprogress', lang)}#carpet`)} />
             </Suspense>
           </DeferRender>
+          {/* vB: xətm şəhadətnamələri — plan bitəndə və ya mozaikada bütün ayələr oxunanda */}
+          <DeferRender height="260px" idle={false} rootMargin="300px 0px">
+            <Suspense fallback={<div className="ui-card" style={{ minHeight: 260 }} />}>
+              <KhatmCertificates lang={lang} />
+            </Suspense>
+          </DeferRender>
+          </div>
+          <div className="qp-tools__col">
+          <KhatmPlanner lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} />
+          <QuranRadio lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)}
+            placeLabel={(name, a) => placeLabel(name, a, lang)} />
+          <OfflinePack lang={lang} surahUrl={offlineSurahUrl} />
+          <OfflineAudio lang={lang} surahUrl={offlineSurahUrl} />
+          </div>
+        </div>
+        {/* Vizual kartlar bağlı bölmədədir (2026-12-31): səhifə ~22 000 px idi. Açılana qədər heç nə yüklənmir */}
+        <div className="ui-container">
+          <details className="qp-more" onToggle={e => setMoreOpen(e.currentTarget.open)} data-testid="qp-more">
+            <summary><Icon name="compass" size={20} /><span>{pickUi(VIEW_LABELS, lang, 'en').more}</span><Icon name="chevronDown" size={18} className="qp-more__ch" /></summary>
+            {moreOpen && (
+            <div className="qp-tools__grid">
+          <div className="qp-tools__col">
           {/* v7.3: Quranın yazı tarixi qat-qat — rasm → nöqtələr → hərəkələr (mətn saytdakı ilə eyni, yalnız qatlar gizlədilir) */}
           <DeferRender height="620px" idle={false} rootMargin="300px 0px">
             <Suspense fallback={<div className="ui-card" style={{ minHeight: 620 }} />}>
               <ScriptLayers />
             </Suspense>
           </DeferRender>
-          {/* v7.5: Quranda rənglər — ayədə adı keçən rənglər, mətn və tərcümə saytdakı ilə eyni */}
-          <DeferRender height="680px" idle={false} rootMargin="300px 0px">
-            <Suspense fallback={<div className="ui-card" style={{ minHeight: 680 }} />}>
-              <QuranColors />
-            </Suspense>
-          </DeferRender>
           {/* v7.6: Quranda su dövranı — hər mərhələdə ayə, mətn və tərcümə saytdakı ilə eyni */}
           <DeferRender height="680px" idle={false} rootMargin="300px 0px">
             <Suspense fallback={<div className="ui-card" style={{ minHeight: 680 }} />}>
               <QuranWater />
+            </Suspense>
+          </DeferRender>
+          <DeferRender height="560px" idle={false} rootMargin="300px 0px">
+            <Suspense fallback={<div className="ui-card" style={{ minHeight: 520 }} />}>
+              <QuranGalaxy lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} onOpen={n => openSurah(n)} />
+            </Suspense>
+          </DeferRender>
+          <DeferRender height="700px" idle={false} rootMargin="300px 0px">
+            <Suspense fallback={<div className="ui-card" style={{ minHeight: 660 }} />}>
+              <MuqattaatMap lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} onOpen={s => openSurah(s)} />
+            </Suspense>
+          </DeferRender>
+          <DeferRender height="640px" idle={false} rootMargin="300px 0px">
+            <Suspense fallback={<div className="ui-card" style={{ minHeight: 600 }} />}>
+              <ReciterCompare lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} />
+            </Suspense>
+          </DeferRender>
+          </div>
+          <div className="qp-tools__col">
+          {/* v7.5: Quranda rənglər — ayədə adı keçən rənglər, mətn və tərcümə saytdakı ilə eyni */}
+          <DeferRender height="680px" idle={false} rootMargin="300px 0px">
+            <Suspense fallback={<div className="ui-card" style={{ minHeight: 680 }} />}>
+              <QuranColors />
             </Suspense>
           </DeferRender>
           {/* v7.2: "Mənim Quran şəhərim" — oxuduğunuz surələrin pəncərələri yanır (yalnız oxunuş varsa) */}
@@ -2530,19 +2605,9 @@ export default function QuranPage() {
               </Suspense>
             </DeferRender>
           )}
-          <DeferRender height="560px" idle={false} rootMargin="300px 0px">
-            <Suspense fallback={<div className="ui-card" style={{ minHeight: 520 }} />}>
-              <QuranGalaxy lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} onOpen={n => openSurah(n)} />
-            </Suspense>
-          </DeferRender>
           <DeferRender height="620px" idle={false} rootMargin="300px 0px">
             <Suspense fallback={<div className="ui-card" style={{ minHeight: 580 }} />}>
               <QuranMosaic lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} onOpen={(s, a) => openSurah(s, a)} />
-            </Suspense>
-          </DeferRender>
-          <DeferRender height="700px" idle={false} rootMargin="300px 0px">
-            <Suspense fallback={<div className="ui-card" style={{ minHeight: 660 }} />}>
-              <MuqattaatMap lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} onOpen={s => openSurah(s)} />
             </Suspense>
           </DeferRender>
           <DeferRender height="680px" idle={false} rootMargin="300px 0px">
@@ -2550,22 +2615,10 @@ export default function QuranPage() {
               <SurahCity3D lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} onOpen={n => openSurah(n)} />
             </Suspense>
           </DeferRender>
-          <DeferRender height="640px" idle={false} rootMargin="300px 0px">
-            <Suspense fallback={<div className="ui-card" style={{ minHeight: 600 }} />}>
-              <ReciterCompare lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} />
-            </Suspense>
-          </DeferRender>
-          <OfflinePack lang={lang} surahUrl={offlineSurahUrl} />
-          <OfflineAudio lang={lang} surahUrl={offlineSurahUrl} />
-          <KhatmPlanner lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)} />
-          {/* vB: xətm şəhadətnamələri — plan bitəndə və ya mozaikada bütün ayələr oxunanda */}
-          <DeferRender height="260px" idle={false} rootMargin="300px 0px">
-            <Suspense fallback={<div className="ui-card" style={{ minHeight: 260 }} />}>
-              <KhatmCertificates lang={lang} />
-            </Suspense>
-          </DeferRender>
-          <QuranRadio lang={lang} surahName={n => surahTitle(surahByNum(n), lang) || staticSurahName(n, lang)}
-            placeLabel={(name, a) => placeLabel(name, a, lang)} />
+          </div>
+            </div>
+            )}
+          </details>
         </div>
       </section>
 
