@@ -116,22 +116,20 @@ test.describe('hərəkətə icazə', () => {
   })
 })
 
-test.describe('geniş ekran: V1 «Ada» başlıq', () => {
+test.describe('geniş ekran: başlıq', () => {
   test.skip(({ isMobile }) => isMobile, 'yalnız kompüter')
   test.use({ viewport: { width: 1600, height: 900 } })
-  test('sürüşəndə idarələr üzən hapa yığılır, fon şəffaf olur, linklər işləyir', async ({ page }) => {
+  test('sürüşəndə bir bütöv zolaq qalır: bərk fon, tam enli tək xətt (üzən hap yoxdur)', async ({ page }) => {
     await page.goto('/quran')
     await settle(page)
     const hdr = page.locator('header.header')
-    const pill = () => page.locator('.header-inner').evaluate(el => getComputedStyle(el, '::before').opacity)
-    expect(await pill()).toBe('0')
     await page.evaluate(() => window.scrollTo(0, 600))
     await expect(hdr).toHaveClass(/\bscrolled\b/)
-    await expect.poll(pill).toBe('1')
-    expect(await hdr.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
-    // Üfüq hapın içindədir (sol kənarı yan paneldən sonra)
-    const z = await page.locator('.hdr-hz').boundingBox()
-    expect(z.x).toBeGreaterThan(256)
+    await expect.poll(() => hdr.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)')
+    expect(await page.locator('.header-inner').evaluate(el => getComputedStyle(el, '::before').content)).toBe('none')
+    const [z, b] = [await page.locator('.hdr-hz').boundingBox(), await hdr.boundingBox()]
+    expect(Math.abs(z.x - b.x)).toBeLessThan(2)
+    expect(Math.abs(z.width - b.width)).toBeLessThan(2)
     await page.locator('.qm-sn--rail a.qm-sn-item[href="/hadith"]').click()
     await expect(page).toHaveURL(/\/hadith$/)
   })
