@@ -599,3 +599,16 @@ export const showAllHomeSections = (page) => page.addInitScript(() => {
 
 /** Yan menyunun tam görünüşü (kompüterdə süzgəc sahəsi yalnız tam menyudadır). goto-dan əvvəl çağırın. */
 export const useFullMenu = (page) => page.addInitScript(() => { try { localStorage.setItem('qm_sidenav_mode_v1', 'full') } catch { /* */ } })
+
+/** Quran oxuyucusunda «Görünüş» paneli (ölçü, yazı, təcvid, Zen, paralel…) — düymələr açıq paneldə basılır */
+export async function openReaderView(page) {
+  const btn = page.getByTestId('reader-view-btn')
+  if (await btn.getAttribute('aria-expanded') !== 'true') await btn.click()
+}
+
+/** /quran siyahısında bağlı «Kəşf et» bölməsi (vizual kartlar yalnız açılanda yüklənir) */
+export async function openQuranMore(page) {
+  const more = page.getByTestId('qp-more')
+  await more.scrollIntoViewIfNeeded()
+  if (!await more.evaluate(el => el.open)) await more.locator(':scope > summary').click()
+}

@@ -451,6 +451,31 @@ html.no-cv .surah-card { content-visibility: visible; }
 .ctrl-bookmark.active svg { animation: qp-pop-in var(--dur-3) var(--ease-spring); }
 @media (pointer: coarse) { .ctrl-btn { min-height: 44px; } }
 
+/* Surə başlığında kafel naxışı yoxdur — tək bəzək ünvan çərçivəsidir (2026-12-31) */
+.reader-header > .ui-pattern { display: none; }
+
+/* ── «Görünüş» paneli — zolağın altında açılır (Ayəyə keç kimi) ── */
+.qp-view {
+  position: absolute; z-index: 2; top: calc(100% + 8px); inset-inline-end: 0; width: min(420px, 100%);
+  display: grid; gap: 14px; padding: 16px;
+  max-height: calc(100dvh - var(--header-h, 64px) - var(--qp-toolbar-h, 60px) - 110px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-4);
+}
+.qp-view[hidden] { display: none; }
+.qp-view__row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qp-view__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qp-view .ctrl-btn { width: 100%; min-width: 0; min-height: 44px; }
+.qp-view .ctrl-btn .ctrl-memo__label { display: inline; overflow: hidden; text-overflow: ellipsis; }
+.qp-view .amb { display: flex; }
+.qp-view .qp-script { margin: 0; }
+.qp-view .qp-script__seg { flex: 1; }
+.qp-view .qp-script__seg > button { flex: 1; }
+.qp-view .qp-trans-src__field { flex-wrap: wrap; gap: 6px; }
+.qp-view .qp-trans-src__select { width: 100%; max-width: none; }
+.ctrl-view { position: relative; }
+/* Nöqtə: paneldə nəsə dəyişdirilib (təcvid, əzbər, paralel…) */
+.ctrl-view.has-dot::after { content: ''; position: absolute; top: 2px; inset-inline-end: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
 /* ── "Ayəyə keç" paneli ──
    Yapışqan panelin (position: sticky → mövqeli) altında açılır */
 .qp-jump {
@@ -992,6 +1017,10 @@ html.no-cv .surah-card { content-visibility: visible; }
   .ctrl-btn { flex-shrink: 0; padding-inline: 11px; border-radius: var(--radius-pill); }
   .ctrl-nav { min-width: 44px; padding-inline: 10px; }
   .ctrl-nav .ctrl-label { display: none; }
+  /* Bir baxışda görünsün: Geri · Ayəyə keç · Tərcümə · Görünüş; əvvəlki/növbəti sürüşdürəndə (surənin sonunda da var) */
+  .ctrl-nav { order: 2; }
+  .ctrl-jump { min-width: 44px; }
+  .ctrl-jump__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Əlfəcin surə açılanda özü saxlanılır — dar paneldə ayrıca düyməyə yer vermirik */
   .ctrl-bookmark { display: none; }
   .reader-back.ui-btn { border-radius: var(--radius-pill); }
@@ -1020,6 +1049,7 @@ html.no-cv .surah-card { content-visibility: visible; }
   .ayah-num::before { inset: 5px; }
 
   /* "Ayəyə keç" paneli telefonda zolağın bütün enində */
+  .qp-view { inset-inline: var(--page-gutter); width: auto; top: calc(100% + 6px); }
   .qp-jump { inset-inline: var(--page-gutter); width: auto; top: calc(100% + 6px); padding: 14px; }
   .ayah-body { grid-area: body; }
   .ayah-play { grid-area: play; }
@@ -1356,10 +1386,25 @@ html.no-cv .surah-card { content-visibility: visible; }
 .qp-tools.ui-section { padding-top: 0; }
 .qp-tools__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--space-4);
 }
+/* İki müstəqil sütun: qonşu kartların hündürlük fərqi boşluq yaratmır */
+@media (min-width: 1100px) { .qp-tools__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.qp-tools__col { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+.qp-more { margin-top: var(--space-4); }
+.qp-more > summary {
+  display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 18px; list-style: none; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-1);
+  color: var(--text-strong); font-weight: 600;
+}
+.qp-more > summary::-webkit-details-marker { display: none; }
+.qp-more > summary svg:first-child { color: var(--brand); }
+.qp-more__ch { margin-inline-start: auto; transition: transform var(--dur-1) ease; }
+.qp-more[open] .qp-more__ch { transform: rotate(180deg); }
+.qp-more[open] > .qp-tools__grid { margin-top: var(--space-4); }
+.qp-more > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .qk, .qr {
   display: flex;
   flex-direction: column;

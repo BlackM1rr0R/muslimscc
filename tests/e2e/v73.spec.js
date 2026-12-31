@@ -2,7 +2,7 @@
 // v7.3: Nəbəvi çətirləri, əl-İdrisi, Hicrət yolu, bir mudd su, ulduzlu gecə kartı, ad tuğrası,
 // Quranın yazı tarixi, günün sünnəsi, hilal müşahidələri, krossvord, yaddaş oyunu
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole, reach } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach, openQuranMore } from './fixtures.js'
 
 
 test('Nəbəvi çətirləri: günorta açıq, gecə bağlı', async ({ page, consoleProblems }) => {
@@ -91,6 +91,7 @@ test('Quranın yazı tarixi: 3 qat, 3-cü qat tam mətndir', async ({ page, cons
   test.setTimeout(60_000)
   await page.goto('/quran')
   await settle(page)
+  await openQuranMore(page)
   const sl = await reach(page, 'script-layers')
   await sl.locator('[data-layer-btn="3"]').click()
   await expect(sl).toHaveAttribute('data-layer', '3')

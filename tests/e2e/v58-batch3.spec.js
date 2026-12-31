@@ -1,11 +1,12 @@
 // v5.8 (3-cü partiya): Quran qalaktikası, 99 ad səması, Zen vizualizatoru
-import { test, expect, settle, reach } from './fixtures.js'
+import { test, expect, settle, reach, openReaderView, openQuranMore } from './fixtures.js'
 
 const scrollTo = (page, testId) => reach(page, testId)
 
 test('Quran qalaktikası: yüklənir, nazil olma sırası düyməsi', async ({ page }) => {
   await page.goto('/quran')
   await settle(page)
+  await openQuranMore(page)
   const g = await scrollTo(page, 'quran-galaxy')
   await expect(g.locator('canvas, .qgx__nogl').first()).toBeVisible({ timeout: 15000 })
   await g.getByTestId('qgx-order').click()
@@ -30,6 +31,7 @@ test('99 ad: Səma rejimi açılır, əzbər sayı görünür', async ({ page })
 test('Zen: vizualizator halqaları var', async ({ page }) => {
   await page.goto('/quran/1-al-faatiha')
   await settle(page)
+  await openReaderView(page)
   await page.getByTestId('zen-open').click()
   await expect(page.locator('.qz-rings i')).toHaveCount(3)
 })

@@ -1,9 +1,10 @@
 // Quran Zen (components/quran/QuranZen) — tam ekran, ayə-ayə; ←/→, yuxu taymeri, Esc
-import { test, expect, settle } from './fixtures.js'
+import { test, expect, settle, openReaderView } from './fixtures.js'
 
 test('Zen: açılır, ayə dəyişir, taymer seçilir, Esc ilə bağlanır', async ({ page }) => {
   await page.goto('/quran/1-al-faatiha')
   await settle(page)
+  await openReaderView(page)
   await page.getByTestId('zen-open').click()
   const z = page.getByTestId('quran-zen')
   await expect(z).toBeVisible()

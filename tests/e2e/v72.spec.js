@@ -2,7 +2,7 @@
 // v7.2: İznik kaşısı, fotodan naxış, Quran şəhəri, dua kapsulu, hərf tutma, səs heykəli,
 // indi zikr edənlər, ayə yarışı, rasd — dünyada kölgələr və təqvim
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole, reach as reachDefer } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach as reachDefer, openQuranMore } from './fixtures.js'
 
 async function reach(page, testId) {
   return (await reachDefer(page, testId, { timeout: 40_000 })).first()
@@ -46,6 +46,7 @@ test('Quran şəhəri: oxunan surələrin pəncərələri yanır, qülləyə tox
   await page.evaluate(() => localStorage.setItem('quran_stats', JSON.stringify({ reads: { 1: 3, 18: 1, 36: 2 }, sessions: 6 })))
   await page.reload()
   await settle(page)
+  await openQuranMore(page)
   const qc = await reach(page, 'quran-city')
   await expect(qc).toHaveAttribute('data-lit', '3')
   await qc.locator('[data-surah="18"]').click()

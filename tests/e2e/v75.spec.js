@@ -2,7 +2,7 @@
 // v7.5: səccadə dizayneri, tağlar, Quranda rənglər, krallara məktublar
 // (ailə dua lövhəsi — tests/e2e/group-dua.spec.js)
 // ═══════════════════════════════════════════════════════
-import { test, expect, settle, expectCleanConsole, reach as reachDefer } from './fixtures.js'
+import { test, expect, settle, expectCleanConsole, reach as reachDefer, openQuranMore } from './fixtures.js'
 
 async function reach(page, testId) {
   return (await reachDefer(page, testId, { timeout: 40_000 })).first()
@@ -45,6 +45,7 @@ test('Quranda rənglər: sarı → Bəqərə 2:69, mətn və tərcümə', async 
   test.setTimeout(60_000)
   await page.goto('/quran')
   await settle(page)
+  await openQuranMore(page)
   const qc = await reach(page, 'quran-colors')
   await qc.locator('[data-color="yellow"]').click()
   const card = qc.getByTestId('qc-color-card')

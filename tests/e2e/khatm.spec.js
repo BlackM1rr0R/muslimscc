@@ -6,7 +6,7 @@
 // Real təhlükəsizlik (atomik götürmə, minimum vaxt, limitlər) — tests/unit/server-global-khatm.test.js.
 // ═══════════════════════════════════════════════════════
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, expectCleanConsole, settle } from './fixtures.js'
+import { test, expect, expectCleanConsole, settle, showAllHomeSections } from './fixtures.js'
 import { fakeUserSession, setLoginHint } from './userAuth.js'
 
 // 604 bitlik base64 (səhifə p → bit p-1)
@@ -175,6 +175,7 @@ test('canlı: xətm tamamlananda təbrik pəncərəsi; iştirakçının yaddaş�
 })
 
 test('ana səhifə: canlı sayğac /khatm-a aparır, SSE açılmır', async ({ page, consoleProblems }) => {
+  await showAllHomeSections(page)   // «Üstünlüklər» bölməsi susmaya görə gizlidir
   const S = createKhatm()
   await attachKhatm(page, S)
   await page.goto('/')

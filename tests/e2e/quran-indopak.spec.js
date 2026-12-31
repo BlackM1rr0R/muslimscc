@@ -4,7 +4,7 @@
 // fayl xətası → Osmani + "Yenidən cəhd et"; ərəbcə (RTL) və qaranlıq rejim.
 import fs from 'node:fs'
 import path from 'node:path'
-import { test, expect, expectCleanConsole, settle, TAJWEED_1_2 } from './fixtures.js'
+import { test, expect, expectCleanConsole, settle, TAJWEED_1_2, openReaderView } from './fixtures.js'
 
 const IP_URL = /\/data\/quran-indopak\/\d+\.json/
 const IKHLAS = JSON.parse(fs.readFileSync(path.resolve('public/data/quran-indopak/112.json'), 'utf8'))
@@ -39,6 +39,7 @@ test('susmaya görə Osmani; IndoPak seçiləndə mətn faylın özüdür, şrif
   await expect(card(page, 1).locator('.ayah-arabic')).toHaveText('[test ayə 1]')
   expect(calls).toHaveLength(0)
 
+  await openReaderView(page)
   await ip.click()
   await expect(ip).toHaveAttribute('aria-pressed', 'true')
   const ar = card(page, 1).locator('.ayah-arabic')
@@ -57,6 +58,7 @@ test('susmaya görə Osmani; IndoPak seçiləndə mətn faylın özüdür, şrif
   await expect(card(page, 1).locator('.ayah-arabic')).toHaveText(IKHLAS.ayahs[0])
   await expect(page.getByTestId('script-indopak')).toHaveAttribute('aria-pressed', 'true')
 
+  await openReaderView(page)
   await page.getByTestId('script-uthmani').click()
   await expect(card(page, 1).locator('.ayah-arabic')).toHaveText('[test ayə 1]')
   await expect(card(page, 1).locator('.ayah-arabic')).not.toHaveAttribute('data-script', /.+/)
@@ -90,6 +92,7 @@ test('təcvid açıqdırsa ayələr Osmani təcvid mətnindədir, qeyd göstəri
   await expect(card(page, 1).locator('.ayah-arabic .tj-ham_wasl')).toBeVisible()
   await expect(card(page, 1).locator('.ayah-arabic')).not.toHaveAttribute('data-script', /.+/)
   await expect(page.getByTestId('indopak-note')).toContainText('Təcvid rəngləri açıq olduğu üçün')
+  await openReaderView(page)
   await page.getByTestId('tajweed-toggle').click()
   await expect(card(page, 1).locator('.ayah-arabic')).toHaveText(IKHLAS.ayahs[0])
 })
@@ -115,6 +118,7 @@ test('ərəbcə (RTL) və qaranlıq rejim: seçici ərəbcə, IndoPak mətni gö
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   const ip = page.getByTestId('script-indopak')
   await expect(ip).toHaveText('الهندي الباكستاني')
+  await openReaderView(page)
   await ip.click()
   await expect(card(page, 2).locator('.ayah-arabic')).toHaveText(IKHLAS.ayahs[1])
   await expect(page.getByTestId('indopak-note')).toContainText('ألوان التجويد')

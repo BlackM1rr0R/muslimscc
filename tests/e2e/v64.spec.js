@@ -1,5 +1,5 @@
 // v6.4: Əsrin kölgəsi (/prayer), Quranın mozaikası (/quran)
-import { test, expect, settle, reach } from './fixtures.js'
+import { test, expect, settle, reach, openQuranMore } from './fixtures.js'
 
 const scrollTo = (page, loc) => reach(page, loc)
 
@@ -22,6 +22,7 @@ test('Əsrin kölgəsi: əsr 1× anında kölgə günorta kölgəsi + 1 boy, 2×
 test('Quranın mozaikası: görünüşlər, ən uzun ayə, səcdə siyahısı, ayəni aç', async ({ page }) => {
   await page.goto('/quran')
   await settle(page)
+  await openQuranMore(page)
   const m = page.getByTestId('quran-mosaic')
   await scrollTo(page, m)
   await expect(m.getByTestId('qmo-canvas')).toBeVisible()

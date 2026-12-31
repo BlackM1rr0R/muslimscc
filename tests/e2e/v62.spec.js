@@ -1,6 +1,6 @@
 // v6.2: hilalın görünmə xəritəsi, Quranın səması AR, məxrəc kəsiyi, ayə tapmacası,
 // qiraətçiləri müqayisə, 3D kitab rəfi, səhv səcdəsi bələdçisi
-import { test, expect, settle, reach } from './fixtures.js'
+import { test, expect, settle, reach, openQuranMore } from './fixtures.js'
 
 // DeferRender bölmələri: kor mouse.wheel dövrü yox — fixtures.js → reach (yer tutucuları növbə ilə ekrana gətirir)
 const scrollTo = (page, loc) => reach(page, loc)
@@ -110,6 +110,7 @@ test('Qiraətçiləri müqayisə: 5 qari, sözə toxunanda hər qaridə müddət
   await page.route(/verses\.quran\.com\//, route => route.fulfill({ status: 200, contentType: 'audio/wav', body: silentWav() }))
   await page.goto('/quran')
   await settle(page)
+  await openQuranMore(page)
   const sec = page.getByTestId('reciter-compare')
   await scrollTo(page, sec)
   await expect(sec.getByTestId('rcm-row')).toHaveCount(5)

@@ -1,5 +1,5 @@
 // v6.5: Quranda heyvanlar (/kids), Ay tutulmaları (/calendar), müqəttəə hərfləri (/quran)
-import { test, expect, settle, reach } from './fixtures.js'
+import { test, expect, settle, reach, openQuranMore } from './fixtures.js'
 
 const scrollTo = (page, loc) => reach(page, loc)
 
@@ -48,6 +48,7 @@ test('Ay tutulmaları: növbəti tutulma, görünmə nişanı, siyahı və səhn
 test('Müqəttəə hərfləri: hərf surələri işıqlandırır, surə oxunuşu göstərir', async ({ page }) => {
   await page.goto('/quran')
   await settle(page)
+  await openQuranMore(page)
   const m = page.getByTestId('muqattaat')
   await scrollTo(page, m)
   await expect(m.getByTestId('mqm-surah')).toHaveCount(29)
