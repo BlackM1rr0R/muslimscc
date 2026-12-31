@@ -59,6 +59,7 @@ import { readQuranScript, writeQuranScript, indopakSupported, fetchIndopak, DEFA
 import '../styles/QuranPage.css'
 import EmptyState from '../components/ornament/EmptyState'
 import { pickUi } from '../utils/uiText'
+import { WORDS_PER_MIN, MINUTE_CHOICES } from '../utils/readingPace'
 import { holdHeaderFor } from '../hooks/useScrollDirection'
 
 // 5 dilli sahə: { az, en, … } → cari dil ('' — qəsdən boş, məs. ərəbcədə məna təkrarlanmır)
@@ -453,6 +454,15 @@ const REV_SORT = {
   ar: { revN: (n) => `ترتيب النزول: ${n}`, note: 'ترتيب النزول — الجدول المشهور (Quran.com)؛ اجتهاد من العلماء وليس قطعيًا.' },
   // lang-ok[Quran]: mənbə adı (Quran.com)
   tr: { revN: (n) => `İniş sırası: ${n}`, note: 'İniş sırası — meşhur tablo (Quran.com); âlimlerin ictihadıdır, kesin değildir.' },
+}
+
+// «Neçə dəqiqəniz var?» — təxmini oxu müddəti ilə süzgəc (utils/surahMinutes; sürət — utils/readingPace)
+const TIME_LABELS = {
+  az: { ask: 'Neçə dəqiqəniz var?', all: 'Bütün surələr', n: (n) => `${n} dəqiqə`, approx: (n) => `≈ ${n} dəq`, note: (w) => `Müddət təxminidir: sakit oxu, dəqiqədə təxminən ${w} söz. Vaxtınıza ən yaxın surələr əvvəl gəlir.` },
+  en: { ask: 'How many minutes do you have?', all: 'All surahs', n: (n) => `${n} minutes`, approx: (n) => `≈ ${n} min`, note: (w) => `Times are approximate: calm reading at about ${w} words a minute. The surahs closest to your time come first.` },
+  ru: { ask: 'Сколько у вас минут?', all: 'Все суры', n: (n) => (n === 2 ? '2 минуты' : `${n} минут`), approx: (n) => `≈ ${n} мин`, note: (w) => `Время приблизительное: спокойное чтение, около ${w} слов в минуту. Первыми идут суры, самые близкие к вашему времени.` },
+  ar: { ask: 'كم دقيقة لديك؟', all: 'كل السور', n: (n) => (n === 2 ? 'دقيقتان' : `${n} دقائق`), approx: (n) => `≈ ${n} د`, note: (w) => `الوقت تقريبي: قراءة هادئة بنحو ${w} كلمة في الدقيقة. السور الأقرب إلى وقتك تأتي أولًا.` },
+  tr: { ask: 'Kaç dakikanız var?', all: 'Bütün sureler', n: (n) => `${n} dakika`, approx: (n) => `≈ ${n} dk`, note: (w) => `Süre yaklaşıktır: sakin okuma, dakikada yaklaşık ${w} kelime. Vaktinize en yakın sureler önce gelir.` },
 }
 
 // ── Surənin adı və mənası cari dildə ──
@@ -936,6 +946,16 @@ export default function QuranPage() {
   // v3.2: siyahının görünüşü (surələr / cüzlər / saxlanılanlar) və sıralama
   const [view, setView] = useState('surahs')
   const [sort, setSort] = useState('mushaf')
+  // «Neçə dəqiqəniz var?»: 0 — süzgəc yoxdur; fit — Map(surə → təxmini dəqiqə), söz cədvəli yalnız seçəndə yüklənir
+  const [minutes, setMinutes] = useState(0)
+  const [fit, setFit] = useState(null)
+  useEffect(() => {
+    if (!minutes) { setFit(null); return undefined }
+    let alive = true
+    import('../utils/surahMinutes').then(m => { if (alive) setFit(m.surahsWithin(minutes)) }).catch(() => { if (alive) setMinutes(0) })
+    return () => { alive = false }
+  }, [minutes])
+  const tml = pickUi(TIME_LABELS, lang, 'en')
   const xl = pickUi(V32_LABELS, lang)
   const votd = useVerseOfDay(tlang)
   // Saxlanılan ayələr (əlfəcinlər) — açar "s:a" dəsti kartların sürətli yoxlanışı üçün
@@ -1733,8 +1753,9 @@ export default function QuranPage() {
   const dFilter = useDeferredValue(filter)
   const dJuz = useDeferredValue(juz)
   const dSort = useDeferredValue(sort)
+  const dFit = useDeferredValue(fit)
   const filtered = useMemo(() => {
-    const search = dSearch, filter = dFilter, juz = dJuz, sort = dSort
+    const search = dSearch, filter = dFilter, juz = dJuz, sort = dSort, fit = dFit
     const q = search.toLowerCase()
     const list = surahs.filter(s => {
       // Bütün yazılışlarda axtar (az/ru/tr adları, ingiliscə, ərəbcə, nömrə)
@@ -1747,13 +1768,17 @@ export default function QuranPage() {
         (filter === 'meccan' && s.revelationType === 'Meccan') ||
         (filter === 'medinan' && s.revelationType === 'Medinan')
       const matchJ = !juz || JUZ_VERSES[juz - 1].some(p => p[0] === s.number)
-      return matchQ && matchF && matchJ
+      return matchQ && matchF && matchJ && (!fit || fit.has(s.number))
     })
+    if (fit) {   // vaxta ən yaxın surə əvvəl (Map-in öz sırası)
+      const order = new Map([...fit.keys()].map((n, i) => [n, i]))
+      return [...list].sort((a, b) => order.get(a.number) - order.get(b.number))
+    }
     if (sort === 'short') return [...list].sort((a, b) => a.numberOfAyahs - b.numberOfAyahs || a.number - b.number)
     if (sort === 'long') return [...list].sort((a, b) => b.numberOfAyahs - a.numberOfAyahs || a.number - b.number)
     if (sort === 'rev') return [...list].sort((a, b) => (REVELATION_ORDER[a.number - 1] || 0) - (REVELATION_ORDER[b.number - 1] || 0))
     return list
-  }, [surahs, dSearch, dFilter, dJuz, dSort])
+  }, [surahs, dSearch, dFilter, dJuz, dSort, dFit])
   // Batch Q: kartlar ekranda canlanır, süzgəc/sıralama dəyişəndə yeni yerinə sürüşür (FLIP)
   const gridRef = useRef(null)
   const gridSig = selected || searchMode !== 'surah' || view !== 'surahs' ? '' : filtered.map(s => s.number).join(',')
@@ -2377,13 +2402,21 @@ export default function QuranPage() {
                     {JUZ_VERSES.map((_, i) => <option key={i + 1} value={i + 1}>{ui.juzN[lang] ? ui.juzN[lang](i + 1) : ui.juzN.az(i + 1)}</option>)}
                   </select>
                 </label>
-                <label className="qp-juz">
+                {/* Vaxt seçiləndə sıra vaxta görədir — sıralama seçimi gizlənir */}
+                {!minutes && <label className="qp-juz">
                   <span className="ui-sr-only">{xl.sort}</span>
                   <select className="ui-select qp-juz__select" value={sort} onChange={e => setSort(e.target.value)}>
                     <option value="mushaf">{xl.sortMushaf}</option>
                     <option value="short">{xl.sortShort}</option>
                     <option value="long">{xl.sortLong}</option>
                     <option value="rev">{xl.sortRev}</option>
+                  </select>
+                </label>}
+                <label className="qp-juz">
+                  <span className="ui-sr-only">{tml.ask}</span>
+                  <select className="ui-select qp-juz__select" value={minutes} onChange={e => setMinutes(Number(e.target.value))} data-testid="qp-minutes">
+                    <option value={0}>{minutes ? tml.all : tml.ask}</option>
+                    {MINUTE_CHOICES.map(n => <option key={n} value={n}>{tml.n(n)}</option>)}
                   </select>
                 </label>
                 {!listLoading && !listError && (
@@ -2413,7 +2446,10 @@ export default function QuranPage() {
                   </button>
                 }>{rl.listMsg}</QEmpty>
               )}
-              {dSort === 'rev' && !listLoading && !listError && (
+              {dFit && !listLoading && !listError && (
+                <p className="qp-revnote" data-testid="minutes-note"><Icon name="info" size={15} /> <span>{tml.note(WORDS_PER_MIN)}</span></p>
+              )}
+              {dSort === 'rev' && !dFit && !listLoading && !listError && (
                 <p className="qp-revnote" data-testid="rev-note"><Icon name="info" size={15} /> <span>{pickUi(REV_SORT, lang, 'en').note}</span></p>
               )}
               {/* Kart şəbəkəsi (telefonda qruplaşdırılmış siyahı) */}
@@ -2423,7 +2459,10 @@ export default function QuranPage() {
                   const displayName = surahTitle(s, lang)
                   // ərəbcədə ingiliscə məna yox, "7 آيات · مكية"
                   // "Nazil olma sırası" görünüşündə: "Revealed #1 · Meccan · 19 verses" (mushaf nömrəsi rozetdə qalır)
-                  const displayMeta = dSort === 'rev'
+                  // Vaxt süzgəcində: "≈ 4 dəq · 30 ayə"
+                  const displayMeta = dFit
+                    ? [tml.approx(dFit.get(s.number)), ayahNb(s.numberOfAyahs, lang)].join(' · ')
+                    : dSort === 'rev'
                     ? [pickUi(REV_SORT, lang, 'en').revN(REVELATION_ORDER[s.number - 1]), revelationLabel(s.revelationType, lang), ayahNb(s.numberOfAyahs, lang)].join(' · ')
                     : isAr
                     ? `${ayahNb(s.numberOfAyahs, lang)} · ${revelationLabel(s.revelationType, lang)}`

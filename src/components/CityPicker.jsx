@@ -20,6 +20,8 @@
 //   <CityPicker label="Şəhəri dəyiş" variant="inline" />
 //   <CityPicker renderTrigger={(props, { cityName }) => <button {...props}>…</button>} />
 //   onSelect(loc) — seçimdən sonra (loc = getPrayerLocation())
+//   <CityPicker onPick={(loc) => …} label={seçilənin adı} /> — yalnız seçir: saytın namaz şəhəri və «son
+//     seçilənlər» DƏYİŞMİR («Mənim yerim» sətri də yoxdur) — prayer/LovedPlaces
 // ═══════════════════════════════════════════════════════
 
 import { startTransition, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -27,7 +29,7 @@ import { createPortal } from 'react-dom'
 import { useLang } from '../contexts/LangContext'
 import {
   PRAYER_CITIES, COUNTRY_NAMES, usePrayerLocation, setPrayerCity, getPrayerLocation, getRecentPlaces,
-  searchCities, nearestCity, searchWorldPlaces, worldPlaceLabels,
+  searchCities, nearestCity, searchWorldPlaces, worldPlaceLabels, resolvePlace,
 } from '../utils/prayerLocation'
 import { exitDelay } from '../utils/promptCoordinator'
 import { haptic } from '../hooks/useHaptic'
@@ -94,16 +96,18 @@ const NEAR_KM = 25
 const SHEET_MQ = '(max-width: 639.98px)'
 
 const countryName = (cc, lang) => COUNTRY_NAMES[cc]?.[lang] || ''
+const NO_LOC = {}   // onPick rejimində siyahıda «seçilib» nişanı yoxdur
 const sameSpot = (a, b) => Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lng - b.lng) < 0.01
 
-export default function CityPicker({ variant = 'field', label, className = '', renderTrigger, onSelect, triggerId }) {
+export default function CityPicker({ variant = 'field', label, className = '', renderTrigger, onSelect, onPick, triggerId }) {
   const { lang } = useLang()
   const t = pickUi(TXT, lang, 'en')
-  const loc = usePrayerLocation()
+  const siteLoc = usePrayerLocation()
+  const loc = onPick ? NO_LOC : siteLoc
   const uid = useId().replace(/:/g, '')
   const listId = `cp-list-${uid}`
   const titleId = `cp-title-${uid}`
-  const cityName = loc.city?.[lang] || loc.city?.en || ''
+  const cityName = onPick ? label || t.title : loc.city?.[lang] || loc.city?.en || ''
 
   const [open, setOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -205,8 +209,16 @@ export default function CityPicker({ variant = 'field', label, className = '', r
   // INP: yeni şəhər bütün namaz vaxtlarını, başlıq halqasını, təqvimi yenidən hesablatdırır
   // (CPU ×4-də ~1.4 s). Seçim yaddaşa dərhal yazılır, amma React yenilənmələri keçid
   // (transition) kimi gedir — panel bağlanması ilk kadrda görünür, vaxtlar ardınca gəlir.
-  const chooseCity = useCallback((id) => { startTransition(() => setPrayerCity(id)); finish() }, [finish])
-  const choosePlace = useCallback((p) => { startTransition(() => setPrayerCity(p)); finish() }, [finish])
+  const choosePlace = useCallback((p) => {
+    if (onPick) {
+      const picked = resolvePlace(p)
+      if (picked) { haptic(); closePicker(true); onPick(picked) }
+      return
+    }
+    startTransition(() => setPrayerCity(p))
+    finish()
+  }, [finish, onPick, closePicker])
+  const chooseCity = choosePlace
 
   const chooseWorld = useCallback(async (item) => {
     if (busyKey) return
@@ -266,7 +278,7 @@ export default function CityPicker({ variant = 'field', label, className = '', r
       sub: c.country !== 'AZ' ? countryName(c.country, lang) : '', current: isCur(c),
     })
     if (!q) {
-      if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      if (!onPick && typeof navigator !== 'undefined' && navigator.geolocation) {
         gs.push({ key: 'geo', items: [{
           key: 'geo', kind: 'geo', name: t.myLoc,
           sub: geo === 'loading' ? t.locating : geo === 'error' ? t.geoError : t.myLocSub, icon: 'compass',
@@ -296,7 +308,7 @@ export default function CityPicker({ variant = 'field', label, className = '', r
       }
     }
     return { groups: gs, flat: gs.flatMap(g => g.items) }
-  }, [q, local, recent, loc, lang, t, geo, world])
+  }, [q, local, recent, loc, lang, t, geo, world, onPick])
 
   // Aktiv sətir siyahı dəyişəndə sərhəddən çıxmasın; sorğu dəyişəndə əvvələ qayıt
   useEffect(() => { setActive(0) }, [q])
@@ -375,7 +387,7 @@ export default function CityPicker({ variant = 'field', label, className = '', r
     id: triggerId,
     'aria-haspopup': 'dialog',
     'aria-expanded': open && !leaving,
-    'aria-label': `${t.change}: ${cityName}`,
+    'aria-label': onPick && !label ? t.title : `${t.change}: ${cityName}`,
     onClick: () => (open && !leaving ? closePicker(false) : openPicker()),
   }
 

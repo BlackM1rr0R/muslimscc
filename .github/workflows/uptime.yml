@@ -1,9 +1,10 @@
 # ═══════════════════════════════════════════════════════
 # Muslims.cc — işləmə vaxtı (uptime) monitorinqi
 #
-# Hər 6 saatdan bir: ana səhifə (200) və /api/health ("ok", db "ok").
+# Hər 10 dəqiqədən bir (2026-12-31; GitHub cron-u gecikdirə bilər): ana səhifə (200) və /api/health ("ok", db "ok").
 # Alınmasa (2 cəhd, 20 s ara) — "uptime" etiketli issue açılır (artıq açıqdırsa
-# şərh yazılır) → GitHub repo sahibinə bildiriş göndərir (e-poçt / mobil tətbiq).
+# saatda ən çox bir şərh yazılır) → GitHub repo sahibinə bildiriş göndərir (e-poçt / mobil tətbiq).
+# Telegram: TELEGRAM_BOT_TOKEN və TELEGRAM_ALERT_CHAT secret-ləri varsa, düşəndə və bərpa olunanda sahibə mesaj gedir.
 # Sayt bərpa olunanda açıq issue avtomatik bağlanır.
 # Əl ilə: Actions → Uptime → Run workflow.
 # ═══════════════════════════════════════════════════════
@@ -11,7 +12,7 @@ name: Uptime
 
 on:
   schedule:
-    - cron: '13 */6 * * *'   # bağlı repoda hər işə salma 1 dəqiqə sayılır; tez-tez yoxlama üçün kənar monitor
+    - cron: '3-59/10 * * * *'   # açıq repoda dəqiqə limiti yoxdur
   workflow_dispatch:
 
 permissions:
@@ -46,15 +47,23 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DETAIL: ${{ steps.probe.outputs.detail }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_ALERT_CHAT }}
         run: |
           gh label create uptime --repo "$GITHUB_REPOSITORY" --color B60205 --description "Sayt əlçatmazdır" 2>/dev/null || true
           num=$(gh issue list --repo "$GITHUB_REPOSITORY" --label uptime --state open --json number --jq '.[0].number')
           when=$(date -u '+%Y-%m-%d %H:%M UTC')
           if [ -n "$num" ]; then
-            gh issue comment "$num" --repo "$GITHUB_REPOSITORY" --body "Hələ də əlçatmazdır — $when · $DETAIL"
+            # saatda ən çox bir şərh — hər 10 dəqiqədən bir e-poçt getməsin
+            last=$(gh issue view "$num" --repo "$GITHUB_REPOSITORY" --json updatedAt --jq .updatedAt)
+            [ $(( $(date -u +%s) - $(date -u -d "$last" +%s) )) -lt 3300 ] || gh issue comment "$num" --repo "$GITHUB_REPOSITORY" --body "Hələ də əlçatmazdır — $when · $DETAIL"
+            exit 0
           else
             gh issue create --repo "$GITHUB_REPOSITORY" --label uptime --title "⚠️ muslims.cc əlçatmazdır ($when)" \
               --body "Avtomatik yoxlama alınmadı.\n\n$DETAIL\n\nServerdə: \`ssh prod status\` · \`docker compose logs --tail 100 api\`"
+            if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
+              curl -s -o /dev/null --max-time 20 "https://api.telegram.org/bot$TG_TOKEN/sendMessage" --data-urlencode "chat_id=$TG_CHAT" --data-urlencode "text=⚠️ muslims.cc açılmır ($when). $DETAIL" || true
+            fi
           fi
           exit 1
 
@@ -62,7 +71,12 @@ jobs:
         if: steps.probe.outputs.ok == '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_ALERT_CHAT }}
         run: |
           for num in $(gh issue list --repo "$GITHUB_REPOSITORY" --label uptime --state open --json number --jq '.[].number'); do
             gh issue close "$num" --repo "$GITHUB_REPOSITORY" --comment "✓ Sayt yenidən işləyir — $(date -u '+%Y-%m-%d %H:%M UTC')"
+            if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
+              curl -s -o /dev/null --max-time 20 "https://api.telegram.org/bot$TG_TOKEN/sendMessage" --data-urlencode "chat_id=$TG_CHAT" --data-urlencode "text=✓ muslims.cc yenidən işləyir" || true
+            fi
           done

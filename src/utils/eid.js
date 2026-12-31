@@ -2,6 +2,8 @@
 // Bayram günləri (v5.8) — components/EidMode
 //
 //   eidOf(date) → { kind: 'fitr'|'adha', hYear, day } | null   (saf)
+//   eidCardOf(date) → eyni + upcoming: true — bayramdan əvvəlki günlər də (təbrik kartı, EidCardButton):
+//     Ramazanın 25-dən və Zülhiccənin 1–9-u; başqa günlər — null
 //
 // • Ümmül-Qura hicri təqvimi (utils/hijri): Ramazan bayramı — 1–3 Şəvval,
 //   Qurban bayramı — 10–13 Zülhiccə (təşriq günləri daxil).
@@ -18,6 +20,19 @@ export function eidOf(date = new Date()) {
   return null
 }
 
+/** Təbrik kartı Ramazanın bu günündən açılır (son günlər) */
+export const EID_CARD_FROM = 25
+
+export function eidCardOf(date = new Date()) {
+  const now = eidOf(date)
+  if (now) return { ...now, upcoming: false }
+  const h = gregorianToHijri({ year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() })
+  if (!h) return null
+  if (h.month === 9 && h.day >= EID_CARD_FROM) return { kind: 'fitr', hYear: h.year, day: 0, upcoming: true }
+  if (h.month === 12 && h.day <= 9) return { kind: 'adha', hYear: h.year, day: 0, upcoming: true }
+  return null
+}
+
 export function eidToday() {
   if (typeof window === 'undefined') return null
   try {
@@ -26,3 +41,6 @@ export function eidToday() {
   } catch { /* */ }
   return eidOf()
 }
+
+/** Bu gün təbrik kartı açılırmı (?eid=fitr|adha sınağı da işləyir) */
+export const eidCardToday = () => (typeof window === 'undefined' ? null : eidToday() || eidCardOf())

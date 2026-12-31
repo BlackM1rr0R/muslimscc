@@ -1,0 +1,12 @@
+/* Öz filmlərimiz (components/media/OurFilms) — /videos */
+.of { margin-block: 8px 40px; }
+.of.is-loading { min-height: 520px; }   /* siyahı gələndə aşağıdakı bölmələr tullanmasın */
+.of__head { text-align: start; margin-inline: 0; }
+.of__topics { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 16px 20px; }
+.of__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 24px 16px; align-items: start; }
+.of__grid .sv__item { width: 100%; max-width: none; margin: 0; }
+.of__grid .sv__item--long { grid-column: span 2; }
+.of__more { margin-top: 24px; }
+@media (max-width: 520px) {
+  .of__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+}

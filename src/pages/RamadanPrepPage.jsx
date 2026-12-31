@@ -7,6 +7,8 @@
 //   (RoadPush → server/ramadanRoad.js). Buraxılan günlər sayılmır və qeyd olunmur — əvvəlki addımlar sadəcə açıq qalır.
 // • Yol: Ramazandan ROAD_DAYS gün əvvəl açılır, hər günə bir kiçik addım (keçid saytın mövcud alətinə:
 //   qəza izləyicisi, xətm, sədəqə, yatma ardıcıllığı, Ramazan bələdçisinin bölmələri …).
+// • Hansı gecə olduğu seçilmiş şəhərin məğrib və sübh vaxtı ilə müəyyən edilir (usePrayerTimes); gecə davam
+//   edəndə sübhə geri sayım (components/ramadanPrep/NightClock), gündüz — gecənin başlama vaxtı.
 // • Son 10 gecə: gecə-gecə siyahı (qiyam, Quran, dua, sədəqə, istiğfar), tək gecələr vurğulanır;
 //   ilin qalan vaxtı — önizləmə (işarələmək yalnız son onluqda); etikaf rejimi (components/ramadanPrep/ItikafFocus).
 // • DİNİ MƏTN YAZILMIR: ayə, hədis və dualar src/data/ramadanGuide.js-dən olduğu kimi, mənbəsi ilə.
@@ -19,18 +21,20 @@ import Breadcrumb from '../components/Breadcrumb'
 import Icon from '../components/Icon'
 import LessonBlocks from '../components/lesson/LessonBlocks'
 import RoadDial from '../components/ramadanPrep/RoadDial'
+import NightClock from '../components/ramadanPrep/NightClock'
 import RoadPush from '../components/ramadanPrep/RoadPush'
 import { PrepLinks, GuideQuote, PrepSwitch, guideBlock, guideSection } from '../components/ramadanPrep/PrepParts'
 import { T, STEP_TEXT, NIGHT_TEXT } from '../components/ramadanPrep/prepText'
 import { navGroupLabel } from '../data/navigation'
 import { pickUi } from '../utils/uiText'
 import { dayLabel } from '../utils/dayLabel'
-import { ramadanDayLabel } from '../utils/ramadan'
+import { ramadanDayLabel, toSecs } from '../utils/ramadan'
+import usePrayerTimes from '../hooks/usePrayerTimes'
 import { loadQada } from '../utils/qada'
 import {
-  ramadanStatus, roadPlan, roadPhase, roadDate, lastTenStatus, nightEvening, isOddNight, lastNightOf, TEN_NIGHTS,
+  ramadanStatus, roadPlan, roadPhase, roadDate, lastTenStatus, nightEvening, isOddNight, lastNightOf, TEN_NIGHTS, LAST_NIGHT,
   NIGHT_ITEMS, ROAD_DAYS, readPrep, writePrep, markRoad, markNight, roadDone, nightDone, nightCount,
-  PREP_KEY, PREP_EVENT, localDay, STAGE_DAYS, stageOf,
+  PREP_KEY, PREP_EVENT, localDay, STAGE_DAYS, stageOf, isoOfKey,
 } from '../utils/ramadanPrep'
 import '../styles/LessonsPage.css'
 import '../styles/RamadanPrep.css'
@@ -282,7 +286,7 @@ function NightCard({ n, lang, t, ls, year, store, enabled, tonight, maybe, onTog
   )
 }
 
-function NightsView({ lang, t, ls, store, say, onFocus, focusBtnRef }) {
+function NightsView({ lang, t, ls, pt, store, say, onFocus, focusBtnRef }) {
   if (!ls) return <div className="rpp-skel ui-card" aria-busy="true"><span className="ui-skeleton ui-skeleton--text" /><span className="ui-skeleton ui-skeleton--text" /></div>
   const { year, phase } = ls
   const active = phase === 'active'
@@ -305,6 +309,8 @@ function NightsView({ lang, t, ls, store, say, onFocus, focusBtnRef }) {
           <>
             <h2 id="rpp-nstatus-h" className="rpp-h2"><Icon name="moonStar" size={20} /> {t.tonight}: {t.nightN(ls.night)}</h2>
             {isOddNight(ls.night) && <p><span className="rpp-badge rpp-badge--odd"><Icon name="star" size={12} /> {t.odd}</span></p>}
+            {ls.night === LAST_NIGHT && lastCalc === 29 && <p className="rpp-muted">{t.maybe30}</p>}
+            <NightClock ls={ls} pt={pt} t={t} lang={lang} />
           </>
         )}
         {phase === 'after' && (
@@ -356,9 +362,17 @@ export default function RamadanPrepPage({ setPage, view = 'road' }) {
   const [focus, setFocus] = useState(false)
   const focusBtnRef = useRef(null)
   const isRoad = view !== 'nights'
+  const pt = usePrayerTimes()
 
   const st = useMemo(() => (now ? ramadanStatus(now.day) : null), [now])
-  const ls = useMemo(() => (now ? lastTenStatus(now.day, now.hour) : null), [now])
+  // Gecənin həddi — şəhərin məğribi və sübhü; vaxtlar yüklənənə qədər cihazın saatı (kobud hədd)
+  const at = (k) => toSecs(pt.prayers.find((p) => p.key === k)?.adhan)
+  const fajr = at('fajr'), maghrib = at('maghrib')
+  const ls = useMemo(() => {
+    if (!now) return null
+    const day = fajr != null && maghrib != null ? isoOfKey(pt.date) : null
+    return day ? lastTenStatus(day, now.hour, { secs: pt.nowSecs, fajr, maghrib }) : lastTenStatus(now.day, now.hour)
+  }, [now, pt.date, pt.nowSecs, fajr, maghrib])
   const title = isRoad ? t.road : t.nights
 
   // Siferblat: yol günləri və ya Ramazan günü
@@ -405,7 +419,7 @@ export default function RamadanPrepPage({ setPage, view = 'road' }) {
           <p className="ui-sr-only" role="status" aria-live="polite">{msg}</p>
           {isRoad
             ? <RoadView lang={lang} t={t} st={st} store={store} say={setMsg} />
-            : <NightsView lang={lang} t={t} ls={ls} store={store} say={setMsg} onFocus={() => setFocus(true)} focusBtnRef={focusBtnRef} />}
+            : <NightsView lang={lang} t={t} ls={ls} pt={pt} store={store} say={setMsg} onFocus={() => setFocus(true)} focusBtnRef={focusBtnRef} />}
           <PrepLinks className="rpp-foot" links={[{ to: isRoad ? 'lastten' : 'ramadanprep' }, { to: 'ramadan' }]} lang={lang} />
         </div>
       </section>

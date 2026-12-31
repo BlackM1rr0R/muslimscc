@@ -436,5 +436,14 @@ html:is([data-weather="rain"], [data-weather="thunder"], [data-weather="snow"]) 
 @media (prefers-reduced-motion: no-preference) {
   html:not(.a11y-reduce-motion)[data-weather] .hp-wx::before { animation: wx-cloud 38s ease-in-out infinite alternate; }
 }
+/* Namaz kartının kənarında yağış damcıları (DropsCanvas) — məzmunun altında */
+.hp-pc { position: relative; isolation: isolate; }
+.hp-pc-drops { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+/* Səma üstündə ikinci dərəcəli yazı: buludda da ≥4.5:1 (ölçülüb 2026-12-31) */
+.hp-hero .hp-hero-sub, .hp-hero .hg-edit { color: color-mix(in srgb, var(--text-secondary) 55%, var(--text-primary)); }
+/* Real buludlar (SkyCanvas) varsa, sadə bulud ləkələri lazım deyil */
+.hp-clouds { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: linear-gradient(#000 62%, transparent 96%); mask-image: linear-gradient(#000 62%, transparent 96%); }
+html[data-weather] .hp-clouds ~ .hp-wx::before { content: none; }
+.hp-sky.is-overcast .psky__sun { opacity: .3; filter: saturate(.45); }
 @keyframes wx-cloud { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(3%, 0, 0); } }
 

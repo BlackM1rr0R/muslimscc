@@ -23,6 +23,8 @@ import '../../styles/WeatherDua.css'
 
 const WeatherCanvas = lazy(() => import('./WeatherCanvas').catch(() => ({ default: () => null })))
 
+const DropsCanvas = lazy(() => import('./DropsCanvas').catch(() => ({ default: () => null })))
+
 const CHAPTER = { rain: 65, wind: 62, thunder: 63 }
 const ICON = { rain: 'drop', wind: 'leaf', thunder: 'bolt', snow: 'sparkle' }
 const T = {
@@ -68,12 +70,14 @@ export default function WeatherDua() {
   const fx = { kind: wx.kind, code: wx.code, wind: wx.wind }
   const heroEl = document.querySelector('.hp-hero .hp-wx')
   const sky = heroEl && createPortal(<Suspense fallback={null}><WeatherCanvas {...fx} hero /></Suspense>, heroEl)
-  if (!item || hidden) return sky
+  const cardEl = (wx.kind === 'rain' || wx.kind === 'thunder') && document.querySelector('.hp-hero .hp-pc')
+  const drops = cardEl && createPortal(<Suspense fallback={null}><DropsCanvas /></Suspense>, cardEl)
+  if (!item || hidden) return <>{sky}{drops}</>
   const href = `${pathFor('hisn', lang)}#hs-${item.id}`
   const close = () => { setHidden(true); try { sessionStorage.setItem(dismissKey(wx.kind), '1') } catch { /* */ } }
   return (
     <>
-    {sky}
+    {sky}{drops}
     <section className="ui-container wxd" aria-labelledby="wxd-h" data-testid="weather-dua">
       <div className={`ui-card wxd__card wxd__card--${wx.kind}`}>
         <Suspense fallback={null}><WeatherCanvas {...fx} dark /></Suspense>

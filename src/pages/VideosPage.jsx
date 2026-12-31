@@ -14,6 +14,7 @@ import { isPlainClick } from '../components/PageLink'
 import { useNavigate } from 'react-router-dom'
 import '../styles/VideosPage.css'
 import SpotlightCard from '../motion/SpotlightCard'
+import OurFilms from '../components/media/OurFilms'
 import PressedGlide from '../components/pagefx/PressedGlide'
 // Admin məzmunu cari dildə yoxdursa başqa dilə düşmür (bax: utils/pickLang)
 import { pickLang, hasLang } from '../utils/pickLang'
@@ -82,6 +83,7 @@ export default function VideosPage() {
     [allVideos, lang, brokenIds]
   )
   const [loading, setLoading] = useState(true)
+  const [filmCount, setFilmCount] = useState(null)   // öz filmlərimiz (OurFilms); null — hələ yüklənir
   // Filtrlər sessionStorage-də — geri qayıdanda siyahının mövqeyi ilə birlikdə bərpa olunur
   const [selectedCat, setSelectedCat] = useSessionState('videos:cat', 'all')
   const [search, setSearch] = useSessionState('videos:q', '')
@@ -254,6 +256,8 @@ export default function VideosPage() {
 
       <div className="ui-container vp-container">
 
+        <OurFilms lang={lang} onState={setFilmCount} />
+
         {/* ═══ AXTARIŞ ═══ (kitabxana boşdursa axtarış mənasızdır — gizlənir) */}
         {/* Boş kitabxanada axtarış gizlənir, amma yeri saxlanır — yüklənmədən sonra
             aşağıdakı bölmələr yuxarı sıçramasın (CLS). Kitabxana tam boşdursa yer saxlanmır — boş zolaq qalmasın */}
@@ -338,7 +342,8 @@ export default function VideosPage() {
         )}
 
         {/* ═══ BÜTÜN VİDEOLAR ═══ (min-height: skeletdən boş/dolu vəziyyətə keçəndə alt bölmə sıçramır) */}
-        <section className={`vp-section vp-section--main${!loading && videos.length === 0 ? ' is-empty' : ''}`}>
+        {/* Kitabxana boşdursa və öz filmlərimiz varsa "video yoxdur" yazılmır */}
+        {!(!loading && allVideos.length === 0 && filmCount) && <section className={`vp-section vp-section--main${!loading && videos.length === 0 ? ' is-empty' : ''}`}>
           <div className="vp-section-head" ref={gridTopRef}>
             <h2 className="ui-title ui-title--sm vp-section-title">
               <Icon name="videos" size={20} className="vp-section-ic" /> {selectedCat !== 'all'
@@ -423,7 +428,7 @@ export default function VideosPage() {
               </div>
             } />
           )}
-        </section>
+        </section>}
       </div>
 
       {/* ═══ SAYTDA: dinləmək və öyrənmək üçün (keçid kafelləri) ═══ */}

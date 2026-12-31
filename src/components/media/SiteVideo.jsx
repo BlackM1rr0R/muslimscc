@@ -16,7 +16,7 @@ import { loadSiteVideos, pickVideos, siteVideosNow, videoJsonLd } from '../../ut
 import '../../styles/SiteVideo.css'
 
 // PrayerVideo.jsx ilə eyni yazılar (44 əlavə dildə tərcüməsi hazırdır)
-const T = {
+export const T = {
   az: { kicker: 'Video', watch: 'Videonu aç' },
   en: { kicker: 'Video', watch: 'Play video' },
   ru: { kicker: 'Видео', watch: 'Открыть видео' },
@@ -24,7 +24,7 @@ const T = {
   tr: { kicker: 'Video', watch: 'Videoyu aç' },
 }
 
-function Item({ v, watch }) {
+export function Item({ v, watch }) {
   const [on, setOn] = useState(false)
   const frame = useRef(null)
   // Düymə pleyerlə əvəz olunur — klaviatura fokusu itməsin

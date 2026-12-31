@@ -1,0 +1,23 @@
+/* İftar ekranı (components/ramadan/IftarScreen) — həmişə tünd, bir sakit fon, naxış və hərəkət yoxdur.
+   Rəqəmlər ekranın eninə və hündürlüyünə görə böyüyür (dik və yan tutulan telefon). */
+html.ifs-open { overflow: hidden; }
+.ifs { position: fixed; inset: 0; z-index: 1500; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; color: #f3efe3;
+  background: linear-gradient(180deg, #050a18 0%, #0f2038 62%, #3a2a2a 100%);
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.ifs__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ifs__title { margin: 0; font-size: var(--step-0); font-weight: 600; color: #f1d999; outline: none; }
+.ifs__city { margin: 2px 0 0; font-size: var(--step--1); color: #d5cfbe; }
+.ifs__x { flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .28); background: rgba(0, 0, 0, .25); color: #fff; cursor: pointer; }
+.ifs__x:focus-visible { outline: 2px solid #f1d999; outline-offset: 3px; }
+.ifs__body { flex: 1 0 auto; display: grid; place-content: center; justify-items: center; gap: 10px; padding-block: 12px; text-align: center; }
+.ifs__label { margin: 0; font-size: clamp(1.1rem, 5vmin, 2rem); color: #d5cfbe; }
+.ifs__count { margin: 0; font-size: min(21vw, 46vh); font-weight: 600; line-height: 1; letter-spacing: -.02em; color: #fff; white-space: nowrap; }
+.ifs__now { margin: 0; font-size: clamp(1.9rem, 10vmin, 4.5rem); font-weight: 700; line-height: 1.2; color: #fff; }
+.ifs__at { margin: 0; font-size: clamp(1rem, 4.4vmin, 1.7rem); color: #f1d999; }
+.ifs__dua { max-width: 720px; margin: 12px 0 0; padding: 20px 18px; border: 1px solid rgba(231, 199, 125, .4); border-radius: 20px; background: rgba(5, 10, 24, .5); }
+.ifs__dua-h { margin: 0 0 8px; font-size: var(--step--1); font-weight: 600; color: #f1d999; }
+.ifs__ar { margin: 0 0 10px; font-family: var(--font-arabic); font-size: clamp(1.6rem, 6.4vmin, 2.6rem); line-height: 1.9; color: #fff; }
+.ifs__tl { margin: 0 0 8px; font-style: italic; color: #f1d999; }
+.ifs__tr { margin: 0 0 10px; line-height: 1.6; color: #e8e3d4; }
+.ifs__src { font-size: .85rem; color: #d5cfbe; }
+.ifs__wake { margin: 0; text-align: center; font-size: .85rem; color: #d5cfbe; }

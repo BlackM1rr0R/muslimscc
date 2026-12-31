@@ -113,6 +113,11 @@
 .rpp-nstatus.is-active { border-color: var(--accent-line); background: linear-gradient(160deg, var(--accent-soft), var(--surface-0) 65%); }
 .rpp-focus-btn { margin-top: var(--space-2); }
 .rpp-focus-lead { margin-top: var(--space-2) !important; }
+.rpp-nclock { display: grid; gap: 2px; margin: 0 0 var(--space-3); }
+.rpp-nclock__label { font-size: var(--step--1); color: var(--text-secondary); }
+.rpp-nclock__num { font-size: clamp(2.2rem, 11vw, 3.2rem); line-height: 1.1; color: var(--text-strong); justify-self: start; }
+.rpp-nclock__line { font-size: var(--step--1); color: var(--text-secondary); }
+.rpp-nclock__city { display: inline-flex; align-items: center; gap: 4px; margin-inline-start: 6px; }
 .rpp-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: var(--radius-pill); font-size: var(--step--2); font-weight: 600;
   border: 1px solid var(--line-strong); color: var(--text-secondary); background: var(--surface-1); white-space: nowrap; }
 .rpp-badge--odd { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); }

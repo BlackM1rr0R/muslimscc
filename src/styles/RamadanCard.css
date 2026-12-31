@@ -18,17 +18,6 @@
   background: var(--surface-inverse);
   color: var(--text-on-inverse);
 }
-.rc--ramadan::before,
-.rc--eid::before {
-  /* incə xatəm izi */
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in srgb, var(--sand-300) 7%, transparent);
-  -webkit-mask: var(--ui-khatam) 0 0 / 56px 56px;
-  mask: var(--ui-khatam) 0 0 / 56px 56px;
-}
 [data-theme="dark"] .rc--ramadan,
 [data-theme="dark"] .rc--eid { box-shadow: inset 0 0 0 1px var(--brand-line); }
 
@@ -241,6 +230,7 @@ html[lang="ar"] .rc-title { letter-spacing: 0; }
 .rc-qadr__src { white-space: nowrap; opacity: .8; }
 .rc-qadr__odd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px !important; font-size: .85rem; }
 .rc-qadr__odd b { display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.rc-qadr__link { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; color: inherit; font-weight: 600; text-underline-offset: 3px; }
 .rc-qadr__rain { position: absolute; inset: 0; pointer-events: none; }
 .rc-qadr__rain i {
   position: absolute; top: -20px; width: 1.5px; height: 46px; border-radius: 2px; opacity: 0;
