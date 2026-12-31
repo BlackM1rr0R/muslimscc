@@ -49,6 +49,7 @@ const P = {
   mushaf: <><path d="M4 5.5c2.7-.7 5.4-.4 8 1.3 2.6-1.7 5.3-2 8-1.3v13c-2.7-.7-5.4-.4-8 1.3-2.6-1.7-5.3-2-8-1.3z" /><path d="M12 6.8v13" /><path d="M6.5 9.5h3M6.5 12.5h3M14.5 9.5h3M14.5 12.5h3" /></>,
   // Ümmətin canlı xətmi — dünya (dairə + meridian qövsləri) içində açıq Quran
   khatm: <><path d="M5.2 16.5A8.5 8.5 0 1 1 18.8 16.5" /><path d="M3.6 10.5h16.8M12 3.5c-1.9 1.9-3 4.2-3.3 6.6M12 3.5c1.9 1.9 3 4.2 3.3 6.6" /><path d="M6 14.2c2-.6 4-.3 6 1 2-1.3 4-1.6 6-1v6c-2-.6-4-.3-6 1-2-1.3-4-1.6-6-1z" /><path d="M12 15.2v6" /></>,
+  quranwords:<><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></>,
   quranroots:<><path d="M12 21v-8" /><path d="M12 13c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5zM12 15.5c0-3-2.5-5-6-5 0 3 2.5 5 6 5z" /><path d="M8.5 21h7" /></>,
   mosquetv: <><rect x="2.5" y="4" width="19" height="13" rx="2" /><path d="M8 21h8M12 17v4" /><path d="M9 13v-2.5a3 3 0 0 1 6 0V13M7.5 13h9" /></>,
   widget: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><path d="M17 13.5v7M13.5 17h7" /></>,
@@ -183,6 +184,8 @@ const P = {
   simple: <><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M8 16.5 12 7l4 9.5M9.4 13.2h5.2" /></>,
   // P3: gizli dua dostu (iki açıq əl + ulduz), Həcc izləyicisi (Kəbə + mərhələ nöqtələri), qəbir xəritəsi (nişan + daş)
   duafriend: <><path d="M4 20.5v-6.2a2 2 0 0 1 4 0V18" /><path d="M20 20.5v-6.2a2 2 0 0 0-4 0V18" /><path d="M8 18h8" /><path d="m12 3.5 1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8-2.1-1.9 2.8-.3z" /></>,
+  // Sübh yoldaşı: üfüqdə doğan günəş, iki nəfər
+  fajrbuddy: <><path d="M3 13h18" /><path d="M8 13a4 4 0 0 1 8 0" /><path d="M12 3.5v2.5M5.2 6.2l1.6 1.6M18.8 6.2l-1.6 1.6" /><circle cx="8" cy="17" r="1.6" /><circle cx="16" cy="17" r="1.6" /><path d="M5 21.2a3 3 0 0 1 6 0M13 21.2a3 3 0 0 1 6 0" /></>,
   hajjtracker: <><path d="M6 6.5 12 4l6 2.5v7L12 16l-6-2.5z" /><path d="M6 9l6 2.5L18 9" /><circle cx="4.5" cy="20" r="1.3" /><circle cx="12" cy="20" r="1.3" /><circle cx="19.5" cy="20" r="1.3" /><path d="M5.8 20h4.9M13.3 20h4.9" /></>,
   // R3: səyyahın dəsti (çamadan + qiblə oxu), 'Mənim ilim' kitabı (kitab + 8 guşəli ulduz)
   travelkit: <><rect x="3.5" y="7.5" width="17" height="12.5" rx="2" /><path d="M9 7.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2.5" /><path d="M12 17.5v-6M9.8 13.7 12 11.5l2.2 2.2" /></>,

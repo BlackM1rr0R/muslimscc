@@ -24,11 +24,11 @@ if (!OPENROUTER_KEY) { console.error('FATAL: env dəyişəni yoxdur → OPENROUT
 // çağırış pulsuzdur.
 for (const m of ['./auth', './users', './security', './syncKeys', './mailer', './analytics', './csp', './clientErrors', './ummah', './sightings', './content', './feedback', './groups', './sync', './ics', './push',
   './prompts', './ai-utils', './ai-models', './prayer-utils', './daily-ayah', './checkin', './fasting', './reminders', './prayCalc', './eclipse', './eclipse-lib', './daily-hadith', './daily-hadith-data', './personal', './hijri',
-  './readTogether', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
+  './readTogether', './quizRoom', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './pushSnooze', './returnPush', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './ramadanRoad', './adminSso',
-  './prayerRooms', './janaza', './volunteers', './classWeekly',
-  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './youtube-seo', './youtube-videos', './social-seo', './pinterest',
+  './prayerRooms', './mosqueSuggest', './janaza', './volunteers', './classWeekly', './fajrBuddy',
+  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './youtube-seo', './youtube-videos', './social-seo', './pinterest', './socialMirror', './instagramQuiz',
   './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity', './webVitals', './searchMisses']) require(m)
 // Paket asılılıqları da (server/package.json → npm ci) — image-də yoxdursa bazadan ƏVVƏL çöksün
 for (const m of ['@simplewebauthn/server']) require(m)
@@ -139,7 +139,7 @@ const welcome = require('./welcome').createWelcome({ db, mailer, publicOrigin: P
 const usersRouter = usersLib.createUsersRouter({
   db, store: usersStore, requireAdmin, allowedOrigins: ALLOWED,
   hooks: {
-    beforeDeleteUser: (id) => { syncKeysStore.deleteUserData(id); readTogetherRouter.closeOwnerRooms(id); adminSso.deleteUserData(id); adminSecurity.deleteUserData(id) },
+    beforeDeleteUser: (id) => { syncKeysStore.deleteUserData(id); readTogetherRouter.closeOwnerRooms(id); quizRoomRouter.closeOwnerRooms(id); adminSso.deleteUserData(id); adminSecurity.deleteUserData(id) },
     passkeyRemoved: (userId, credId) => syncKeysStore.remove(userId, 'prf', credId),
     passwordReset: (userId) => syncKeysStore.remove(userId, 'password', ''),
     emailVerified: (userId, lang) => welcome.onVerified(userId, lang),
@@ -170,12 +170,12 @@ setInterval(() => adminSecurity.purge(), 3600e3).unref()
 app.use('/api/security', limit(60000, 30))
 app.use('/api', require('./security').createSecurityRouter({
   security, usersStore, requireUser: usersRouter.requireUser, mailer, publicOrigin: PUBLIC_ORIGIN,
-  sources: { personal: () => personalRouter.store, family: () => familyRouter, hifzTests: () => hifzTestRouter, sync: syncKeysStore, readTogether: () => readTogetherRouter, globalKhatm: () => khatmRouter,
+  sources: { personal: () => personalRouter.store, family: () => familyRouter, hifzTests: () => hifzTestRouter, sync: syncKeysStore, readTogether: () => readTogetherRouter, quizRooms: () => quizRoomRouter, globalKhatm: () => khatmRouter,
     challenges: () => challengesRouter, classes: () => classesRouter, familyRamadan: () => familyRamadanRouter, calFeed: () => calFeedRouter,
     publicProfile: () => publicProfileRouter, familyDuas: () => familyDuaRouter, duaWall: () => duaWallRouter, mosqueRep: () => mosqueRepRouter, weekly: () => weeklyRouter,
-    duaFriend: () => duaFriendRouter, hajjJourney: () => hajjJourneyRouter, welcome, mailCampaigns: () => mailCampaignsRouter, adminPanel: adminSso, adminSecurity,
+    duaFriend: () => duaFriendRouter, fajrBuddy: () => fajrBuddyRouter, hajjJourney: () => hajjJourneyRouter, welcome, mailCampaigns: () => mailCampaignsRouter, adminPanel: adminSso, adminSecurity,
     trustBox: () => trustBoxRouter,
-    prayerRooms: () => prayerRoomsRouter, janaza: () => janazaRouter, volunteers: () => volunteersRouter, classWeekly: () => classWeeklyRouter },
+    prayerRooms: () => prayerRoomsRouter, mosqueSuggestions: () => mosqueSuggestRouter, janaza: () => janazaRouter, volunteers: () => volunteersRouter, classWeekly: () => classWeeklyRouter },
 }))
 setInterval(() => security.purge(), 3600e3).unref()
 app.use('/api', syncKeysLib.createSyncKeysRouter({
@@ -245,6 +245,11 @@ app.use('/api', personalRouter)
 app.use('/api/read-together', limit(60000, 300))
 const readTogetherRouter = require('./readTogether').createReadTogetherRouter({ requireUser: usersRouter.requireUser, allowedOrigins: ALLOWED })
 app.use('/api', readTogetherRouter)
+// "Canlı kviz" (server/quizRoom.js) — otaqlar YALNIZ yaddaşda; şagird hesabsız və adsızdır. Limit genişdir: bütün sinif
+// (60 telefon) bir IP-dən qoşulur və eyni anda cavab verir; modulun öz limitləri də var.
+app.use('/api/quiz-rooms', limit(60000, 900))
+const quizRoomRouter = require('./quizRoom').createQuizRoomRouter({ requireUser: usersRouter.requireUser, allowedOrigins: ALLOWED })
+app.use('/api', quizRoomRouter)
 // Ailə dairəsi (server/family.js) — yalnız istifadəçinin seçdiyi xülasə rəqəmləri + şablon kartlar; cədvəllər miqrasiyasız, CASCADE
 app.use('/api/family', limit(60000, 60))
 const familyRouter = require('./family').createFamilyRouter({ db, requireUser: usersRouter.requireUser })
@@ -354,6 +359,19 @@ const duaFriendRouter = require('./duaFriend').createDuaFriendRouter({
   pushSend: (subs, msg, label) => (webPush.enabled ? deliver(subs.map((sub) => ({ sub })), msg, label) : Promise.resolve({ successCount: 0, disabled: true })),
 })
 app.use('/api', duaFriendRouter)
+// Sübh yoldaşı (server/fajrBuddy.js) — gizli keçidlə cüt; sübhdə hər ikisinə çağırış, gündə ən çox bir yumşaq bildiriş
+app.use('/api/fajr-buddy', limit(60000, 30))
+const fajrBuddyRouter = require('./fajrBuddy').createFajrBuddyRouter({
+  db, requireUser: usersRouter.requireUser, allowedOrigins: ALLOWED, icons: require('./push').DEFAULT_ICONS,
+  subsOf: (uid) => personalLib.pushSubsWithLoc(db, uid), subOwner: (endpoint) => personalLib.pushSubOwner(db, endpoint),
+  fajrWindow: async (loc) => {
+    const day = nowIn(normLoc(loc).tz).dateKey
+    const w = await snoozeWindow({ loc, prayer: 'fajr', date: day })
+    return w && { day, ...w }
+  },
+  pushSend: (subs, msg, label) => (webPush.enabled ? deliver(subs.map((sub) => ({ sub })), msg, label) : Promise.resolve({ successCount: 0, disabled: true })),
+})
+app.use('/api', fajrBuddyRouter)
 // Həcc ailə izləyicisi (server/hajjJourney.js) — family.js-dən SONRA; YER YOXDUR; polling + ETag; 30 gündən sonra silinir
 app.use('/api/hajj-journey', limit(60000, 60))
 const hajjJourneyRouter = require('./hajjJourney').createHajjJourneyRouter({ db, requireUser: usersRouter.requireUser, allowedOrigins: ALLOWED })
@@ -364,6 +382,7 @@ const trustBoxRouter = require('./trustBox').createTrustBoxRouter({ db, requireU
 app.use('/api', trustBoxRouter)
 setInterval(() => {
   try { duaFriendRouter.pairTick() } catch (e) { console.error('dua friend pair:', e && e.message) }
+  try { fajrBuddyRouter.purge() } catch (e) { console.error('fajr buddy purge:', e && e.message) }
   try { hajjJourneyRouter.purge() } catch (e) { console.error('hajj journey purge:', e && e.message) }
 }, 3600e3).unref()
 setTimeout(() => { try { duaFriendRouter.pairTick() } catch (e) { console.error('dua friend pair:', e && e.message) } }, 30e3).unref()
@@ -373,6 +392,10 @@ setTimeout(() => { try { duaFriendRouter.pairTick() } catch (e) { console.error(
 app.use('/api/prayer-rooms', limit(60000, 60))
 const prayerRoomsRouter = require('./prayerRooms').createPrayerRoomsRouter({ db, requireUser: usersRouter.requireUser, requireEditor })
 app.use('/api', prayerRoomsRouter)
+// Məscid təklifi (server/mosqueSuggest.js) — girişli + təsdiqli, gündə 5; redaktor təsdiq etməyincə heç kimə görünmür
+app.use('/api/mosque-suggestions', limit(60000, 60))
+const mosqueSuggestRouter = require('./mosqueSuggest').createMosqueSuggestRouter({ db, requireUser: usersRouter.requireUser, requireEditor })
+app.use('/api', mosqueSuggestRouter)
 // Cənazə elanı (server/janaza.js) — gizli keçid (#n=…, yalnız SHA-256), ictimai siyahı admin təsdiqi ilə; 30 gündən sonra silinir
 app.use('/api/janaza', limit(60000, 60))
 const janazaRouter = require('./janaza').createJanazaRouter({ db, requireUser: usersRouter.requireUser, requireEditor, optionalUser, allowedOrigins: ALLOWED })
@@ -388,7 +411,7 @@ const volunteersRouter = require('./volunteers').createVolunteersRouter({
 })
 app.use('/api', volunteersRouter)
 setInterval(() => {
-  for (const r of [prayerRoomsRouter, janazaRouter, volunteersRouter]) {
+  for (const r of [prayerRoomsRouter, mosqueSuggestRouter, janazaRouter, volunteersRouter]) {
     try { r.purge() } catch (e) { console.error('community boards purge:', e && e.message) }
   }
 }, 3600e3).unref()
@@ -458,6 +481,7 @@ app.use('/api', push.createPushRouter({
 // tam sönülüdür (/api/telegram/* → 404, şəbəkə sorğusu yoxdur). Öz JSON parser-i sirr yoxlanandan SONRA işləyir.
 const telegramBot = require('./telegramBot').createTelegramBot({
   db, token: process.env.TELEGRAM_BOT_TOKEN || '', secret: process.env.TELEGRAM_WEBHOOK_SECRET || '', publicOrigin: PUBLIC_ORIGIN,
+  miniApp: process.env.TELEGRAM_MINI_APP === '1',   // düymə saytın namaz səhifəsini Telegram daxilində açır (docs/TELEGRAM-BOT.md)
 })
 app.use('/api', telegramBot.router)
 if (telegramBot.enabled) {
@@ -469,7 +493,20 @@ if (telegramBot.enabled) {
 // yoxdursa tam sönülüdür (/api/ig/* → 404, şəbəkə sorğusu yoxdur). Admin bölməsi (status — admin+, önizləmə / dərc — superadmin).
 // SOCIAL_FILMS_ONLY default '1' (yalnız filmlər). HİBRİD (api.env: SOCIAL_FILMS_ONLY=0 + SOCIAL_DAILY_FILMS=1) → köhnə Stories
 // ilə YANAŞI gündə 3 ayə-filmi (bax server/films.js, instagram.js filmTick). process.env məcburi '1'-i üstələyir.
-const instagram = require('./instagram').createInstagram({ db, env: { SOCIAL_FILMS_ONLY: '1', ...process.env, DB_PATH }, publicOrigin: PUBLIC_ORIGIN })
+const instagram = require('./instagram').createInstagram({
+  db, env: { SOCIAL_FILMS_ONLY: '1', ...process.env, DB_PATH }, publicOrigin: PUBLIC_ORIGIN, onPublished: (p) => socialMirror.enqueue(p),
+})
+// Güzgü (server/socialMirror.js, docs/SOCIAL-MIRROR.md): Instagram-a gedən post Telegram kanalına (TELEGRAM_CHANNEL), Facebook
+// səhifəsinə (FB_PAGE_ID + FB_PAGE_TOKEN) və Threads-ə (THREADS_USER_ID + THREADS_TOKEN). Açarı olmayan kanal tam sönülüdür.
+const socialMirror = require('./socialMirror').createSocialMirror({ db, cardDir: instagram.cardDir, env: process.env, publicOrigin: PUBLIC_ORIGIN, sourceEnabled: instagram.enabled })
+app.use('/api', socialMirror.adminRouter({ requireAdmin, adminRoleOf: usersStore.adminRole }))
+if (socialMirror.enabled) {
+  setInterval(() => { socialMirror.tick().catch((e) => console.error('social mirror tick:', e && e.name)) }, 30000).unref()
+  setInterval(() => {
+    socialMirror.refreshTick().catch((e) => console.error('social mirror refresh:', e && e.name))
+    try { socialMirror.purge() } catch (e) { console.error('social mirror purge:', e && e.message) }
+  }, 3600e3).unref()
+}
 app.use('/api', instagram.router)
 app.use('/api', instagram.adminRouter({ requireAdmin, adminRoleOf: usersStore.adminRole }))
 if (instagram.enabled) {
@@ -1263,6 +1300,8 @@ setInterval(() => { challengesRouter.tick().catch((e) => console.error('challeng
 setInterval(() => { weeklyRouter.tick().catch((e) => console.error('weekly tick:', e && e.message)) }, 60000).unref()
 setInterval(() => { classWeeklyRouter.tick().catch((e) => console.error('class weekly tick:', e && e.message)) }, 60000).unref()
 setInterval(() => { duaFriendRouter.tick().catch((e) => console.error('dua friend tick:', e && e.message)) }, 5 * 60000).unref()
+// Sübh yoldaşı (server/fajrBuddy.js) — 20 saniyədə bir; hər göndəriş bazada atom tutulur
+setInterval(() => { fajrBuddyRouter.tick().catch((e) => console.error('fajr buddy tick:', e && e.message)) }, 20000).unref()
 // Könüllü növbəsi xatırlatmaları (server/volunteers.js) — dəqiqədə bir
 setInterval(() => { volunteersRouter.tick().catch((e) => console.error('volunteer reminder tick:', e && e.message)) }, 60000).unref()
 // Admin məktubları (server/mailCampaigns.js) — 5 saniyədə bir növbəyə baxır; tick özü məktublar arası ≥ 700 ms gözləyir
@@ -1314,6 +1353,7 @@ for (const sig of ['SIGTERM', 'SIGINT']) {
     server.close(finishShutdown)               // dinləməni dayandır; bütün bağlantılar bağlananda bitir
     try { server.closeIdleConnections() } catch { /* */ }
     try { readTogetherRouter.shutdown() } catch { /* */ }   // açıq SSE axınları bağlansın
+    try { quizRoomRouter.shutdown() } catch { /* */ }
     try { khatmRouter.shutdown() } catch { /* */ }
     setTimeout(() => { try { server.closeAllConnections() } catch { /* */ } finishShutdown() }, DRAIN_MS).unref()
   })

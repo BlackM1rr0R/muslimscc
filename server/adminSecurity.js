@@ -113,6 +113,7 @@ const RULES = [
   { re: /^admin\/moderation\/profiles\/([^/]{1,80})$/, a: 'moderation.profile', c: 'moderation', t: () => 'profile', id: g(1) },
   { re: /^admin\/janaza\/([^/]{1,80})$/, a: 'moderation.janaza', c: 'moderation', t: () => 'janaza', id: g(1) },
   { re: /^admin\/prayer-rooms\/([^/]{1,80})$/, a: 'moderation.prayerRoom', c: 'moderation', t: () => 'prayerRoom', id: g(1) },
+  { re: /^admin\/mosque-suggestions\/([^/]{1,80})$/, a: 'moderation.mosqueSuggestion', c: 'moderation', t: () => 'mosqueSuggestion', id: g(1) },
   { re: /^admin\/volunteers\/([^/]{1,80})$/, a: 'moderation.volunteer', c: 'moderation', t: () => 'volunteer', id: g(1) },
   { re: /^admin\/mosques\/([^/]{1,80})\/announcements\/([^/]{1,80})$/, a: 'moderation.mosqueAnnouncement', c: 'moderation', t: () => 'announcement', id: g(2) },
   { re: /^admin\/mosques\/([^/]{1,80})$/, a: 'moderation.mosque', c: 'moderation', t: () => 'mosque', id: g(1) },

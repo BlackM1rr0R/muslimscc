@@ -12,6 +12,7 @@ import { pickUi } from '../../utils/uiText'
 import { apiFetch } from '../../api/http'
 import { AdminHeader, AdminEmpty, AdminAlert, SectionTitle } from './AdminUi'
 import { Confirm } from '../community/CommunityUi'
+import { MirrorStatus, WhatsAppText } from './SocialMirror'
 import '../../styles/ReadTogether.css'
 import { fmtDate as fmtDateL } from '../../utils/localeFormat'
 
@@ -21,7 +22,7 @@ const T = {
     loading: 'Yüklənir...', loadErr: 'Məlumatı yükləmək olmadı.', status: 'Vəziyyət', on: 'Açıqdır', off: 'Sönülüdür',
     reasons: { disabled: 'IG_ENABLED=1 təyin edilməyib', missing_credentials: 'IG_ACCESS_TOKEN və ya IG_USER_ID yoxdur', bad_format: 'Giriş açarı və ya hesab ID-si yararsızdır', auth_error: 'Instagram giriş açarını qəbul etmədi — yeni açar lazımdır' },
     lang: 'Dil', stories: 'Story', yes: 'Bəli', no: 'Xeyr', slots: 'Yuvalar', next: 'Növbəti yuva', token: 'Giriş açarı', tokenEnv: 'api.env-dən', tokenRefreshed: 'avtomatik yenilənib', expires: 'bitir',
-    kinds: { ayah: 'Ayə', hadith: 'Hədis', extra: 'Dua / Allahın adı', dua: 'Dua', name: 'Allahın adı', ramadan: 'Ramazan geri sayımı' },
+    kinds: { ayah: 'Ayə', hadith: 'Hədis', extra: 'Dua / Allahın adı', dua: 'Dua', name: 'Allahın adı', ramadan: 'Ramazan geri sayımı', quiz: 'Həftənin sualı' },
     ramadan: 'Ramazan geri sayımı (story)',
     ramadanLead: 'Ramazandan əvvəlki 90 gündə hər gün bir əlavə story: "Ramazana N gün qaldı", hicri tarix və saytın Ramazana hazırlıq yolunun bugünkü addımı. Ramazan başlayanda özü dayanır, növbəti Ramazandan 90 gün əvvəl yenidən başlayır.',
     ramadanOff: 'IG_RAMADAN=0 — Ramazan story-si dərc olunmur.', ramadanWhen: 'Vaxt', ramadanState: 'Vəziyyət', ramadanStart: 'Gözlənilən başlanğıc', ramadanStep: 'Bugünkü addım', ramadanPost: 'Bu günün story-si', ramadanNotYet: 'hələ dərc olunmayıb',
@@ -57,7 +58,7 @@ const T = {
     loading: 'Loading...', loadErr: 'Could not load the data.', status: 'Status', on: 'On', off: 'Off',
     reasons: { disabled: 'IG_ENABLED=1 is not set', missing_credentials: 'IG_ACCESS_TOKEN or IG_USER_ID is missing', bad_format: 'The token or account ID is invalid', auth_error: 'Instagram rejected the token — a new token is needed' },
     lang: 'Language', stories: 'Story', yes: 'Yes', no: 'No', slots: 'Slots', next: 'Next slot', token: 'Token', tokenEnv: 'from api.env', tokenRefreshed: 'refreshed automatically', expires: 'expires',
-    kinds: { ayah: 'Verse', hadith: 'Hadith', extra: 'Dua / Name of Allah', dua: 'Dua', name: 'Name of Allah', ramadan: 'Ramadan countdown' },
+    kinds: { ayah: 'Verse', hadith: 'Hadith', extra: 'Dua / Name of Allah', dua: 'Dua', name: 'Name of Allah', ramadan: 'Ramadan countdown', quiz: 'Question of the week' },
     ramadan: 'Ramadan countdown (story)',
     ramadanLead: 'During the 90 days before Ramadan, one extra story each day: “N days until Ramadan”, the Hijri date and today’s step from the site’s Road to Ramadan. It stops by itself when Ramadan begins and starts again 90 days before the next Ramadan.',
     ramadanOff: 'IG_RAMADAN=0 — the Ramadan story is not published.', ramadanWhen: 'Time', ramadanState: 'State', ramadanStart: 'Expected start', ramadanStep: 'Today’s step', ramadanPost: 'Today’s story', ramadanNotYet: 'not published yet',
@@ -89,7 +90,7 @@ const T = {
     reasons: { disabled: 'IG_ENABLED=1 не задан', missing_credentials: 'Нет IG_ACCESS_TOKEN или IG_USER_ID', bad_format: 'Токен или ID аккаунта недействительны', auth_error: 'Instagram не принял токен — нужен новый токен' },
     // lang-ok: api.env dəyişənlərinin adları (IG_ENABLED, api.env) tərcümə olunmur
     lang: 'Язык', stories: 'История', yes: 'Да', no: 'Нет', slots: 'Время публикаций', next: 'Следующая публикация', token: 'Токен', tokenEnv: 'из api.env', tokenRefreshed: 'обновлён автоматически', expires: 'истекает',
-    kinds: { ayah: 'Аят', hadith: 'Хадис', extra: 'Дуа / имя Аллаха', dua: 'Дуа', name: 'Имя Аллаха', ramadan: 'Обратный отсчёт до Рамадана' },
+    kinds: { ayah: 'Аят', hadith: 'Хадис', extra: 'Дуа / имя Аллаха', dua: 'Дуа', name: 'Имя Аллаха', ramadan: 'Обратный отсчёт до Рамадана', quiz: 'Вопрос недели' },
     ramadan: 'Обратный отсчёт до Рамадана (сторис)',
     ramadanLead: 'В течение 90 дней до Рамадана — одна дополнительная сторис в день: «До Рамадана N дней», дата по хиджре и шаг дня из «Пути к Рамадану» на сайте. Сама останавливается с началом Рамадана и снова начинается за 90 дней до следующего.',
     // lang-ok[IG,RAMADAN]: api.env dəyişəninin adı (IG_RAMADAN) tərcümə olunmur
@@ -127,7 +128,7 @@ const T = {
     reasons: { disabled: 'لم يُضبط IG_ENABLED=1', missing_credentials: 'IG_ACCESS_TOKEN أو IG_USER_ID غير موجود', bad_format: 'الرمز أو معرّف الحساب غير صالح', auth_error: 'رفض إنستغرام الرمز — يلزم رمز جديد' },
     // lang-ok: api.env dəyişənlərinin adları (IG_ENABLED, api.env) tərcümə olunmur
     lang: 'اللغة', stories: 'القصة', yes: 'نعم', no: 'لا', slots: 'أوقات النشر', next: 'النشر التالي', token: 'الرمز', tokenEnv: 'من api.env', tokenRefreshed: 'جُدّد تلقائيًا', expires: 'ينتهي',
-    kinds: { ayah: 'آية', hadith: 'حديث', extra: 'دعاء / اسم من أسماء الله', dua: 'دعاء', name: 'اسم من أسماء الله', ramadan: 'العد التنازلي لرمضان' },
+    kinds: { ayah: 'آية', hadith: 'حديث', extra: 'دعاء / اسم من أسماء الله', dua: 'دعاء', name: 'اسم من أسماء الله', ramadan: 'العد التنازلي لرمضان', quiz: 'سؤال الأسبوع' },
     ramadan: 'العد التنازلي لرمضان (قصة)',
     ramadanLead: 'خلال الأيام التسعين التي تسبق رمضان، قصة إضافية كل يوم: عدد الأيام حتى رمضان، والتاريخ الهجري، وخطوة اليوم من «الطريق إلى رمضان» في الموقع. تتوقف تلقائيًا مع بداية رمضان وتعود قبل رمضان التالي بتسعين يومًا.',
     // lang-ok[IG,RAMADAN]: api.env dəyişəninin adı (IG_RAMADAN) tərcümə olunmur
@@ -163,7 +164,7 @@ const T = {
     loading: 'Yükleniyor...', loadErr: 'Veriler yüklenemedi.', status: 'Durum', on: 'Açık', off: 'Kapalı',
     reasons: { disabled: 'IG_ENABLED=1 ayarlanmamış', missing_credentials: 'IG_ACCESS_TOKEN veya IG_USER_ID yok', bad_format: 'Token veya hesap kimliği geçersiz', auth_error: 'Instagram token’ı kabul etmedi — yeni token gerekli' },
     lang: 'Dil', stories: 'Hikâye', yes: 'Evet', no: 'Hayır', slots: 'Paylaşım saatleri', next: 'Sonraki paylaşım', token: 'Token', tokenEnv: 'api.env’den', tokenRefreshed: 'otomatik yenilendi', expires: 'bitiş',
-    kinds: { ayah: 'Ayet', hadith: 'Hadis', extra: 'Dua / Allah’ın ismi', dua: 'Dua', name: 'Allah’ın ismi', ramadan: 'Ramazan geri sayımı' },
+    kinds: { ayah: 'Ayet', hadith: 'Hadis', extra: 'Dua / Allah’ın ismi', dua: 'Dua', name: 'Allah’ın ismi', ramadan: 'Ramazan geri sayımı', quiz: 'Haftanın sorusu' },
     ramadan: 'Ramazan geri sayımı (hikâye)',
     ramadanLead: 'Ramazan’dan önceki 90 gün boyunca her gün bir ek hikâye: “Ramazan’a N gün kaldı”, hicri tarih ve sitedeki Ramazan’a hazırlık yolunun günün adımı. Ramazan başlayınca kendiliğinden durur, sonraki Ramazan’dan 90 gün önce yeniden başlar.',
     ramadanOff: 'IG_RAMADAN=0 — Ramazan hikâyesi paylaşılmaz.', ramadanWhen: 'Saat', ramadanState: 'Durum', ramadanStart: 'Beklenen başlangıç', ramadanStep: 'Bugünün adımı', ramadanPost: 'Bugünün hikâyesi', ramadanNotYet: 'henüz paylaşılmadı',
@@ -215,6 +216,8 @@ export default function InstagramManager({ superAdmin = false }) {
       {data && <Status l={l} lang={lang} data={data} />}
       {data && superAdmin && <Preview l={l} slots={data.slots} />}
       {data && superAdmin && data.enabled && data.reason !== 'auth_error' && <PublishNow l={l} slots={data.slots} onDone={load} />}
+      {data && <WhatsAppText />}
+      {data && <MirrorStatus />}
       {data && data.reel && <Reel l={l} reel={data.reel} superAdmin={superAdmin} />}
       {data && data.carousel && <Carousel l={l} c={data.carousel} />}
       {data && data.ramadan && <RamadanStory l={l} r={data.ramadan} superAdmin={superAdmin} />}

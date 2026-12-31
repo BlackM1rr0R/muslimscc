@@ -419,38 +419,38 @@ export const VO = {
 export const BM = {
   az: {
     title: 'İcma lövhələri', lead: 'Namaz otaqları, ictimai cənazə elanları və könüllü ehtiyacları. Təklif edənin e-poçtu göstərilmir.',
-    tabs: { rooms: 'Namaz otaqları', janaza: 'Cənazə elanları', volunteers: 'Könüllülər' },
+    tabs: { rooms: 'Namaz otaqları', mosques: 'Məscid təklifləri', janaza: 'Cənazə elanları', volunteers: 'Könüllülər' },
     status: { pending: 'Gözləyən', reported: 'Şikayət olunan', approved: 'Təsdiqlənən', rejected: 'Rədd edilən' },
     approve: 'Təsdiqlə', reject: 'Rədd et', del: 'Sil', reason: 'Səbəb', empty: 'Burada heç nə yoxdur.', loading: 'Yüklənir…', loadErr: 'Yükləmək alınmadı.',
-    reports: 'Şikayətlər', map: 'Xəritədə yoxla', confirm: 'Əminsiniz?', yes: 'Bəli', cancel: 'Ləğv et', slots: (n, m) => `${m} yerdən ${n} yer doludur`,
+    reports: 'Şikayətlər', map: 'Xəritədə yoxla', near: 'Yaxında başqa təklif', confirm: 'Əminsiniz?', yes: 'Bəli', cancel: 'Ləğv et', slots: (n, m) => `${m} yerdən ${n} yer doludur`,
   },
   en: {
     title: 'Community boards', lead: 'Prayer rooms, public janaza notices and volunteer needs. The submitter’s email is never shown.',
-    tabs: { rooms: 'Prayer rooms', janaza: 'Janaza notices', volunteers: 'Volunteers' },
+    tabs: { rooms: 'Prayer rooms', mosques: 'Mosque suggestions', janaza: 'Janaza notices', volunteers: 'Volunteers' },
     status: { pending: 'Pending', reported: 'Reported', approved: 'Approved', rejected: 'Rejected' },
     approve: 'Approve', reject: 'Reject', del: 'Delete', reason: 'Reason', empty: 'Nothing here.', loading: 'Loading…', loadErr: 'Couldn’t load.',
-    reports: 'Reports', map: 'Check on a map', confirm: 'Are you sure?', yes: 'Yes', cancel: 'Cancel', slots: (n, m) => `${n} of ${m} slots filled`,
+    reports: 'Reports', map: 'Check on a map', near: 'Another suggestion nearby', confirm: 'Are you sure?', yes: 'Yes', cancel: 'Cancel', slots: (n, m) => `${n} of ${m} slots filled`,
   },
   ru: {
     title: 'Доски сообщества', lead: 'Комнаты для намаза, общие объявления о джаназе и задачи для волонтёров. Почта автора не показывается.',
-    tabs: { rooms: 'Комнаты для намаза', janaza: 'Объявления о джаназе', volunteers: 'Волонтёры' },
+    tabs: { rooms: 'Комнаты для намаза', mosques: 'Предложенные мечети', janaza: 'Объявления о джаназе', volunteers: 'Волонтёры' },
     status: { pending: 'Ожидают', reported: 'С жалобами', approved: 'Одобренные', rejected: 'Отклонённые' },
     approve: 'Одобрить', reject: 'Отклонить', del: 'Удалить', reason: 'Причина', empty: 'Здесь пусто.', loading: 'Загрузка…', loadErr: 'Не удалось загрузить.',
-    reports: 'Жалобы', map: 'Проверить на карте', confirm: 'Вы уверены?', yes: 'Да', cancel: 'Отмена', slots: (n, m) => `Занято мест: ${n} из ${m}`,
+    reports: 'Жалобы', map: 'Проверить на карте', near: 'Рядом есть другое предложение', confirm: 'Вы уверены?', yes: 'Да', cancel: 'Отмена', slots: (n, m) => `Занято мест: ${n} из ${m}`,
   },
   tr: {
     title: 'Topluluk panoları', lead: 'Namaz odaları, herkese açık cenaze ilanları ve gönüllü ihtiyaçları. Gönderenin e-postası gösterilmez.',
-    tabs: { rooms: 'Namaz odaları', janaza: 'Cenaze ilanları', volunteers: 'Gönüllüler' },
+    tabs: { rooms: 'Namaz odaları', mosques: 'Cami önerileri', janaza: 'Cenaze ilanları', volunteers: 'Gönüllüler' },
     status: { pending: 'Bekleyen', reported: 'Şikâyet edilen', approved: 'Onaylanan', rejected: 'Reddedilen' },
     approve: 'Onayla', reject: 'Reddet', del: 'Sil', reason: 'Sebep', empty: 'Burada bir şey yok.', loading: 'Yükleniyor…', loadErr: 'Yüklenemedi.',
-    reports: 'Şikâyetler', map: 'Haritada kontrol et', confirm: 'Emin misiniz?', yes: 'Evet', cancel: 'Vazgeç', slots: (n, m) => `${m} yerden ${n} yer dolu`,
+    reports: 'Şikâyetler', map: 'Haritada kontrol et', near: 'Yakında başka öneri', confirm: 'Emin misiniz?', yes: 'Evet', cancel: 'Vazgeç', slots: (n, m) => `${m} yerden ${n} yer dolu`,
   },
   ar: {
     title: 'لوحات المجتمع', lead: 'المصليات وإعلانات الجنازة العامة واحتياجات التطوع. لا يظهر بريد المرسل أبدًا.',
-    tabs: { rooms: 'المصليات', janaza: 'إعلانات الجنازة', volunteers: 'المتطوعون' },
+    tabs: { rooms: 'المصليات', mosques: 'مساجد مقترحة', janaza: 'إعلانات الجنازة', volunteers: 'المتطوعون' },
     status: { pending: 'بانتظار المراجعة', reported: 'مُبلّغ عنها', approved: 'مقبولة', rejected: 'مرفوضة' },
     approve: 'قبول', reject: 'رفض', del: 'حذف', reason: 'السبب', empty: 'لا شيء هنا.', loading: 'جارٍ التحميل…', loadErr: 'تعذّر التحميل.',
-    reports: 'البلاغات', map: 'تحقّق على الخريطة', confirm: 'هل أنت متأكد؟', yes: 'نعم', cancel: 'إلغاء', slots: (n, m) => `الأماكن المشغولة: ${n} من ${m}`,
+    reports: 'البلاغات', map: 'تحقّق على الخريطة', near: 'اقتراح آخر قريب', confirm: 'هل أنت متأكد؟', yes: 'نعم', cancel: 'إلغاء', slots: (n, m) => `الأماكن المشغولة: ${n} من ${m}`,
   },
 }
 

@@ -58,6 +58,8 @@ export const NAV_GROUPS = [
         label: { az: 'Məna ilə axtarış', en: 'Search by meaning', ru: 'Поиск по смыслу', ar: 'البحث بالمعنى', tr: 'Anlamla arama' } },
       { key: 'quranroots', icon: '🌱',
         label: { az: 'Kök axtarışı', en: 'Root search', ru: 'Поиск по корню', ar: 'البحث بالجذر', tr: 'Kök araması' } },
+      { key: 'quranwords', icon: '🔤',
+        label: { az: 'Ən çox işlənən sözlər', en: 'Most frequent words', ru: 'Самые частые слова', ar: 'الأكثر ورودًا', tr: 'En sık geçen kelimeler' } },
       { key: 'khatm', icon: '🌍',
         label: { az: 'Ümmətin canlı xətmi', en: 'The Ummah’s live khatm', ru: 'Живой хатм уммы', ar: 'ختمة الأمة الحيّة', tr: 'Ümmetin canlı hatmi' } },
       { key: 'focus', icon: '⏳',
@@ -215,6 +217,8 @@ export const NAV_GROUPS = [
       // P3
       { key: 'duafriend', icon: '🤲',
         label: { az: 'Gizli dua dostu', en: 'Secret dua friend', ru: 'Тайный друг по дуа', ar: 'صديق الدعاء الخفي', tr: 'Gizli dua arkadaşı' } },
+      { key: 'fajrbuddy', icon: '🌅',
+        label: { az: 'Sübh yoldaşı', en: 'Fajr buddy', ru: 'Напарник по фаджру', ar: 'رفيق الفجر', tr: 'Sabah namazı arkadaşı' } },
       { key: 'gravevisit', icon: '📍',
         label: { az: 'Qəbir ziyarəti xəritəsi', en: 'Grave visit map', ru: 'Карта посещения могил', ar: 'خريطة زيارة القبور', tr: 'Kabir ziyareti haritası' } },
       { key: 'group', icon: '👥',

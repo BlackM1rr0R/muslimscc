@@ -307,6 +307,9 @@
 }
 
 /* vE: axtarış nəticəsində "Ziyarət etdim" → Məscid kolleksiyam (components/mosque/MosqueCollection) */
+.mosque-suggested { display: grid; gap: 4px; justify-items: start; padding: 0 16px 12px; padding-inline-start: 64px; color: var(--text-secondary); font-size: var(--step--1); overflow-wrap: anywhere; }
+.mosque-suggested p { margin: 0; }
+@media (max-width: 640px) { .mosque-suggested { padding-inline-start: 14px; } }
 .mosque-checkin-row { display: flex; padding: 0 16px 10px; padding-inline-start: 64px; }
 .mosque-checkin[aria-pressed="true"] { cursor: default; }
 @media (max-width: 640px) { .mosque-checkin-row { padding-inline-start: 14px; } }

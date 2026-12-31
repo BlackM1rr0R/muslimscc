@@ -7,17 +7,22 @@
 //   rəngi və naxışı — Məkki/Mədəni), bu surə işıqlanır. Mənbə qeydi altdadır.
 // • 30 cüzün halqası: surənin keçdiyi cüzlər yanır.
 // • Səcdə ayələri (düymə — ayəyə keçid), müqəttəə hərfləri (Osmani yazılışı + adları).
+// • Surədə adı keçən yerlər (data/quranPlaces.js) — /quran-places xəritəsində həmin yerə keçid.
 // • "Gecə səması" — SurahNightSky (dinlədikcə ayələr ulduz kimi yanır).
 // Qrafiklər dekor deyil: hər birinin mətn qarşılığı (aria-label + görünən yazı) var.
 // Yalnız ./surahViz.js-dəki real məlumat. Stillər: styles/SurahViz.css
 // ═══════════════════════════════════════════════════════
 import { useMemo, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Icon from '../../Icon'
 import { pickUi } from '../../../utils/uiText'
 import { useInView } from '../../viz/hooks'
 import { LETTERS, MUQATTAAT, plainLetters } from '../../../data/muqattaat'
 import { surahFacts, REVELATION_SEQ, juzRing } from './surahViz'
 import { SURAH_META } from '../../../seo/surahMeta'
+import { placesOfSurah } from '../../../data/quranPlaces'
+import { pathFor } from '../../../seo/routes'
+import { isPlainClick } from '../../PageLink'
 import '../../../styles/SurahViz.css'
 
 const T = {
@@ -27,7 +32,7 @@ const T = {
     first: 'İlk', last: 'Son',
     note: 'Nazil olma sırası — məşhur cədvəl (Quran.com); alimlərin ictihadıdır, qəti deyil.',
     juz: 'Cüz', juzAria: (a, b) => (a === b ? `30 cüzdən ${a}-də` : `30 cüzdən ${a}–${b}-də`),
-    sajdah: 'Səcdə ayələri', ayah: (n) => `Ayə ${n}`, letters: 'Müqəttəə hərfləri',
+    sajdah: 'Səcdə ayələri', ayah: (n) => `Ayə ${n}`, letters: 'Müqəttəə hərfləri', places: 'Adı keçən yerlər',
     night: 'Gecə səması', nightHint: 'Dinləyin — hər ayə bir ulduz kimi yanır, surənin öz bürcü yaranır.',
   },
   en: {
@@ -36,7 +41,7 @@ const T = {
     first: 'First', last: 'Last',
     note: 'Order of revelation — the well-known table (Quran.com); a scholarly estimate, not definitive.',
     juz: 'Juz', juzAria: (a, b) => (a === b ? `In juz ${a} of 30` : `In juz ${a}–${b} of 30`),
-    sajdah: 'Ayahs of prostration', ayah: (n) => `Ayah ${n}`, letters: 'The disconnected letters',
+    sajdah: 'Ayahs of prostration', ayah: (n) => `Ayah ${n}`, letters: 'The disconnected letters', places: 'Places named in this surah',
     night: 'Night sky', nightHint: 'Listen — each ayah lights up as a star and the surah’s own constellation forms.',
   },
   ru: {
@@ -46,7 +51,7 @@ const T = {
     // lang-ok[Quran]: mənbə adı (Quran.com)
     note: 'Порядок ниспослания — известная таблица (Quran.com); это иджтихад учёных, а не точные данные.',
     juz: 'Джуз', juzAria: (a, b) => (a === b ? `Джуз ${a} из 30` : `Джузы ${a}–${b} из 30`),
-    sajdah: 'Аяты земного поклона', ayah: (n) => `Аят ${n}`, letters: 'Отдельные буквы',
+    sajdah: 'Аяты земного поклона', ayah: (n) => `Аят ${n}`, letters: 'Отдельные буквы', places: 'Места, названные в суре',
     night: 'Ночное небо', nightHint: 'Слушайте — каждый аят загорается звездой, и складывается созвездие суры.',
   },
   ar: {
@@ -56,7 +61,7 @@ const T = {
     // lang-ok[Quran]: mənbə adı (Quran.com)
     note: 'ترتيب النزول — الجدول المشهور (Quran.com)؛ اجتهاد من العلماء وليس قطعيًا.',
     juz: 'الجزء', juzAria: (a, b) => (a === b ? `في الجزء ${a} من 30` : `في الأجزاء ${a}–${b} من 30`),
-    sajdah: 'آيات السجدة', ayah: (n) => `الآية ${n}`, letters: 'الحروف المقطعة',
+    sajdah: 'آيات السجدة', ayah: (n) => `الآية ${n}`, letters: 'الحروف المقطعة', places: 'أماكن وردت في السورة',
     night: 'سماء الليل', nightHint: 'استمع — تضيء كل آية نجمةً، وتتشكّل كوكبة السورة.',
   },
   tr: {
@@ -66,7 +71,7 @@ const T = {
     // lang-ok[Quran]: mənbə adı (Quran.com)
     note: 'İniş sırası — meşhur tablo (Quran.com); âlimlerin ictihadıdır, kesin değildir.',
     juz: 'Cüz', juzAria: (a, b) => (a === b ? `30 cüzden ${a}. cüzde` : `30 cüzden ${a}–${b}. cüzlerde`),
-    sajdah: 'Secde ayetleri', ayah: (n) => `Ayet ${n}`, letters: 'Hurûf-ı mukattaa',
+    sajdah: 'Secde ayetleri', ayah: (n) => `Ayet ${n}`, letters: 'Hurûf-ı mukattaa', places: 'Adı geçen yerler',
     night: 'Gece gökyüzü', nightHint: 'Dinleyin — her ayet bir yıldız gibi yanar, surenin kendi takımyıldızı oluşur.',
   },
 }
@@ -93,6 +98,8 @@ export default function SurahInfographic({ n, lang = 'az', onPick, onNightSky, n
     }
     return out
   }, [mq, lang])
+  const places = useMemo(() => placesOfSurah(n), [n])
+  const navigate = useNavigate()
   if (!f) return null
   const place = f.madani ? t.medinan : t.meccan
   const juzLabel = f.juz[0] === f.juz[1] ? String(f.juz[0]) : `${f.juz[0]}–${f.juz[1]}`
@@ -164,6 +171,22 @@ export default function SurahInfographic({ n, lang = 'az', onPick, onNightSky, n
                   <b aria-hidden="true">۩</b>{t.ayah(a)}
                 </button>
               ))}
+            </span>
+          </div>
+        )}
+        {places.length > 0 && (
+          <div className="sgi-saj" data-testid="surah-places">
+            <span className="sgi-label">{t.places}</span>
+            <span className="sgi-saj__list">
+              {places.map(({ place: p }) => {
+                const href = `${pathFor('quranplaces', lang)}#${p.id}`
+                return (
+                  <a key={p.id} className="ui-chip sgi-saj__btn" href={href}
+                    onClick={(e) => { if (isPlainClick(e)) { e.preventDefault(); navigate(href) } }}>
+                    <Icon name="pin" size={15} />{pickUi(p.name, lang, 'en')}
+                  </a>
+                )
+              })}
             </span>
           </div>
         )}

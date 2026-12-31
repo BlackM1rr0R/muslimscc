@@ -129,6 +129,25 @@ describe('telegramBot — sönülü (token/sirr yoxdur)', () => {
   })
 })
 
+describe('telegramBot — mini tətbiq düyməsi', () => {
+  it('susmaya görə yoxdur; miniApp ilə dilə uyğun namaz səhifəsi, 5 dildə ad', async () => {
+    const press = async (opts, lang) => {
+      const f = fakeFetch(), db = openDb(':memory:')
+      const bot = tg.createTelegramBot({ db, token: TOKEN, secret: SECRET, fetchImpl: f, log: silent, ...opts })
+      for (const u of [cb('ci:Baku', { lang }), msg('/times', { lang }), msg('/help', { lang })]) await bot.handleUpdate(u)
+      return f.calls.flatMap((c) => (c.body && c.body.reply_markup && c.body.reply_markup.inline_keyboard) || []).flat().filter((b) => b.web_app)
+    }
+    expect(await press({}, 'az')).toHaveLength(0)
+    const names = new Set()
+    for (const l of ['az', 'en', 'ru', 'tr', 'ar']) {
+      const [b] = await press({ miniApp: true }, l)
+      expect(b.web_app.url).toBe(`https://muslims.cc${l === 'az' ? '' : `/${l}`}/prayer`)
+      names.add(b.text)
+    }
+    expect(names.size).toBe(5)
+  })
+})
+
 describe('telegramBot — webhook', () => {
   it('sirr yalnız başlıqda (URL-də yox); düzgün sorğu → 200 və cavab mesajı', async () => {
     const db = openDb(':memory:')

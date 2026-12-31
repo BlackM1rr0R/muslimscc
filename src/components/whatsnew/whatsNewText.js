@@ -106,6 +106,23 @@ export const WHATS_NEW_TEXT = {
     t: { az: 'Nikaha hazırlıq', en: 'Preparing for nikah', ru: 'Подготовка к никяху', ar: 'الاستعداد للنكاح', tr: 'Nikâha hazırlık' },
     d: { az: 'Mehr, vəli, şahidlər, danışılacaq suallar və vəlimə üçün yoxlama siyahısı.', en: 'A checklist for the mahr, wali, witnesses, questions to discuss and the walimah.', ru: 'Чек-лист: махр, опекун, свидетели, вопросы для обсуждения и валима.', ar: 'قائمة تحقق للمهر والولي والشاهدين والأسئلة المطروحة والوليمة.', tr: 'Mehir, velî, şahitler, konuşulacak sorular ve velime için kontrol listesi.' },
   },
+  fajrbuddy: {
+    t: { az: 'Sübh yoldaşı', en: 'Fajr buddy', ru: 'Напарник по фаджру', ar: 'رفيق الفجر', tr: 'Sabah namazı arkadaşı' },
+    d: { az: 'Bir yaxınınızla sübh namazına bir-birinizi oyadın — xal, seriya və tarixçə olmadan.', en: 'Wake each other for Fajr with someone close — no scores, streaks or history.', ru: 'Будите друг друга на фаджр вместе с близким человеком — без баллов, серий и истории.', ar: 'أيقِظ أنت وشخص قريب منك أحدكما الآخر للفجر — بلا نقاط ولا سلاسل ولا سجل.', tr: 'Bir yakınınızla birbirinizi sabah namazına uyandırın — puan, seri ve geçmiş olmadan.' },
+  },
+  'umrah-planner': {
+    t: { az: 'Ümrə planı', en: 'Umrah planner', ru: 'План умры', ar: 'مخطط العمرة', tr: 'Umre planı' },
+    d: { az: 'Həcc və ümrə səhifəsində günlər, çamadan siyahısı və öz büdcəniz — yalnız bu cihazda.', en: 'Days, a packing list and your own budget on the Hajj & Umrah page — kept only on this device.', ru: 'Дни, список вещей и ваш бюджет на странице хаджа и умры — только на этом устройстве.', ar: 'الأيام وقائمة الأمتعة وميزانيتك في صفحة الحج والعمرة — على هذا الجهاز فقط.', tr: 'Hac ve umre sayfasında günler, bavul listesi ve kendi bütçeniz — yalnızca bu cihazda.' },
+  },
+  'mosque-suggest': {
+    t: { az: 'Xəritəyə məscid təklif edin', en: 'Suggest a mosque for the map', ru: 'Предложите мечеть для карты', ar: 'اقترح مسجدًا للخريطة', tr: 'Haritaya cami önerin' },
+    d: { az: 'Tapmadığınız məscidi xəritədə göstərin — redaktor yoxlayandan sonra hamıya görünür.', en: 'Mark a mosque that is missing — it appears for everyone after an editor checks it.', ru: 'Отметьте мечеть, которой нет на карте, — после проверки редактором её увидят все.', ar: 'حدّد مسجدًا غير موجود على الخريطة، ويظهر للجميع بعد مراجعة المحرر.', tr: 'Haritada olmayan camiyi işaretleyin — editör kontrol ettikten sonra herkes görür.' },
+  },
+  'mosque-poster': {
+    t: { az: 'Məscid üçün QR plakat', en: 'QR poster for a mosque', ru: 'QR-плакат для мечети', ar: 'ملصق QR للمسجد', tr: 'Cami için QR afişi' },
+    // lang-ok[A]: kağız ölçüsü (A4, A3)
+    d: { az: 'Namaz səhifəsində şəhərinizin namaz vaxtlarına aparan A4 və ya A3 plakatı yükləyin və ya çap edin.', en: 'On the Prayer page, download or print an A4 or A3 poster that leads to your city’s prayer times.', ru: 'На странице намаза скачайте или распечатайте плакат A4 или A3 со ссылкой на время намаза вашего города.', ar: 'في صفحة الصلاة نزّل أو اطبع ملصقًا بمقاس A4 أو A3 يقود إلى مواقيت الصلاة في مدينتك.', tr: 'Namaz sayfasında şehrinizin namaz vakitlerine götüren A4 veya A3 afişi indirin ya da yazdırın.' },
+  },
   duafriend: {
     t: { az: 'Gizli dua dostu', en: 'Secret dua friend', ru: 'Тайный друг по дуа', ar: 'صديق الدعاء الخفي', tr: 'Gizli dua arkadaşı' },
     d: { az: 'Könüllü cütləşmə: hər gün adı bilinməyən bir müsəlman üçün dua edin — kimlik və mesaj yoxdur.', en: 'Opt-in pairing: pray each day for an unnamed fellow Muslim — no identities, no messages.', ru: 'Добровольная пара: каждый день делайте дуа за неизвестного брата или сестру — без имён и сообщений.', ar: 'اقتران اختياري: ادعُ كل يوم لمسلم لا تعرف اسمه — بلا هويات ولا رسائل.', tr: 'Gönüllü eşleşme: her gün adını bilmediğiniz bir Müslüman için dua edin — kimlik ve mesaj yok.' },
