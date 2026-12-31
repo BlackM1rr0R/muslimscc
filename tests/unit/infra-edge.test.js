@@ -93,13 +93,21 @@ describe('deploy.sh — kəsintisiz deploy sərtləşdirmələri (2026-12-27 had
     expect(load.indexOf('df -Pk')).toBeLessThan(load.indexOf('docker load -q'))
   })
 
+  it('disk azdırsa əvvəlcə köhnə buraxılışlar silinir, sonra yer yenidən yoxlanır (2026-12-31)', () => {
+    const load = sh.slice(sh.indexOf('load_images()'), sh.indexOf('topo_change()'))
+    const clean = load.indexOf('clean_old 1')
+    expect(clean).toBeGreaterThan(load.indexOf('df -Pk'))
+    expect(load.indexOf('df -Pk', clean)).toBeGreaterThan(clean)
+    expect(load.indexOf('df -Pk', clean)).toBeLessThan(load.indexOf('docker load -q'))
+  })
+
   it('hər deploy təmizliyi dangling image + build keşini boşaldır', () => {
     expect(sh).toMatch(/docker image prune -f/)
     expect(sh).toMatch(/docker builder prune -f/)
   })
 
   it('təmizlik cari/əvvəlki tag-ı və işləyən konteynerin image-ini qoruyur', () => {
-    expect(sh).toMatch(/PROTECT=/)
+    expect(sh).toMatch(/KEEP_TAGS=\$\( \{ protected_tags;/)
     // .current_tag və .previous_tag qorunanlara daxildir
     expect(sh).toMatch(/cat "\$CUR_FILE" "\$PREV_FILE"/)
     // işləyən konteynerlərin image tag-ları qorunanlara daxildir

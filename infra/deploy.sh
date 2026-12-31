@@ -225,6 +225,34 @@ deploy_web() {
   fi
 }
 
+# Qorunan tag-lar: cari TAG, .current_tag, .previous_tag (geri qaytarma), OLD və işləyən hər web/api image-i
+protected_tags() {
+  {
+    echo "$TAG"; [ -z "${OLD:-}" ] || echo "$OLD"
+    cat "$CUR_FILE" "$PREV_FILE" 2>/dev/null || true
+    for S in web api; do
+      for c in $(dc ps -q "$S" 2>/dev/null); do
+        docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null | sed "s|^$P-$S:||"
+      done
+    done
+  } | awk 'NF && !s[$0]++'
+}
+# clean_old N — qorunanlar + son N buraxılış qalır, qalan image və tar-lar silinir
+clean_old() {
+  KEEP_TAGS=$( { protected_tags; ls -1t releases 2>/dev/null | head -n "$1"; } | awk 'NF && !s[$0]++' )
+  for d in $(ls -1 releases 2>/dev/null); do
+    echo "$KEEP_TAGS" | grep -qx "$d" || rm -rf "releases/$d"
+  done
+  for img in "$P-web" "$P-api"; do
+    docker image ls "$img" --format '{{.Tag}}' | while read -r t; do
+      echo "$KEEP_TAGS" | grep -qx "$t" || docker image rm "$img:$t" >/dev/null 2>&1 || true
+    done
+  done
+  # Asılı qalmış image-lər və build keşi — işləyən/etiketli image-lərə toxunmur
+  docker image prune -f >/dev/null 2>&1 || true
+  docker builder prune -f >/dev/null 2>&1 || true
+}
+
 load_images() {
   T="$1"
   # Pre-flight disk yoxlaması (2026-12-27 "no space left" hadisəsi): web image açılanda ~2.4 GB tutur.
@@ -235,6 +263,12 @@ load_images() {
   if [ -n "$NEED" ]; then
     avail_kb=$(df -Pk . | awk 'NR==2 {print $4}')
     min_kb=${MIN_FREE_KB:-5242880}   # ~5 GiB: web (~2.4 GB) + api (~0.3 GB) + açılma ehtiyatı
+    if [ "${avail_kb:-0}" -lt "$min_kb" ]; then
+      # 2026-12-31: köhnə buraxılışlar yeri tutmuşdu və deploy dayanmışdı → əvvəlcə artıq olanları sil, yenidən yoxla
+      log "disk azdır ($((avail_kb / 1024)) MB) — köhnə buraxılışlar silinir (işləyən və geri qaytarma versiyası qalır)"
+      clean_old 1   # 1: növbədə gözləyən təzə yükləmə silinməsin
+      avail_kb=$(df -Pk . | awk 'NR==2 {print $4}')
+    fi
     if [ "${avail_kb:-0}" -lt "$min_kb" ]; then
       log "✗ disk azdır: $((avail_kb / 1024)) MB boş, ≥ $((min_kb / 1024)) MB lazımdır (yüklənəcək:$NEED)"
       log "  təmizlik (işləyən/saxlanan image-lərə toxunmur): docker image prune -f && docker builder prune -f"
@@ -336,27 +370,5 @@ fi
 #    OLD və İŞLƏYƏN hər web/api konteynerinin image tag-ı. Üstünə son $KEEP buraxılış qovluğu.
 #    Niyə (2026-12-27): əl ilə "docker prune" işləyən api image-inin etiketini silmişdi → yüklənə
 #    bilən image / geri qaytarma hədəfi qalmamışdı. İndi bu tag-lar siyahıdan asılı deyil, HƏMİŞƏ qalır.
-PROTECT=$( {
-    echo "$TAG"; [ -z "$OLD" ] || echo "$OLD"
-    cat "$CUR_FILE" "$PREV_FILE" 2>/dev/null || true
-    for S in web api; do
-      for c in $(dc ps -q "$S" 2>/dev/null); do
-        docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null | sed "s|^$P-$S:||"
-      done
-    done
-  } | awk 'NF && !s[$0]++' )
-# Qorunanlar TAM saxlanılır; üstünə son $KEEP buraxılış (head qorunanları kəsməsin deyə ayrı tətbiq olunur)
-KEEP_TAGS=$( { echo "$PROTECT"; ls -1t releases 2>/dev/null | head -n "$KEEP"; } | awk 'NF && !s[$0]++' )
-for d in $(ls -1 releases 2>/dev/null); do
-  echo "$KEEP_TAGS" | grep -qx "$d" || rm -rf "releases/$d"
-done
-for img in "$P-web" "$P-api"; do
-  docker image ls "$img" --format '{{.Tag}}' | while read -r t; do
-    echo "$KEEP_TAGS" | grep -qx "$t" || docker image rm "$img:$t" >/dev/null 2>&1 || true
-  done
-done
-# Asılı qalmış (dangling) image-lər və build keşi — işləyən/etiketli image-lərə toxunmur, yalnız
-# geri qaytarıla bilən yeri boşaldır (2026-12-27: köhnə web image-ləri + ~1.9 GB build keşi yığılmışdı).
-docker image prune -f >/dev/null 2>&1 || true
-docker builder prune -f >/dev/null 2>&1 || true
+clean_old "$KEEP"
 log "təmizlik bitdi (saxlanılan: $(echo $KEEP_TAGS | tr '\n' ' '))"
