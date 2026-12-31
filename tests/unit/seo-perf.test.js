@@ -154,7 +154,7 @@ describe('nginx (infra/nginx/muslims.cc.conf)', () => {
     expect(conf).toMatch(/^limit_conn_zone \$binary_remote_addr zone=quiz_sse_per_ip:10m;$/m)
     const q = conf.indexOf('location ~ "^/api/quiz-rooms/[a-z0-9]{10}/events$" {')
     expect(q).toBeGreaterThan(-1)
-    expect(conf.slice(q, conf.indexOf('\n    }', q))).toMatch(/limit_conn\s+quiz_sse_per_ip 70;/)
+    expect(conf.slice(q, conf.indexOf('\n    }', q))).toMatch(/limit_conn\s+quiz_sse_per_ip 200;/)
   })
 })
 
