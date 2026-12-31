@@ -6,7 +6,7 @@ import path from 'node:path'
 import React, { createElement as h } from 'react'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
-import { QP_PLACES, QP_REFS, placeRefs } from '../../src/data/quranPlaces.js'
+import { QP_PLACES, QP_REFS, placeRefs, placesOfSurah } from '../../src/data/quranPlaces.js'
 import { QP_AR } from '../../src/data/quranPlacesAyahs.gen.js'
 import { QPL_T } from '../../src/components/quranplaces/qpText.js'
 import { qpPos, markForms } from '../../src/components/quranplaces/qpGeo.js'
@@ -145,6 +145,16 @@ describe('mətnlər, marşrut, SEO', () => {
     expect(html).toContain('<h1>Places named in the Quran</h1>')
     for (const p of QP_PLACES) expect(html, p.id).toContain(`id="${p.id}"`)
     for (const r of QP_REFS) { const [s, a] = r.split(':'); expect(html, r).toContain(`href="${pathFor('quran', 'en', Number(s))}?a=${a}"`) }
+  })
+})
+
+describe('placesOfSurah — surə səhifəsindən xəritəyə', () => {
+  it('hər yer adının keçdiyi hər surədə var, ref həmin surədəndir', () => {
+    const pairs = new Set()
+    for (let n = 1; n <= 114; n++) for (const { place, ref } of placesOfSurah(n)) { expect(ref.startsWith(`${n}:`)).toBe(true); expect(placeRefs(place)).toContain(ref); pairs.add(`${place.id}:${n}`) }
+    const want = new Set(QP_PLACES.flatMap(p => placeRefs(p).map(r => `${p.id}:${r.split(':')[0]}`)))
+    expect(pairs).toEqual(want)
+    expect(placesOfSurah(112)).toEqual([])
   })
 })
 

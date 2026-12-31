@@ -34,3 +34,17 @@ test('kart açılır, infoqrafika görünür, gecə səması divar kağızı yü
   await expect(sky).toHaveCount(0)
   await expect(open).toBeFocused()
 })
+
+test('surədə adı keçən yer xəritədə açılır; adı keçməyən surədə blok yoxdur', async ({ page }) => {
+  await page.goto('/quran/3')
+  await settle(page)
+  const box = page.getByTestId('surah-places')
+  await expect(box).toBeVisible({ timeout: 15_000 })
+  await box.getByRole('link', { name: 'Bədr' }).click()
+  await expect(page).toHaveURL(/\/quran-places#badr$/)
+  await expect(page.locator('[data-place="badr"]').first()).toBeVisible()
+  await page.goto('/quran/112')
+  await settle(page)
+  await expect(page.getByTestId('surah-infographic')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByTestId('surah-places')).toHaveCount(0)
+})
