@@ -2,6 +2,7 @@
 // ═══════════════════════════════════════════════════════
 // Günlük uzun filmin YouTube kadr şəkli (thumbnail): 1280×720 JPEG, ≤ 2 MB.
 //   node scripts/film/thumb.mjs --video <film.mp4> --meta <yan-fayl.json> --out <şəkil.jpg> [--ffmpeg ffmpeg] [--at 0.55]
+//   [--clean] — kadrda yazı yoxdur (render.mjs --cover): bulanıqlıqsız, daha işıqlı fon
 //   [--frame <hazır kadr.jpg>] — video əvəzinə hazır kadr (yerli önizləmə)
 // Kadr filmin özündəndir (~55% — hekayədə hərəkət anı; xəritə / mənzərə, canlı varlıq yoxdur). Üstünə thumb.html şablonu:
 // sol tərəfdə tünd keçid, yan-fayldakı başlıq (" — Quran s:a" hissəsi kiçik ikinci sətrə), pirinc / perqament vurğu,
@@ -47,7 +48,7 @@ async function main() {
       const r = spawnSync(ff, ['-y', '-loglevel', 'error', '-ss', t, '-i', video, '-frames:v', '1', '-vf', `scale=${W}:${H}:flags=lanczos`, '-q:v', '2', frame], { stdio: 'inherit' })
       if (r.status || !fs.existsSync(frame)) throw new Error('kadr çıxarılmadı')
     }
-    const data = JSON.stringify(thumbText(meta))
+    const data = JSON.stringify({ ...thumbText(meta), clean: process.argv.includes('--clean') })
     const files = { '/': [path.join(HERE, 'thumb.html'), 'text/html'], '/frame.jpg': [frame, 'image/jpeg'] }
     const srv = http.createServer((q, res) => {
       const u = q.url.split('?')[0]

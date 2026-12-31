@@ -50,11 +50,15 @@ const shade = (stops, a) => { if (a > 0) for (let i = 0; i < 17; i++) { const y 
 
 window.draw = (t, q = 0.93) => {
   CINE.shade.fill(0)
+  if (F.bare) { paint(t); g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, 0, 0, W, H); return out.toDataURL('image/jpeg', q) }   // yazısız: üz qabığı / önizləmə
   shade([[0, 0.4], [0.16, 0.1], [0.5, 0], [1, 0.12]], 1)
   shade([[0, 0.1], [0.18, 0.4], [0.47, 0.52], [0.74, 0.4], [0.92, 0.1], [1, 0]], TXT.verseOn(t))
   paint(t); g.imageSmoothingQuality = 'medium'; g.drawImage(renderer.domElement, 0, 0, W, H)
   TXT.drawText(t, { scrimColor: '6,10,22', scrimMax: 0.12 })
   return out.toDataURL('image/jpeg', q)
 }
+// Üz qabığı anı: ilk işıqlı planın ortası (gecə / tufan yox)
+const lit = plans.filter((p) => ['sunrise', 'morning', 'day', 'golden'].includes(p.d.mood[1] || p.d.mood[0])), cv = lit.find((p) => p.a > 0) || lit[0] || plans[0]
+window.cover = (cv.a + Math.min(cv.b, S.total)) / 2
 window.plans = plans.map((p) => [p.a, p.b])
 window.ready = true

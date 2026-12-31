@@ -22,6 +22,10 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#0c0804}
 #sub{font:600 30px/1.2 MS;letter-spacing:2.5px;color:#dcae55;text-transform:uppercase}
 #mark{position:absolute;left:76px;bottom:44px;font:600 24px/1 MS;color:#fff4de;letter-spacing:.5px;display:flex;align-items:center;gap:10px;opacity:.92}
 #mark i{display:block;width:10px;height:10px;transform:rotate(45deg);background:#dcae55}
+/* yazısız kadr (kolleksiya): mənzərə təmiz və işıqlı görünsün, tündlük yalnız başlığın arxasında */
+.clean #bg{inset:0;filter:saturate(1.1)}
+.clean #shade{background:linear-gradient(90deg,rgba(6,10,22,.86) 0%,rgba(6,10,22,.66) 36%,rgba(6,10,22,.2) 60%,rgba(6,10,22,0) 76%)}
+#sub{white-space:nowrap}
 </style>
 <div id="bg"></div><div id="shade"></div><div id="frame"></div>
 <div class="gem" style="left:6px;top:6px"></div><div class="gem" style="right:6px;top:6px"></div>
@@ -31,6 +35,7 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#0c0804}
 <script>
 (async () => {
   const d = await (await fetch('/data.json')).json()
+  if (d.clean) document.documentElement.classList.add('clean')
   document.getElementById('bg').style.backgroundImage = 'url(/frame.jpg)'
   document.getElementById('kick').textContent = d.kicker
   const t = document.getElementById('title'); t.textContent = d.title

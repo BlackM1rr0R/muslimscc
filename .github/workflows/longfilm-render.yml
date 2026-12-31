@@ -214,7 +214,14 @@ jobs:
           echo "$ID: $S bayt, $DUR s, $V + $A"
           # Kadr şəkli (YouTube thumbnail): filmin ~55%-dəki kadrı + başlıq lövhəsi. İstəyə bağlıdır — alınmasa video yenə yüklənir.
           THUMB="$D-long-$ID.jpg"; EXTRA=""
-          if node scripts/film/thumb.mjs --video "$OUT" --meta "$META" --out "$THUMB" --ffmpeg ffmpeg \
+          # Kolleksiya: arxada yazısız, işıqlı mənzərə kadrı (ayə başlığın altında qalmasın); alınmasa filmin öz kadrı
+          BG=()
+          if node -e 'process.exit(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).type==="collection"?0:1)' "$META"; then
+            mkdir -p scripts/film/voice && cp art/"$ID"-en.mp3 art/"$ID"-en.json scripts/film/voice/
+            if node scripts/film/render.mjs --long --id "$ID" --work "$WORK" --ffmpeg ffmpeg --cover cover.jpg && [ -s cover.jpg ]; then BG=(--frame cover.jpg --clean)
+            else echo "::warning::yazısız kadr alınmadı — filmin öz kadrı işlənir"; fi
+          fi
+          if node scripts/film/thumb.mjs --video "$OUT" --meta "$META" --out "$THUMB" --ffmpeg ffmpeg "${BG[@]}" \
             && [ "$(stat -c %s "$THUMB")" -le 2097152 ] && [ "$(od -An -tx1 -N3 "$THUMB" | tr -d ' \n')" = ffd8ff ]; then EXTRA="$THUMB"
           else echo "::warning::kadr şəkli hazırlanmadı — video şəkilsiz yüklənir"; rm -f "$THUMB"; fi
           gh release upload films "$OUT" "$META" ${EXTRA:+"$EXTRA"} --clobber

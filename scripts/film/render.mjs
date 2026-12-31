@@ -34,7 +34,7 @@ const film = SHORTMAP ? await mapShortFilm(_id, lang, { map: await mapOf(_id.rep
   : LONG ? await longFilm(await longEntry(_id), lang, { map: await mapOf(_id) }) : await (SEERAH_FILMS[_id] || ((l) => fromQueue(_id, l)))(lang)
 // Ramazan seriyası: --day Ramazan günüdürsə və film həmin günün seriya filmidirsə "Ramadan · Day N" nişanı (server/ramadanSeries.js)
 { const day = arg('day'), RS = (await import('../../server/ramadanSeries.js')).default; if (typeof day === 'string' && RS.idFor(day) === _id) film.series = RS.dayOf(day) }
-if (arg('bare')) film.bare = true // önizləmə: yazısız səhnə
+if (arg('bare') || arg('cover')) film.bare = true // önizləmə: yazısız səhnə
 if (arg('theme') && film.theme) film.theme = arg('theme') // önizləmə üçün mövzunu dəyişdir (yalnız universal ayə filmi)
 // Relyef yalnız xəritəli filmdə (Badr); universal ayə filmində film.dem yoxdur
 if (film.dem) for (const d of [film.dem]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))
@@ -119,6 +119,12 @@ const browser = await chromium.launch({ args: process.platform === 'win32' && pr
 const open = async () => { const p = await browser.newPage(); p.on('pageerror', (e) => console.error('səhifə:', e.message)); p.on('console', (m) => { if (m.type() === 'error') console.error('səhifə:', m.text()) }); await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => window.ready, null, { timeout: 90000 }); return p }
 const shot = async (p, t) => Buffer.from((await p.evaluate((x) => window.draw(x), t)).split(',')[1], 'base64')
 
+// --cover <şəkil.jpg>: kolleksiya filminin yazısız, işıqlı kadrı (YouTube üz qabığının fonu, thumb.mjs --frame … --clean)
+if (arg('cover')) {
+  if (film.type !== 'collection') { console.error('--cover yalnız kolleksiya filmi üçündür'); process.exit(1) }
+  const p = await open(); fs.writeFileSync(path.resolve(String(arg('cover'))), await shot(p, await p.evaluate(() => window.cover)))
+  await browser.close(); srv.close(); process.exit()
+}
 if (arg('stills')) {
   const p = await open(); console.log(film.time)
   for (const t of String(arg('stills')).split(',')) { const s = Date.now(); fs.writeFileSync(path.join(work, `still-${wide ? 'w-' : ''}${t}.jpg`), await shot(p, +t)); console.log(t, Date.now() - s, 'ms') }
