@@ -215,6 +215,7 @@ const FocusPage = lazy(() => import('./pages/FocusPage'))
 const JariyahJournalPage = lazy(() => import('./pages/JariyahJournalPage'))
 // P3: gizli dua dostu, Həcc ailə izləyicisi, qəbir ziyarəti xəritəsi
 const SecretDuaFriendPage = lazy(() => import('./pages/SecretDuaFriendPage'))
+const FajrBuddyPage = lazy(() => import('./pages/FajrBuddyPage'))
 const HajjTrackerPage = lazy(() => import('./pages/HajjTrackerPage'))
 const GraveVisitsPage = lazy(() => import('./pages/GraveVisitsPage'))
 // R2: həftəlik ailə halqası, xəstəni ziyarət bələdçisi
@@ -703,6 +704,7 @@ function AppInner() {
       case 'focus':      return <FocusPage setPage={navigate} />
       case 'jariyah':    return <JariyahJournalPage setPage={navigate} />
       case 'duafriend':  return <SecretDuaFriendPage />
+      case 'fajrbuddy':  return <FajrBuddyPage />
       case 'hajjtracker': return <HajjTrackerPage />
       case 'gravevisit': return <GraveVisitsPage />
       case 'halaqa':     return <FamilyHalaqaPage setPage={navigate} />

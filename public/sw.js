@@ -431,6 +431,8 @@ self.addEventListener('push', (e) => {
         { action: 'snooze', title: m.data.actSnooze || '⏰ 10 dəq sonra' },
       ] } : m.data.kind === 'azan-remind' && canActions() ? { actions: [
         { action: 'prayed', title: m.data.actPrayed || '✅ Qıldım' },
+      ] } : m.data.kind === 'fajr-buddy' && canActions() ? { actions: [
+        { action: 'fajr-up', title: m.data.actUp || 'Oyağam' },   // Sübh yoldaşı (server/fajrBuddy.js)
       ] } : {}),
     })
     // Sayt (və ya ana ekrandakı tətbiq) açıqdırsa — oraya xəbər ver:
@@ -488,6 +490,26 @@ self.addEventListener('notificationclick', (e) => {
       // Alınmadı (oflayn, abunəlik yoxdur, namazın vaxtı bitir) — səhifəni aç ki, istifadəçi özü baxsın
       if (!ok) return clients.openWindow(nd.url || '/prayer')
       if (nd.snoozedTitle) await quietConfirm(`snoozed-${nd.prayer}`, nd.snoozedTitle, nd.url)
+    })())
+    return
+  }
+  // Sübh yoldaşı → "Oyağam": sahiblik snooze ilə eyni qayda ilə (abunəliyin auth sirri) yoxlanır
+  if (e.action === 'fajr-up' && nd.kind === 'fajr-buddy') {
+    e.waitUntil((async () => {
+      let ok = false
+      try {
+        const sub = await self.registration.pushManager.getSubscription()
+        if (sub) {
+          const r = await fetch('/api/fajr-buddy/up-push', {
+            method: 'POST', credentials: 'omit',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
+            body: JSON.stringify({ endpoint: sub.endpoint, auth: (sub.toJSON().keys || {}).auth }),
+          })
+          ok = r.ok
+        }
+      } catch (_) { ok = false }
+      if (!ok) return clients.openWindow(nd.url || '/fajr-buddy')
+      if (nd.doneTitle) await quietConfirm('fajr-buddy-done', nd.doneTitle, nd.url)
     })())
     return
   }

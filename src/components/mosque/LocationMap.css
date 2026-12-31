@@ -1,0 +1,30 @@
+/* Yer seçimi xəritəsi (LocationMap.jsx). Düymələr xəritənin ALTINDADIR — heç nə xəritənin üstündə üzmür (nişandan başqa) */
+.lmap { display: grid; gap: 8px; min-inline-size: 0; }
+.lmap__box {
+  position: relative; overflow: hidden; inline-size: 100%; block-size: clamp(240px, 42vh, 360px); border: 1px solid var(--line);
+  border-radius: var(--radius-md, 12px); background: var(--surface-2); touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; isolation: isolate;
+}
+.lmap__box:active { cursor: grabbing; }
+.lmap__box:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+.lmap__tiles { position: absolute; inset: 0; }
+.lmap__tile { position: absolute; top: 0; left: 0; width: 256px; height: 256px; max-width: none; pointer-events: none; }
+[data-theme="dark"] .lmap__tile { filter: brightness(.78) contrast(1.05); }
+.lmap__pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); pointer-events: none; }
+.lmap__pin path { fill: #0b6b4f; stroke: #fff; stroke-width: 2; }
+.lmap__pin circle { fill: #fff; }
+.lmap__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.lmap__attr { font-size: .8125rem; color: var(--text-secondary); text-decoration: underline; }
+.lmap__zoom { display: inline-flex; gap: 8px; }
+.lmap__zoom .ui-btn { min-inline-size: 44px; min-block-size: 44px; padding-inline: 0; justify-content: center; }
+
+/* Məscid təklifi forması (SuggestMosque.jsx) */
+.ms-find { display: flex; flex-wrap: wrap; gap: 8px; }
+.ms-find .ui-input { flex: 1 1 200px; min-inline-size: 0; }
+.ms-find .ui-btn { min-block-size: 44px; }
+.ms-found { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--line); border-radius: var(--radius-md, 12px); overflow: hidden; }
+.ms-found li + li { border-block-start: 1px solid var(--line); }
+.ms-found button { display: flex; align-items: center; gap: 8px; inline-size: 100%; min-block-size: 44px; padding: 8px 12px; border: 0; background: var(--surface-1); color: var(--text-body); font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.ms-found button:hover { background: var(--surface-2); }
+.ms-found button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.ms-found svg { flex: none; color: var(--brand); }
+.ms-mine { margin-block-start: 16px; display: grid; gap: 8px; }

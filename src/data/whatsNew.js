@@ -20,6 +20,11 @@
 export const NEW_DAYS = 30
 
 export const WHATS_NEW = [
+  // 2026-12-31 — sübh yoldaşı (server/fajrBuddy.js), ümrə planı, məscid təklifi (server/mosqueSuggest.js), məscid plakatı
+  { id: 'fajrbuddy', date: '2026-12-31', key: 'fajrbuddy', icon: 'fajrbuddy', page: true },
+  { id: 'umrah-planner', date: '2026-12-31', key: 'hajjguide', icon: 'hajjguide' },
+  { id: 'mosque-suggest', date: '2026-12-31', key: 'mosques', icon: 'mosques' },
+  { id: 'mosque-poster', date: '2026-12-31', key: 'prayer', icon: 'qr' },
   // 2026-11-27 — Siyər (/seerah): Hicaz xəritəsi + zaman xətti, hər hadisə Quran/Səhih mənbəyi ilə, uşaq rejimi
   { id: 'seerah', date: '2026-11-27', key: 'seerah', icon: 'seerah', page: true },
   // 2026-11-24 — icma lövhələri: namaz otaqları, cənazə elanı (gizli keçid), məscid könüllüləri (server/prayerRooms.js, janaza.js, volunteers.js)

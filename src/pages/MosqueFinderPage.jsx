@@ -27,6 +27,11 @@ import { readVisits, VISITS_EVENT } from '../utils/mosqueVisits'
 // K4: təsdiqlənmiş nümayəndəsi olan məscidlər (server/mosqueRep.js) — kart yalnız belə məscid olanda yüklənir
 import { verifiedMosques } from '../api/community'
 const MosqueRepCard = lazy(() => import('../components/mosque/MosqueRepCard'))
+// Məscid təklifi (server/mosqueSuggest.js): təsdiqlənmişlər nəticəyə brauzerdə qoşulur, forma — tənbəl
+import { getSuggestedMosques } from '../api/communityBoards'
+import { mergeSuggested } from '../utils/mosqueSuggest'
+import { MS } from '../components/mosque/suggestText'
+const SuggestMosque = lazy(() => import('../components/mosque/SuggestMosque'))
 
 const WALK = { az: (m) => `piyada ≈ ${m} dəq`, en: (m) => `≈ ${m} min walk`, ru: (m) => `пешком ≈ ${m} мин`, tr: (m) => `yürüyerek ≈ ${m} dk`, ar: (m) => `≈ ${m} دقيقة مشيًا` }
 
@@ -138,6 +143,7 @@ export default function MosqueFinderPage({ setPage }) {
   const { lang, siteLang = lang } = useLang()
   const t = pickUi(LABELS, lang)
   const x = pickUi(EXTRA, lang, 'en')
+  const ms = pickUi(MS, lang, 'en')
   // Namaz vaxtları üçün seçilmiş şəhər — məkan icazəsi olmayanda ehtiyat
   const cityLoc = getPrayerLocation()
   const cityName = cityLoc.city?.[lang] || cityLoc.city?.en || ''
@@ -217,6 +223,8 @@ export default function MosqueFinderPage({ setPage }) {
     try {
       setCenter({ lat, lon })
       const query = `[out:json][timeout:25];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:10000,${lat},${lon});out center;`
+      // Təsdiqlənmiş təkliflərin tam siyahısı — yer serverimizə göndərilmir; alınmasa, axtarış yenə işləyir
+      const suggested = getSuggestedMosques().then(r => r.items || []).catch(() => [])
       const data = await overpass(query)
 
       const results = (data.elements || [])
@@ -234,7 +242,7 @@ export default function MosqueFinderPage({ setPage }) {
         .filter(m => Number.isFinite(m.distance))
         .sort((a, b) => a.distance - b.distance)
 
-      setMosques(results)
+      setMosques(mergeSuggested(results, await suggested, lat, lon))
       setStatus('done')
       verifiedMosques(results.slice(0, 60).map(m => m.id)).then(setVerified).catch(() => setVerified({}))
     } catch {
@@ -389,10 +397,17 @@ export default function MosqueFinderPage({ setPage }) {
                         <span className="mosque-maps-btn">{t.openMaps} <Icon name="external" size={15} /></span>
                         <Icon name="chevron" size={18} className="mosque-row-chev ui-flip-rtl" />
                       </a>
+                      {place.suggested && (
+                        <div className="mosque-suggested" data-testid="mosque-suggested">
+                          <span className="ui-badge">{ms.badge}</span>
+                          {place.address && <p dir="auto">{place.address}</p>}
+                          {place.notes && <p dir="auto">{place.notes}</p>}
+                        </div>
+                      )}
                       {verified[place.id] && (
                         <Suspense fallback={null}><MosqueRepCard id={place.id} info={verified[place.id]} lang={lang} siteLang={siteLang} /></Suspense>
                       )}
-                      <div className="mosque-checkin-row">
+                      {!place.suggested && <div className="mosque-checkin-row">
                         {visited.has(shortId(place.id)) ? (
                           <span className="ui-badge ui-badge--brand mosque-checkin" data-testid="mosque-in-collection"><Icon name="check" size={14} /> {mc.inCollection}</span>
                         ) : (
@@ -401,7 +416,7 @@ export default function MosqueFinderPage({ setPage }) {
                             <Icon name="pin" className="ui-btn__icon" /> {mc.checkin}
                           </button>
                         )}
-                      </div>
+                      </div>}
                     </li>
                   ))}
                 </ul>
@@ -411,6 +426,17 @@ export default function MosqueFinderPage({ setPage }) {
               <p className="mosque-source">{x.source}</p>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Xəritədə olmayan məscidi təklif et — redaktor təsdiqindən sonra görünür */}
+      <section className="ui-section ui-section--tight" id="suggest-mosque">
+        <div className="ui-container ui-container--narrow">
+          <DeferRender height="190px" idle={false} rootMargin="300px 0px">
+            <Suspense fallback={<div style={{ minHeight: 190 }} />}>
+              <SuggestMosque lang={lang} siteLang={siteLang} start={center ? { lat: center.lat, lng: center.lon } : cityLoc} />
+            </Suspense>
+          </DeferRender>
         </div>
       </section>
 

@@ -70,7 +70,7 @@ const IGNORED = [
   //   hesab (server/users.js, security.js) · D (read-together, family, hifz-tests) · I (challenges, classes, cal-feed)
   //   · K (profile, u, dua-wall, mosque-rep, mosques, weekly) · qrup otaqları (groups)
   /Failed to load resource: the server responded with a status of 40[0-9]\b.*\/api\/(auth\/|personal\/|admin\/(users|role-audit|2fa|summary))/i,
-  /Failed to load resource: the server responded with a status of 40[13469]\b.*\/api\/(read-together|family|hifz-tests|challenges|classes|cal-feed|profile|u|dua-wall|mosque-rep|mosques|weekly|groups|dua-friend|hajj-journey|trust-box)(\/|\?|$)/i,
+  /Failed to load resource: the server responded with a status of 40[13469]\b.*\/api\/(read-together|family|hifz-tests|challenges|classes|cal-feed|profile|u|dua-wall|mosque-rep|mosques|weekly|groups|dua-friend|fajr-buddy|mosque-suggestions|hajj-journey|trust-box)(\/|\?|$)/i,
   // İcma lövhələri: gözlənilən 401 (girişsiz), 404 (köhnə gizli keçid), 409 (dolu / arxiv)
   /Failed to load resource: the server responded with a status of 40[1349]\b.*\/api\/(prayer-rooms|janaza|volunteers)(\/|\?|$)/i,
 ]
@@ -274,6 +274,14 @@ export const test = base.extend({
       const { pathname } = new URL(route.request().url())
       if (route.request().method() === 'GET' && pathname === '/api/trust-box') return route.fulfill({ json: { box: null, maxBlob: 262144 } })
       if (pathname === '/api/trust-box/open') return route.fulfill({ status: 404, json: { error: 'Invalid link', code: 'invalid_token' } })
+      return route.fulfill({ status: 401, json: { error: 'unauthenticated', code: 'unauthenticated' } })
+    })
+    // Sübh yoldaşı (server/fajrBuddy.js) — susmaya görə cüt yoxdur; məscid təklifləri (server/mosqueSuggest.js) — boş siyahı
+    await page.route((u) => /^\/api\/(fajr-buddy|mosque-suggestions)(\/|$)/.test(u.pathname), (route) => {
+      const { pathname } = new URL(route.request().url())
+      const get = route.request().method() === 'GET'
+      if (get && pathname === '/api/fajr-buddy') return route.fulfill({ json: { status: 'none', verified: true, push: false, delayMin: 20 } })
+      if (get && pathname === '/api/mosque-suggestions') return route.fulfill({ json: { items: [] } })
       return route.fulfill({ status: 401, json: { error: 'unauthenticated', code: 'unauthenticated' } })
     })
     // P3 (server/duaFriend.js, hajjJourney.js) — susmaya görə qoşulmayıb / səfər yoxdur; gizli keçid → 404

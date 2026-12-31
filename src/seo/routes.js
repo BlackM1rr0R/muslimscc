@@ -355,6 +355,8 @@ export const PAGES = [
   { key: 'jariyah',       path: 'sadaqah-jariyah', noindex: true },
   // P3 — gizli dua dostu (girişli), Həcc ailə izləyicisi (gizli keçid #h=… fraqmentdə), şəxsi qəbir xəritəsi (yalnız cihazda)
   { key: 'duafriend',     path: 'secret-dua-friend', noindex: true },
+  // Sübh yoldaşı (server/fajrBuddy.js) — girişli, gizli dəvət keçidi #t=… fraqmentdə
+  { key: 'fajrbuddy',     path: 'fajr-buddy',      noindex: true },
   { key: 'hajjtracker',   path: 'hajj-tracker',    noindex: true },
   { key: 'gravevisit',    path: 'grave-visits',    noindex: true },
   // R2: həftəlik ailə halqası — dəst ISO həftəsinə görə klientdə yığılır (prerender-də yalnız giriş): indekslənmir

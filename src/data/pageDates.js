@@ -138,6 +138,7 @@ export const PAGE_DATES = {
   publicprofile: '2026-11-18',
   jariyah: '2026-11-19',
   duafriend: '2026-11-23',
+  fajrbuddy: '2026-12-31',
   hajjtracker: '2026-11-23',
   gravevisit: '2026-11-23',
   halaqa: '2026-11-23',
