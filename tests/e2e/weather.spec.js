@@ -25,6 +25,9 @@ test('yağışda: dua kartı Hisnul-Müslimdən, bağlananda gizlənir', async (
   await expect(c).toContainText('Buxari')
   await expect(c.getByRole('link')).toHaveAttribute('href', /hisnul-muslim#hs-65$/)
   expect(await page.evaluate(() => document.documentElement.dataset.weather)).toBe('rain')
+  // Yağış canvas-dadır (hero + kart), təkrarlanan CSS naxışı yoxdur
+  await expect(page.getByTestId('hero-weather')).toHaveAttribute('data-kind', 'rain')
+  expect(await page.locator('.hp-wx').evaluate(el => getComputedStyle(el).backgroundImage)).toBe('none')
   await c.getByRole('button').click()
   await expect(c).toHaveCount(0)
   await page.reload()

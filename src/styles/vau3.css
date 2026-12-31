@@ -422,37 +422,23 @@ html.qm-splash body::after{content:'';position:fixed;left:50%;top:46%;width:104p
 @keyframes qm-spl-mark{0%{opacity:0;transform:scale(.55) rotate(-45deg)}38%{opacity:1;transform:scale(1) rotate(0);box-shadow:0 0 0 0 rgba(216,180,106,.55),0 18px 50px rgba(15,90,71,.35)}62%{opacity:1;transform:scale(1);box-shadow:0 0 0 26px rgba(216,180,106,0),0 18px 50px rgba(15,90,71,.35)}100%{opacity:0;transform:scale(1.4)}}
 @keyframes qm-spl-bg{to{opacity:0;visibility:hidden}}
 
-/* v5.7: hava — hero effekti (html[data-weather], components/home/WeatherDua) və dua kartı */
-.hp-wx { position: absolute; inset: -1000px 0 0; pointer-events: none; opacity: 0; }
-html[data-weather="rain"] .hp-wx, html[data-weather="thunder"] .hp-wx {
-  opacity: .55;
-  background-image: repeating-linear-gradient(104deg, transparent 0 22px, rgba(120, 160, 210, .35) 22px 23px, transparent 23px 47px),
-    repeating-linear-gradient(100deg, transparent 0 40px, rgba(150, 185, 230, .25) 40px 41px, transparent 41px 83px);
-  background-size: 100% 540px;
+/* Hava — hero (html[data-weather], components/home/WeatherDua → WeatherCanvas; 2026-12-31).
+   Yağış/qar/külək canvas-dadır (hər damcı ayrıca — təkrarlanan naxış və «kvadrat» birləşmə yeri yoxdur);
+   burada yalnız səma: bulud örtüyü və buludun arxasında sönən günəş. */
+.hp-wx { position: absolute; inset: 0; pointer-events: none; }
+html:is([data-weather="rain"], [data-weather="thunder"], [data-weather="snow"]) .hp-wx::before {
+  content: ''; position: absolute; inset: 0 -12% auto; height: min(62%, 420px);
+  background:
+    radial-gradient(38% 60% at 18% 0%, var(--wx-cloud), transparent 72%),
+    radial-gradient(34% 74% at 48% -8%, var(--wx-cloud), transparent 72%),
+    radial-gradient(42% 64% at 82% 0%, var(--wx-cloud), transparent 72%);
+  --wx-cloud: rgba(112, 134, 154, .42);
 }
-html[data-weather="snow"] .hp-wx {
-  opacity: .8;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, .95) 0 2px, transparent 3px), radial-gradient(circle, rgba(255, 255, 255, .7) 0 1.5px, transparent 2.5px);
-  background-size: 90px 90px, 55px 55px; background-position: 0 0, 25px 35px;
-}
-html[data-theme="light"][data-weather="snow"] .hp-wx { filter: drop-shadow(0 0 1px rgba(80, 110, 150, .5)); }
-html[data-weather="wind"] .hp-wx {
-  opacity: .45;
-  background-image: repeating-linear-gradient(176deg, transparent 0 60px, rgba(160, 180, 200, .35) 60px 61px, transparent 61px 140px);
-}
-html[data-weather="thunder"] .hp-hero-bg::before { content: ''; position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+html[data-weather="snow"] .hp-wx::before { --wx-cloud: rgba(150, 168, 188, .34) !important; }
+html[data-theme="dark"][data-weather] .hp-wx::before { --wx-cloud: rgba(92, 112, 140, .34) !important; }
+html:is([data-weather="rain"], [data-weather="thunder"], [data-weather="snow"]) .hp-sky .psky__sun { opacity: .32; filter: saturate(.4); }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.a11y-motion-user) .hp-wx { will-change: transform; }
-  html:not(.a11y-motion-user)[data-weather="rain"] .hp-wx, html:not(.a11y-motion-user)[data-weather="thunder"] .hp-wx { animation: wx-fall 2.1s linear infinite; }
-  html:not(.a11y-motion-user)[data-weather="snow"] .hp-wx { animation: wx-snow 18s linear infinite; }
-  html:not(.a11y-motion-user)[data-weather="wind"] .hp-wx { animation: wx-wind 2.4s linear infinite; }
-  html:not(.a11y-motion-user)[data-weather="thunder"] .hp-hero-bg::before { animation: wx-flash 7s ease-out infinite; }
+  html:not(.a11y-reduce-motion)[data-weather] .hp-wx::before { animation: wx-cloud 38s ease-in-out infinite alternate; }
 }
-@keyframes wx-fall { to { transform: translate3d(-54px, 540px, 0); } }
-@keyframes wx-snow { to { transform: translate3d(0, 990px, 0); } }
-@keyframes wx-wind { to { transform: translate3d(140px, 8px, 0); } }
-@keyframes wx-flash { 0%, 90%, 100% { opacity: 0; } 91% { opacity: .55; } 92% { opacity: .05; } 93.5% { opacity: .4; } }
-html.wow-lite .hp-wx { animation-duration: 3s; }
-
-html:not([data-theme="dark"])[data-weather="rain"] .hp-wx, html:not([data-theme="dark"])[data-weather="thunder"] .hp-wx { opacity: .8; filter: saturate(1.6) brightness(.7); }
+@keyframes wx-cloud { from { transform: translate3d(-3%, 0, 0); } to { transform: translate3d(3%, 0, 0); } }
 
