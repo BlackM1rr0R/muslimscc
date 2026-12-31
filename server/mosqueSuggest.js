@@ -98,6 +98,8 @@ function createMosqueSuggestRouter({ db, requireUser, requireEditor = null, now 
       WHERE s.status = 'approved' ORDER BY s.decided_at DESC LIMIT ?`),
     get: p('SELECT * FROM mosque_suggestions WHERE id = ?'),
     mine: p('SELECT * FROM mosque_suggestions WHERE user_id = ? ORDER BY created_at DESC LIMIT 50'),
+    allMine: p('SELECT * FROM mosque_suggestions WHERE user_id = ? ORDER BY created_at DESC'),   // ixrac — hədsiz
+    countMine: p('SELECT COUNT(*) AS n FROM mosque_suggestions WHERE user_id = ?'),
     today: p('SELECT COUNT(*) AS n FROM mosque_suggestions WHERE user_id = ? AND created_at > ?'),
     pending: p("SELECT COUNT(*) AS n FROM mosque_suggestions WHERE user_id = ? AND status = 'pending'"),
     near: p("SELECT * FROM mosque_suggestions WHERE status IN ('approved','pending') AND lat BETWEEN ? AND ?"),
@@ -207,8 +209,8 @@ function createMosqueSuggestRouter({ db, requireUser, requireEditor = null, now 
     const t = now()
     return st.purgeRejected.run(t - REJECTED_TTL).changes + st.purgePending.run(t - PENDING_TTL).changes + st.purgeLog.run(t - 90 * DAY).changes
   }
-  router.exportUser = (uid) => ({ suggestions: st.mine.all(uid).map(mineOut) })
-  router.summaryUser = (uid) => ({ suggestions: st.mine.all(uid).length })
+  router.exportUser = (uid) => ({ suggestions: st.allMine.all(uid).map(mineOut) })
+  router.summaryUser = (uid) => ({ suggestions: st.countMine.get(uid).n })
   return router
 }
 

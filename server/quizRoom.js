@@ -40,12 +40,13 @@ const MAX_CONN_TOTAL = 3000
 const IDLE_MS = 3600e3
 const MAX_AGE_MS = 4 * 3600e3
 const TICKET_MS = 60e3
+const GHOST_MS = 90e3        // bağlantısı olmayan şagirdin yeri otaq DOLANDA bu müddətdən sonra boşalır
 const KEEPALIVE_MS = 25e3
 const SWEEP_MS = 60e3
 const LIMITS = {
   create: { max: 20, windowMs: 3600e3 },         // istifadəçi üzrə
   join: { max: 150, windowMs: 10 * 60e3 },       // IP üzrə — bütün sinif bir Wi-Fi-dadır
-  badCode: { max: 20, windowMs: 10 * 60e3 },     // IP üzrə — yanlış kodlar (təxmin etməyə qarşı)
+  badCode: { max: 60, windowMs: 10 * 60e3 },     // IP üzrə — yanlış kodlar (təxmin etməyə qarşı)
   ticket: { max: 300, windowMs: 60e3 },          // IP üzrə
   action: { max: 60, windowMs: 60e3 },           // iştirakçı üzrə
 }
@@ -155,7 +156,7 @@ function createQuizRoomRouter({
 
   function participant(host) {
     const s = secret()
-    return { p: { pid: randId(8), host, secretHash: sha256(s), answers: [], conns: new Set() }, secret: s }
+    return { p: { pid: randId(8), host, secretHash: sha256(s), answers: [], conns: new Set(), seen: now() }, secret: s }
   }
   function member(req, res) {
     const room = liveRoom(req.params.id)
@@ -211,6 +212,9 @@ function createQuizRoomRouter({
     const code = body(req).code
     const room = typeof code === 'string' && CODE_RE.test(code) && codes.has(code) ? liveRoom(codes.get(code)) : null
     if (!room) { hit('badCode', ip); return err(res, 404, 'bad_code') }
+    if (room.students.size >= maxStudents) {
+      for (const [pid, s] of room.students) if (!s.conns.size && now() - s.seen > GHOST_MS) room.students.delete(pid)
+    }
     if (room.students.size >= maxStudents) return err(res, 409, 'room_full')
     const me = participant(false)
     while (room.students.has(me.p.pid) || me.p.pid === room.host.pid) me.p.pid = randId(8)
@@ -259,6 +263,7 @@ function createQuizRoomRouter({
       clearInterval(ka)
       allConns.delete(res)
       p.conns.delete(res)
+      p.seen = now()
       if (!p.host && rooms.get(room.id) === room) changed(room, p)
     }
     allConns.set(res, cleanup)

@@ -161,7 +161,7 @@ function createFajrBuddyRouter({
     // Tam və sakit olmayan cütlər (hər ikisi aktiv hesab)
     live: p(`SELECT m.pair_id AS id FROM fajr_buddy_members m JOIN users u ON u.id = m.user_id AND u.disabled = 0
       GROUP BY m.pair_id HAVING COUNT(*) = 2 AND SUM(m.paused) = 0`),
-    purgeDays: p('DELETE FROM fajr_buddy_days WHERE day < ?'),
+    purgeDays: p('DELETE FROM fajr_buddy_days WHERE MAX(COALESCE(up_at, 0), COALESCE(called_at, 0), COALESCE(nudged_at, 0)) <= ?'),
     purgeOne: p('DELETE FROM fajr_buddy_pairs WHERE id = ? AND (SELECT COUNT(*) FROM fajr_buddy_members m WHERE m.pair_id = fajr_buddy_pairs.id) < 2'),
     // Vaxtı keçmiş dəvətlər və tək qalan cütlər (o birinin hesabı silinib)
     purgePairs: p(`DELETE FROM fajr_buddy_pairs WHERE (invite_hash IS NULL OR invite_exp <= ?)
@@ -346,7 +346,8 @@ function createFajrBuddyRouter({
 
   router.purge = () => {
     const t = now()
-    return st.purgeDays.run(new Date(t - KEEP_DAYS * DAY).toISOString().slice(0, 10)).changes + st.purgePairs.run(t).changes
+    return st.purgeDays.run(t - KEEP_DAYS * DAY + 60 * MIN).changes   // saatlıq iş: 1 saat ehtiyat — 48 saatı keçməsin
+       + st.purgePairs.run(t).changes
   }
   /** "Mənim məlumatlarım": yoldaşın kimliyi və onun qeydləri YOXDUR */
   router.exportUser = (uid) => {

@@ -154,6 +154,14 @@ describe('canlı kviz HTTP + SSE', () => {
     expect((await call('/join', { body: { code: r.code } })).status).toBe(200)
   })
 
+  it('dolu otaq: qoşulub heç bağlanmayanların yeri 90 saniyədən sonra boşalır', async () => {
+    const r = await open()
+    for (let i = 0; i < 4; i++) await join(r.code)
+    expect((await call('/join', { body: { code: r.code } })).body.code).toBe('room_full')
+    clock += 91e3
+    expect((await call('/join', { body: { code: r.code } })).status).toBe(200)
+  })
+
   it('yanlış kod: 404, sonra 429 (düz kod da)', async () => {
     const r = await open(), ip = '10.9.9.9'
     for (const code of ['abc', '000000x', null]) expect((await call('/join', { ip, body: { code } })).body.code).toBe('bad_code')
