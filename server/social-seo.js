@@ -37,7 +37,8 @@ const LIMITS = { instagram: [IG_TAGS_MIN, IG_TAGS_MAX], tiktok: [TT_TAGS_MIN, TT
 
 /** Bu film üçün heşteqlər (şəbəkəyə görə, təkrarsız, sayı hədd daxilində). */
 function hashtags(c, net) {
-  const set = CURATED[net][c.type === 'map' ? (c.event ? 'map' : 'mapNoEvent') : 'ayah']
+  const set = CURATED[net][c.type === 'map' ? (c.event ? 'map' : 'mapNoEvent') : 'ayah'].slice()
+  if (c.series) set.splice(1, 0, '#Ramadan')
   const fill = { '{event}': c.eventId ? EVENT_TAG[c.eventId] : null, '{surah}': c.surah ? `#Surah${c.surah.replace(/[^A-Za-z0-9]/g, '')}` : null }
   const out = []
   for (const t0 of set) {
@@ -48,6 +49,7 @@ function hashtags(c, net) {
 }
 /** Açar sözlü ilk sətir (IG / TikTok axtarışı caption-u indeksləyir). */
 function hookLine(c) {
+  if (c.series) return `Ramadan · Day ${c.series} · ${hookLine({ ...c, series: null })}`   // Ramazan seriyası
   if (c.type === 'map') return `${c.name} · Quran ${c.ref} · ${c.event ? 'Animated Seerah map' : 'Animated map'}`
   return `${c.surah ? `Surah ${c.surah} ${c.ref}` : `Quran ${c.ref}`} · Quran recitation & translation`
 }

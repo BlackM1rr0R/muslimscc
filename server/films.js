@@ -104,7 +104,9 @@ function parseFilmMeta(raw) {
   if (!id || !ref || !title || !verse || !tafsir || !link || !audio) return null
   if (title.length > 200 || verse.length > 1500 || tafsir.length > 1500 || tafsirRef.length > 200) return null
   const cues = o.cues == null ? null : parseCues(o.cues, SHORT_MAX_S)
-  return { id, ref, title, verse, tafsir, tafsirRef: tafsirRef || `Tafsir Ibn Kathir (Abridged), ${ref}`, link, tags, coverMs, audio, cues }
+  // Ramazan seriyası (server/ramadanSeries.js): günün nömrəsi — başlıq / caption-da "Ramadan Day N"
+  const series = Number.isInteger(o.series) && o.series >= 1 && o.series <= 30 ? o.series : null
+  return { id, ref, title, verse, tafsir, tafsirRef: tafsirRef || `Tafsir Ibn Kathir (Abridged), ${ref}`, link, tags, coverMs, audio, cues, ...(series ? { series } : {}) }
 }
 
 // ═══════════════════════════════════════════════════════════════════════

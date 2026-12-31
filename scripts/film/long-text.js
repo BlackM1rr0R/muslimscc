@@ -5,6 +5,7 @@ const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 
 const lerp = (a, b, t) => a + (b - a) * t
 const h2 = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v) }
 export function makeText(g, F, W, H) {
+  const RAM = F.series ? `Ramadan · Day ${F.series} · ` : ''   // Ramazan seriyasının xəritə günü (Bədr)
   const S = F.time, u = Math.min(W, H) / 1080, GOLD = '#ffd27a', P = H > W   // P — 9:16 Short (xəritə kəsiyi)
   const CAP = P ? 0.8 : 0.865, REF = P ? 0.7 : 0.765, BAND = P ? 0.6 : 0.64   // diktor altyazısı / mənbə / tünd zolaq (ekran payı)
   const wrapTo = (words, max) => { const lines = [[]]; for (const w of words) { const l = lines.at(-1); if (l.length && g.measureText([...l, w].join(' ')).width > max) lines.push([w]); else l.push(w) } return lines }
@@ -58,7 +59,7 @@ export function makeText(g, F, W, H) {
       g.fillStyle = '#3a2410'; g.fillText(l1, 0, -62 * u); g.fillText(l2, 0, (-62 + fs * 1.08) * u)
     } else { g.fillStyle = '#3a2410'; g.fillText(name, 0, -24 * u) }
     g.fillStyle = br; g.fillRect(-150 * u, (P ? 58 : 30) * u, 300 * u, 2 * u)
-    let ss2 = 29; const sub = String(F.plateSub || '').toUpperCase(); g.font = `${ss2 * u}px MS`; g.letterSpacing = 3 * u + 'px'; while (g.measureText(sub).width > pw * 0.86 && ss2 > 16) { ss2 -= 1; g.font = `${ss2 * u}px MS` }
+    let ss2 = 29; const sub = (RAM + String(F.plateSub || '')).toUpperCase(); g.font = `${ss2 * u}px MS`; g.letterSpacing = 3 * u + 'px'; while (g.measureText(sub).width > pw * 0.86 && ss2 > 16) { ss2 -= 1; g.font = `${ss2 * u}px MS` }
     g.fillStyle = '#6a4a22'; g.fillText(sub, 0, (P ? 104 : 74) * u)
     g.restore()
   }
@@ -88,12 +89,12 @@ export function makeText(g, F, W, H) {
       const op = ss(nsec.from, nsec.from + 0.4, t) * (1 - ss(nsec.to - 0.4, nsec.to, t))
       const r = g.createLinearGradient(0, H * BAND, 0, H); r.addColorStop(0, 'rgba(12,8,4,0)'); r.addColorStop(P ? 0.35 : 1, `rgba(12,8,4,${(P ? 0.7 : 0.82) * op})`); r.addColorStop(1, `rgba(12,8,4,${0.82 * op})`); g.fillStyle = r; g.fillRect(0, H * BAND, W, H * (1 - BAND))
       line(nsec.ref, { y: H * REF, size: 25 * u, font: 'MS', color: GOLD, sp: 1.5 * u, op: op * 0.95 })
-      if (P) pill(String(F.title), W / 2, H * 0.075, op * (1 - ss(S.outro, S.outro + 0.5, t)))   // Short: hekayənin adı yuxarıda
+      if (P) pill(RAM + String(F.title), W / 2, H * 0.075, op * (1 - ss(S.outro, S.outro + 0.5, t)))   // Short: hekayənin adı yuxarıda
     }
     for (const c of F.chunks) if (t >= c.from - 0.1 && t < c.to) phrase(c.words, c.starts, c.end, t, { y: H * CAP, size: u * (P ? 58 : 54), op: 1 - ss(c.to - 0.12, c.to, t), max: W * (P ? 0.86 : 0.8) })
     const end = ss(S.outro, S.outro + 0.5, t)
     const sec = F.sections.find((s) => t >= s.from && t < s.to)
-    if (sec && sec.name === 'verse' && end < 1) pill(sec.ref, W / 2, H * 0.075, ss(sec.from, sec.from + 0.4, t) * (1 - ss(sec.to - 0.4, sec.to, t)) * (1 - end))
+    if (sec && sec.name === 'verse' && end < 1) pill(RAM + sec.ref, W / 2, H * 0.075, ss(sec.from, sec.from + 0.4, t) * (1 - ss(sec.to - 0.4, sec.to, t)) * (1 - end))
     if (end > 0) {
       g.fillStyle = 'rgba(12,8,4,' + 0.74 * end + ')'; g.fillRect(0, 0, W, H)
       line(F.brand, { y: H * 0.36, size: 104 * u, font: 'MS', sp: -3 * u, op: end }); line(F.url, { y: H * 0.36 + 92 * u, size: 36 * u, color: GOLD, op: end })

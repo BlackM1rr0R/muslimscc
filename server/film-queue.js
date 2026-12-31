@@ -47,7 +47,10 @@ const DAY_RE = /^20\d\d-\d\d-\d\d$/
 // Şaquli xəritə Shorts (server/shortmap-queue.js) — günün 3 slotundan 2-si. Eyni sidecar / fayl adı (<gün>-film-<id>),
 // ona görə server paylaşımı (instagram.js / youtube.js / tiktok.js) dəyişmir.
 const MAPS = require('./shortmap-queue')
-const byId = (id) => QUEUE.find((f) => f.id === id) || (MAPS.byId(id) ? MAPS.queueItem(MAPS.byId(id)) : null)
+// Ramazan seriyası (server/ramadanSeries.js): Ramazan günlərində 1-ci slot seriya filmidir, 2-ci / 3-cü slot xəritə olaraq qalır.
+// Seriya ilə eyni id-li köhnə elementlərin (q94-5, q2-153, …) mətni eynidir (tests/unit/ramadan-series.test.js yoxlayır).
+const SERIES = require('./ramadanSeries')
+const byId = (id) => QUEUE.find((f) => f.id === id) || SERIES.byId(id) || (MAPS.byId(id) ? MAPS.queueItem(MAPS.byId(id)) : null)
 
 /**
  * Deterministik gün rotasiyası (UTC günü): [xəritə, ayə, xəritə].
@@ -57,8 +60,16 @@ const byId = (id) => QUEUE.find((f) => f.id === id) || (MAPS.byId(id) ? MAPS.que
  */
 // 3D ayə Short-ları (QUEUE) — sahib daha real görünüş istədi (2026-12-30); hazır olana qədər rotasiyada deyil (byId işləyir).
 const AYAH_SHORTS = false
-function forDay(day) {
+function forDay(day, years) {
   if (!DAY_RE.test(String(day || ''))) return []
+  const base = rotation(day), first = byId(SERIES.idFor(day, years))
+  if (!first) return base
+  // 2-ci / 3-cü slot həmin günün adi rotasiyasındakı ilə eynidir; seriya filmi ilə toqquşan (eyni id / hekayə) əvəzlənir
+  const clash = (f) => f.id === first.id || (first.story && f.story === first.story)
+  const rest = [base[1], base[2], base[0]].filter((f) => f && !clash(f))
+  return [first, ...rest.slice(0, 2)]
+}
+function rotation(day) {
   const epoch = Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000)
   const mod = (a, n) => ((a % n) + n) % n
   const maps = MAPS.live(day).map(MAPS.queueItem).filter(Boolean)
@@ -75,4 +86,4 @@ function forDay(day) {
   return out
 }
 
-module.exports = { QUEUE, forDay, byId, tafsirApi }
+module.exports = { QUEUE, SERIES, forDay, byId, tafsirApi }

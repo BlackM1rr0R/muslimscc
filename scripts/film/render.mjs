@@ -31,6 +31,9 @@ const _id = arg('id', 'badr'), SHORTMAP = isMapShort(_id), LONG = SHORTMAP || ar
 const mapOf = async (id) => { const f = path.join(HERE, 'maps', `${id}.js`); return fs.existsSync(f) ? (await import(pathToFileURL(f).href)).default : null }
 const film = SHORTMAP ? await mapShortFilm(_id, lang, { map: await mapOf(_id.replace(/^s-/, '').replace(/-[b-z]$/, '')) })
   : LONG ? await longFilm(await longEntry(_id), lang, { map: await mapOf(_id) }) : await (SEERAH_FILMS[_id] || ((l) => fromQueue(_id, l)))(lang)
+// Ramazan seriyası: --day Ramazan günüdürsə və film həmin günün seriya filmidirsə "Ramadan · Day N" nişanı (server/ramadanSeries.js)
+{ const day = arg('day'), RS = (await import('../../server/ramadanSeries.js')).default; if (typeof day === 'string' && RS.idFor(day) === _id) film.series = RS.dayOf(day) }
+if (arg('bare')) film.bare = true // önizləmə: yazısız səhnə
 if (arg('theme') && film.theme) film.theme = arg('theme') // önizləmə üçün mövzunu dəyişdir (yalnız universal ayə filmi)
 // Relyef yalnız xəritəli filmdə (Badr); universal ayə filmində film.dem yoxdur
 if (film.dem) for (const d of [film.dem]) await Promise.all(Array.from({ length: d.nx * d.ny }, (_, i) => { const n = [d.z, d.x0 + i % d.nx, d.y0 + ((i / d.nx) | 0)]; return get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${n.join('/')}.png`, path.join(work, 'tiles', `${n.join('-')}.png`)) }))
@@ -97,7 +100,7 @@ async function longAudio(file) {
 if (LONG && arg('audio-only')) { await longAudio(out); console.log(`✓ səs ${out} — ${film.time.total.toFixed(1)} s`); process.exit() }
 
 // Səhnə faylı filmə görə dəyişir: Badr → film.js, universal ayə → ayah-scene.js (film.scene)
-const files = { '/': 'film.html', '/film.js': film.scene || 'film.js', '/text.js': 'long-text.js', '/themes3d.js': 'themes3d.js', '/fx.js': 'fx2d.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
+const files = { '/': 'film.html', '/film.js': film.scene || 'film.js', '/text.js': 'long-text.js', '/themes3d.js': 'themes3d.js', '/cinema.js': 'cinema.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
 // node_modules worktree-də olmaya bilər: yuxarı qovluqlarda three/-i axtar (Badr də daxil hər film üçün)
 const nmRoot = (() => { let d = ROOT; for (let i = 0; i < 6; i++) { if (fs.existsSync(path.join(d, 'node_modules', 'three'))) return d; const up = path.dirname(d); if (up === d) break; d = up } return ROOT })()
 const srv = http.createServer((q, r) => {

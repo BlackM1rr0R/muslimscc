@@ -87,14 +87,16 @@ export const AYAH_FILMS = {
   },
 }
 
-export async function ayahFilm({ id, s, ayahs, tafsir, theme = 'dawn', lang = 'en', gap = 0.4 }) {
+export async function ayahFilm({ id, s, ayahs, tafsir, hadith = null, theme = 'dawn', lang = 'en', gap = 0.4 }) {
   if (lang !== 'en') throw new Error('hələlik yalnız en')
   const m = meta[String(s - 1)], range = `${s}:${ayahs[0]}${ayahs.length > 1 ? '-' + ayahs.at(-1) : ''}`
   const head = `SURAH ${m.en.toUpperCase()} · ${s}:${ayahs[0]}${ayahs.length > 1 ? '\u2013' + ayahs.at(-1) : ''}`
   let off = 0; const phrases = [], verify = [], audioParts = []
   for (const a of ayahs) {
-    const ar = quran('quran-uthmani', s, a), words = arWords(ar)
     const seg = (await (await rfetch(segUrl(s, a))).json()).audio_files[0].segments // [idx, söz#, başMs, sonMs]
+    let words = arWords(quran('quran-uthmani', s, a))
+    // surənin 1-ci ayəsi: yerli mətndə əvvəldə bəsmələ var, tilavət seqmentlərində yox (longFilm ilə eyni qayda)
+    if (a === 1 && s !== 1 && s !== 9 && words.length === seg.length + 4 && noShadda(words.slice(0, 4).join(' ')) === noShadda(BASMALA())) words = words.slice(4)
     if (seg.length !== words.length) throw new Error(`${s}:${a}: söz sayı (${words.length}) ≠ segment sayı (${seg.length})`)
     const starts = words.map((_, i) => +(off + seg[i][2] / 1000).toFixed(3)), to = +(off + seg.at(-1)[3] / 1000).toFixed(3)
     const tr = trText(await (await rfetch(sahihUrl(s, a))).json()) // Saheeh International, olduğu kimi
@@ -104,34 +106,49 @@ export async function ayahFilm({ id, s, ayahs, tafsir, theme = 'dawn', lang = 'e
     audioParts.push({ url: `https://verses.quran.com/Alafasy/mp3/${pad3(s)}${pad3(a)}.mp3`, at: +off.toFixed(3) })
     off = to + gap
   }
-  verify.push({ type: 'tafsir', api: tafsir.api, lines: tafsir.lines })
+  verify.push({ type: 'tafsir', api: tafsir.api, lines: tafsir.lines, norm: true })
+  // Səhih hədis (varsa) təfsirdən sonra oxunur; hər sətir render anında hadith-api ilə sözbəsöz yoxlanır (render.mjs)
+  if (hadith) verify.push({ type: 'hadith', url: hadith.api, lines: hadith.lines })
+  const lines = ayahLines({ tafsir, hadith }), refs = lines.map((_, i) => (i < tafsir.lines.length ? tafsir.ref : `${hadith.ref} · excerpt`))
   // Diktor faylı (voice.mjs çıxışı) varsa onun söz vaxtları, yoxdursa stub
   let voiceJson = null
   if (id) { try { voiceJson = JSON.parse(fs.readFileSync(new URL(`./voice/${id}-${lang}.json`, import.meta.url), 'utf8')) } catch { voiceJson = null } }
-  if (voiceJson && voiceJson.text.join('\n') !== tafsir.lines.join('\n')) throw new Error(`səs köhnəlib (${id}): voice.mjs-i yenidən işə sal`)
-  const chunks = voiceJson ? chunk(voiceJson) : tafsir.lines.flatMap((l) => synthChunks(l))
+  if (voiceJson && voiceJson.text.join('\n') !== lines.join('\n')) throw new Error(`səs köhnəlib (${id}): voice.mjs-i yenidən işə sal`)
+  let at0 = 0
+  const chunks = lines.flatMap((l, i) => {
+    if (voiceJson) return chunk({ text: [l], lines: [voiceJson.lines[i]] }).map((c) => ({ ...c, ref: refs[i] }))
+    const cs = synthChunks(l).map((c) => ({ ...c, starts: c.starts.map((x) => x + at0), from: c.from + at0, end: c.end + at0, to: c.to + at0, ref: refs[i] })); at0 = cs.at(-1).to + LONG_GAP; return cs
+  })
   const narTo = voiceJson ? voiceJson.lines.at(-1).to + 0.25 : chunks.at(-1).to + 0.1
   return {
     fps: 30, scene: 'ayah-film.js', theme, head,
-    title: `Surah ${m.en}`, link: `/${lang}/quran/${s}`,
+    title: `Surah ${m.en}`, surah: m.en, link: `/${lang}/quran/${s}`,
     verse: { s, a: ayahs[0], phrases, ref: `Quran ${range}`, audio: audioParts[0].url, audioParts },
-    tafsir: { ref: tafsir.ref, api: tafsir.api, lines: tafsir.lines, chunks },
+    tafsir: { ref: hadith ? `${tafsir.ref} · ${hadith.ref}` : tafsir.ref, api: tafsir.api, lines, chunks },
     verify,
     brand: 'muslims.cc', url: `muslims.cc/${lang}/quran/${s}`,
-    credit: ['Translation: Saheeh International', 'Recitation: Mishary Rashid Alafasy', 'Tafsir Ibn Kathir (Abridged), excerpts', 'Narration: synthetic voice'],
+    credit: ['Translation: Saheeh International', 'Recitation: Mishary Rashid Alafasy', 'Tafsir Ibn Kathir (Abridged), excerpts', ...(hadith ? [`Hadith: ${hadith.ref} (English)`] : []), 'Narration: synthetic voice'],
     plan() {
-      // Ayə (tilavətlə sözbəsöz) → tərcümə (ərəbcə bitəndən SONRA, tək) → təfsir (diktor). Ərəbcə ilə tərcümə heç vaxt
+      // Giriş adı (surə, Ramazan günü) → Ayə (tilavətlə sözbəsöz) → tərcümə (ərəbcə bitəndən SONRA, tək) → təfsir (diktor). Ərəbcə ilə tərcümə heç vaxt
       // eyni anda ekranda olmur, ona görə uzun ayələrdə üst-üstə düşmür. Tərcümə oxu beati sözlərin sayına görə.
-      const audio = 0.1, verseEnd = +(audio + off - gap).toFixed(2)
+      const intro = 1.9, audio = 2, verseEnd = +(audio + off - gap).toFixed(2)
       const enWords = this.verse.phrases.reduce((n, p) => n + p.en.length, 0)
-      const transDur = +Math.min(7, Math.max(2.6, enWords * 0.2)).toFixed(2) // tərcüməni oxumaq üçün vaxt
+      // Tərcüməni rahat oxumaq üçün vaxt; film AYAH_MAX_SEC-i keçəndə yalnız bu hissə qısalır (mətn və tilavət HEÇ VAXT kəsilmir)
+      const want = Math.min(15, Math.max(3.4, enWords * 0.29 + 0.8)), least = Math.min(want, Math.max(3.4, enWords * 0.17))
+      const rest = verseEnd + 0.45 + 0.45 + narTo + 0.7 + 3.2
+      const transDur = +Math.max(least, Math.min(want, AYAH_MAX_SEC - rest)).toFixed(2)
       const trans = +(verseEnd + 0.45).toFixed(2)          // tərcümə görünməyə başlayır (ərəbcə solur)
       const voice = +(trans + transDur + 0.45).toFixed(2)  // təfsir diktoru
       const outro = +(voice + narTo + 0.7).toFixed(2)
-      this.time = { audio, verseEnd, trans, voice, outro, total: +(outro + 3.2).toFixed(2) }
+      this.time = { intro, audio, verseEnd, trans, voice, outro, total: +(outro + 3.2).toFixed(2) }
     },
   }
 }
+
+/** Ayə filminin diktor sətirləri (voice.mjs də buradan oxuyur): təfsir, sonra hədis (varsa) */
+export const ayahLines = (e) => [...e.tafsir.lines, ...(e.hadith ? e.hadith.lines : [])]
+/** Tilavət iddialı (Content ID) Short 60 s-dən uzundursa YouTube-da bloklanır (server/youtube.js SHORT_MAX_MS) */
+export const AYAH_MAX_SEC = 59
 
 // Günlük növbədən (server/film-queue.js) film — render.mjs `--id <q-id>` ilə çağırır.
 // Təfsir sətirləri və mövzu növbədə; tərcümə/tilavət/ərəbcə ayahFilm-də (render anında yoxlanır).
@@ -139,7 +156,7 @@ export async function fromQueue(id, lang = 'en') {
   const fq = (await import('../../server/film-queue.js')).default
   const e = fq.byId(id)
   if (!e) throw new Error(`növbədə film yoxdur: ${id}`)
-  return ayahFilm({ id, s: e.s, ayahs: e.ayahs, tafsir: e.tafsir, theme: e.theme, lang })
+  return ayahFilm({ id, s: e.s, ayahs: e.ayahs, tafsir: e.tafsir, hadith: e.hadith, theme: e.theme, lang })
 }
 
 // ── Paylaşım üçün yan-fayl (sidecar) — render anında, mətn YOXLANDIQDAN sonra qurulur (render.mjs --sidecar).
@@ -161,8 +178,10 @@ export function sidecar(film, id, day = null) {
     tafsirRef: String(film.tafsir?.ref || `Tafsir Ibn Kathir (Abridged), ${ref}`),
     link: String(film.link || '/en'),
     tags: FILM_TAGS,
-    coverMs: Math.round((film.time?.outro || 0) * 1000),
+    // Ramazan seriyası: üz qabığı giriş kadrıdır ("Ramadan · Day N"), başlıqlar üçün gün nömrəsi (server/youtube-seo.js, social-seo.js)
+    coverMs: Math.round((film.series && film.time?.intro ? 1 : film.time?.outro || 0) * 1000),
     audio: 'alafasy',
+    ...(film.series ? { series: film.series } : {}),
   }
 }
 

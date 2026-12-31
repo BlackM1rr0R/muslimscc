@@ -79,20 +79,22 @@ function classify(meta) {
     return { type: meta.type, name: headOf(q ? q.title : meta.title), ref: refs[0], refs, s: p.s, a: p.a, surah: surahName(p.s), story, eventId, event: eventId ? EVENTS[eventId] : null }
   }
   const p = refParts(meta.ref); if (!p) return null
+  const series = Number.isInteger(meta.series) ? { series: meta.series } : {}   // Ramazan seriyasının günü
   const cut = /^s-/.test(String(meta.id || '')) ? SHORTMAP.byId(meta.id) : null
   if (cut) {
     const eventId = STORY_EVENT[cut.story] || null
-    return { type: 'map', name: headOf(cut.title), ref: meta.ref, refs: [meta.ref], s: p.s, a: p.a, surah: surahName(p.s), story: cut.story, eventId, event: eventId ? EVENTS[eventId] : null }
+    return { type: 'map', name: headOf(cut.title), ref: meta.ref, refs: [meta.ref], s: p.s, a: p.a, surah: surahName(p.s), story: cut.story, eventId, event: eventId ? EVENTS[eventId] : null, ...series }
   }
-  return { type: 'ayah', name: null, ref: meta.ref, refs: [meta.ref], s: p.s, a: p.a, surah: surahName(p.s), story: null, eventId: null, event: null }
+  return { type: 'ayah', name: null, ref: meta.ref, refs: [meta.ref], s: p.s, a: p.a, surah: surahName(p.s), story: null, eventId: null, event: null, ...series }
 }
 
 // ── BAŞLIQ ŞABLONLARI (≤ 100 simvol, açar söz əvvəldə). Sığmırsa sondakı hissələr atılır. ──
+const dayPart = (c) => (c.series ? [`Ramadan Day ${c.series}`] : [])
 const TITLE_PARTS = {
-  map: (c) => [c.name, `Quran ${c.ref}`, c.event ? 'Animated Seerah Map' : 'Animated Map'],
+  map: (c) => [c.name, `Quran ${c.ref}`, ...dayPart(c), c.event ? 'Animated Seerah Map' : 'Animated Map'],
   story: (c) => [`${c.name} Explained`, `Quran ${c.ref}`, 'Animated Map & Tafsir Ibn Kathir'],
   collection: (c) => { const n = ayahCount(c.refs); return [c.name, `${n} ${n === 1 ? 'Ayah' : 'Ayahs'} with Tafsir Ibn Kathir`] },
-  ayah: (c) => [c.surah ? `Surah ${c.surah} ${c.ref}` : `Quran ${c.ref}`, 'Quran Recitation & Translation'],
+  ayah: (c) => [c.surah ? `Surah ${c.surah} ${c.ref}` : `Quran ${c.ref}`, ...dayPart(c), 'Quran Recitation & Translation'],
 }
 function fitTitle(parts) {
   const p = parts.map(clean).filter(Boolean)
@@ -156,6 +158,7 @@ function hashtagsFor(c) {
     ayah: ['#Quran', '#QuranRecitation', sur, '#Tafsir', '#Shorts'],
   }[c.type]
   if (!c.event && (c.type === 'map' || c.type === 'story')) list.splice(1, 1)       // siyər hadisəsi deyil (Musa, Rum…) → #Seerah yox
+  if (c.series) list.splice(1, 0, '#Ramadan')
   return [...new Set(list.filter((t) => t && /^#[A-Za-z0-9]{2,40}$/.test(t)))].slice(0, 5)
 }
 const CREDITS = 'Recitation: Mishary Rashid Alafasy\nTranslation: Saheeh International\nNarration: synthetic voice'
@@ -182,6 +185,7 @@ const tagCost = (t) => t.length + (/\s/.test(t) ? 2 : 0)
 const tagsLength = (tags) => tags.reduce((n, t, i) => n + tagCost(t) + (i ? 1 : 0), 0)
 function tagsFor(c, meta) {
   const raw = []
+  if (c.series) raw.push('Ramadan', `Ramadan Day ${c.series}`)
   if (c.event) raw.push(c.event.title.en.replace(/^The /, ''))
   if (c.name) raw.push(c.name.replace(/^The /, ''))
   if (c.surah) raw.push(`Surah ${c.surah}`, c.surah)

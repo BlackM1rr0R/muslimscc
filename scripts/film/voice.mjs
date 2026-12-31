@@ -7,18 +7,18 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
-import { TAFSIR, AYAH_FILMS, longEntry, longSections, ttsText, LONG_GAP, LONG_SECTION_GAP, isMapShort } from './films.mjs'
+import { TAFSIR, AYAH_FILMS, ayahLines, longEntry, longSections, ttsText, LONG_GAP, LONG_SECTION_GAP, isMapShort } from './films.mjs'
 
 const require = createRequire(import.meta.url)
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1] }
 const work = path.resolve(arg('work', 'film-work')), ff = arg('ffmpeg', 'ffmpeg'), id = arg('id', 'badr'), voice = arg('voice', 'bm_george'), GAP = LONG_GAP, SR = 24000
 // Təfsir sətirləri: Badr → TAFSIR, universal ayə filmləri → AYAH_FILMS, günlük növbə → server/film-queue.js (hamısı şəbəkəsiz, sözbəsöz nəşrdən)
-const fromQueue = (() => { try { return require('../../server/film-queue.js').byId(id)?.tafsir } catch { return undefined } })()
+const fromQueue = (() => { try { return require('../../server/film-queue.js').byId(id) } catch { return undefined } })()
 // --long: günlük uzun film (server/longfilm-queue.js və ya dev fiksturu) — təfsir + hədis sətirləri, bölmə arasında uzun sükut
 // s-<hekayə>: şaquli xəritə Short (server/shortmap-queue.js) — uzun filmlə eyni səs qurulması (təfsir / hədis bölmələri)
 const LONG = process.argv.includes('--long') || isMapShort(id)
 const SECS = LONG ? longSections(await longEntry(id)) : null
-const TLINES = LONG ? SECS.flatMap((x) => x.lines) : (TAFSIR[id] || AYAH_FILMS[id]?.tafsir || fromQueue)?.lines
+const TLINES = LONG ? SECS.flatMap((x) => x.lines) : TAFSIR[id]?.lines || (AYAH_FILMS[id] || fromQueue ? ayahLines(AYAH_FILMS[id] || fromQueue) : null)
 if (!TLINES) throw new Error(`naməlum film id: ${id}`)
 const SEC_END = new Set(); if (SECS) { let n = 0; for (const x of SECS) { n += x.lines.length; SEC_END.add(n - 1) } }
 const mod = (p) => import(pathToFileURL(path.join(work, 'node_modules', p)).href)
@@ -33,7 +33,7 @@ const asr = await pipeline('automatic-speech-recognition', 'onnx-community/whisp
 const chunks = [], lines = []; let at = 0
 for (const [li, text] of TLINES.entries()) {
   // TTS-ə təmizlənmiş variant (ﷺ səssiz, mötərizə işarələri yox) — ekranda və json-da mətn OLDUĞU KİMİ qalır
-  let { audio } = await tts.generate(LONG ? ttsText(text) : text, { voice, speed: 1.12 })
+  let { audio } = await tts.generate(ttsText(text), { voice, speed: 1.12 })
   let a = 0, b = audio.length - 1; while (Math.abs(audio[a]) < 0.01) a++; while (Math.abs(audio[b]) < 0.01) b--
   audio = audio.slice(Math.max(0, a - 480), b + 1200); const sec = audio.length / SR
   const pcm = new Float32Array(Math.floor(audio.length * 2 / 3)).map((_, i) => { const x = i * 1.5, j = x | 0; return audio[j] * (1 - x + j) + (audio[j + 1] ?? 0) * (x - j) })

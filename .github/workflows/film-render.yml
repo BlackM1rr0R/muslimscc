@@ -1,7 +1,8 @@
 # ═══════════════════════════════════════════════════════
 # Muslims.cc — günün 3 Short-unu CI-də ÇƏK (yalnız render) və "films" buraxılışına yüklə.
-# Gündə: 2 ŞAQULİ XƏRİTƏ Short (s-<hekayə>, server/shortmap-queue.js; 2D animasiyalı xəritə, ≤ 90 s, CI ~15–25 dəq)
-#       + 1 3D AYƏ Short (q…, server/film-queue.js; 3 plan + keçid + atmosfer qatları, CI ~10–20 dəq). Sıra: [xəritə, ayə, xəritə].
+# Gündə 3 ŞAQULİ XƏRİTƏ Short (s-<hekayə>, server/shortmap-queue.js; 2D animasiyalı xəritə, ≤ 90 s, CI ~15–25 dəq).
+# Ramazan 1448-də (2027-02-08 …) birinci slot «Ramadan · Day N» ayə filmidir (server/ramadanSeries.js,
+#       scripts/film/ayah-film.js + cinema.js; 3D səhnələr, ≤ 60 s). Siyahı: server/film-queue.js forDay().
 #
 # Bu iş HEÇ NƏYİ paylaşmır və serverə YAZMIR — nə Instagram/YouTube/TikTok, nə ig-reel.
 # O ayrı işlərin (film.yml / ci-gate) vəzifəsidir. Burada yalnız: voice.mjs (yerli Kokoro TTS + Whisper
