@@ -18,17 +18,6 @@
   background: var(--surface-inverse);
   color: var(--text-on-inverse);
 }
-.rc--ramadan::before,
-.rc--eid::before {
-  /* incə xatəm izi */
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: color-mix(in srgb, var(--sand-300) 7%, transparent);
-  -webkit-mask: var(--ui-khatam) 0 0 / 56px 56px;
-  mask: var(--ui-khatam) 0 0 / 56px 56px;
-}
 [data-theme="dark"] .rc--ramadan,
 [data-theme="dark"] .rc--eid { box-shadow: inset 0 0 0 1px var(--brand-line); }
 
