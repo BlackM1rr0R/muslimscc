@@ -112,3 +112,13 @@ infra/web.Dockerfile) və /prayer səhifəsində "Telegram botu" kartı (t.me li
   1500 abunəçi ≈ 1 dəq). Çox böyüsə növbə/paralel göndəriş lazım olacaq.
 - Hənəfi əsri (məzhəb seçimi) botda yoxdur — vaxtlar saytın susmaya görə hesabıdır (Şafii/cumhur əsri).
 - Xüsusi yer (koordinat) yoxdur — yalnız saytın şəhər siyahısı.
+
+## Kanal və mini tətbiq
+
+- **Kanal:** `TELEGRAM_CHANNEL=@kanal_adı` — Instagram postları kanala da gedir: [SOCIAL-MIRROR.md](SOCIAL-MIRROR.md).
+- **Mini tətbiq** (susmaya görə sönülü): `TELEGRAM_MINI_APP=1` → botun menyusunda saytın namaz səhifəsini Telegram-ın içində açan düymə.
+  Telegram-ın verdiyi `#tgWebApp…` məlumatını (ad, id) sayt işlətmir və ünvandan dərhal silir (`src/main.jsx`).
+- **Məhdudiyyət:** telefon və kompüter tətbiqində səhifə webview-da açılır. **web.telegram.org** isə iframe işlədir və saytın
+  `X-Frame-Options: SAMEORIGIN` + `frame-ancestors 'self'` başlıqları onu bloklayır — qəsdən dəyişdirilməyib. Lazım olsa ən kiçik
+  dəyişiklik: nginx-də YALNIZ `/prayer` və `/<dil>/prayer` üçün ayrıca `location` — X-Frame-Options-suz,
+  `frame-ancestors 'self' https://web.telegram.org` ilə (`/mosque-tv` nümunəsi; `scripts/check-csp.mjs` də genişlənməlidir).

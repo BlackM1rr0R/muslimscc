@@ -61,6 +61,7 @@ const TEXT = {
     help: 'Əmrlər: /times — bugünkü vaxtlar · /next — növbəti namaz · /ayah — günün ayəsi · /hadith — günün hədisi · /city — şəhər · /remind on|off — azan xatırlatması · /stop — məlumatı sil',
     failed: 'Məlumatı indi almaq olmadı. Bir azdan yenidən cəhd edin.',
     open: 'Saytda aç',
+    miniApp: 'Namaz səhifəsini burada aç',
     b: { times: 'Namaz vaxtları', next: 'Növbəti namaz', ayah: 'Günün ayəsi', hadith: 'Günün hədisi', on: 'Xatırlatmanı aç', off: 'Xatırlatmanı söndür', city: 'Şəhəri dəyiş', back: '« Ölkələr', more: 'Daha »', prev: '« Əvvəlki' },
   },
   en: {
@@ -77,6 +78,7 @@ const TEXT = {
     help: 'Commands: /times — today’s times · /next — next prayer · /ayah — verse of the day · /hadith — hadith of the day · /city — city · /remind on|off — adhan reminder · /stop — delete data',
     failed: 'Could not get the data right now. Please try again in a moment.',
     open: 'Open on the site',
+    miniApp: 'Open the prayer page here',
     b: { times: 'Prayer times', next: 'Next prayer', ayah: 'Verse of the day', hadith: 'Hadith of the day', on: 'Turn reminders on', off: 'Turn reminders off', city: 'Change city', back: '« Countries', more: 'More »', prev: '« Back' },
   },
   ru: {
@@ -93,6 +95,7 @@ const TEXT = {
     help: 'Команды: /times — время на сегодня · /next — следующий намаз · /ayah — аят дня · /hadith — хадис дня · /city — город · /remind on|off — напоминание об азане · /stop — удалить данные',
     failed: 'Сейчас не удалось получить данные. Попробуйте чуть позже.',
     open: 'Открыть на сайте',
+    miniApp: 'Открыть страницу намаза здесь',
     b: { times: 'Время намаза', next: 'Следующий намаз', ayah: 'Аят дня', hadith: 'Хадис дня', on: 'Включить напоминания', off: 'Выключить напоминания', city: 'Сменить город', back: '« Страны', more: 'Ещё »', prev: '« Назад' },
   },
   tr: {
@@ -109,6 +112,7 @@ const TEXT = {
     help: 'Komutlar: /times — bugünün vakitleri · /next — sonraki namaz · /ayah — günün ayeti · /hadith — günün hadisi · /city — şehir · /remind on|off — ezan hatırlatması · /stop — verileri sil',
     failed: 'Veriler şu anda alınamadı. Biraz sonra yeniden deneyin.',
     open: 'Sitede aç',
+    miniApp: 'Namaz sayfasını burada aç',
     b: { times: 'Namaz vakitleri', next: 'Sonraki namaz', ayah: 'Günün ayeti', hadith: 'Günün hadisi', on: 'Hatırlatmayı aç', off: 'Hatırlatmayı kapat', city: 'Şehri değiştir', back: '« Ülkeler', more: 'Daha »', prev: '« Geri' },
   },
   ar: {
@@ -125,6 +129,7 @@ const TEXT = {
     help: 'الأوامر: /times — مواقيت اليوم · /next — الصلاة القادمة · /ayah — آية اليوم · /hadith — حديث اليوم · /city — المدينة · /remind on|off — تذكير الأذان · /stop — حذف البيانات',
     failed: 'تعذّر جلب البيانات الآن. حاول بعد قليل.',
     open: 'افتح في الموقع',
+    miniApp: 'افتح صفحة الصلاة هنا',
     b: { times: 'مواقيت الصلاة', next: 'الصلاة القادمة', ayah: 'آية اليوم', hadith: 'حديث اليوم', on: 'تفعيل التذكير', off: 'إيقاف التذكير', city: 'تغيير المدينة', back: '« الدول', more: 'المزيد »', prev: '« السابق' },
   },
 }
@@ -200,7 +205,7 @@ function nextPrayer(times, hhmm, tomorrowFajr) {
 
 function createTelegramBot({
   db, token = '', secret = '', fetchImpl = (...a) => fetch(...a), now = () => Date.now(),
-  claims = null, publicOrigin = 'https://muslims.cc', log = console, sendGapMs = SEND_GAP_MS,
+  claims = null, publicOrigin = 'https://muslims.cc', log = console, sendGapMs = SEND_GAP_MS, miniApp = false,
 } = {}) {
   const enabled = Boolean(token && secret && SECRET_RE.test(secret) && /^\d{5,16}:[A-Za-z0-9_-]{20,100}$/.test(token))
   if ((token || secret) && !enabled) log.warn('Telegram bot: TELEGRAM_BOT_TOKEN / TELEGRAM_WEBHOOK_SECRET formatı yararsızdır — bot sönülüdür')
@@ -324,6 +329,9 @@ function createTelegramBot({
       [btn(b.times, 'do:times'), btn(b.next, 'do:next')],
       [btn(b.ayah, 'do:ayah'), btn(b.hadith, 'do:hadith')],
       [row && row.remind ? btn(b.off, 'do:off') : btn(b.on, 'do:on'), btn(b.city, 'do:city')],
+      // Mini tətbiq (TELEGRAM_MINI_APP=1): yalnız şəxsi söhbətdə olur — bot onsuz da yalnız onlara cavab verir. Telegram-ın
+      // telefon / kompüter tətbiqində səhifə webview-dadır; web.telegram.org iframe işlədir və nginx (SAMEORIGIN) onu bloklayır.
+      ...(miniApp ? [[{ text: TEXT[L].miniApp, web_app: { url: `${origin}${L === 'az' ? '' : `/${L}`}/prayer` } }]] : []),
     ] }
   }
   const countriesKb = (L) => {

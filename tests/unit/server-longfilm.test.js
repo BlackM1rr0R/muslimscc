@@ -55,6 +55,15 @@ describe('longfilm-queue — növbə', () => {
     expect(L.forDay('bad')).toBeNull()
     expect(L.byId('l9-117')?.hold).toBe(true)
   })
+  it('cümə: 62:9 olan kolleksiya FRIDAY_FROM-dan sonrakı dövrlərdə cüməyə düşür, dövrdə yenə bir dəfə; Əl-Kəhf elementi yoxdur', () => {
+    const at = (from, n) => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10))
+    const days = at('2027-02-10', 400), hits = days.filter((d) => L.FRIDAY_IDS.has(L.forDay(d).id))
+    expect(hits.length).toBeGreaterThanOrEqual(13)
+    expect(hits.every((d) => new Date(d).getUTCDay() === 5)).toBe(true)
+    days.slice(1).forEach((d, i) => expect(L.forDay(d).id).not.toBe(L.forDay(days[i]).id))
+    expect(new Set(days.map((d) => L.forDay(d).id)).size).toBe(new Set(at('2026-12-31', 400).map((d) => L.forDay(d).id)).size)
+    expect(JSON.stringify(L.byId('c-prayer'))).toMatch(/62:9|"s":62,"a":9/)
+  })
   it('l8-5 POOL2_FROM günündən seçilmir, amma silinməyib', () => {
     expect([...L.RETIRED]).toEqual(['l8-5'])
     expect(L.byId('l8-5')).toBeTruthy()
