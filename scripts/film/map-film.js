@@ -379,7 +379,7 @@ function drawPulses(t) {
 function drawLabels(t, cam) {
   const k = u / cam.s
   for (let l of LABELS) {
-    let a = ss(l.t0, l.t0 + 0.8, t) * (1 - ss(l.t1, l.t1 + 0.8, t)); if (a <= 0.01) continue
+    let a = ss(l.t0, l.t0 + 0.8, t) * (1 - ss(l.t1, l.t1 + 0.8, t)) * (1 - TXT.verseOn(t)); if (a <= 0.01) continue
     const region = l.style === 'region', route = l.style === 'route'; let fs = (l.size ?? (region ? 50 : route ? 24 : 34)) * k
     g.save(); g.font = `${route ? 'italic ' : ''}${fs}px AB`; g.letterSpacing = (region ? 14 : route ? 3 : 2) * k + 'px'
     const txt = region ? l.text.toUpperCase() : l.text; let tw = g.measureText(txt).width
@@ -432,7 +432,8 @@ window.draw = (t, q = 0.93) => {
   FLAGS = []
   drawRegions(t); drawCorridors(t)
   drawArrows(t); drawGroups(t, cam); drawDust(t); drawPulses(t); drawLabels(t, cam)
-  for (const f of FLAGS) flag(f.box, f.col, f.a, t)
+  const quiet = 1 - TXT.verseOn(t)   // ayə / tərcümə ekranda olanda xəritə yazıları görünmür
+  if (quiet > 0.01) for (const f of FLAGS) flag(f.box, f.col, f.a * quiet, t)
   g.setTransform(1, 0, 0, 1, 0, 0)
   drawLight(t, cam)
   drawWind(t)

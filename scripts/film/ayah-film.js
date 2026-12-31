@@ -125,7 +125,7 @@ window.draw = (t, q = 0.93) => {
   // ── Giriş: böyük ad (ilk ~2 s) ──
   if (INTRO > 0 && t < INTRO + 0.2) {
     const a = ti, z = 18 * u * (1 - ss(0, 0.9, t))
-    if (label) { line('RAMADAN', { y: H * 0.375 + z, size: 40 * u, font: 'MS', sp: 16 * u, color: GOLD, op: a }); line(`Day ${F.series}`, { y: H * 0.44 + z * 0.6, size: 150 * u, font: 'AB', op: a }) }
+    if (label) { line('RAMADAN', { y: H * 0.375 + z, size: 40 * u, font: 'MS', sp: 16 * u, color: GOLD, op: a }); line(`Day ${F.series}`, { y: H * 0.44 + z * 0.6, size: 120 * u, font: 'AB', op: a }) }
     line(`Surah ${F.surah || ''}`.trim(), { y: H * (label ? 0.515 : 0.43) + z * 0.4, size: (label ? 58 : 92) * u, font: 'AB', op: a }); line(F.verse.ref, { y: H * (label ? 0.553 : 0.5) + z * 0.3, size: 32 * u, font: 'MS', sp: 2 * u, color: '#f3e6c8', op: a * 0.95 })
   }
   // ── Yuxarı nişanlar ──
@@ -138,20 +138,20 @@ window.draw = (t, q = 0.93) => {
     const nx = F.verse.phrases[i + 1], a = pp.from - 0.3, b = nx ? nx.from - 0.25 : S.verseEnd - S.audio + 0.4
     if (vt < a || vt >= b) return
     const op = ss(a, a + 0.35, vt) * (1 - ss(b - 0.3, b, vt)) * arFade; if (op <= 0) return
-    const o = { font: 'AQ', max: W * 0.88, lh: 1.72, rtl: true }, size = u * fit('ar' + i, pp.ar, { ...o, maxH: H * (V ? 0.56 : 0.5), start: 138, min: 58 })
+    const o = { font: 'AQ', max: W * (V ? 0.8 : 0.66), lh: 1.8, rtl: true }, size = u * fit('ar' + i, pp.ar, { ...o, maxH: H * (V ? 0.42 : 0.5), start: 88, min: 46 })
     phrase(pp.ar, pp.arStarts, pp.to, vt, { ...o, y: H * (V ? 0.46 : 0.5), size, op })
   })
   // ── Tərcümə (Saheeh International) — ərəbcə bitəndən SONRA, tək ──
   if (t >= S.trans - 0.1 && t < S.voice) {
     const twin = Math.max(0.1, S.voice - S.trans), st = Math.min(0.3, twin * 0.66 / enAll.length), op = ss(S.trans, S.trans + 0.4, t) * (1 - ss(S.voice - 0.5, S.voice - 0.15, t))
-    const o = { font: 'MS', max: W * (V ? 0.84 : 0.72), lh: 1.3 }, size = u * fit('en', enAll, { ...o, maxH: H * 0.5, start: 72, min: 36 })
+    const o = { font: 'MS', max: W * (V ? 0.76 : 0.6), lh: 1.36 }, size = u * fit('en', enAll, { ...o, maxH: H * 0.4, start: 48, min: 30 })
     const hh = phrase(enAll, enAll.map((_, j) => 0.1 + j * st), 0.2 + enAll.length * st, t - S.trans, { ...o, y: H * 0.46, size, op })
     line(`${F.verse.ref} · Saheeh International`, { y: H * 0.46 + hh / 2 + 46 * u, size: 26 * u, font: 'MS', color: GOLD, sp: 1.5 * u, op: op * 0.95 })
   }
   // ── Diktor: mənbə + söz-söz hissələr (xəritə Short-larındakı kimi aşağı zolaqda) ──
   const nar = t - S.voice
   if (nr > 0) line(sec.ref || F.tafsir.ref, { y: H * (V ? 0.7 : 0.765), size: 25 * u, font: 'MS', color: GOLD, sp: 1.5 * u, op: nr * 0.95 })
-  for (const c of F.tafsir.chunks) if (nar >= c.from - 0.1 && nar < c.to) phrase(c.words, c.starts, c.end, nar, { y: H * (V ? 0.79 : 0.865), size: u * (V ? 64 : 56), op: (1 - ss(c.to - 0.12, c.to, nar)) * (1 - end), max: W * (V ? 0.86 : 0.76) })
+  for (const c of F.tafsir.chunks) if (nar >= c.from - 0.1 && nar < c.to) phrase(c.words, c.starts, c.end, nar, { y: H * (V ? 0.79 : 0.865), size: u * (V ? 50 : 44), op: (1 - ss(c.to - 0.12, c.to, nar)) * (1 - end), max: W * (V ? 0.86 : 0.76) })
   // ── Son kadr (xəritə filmləri ilə eyni quruluş) ──
   if (end > 0) {
     if (label) pill(label, H * 0.27, end, true)

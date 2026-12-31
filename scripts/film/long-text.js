@@ -63,23 +63,25 @@ export function makeText(g, F, W, H) {
     g.fillStyle = '#6a4a22'; g.fillText(sub, 0, (P ? 104 : 74) * u)
     g.restore()
   }
+  /** Ayə / tərcümə ekrandadır: 0…1 (səhnə nişanları bu müddət gizlənir ki, ayənin arxasından yazı görünməsin) */
+  const verseOn = (t) => S.items.reduce((m, s) => Math.max(m, ss(s.audio - 0.7, s.audio, t) * (1 - ss(s.narr - 0.6, s.narr + 0.2, t))), 0)
   /** Bütün mətn qatı (pərdə daxil). scrimColor — ayə zamanı səhnənin üstünə tünd pərdə. */
-  function drawText(t, { scrimColor = '12,8,4', scrimMax = 0.62 } = {}) {
-    let scrim = 0; for (const s of S.items) scrim = Math.max(scrim, ss(s.audio - 0.7, s.audio, t) * (1 - ss(s.narr - 0.6, s.narr + 0.2, t)))
+  function drawText(t, { scrimColor = '12,8,4', scrimMax = 0.74 } = {}) {
+    const scrim = verseOn(t)
     if (scrim > 0) { g.fillStyle = `rgba(${scrimColor},${scrimMax * scrim})`; g.fillRect(0, 0, W, H) }
     plate(t)
     for (const it of F.items) {
       for (const p of it.phrasesT) {
         const a = p.from - 0.3, b = p.until; if (t < a - 0.05 || t >= b) continue
         const op = ss(a, a + 0.35, t) * (1 - ss(b - 0.3, b, t)); if (op <= 0) continue
-        const size = u * fit(p.ar, { font: 'AQ', max: W * 0.86, maxH: H * 0.5, lh: 1.75, start: 118, min: 62, rtl: true })
-        phrase(p.ar, p.arStarts, p.to, t, { y: H * 0.47, size, font: 'AQ', rtl: true, lh: 1.75, op, max: W * 0.86 })
+        const size = u * fit(p.ar, { font: 'AQ', max: W * (P ? 0.8 : 0.66), maxH: H * (P ? 0.4 : 0.5), lh: 1.8, start: P ? 82 : 86, min: 46, rtl: true })
+        phrase(p.ar, p.arStarts, p.to, t, { y: H * 0.47, size, font: 'AQ', rtl: true, lh: 1.8, op, max: W * (P ? 0.8 : 0.66) })
       }
       for (const c of it.cardsT) {
         if (t < c.from - 0.1 || t > c.to + 0.1) continue
         const op = ss(c.from, c.from + 0.4, t) * (1 - ss(c.to - 0.35, c.to, t)), st = Math.min(0.28, (c.to - c.from) * 0.6 / c.words.length)
-        const size = u * fit(c.words, { font: 'MS', max: W * 0.72, maxH: H * 0.44, lh: 1.3, start: 62, min: 34 })
-        const hgt = phrase(c.words, c.words.map((_, j) => c.from + j * st), c.to, t, { y: H * 0.47, size, lh: 1.3, op, max: W * 0.72 })
+        const size = u * fit(c.words, { font: 'MS', max: W * (P ? 0.76 : 0.6), maxH: H * 0.4, lh: 1.36, start: 46, min: 30 })
+        const hgt = phrase(c.words, c.words.map((_, j) => c.from + j * st), c.to, t, { y: H * 0.47, size, lh: 1.36, op, max: W * (P ? 0.76 : 0.6) })
         line(c.ref, { y: H * 0.47 + hgt / 2 + 44 * u, size: 26 * u, font: 'MS', color: GOLD, sp: 1.5 * u, op: op * 0.95 })   // "Quran s:a · Saheeh International"
       }
     }
@@ -91,7 +93,7 @@ export function makeText(g, F, W, H) {
       line(nsec.ref, { y: H * REF, size: 25 * u, font: 'MS', color: GOLD, sp: 1.5 * u, op: op * 0.95 })
       if (P) pill(RAM + String(F.title), W / 2, H * 0.075, op * (1 - ss(S.outro, S.outro + 0.5, t)))   // Short: hekayənin adı yuxarıda
     }
-    for (const c of F.chunks) if (t >= c.from - 0.1 && t < c.to) phrase(c.words, c.starts, c.end, t, { y: H * CAP, size: u * (P ? 58 : 54), op: 1 - ss(c.to - 0.12, c.to, t), max: W * (P ? 0.86 : 0.8) })
+    for (const c of F.chunks) if (t >= c.from - 0.1 && t < c.to) phrase(c.words, c.starts, c.end, t, { y: H * CAP, size: u * (P ? 48 : 44), op: 1 - ss(c.to - 0.12, c.to, t), max: W * (P ? 0.86 : 0.8) })
     const end = ss(S.outro, S.outro + 0.5, t)
     const sec = F.sections.find((s) => t >= s.from && t < s.to)
     if (sec && sec.name === 'verse' && end < 1) pill(RAM + sec.ref, W / 2, H * 0.075, ss(sec.from, sec.from + 0.4, t) * (1 - ss(sec.to - 0.4, sec.to, t)) * (1 - end))
@@ -103,5 +105,5 @@ export function makeText(g, F, W, H) {
     g.save(); g.globalAlpha = 0.75 * (1 - end); g.font = `${24 * u}px MS`; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillStyle = '#fff4de'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8 * u; g.fillText('muslims.cc', W - 34 * u, H - 26 * u); g.restore()
     g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(0, H - 5 * u, W, 5 * u); g.fillStyle = GOLD; g.fillRect(0, H - 5 * u, W * clamp(t / S.total), 5 * u)
   }
-  return { drawText, plate }
+  return { drawText, plate, verseOn }
 }

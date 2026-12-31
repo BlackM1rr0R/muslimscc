@@ -14,6 +14,7 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
 import { SEERAH_FILMS, fromQueue, rfetch, trText, sidecar, longEntry, longFilm, longSidecar, normText, isMapShort, mapShortFilm, SHORT_MAX_SEC, withCues, FILM_META_MAX, LONG_META_MAX } from './films.mjs'
+import { writeAmbience } from './ambience.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : (process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] == null ? true : process.argv[i + 1]) }
@@ -63,6 +64,7 @@ if (film.verify) {
   const taf = (await (await rfetch(film.tafsir.api)).json()).tafsir.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
   for (const l of film.tafsir.lines) if (!taf.includes(l)) throw new Error(`təfsir nəşrlə eyni deyil: ${l}`)
 }
+const ambSeed = [..._id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7)
 const voice = path.join(HERE, 'voice', `${arg('id', 'badr')}-${lang}.mp3`)
 film.plan()
 // Instagram Reels ≤ 90 s (server: durationMs > 90e3 → atlanır). Ayə HEÇ VAXT kəsilmir — uzun kəsik render olunmur (çıxış kodu 3; CI xəbərdarlıq yazır).
@@ -86,14 +88,16 @@ if (arg('sidecar')) {
 }
 Object.assign(film, SHORTMAP ? { W: 1080, H: 1920 } : wide || LONG ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
 
-// ── Uzun filmin səsi: tilavət hissələri (mütləq anlarda) + diktor faylının hissələri (atrim → adelay), musiqi / fon səsi YOX ──
+// ── Uzun filmin səsi: tilavət hissələri (mütləq anlarda) + diktor faylının hissələri (atrim → adelay), musiqi YOX; səssiz yerlərdə təbiət fonu (ambience.mjs, tilavətdə 0) ──
 async function longAudio(file) {
   const { rec, voice: vs } = film.audioEvents, inputs = [], fc = []
   for (const [i, r] of rec.entries()) { const f = path.join(work, path.basename(new URL(r.url).pathname)); await get(r.url, f); inputs.push('-i', f); fc.push(`[${i}:a]aresample=48000,aformat=channel_layouts=mono,volume=1.25,adelay=${Math.round(r.at * 1000)}:all=1[r${i}]`) }
   const vi = rec.length; inputs.push('-i', voice)
   fc.push(`[${vi}:a]aresample=48000,aformat=channel_layouts=mono,asplit=${vs.length}${vs.map((_, k) => `[vs${k}]`).join('')}`)
   vs.forEach((v, k) => fc.push(`[vs${k}]atrim=start=${v.from}:end=${v.to},asetpts=PTS-STARTPTS,adelay=${Math.round(v.at * 1000)}:all=1[n${k}]`))
-  fc.push(`${rec.map((_, i) => `[r${i}]`).join('')}${vs.map((_, k) => `[n${k}]`).join('')}amix=inputs=${rec.length + vs.length}:duration=longest:normalize=0,apad=whole_dur=${film.time.total},alimiter=limit=0.95,pan=stereo|c0=c0|c1=c0[a]`)
+  fc.push(`${rec.map((_, i) => `[r${i}]`).join('')}${vs.map((_, k) => `[n${k}]`).join('')}amix=inputs=${rec.length + vs.length}:duration=longest:normalize=0,apad=whole_dur=${film.time.total},pan=stereo|c0=c0|c1=c0[sp]`)
+  const amb = writeAmbience(film, path.join(work, `amb-${_id}.wav`), ambSeed); inputs.push('-i', amb)
+  fc.push(`[sp][${vi + 1}:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0[a]`)
   if (vs.length === 1) fc[vi] = fc[vi].replace(/,asplit=1\[vs0\]$/, '[vs0]')
   await new Promise((res, rej) => { const p = spawn(ff, ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', fc.join(';'), '-map', '[a]', '-c:a', 'aac', '-b:a', '160k', '-t', String(film.time.total), file], { stdio: ['ignore', 'inherit', 'inherit'] }); p.once('close', (c) => (c ? rej(new Error('ffmpeg uzun film səsi ' + c)) : res())) })
 }
@@ -149,8 +153,8 @@ const tmp = `${out}.part.mp4`
 // Bitrate tavanı: Short faylı ≤ ~14 MB qalsın (instagramReel REEL_MAX_BYTES 15 MB; yağış / zərrə qatları sıxılmanı çətinləşdirir)
 const vmax = Math.max(900, Math.min(6000, Math.floor(14.2e6 * 8 / Math.max(1, T.total) / 1000) - 180))
 const enc = spawn(ff, ['-y', '-loglevel', 'error', ...(remux ? ['-i', out] : ['-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0']), '-i', mp3,
-  // yalnız tilavət və diktor: fon səsi, musiqi, effekt yoxdur
-  '-i', voice, '-filter_complex', `[1:a]aresample=48000,adelay=${Math.round(T.audio * 1000)}:all=1,volume=1.25,aformat=channel_layouts=mono[r];[2:a]aresample=48000,adelay=${Math.round(T.voice * 1000)}:all=1,aformat=channel_layouts=mono[n];[r][n]amix=inputs=2:duration=longest:normalize=0,apad=whole_dur=${T.total},alimiter=limit=0.95,pan=stereo|c0=c0|c1=c0[a]`,
+  // tilavət + diktor + təbiət fonu (ambience.mjs: tilavət zamanı tam 0); musiqi yoxdur
+  '-i', voice, '-i', writeAmbience(film, path.join(work, `amb-${_id}.wav`), ambSeed), '-filter_complex', `[1:a]aresample=48000,adelay=${Math.round(T.audio * 1000)}:all=1,volume=1.25,aformat=channel_layouts=mono[r];[2:a]aresample=48000,adelay=${Math.round(T.voice * 1000)}:all=1,aformat=channel_layouts=mono[n];[r][n]amix=inputs=2:duration=longest:normalize=0,apad=whole_dur=${T.total},pan=stereo|c0=c0|c1=c0[sp];[sp][3:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0[a]`,
   '-map', '0:v', '-map', '[a]', ...(remux ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', String(arg('crf', '19')), '-maxrate', vmax + 'k', '-bufsize', vmax * 2 + 'k', '-pix_fmt', 'yuv420p']), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-t', String(T.total), tmp], { stdio: ['pipe', 'inherit', 'inherit'] })
 const ended = new Promise((r) => enc.once('close', r)), t0 = Date.now()
 for (let f = 0; f < total; f += N) {

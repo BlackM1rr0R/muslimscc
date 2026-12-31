@@ -250,11 +250,11 @@ window.draw = (t, q = 0.93) => {
   F.verse.phrases.forEach((p, i) => {
     const nx = F.verse.phrases[i + 1], a = p.from - 0.12, b = nx ? nx.from - 0.12 : S.story - S.audio; if (vt < a && i > 0 || vt >= b) return
     const op = vo * (1 - ss(b - 0.14, b, vt)), ar = F.verse.words.slice(p.a, p.b + 1), ts = F.verse.times.slice(p.a, p.b + 1).map((x) => x[0]), en = p.text.split(' '), step = Math.min(0.24, (p.to - p.from) * 0.7 / en.length), tt = i ? vt : vt + 0.3 * (1 - ss(0, 0.5, vt))
-    phrase(ar, ts, p.to, tt, { y: H * (V ? 0.4 : 0.4), size: u * (V ? 150 : 158), font: 'AQ', rtl: true, lh: 1.75, op, max: W * 0.9 })
-    phrase(en, en.map((_, j) => p.from + j * step), p.to, tt, { y: H * (V ? 0.575 : 0.72), size: u * (V ? 74 : 72), op, max: W * (V ? 0.8 : 0.7) })
+    phrase(ar, ts, p.to, tt, { y: H * (V ? 0.4 : 0.4), size: u * (V ? 96 : 100), font: 'AQ', rtl: true, lh: 1.75, op, max: W * 0.9 })
+    phrase(en, en.map((_, j) => p.from + j * step), p.to, tt, { y: H * (V ? 0.575 : 0.72), size: u * (V ? 50 : 48), op, max: W * (V ? 0.8 : 0.7) })
   })
   // təfsir: diktorla sinxron, qısa hissələrlə
-  for (const c of F.tafsir.chunks) if (nar >= c.from - 0.1 && nar < c.to) phrase(c.words, c.starts, c.end, nar, { y: H * (V ? 0.7 : 0.84), size: u * (V ? 78 : 70), op: 1 - ss(c.to - 0.09, c.to, nar), max: W * (V ? 0.82 : 0.76) })
+  for (const c of F.tafsir.chunks) if (nar >= c.from - 0.1 && nar < c.to) phrase(c.words, c.starts, c.end, nar, { y: H * (V ? 0.7 : 0.84), size: u * (V ? 52 : 46), op: 1 - ss(c.to - 0.09, c.to, nar), max: W * (V ? 0.82 : 0.76) })
   if (end > 0) {
     g.fillStyle = 'rgba(6,10,22,' + 0.5 * end + ')'; g.fillRect(0, 0, W, H)
     line(F.brand, { y: H * 0.42, size: 112 * u, font: 'MS', sp: -3 * u, op: end }); line(F.url, { y: H * 0.42 + 100 * u, size: 38 * u, color: GOLD, op: end })
