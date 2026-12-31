@@ -24,8 +24,9 @@ test('dua dəstəsi: 7 dua oxunanda nəticə ekranı', async ({ page }) => {
   await expect(d.getByTestId('dd-done')).toBeVisible()
 })
 
+// Zolaq ana səhifədən kənar səhifələrdədir (ana səhifədə axındakı kart var — ramadan-round50.spec.js)
 test('bayram rejimi (?eid=fitr): zolaq, təkbir və mənbəsi', async ({ page }) => {
-  await page.goto('/?eid=fitr')
+  await page.goto('/glossary?eid=fitr')
   await settle(page)
   await expect(page.getByTestId('eid-bar')).toContainText('Bayramınız mübarək')
   expect(await page.evaluate(() => document.documentElement.classList.contains('eid-mode'))).toBe(true)
@@ -36,7 +37,7 @@ test('bayram rejimi (?eid=fitr): zolaq, təkbir və mənbəsi', async ({ page })
 })
 
 test("bayram kartı: önizləmə, palitra, «Kimdən» yalnız cihazda; Esc fokus qaytarır; bağlama düyməsi ≥ 40px", async ({ page }) => {
-  await page.goto("/?eid=adha")
+  await page.goto("/glossary?eid=adha")
   await settle(page)
   const bar = page.getByTestId("eid-bar")
   const x = bar.getByRole("button", { name: "Gizlət" })

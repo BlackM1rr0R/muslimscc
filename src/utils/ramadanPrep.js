@@ -131,31 +131,51 @@ export const lastNightOf = (range) => (range?.days === 29 ? 29 : LAST_NIGHT)
 export const TEN_NIGHTS = Array.from({ length: LAST_NIGHT - FIRST_NIGHT + 1 }, (_, i) => FIRST_NIGHT + i)
 
 /**
- * Son 10 gecənin vəziyyəti (today — 'YYYY-MM-DD', hour — yerli saat 0–23):
+ * Son 10 gecənin vəziyyəti (today — 'YYYY-MM-DD', hour — yerli saat 0–23, clock — namaz vaxtları):
  *   { phase: 'active', year, night, range }   — bu gecə (və ya keçən axşamdan davam edən gecə) son onluqdadır
  *   { phase: 'before', year, daysLeft, range } — son onluğun ilk axşamına (Ramazanın 20-si) qalan gün
  *   { phase: 'after', year, range }           — bu ilin son onluğu bitib (bayram gecəsi / günü)
+ * Gecə məğriblə başlayır, sübhlə bitir. clock = { secs, fajr, maghrib } (gecə yarısından saniyələr) verilibsə hədd
+ * dəqiqdir və 'active'də running: true — gecə davam edir / false — bu axşam məğriblə başlayacaq.
+ * clock yoxdursa (vaxt hələ yüklənməyib) — kobud NIGHT_SHIFT_H həddi, running: null.
  */
-export function lastTenStatus(today, hour = 12) {
+export function lastTenStatus(today, hour = 12, clock = null) {
+  const exact = Number.isFinite(clock?.secs) && Number.isFinite(clock.fajr) && Number.isFinite(clock.maghrib) && clock.fajr < clock.maghrib
+  const early = exact ? clock.secs < clock.fajr : hour < NIGHT_SHIFT_H   // keçən axşamdan davam edən gecə
+  const running = exact ? early || clock.secs >= clock.maghrib : null
   const st = ramadanStatus(today)
   if (!st) return null
   const { year, range } = st
   if (st.phase === 'ramadan') {
-    const night = hour < NIGHT_SHIFT_H ? st.day : st.day + 1
+    const night = early ? st.day : st.day + 1
     // 29-cu günün axşamı hesab ayı 29 gün desə də 30-cu gecə açıq qalır — hilal görünməyibsə ay 30 olur
-    if (night >= FIRST_NIGHT && night <= LAST_NIGHT) return { phase: 'active', year, night, range }
+    if (night >= FIRST_NIGHT && night <= LAST_NIGHT) return { phase: 'active', year, night, range, running }
     if (night > LAST_NIGHT) return { phase: 'after', year, range }
     return { phase: 'before', year, daysLeft: FIRST_NIGHT - night, range }
   }
   // Şəvvalın 1-i gecəyarısından sonra (hələ bayram gecəsi) — bu il bitib
   const h = hijriOfDay(today)
-  if (h && h.month === 10 && h.day === 1 && hour < NIGHT_SHIFT_H) {
+  if (h && h.month === 10 && h.day === 1 && early) {
     const r = ramadanRange(h.year)
     if (r) return { phase: 'after', year: h.year, range: r }
   }
   const ev = nightEvening(range, FIRST_NIGHT)
   const g = parseGKey(today), e = parseGKey(ev)
   return g && e ? { phase: 'before', year, daysLeft: gDiffDays(g, e), range } : null
+}
+
+/** 'DD-MM-YYYY' (usePrayerTimes) → 'YYYY-MM-DD' */
+export const isoOfKey = (k) => { const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(k || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : null }
+
+/**
+ * Sübhə qalan saniyələr (gecə davam edəndə). secs — indi, fajr — bugünkü, next — sabahkı sübh
+ * (yüklənməyibsə bugünkü götürülür); rolled — gecə yarısı keçib, vaxtlar hələ dünənkidir.
+ */
+export function secsToFajr(secs, fajr, next = null, rolled = false) {
+  if (!Number.isFinite(secs) || !Number.isFinite(fajr)) return null
+  const n = Number.isFinite(next) ? next : fajr
+  if (rolled) return Math.max(0, n - secs)
+  return secs < fajr ? fajr - secs : 86400 - secs + n
 }
 
 // ── Yaddaş ──

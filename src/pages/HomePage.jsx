@@ -23,6 +23,8 @@ import usePrayerTimes, { PRAYER_NAMES } from '../hooks/usePrayerTimes'
 import DailyReadSkeleton from '../components/home/DailyReadSkeleton'
 import Icon from '../components/Icon'
 import { pathFor, parsePath, uiLang } from '../seo/routes'
+// Bayram günləri (utils/eid): hero-dan sonra bayram kartı — daimi bölmə deyil
+import { eidToday } from '../utils/eid'
 import { preloadDailyPools } from '../utils/dailyPoolsStore'
 import CityPicker from '../components/CityPicker'
 import HeroGreeting from '../components/home/HeroGreeting'
@@ -122,6 +124,7 @@ const HomeCollections = lazy(() => import('../components/home/HomeCollections').
 // «Səma saatı» (2026-11-29): hero-nun arxasında bu günün günəş qövsü (PrayerSky) — Nur xatəminin yerinə; boş vaxtda
 const HeroSkyClock = lazy(lazyWhenIdle(() => import('../components/home/HeroSkyClock').catch(() => ({ default: () => null }))))
 const HomeSunRail = lazy(lazyWhenIdle(() => import('../components/home/HomeSunRail').catch(() => ({ default: () => null }))))
+const EidHome = lazy(() => import('../components/eid/EidHome'))
 const isFridayLocal = () => { try { return new Date().getDay() === 5 || new URLSearchParams(window.location.search).has('jumuah') } catch { return false } }
 // .hp-now-in hündürlüyü CSS-də sabitdir — yer tutucu ilə kart eyni yeri tutur (CLS yoxdur)
 function NowFallback() {
@@ -450,6 +453,7 @@ export default function HomePage({ setPage }) {
   const L = obj => obj[lk] || obj.en || obj.az || ''
 
   const heroRef = useRef(null)
+  const [eid] = useState(() => eidToday())
   // Statik ilk ekrandan keçid: hero animasiyaları statik blokun başladığı yerdən davam edir (yuxarıda)
   // PERFORMANS (2026-11-25): getAnimations() bütün sənədin stilini (konteyner sorğuları üçün layout-u da)
   // DƏRHAL hesablatdırır. Commit-in içində (useLayoutEffect) bu, React-in qoşulmasını CPU ×4-də ~240 ms
@@ -713,6 +717,13 @@ export default function HomePage({ setPage }) {
       <Suspense fallback={null}>
         <WeatherDua />
       </Suspense>
+
+      {/* ═══ BAYRAM — yalnız bayram günləri: sünnələr, bayram namazı dərsi, təkbir və kart ═══ */}
+      {eid && (
+        <Suspense fallback={null}>
+          <EidHome eid={eid} />
+        </Suspense>
+      )}
 
       {/* ═══ CÜMƏ — yalnız cümə günü: geri sayım, Kəhf, salavat ═══ */}
       {isFridayLocal() && (

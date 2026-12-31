@@ -221,6 +221,8 @@ html[lang="ar"] .rp-table thead th { letter-spacing: 0; text-transform: none; }
   text-decoration: none;
 }
 .rp-guide-link > span { flex: 1; min-width: 0; }
+.rp-tool { width: 100%; font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.rp-tool small { display: block; font-weight: 400; font-size: var(--step--1); color: var(--text-secondary); }
 .rp-guide-link__icon { color: var(--brand); flex-shrink: 0; }
 .rp-guide-link .ui-link__arrow { color: var(--brand); flex-shrink: 0; transition: transform var(--dur-2) var(--ease-out); }
 @media (hover: hover) {

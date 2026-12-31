@@ -241,6 +241,7 @@ html[lang="ar"] .rc-title { letter-spacing: 0; }
 .rc-qadr__src { white-space: nowrap; opacity: .8; }
 .rc-qadr__odd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px !important; font-size: .85rem; }
 .rc-qadr__odd b { display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.rc-qadr__link { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; color: inherit; font-weight: 600; text-underline-offset: 3px; }
 .rc-qadr__rain { position: absolute; inset: 0; pointer-events: none; }
 .rc-qadr__rain i {
   position: absolute; top: -20px; width: 1.5px; height: 46px; border-radius: 2px; opacity: 0;

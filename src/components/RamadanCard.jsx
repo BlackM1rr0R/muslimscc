@@ -17,7 +17,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLang } from '../contexts/LangContext'
 import usePrayerTimes from '../hooks/usePrayerTimes'
+import { useNavigate } from 'react-router-dom'
 import Icon from './Icon'
+import { isPlainClick } from './PageLink'
+import { pathFor } from '../seo/routes'
+import { navLabel } from '../data/navigation'
 import {
   parseRamadanMode, ramadanPhase, ramadanYearFor, loadRamadanCalendar, readCalendarCache,
   nextFastEvent, formatCountdown, fastProgress, ramadanDayLabel, daysUntilLabel,
@@ -206,6 +210,8 @@ const QADR = {
   odd: { az: 'Tək gecələr', en: 'Odd nights', ru: 'Нечётные ночи', ar: 'الليالي الوترية', tr: 'Tek geceler' },
 }
 function QadrStrip({ lang }) {
+  const navigate = useNavigate()
+  const href = pathFor('lastten', lang)
   return (
     <div className="rc-qadr" data-testid="ramadan-qadr">
       <span className="rc-qadr__rain" aria-hidden="true"><i /><i /><i /><i /><i /></span>
@@ -213,6 +219,10 @@ function QadrStrip({ lang }) {
       <p className="rc-qadr__ar" lang="ar" dir="rtl">{QADR.ar}</p>
       {lang !== 'ar' && <p className="rc-qadr__tr">{pickUi(QADR.text, lang, 'en')} <span className="rc-qadr__src">— {localizeSource('Buxari 2017', lang)}</span></p>}
       <p className="rc-qadr__odd"><span>{pickUi(QADR.odd, lang, 'en')}:</span> {[21, 23, 25, 27, 29].map(n => <b key={n} className="ui-num">{n}</b>)}</p>
+      {/* Gecə-gecə siyahı və sübhə geri sayım — /last-ten-nights */}
+      <a className="rc-qadr__link" href={href} onClick={(e) => { if (!isPlainClick(e)) return; e.preventDefault(); navigate(href); window.scrollTo(0, 0) }} data-testid="ramadan-lastten">
+        {navLabel('lastten', lang)} <Icon name="arrow" size={16} className="ui-flip-rtl" />
+      </a>
     </div>
   )
 }
