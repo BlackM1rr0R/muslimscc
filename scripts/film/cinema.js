@@ -183,7 +183,7 @@ void main(){ vec3 v=vP-uCam; float d=length(v); vec3 rd=v/d; vec2 p=vP.xz; float
   vec3 c=mix(body,refl,F);
   float s=max(dot(R,uSun),0.); float tw=texture2D(uN,p*.33+vec2(t*.021,-t*.027)).g*texture2D(uN,p*.71-vec2(t*.04,t*.02)).g; // günəş yolu: qığılcımlar
   c+=uSunC*(pow(s,160.)*1.4+pow(s,26.)*.04+pow(s,60.)*smoothstep(.27,.42,tw)*2.6*f)*uHalo;
-  if(uFoam>0.){ float fo=smoothstep(.42,.75,vH+texture2D(uN,p*.12+t*.01).g*.55)*smoothstep(.45,.7,texture2D(uN,p*.5+t*.02).g); c=mix(c,(uAmb+uSunC*.45)*.8,fo*uFoam*f); }
+  if(uFoam>0.){ float fo=smoothstep(.42,.75,vH+texture2D(uN,p*.12+t*.01).g*.55); float la=1.-abs(texture2D(uN,p*.55+vec2(t*.02,0.)).g-.5)*2.,lb=1.-abs(texture2D(uN,p*1.7-vec2(0.,t*.03)).g-.5)*2.; fo*=smoothstep(.80,.97,la)*(.35+.65*smoothstep(.72,.95,lb))*smoothstep(90.,12.,length(p-uCam.xz)); c=mix(c,(uAmb+uSunC*.45)*.8,fo*uFoam*f); }
   gl_FragColor=vec4(haze(c,vP),0.); }`
 const GRASS_V = `${COMMON.replace('precision highp float;', '')}
 attribute vec4 aO,aA; varying vec3 vP; varying float vK,vT,vC; void main(){ float k=position.y; float w=texture2D(uN,aO.xz*.02+vec2(uT*.035,uT*.012)).g-.5; float w2=sin(uT*2.1+aA.w*6.28+aO.x*.7)*.06;
@@ -279,6 +279,8 @@ export function createCinema(THREE, renderer, { W, H, seed = 1, scale = 0.65 }) 
    * yaxında qarşını kəsən yamac yox, uzaqda üfüqdən yuxarı silsilə var (score).
    */
   function build(d, sd) {
+    // ot / ağac sahəsinin yarımbucağı: 16:9 kadrda kənarlar boş qalmasın deyə görüş bucağına qədər açılır (9:16 dəyişmir)
+    const HALF = d.half ?? Math.max(0.5, W > H ? Math.atan(Math.tan(Math.max(...(d.fov || [50, 46])) * Math.PI / 360) * W / H) + 0.1 : 0)
     const sc = new THREE.Scene(), r = rng(sd * 7 + 3), sunDir = (el, az) => new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el))
     const s = { d, sc, water: null, stars: null, grd: () => 0, ox: 0, oz: 0 }
     const M = [d.mood[0], d.mood[1] || d.mood[0]].map((m) => MOODS[m]), az = (d.az ?? 0.18) * (r() > 0.5 ? 1 : -1) + (r() - 0.5) * 0.08
@@ -328,7 +330,7 @@ export function createCinema(THREE, renderer, { W, H, seed = 1, scale = 0.65 }) 
     }
     if (d.grass) {
       const blade = (seg) => { const vp = [], ix = []; for (let i = 0; i <= seg; i++) { vp.push(-0.5, i / seg, 0, 0.5, i / seg, 0) } for (let i = 0; i < seg; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 2, a + 1, a + 3) } const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3)); bg.setIndex(ix); return bg }, G = GROUND[d.ground]
-      const spot = (pw, R1) => { const a = (r() * 2 - 1) * (d.half ?? 0.5), R = 0.8 + Math.pow(r(), pw) * R1, x = Math.sin(a) * R, z = -Math.cos(a) * R; const y = s.grd(x, z); return y < (d.water ?? -1e9) + 0.25 ? null : [x, y, z, R] }
+      const spot = (pw, R1) => { const a = (r() * 2 - 1) * HALF, R = 0.8 + Math.pow(r(), pw) * R1, x = Math.sin(a) * R, z = -Math.cos(a) * R; const y = s.grd(x, z); return y < (d.water ?? -1e9) + 0.25 ? null : [x, y, z, R] }
       const fill = () => { const p = spot(0.9, 46); if (!p) return null; const cl = 0.55 + 0.75 * (0.5 + 0.5 * field(d.land, seed + (d.fieldSeed || 0)).noise(p[0] * 0.4, p[2] * 0.4)); return { R: p[3], aO: [p[0], p[1] - 0.03, p[2], (0.26 + r() * 0.42) * cl * (d.grassH ?? 1)], aA: [r() * 6.28, (0.015 + r() * 0.015) * (1 + p[3] * 0.11), 0.25 + r() * 0.5, r()] } }, gm = mat(GRASS_V, GRASS_F, { uG1: { value: new THREE.Vector3(...G.g1) }, uG2: { value: new THREE.Vector3(...G.g2) } }, { side: THREE.DoubleSide })
       // uzaq ot sadə həndəsə ilə (4 → 2 → 1 bölmə): görünüş eynidir, CPU-da xeyli ucuzdur
       const all = Array.from({ length: d.grass }, fill).filter(Boolean)
@@ -337,7 +339,7 @@ export function createCinema(THREE, renderer, { W, H, seed = 1, scale = 0.65 }) 
     }
     if (d.trees) {
       TREES ||= treeTex(); const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0); const nz = field(d.land, seed + (d.fieldSeed || 0)).noise, list = []
-      for (let i = 0; i < d.trees * 6 && list.length < d.trees; i++) { const a = (r() * 2 - 1) * (d.half ?? 0.5), R = (d.treeR?.[0] ?? 26) + Math.pow(r(), 0.75) * (d.treeR?.[1] ?? 170), x = Math.sin(a) * R, z = -Math.cos(a) * R, y = s.grd(x, z); if (y < (d.water ?? -1e9) + 0.5 || nz(x * 0.035 + 9, z * 0.035) < 0.02 || (R < 60 && Math.abs(a) < 0.12)) continue; list.push([x, y - 0.25, z, (5.5 + r() * 5), r()]) }
+      for (let i = 0; i < d.trees * 6 && list.length < d.trees; i++) { const a = (r() * 2 - 1) * HALF, R = (d.treeR?.[0] ?? 26) + Math.pow(r(), 0.75) * (d.treeR?.[1] ?? 170), x = Math.sin(a) * R, z = -Math.cos(a) * R, y = s.grd(x, z); if (y < (d.water ?? -1e9) + 0.5 || nz(x * 0.035 + 9, z * 0.035) < 0.02 || (R < 60 && Math.abs(a) < 0.12)) continue; list.push([x, y - 0.25, z, (5.5 + r() * 5), r()]) }
       list.sort((p, q) => Math.hypot(p[0], p[2]) - Math.hypot(q[0], q[2])); inst(g, list.length, (i) => ({ aO: list[i].slice(0, 4), aA: [1, list[i][4]] }), mat(TREE_V, TREE_F, { uTree: { value: TREES } }, { side: THREE.DoubleSide }), [['aO', 4], ['aA', 2]])
     }
     if (M.some((m) => m.stars > 0)) {
@@ -370,7 +372,7 @@ export function createCinema(THREE, renderer, { W, H, seed = 1, scale = 0.65 }) 
   const mvp = new THREE.Matrix4()
   function scene(s, k, t, i) {
     const d = s.d, [A, B] = s.M, q = ss(0, 1, k), p = s.path(k)
-    for (const [u, key] of [['uZen', 'zen'], ['uHor', 'hor'], ['uGlow', 'glow'], ['uSunC', 'sun'], ['uAmb', 'amb'], ['uCL', 'cl'], ['uCD', 'cd']]) U[u].value.set(...A[key].map((x, j) => lerp(x, B[key][j], q) * (key === 'sun' || key === 'amb' ? 1 : tint[j])))
+    for (const [u, key] of [['uZen', 'zen'], ['uHor', 'hor'], ['uGlow', 'glow'], ['uSunC', 'sun'], ['uAmb', 'amb'], ['uCL', 'cl'], ['uCD', 'cd']]) U[u].value.set(...A[key].map((x, j) => lerp(x, B[key][j], q) * (key === 'sun' || key === 'amb' ? 1 : (d.tint || tint)[j])))
     for (const [u, key, df] of [['uHalo', 'halo', 1], ['uCover', 'cover', 0], ['uStars', 'stars', 0]]) U[u].value = lerp(d[key] ?? A[key] ?? df, d[key] ?? B[key] ?? df, q)
     U.uFogD.value = d.fog ?? 0.0032; U.uFogTop.value = (d.fogTop ?? 0) + (d.fogRise ?? 0) * q; U.uFogLow.value = d.fogLow ?? 0; U.uCloudS.value = d.cloudS ?? 1; U.uWind.value = d.wind ?? 1; U.uT.value = t + (d.t0 ?? 0)
     U.uSun.value.copy(s.sunDir(lerp(d.el[0], d.el[1], q), s.az))
@@ -404,7 +406,7 @@ export function createCinema(THREE, renderer, { W, H, seed = 1, scale = 0.65 }) 
       float mn=min(lm,min(min(ln,lo),min(lp,lq))),mx=max(lm,max(max(ln,lo),max(lp,lq)));vec3 z=m;if(mx-mn>.035){vec2 d=vec2((lp+lq)-(ln+lo),(ln+lp)-(lo+lq));float rd=max((ln+lo+lp+lq)*.03,.008);d=clamp(d/(min(abs(d.x),abs(d.y))+rd),-7.,7.)*px;
       vec3 A=.5*(S(vUv-d*.1667)+S(vUv+d*.1667));vec3 B=A*.5+.25*(S(vUv-d*.5)+S(vUv+d*.5));float lb=dot(B,L);z=(lb<mn||lb>mx)?A:B;}return z/max(1.-max(z.r,max(z.g,z.b)),.05);}
     vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-    void main(){vec3 c=aa();c+=texture2D(b,vUv).rgb*.32+texture2D(r,vUv).rgb*rc*rk;float y=(1.-vUv.y)*16.;int yi=int(clamp(floor(y),0.,15.));float w=mix(sh[yi],sh[yi+1],clamp(y-float(yi),0.,1.))*sk;float mc=max(c.r,max(c.g,c.b)),lm=mix(40.,1.15,min(w*2.2,1.));c*=min(1.,lm/max(mc,1e-3));vec2 q=vUv-.5;c*=(1.-w)*(1.-w*.55)*e*(1.-dot(q,q)*.75);c=aces(c*.82);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.13);c=mix(c,c*c*(3.-2.*c),.28);
+    void main(){vec3 c=aa();c+=texture2D(b,vUv).rgb*.32+texture2D(r,vUv).rgb*rc*rk;float y=(1.-vUv.y)*16.;int yi=int(clamp(floor(y),0.,15.));float w=mix(sh[yi],sh[yi+1],clamp(y-float(yi),0.,1.))*sk;float mc=max(c.r,max(c.g,c.b)),lm=40.*pow(.02875,min(w*2.2,1.)),rm=mc/lm;c*=pow(1.+rm*rm,-.43);vec2 q=vUv-.5;c*=(1.-w)*(1.-w*.55)*e*(1.-dot(q,q)*.75);c=aces(c*.82);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.13);c=mix(c,c*c*(3.-2.*c),.28);
     c=pow(max(c,0.),vec3(1./2.2));c*=1.-w*.42;c+=(fract(sin(dot(gl_FragCoord.xy+tt,vec2(12.9898,78.233)))*43758.5453)-.5)*.014;gl_FragColor=vec4(c,1.);}`, { a: null, b: b1.texture, r: loC.texture, e: 1, rk: 0.5, tt: 0, px: new THREE.Vector2(1 / w, 1 / h), rc: new THREE.Vector3(1, 1, 1), sh: new Float32Array(17), sk: 1 })
   const post = (src, L) => {
     const on = L.front && L.rays > 0.01 && L.sx > -0.6 && L.sx < 1.6 && L.sy > -0.3 && L.sy < 1.5
@@ -415,6 +417,8 @@ export function createCinema(THREE, renderer, { W, H, seed = 1, scale = 0.65 }) 
   }
   return {
     build,
+    /** Planın həndəsəsini yaddaşdan sil (uzun film: 25+ plan). Şeyderlər / teksturalar ortaqdır, qalır. */
+    free(s) { s.sc.traverse((o) => o.geometry?.dispose?.()) },
     /** Mətn arxasının tündləşməsi: ekran hündürlüyü boyunca 17 nöqtə (0…1) — son emalda "multiply", rəng çaları qalır */
     shade: outM.uniforms.sh.value,
     /** a, b — { s, k }; m — keçid payı 0…1 (b yoxdursa yalnız a) */
@@ -496,5 +500,18 @@ export const SHOTS = {
     { land: 'alps', mood: ['milky', 'night'], el: [0.45, 0.45], az: 1.2, up: 3, water: 2.0, lake: [40, 70, -55], rise: 12, rough: 0.012, path: [[1.5, 2.4, 3], [-1.5, 3, -5]], pitch: [0.06, 0.09], fog: 0.0036, farEl: 0.15, nearMax: 0.02, fieldSeed: 2, body: [0.006, 0.012, 0.022] },
     { land: 'alps', mood: ['milky', 'milky'], el: [0.5, 0.5], az: 1.3, up: 24, path: [[0, 22, 4], [0, 27, -5]], pitch: [0.42, 0.16], fog: 0.0034, farEl: 0.03, nearMax: -0.25, fogTop: 12, fogLow: 0.1, fieldSeed: 3 },
     { land: 'dunes', mood: ['night', 'firstlight'], el: [-0.10, -0.04], lit: 0.12, az: 0.2, up: 6, path: [[-2, 6, 3], [2, 8, -5]], pitch: [0.10, 0.06], fog: 0.0036, farEl: 0.03, nearMax: -0.12, cover: 0.2 },
+  ],
+}
+// ── Uzun film (16:9) üçün əlavə planlar: bir mövzu bir filmdə 3 dəfə gələ bilər (məs. dəniz) — eyni kadr təkrarlanmasın ──
+export const MORE = {
+  sea: [
+    { mood: ['storm', 'storm'], el: [0.34, 0.36], az: 0.4, up: 3, water: 0, swell: 1.9, rough: 0.24, foam: 0.45, path: [[-2, 2.8, 3], [2, 3.4, -7]], pitch: [-0.06, -0.08], fog: 0.0026, cover: 0.62, body: [0.014, 0.045, 0.055], t0: 160 },
+    { mood: ['morning', 'day'], el: [0.38, 0.42], az: 0.7, up: 5, water: 0, swell: 1.1, rough: 0.16, foam: 0.25, path: [[3, 4.6, 3], [-3, 6, -8]], pitch: [-0.10, -0.06], fog: 0.0012, cover: 0.46, body: [0.010, 0.075, 0.105], t0: 200 },
+    { mood: ['milky', 'milky'], el: [0.5, 0.5], az: 1.1, up: 3, water: 0, swell: 0.5, rough: 0.05, path: [[-1, 2.6, 3], [1, 3.4, -6]], pitch: [0.14, 0.20], fog: 0.0011, body: [0.006, 0.012, 0.024], t0: 240 },
+    { mood: ['storm', 'clearing'], el: [0.22, 0.18], az: 0.3, up: 2, water: 0, swell: 1.5, rough: 0.2, foam: 0.35, path: [[1, 2, 2], [-1, 2.6, -8]], pitch: [-0.04, -0.02], fog: 0.002, cover: 0.58, body: [0.012, 0.055, 0.07], t0: 280 },
+  ],
+  water: [
+    { land: 'alps', mood: ['firstlight', 'sunrise'], el: [-0.01, 0.07], lit: 0.1, az: 0.2, up: 4, water: 2.4, lake: [38, 80, -66], rise: 14, rough: 0.02, path: [[-2, 3, 3], [2, 4.4, -5]], pitch: [0.0, 0.02], fog: 0.005, farEl: 0.14, nearMax: 0.0, fogTop: 6, fogLow: 0.05, fieldSeed: 2 },
+    { land: 'hills', ground: 'green', mood: ['clearing', 'golden'], el: [0.24, 0.2], az: 0.6, up: 6, path: [[-3, 6, 4], [3, 8, -5]], pitch: [-0.06, -0.09], fog: 0.0055, grass: 16000, flowers: 500, trees: 380, treeR: [30, 170], water: 2, lake: [28, 50, -52], rough: 0.03, body: [0.03, 0.07, 0.06], rise: 28, farEl: 0.1, nearMax: -0.08, fogTop: 5, fogLow: 0.02, fieldSeed: 3 },
   ],
 }

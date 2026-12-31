@@ -104,7 +104,7 @@ async function longAudio(file) {
 if (LONG && arg('audio-only')) { await longAudio(out); console.log(`✓ səs ${out} — ${film.time.total.toFixed(1)} s`); process.exit() }
 
 // Səhnə faylı filmə görə dəyişir: Badr → film.js, universal ayə → ayah-scene.js (film.scene)
-const files = { '/': 'film.html', '/film.js': film.scene || 'film.js', '/text.js': 'long-text.js', '/themes3d.js': 'themes3d.js', '/cinema.js': 'cinema.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
+const files = { '/': 'film.html', '/film.js': film.scene || 'film.js', '/text.js': 'long-text.js', '/cinema.js': 'cinema.js' }, type = { '.js': 'text/javascript', '.png': 'image/png', '.html': 'text/html' }
 // node_modules worktree-də olmaya bilər: yuxarı qovluqlarda three/-i axtar (Badr də daxil hər film üçün)
 const nmRoot = (() => { let d = ROOT; for (let i = 0; i < 6; i++) { if (fs.existsSync(path.join(d, 'node_modules', 'three'))) return d; const up = path.dirname(d); if (up === d) break; d = up } return ROOT })()
 const srv = http.createServer((q, r) => {
