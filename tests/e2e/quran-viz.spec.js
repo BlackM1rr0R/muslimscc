@@ -36,6 +36,13 @@ test('kart açılır, infoqrafika görünür, gecə səması divar kağızı yü
 })
 
 test('surədə adı keçən yer xəritədə açılır; adı keçməyən surədə blok yoxdur', async ({ page }) => {
+  // Fikstür həmişə 1-ci surəni qaytarır — burada istənilən surənin öz nömrəsi lazımdır
+  await page.route(/api\.alquran\.cloud\/v1\/surah\/\d+\/editions\//, route => {
+    const [, n, eds] = route.request().url().match(/surah\/(\d+)\/editions\/([^?]+)/)
+    const ayahs = Array.from({ length: 4 }, (_, i) => ({ number: i + 1, numberInSurah: i + 1, text: `[test ayə ${i + 1}]`, juz: 1, page: 1 }))
+    return route.fulfill({ json: { code: 200, status: 'OK', data: decodeURIComponent(eds).split(',').map(e => ({ number: Number(n), name: 'سورة', englishName: `Surah ${n}`,
+      englishNameTranslation: 'Test', numberOfAyahs: 4, revelationType: 'Medinan', ayahs, edition: { identifier: e, language: e.split('.')[0], type: e.startsWith('ar.') ? 'quran' : 'translation', format: 'text' } })) } })
+  })
   await page.goto('/quran/3')
   await settle(page)
   const box = page.getByTestId('surah-places')
