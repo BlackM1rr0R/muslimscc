@@ -418,6 +418,8 @@ const AdhanWave = lazy(() => import('../components/prayer/AdhanWave'))
 const YearPrayerChart = lazy(() => import('../components/prayer/YearPrayerChart'))
 const MashrabiyaLight = lazy(() => import('../components/MashrabiyaLight'))
 const FlightPrayer = lazy(() => import('../components/FlightPrayer'))
+// «Yaxınlarım harada» — uzaqdakı yaxınların şəhərində saat və namaz (yalnız bu cihaz)
+const LovedPlaces = lazy(() => import('../components/prayer/LovedPlaces'))
 // P4: avtomobil səfərində namaz vaxtları (eyni hesab; yol — düz xətt, orta sürət)
 const RoadTripPrayer = lazy(() => import('../components/prayer/RoadTripPrayer'))
 const AsrShadow = lazy(() => import('../components/prayer/AsrShadow'))
@@ -919,6 +921,17 @@ export default function PrayerPage({ setPage }) {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Yaxınların şəhərində saat və namaz (components/prayer/LovedPlaces) */}
+      <section className="ui-section ui-section--tight">
+        <div className="ui-container">
+          <DeferRender height="180px" idle={false} rootMargin="400px 0px">
+            <Suspense fallback={<div className="ui-card" style={{ minHeight: 180 }} />}>
+              <LovedPlaces lang={lang} />
+            </Suspense>
+          </DeferRender>
         </div>
       </section>
 

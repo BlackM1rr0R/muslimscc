@@ -107,8 +107,9 @@ function azanActionData(lang, prayer, dateKey) {
   return { kind: 'azan', prayer, date: dateKey, actPrayed: c.prayed, actSnooze: a.snooze, doneTitle: c.done, snoozedTitle: a.snoozed }
 }
 
-/** "10 dəq sonra" xatırlatması — tək düymə ("Qıldım"); təkrar "sonra" yoxdur (sonsuz dövr olmasın) */
-function buildSnoozeMessage(lang, prayer, dateKey, icons = {}) {
+/** "10 dəq sonra" xatırlatması — tək düymə ("Qıldım"); təkrar "sonra" yoxdur (sonsuz dövr olmasın).
+ *  ttlSec — namazın vaxtı bitənə qədər (server/pushSnooze.js): gec çatan push vaxtı çıxmış namazı xatırlatmasın */
+function buildSnoozeMessage(lang, prayer, dateKey, icons = {}, ttlSec = 1200) {
   if (!PRAYER_KEYS.includes(prayer) || !/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ''))) return null
   const L = LANGS.includes(lang) ? lang : 'az'
   const c = checkinTexts(L, prayer)
@@ -119,7 +120,7 @@ function buildSnoozeMessage(lang, prayer, dateKey, icons = {}) {
   return {
     notification: { title: a.remind(name), body: a.remindBody },
     data: { kind: 'azan-remind', tag, url, prayer, date: dateKey, actPrayed: c.prayed, doneTitle: c.done },
-    webpush: { headers: { Urgency: 'high', TTL: '1200' }, notification: { ...icons, tag }, link: url },
+    webpush: { headers: { Urgency: 'high', TTL: String(ttlSec) }, notification: { ...icons, tag }, link: url },
   }
 }
 

@@ -469,7 +469,8 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close()
   const nd = e.notification.data || {}
   if (isCheckinTag(e.notification.tag) && e.action === 'later') return
-  // Azan → "10 dəq sonra": server 10 dəqiqə sonra bir push göndərir (yaddaşda növbə, server/push.js)
+  // Azan → "10 dəq sonra": server 10 dəqiqə sonra bir push göndərir (bazada növbə, server/pushSnooze.js).
+  // auth — abunəliyin bu brauzerdəki sirri: server yalnız sahibinin sorğusunu qəbul edir
   if (e.action === 'snooze' && nd.kind === 'azan') {
     e.waitUntil((async () => {
       let ok = false
@@ -479,12 +480,12 @@ self.addEventListener('notificationclick', (e) => {
           const r = await fetch('/api/push/snooze', {
             method: 'POST', credentials: 'omit',
             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
-            body: JSON.stringify({ endpoint: sub.endpoint, prayer: nd.prayer, date: nd.date }),
+            body: JSON.stringify({ endpoint: sub.endpoint, auth: (sub.toJSON().keys || {}).auth, prayer: nd.prayer, date: nd.date }),
           })
           ok = r.ok
         }
       } catch (_) { ok = false }
-      // Alınmadı (oflayn, abunəlik yoxdur) — səhifəni aç ki, istifadəçi özü baxsın
+      // Alınmadı (oflayn, abunəlik yoxdur, namazın vaxtı bitir) — səhifəni aç ki, istifadəçi özü baxsın
       if (!ok) return clients.openWindow(nd.url || '/prayer')
       if (nd.snoozedTitle) await quietConfirm(`snoozed-${nd.prayer}`, nd.snoozedTitle, nd.url)
     })())

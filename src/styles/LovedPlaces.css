@@ -1,0 +1,28 @@
+/* «Yaxınlarım harada» (components/prayer/LovedPlaces.jsx) — /prayer */
+.lvp { display: grid; gap: var(--space-4); min-width: 0; }
+.lvp__head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.lvp__head .ui-icon-tile { flex: none; }
+.lvp__title { margin: 0 0 4px; color: var(--text-strong); font-size: var(--step-1); font-weight: 600; line-height: 1.3; }
+.lvp__lead { margin: 0; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.55; max-width: 62ch; }
+
+.lvp__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-3); }
+.lvp__item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; gap: 2px 10px; min-width: 0;
+  padding: 12px; padding-inline-end: 6px; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.lvp__who { display: grid; min-width: 0; }
+.lvp__name { color: var(--text-strong); font-size: var(--step-0); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.lvp__city { color: var(--text-secondary); font-size: var(--step--1); line-height: 1.4; overflow-wrap: anywhere; }
+.lvp__clock { display: grid; justify-items: end; }
+.lvp__time { color: var(--text-strong); font-size: var(--step-2); font-weight: 600; line-height: 1.15; }
+.lvp__date { color: var(--text-secondary); font-size: var(--step--1); line-height: 1.4; }
+.lvp__del { margin-top: -6px; }
+.lvp__pray { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 6px 0 0; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.5; }
+.lvp__pray b { color: var(--text-strong); font-weight: 600; }
+
+.lvp__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: start; }
+.lvp__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.lvp__add { justify-self: start; }
+.lvp__msg { margin: 0; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.5; }
+/* boş canlı bölgə yer tutmasın, amma DOM-da qalsın */
+.lvp__msg:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 560px) { .lvp__form { grid-template-columns: minmax(0, 1fr); } }
+@media (pointer: coarse) { .lvp__del { width: 44px; height: 44px; } }
