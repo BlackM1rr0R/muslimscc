@@ -29,6 +29,14 @@ export function pickVideos(list, { eventId, surah } = {}) {
   return [newest('short'), newest('long')].filter(Boolean)
 }
 
+export const FILM_TOPICS = ['seerah', 'prophets', 'themes', 'ayah']
+/** Filmin mövzusu: siyər hadisəsinə bağlı → seerah; başqa animasiyalı xəritə → prophets; uzun toplu → themes; qalan → ayah */
+export function filmTopic(v) {
+  if (v.eventId) return 'seerah'
+  if (/\bAnimated\b/i.test(v.title)) return 'prophets'
+  return v.kind === 'long' ? 'themes' : 'ayah'
+}
+
 /** VideoObject — yalnız göstərilən video üçün, yalnız bildiyimiz dəyərlərlə; məcburi sahə (ad, şəkil, tarix) yoxdursa null. */
 export function videoJsonLd(v, { thumbnail, embed }) {
   if (!v || !v.title || !thumbnail || !/^20\d\d-\d\d-\d\d$/.test(String(v.day))) return null

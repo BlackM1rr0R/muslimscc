@@ -80,3 +80,16 @@ test('video yoxdursa və ya siyahı gəlmirsə — heç nə göstərilmir', asyn
   await expect(page.locator('#ev-badr')).toContainText('Muslim 1763')
   await expect(page.getByTestId('site-video')).toHaveCount(0)
 })
+
+test('/videos: öz filmlərimiz mövzuya görə; kitabxana boşdursa "video yoxdur" yazılmır', async ({ page }) => {
+  await mock(page)
+  await page.route(/\/api\/content\/videos/, (r) => r.fulfill({ json: { items: [] } }))
+  await page.goto('/en/videos')
+  const box = page.getByTestId('our-films')
+  await expect(box.locator('.sv__item')).toHaveCount(3)
+  await expect(page.locator('.vp-empty')).toHaveCount(0)
+  await box.getByRole('button', { name: 'Seerah maps' }).click()
+  await expect(box.locator('.sv__item')).toHaveCount(2)
+  await expect(box.getByRole('button', { name: 'Prophets and history' })).toHaveCount(0)
+  expect(await noOverflow(page)).toBe(true)
+})
