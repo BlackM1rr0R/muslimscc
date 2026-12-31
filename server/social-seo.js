@@ -79,4 +79,15 @@ function caption(meta, origin, net) {
   return null
 }
 
-module.exports = { caption, hashtags, hookLine, ctaLines, CURATED, EVENT_TAG, BANNED, LIMITS, IG_MAX, TT_MAX }
+/**
+ * Qısa variant (Telegram caption-u ≤ 1024, Threads mətni ≤ 500 — server/socialMirror.js): ayə / təfsir MƏTNİ yoxdur (videodadır),
+ * yalnız açar sözlü sətir, mənbələr, keçid, heşteqlər. → string | null
+ */
+function shortCaption(meta, origin, net = 'instagram') {
+  if (!CURATED[net] || !meta || meta.kind === 'long') return null
+  const c = SEO.classify(meta)
+  if (!c || (c.type !== 'map' && c.type !== 'ayah')) return null
+  return [hookLine(c), 'Recitation: Mishary Rashid Alafasy\nNarration: synthetic voice', ctaLines(c, origin), hashtags(c, net).join(' ')].join('\n\n')
+}
+
+module.exports = { caption, shortCaption, hashtags, hookLine, ctaLines, CURATED, EVENT_TAG, BANNED, LIMITS, IG_MAX, TT_MAX }

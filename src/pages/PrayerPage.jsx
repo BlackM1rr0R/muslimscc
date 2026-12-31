@@ -414,6 +414,8 @@ const TelegramBotCard = lazy(() => import('../components/prayer/TelegramBotCard'
 const HomeScreenWidget = lazy(() => import('../components/prayer/HomeScreenWidget'))
 const LandscapeBoard = lazy(() => import('../components/prayer/LandscapeBoard'))
 const PrayerWallpaper = lazy(() => import('../components/prayer/PrayerWallpaper'))
+// Məscid lövhəsi üçün QR plakat (A4 / A3) — şəhərin namaz vaxtlarına aparır
+const MosquePoster = lazy(() => import('../components/prayer/MosquePoster'))
 const AdhanWave = lazy(() => import('../components/prayer/AdhanWave'))
 const YearPrayerChart = lazy(() => import('../components/prayer/YearPrayerChart'))
 const MashrabiyaLight = lazy(() => import('../components/MashrabiyaLight'))
@@ -1030,6 +1032,7 @@ export default function PrayerPage({ setPage }) {
             {/* v5.8: kilid ekranı üçün divar kağızı */}
             <PrayerWallpaper city={cityName} hijri={hijri ? hijriLine(hijri, lang) : ''} today={dayTimes} names={dayNames}
               month={isCurMonth ? month.days : null} monthLabel={monthLabel} lang={lang} />
+            <MosquePoster location={pt.location} />
             </Suspense>
           </div>
         </section>

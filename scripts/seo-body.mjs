@@ -68,6 +68,8 @@ import { QH_SCENES, QH_CITIES, parseQhSource, bukhariLinks } from '../src/data/q
 import { QH_T } from '../src/components/quranhistory/quranHistoryText.js'
 import { QURAN_PROPHETS } from '../src/data/quranProphets.js'
 import { QP_T } from '../src/components/quranprophets/quranProphetsText.js'
+import { QWT } from '../src/components/quranwords/quranWordsText.js'
+import { FREQ_WORDS } from '../src/data/quranFreqWords.js'
 import { QPL_T } from '../src/components/quranplaces/qpText.js'
 import { QP_PLACES, placeRefs, partName } from '../src/data/quranPlaces.js'
 import { decodeLocations } from '../src/utils/quranRoots.js'
@@ -960,6 +962,23 @@ function quranProphetsBody(lang) {
     `<ol>${[...QURAN_PROPHETS].sort((a, b) => a.num - b.num).map(item).join('')}</ol>` +
     `<p><small>${esc(t.source)}</small></p><p><small>${esc(t.rule)}</small></p><p>${esc(t.note)}</p>` +
     `<p><a href="${pathFor('quran', lang)}">${esc(shortName('quran', lang))}</a> · <a href="${pathFor('quranroots', lang)}">${esc(shortName('quranroots', lang))}</a> · <a href="${pathFor('history', lang)}">${esc(shortName('history', lang))}</a></p>`,
+  )
+}
+
+// ═══ Quranın ən çox işlənən sözləri (/quran-words, 2026-12-31) — səhifədəki siyahının ilk 100-ü ═══
+// Məna yoxdur: o, səhifədə Quran.com-dan yüklənir (səhifə baytları ×50 dil üçün siyahı da 100 sözdür).
+function quranWordsBody(lang) {
+  const t = QWT[lang] || QWT.en
+  const item = ([ar, tag, , n, at]) => {
+    const [s, a] = at.split(':')
+    return `<li><span lang="ar" dir="rtl">${esc(ar)}</span> — ${esc(t[tag])}, ${esc(t.times(n))} · <a href="${pathFor('quran', lang, Number(s))}?a=${a}">${s}:${a}</a></li>`
+  }
+  return shell(lang,
+    crumbs(lang, [{ name: brandName(lang), href: pathFor('home', lang) }, { name: shortName('quran', lang), href: pathFor('quran', lang) }, { name: shortName('quranwords', lang) }]) +
+    `<header><h1>${esc(t.title)}</h1><p class="seo-static__lead">${esc(t.lead)}</p></header>` +
+    `<ol>${FREQ_WORDS.slice(0, 100).map(item).join('')}</ol>` +
+    `<p>${esc(t.rule)}</p><p><small>${esc(t.source)}</small></p>` +
+    relLinks(lang, ['quran', 'quranroots', 'arabic']),
   )
 }
 
@@ -1932,6 +1951,7 @@ function staticBodyCore(key, lang, param = null) {
   if (key === 'quranhistory') return param == null ? quranHistoryBody(lang) : ''
   if (key === 'quranprophets') return param == null ? quranProphetsBody(lang) : ''
   if (key === 'quranplaces') return param == null ? quranPlacesBody(lang) : ''
+  if (key === 'quranwords') return param == null ? quranWordsBody(lang) : ''
   if (key === 'rabbana') return param == null ? rabbanaBody(lang) : ''
   if (key === 'kiswa') return param == null ? kiswaBody(lang) : ''
   if (key === 'hilye') return param == null ? hilyeBody(lang) : ''

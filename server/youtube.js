@@ -38,7 +38,7 @@ const LEGACY_MANAGE_SCOPE = 'https://www.googleapis.com/auth/youtube'
 const PLAYLIST_SCOPE = MANAGE_SCOPE
 const CAPTION_URL = 'https://www.googleapis.com/upload/youtube/v3/captions'
 // Köhnə videoların SEO yenilənməsi (sahib panelden açır): videos.update = 50 vahid (+ videos.list 1). Gündəlik kvota 10 000:
-// 4 yükləmə × 1600 + 4 altyazı × 400 + pleylist / şəkil ≈ 8 250 → geri doldurmaya gündə ≤ 20 video (≈ 1 020 vahid) qalır.
+// 4 altyazı × 400 + pleylist / şəkil ≈ 1 850 (videos.insert 2026-dan ayrıca kvotadadır) → geri doldurmaya gündə ≤ 20 video (≈ 1 020 vahid) qalır.
 const BACKFILL_PER_DAY = 20
 const API = 'https://www.googleapis.com/youtube/v3'
 const THUMB_URL = 'https://www.googleapis.com/upload/youtube/v3/thumbnails/set'

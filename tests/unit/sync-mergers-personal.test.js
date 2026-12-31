@@ -55,6 +55,17 @@ describe('hifz və təkrar kartları', () => {
 })
 
 describe('öyrənmə', () => {
+  it('quran_words_v1 — kartlar daha tez təkrar olunan, gün sonrakı', () => {
+    const c = (b, due) => ({ b, due })
+    const m = run('quran_words_v1', { s: { a: c(2, '2026-12-20'), x: c(0, '2026-12-11') }, day: '2026-12-10', new: ['x'] }, { s: { a: c(0, '2026-12-12'), y: c(0, '2026-12-13') }, day: '2026-12-12', new: ['y'] }, { s: { a: c(1, '2026-12-10') }, day: '2026-12-09', new: ['a'] })
+    expect(m).toEqual({ s: { a: c(0, '2026-12-12'), x: c(0, '2026-12-11'), y: c(0, '2026-12-13') }, day: '2026-12-12', new: ['y'] })
+  })
+  it('nawawi40_plan_v1 — oxunanlar birləşir; dayandırma və yenidən başlama keçir', () => {
+    const d = (n) => `2026-12-0${n}`
+    expect(run('nawawi40_plan_v1', { start: d(1), done: { 1: d(1), 2: d(2) } }, { start: d(1), done: { 1: d(1), 3: d(3) } }, { start: d(1), done: { 1: d(1) } })).toEqual({ start: d(1), done: { 1: d(1), 2: d(2), 3: d(3) } })
+    expect(run('nawawi40_plan_v1', { start: '', done: { 1: d(1) } }, { start: d(1), done: { 1: d(1), 2: d(2) } }, { start: d(1), done: { 1: d(1) } }).start).toBe('')
+    expect(run('nawawi40_plan_v1', { start: d(5), done: {} }, { start: d(1), done: { 1: d(1) } }, { start: d(1), done: { 1: d(1) } })).toEqual({ start: d(5), done: {} })
+  })
   it('names99_practice_v1 — bilinənlər birləşir, rekord max', () => {
     expect(run('names99_practice_v1', { known: [1, 2], best: 70 }, { known: [1, 3], best: 90 }, { known: [1], best: 50 })).toEqual({ known: [1, 2, 3], best: 90 })
   })

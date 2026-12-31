@@ -163,3 +163,19 @@ Kod: `server/youtube-videos.js`, `src/components/media/SiteVideo.jsx`, `src/util
 
 Instagram Reels və TikTok caption-ları üçün eyni qayda: `server/social-seo.js` (açar sözlü ilk sətir, mövzu heşteqləri sonda —
 IG 5–8, TikTok 3–5, spam heşteq yox — "Full tafsir: muslims.cc/en/quran/…" keçidi, ≤ 2200 simvol).
+
+## Cümə
+
+Növbədə Əl-Kəhf surəsinə aid yoxlanmış element **yoxdur**. Cümə ayəsi (62:9) yalnız `c-prayer` kolleksiyasındadır: 2027-01-08-dən sonra
+başlayan dövrlərdə o, öz gününə ən yaxın cüməyə çəkilir (`server/longfilm-queue.js` → `pickCollection`), dövrdə yenə bir dəfə çıxır.
+Əl-Kəhf filmi üçün rəyçi yoxlamalıdır: seçilən ayələr və rəsmi tərcümə, həmin ayələrin İbn Kəsir mətnindən sözbəsöz cümlələr,
+hədis varsa yalnız Buxari / Müslim, xəritə / tema. Cümə günü Kəhf oxumaq rəvayəti Buxari / Müslimdə deyil — növbənin qaydasına uyğun gəlmir.
+
+## Altyazı tr / ru / ar / id (yalnız araşdırma, 2026-12-31)
+
+- Yan-fayldakı `cues` ayə nömrəsi və ayənin öz vaxtını saxlamır — başqa dilin rəsmi tərcüməsini düzgün yerləşdirmək olmur. Əvvəl render hər ayə üçün
+  `{ ref, s, e }` yazmalıdır (`scripts/film/films.mjs`).
+- Yalnız ayə hissələri altyazılana bilər (`tr.diyanet`, `ru.kuliev`, `quran-uthmani`, `id.indonesian`); təfsir, hədis və bağlayıcı
+  mətn üçün rəsmi tərcümə yoxdur — boş qalar. AI tərcümə qadağandır. Nəşrlərin YouTube-da istifadə şərtləri yoxlanmayıb.
+- Kvota (`captions.insert` 400 vahid, https://developers.google.com/youtube/v3/determine_quota_cost): indi gündə ≈ 2 900 / 10 000; 4 dil × 4
+  video + 6 400 → ≈ 9 300 (sərhəddə); yalnız uzun film + 1 600. Scope: `youtube.force-ssl` — hesab əlavə icazə ilə qoşulubsa kifayətdir.

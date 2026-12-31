@@ -4,6 +4,8 @@ import HeroOrnament from '../components/HeroOrnament'
 import { guessLang } from '../utils/textLang'
 import { useLang } from '../contexts/LangContext'
 import Icon from '../components/Icon'
+import HadithMemorize from '../components/HadithMemorize'
+import { planView, readPlan, startPlan, stopPlan, togglePlan, writePlan } from '../utils/nawawiPlan'
 import ReportErrorButton from '../components/ReportErrorButton'
 import { ChartFigure, SegmentBreakdown, MiniTable, InlineBar, ProgressRing } from '../components/viz'
 import { citeCounts } from '../utils/numbersData'
@@ -38,7 +40,7 @@ import { pickUi } from '../utils/uiText'
    rejimi — söz-söz açma, şrift ölçüsü, kopyala, paylaş, səhv bildir) →
    "Kitab haqqında": 42 xanalı xəritə, mənbələr diaqramı (Donut), mənbələr.
    localStorage: "nawawi40_learned_v1" (öyrənilənlər), "nawawi40_last_v1"
-   (son açılan), "nawawi40_fs_v1" (şrift ölçüsü) — yalnız bu cihazda.
+   (son açılan), "nawawi40_fs_v1" (şrift ölçüsü), "nawawi40_plan_v1" (gündə bir hədis).
    ══════════════════════════════════════════════════════════════════ */
 
 // 2026-12-24: bu dildə heç bir hədisin tərcüməsi yoxdur (əlavə dillər — Nəvəvi tərcümələri yalnız az/en/ru/tr-dədir)
@@ -122,6 +124,20 @@ const LABELS = {
     memoLead: 'Gizli bir kelimeye dokunun veya «Sonraki kelime» düğmesine basın.', memoNext: 'Sonraki kelime', memoAll: 'Tümünü göster', memoHide: 'Yeniden gizle',
     fsDown: 'Yazıyı küçült', fsUp: 'Yazıyı büyüt', keys: '← → geçiş, Esc kapat', markLearned: 'Öğrenildi olarak işaretle',
     chartNote: 'Her hadisin altındaki kaynak satırından sayıldı. «Diğer» — Tirmizî, Ebû Dâvûd, İbn Mâce, Dârekutnî vb.' },
+}
+
+// Gündə bir hədis planı (utils/nawawiPlan.js) — "Günün hədisi" kartının içində
+const PLAN_T = {
+  az: { start: 'Gündə bir hədis oxu', note: 'Hər gün sıradakı bir hədis. Buraxdığınız gün heç nəyi silmir.', resume: 'Planı davam etdir', badge: 'Bugünkü hədis', count: (n, t) => `Oxunub: ${n} / ${t}`, gap: 'Xoş gəldiniz. Qaldığınız hədisdən davam edin — heç nə itməyib.',
+    mark: 'Bugünkünü oxudum', marked: 'Bugünkü oxundu', done: 'Bugünkü hədis oxundu. Növbəti hədis sabah burada olacaq.', all: 'Bütün hədisləri oxudunuz. İndi onları təkrar edə bilərsiniz.', review: 'Oxuduqlarını təkrar et', again: 'Yenidən başla', stop: 'Planı dayandır' },
+  en: { start: 'Read one hadith a day', note: 'The next hadith in order, one each day. A missed day erases nothing.', resume: 'Resume the plan', badge: 'Today’s hadith', count: (n, t) => `Read: ${n} of ${t}`, gap: 'Welcome back. Carry on from the hadith you stopped at — nothing is lost.',
+    mark: 'I have read today’s', marked: 'Today’s is read', done: 'Today’s hadith is read. The next one will be here tomorrow.', all: 'You have read all the hadiths. You can now review them.', review: 'Review what I have read', again: 'Start again', stop: 'Stop the plan' },
+  ru: { start: 'Читать по хадису в день', note: 'Каждый день — следующий хадис по порядку. Пропущенный день ничего не стирает.', resume: 'Продолжить план', badge: 'Хадис на сегодня', count: (n, t) => `Прочитано: ${n} из ${t}`, gap: 'С возвращением. Продолжайте с хадиса, на котором остановились, — ничего не потеряно.',
+    mark: 'Сегодняшний прочитан', marked: 'Сегодня прочитано', done: 'Сегодняшний хадис прочитан. Следующий появится здесь завтра.', all: 'Вы прочитали все хадисы. Теперь их можно повторить.', review: 'Повторить прочитанные', again: 'Начать заново', stop: 'Остановить план' },
+  ar: { start: 'اقرأ حديثًا كل يوم', note: 'حديث واحد كل يوم بالترتيب. واليوم الذي يفوتك لا يمحو شيئًا.', resume: 'تابع الخطة', badge: 'حديثك اليوم', count: (n, t) => `المقروء: ${n} من ${t}`, gap: 'أهلًا بعودتك. تابع من الحديث الذي وقفت عنده، فلم يضع شيء.',
+    mark: 'قرأت حديث اليوم', marked: 'قُرئ حديث اليوم', done: 'قرأت حديث اليوم. سيكون الحديث التالي هنا غدًا.', all: 'قرأت الأحاديث كلها. يمكنك الآن مراجعتها.', review: 'راجع ما قرأته', again: 'ابدأ من جديد', stop: 'أوقف الخطة' },
+  tr: { start: 'Günde bir hadis oku', note: 'Her gün sıradaki bir hadis. Kaçırdığınız gün hiçbir şeyi silmez.', resume: 'Plana devam et', badge: 'Bugünkü hadis', count: (n, t) => `Okunan: ${n} / ${t}`, gap: 'Tekrar hoş geldiniz. Kaldığınız hadisten devam edin — hiçbir şey kaybolmadı.',
+    mark: 'Bugünküyü okudum', marked: 'Bugünkü okundu', done: 'Bugünkü hadis okundu. Sıradaki hadis yarın burada olacak.', all: 'Bütün hadisleri okudunuz. Şimdi onları tekrar edebilirsiniz.', review: 'Okuduklarımı tekrar et', again: 'Yeniden başla', stop: 'Planı durdur' },
 }
 
 const pick = (o, lang) => (o && (pickUi(o, lang, 'en'))) || ''
@@ -215,7 +231,17 @@ export default function Nawawi40Page() {
   const [last, setLast] = useState(() => { const v = readJSON(LAST_KEY, 0); return Number.isInteger(v) ? v : 0 })
   const [learned, setLearned] = useState(readLearned)
   const learnedSet = useMemo(() => new Set(learned), [learned])
-  const today = NW.length ? NW[dayIndex(NW.length)] : null
+  // Gündə bir hədis: vəziyyət mount-dan sonra oxunur (null — ilk render, prerender ilə eyni)
+  const P = pickUi(PLAN_T, lang, 'en')
+  const [plan, setPlan] = useState(null)
+  const [reviewing, setReviewing] = useState(false)
+  useEffect(() => { setPlan(readPlan()) }, [])
+  const pv = useMemo(() => (plan ? planView(plan, NW.map(h => h.n)) : null), [plan, NW])
+  const savePlan = (p) => { setPlan(p); writePlan(p) }
+  const planOn = !!pv?.active
+  const planH = planOn ? BY_N.get(pv.today ?? pv.next) : null
+  const today = planH || (NW.length ? NW[dayIndex(NW.length)] : null)
+  const reviewItems = useMemo(() => (pv ? pv.read.map(n => BY_N.get(n)).map(x => ({ id: `nw${x.n}`, text: heOf(x.text, lang), source: pick(x.src, lang), ar: x.ar })) : []), [pv, BY_N, lang])
 
   // #h-12 → 12-ci hədisin oxu pəncərəsi açılır. Hash cari girişdən götürülür
   // (bağlananda Geri ilə dönülən giriş hash-siz qalır), pəncərə açıq ikən
@@ -352,9 +378,8 @@ export default function Nawawi40Page() {
         <div className="ui-container nw-layout nw-layout--list">
           {/* Günün hədisi — tarixə görə sabit seçim (göstərilən hədislərdən) */}
           <article className="ui-card nw-today" aria-labelledby="nw-today-h">
-            <div className="ui-pattern ui-pattern--fade" aria-hidden="true"></div>
             <div className="nw-today__meta">
-              <span className="ui-badge ui-badge--accent"><Icon name="sun" size={13} /> {L.today}</span>
+              <span className="ui-badge ui-badge--accent"><Icon name="sun" size={13} /> {planH ? P.badge : L.today}</span>
               <span className="nw-today__n ui-num">№ {today.n}</span>
             </div>
             <TextEffect as="h2" id="nw-today-h" className={`nw-today__title${titleIsAr(today, lang) ? ' ui-arabic nw-ar-title' : ''}`} preset="blur" {...arProps(titleIsAr(today, lang))}>{titleOf(today, lang)}</TextEffect>
@@ -362,6 +387,26 @@ export default function Nawawi40Page() {
             <button type="button" className="ui-btn ui-btn--primary ui-btn--sm nw-today__btn" onClick={() => setCur(today.n)}>
               {L.read} <Icon name="chevron" className="ui-btn__icon ui-flip-rtl" />
             </button>
+            {/* Gündə bir hədis: ayrıca blok yox — kartın son sətri */}
+            <div className="nw-plan" data-testid="nw-plan">
+              {!planOn ? (
+                <>
+                  <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => savePlan(startPlan(plan || readPlan(), pv?.next == null))}>
+                    <Icon name="calendar" className="ui-btn__icon" /> {pv?.count && pv.next != null ? P.resume : P.start}
+                  </button>
+                  <p className="nw-plan__note">{P.note}</p>
+                </>
+              ) : (
+                <>
+                  <p className="nw-plan__count ui-num">{P.count(pv.count, pv.total)}</p>
+                  <p className="nw-plan__note" role="status">{pv.next == null ? P.all : pv.today ? P.done : pv.gap ? P.gap : P.note}</p>
+                  <div className="nw-plan__btns">
+                    {pv.count > 0 && <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => setReviewing(true)}><Icon name="refresh" className="ui-btn__icon" /> {P.review}</button>}
+                    <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => savePlan(pv.next == null ? startPlan(plan, true) : stopPlan(plan))}>{pv.next == null ? P.again : P.stop}</button>
+                  </div>
+                </>
+              )}
+            </div>
           </article>
 
           <div className="nw-toolbar">
@@ -523,10 +568,17 @@ export default function Nawawi40Page() {
           </>
         )}
         footer={h && (
-          <button type="button" className={`ui-btn ui-btn--sm ${learnedSet.has(h.n) ? 'ui-btn--primary' : 'ui-btn--secondary'} nw-learn-btn`}
-            aria-pressed={learnedSet.has(h.n)} onClick={() => toggleLearned(h.n)}>
-            <Icon name="check" className="ui-btn__icon" /> {L.learn}
-          </button>
+          <>
+            {planOn && h.n === (pv.today ?? pv.next) && (
+              <button type="button" className={`ui-btn ui-btn--sm ${pv.today ? 'ui-btn--secondary' : 'ui-btn--primary'}`} aria-pressed={pv.today === h.n} onClick={() => savePlan(togglePlan(plan, h.n))} data-testid="nw-plan-mark">
+                <Icon name={pv.today ? 'check' : 'calendar'} className="ui-btn__icon" /> {pv.today ? P.marked : P.mark}
+              </button>
+            )}
+            <button type="button" className={`ui-btn ui-btn--sm ${learnedSet.has(h.n) ? 'ui-btn--primary' : 'ui-btn--secondary'} nw-learn-btn`}
+              aria-pressed={learnedSet.has(h.n)} onClick={() => toggleLearned(h.n)}>
+              <Icon name="check" className="ui-btn__icon" /> {L.learn}
+            </button>
+          </>
         )}
       >
         {h && (
@@ -584,6 +636,7 @@ export default function Nawawi40Page() {
           </div>
         )}
       </ReaderDialog>
+      {reviewing && <HadithMemorize open onClose={() => setReviewing(false)} items={reviewItems} lang={lang} />}
     </div>
     </ExpandableGroup>
   )

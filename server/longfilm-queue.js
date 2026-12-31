@@ -3451,6 +3451,23 @@ const pick = (list, k) => {
   const step = [7, 11, 13, 17, 19, 23, 29, 31].find((x) => gcd(x, n) === 1 && x % n !== 1) || 1
   return list[(((k * step) % n) + n) % n]
 }
+// CÜMƏ: içində Cümə ayəsi (62:9) olan yoxlanmış kolleksiya rotasiyadakı ÖZ günündən ən yaxın cüməyə çəkilir (həmin cümənin
+// kolleksiyası ilə yerini dəyişir). Yeni mətn yoxdur, təkrar sayı artmır — hər kolleksiya yenə dövrdə bir dəfə çıxır.
+// Əl-Kəhf elementi növbədə YOXDUR (docs/YOUTUBE.md → "Cümə"). Yalnız FRIDAY_FROM-dan sonra başlayan dövrlərdə: çəkilmiş filmlər sürüşməsin.
+const FRIDAY_FROM = '2027-01-08'
+const FRIDAY_IDS = new Set(['c-prayer'])
+const isFriday = (ep) => ((ep % 7) + 7) % 7 === 1          // 1970-01-01 cümə axşamı idi
+/** k-cı kolleksiya günü (gün nömrəsi 2k + 1) → element, cümə yerdəyişməsi ilə. */
+function pickCollection(cols, k) {
+  const n = cols.length, first = Math.floor(k / n) * n
+  if (2 * first + 1 < epochOf(FRIDAY_FROM)) return pick(cols, k)
+  const ks = Array.from({ length: n }, (_, i) => first + i)
+  const own = ks.find((x) => FRIDAY_IDS.has(pick(cols, x).id))
+  const fridays = ks.filter((x) => isFriday(2 * x + 1))
+  if (own == null || !fridays.length) return pick(cols, k)
+  const fri = fridays.reduce((a, b) => (Math.abs(b - own) < Math.abs(a - own) ? b : a))
+  return pick(cols, k === fri ? own : k === own ? fri : k)
+}
 /**
  * Günün 1 uzun filmi. Növlər gün-gün NÖVBƏLƏŞİR (hekayə, kolleksiya, hekayə, …); növ boşdursa digəri.
  * Hər növ daxilində qarışıq sıra (yaxın günlərdə eyni hadisənin videoları ardıcıl gəlmir). hold: true — atlanır. → entry | null
@@ -3462,7 +3479,7 @@ function forDay(day, list = QUEUE) {
   if (!stories.length && !cols.length) return null
   const ep = epochOf(day)
   if (!cols.length || !stories.length) return pick(stories.length ? stories : cols, ep)   // yalnız bir növ var — hər gün ondan
-  return ep % 2 === 1 ? pick(cols, Math.floor(ep / 2)) : pick(stories, Math.floor(ep / 2))
+  return ep % 2 === 1 ? pickCollection(cols, Math.floor(ep / 2)) : pick(stories, Math.floor(ep / 2))
 }
 
-module.exports = { POOL2, POOL2_FROM, RETIRED, QUEUE, ALL, ENTRIES, COLLECTIONS, forDay, byId, validEntry, normalise, tafsirApi, hadithApi, THEMES }
+module.exports = { FRIDAY_FROM, FRIDAY_IDS, POOL2, POOL2_FROM, RETIRED, QUEUE, ALL, ENTRIES, COLLECTIONS, forDay, byId, validEntry, normalise, tafsirApi, hadithApi, THEMES }

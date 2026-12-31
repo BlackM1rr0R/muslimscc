@@ -6,7 +6,7 @@
 //   • QuranEnc.com kataloqu (utils/quranEnc.js → QURANENC_CATALOG)
 // AI mətni yoxdur, heç nə uydurulmur.
 //
-// Yaddaş (localStorage 'quran_parallel'): { on: bool, keys: ['az.mammadaliyev', 'azeri_musayev'] }.
+// Yaddaş (localStorage 'quran_parallel'): { on: bool, keys: ['az.mammadaliyev', 'azeri_musayev'], diff?: true (fərqləri göstər) }.
 // Bu, profil məlumatı deyil (görünüş seçimi) — quran_compare / quran_translation kimi.
 // ═══════════════════════════════════════════════════════
 import { QURANENC_CATALOG, quranEncEntry } from './quranEnc'
@@ -71,12 +71,12 @@ export function readParallel() {
   try {
     const v = JSON.parse(localStorage.getItem(PAR_KEY))
     if (!v || typeof v !== 'object' || Array.isArray(v)) return { on: false, keys: [] }
-    return { on: v.on === true, keys: sanitizeKeys(v.keys) }
+    return { on: v.on === true, keys: sanitizeKeys(v.keys), ...(v.diff === true ? { diff: true } : {}) }
   } catch { return { on: false, keys: [] } }
 }
 
 export function writeParallel(state) {
-  const v = { on: !!state?.on, keys: sanitizeKeys(state?.keys) }
+  const v = { on: !!state?.on, keys: sanitizeKeys(state?.keys), ...(state?.diff ? { diff: true } : {}) }
   try { localStorage.setItem(PAR_KEY, JSON.stringify(v)) } catch { /* yaddaş bağlıdır */ }
   return v
 }

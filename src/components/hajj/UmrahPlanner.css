@@ -1,0 +1,56 @@
+/* Ümrə planı (UmrahPlanner.jsx) — məntiqi xassələr (RTL), 360px-dən başlayır */
+.ump { display: grid; gap: var(--space-4, 16px); grid-template-columns: minmax(0, 1fr); }
+.ump p { margin: 0; }
+.ump__note { display: flex; gap: 8px; align-items: flex-start; color: var(--text-secondary); font-size: var(--step--1); line-height: 1.5; }
+.ump__note svg { flex: none; margin-block-start: 3px; color: var(--brand); }
+.ump__tabs, .ump__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ump__tab, .ump__chips .ui-chip { min-block-size: 44px; padding-inline: 16px; }
+.ump__tab[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand, #fff); }
+.ump__panel { display: grid; gap: var(--space-4, 16px); grid-template-columns: minmax(0, 1fr); }
+.ump__top { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.ump__top .ump__field { flex: 1 1 180px; max-inline-size: 280px; }
+.ump__top .ump__hint { flex: 2 1 220px; }
+.ump__field { display: grid; gap: 4px; min-inline-size: 0; }
+.ump__field > span { font-size: .8125rem; color: var(--text-secondary); }
+.ump .ui-input, .ump .ui-select { inline-size: 100%; min-inline-size: 0; min-block-size: 44px; }
+.ump__hint, .ump__empty { color: var(--text-secondary); font-size: var(--step--1); line-height: 1.5; }
+
+.ump__days { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+@media (min-width: 900px) { .ump__days { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.ump__day { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-md, 12px); min-inline-size: 0; }
+.ump__day.is-umrah { border-color: var(--brand); }
+.ump__day-h, .ump__h { margin: 0; font-size: 1rem; color: var(--text-strong); }
+.ump__date { margin-inline-start: 8px; font-weight: 400; color: var(--text-secondary); font-size: var(--step--1); }
+.ump__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.ump__row .ump__field { flex: 1 1 130px; }
+.ump__row .ump__field--grow { flex: 2 1 180px; }
+.ump__steps { display: grid; gap: 8px; }
+
+.ump__check { display: flex; gap: 10px; align-items: center; min-block-size: 44px; cursor: pointer; color: var(--text-body); line-height: 1.4; min-inline-size: 0; overflow-wrap: anywhere; }
+.ump__check input { flex: none; inline-size: 20px; block-size: 20px; accent-color: var(--brand); }
+
+.ump__count { color: var(--text-strong); font-weight: 600; }
+.ump__groups { display: grid; gap: 20px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.ump__list { list-style: none; margin: 4px 0 0; padding: 0; }
+.ump__item { display: flex; align-items: center; gap: 4px; border-block-end: 1px solid var(--line); }
+.ump__item .ump__check { flex: 1; }
+.ump__more { display: inline-flex; align-items: center; min-block-size: 44px; font-size: var(--step--1); }
+.ump__x { flex: none; inline-size: 44px; block-size: 44px; display: inline-grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--text-secondary); cursor: pointer; }
+.ump__x:hover { color: var(--text-strong); background: var(--surface-2); }
+.ump__x:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.ump__add { display: flex; gap: 8px; margin-block-start: 10px; max-inline-size: 460px; }
+.ump__add .ui-btn { flex: none; min-block-size: 44px; }
+
+.ump__costs { display: grid; gap: 4px; }
+.ump__cost { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; padding-block: 10px; border-block-end: 1px solid var(--line); }
+.ump__cost-name { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; color: var(--text-strong); font-weight: 600; overflow-wrap: anywhere; }
+@media (min-width: 700px) {
+  .ump__cost { grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); }
+  .ump__cost-name { grid-column: auto; min-block-size: 44px; }
+}
+.ump__sum { margin: 0; display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 14px; border-radius: var(--radius-md, 12px); background: var(--surface-2); }
+.ump__sum dt { font-size: .8125rem; color: var(--text-secondary); }
+.ump__sum dd { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--text-strong); }
+.ump__sum .is-over dd { color: var(--danger, #b3261e); }
+.ump__msg { color: var(--text-secondary); font-size: var(--step--1); }
+.ump__msg.is-bad { color: var(--danger, #b3261e); }

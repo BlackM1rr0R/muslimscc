@@ -35,6 +35,10 @@
 //   3 gün və Ramazanın hər günü bir FEED postu — ayə / Buxari-Müslim hədisi / dua, yalnız saytın verbatim məlumatı
 //   (instagramRamadanSeries.js — yalnız istinadlar), adi kart və caption qaydaları, başlıq "Ramazanın N-ci günü".
 //   Sətir: (gün, 'ramadan-series', 'feed'); kart <tarix>-rseries-feed.jpg ('night' teması).
+// • HƏFTƏNİN SUALI (IG_WEEKLY_QUESTION=1, susmaya görə SÖNÜLÜ; instagramQuiz.js): həftədə bir story — faktiki sual, ertəsi gün
+//   eyni saatda cavab story-si (yalnız sual dərc olunubsa). Sətirlər: (gün, 'quiz-q' | 'quiz-a', 'story').
+// • GÜZGÜ: hər uğurlu feed / reel / karusel dərcindən sonra opts.onPublished çağırılır (server/socialMirror.js — Telegram kanalı,
+//   Facebook səhifəsi, Threads). Oradakı xəta Instagram dərcinə təsir etmir; story-lər ötürülmür.
 // ═══════════════════════════════════════════════════════════════════════
 'use strict'
 
@@ -50,6 +54,7 @@ const { nowAt } = require('./telegramBot')
 const REEL = require('./instagramReel')
 const RAMADAN = require('./instagramRamadan')
 const RSERIES = require('./instagramRamadanSeries')
+const QUIZ = require('./instagramQuiz')
 
 const LANGS = ['az', 'en', 'ru', 'tr', 'ar']
 const TZ = 'Asia/Baku'
@@ -73,6 +78,8 @@ const DEFAULT_RAMADAN_TIME = '07:00'
 const RSERIES_NAME_RE = /^(\d{4}-\d{2}-\d{2})-rseries-feed\.jpg$/
 const RSERIES_SLOT = 'ramadan-series'
 const DEFAULT_RSERIES_TIME = '16:00'
+const QUIZ_NAME_RE = /^(\d{4}-\d{2}-\d{2})-quiz-[qa]-story\.jpg$/
+const QUIZ_Q_SLOT = 'quiz-q', QUIZ_A_SLOT = 'quiz-a'
 const TOKEN_RE = /^[A-Za-z0-9._|-]{20,2048}$/
 const USER_ID_RE = /^\d{5,30}$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -263,6 +270,12 @@ function parseConfig(env = {}) {
   // Ramazan seriyası (feed): susmaya görə SÖNÜLÜ — yalnız IG_RAMADAN_SERIES=1 ilə
   const ramadanSeries = !filmsOnly && String(env.IG_RAMADAN_SERIES || '').trim() === '1'
   const ramadanSeriesTime = parseHHMM(env.IG_RAMADAN_SERIES_TIME, DEFAULT_RSERIES_TIME)
+  // Həftənin sualı (story + ertəsi gün cavab): susmaya görə SÖNÜLÜ — yalnız IG_WEEKLY_QUESTION=1 ilə. Müstəqil açardır: köhnə
+  // avtomatik postlardan deyil, ona görə SOCIAL_FILMS_ONLY=1 rejimində də işləyir
+  const quiz = String(env.IG_WEEKLY_QUESTION || '').trim() === '1'
+  const quizTime = parseHHMM(env.IG_WEEKLY_QUESTION_TIME, QUIZ.DEFAULT_TIME)
+  const qd = String(env.IG_WEEKLY_QUESTION_DAY == null ? '' : env.IG_WEEKLY_QUESTION_DAY).trim()
+  const quizDay = /^[0-6]$/.test(qd) ? Number(qd) : QUIZ.DEFAULT_DAY
   const configured = Boolean(token || userId)
   let reason = null
   if (env.IG_ENABLED !== '1') reason = 'disabled'
@@ -271,6 +284,7 @@ function parseConfig(env = {}) {
   return {
     enabled: !reason, reason, filmsOnly, dailyFilms, filmTimes, configured, token, userId, host, version, lang, slots, stories, captionLangs, reels, reelTime, reelKinds,
     altText, locationId, carousel, carouselTime, carouselDay, insights, ramadan, ramadanTime, ramadanSeries, ramadanSeriesTime,
+    quiz, quizDay, quizTime,
   }
 }
 
@@ -469,6 +483,30 @@ function buildCaptionMulti(content, langs = ['az', 'en'], { day = null, tagKind 
 }
 
 /**
+ * Qısa caption: açar sözlü 1-ci sətir (istinad ordadır) + keçid + heşteqlər, dini mətn YOXDUR (o, kartın / videonun özündədir).
+ * Uzun mətni qəbul etməyən şəbəkələr üçün (server/socialMirror.js: Telegram ≤ 1024, Threads ≤ 500) — mətn heç vaxt kəsilmir.
+ */
+function buildShortCaption(content, langs = ['az', 'en'], { day = null, tagKind = null } = {}) {
+  const variant = typeof content.variant === 'function' ? content.variant : null
+  const p = (variant && variant(langs[0])) || content
+  const L1 = LANGS.includes(langs[0]) ? langs[0] : 'az'
+  const L2 = langs[1] && langs[1] !== L1 ? langs[1] : null
+  const s = L2 && variant ? variant(L2) : null
+  return [firstLine(p, s), `${READ_MORE[L1]}: ${p.link}`, hashtagsFor(tagKind || p.kind, s ? [L1, L2] : [L1], day).join(' ')].join('\n\n')
+}
+
+/**
+ * WhatsApp üçün hazır mətn (admin paneli, əl ilə köçürmək üçün): *qalın* başlıq, ərəbcə, tərcümə, _mənbə_, keçid. Mətn, dərəcə və
+ * AI-tərcümə etiketi kartdakı ilə eynidir (hadithContent / duaContent / … ), heç nə dəyişdirilmir.
+ */
+function whatsappText(c, lang) {
+  const L = LANGS.includes(lang) ? lang : 'az'
+  const mark = (s, ch) => { const x = String(s || '').replace(/\s+/g, ' ').trim(); return x && !x.includes(ch) ? `${ch}${x}${ch}` : x }
+  const body = c.kind === 'name' ? [[c.ar, c.tl, c.text].filter(Boolean).join('\n')] : [c.ar, c.text]
+  return [mark(c.title, '*'), ...body, `— ${mark(c.ref, '_')}`, `${READ_MORE[L]}: ${c.link}`].filter(Boolean).join('\n\n')
+}
+
+/**
  * Karusel caption-u: 1-ci sətir (açar sözlər), elementlərin siyahısı (yalnız istinad / ad — mətnlər kartlardadır), keçid,
  * heşteqlər. items — əsas dildəki məzmun; second — 2-ci dil (başlıq üçün, istəyə bağlı). 2200-ü keçirsə null.
  */
@@ -602,6 +640,12 @@ function createInstagram(opts = {}) {
     insBySlot: raw.prepare(`SELECT slot, COUNT(*) AS posts, ROUND(AVG(reach)) AS reach, ROUND(AVG(saved), 1) AS saved, ROUND(AVG(shares), 1) AS shares
       FROM instagram_insights WHERE day >= ? AND format = 'feed' GROUP BY slot ORDER BY reach DESC`),
     insPurge: raw.prepare('DELETE FROM instagram_insights WHERE fetched_at < ?'),
+  }
+
+  /** Uğurlu dərcdən sonra digər kanallara xəbər (server/socialMirror.js) — xəta burada udulur, Instagram dərcinə təsir etmir. */
+  function announce(o) {
+    if (typeof opts.onPublished !== 'function') return
+    try { opts.onPublished(o) } catch (e) { log.error('Instagram onPublished:', e && e.message) }
   }
 
   let authBlocked = false
@@ -781,7 +825,7 @@ function createInstagram(opts = {}) {
   // ── Kart faylları ──
   const cardName = (dateKey, slotIndex, format) => `${dateKey}-${slotIndex}-${format}.jpg`
   function writeCard(name, buf) {
-    if (!CARD_NAME_RE.test(name) && !CAROUSEL_NAME_RE.test(name) && !RAMADAN_NAME_RE.test(name) && !RSERIES_NAME_RE.test(name)) throw new Error('bad card name')
+    if (!CARD_NAME_RE.test(name) && !CAROUSEL_NAME_RE.test(name) && !RAMADAN_NAME_RE.test(name) && !RSERIES_NAME_RE.test(name) && !QUIZ_NAME_RE.test(name)) throw new Error('bad card name')
     fs.mkdirSync(cardDir, { recursive: true, mode: 0o700 })
     const tmp = path.join(cardDir, `.${name}.${process.pid}.tmp`)
     fs.writeFileSync(tmp, buf, { mode: 0o644 })
@@ -793,7 +837,7 @@ function createInstagram(opts = {}) {
     try { list = fs.readdirSync(cardDir) } catch { return 0 }
     for (const f of list) {
       const fm = FILM_MP4_RE.exec(f) || FILM_META_RE.exec(f) || LONG_MP4_RE.exec(f)
-      const m = fm || CARD_NAME_RE.exec(f) || CAROUSEL_NAME_RE.exec(f) || RAMADAN_NAME_RE.exec(f) || RSERIES_NAME_RE.exec(f) || REEL.VIDEO_MP4_RE.exec(f) || REEL.VIDEO_META_RE.exec(f)
+      const m = fm || CARD_NAME_RE.exec(f) || CAROUSEL_NAME_RE.exec(f) || RAMADAN_NAME_RE.exec(f) || RSERIES_NAME_RE.exec(f) || QUIZ_NAME_RE.exec(f) || REEL.VIDEO_MP4_RE.exec(f) || REEL.VIDEO_META_RE.exec(f)
       const p = path.join(cardDir, f)
       try {
         const film = cfg.filmsOnly && m && !fm && REEL.VIDEO_MP4_RE.test(f.replace(/\.json$/, '.mp4')) && FILMS.until(nowAt(TZ, t).dateKey)[0]
@@ -824,6 +868,7 @@ function createInstagram(opts = {}) {
         if (video.content.key !== prep.content.key) log.warn(`Instagram: ${dateKey} ${slotKey} videosu ${video.content.key}, kart ${prep.content.key} (video renderi başqa element seçib)`)
         const mid = await publishReel(`${origin}/api/ig/card/${video.file}`, { caption: video.caption, thumbOffsetMs: Math.max(0, video.info.durationMs - 1000) })
         q.done.run(mid, `video:${video.content.key}`, now(), row.id)
+        announce({ day: dateKey, item: video.content.key, type: 'video', files: [video.file], caption: video.caption, short: buildShortCaption(video.content, cfg.captionLangs, { day: dateKey }), alt: altTextFor(video.content, cfg.lang) })
         log.log(`Instagram: ${format} (video) dərc olundu — ${dateKey} ${slotKey} ${video.content.key}`)
         return true
       }
@@ -832,6 +877,7 @@ function createInstagram(opts = {}) {
       const url = `${origin}/api/ig/card/${name}`
       const mid = await publishImage(url, { story: format === 'story', caption: prep.caption, altText: altTextFor(prep.content, cfg.lang) })
       q.done.run(mid, prep.content.key, now(), row.id)
+      if (format === 'feed') announce({ day: dateKey, item: prep.content.key, type: 'image', files: [name], caption: prep.caption, short: buildShortCaption(prep.content, cfg.captionLangs, { day: dateKey }), alt: altTextFor(prep.content, cfg.lang) })
       log.log(`Instagram: ${format} dərc olundu — ${dateKey} ${slotKey} ${prep.content.key}`)
       return true
     } catch (e) {
@@ -941,6 +987,7 @@ function createInstagram(opts = {}) {
         const film = FILMS.forDay(dateKey)
         const mid = await publishReel(`${origin}/api/ig/card/${dateKey}-reel.mp4`, { caption: FILMS.caption(film, origin), thumbOffsetMs: Math.min(film.coverMs, info.durationMs - 1000) })
         q.done.run(mid, `film:${film.id}`, now(), row.id)
+        announce({ day: dateKey, item: `film:${film.id}`, type: 'video', files: [`${dateKey}-reel.mp4`], caption: FILMS.caption(film, origin), short: FILMS.shortCaption(film, origin), ai: true })
         log.log(`Instagram: film dərc olundu — ${dateKey} ${film.id}`)
         return true
       }
@@ -961,6 +1008,7 @@ function createInstagram(opts = {}) {
       // Üz qabığı: son saniyə — bütün mətn (ərəbcə, tərcümə, istinad) görünür
       const mid = await publishReel(`${origin}/api/ig/card/${dateKey}-reel.mp4`, { caption, thumbOffsetMs: Math.max(0, info.durationMs - 1000) })
       q.done.run(mid, content.key, now(), row.id)
+      announce({ day: dateKey, item: `reel:${content.key}`, type: 'video', files: [`${dateKey}-reel.mp4`], caption, short: buildShortCaption(content, cfg.captionLangs, { day: dateKey, tagKind: 'reel' }), alt: altTextFor(content, cfg.lang) })
       log.log(`Instagram: reel dərc olundu — ${dateKey} ${slotKey} ${content.key}`)
       return true
     } catch (e) {
@@ -1014,6 +1062,7 @@ function createInstagram(opts = {}) {
       const thumb = Math.min(info.meta.coverMs || info.durationMs - 1000, info.durationMs - 1000)
       const mid = await publishReel(`${origin}/api/ig/card/${info.file}`, { caption: FILMS.socialCaption(info.meta, origin, 'instagram'), thumbOffsetMs: Math.max(0, thumb) })
       q.done.run(mid, `film:${id}`, now(), row.id)
+      announce({ day: dateKey, item: `film:${id}`, type: 'video', files: [info.file], caption: FILMS.socialCaption(info.meta, origin, 'instagram'), short: FILMS.shortCaption(info.meta, origin), ai: true })
       log.log(`Instagram: film dərc olundu — ${dateKey} ${slotIndex} ${id}`)
       return true
     } catch (e) {
@@ -1129,6 +1178,8 @@ function createInstagram(opts = {}) {
       const mid = await publishCarousel(urls, { caption: prep.caption, alts: prep.alts })
       const item = `carousel:${prep.items.map((c) => c.key).join(',')}`.slice(0, 300)
       q.done.run(mid, item, now(), row.id)
+      const cp = prep.caption.split('\n\n')                                       // [başlıq, siyahı, keçid, heşteqlər]
+      announce({ day: dateKey, item: `carousel:${prep.theme}`, type: 'album', files: prep.cards.map((_, i) => `${dateKey}-carousel-${i}.jpg`), caption: prep.caption, short: [cp[0], ...cp.slice(-2)].join('\n\n'), alts: prep.alts })
       log.log(`Instagram: karusel dərc olundu — ${dateKey} ${slotKey} ${prep.theme} (${prep.items.length} element)`)
       return true
     } catch (e) {
@@ -1327,7 +1378,7 @@ function createInstagram(opts = {}) {
       if (!caption) continue
       const jpeg = await render(content, { format: 'feed', theme: 'night', lang })
       if (!jpeg) continue
-      return { day: st, key: RSERIES.seriesKey(st), primary: k === 0, content, caption, jpeg }
+      return { day: st, key: RSERIES.seriesKey(st), primary: k === 0, content, caption, short: withDateNote(buildShortCaption(content, cfg.captionLangs, { day: dateKey, tagKind: 'ramadan' }), L1) || caption, jpeg }
     }
   }
   async function runRamadanSeries(row, dateKey) {
@@ -1338,6 +1389,7 @@ function createInstagram(opts = {}) {
       writeCard(name, prep.jpeg)
       const mid = await publishImage(`${origin}/api/ig/card/${name}`, { caption: prep.caption, altText: altTextFor(prep.content, cfg.lang) })
       q.done.run(mid, `${prep.key}:${prep.content.key}`.slice(0, 300), now(), row.id)
+      announce({ day: dateKey, item: `series:${prep.content.key}`, type: 'image', files: [name], caption: prep.caption, short: prep.short, alt: altTextFor(prep.content, cfg.lang) })
       log.log(`Instagram: Ramazan seriyası dərc olundu — ${dateKey} ${prep.key} ${prep.content.key}`)
       return true
     } catch (e) {
@@ -1360,6 +1412,72 @@ function createInstagram(opts = {}) {
       today: st ? { phase: st.phase, n: st.n, year: st.year, start: st.start, item: RSERIES.itemKey(st.item) } : null,
       post: row ? { status: row.status, error: row.error ? String(row.error).slice(0, 120) : null, ig_media_id: row.ig_media_id, item: row.item } : null,
     }
+  }
+
+  // ── Həftənin sualı (IG_WEEKLY_QUESTION=1; instagramQuiz.js): quizDay günü sual story-si, ertəsi gün eyni saatda cavab.
+  //    Cavab dünən DƏRC OLUNMUŞ sualın sətrindən (item) götürülür — sual getməyibsə cavab da getmir. ──
+  async function runQuiz(row, dateKey, slot, question) {
+    try {
+      const answer = slot === QUIZ_A_SLOT
+      const jpeg = await renderText(QUIZ.cardContent(question, cfg.lang, { answer }), { theme: answer ? 'night' : 'day', lang: cfg.lang, format: 'story' })
+      if (!jpeg) throw failure('fatal', 'quiz card does not fit')
+      const name = `${dateKey}-${slot}-story.jpg`
+      writeCard(name, jpeg)
+      const mid = await publishImage(`${origin}/api/ig/card/${name}`, { story: true })
+      q.done.run(mid, question.key, now(), row.id)
+      log.log(`Instagram: həftənin sualı (${answer ? 'cavab' : 'sual'}) dərc olundu — ${dateKey} ${question.key}`)
+      return true
+    } catch (e) {
+      return recordFailure(row, e, 'story', dateKey, slot)
+    }
+  }
+  async function quizTick(t) {
+    const sm = toMin(cfg.quizTime), cur = toMin(t.hhmm)
+    if (cur < sm || cur > sm + CATCHUP_MIN) return 0
+    const wd = weekday(t.dateKey)
+    let slot, key
+    if (wd === cfg.quizDay) { slot = QUIZ_Q_SLOT; key = QUIZ.keyFor(t.dateKey) } else if (wd === (cfg.quizDay + 1) % 7) {
+      const prev = q.get.get(addDays(t.dateKey, -1), QUIZ_Q_SLOT, 'story')
+      if (!prev || prev.status !== 'published') return 0
+      slot = QUIZ_A_SLOT; key = prev.item
+    } else return 0
+    const question = QUIZ.byKey(key, cfg.lang)
+    if (!question) return 0
+    const row = claimRow(t.dateKey, slot, 'story', 'quiz')
+    return row && await runQuiz(row, t.dateKey, slot, question) ? 1 : 0
+  }
+
+  // ── WhatsApp mətni (admin paneli; avtomatik göndəriş YOXDUR): bu günün ayəsi, hədisi, dua / adı seçilmiş dildə ──
+  /** Bu gün dərc olunmuş element varsa — məhz o; yoxdursa günün sıradakı uyğun namizədi (kartlardakı seçim qaydası). */
+  async function dayContent(slotIndex, dateKey, lang) {
+    const row = cfg.slots[slotIndex] ? q.get.get(dateKey, cfg.slots[slotIndex], 'feed') : null
+    const m = row && row.status === 'published' ? /^(?:video:)?(ayah|hadith|dua|name):(.+)$/.exec(String(row.item || '')) : null
+    if (m && m[1] === 'ayah') {
+      const p = dailyAyah.parseRef(m[2])
+      const data = p ? await ayahData({ ...p, ref: m[2] }) : null
+      const c = data ? ayahContent(lang, { ...p, ref: m[2] }, data, origin) : null
+      if (c) return c
+    } else if (m) {
+      const c = contentById(m[1], m[2], lang, origin)
+      if (c) return c
+    }
+    const kind = kindFor(slotIndex, dateKey)
+    for (let k = 0; k < MAX_PICK_TRIES; k++) {
+      const c = await candidate(kind, dateKey, k, lang)
+      if (c && !checkArabic(c).length) return c
+    }
+    return null
+  }
+  async function whatsappItems(lang) {
+    const date = nowAt(TZ, now()).dateKey
+    const items = []
+    for (let i = 0; i < SLOT_KINDS.length; i++) {
+      try {
+        const c = await dayContent(i, date, lang)
+        if (c) items.push({ kind: c.kind, item: c.key, text: whatsappText(c, lang) })
+      } catch (e) { if (!(e && e.kind)) throw e }                             // ayə mənbəyi cavab vermir — qalanları göstərilir
+    }
+    return { date, lang, items }
   }
 
   /** Sətri bu proses üçün "tut": yeni — INSERT; retry vaxtı çatıb və ya yarımçıq qalıb — atom UPDATE. */
@@ -1394,6 +1512,7 @@ function createInstagram(opts = {}) {
       if (cfg.carousel && !authBlocked) n += await carouselTick(t)
       if (cfg.ramadan && !authBlocked) n += await ramadanTick(t)
       if (cfg.ramadanSeries && !authBlocked) n += await ramadanSeriesTick(t)
+      if (cfg.quiz && !authBlocked) n += await quizTick(t)
     } catch (e) {
       log.error('Instagram tick:', e && e.message)
     } finally { busy = false }
@@ -1505,6 +1624,7 @@ function createInstagram(opts = {}) {
       insights: insightsStatus(),
       ramadan: ramadanStatus(),
       ramadanSeries: ramadanSeriesStatus(),
+      quiz: { enabled: cfg.quiz, day: cfg.quizDay, time: cfg.quizTime },
       growth: { altText: cfg.altText, location: Boolean(cfg.locationId), hashtagsMax: HASHTAG_MAX },
     }
   }
@@ -1569,7 +1689,7 @@ function createInstagram(opts = {}) {
         notFound(res)
       })
     }
-    if (!CARD_NAME_RE.test(name) && !CAROUSEL_NAME_RE.test(name) && !RAMADAN_NAME_RE.test(name) && !RSERIES_NAME_RE.test(name)) return notFound(res)
+    if (!CARD_NAME_RE.test(name) && !CAROUSEL_NAME_RE.test(name) && !RAMADAN_NAME_RE.test(name) && !RSERIES_NAME_RE.test(name) && !QUIZ_NAME_RE.test(name)) return notFound(res)
     let buf
     try { buf = fs.readFileSync(path.join(cardDir, name)) } catch { return notFound(res) }
     res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' })
@@ -1600,6 +1720,20 @@ function createInstagram(opts = {}) {
     const bodyOf = (req) => (req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {})
 
     r.get('/admin/instagram', requireAdmin, adminOnly, (req, res) => res.json(status()))
+
+    // WhatsApp üçün günün hazır mətni (yalnız oxunur, heç yerə göndərilmir)
+    r.get('/admin/instagram/whatsapp', requireAdmin, adminOnly, async (req, res) => {
+      const lang = req.query.lang == null ? cfg.lang : (LANGS.includes(req.query.lang) ? req.query.lang : null)
+      if (!lang) return err(res, 400, 'bad_lang')
+      if (!allow(`w:${req.adminUser.id}`, 120)) return err(res, 429, 'rate_limited')
+      try {
+        const out = await whatsappItems(lang)
+        return out.items.length ? res.json(out) : err(res, 502, 'source_unavailable')
+      } catch (e) {
+        log.error('Instagram whatsapp:', e && e.message)
+        return err(res, 500, 'error')
+      }
+    })
 
     r.post('/admin/instagram/preview', requireAdmin, adminOnly, superOnly, json, async (req, res) => {
       const b = bodyOf(req)
@@ -1651,7 +1785,7 @@ function createInstagram(opts = {}) {
 
   return {
     enabled: cfg.enabled, config: cfg, router, adminRouter, tick, refreshTick, insightsTick, purge, purgeCards, publishNow, preview, status,
-    tokenInfo, prepare, prepareCarousel, prepareRamadan, ramadanStatus, prepareRamadanSeries, ramadanSeriesStatus, carouselTheme, carouselColour, cardDir, reelInfo, textVideoInfo, slotVideo, filmInfo, filmsStatus, _q: q, _graph: graph, _publishImage: publishImage, _publishReel: publishReel,
+    whatsappItems, tokenInfo, prepare, prepareCarousel, prepareRamadan, ramadanStatus, prepareRamadanSeries, ramadanSeriesStatus, carouselTheme, carouselColour, cardDir, reelInfo, textVideoInfo, slotVideo, filmInfo, filmsStatus, _q: q, _graph: graph, _publishImage: publishImage, _publishReel: publishReel,
     _publishCarousel: publishCarousel,
   }
 }
@@ -1660,5 +1794,5 @@ module.exports = {
   createInstagram, parseConfig, parseSlots, parseCaptionLangs, parseReelKinds, kindFor, themeFor, themeForSlot, videoKeyForSlot, staticCandidate, contentById, itemIdOf,
   CAROUSEL_COLOURS, DEFAULT_REEL_KINDS, nextSlot, buildCaption, buildCaptionMulti, classifyError, isBukhariMuslim,
   hadithContent, duaContent, nameContent, ayahContent, guideDuaContent, sealToken, openToken, CARD_NAME_RE, SLOT_KINDS, DEFAULT_SLOTS, LANGS,
-  hashtagsFor, firstLine, altTextFor, buildCarouselCaption, CAROUSEL_NAME_RE, RAMADAN_NAME_RE, RAMADAN_SLOT, DEFAULT_RAMADAN_TIME, RSERIES_NAME_RE, RSERIES_SLOT, DEFAULT_RSERIES_TIME, CAROUSEL_THEMES, HASHTAG_MAX, HASHTAGS, CAPTION_MAX,
+  buildShortCaption, whatsappText, QUIZ_NAME_RE, hashtagsFor, firstLine, altTextFor, buildCarouselCaption, CAROUSEL_NAME_RE, RAMADAN_NAME_RE, RAMADAN_SLOT, DEFAULT_RAMADAN_TIME, RSERIES_NAME_RE, RSERIES_SLOT, DEFAULT_RSERIES_TIME, CAROUSEL_THEMES, HASHTAG_MAX, HASHTAGS, CAPTION_MAX,
 }

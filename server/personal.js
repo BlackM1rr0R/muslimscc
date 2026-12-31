@@ -1055,13 +1055,33 @@ function pushSubsForUser(db, userId) {
       .map((r) => ({ endpoint: r.endpoint, keys: { p256dh: r.keys_p256dh, auth: r.keys_auth } }))
   } catch { return [] }
 }
+/** Eyni abunəliklər + saxlanmış yer (push_subs.loc), ən təzəsi birinci → [{ endpoint, keys, loc }] (server/fajrBuddy.js) */
+function pushSubsWithLoc(db, userId) {
+  try {
+    return (db.raw || db).prepare(`SELECT s.endpoint, s.keys_p256dh, s.keys_auth, s.loc FROM personal_push_links l
+      JOIN push_subs s ON s.endpoint = l.endpoint WHERE l.user_id = ? ORDER BY s.updated_at DESC`).all(userId)
+      .map((r) => {
+        let loc = null
+        try { loc = r.loc ? JSON.parse(r.loc) : null } catch { /* xarab yazı — yer yoxdur */ }
+        return { endpoint: r.endpoint, keys: { p256dh: r.keys_p256dh, auth: r.keys_auth }, loc }
+      })
+  } catch { return [] }
+}
+/** Abunəliyin bağlı olduğu hesab → { userId, keys_auth } | null. Sahibliyi çağıran yoxlayır (push.js → ownsSub) */
+function pushSubOwner(db, endpoint) {
+  try {
+    const r = (db.raw || db).prepare(`SELECT l.user_id, s.keys_auth FROM personal_push_links l
+      JOIN push_subs s ON s.endpoint = l.endpoint WHERE l.endpoint = ?`).get(endpoint)
+    return r ? { userId: r.user_id, keys_auth: r.keys_auth } : null
+  } catch { return null }
+}
 /** İstifadəçinin bildiriş dili (personal_prefs.lang) | 'en' */
 function prefLangOf(db, userId) {
   try { const r = (db.raw || db).prepare('SELECT lang FROM personal_prefs WHERE user_id = ?').get(userId); return (r && r.lang) || 'en' } catch { return 'en' }
 }
 
 module.exports = {
-  lovedNamesOf, pushSubsForUser, prefLangOf,
+  lovedNamesOf, pushSubsForUser, pushSubsWithLoc, pushSubOwner, prefLangOf,
   MAX_LETTER, MAX_PENDING_LETTERS, MAX_LOVED, MAX_FOLLOWERS, MAX_FOLLOWING, SEND_HOUR, MAX_ATTEMPTS,
   createPersonalStore, createPersonalRouter, createScheduler,
   validTz, localNow, dayState, hawlDue,

@@ -232,5 +232,11 @@ export function placeRefs(p) {
 /** Bütün ayələr (generator və testlər) */
 export const QP_REFS = [...new Set(QP_PLACES.flatMap(placeRefs))]
 
+/** Surədə adı keçən yerlər (mushaf sırası ilə): [{ place, ref }] — ref: surədəki ilk ayə. «Surə bir baxışda» → xəritəyə keçid */
+export const placesOfSurah = (n) => QP_PLACES
+  .map(place => ({ place, ref: placeRefs(place).find(r => r.startsWith(`${n}:`)) }))
+  .filter(x => x.ref)
+  .sort((a, b) => a.ref.split(':')[1] - b.ref.split(':')[1])
+
 /** Hissənin adı: öz adı yoxdursa — yerin adı */
 export const partName = (place, part) => part.name || place.name

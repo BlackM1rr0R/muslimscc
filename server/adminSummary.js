@@ -63,9 +63,10 @@ function createAdminSummaryRouter({ db, requireAdmin, adminRoleOf, now = () => D
           num("SELECT COUNT(*) AS n FROM dua_wall WHERE status = 'pending'"),
           num('SELECT COUNT(DISTINCT profile_user_id) AS n FROM public_profile_reports'),
         ),
-        // Namaz otaqları + ictimai cənazə elanları (CommunityBoardsModeration)
+        // Namaz otaqları + məscid təklifləri + ictimai cənazə elanları (CommunityBoardsModeration)
         boards: sum(
           num("SELECT COUNT(*) AS n FROM prayer_rooms WHERE status = 'pending'"),
+          num("SELECT COUNT(*) AS n FROM mosque_suggestions WHERE status = 'pending'"),
           num("SELECT COUNT(*) AS n FROM janaza_notices WHERE public_status = 'pending'"),
         ),
         feedback: feedbackOpen(),

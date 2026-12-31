@@ -10,7 +10,7 @@ export const COLLECTIONS = [
   { id: 'kids', icon: 'kids', items: ['kids', 'qurangame', 'quiz', 'arabic'] },
   { id: 'heritage', icon: 'history', items: ['baytalhikma', 'cordoba', 'astrolabe', 'silkroad', 'domeoftherock'] },
   { id: 'newmuslim', icon: 'newmuslim', items: ['newmuslim', 'tawheed', 'deenlevels', 'prayerguide', 'glossary'] },
-  { id: 'together', icon: 'group', items: [{ page: 'together', l: 'together' }, { page: 'readtogether', l: 'readtogether' }, 'halaqa', { page: 'duawall', l: 'duawall' }] },
+  { id: 'together', icon: 'group', items: [{ page: 'together', l: 'together' }, { page: 'readtogether', l: 'readtogether' }, { page: 'livequiz', l: 'livequiz' }, 'halaqa', { page: 'duawall', l: 'duawall' }] },
   { id: 'setup', icon: 'bell', items: [
     { act: 'reminders', l: 'reminders', icon: 'bell' },
     { page: 'dailytracker', hash: '#wird', l: 'wird' },

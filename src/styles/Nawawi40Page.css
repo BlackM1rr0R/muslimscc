@@ -36,7 +36,6 @@
   border-color: var(--accent-line);
   background: linear-gradient(135deg, var(--accent-soft), var(--surface-1) 60%);
 }
-.nw-today > .ui-pattern { z-index: -1; opacity: .5; }
 .nw-today__meta { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
 .nw-today__n { color: var(--text-tertiary); font-size: var(--step--1); font-weight: 600; }
 .nw-today__title {
@@ -49,6 +48,14 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 .nw-page .nw-today__btn { grid-column: 2; grid-row: 2 / span 2; min-height: 44px; }
+
+/* Gündə bir hədis planı — kartın son sətri */
+.nw-plan { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-block-start: 8px; padding-block-start: 12px; border-block-start: 1px solid var(--line); }
+.nw-plan p { margin: 0; }
+.nw-plan .ui-btn { min-height: 44px; }
+.nw-plan__count { color: var(--text-strong); font-weight: 600; }
+.nw-plan__note { flex: 1 1 16rem; color: var(--text-secondary); font-size: var(--step--1); }
+.nw-plan__btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ── Alət zolağı: axtarış + say + təsadüfi; altında süzgəc çipləri — yapışqan şüşə panel ── */
 .nw-toolbar {

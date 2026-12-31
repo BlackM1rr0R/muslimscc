@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════════════
 // Admin: icma lövhələri — panel rolu editor / admin / superadmin (hamısı)
 //   Namaz otaqları (server/prayerRooms.js): GET /api/admin/prayer-rooms?status=, POST …/:id { approve|reject|delete }
+//   Məscid təklifləri (server/mosqueSuggest.js): GET /api/admin/mosque-suggestions?status=, POST …/:id — eyni əməllər
 //   Cənazə elanları (server/janaza.js):    GET /api/admin/janaza?status=,       POST …/:id — yalnız ictimai siyahı
 //   Könüllülər (server/volunteers.js):     GET /api/admin/volunteers,           DELETE …/:id
 // Moderator yalnız məzmunu görür — müəllifin e-poçtu, ailənin əlaqəsi, yazılanların adları göstərilmir
@@ -13,14 +14,21 @@ import Icon from '../Icon'
 import { AdminHeader, AdminEmpty, AdminAlert } from './AdminUi'
 import { Confirm, fmtDay } from '../community/CommunityUi'
 import { BM, PR, JZ, ROOM_TYPES, osmLink } from '../boards/boardsText'
+import { MS } from '../mosque/suggestText'
 import {
-  adminPrayerRooms, adminDecidePrayerRoom, adminJanaza, adminDecideJanaza, adminVolunteers, adminDeleteVolunteerNeed,
+  adminPrayerRooms, adminDecidePrayerRoom, adminMosqueSuggestions, adminDecideMosqueSuggestion, adminJanaza, adminDecideJanaza, adminVolunteers, adminDeleteVolunteerNeed,
 } from '../../api/communityBoards'
 import '../../styles/ReadTogether.css'
 import '../../styles/Community.css'
 import '../../styles/CommunityBoards.css'
 
 const STATUSES = ['pending', 'reported', 'approved', 'rejected']
+// Növbə növü → API (məscid təklifində şikayət yoxdur)
+const QUEUES = {
+  rooms: { list: adminPrayerRooms, decide: adminDecidePrayerRoom, statuses: STATUSES },
+  mosques: { list: adminMosqueSuggestions, decide: adminDecideMosqueSuggestion, statuses: STATUSES.filter((s) => s !== 'reported') },
+  janaza: { list: adminJanaza, decide: adminDecideJanaza, statuses: STATUSES },
+}
 
 export default function CommunityBoardsModeration() {
   const { lang } = useLang()
@@ -35,6 +43,7 @@ export default function CommunityBoardsModeration() {
         ))}
       </div>
       {tab === 'rooms' && <Queue key="rooms" l={l} lang={lang} kind="rooms" />}
+      {tab === 'mosques' && <Queue key="mosques" l={l} lang={lang} kind="mosques" />}
       {tab === 'janaza' && <Queue key="janaza" l={l} lang={lang} kind="janaza" />}
       {tab === 'volunteers' && <VolunteerList l={l} lang={lang} />}
     </div>
@@ -43,26 +52,27 @@ export default function CommunityBoardsModeration() {
 
 function Queue({ l, lang, kind }) {
   const uid = useId()
-  const isRooms = kind === 'rooms'
-  const pr = pickUi(PR, lang, 'en'), jz = pickUi(JZ, lang, 'en'), types = pickUi(ROOM_TYPES, lang, 'en')
+  const isRooms = kind === 'rooms', isMosques = kind === 'mosques'
+  const q = QUEUES[kind]
+  const pr = pickUi(PR, lang, 'en'), jz = pickUi(JZ, lang, 'en'), ms = pickUi(MS, lang, 'en'), types = pickUi(ROOM_TYPES, lang, 'en')
   const [status, setStatus] = useState('pending')
   const [data, setData] = useState(null)
   const [failed, setFailed] = useState(false)
   const [reasonOf, setReasonOf] = useState({})
   const load = useCallback(() => {
     setFailed(false)
-    return (isRooms ? adminPrayerRooms(status) : adminJanaza(status)).then(setData).catch(() => { setFailed(true); setData(null) })
-  }, [isRooms, status])
+    return q.list(status).then(setData).catch(() => { setFailed(true); setData(null) })
+  }, [q, status])
   useEffect(() => { load() }, [load])
   const decide = (id, action) => {
     const reason = action === 'reject' ? (reasonOf[id] || data?.reasons?.[0]) : undefined
-    return (isRooms ? adminDecidePrayerRoom(id, action, reason) : adminDecideJanaza(id, action, reason)).then(load).catch(() => setFailed(true))
+    return q.decide(id, action, reason).then(load).catch(() => setFailed(true))
   }
-  const reasonLabel = (r) => (isRooms ? pr.reasons[r] : jz.reasons[r]) || r
+  const reasonLabel = (r) => (isRooms ? pr : isMosques ? ms : jz).reasons[r] || r
   return (
     <section className="cbm" aria-label={l.tabs[kind]}>
       <div className="cbm__filters" role="group" aria-label={l.reason}>
-        {STATUSES.map((s) => (
+        {q.statuses.map((s) => (
           <button key={s} type="button" className="ui-chip" aria-pressed={status === s} onClick={() => { if (s !== status) { setData(null); setStatus(s) } }} data-testid={`cbm-${kind}-${s}`}>
             {l.status[s]}{data?.counts && s !== 'reported' && data.counts[s] != null ? ` · ${data.counts[s]}` : ''}{data?.counts && s === 'reported' ? ` · ${data.counts.flagged}` : ''}
           </button>
@@ -80,6 +90,14 @@ function Queue({ l, lang, kind }) {
               {it.notes && <p className="cm-pre" dir="auto">{it.notes}</p>}
               <p className="rt-note">{it.wudu ? pr.wudu : ''}{it.wudu && it.women ? ' · ' : ''}{it.women ? pr.women : ''}</p>
               <p><a className="ui-link" href={osmLink(it.lat, it.lng)} target="_blank" rel="noopener noreferrer" dir="ltr">{l.map} ({it.lat}, {it.lng})</a></p>
+            </>
+          ) : isMosques ? (
+            <>
+              <p className="cb-strong" dir="auto">{it.name}</p>
+              {it.address && <p className="rt-note" dir="auto">{it.address}</p>}
+              {it.notes && <p className="cm-pre" dir="auto">{it.notes}</p>}
+              <p><a className="ui-link" href={osmLink(it.lat, it.lng)} target="_blank" rel="noopener noreferrer" dir="ltr">{l.map} ({it.lat}, {it.lng})</a></p>
+              {it.near?.length > 0 && <p className="rt-note" data-testid="cbm-near">{l.near}: {it.near.map((n) => <span key={n.id}><bdi>{n.name}</bdi> (<bdi className="ui-num">{n.m} m</bdi>, {l.status[n.status]}) </span>)}</p>}
             </>
           ) : (
             <>
