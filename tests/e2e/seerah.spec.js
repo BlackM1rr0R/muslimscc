@@ -143,3 +143,85 @@ test('360px: üfüqi daşma yoxdur, xəritə və zaman xətti görünür', async
     expect(over, path).toBeLessThanOrEqual(1)
   }
 })
+
+// ── İnteraktiv xəritələr (components/seerah/SeerahMapSlot, BattleMap) ──
+// Fikstürdə hərəkət azaldılıb → Stage3D statik xəritədə qalır (data-mode="reduced"); 3D ayrıca yoxlanır.
+test('Bədr xəritəsi: düymə ilə açılır, addımlar mətni dəyişir, mənbə görünür, bağlananda fokus düyməyə qayıdır', async ({ page, consoleProblems }) => {
+  const asked = []
+  page.on('request', r => { if (/seerah-map\/(badr\.webp|ayah-)/.test(r.url())) asked.push(r.url()) })
+  await open(page)
+  const btn = page.getByTestId('seerah-map-open-badr')
+  await btn.scrollIntoViewIfNeeded()
+  expect(asked, 'açılmamış xəritə yüklənməməlidir').toEqual([])
+  await btn.click()
+  await expect(btn).toHaveAttribute('aria-expanded', 'true')
+  const map = page.getByTestId('srm')
+  await expect(map).toHaveAttribute('data-step', 'place')
+  await expect(page.getByTestId('srm-panel')).toBeFocused()
+  await expect(map.getByTestId('srm-stage')).toHaveAttribute('data-mode', 'reduced')
+  await expect(map.getByTestId('srm-still')).toBeVisible()
+  await expect(map.getByTestId('srm-prev')).toBeDisabled()
+  await expect(map.getByTestId('srm-text')).toContainText('known by the well that bears its name')
+
+  await map.getByTestId('srm-next').click()
+  await expect(map).toHaveAttribute('data-step', 'muslims')
+  await expect(map.getByTestId('srm-text')).toContainText('three hundred and thirteen men')
+  await expect(map.getByTestId('srm-text')).toContainText('Tafsir Ibn Kathir (Abridged), 3:121-123')
+  await expect(map.getByTestId('srm-ayah')).toHaveAttribute('data-ref', '3:123')
+  await expect(map.getByTestId('srm-ayah')).toContainText('succour you at Badr')
+
+  // Klaviatura: addım siyahısı
+  await map.getByTestId('srm-step').nth(4).focus()
+  await page.keyboard.press('Enter')
+  await expect(map).toHaveAttribute('data-step', 'furqan')
+  await expect(map.getByTestId('srm-step').nth(4)).toHaveAttribute('aria-current', 'step')
+  await expect(map.getByTestId('srm-next')).toBeDisabled()
+
+  await btn.click()
+  await expect(page.getByTestId('srm')).toHaveCount(0)
+  await expect(btn).toBeFocused()
+  // Uşaq rejimində döyüş xəritəsi yoxdur
+  await page.getByTestId('seerah-kids').click()
+  await expect(btn).toHaveCount(0)
+  expectCleanConsole(consoleProblems)
+})
+
+test('Uhud və Xəndək xəritələri: ərəbcə RTL, 360px-də daşma yoxdur, axe', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await open(page, '/ar/seerah')
+  for (const [id, steps] of [['uhud', 5], ['khandaq', 4]]) {
+    const btn = page.getByTestId(`seerah-map-open-${id}`)
+    await btn.click()
+    const map = page.getByTestId('srm')
+    await expect(map).toHaveAttribute('data-map', id)
+    await expect(map.getByTestId('srm-step')).toHaveCount(steps)
+    for (let i = 0; i < steps; i++) {
+      await map.getByTestId('srm-step').nth(i).click()
+      await expect(map.getByTestId('srm-step').nth(i)).toHaveAttribute('aria-current', 'step')
+      await expect(map.getByTestId('srm-line').or(map.getByTestId('srm-part')).or(map.getByTestId('srm-ayah')).first()).toBeVisible()
+    }
+    // Ərəbcədə ingiliscə təfsir sətri göstərilmir
+    await expect(map.getByTestId('srm-line')).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+    expect(await serious(page, ['[data-testid="srm-panel"]'])).toEqual([])
+    await btn.click()
+  }
+})
+
+test('Bədr xəritəsi hərəkətə icazə ilə: 3D və ya statik görünüş, addım və düymələr xətasız', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await open(page)
+  await page.getByTestId('seerah-map-open-badr').click()
+  const map = page.getByTestId('srm')
+  // CI-də WebGL proqram təminatı ilə ola da bilər, olmaya da — hər ikisi düzgün haldır
+  await expect(map.getByTestId('srm-stage')).toHaveAttribute('data-mode', /^(gl|nogl)$/, { timeout: 30000 })
+  if (await map.getByTestId('srm-stage').getAttribute('data-mode') === 'gl') {
+    await expect(map.locator('canvas')).toHaveCSS('touch-action', 'pan-y')   // şaquli sürüşmə səhifənindir
+    for (const b of ['srm-left', 'srm-right', 'srm-in', 'srm-out', 'srm-north']) await map.getByTestId(b).click()
+  }
+  await map.getByTestId('srm-next').click()
+  await expect(map).toHaveAttribute('data-step', 'muslims')
+  expect(errors).toEqual([])
+})

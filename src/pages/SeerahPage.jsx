@@ -9,6 +9,7 @@
 // • "Uşaqlar üçün" — eyni hadisələrin qısa, yumşaq mətni (eyni mənbələr).
 // • Prerender = ilk render: aktiv hadisə — birinci, uşaq rejimi — söndürülü; heç bir
 //   yaddaş/ünvan oxunmur (hash yalnız mount-dan sonra).
+// • Bədr, Uhud, Xəndək və hicrət kartında interaktiv 3D xəritə (components/seerah/SeerahMapSlot) — açanda yüklənir.
 // • Canlı varlığın təsviri yoxdur; xəritə bəzəkdir (aria-hidden), yerlər düymə siyahısındadır.
 // ═══════════════════════════════════════════════════════
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -19,6 +20,7 @@ import Icon from '../components/Icon'
 import RelatedLinks from '../components/media/RelatedLinks'
 import SiteVideo from '../components/media/SiteVideo'
 import SeerahMap from '../components/seerah/SeerahMap'
+import { SeerahMapButton, SeerahMapPanel, hasMap } from '../components/seerah/SeerahMapSlot'
 import { SEERAH_T, yearText, calligraphicYear } from '../components/seerah/seerahText'
 import { SEERAH_EVENTS, SEERAH_PLACES, SEERAH_BY_ID, parseSeerahSource, periodOf } from '../data/seerah'
 import { navGroupLabel } from '../data/navigation'
@@ -79,6 +81,10 @@ function Sources({ e, lang, t }) {
 function EventItem({ e, lang, t, kids, active, setRef }) {
   const y = yearText(e, t)
   const place = SEERAH_PLACES[e.place]
+  // İnteraktiv xəritə (Bədr, Uhud, Xəndək, hicrət) — yalnız düyməyə basanda yüklənir; uşaq rejimində yoxdur
+  const [mapOpen, setMapOpen] = useState(false)
+  const mapBtn = useRef(null)
+  const map = !kids && hasMap(e.id)
   return (
     <li id={`ev-${e.id}`} ref={setRef} data-id={e.id} data-place={e.place} data-testid="seerah-event"
       className={`srh-ev${active ? ' is-active' : ''}${kids ? ' is-kids' : ''}`}>
@@ -105,8 +111,10 @@ function EventItem({ e, lang, t, kids, active, setRef }) {
         )}
         {/* Öz videomuz (varsa); uşaq rejimində yoxdur — videolar uşaqlar üçün hazırlanmayıb */}
         {!kids && <SiteVideo lang={lang} eventId={e.id} />}
+        {map && <SeerahMapButton id={e.id} lang={lang} open={mapOpen} btnRef={mapBtn} onToggle={() => { setMapOpen(o => !o); mapBtn.current?.focus({ preventScroll: true }) }} />}
         <Sources e={e} lang={lang} t={t} />
       </article>
+      {map && mapOpen && <SeerahMapPanel id={e.id} lang={lang} />}
     </li>
   )
 }
