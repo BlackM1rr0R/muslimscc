@@ -70,7 +70,7 @@ const IGNORED = [
   //   hesab (server/users.js, security.js) · D (read-together, family, hifz-tests) · I (challenges, classes, cal-feed)
   //   · K (profile, u, dua-wall, mosque-rep, mosques, weekly) · qrup otaqları (groups)
   /Failed to load resource: the server responded with a status of 40[0-9]\b.*\/api\/(auth\/|personal\/|admin\/(users|role-audit|2fa|summary))/i,
-  /Failed to load resource: the server responded with a status of 40[13469]\b.*\/api\/(read-together|family|hifz-tests|challenges|classes|cal-feed|profile|u|dua-wall|mosque-rep|mosques|weekly|groups|dua-friend|hajj-journey|trust-box)(\/|\?|$)/i,
+  /Failed to load resource: the server responded with a status of 40[13469]\b.*\/api\/(read-together|quiz-rooms|family|hifz-tests|challenges|classes|cal-feed|profile|u|dua-wall|mosque-rep|mosques|weekly|groups|dua-friend|hajj-journey|trust-box)(\/|\?|$)/i,
   // İcma lövhələri: gözlənilən 401 (girişsiz), 404 (köhnə gizli keçid), 409 (dolu / arxiv)
   /Failed to load resource: the server responded with a status of 40[1349]\b.*\/api\/(prayer-rooms|janaza|volunteers)(\/|\?|$)/i,
 ]
@@ -234,12 +234,14 @@ export const test = base.extend({
     })
     // D mərhələsi (server/readTogether.js, family.js, hifzTest.js) — susmaya görə boş / girişsiz.
     // Spec-lər tests/e2e/socialApi.js ilə öz saxtasını qoyur.
-    await page.route((u) => /^\/api\/(read-together|family|hifz-tests)(\/|$)/.test(u.pathname), (route) => {
+    await page.route((u) => /^\/api\/(read-together|quiz-rooms|family|hifz-tests)(\/|$)/.test(u.pathname), (route) => {
       const { pathname } = new URL(route.request().url())
       const get = route.request().method() === 'GET'
       if (get && pathname === '/api/family') return route.fulfill({ json: { circle: null, cards: [], share: null, consent: false, limits: {} } })
       if (get && pathname === '/api/hifz-tests') return route.fulfill({ json: { tests: [], max: 10 } })
       if (get && pathname === '/api/read-together/mine') return route.fulfill({ json: { rooms: [], max: 3 } })
+      if (get && pathname === '/api/quiz-rooms/mine') return route.fulfill({ json: { rooms: [] } })
+      if (pathname === '/api/quiz-rooms/join') return route.fulfill({ status: 404, json: { error: 'bad_code', code: 'bad_code' } })
       // Girişsiz keçidlər (yoxlayan, qonaq) — serverdə olmayan token → 404 (real serverin cavabı)
       if (pathname === '/api/hifz-tests/open' || pathname === '/api/hifz-tests/submit') return route.fulfill({ status: 404, json: { error: 'Invalid link', code: 'invalid_token' } })
       if (pathname === '/api/read-together/join') return route.fulfill({ status: 404, json: { error: 'invalid_invite', code: 'invalid_invite' } })

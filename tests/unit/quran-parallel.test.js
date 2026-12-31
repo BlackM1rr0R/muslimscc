@@ -58,6 +58,12 @@ describe('paralel tərcümə — yaddaş', () => {
     store[PAR_KEY] = '[1,2]'
     expect(readParallel()).toEqual({ on: false, keys: [] })
   })
+  it('"Fərqləri göstər" seçimi saxlanır', () => {
+    writeParallel({ on: true, keys: ['en.asad'], diff: true })
+    expect(readParallel()).toEqual({ on: true, keys: ['en.asad'], diff: true })
+    writeParallel({ on: true, keys: ['en.asad'], diff: false })
+    expect(readParallel()).toEqual({ on: true, keys: ['en.asad'] })
+  })
   it('yaddaş bağlıdırsa — səhv atmır', () => {
     globalThis.localStorage = { getItem() { throw new Error('blocked') }, setItem() { throw new Error('blocked') } }
     expect(readParallel()).toEqual({ on: false, keys: [] })

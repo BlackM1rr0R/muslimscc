@@ -49,6 +49,7 @@ const P = {
   mushaf: <><path d="M4 5.5c2.7-.7 5.4-.4 8 1.3 2.6-1.7 5.3-2 8-1.3v13c-2.7-.7-5.4-.4-8 1.3-2.6-1.7-5.3-2-8-1.3z" /><path d="M12 6.8v13" /><path d="M6.5 9.5h3M6.5 12.5h3M14.5 9.5h3M14.5 12.5h3" /></>,
   // Ümmətin canlı xətmi — dünya (dairə + meridian qövsləri) içində açıq Quran
   khatm: <><path d="M5.2 16.5A8.5 8.5 0 1 1 18.8 16.5" /><path d="M3.6 10.5h16.8M12 3.5c-1.9 1.9-3 4.2-3.3 6.6M12 3.5c1.9 1.9 3 4.2 3.3 6.6" /><path d="M6 14.2c2-.6 4-.3 6 1 2-1.3 4-1.6 6-1v6c-2-.6-4-.3-6 1-2-1.3-4-1.6-6-1z" /><path d="M12 15.2v6" /></>,
+  quranwords:<><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></>,
   quranroots:<><path d="M12 21v-8" /><path d="M12 13c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5zM12 15.5c0-3-2.5-5-6-5 0 3 2.5 5 6 5z" /><path d="M8.5 21h7" /></>,
   mosquetv: <><rect x="2.5" y="4" width="19" height="13" rx="2" /><path d="M8 21h8M12 17v4" /><path d="M9 13v-2.5a3 3 0 0 1 6 0V13M7.5 13h9" /></>,
   widget: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><path d="M17 13.5v7M13.5 17h7" /></>,

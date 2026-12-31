@@ -21,7 +21,7 @@ export const RESET_GROUPS = {
   fasts: ['muslim_cc_ramadan_fasts_v1', 'muslim_cc_sunnah_fasts_v1', 'muslim_cc_taraweeh_v1'],
   hifz: ['hifz_progress', 'hifz_srs', 'hifz_dates_v1'],
   dhikr: ['dhikr_count_total', 'dhikr_daily_v1', 'dhikr_free_v1', 'dhikr_session', 'adhkar_done_v1'],
-  learn: ['arabic_course_v1', 'learn_progress_v1', 'learn_path_v1', 'nawawi40_learned_v1', 'hadith_srs_v1', 'names99_practice_v1', 'prayer_memo_v1'],
+  learn: ['arabic_course_v1', 'learn_progress_v1', 'learn_path_v1', 'nawawi40_learned_v1', 'nawawi40_plan_v1', 'hadith_srs_v1', 'quran_words_v1', 'names99_practice_v1', 'prayer_memo_v1'],
 }
 export const RESET_IDS = Object.keys(RESET_GROUPS)
 

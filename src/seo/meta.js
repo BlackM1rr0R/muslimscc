@@ -1221,6 +1221,20 @@ export const META = {
           d: 'ابحث عن كلمات القرآن بجذرها: عدد مرات ورود الجذر، والصيغ المشتقة منه، وجميع الآيات التي وردت فيها مع تمييزها.' },
   },
 
+  // Quranın ən çox işlənən sözləri (/quran-words): say — data/quranFreqWords.js (generator)
+  quranwords: {
+    az: { t: 'Quranın ən çox işlənən 500 sözü — gündə 5 söz',
+          d: 'Quran sözlərinin 78%-ni təşkil edən 500 söz: hər birinin neçə dəfə keçdiyi, ayədəki mənası və kökü. Gündə 5 yeni söz və vaxtında təkrar.' },
+    en: { t: 'The 500 Most Frequent Quran Words — 5 a Day',
+          d: 'The 500 words that make up 78% of the Quran: how often each occurs, its meaning in an ayah and its root. Learn 5 new words a day with timed reviews.' },
+    ru: { t: '500 самых частых слов Корана — по 5 в день',
+          d: '500 слов, составляющих 78% Корана: сколько раз встречается каждое, его значение в аяте и корень. По 5 новых слов в день и повторение в срок.' },
+    tr: { t: 'Kur’an’da En Sık Geçen 500 Kelime — Günde 5 Kelime',
+          d: 'Kur’an’ın %78’ini oluşturan 500 kelime: her birinin kaç kez geçtiği, ayetteki anlamı ve kökü. Günde 5 yeni kelime ve vaktinde tekrar.' },
+    ar: { t: 'أكثر 500 كلمة ورودًا في القرآن — 5 كلمات كل يوم',
+          d: 'خمسمئة كلمة تمثّل 78% من كلمات القرآن: عدد ورود كل كلمة ومعناها في آية وجذرها. تعلّم 5 كلمات جديدة كل يوم مع مراجعة في وقتها.' },
+  },
+
   // Quran necə toplandı (/quran-history): Hira → Yəmamə → Əbu Bəkrin suhufu → Osmanın nüsxələri → bu gün
   quranhistory: {
     az: { t: 'Quran necə toplandı — Hiradan bugünkü mushafa',
@@ -1620,6 +1634,18 @@ export const META = {
           d: 'Dünyanın dört bir yanındaki Müslümanlarla Kur’an’ı birlikte hatmedin: bir sayfa alın, okuyun ve 604 sayfanın canlı halkada parlamasını izleyin.' },
     ar: { t: 'ختمة الأمة الحيّة — اقرأ القرآن مع العالم',
           d: 'اختم القرآن مع المسلمين في أنحاء العالم: خذ صفحة من المصحف واقرأها، وشاهد صفحاته الـ604 تضيء على حلقة ذهبية حيّة.' },
+  },
+  livequiz: {
+    az: { t: 'Canlı kviz — sinif üçün birlikdə sual-cavab',
+          d: 'Müəllim otaq açır, şagirdlər telefondan kodla qoşulur və hamı eyni suala birlikdə cavab verir. Hesab, ad və reytinq yoxdur.' },
+    en: { t: 'Live quiz for a class',
+          d: 'A teacher opens a room, students join by code from their phones and everyone answers the same question together. No accounts, names or rankings.' },
+    ru: { t: 'Живая викторина для класса',
+          d: 'Учитель открывает комнату, ученики заходят по коду с телефонов и вместе отвечают на один вопрос. Без аккаунтов, имён и рейтингов.' },
+    tr: { t: 'Sınıf için canlı bilgi yarışması',
+          d: 'Öğretmen oda açar, öğrenciler telefondan kodla katılır ve herkes aynı soruyu birlikte yanıtlar. Hesap, isim ve sıralama yok.' },
+    ar: { t: 'اختبار مباشر للصف',
+          d: 'يفتح المعلّم غرفة، وينضم الطلاب بالرمز من هواتفهم، ويجيب الجميع عن السؤال نفسه معًا. بلا حسابات ولا أسماء ولا ترتيب.' },
   },
   readtogether: {
     az: { t: 'Birlikdə Quran oxu',

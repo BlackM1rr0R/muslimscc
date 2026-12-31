@@ -15,6 +15,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { dirOf } from '../../seo/routes'
 import { pickUi } from '../../utils/uiText'
+import { diffPartners } from '../../utils/wordDiff'
+import Icon from '../Icon'
 import { fetchQuranEncSura, quranEncUrl } from '../../utils/quranEnc'
 import { BASE_EDITIONS, BASE_LANGS, PAR_MAX, PAR_MIN, editionRows, parallelEntry, parallelGroups, toggleKey } from '../../utils/quranParallel'
 import '../../styles/QuranParallel.css'
@@ -25,6 +27,7 @@ const L = {
     failed: (name) => `«${name}» tərcüməsi yüklənmədi. İnternet bağlantısını yoxlayın.`, retry: 'Yenidən cəhd et',
     needMore: 'Yan-yana oxumaq üçün ən azı 2 tərcümə seçin.', max: 'Ən çox 3 tərcümə seçmək olar.', source: 'Mənbə',
     tap: 'Ayəyə toxunun — həmin sətir bütün sütunlarda vurğulanır.',
+    diff: 'Fərqləri göstər', diffOf: (a, b) => `İşarəli sözlər yalnız həmin tərcümədədir: «${a}» ↔ «${b}». Fərqli söz çox vaxt eyni mənanın başqa ifadəsidir.`, diffFirst: (a) => `İşarəli sözlər «${a}» tərcüməsində yoxdur. Fərqli söz çox vaxt eyni mənanın başqa ifadəsidir.`, diffNo: 'Söz fərqi yalnız eyni dildəki iki tərcümə arasında göstərilə bilər. Yuxarıdan eyni dildə iki tərcümə seçin.',
     langs: ['Azərbaycanca', 'İngiliscə', 'Rusca', 'Türkcə', 'Ərəbcə'],
   },
   en: {
@@ -32,6 +35,7 @@ const L = {
     failed: (name) => `The “${name}” translation could not be loaded. Please check your connection.`, retry: 'Try again',
     needMore: 'Choose at least 2 translations to read side by side.', max: 'You can choose up to 3 translations.', source: 'Source',
     tap: 'Tap a verse to highlight that row in every column.',
+    diff: 'Show differences', diffOf: (a, b) => `Marked words appear in only one of the two: “${a}” ↔ “${b}”. A different word is often another way to say the same thing.`, diffFirst: (a) => `Marked words are not in “${a}”. A different word is often another way to say the same thing.`, diffNo: 'Words can be compared only between two translations in the same language. Choose two in one language above.',
     langs: ['Azerbaijani', 'English', 'Russian', 'Turkish', 'Arabic'],
   },
   ru: {
@@ -39,6 +43,7 @@ const L = {
     failed: (name) => `Не удалось загрузить перевод «${name}». Проверьте подключение к интернету.`, retry: 'Повторить',
     needMore: 'Выберите не менее 2 переводов, чтобы читать их рядом.', max: 'Можно выбрать не более 3 переводов.', source: 'Источник',
     tap: 'Нажмите на аят — эта строка выделится во всех колонках.',
+    diff: 'Показать различия', diffOf: (a, b) => `Отмеченные слова есть только в одном из двух переводов: «${a}» ↔ «${b}». Часто это лишь другое выражение того же смысла.`, diffFirst: (a) => `Отмеченных слов нет в переводе «${a}». Часто это лишь другое выражение того же смысла.`, diffNo: 'Слова можно сравнить только между двумя переводами на одном языке. Выберите выше два перевода на одном языке.',
     langs: ['Азербайджанский', 'Английский', 'Русский', 'Турецкий', 'Арабский'],
   },
   tr: {
@@ -46,6 +51,7 @@ const L = {
     failed: (name) => `«${name}» meali yüklenemedi. İnternet bağlantınızı kontrol edin.`, retry: 'Tekrar dene',
     needMore: 'Yan yana okumak için en az 2 meal seçin.', max: 'En fazla 3 meal seçebilirsiniz.', source: 'Kaynak',
     tap: 'Bir ayete dokunun — o satır bütün sütunlarda vurgulanır.',
+    diff: 'Farkları göster', diffOf: (a, b) => `İşaretli kelimeler yalnızca o mealde geçiyor: «${a}» ↔ «${b}». Farklı kelime çoğu zaman aynı anlamın başka bir ifadesidir.`, diffFirst: (a) => `İşaretli kelimeler «${a}» mealinde yok. Farklı kelime çoğu zaman aynı anlamın başka bir ifadesidir.`, diffNo: 'Kelime farkı yalnızca aynı dildeki iki meal arasında gösterilebilir. Yukarıdan aynı dilde iki meal seçin.',
     langs: ['Azerbaycanca', 'İngilizce', 'Rusça', 'Türkçe', 'Arapça'],
   },
   ar: {
@@ -53,6 +59,7 @@ const L = {
     failed: (name) => `تعذّر تحميل «${name}». تحقّق من الاتصال بالإنترنت.`, retry: 'أعد المحاولة',
     needMore: 'اختر ترجمتين على الأقل للقراءة جنبًا إلى جنب.', max: 'يمكنك اختيار ثلاث ترجمات على الأكثر.', source: 'المصدر',
     tap: 'اضغط على آية لتظليل سطرها في كل الأعمدة.',
+    diff: 'أظهر الفروق', diffOf: (a, b) => `الكلمات المعلَّمة ترد في أحدهما فقط: «${a}» ↔ «${b}». وكثيرًا ما تكون الكلمة المختلفة تعبيرًا آخر عن المعنى نفسه.`, diffFirst: (a) => `الكلمات المعلَّمة لا ترد في «${a}». وكثيرًا ما تكون الكلمة المختلفة تعبيرًا آخر عن المعنى نفسه.`, diffNo: 'لا تُقارن الكلمات إلا بين نصين بلغة واحدة. اختر من الأعلى نصين باللغة نفسها.',
     langs: ['الأذربيجانية', 'الإنجليزية', 'الروسية', 'التركية', 'العربية'],
   },
 }
@@ -85,7 +92,7 @@ async function fetchEditions(surah, eds, total, signal) {
  * Seçici + yükləyici. onCols([{ key, name, lang, dir, kind, rows: string[]|null, status }])
  * — səhifə sətirləri ayə kartlarına ötürür. stdRows — cari dilin standart nəşri (surənin öz sorğusu).
  */
-export default function ParallelPanel({ lang, surah, total, stdRows, keys, onKeys, onCols }) {
+export default function ParallelPanel({ lang, surah, total, stdRows, keys, onKeys, onCols, diff = false, onDiff }) {
   const l = pickUi(L, lang, 'en')
   const groups = useMemo(() => parallelGroups(lang), [lang])
   // Yüklənmiş sətirlər: { 'surə|açar': string[] | 'error' }
@@ -141,6 +148,10 @@ export default function ParallelPanel({ lang, surah, total, stdRows, keys, onKey
     setAttempt(a => a + 1)
   }
   const qeCols = cols.filter(c => c.kind === 'qe')
+  // Hansı sütunlar müqayisə olunur (yalnız eyni dildə) — izah sətri
+  const pairs = diffPartners(cols.map(c => c.lang))
+  const lead = pairs.findIndex(j => j >= 0)
+  const diffText = lead < 0 ? l.diffNo : pairs[lead] > lead ? l.diffOf(cols[lead].name, cols[pairs[lead]].name) : l.diffFirst(cols[pairs[lead]].name)
 
   return (
     <div className="qpar" data-testid="par-panel">
@@ -169,6 +180,12 @@ export default function ParallelPanel({ lang, surah, total, stdRows, keys, onKey
         {keys.length < PAR_MIN ? l.needMore : <>{l.tap}{full ? ` ${l.max}` : ''}</>}
         {loading ? <span className="qpar__loading"> {l.loading}</span> : null}
       </p>
+      {keys.length >= PAR_MIN && onDiff && (
+        <div className="qpar__diff">
+          <button type="button" className="ui-chip" aria-pressed={diff} onClick={() => onDiff(!diff)} data-testid="par-diff"><Icon name="search" size={15} /> {l.diff}</button>
+          <p className="qpar__status" role="status">{diff ? diffText : ''}</p>
+        </div>
+      )}
       {failed.length > 0 && (
         <div className="qpar__error" role="status">
           {failed.map(c => <p key={c.key}>{l.failed(c.name)}</p>)}

@@ -260,6 +260,8 @@ const LoginPage = lazy(() => import('./pages/LoginPage'))
 const AccountPage = lazy(() => import('./pages/AccountPage'))
 const AccountTokenPage = lazy(() => import('./pages/AccountTokenPage'))
 const ReadTogetherPage = lazy(() => import('./pages/ReadTogetherPage'))
+const LiveQuizPage = lazy(() => import('./pages/LiveQuizPage'))
+const QuranWordsPage = lazy(() => import('./pages/QuranWordsPage'))
 const KhatmPage = lazy(() => import('./pages/KhatmPage'))
 const HifzTestPage = lazy(() => import('./pages/HifzTestPage'))
 const TogetherPage = lazy(() => import('./pages/TogetherPage'))
@@ -684,6 +686,7 @@ function AppInner() {
       case 'widget':     return <WidgetPage setPage={navigate} />
       case 'mosquetv':   return <MosqueTvPage setPage={navigate} />
       case 'quranroots': return <QuranRootsPage setPage={navigate} />
+      case 'quranwords': return <QuranWordsPage />
       case 'revelationorder': return <RevelationOrderPage setPage={navigate} />
       case 'quranhistory':  return <QuranHistoryPage setPage={navigate} />
       case 'quranprophets': return <QuranProphetsPage setPage={navigate} />
@@ -742,6 +745,7 @@ function AppInner() {
       case 'accountverify': return <AccountTokenPage  setPage={navigate} mode="verify" />
       case 'accountreset':  return <AccountTokenPage  setPage={navigate} mode="reset" />
       case 'readtogether':  return <ReadTogetherPage />
+      case 'livequiz':      return <LiveQuizPage />
       case 'khatm':         return <KhatmPage />
       case 'hifztest':      return <HifzTestPage />
       case 'together':      return <TogetherPage />

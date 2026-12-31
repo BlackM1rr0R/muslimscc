@@ -122,3 +122,28 @@ test('Paralel tərcümə: üç nəşr bir sorğuda, 3-dən çox seçilmir, ərə
   await expect(row.locator('.ayah-arabic')).toHaveAttribute('dir', 'rtl')
   expect(await noHorizontalScroll(page)).toBe(true)
 })
+
+test('Paralel tərcümə: "Fərqləri göstər" yalnız eyni dildə; mətn dəyişmir', async ({ page }) => {
+  await mockAlquran(page, [])
+  await mockQuranEnc(page)
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('quran_parallel')) localStorage.setItem('quran_parallel', JSON.stringify({ on: true, keys: ['az.mammadaliyev', 'azeri_musayev'] }))
+  })
+  await page.goto('/quran/1-al-faatiha')
+  await settle(page)
+  const cells = page.locator('#ayah-2 .par-cell .ayah-trans')
+  await expect(cells).toHaveCount(2)
+  const before = await cells.allTextContents()
+  const btn = page.getByTestId('par-diff')
+  await btn.click()
+  await expect(btn).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#ayah-2 .par-cell').nth(0).locator('mark')).not.toHaveCount(0)
+  await expect(page.locator('#ayah-2 .par-cell').nth(1).locator('mark')).not.toHaveCount(0)
+  expect(await cells.allTextContents()).toEqual(before)
+  // Fərqli dillər — işarə yoxdur, səbəbi yazılır
+  const panel = page.getByTestId('par-panel')
+  await panel.locator('input[data-key="azeri_musayev"]').uncheck()
+  await panel.locator('input[data-key="en.asad"]').check()
+  await expect(panel).toContainText('yalnız eyni dildəki iki tərcümə')
+  await expect(page.locator('#ayah-2 mark')).toHaveCount(0)
+})

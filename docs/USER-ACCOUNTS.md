@@ -267,6 +267,15 @@ Passkey üçün CSP dəyişikliyi lazım deyil (`navigator.credentials` saytın 
 - Keçidlər: `/read-together#j=<dəvət>` (qoşul), `/read-together#r=<otaq>` (bu cihazın iştirak sirri —
   `localStorage.mcc_rt_sessions`, ehtiyat nüsxəyə düşmür; sahib başqa cihazda `reclaim` ilə aparıcılığı bərpa edir).
 
+### "Canlı kviz" (`server/quizRoom.js`, `/live-quiz`)
+- Otağı **girişli** müəllim açır; şagird 6 rəqəmli kodla (`/live-quiz#c=<kod>`) **hesabsız və adsız** qoşulur. Reytinq yoxdur:
+  müəllim hər variantın sayını görür (kimin seçdiyini yox), şagirdin vəziyyətində isə yalnız öz cavabları var.
+- Nəqliyyat read-together kimidir (SSE + birdəfəlik bilet + POST). Server yalnız sualların açarını bilir
+  (`src/components/quiz/quizBank.js` → `questionId`); mətni hər cihaz öz dilində göstərir.
+- **Bazaya heç nə yazılmır**; otaq bağlananda, 1 saat fəaliyyətsizlikdə, 4 saatdan sonra və ya API restartında silinir.
+  Hədlər: istifadəçi başına 2 otaq, otaqda 60 şagird, 300 otaq. IP üzrə qoşulma 150/10 dəq, yanlış kod 20/10 dəq;
+  `server.js` 900/dəq (sinif bir IP-dədir); nginx SSE həddi — `quiz_sse_per_ip 70`.
+
 ### Profillər (`src/utils/profileCore.js`, `profiles.js`) — serverdə heç nə yoxdur
 - Hesabda ≤6 profil. Profilə aid açarlar AÇIQ siyahıdır (`PROFILE_KEYS`); dil/mövzu/şəhər/tərcihlər ortaqdır.
   Hər profil `mcc_profile:<id>:<açar>` kimi; adi açarlar — aktiv profilin iş nüsxəsi. Keçid: flush → aktiv id → hydrate → yenilə.
