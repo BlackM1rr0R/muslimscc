@@ -89,7 +89,6 @@
   pointer-events: none;
 }
 /* Xatəm naxışı — yuxarı sağdan (RTL-də sol) solaraq; çox sakit */
-.hp-root .hp-hero-pattern { --ui-pattern-size: 84px; }
 .hp-hero-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -135,7 +134,6 @@
 /* ".cc" adın ardınca yumşaq "oturur" */
 .hp-ht-2 { display: inline-block; animation: hpDotIn 560ms var(--ease-out) 240ms backwards; }
 /* Naxış ən sonda sakitcə yanır */
-.hp-root .hp-hero-pattern { animation: hpFadeFrom 1.2s ease-out 100ms backwards; }
 /* Yalnız "from" — son dəyər elementin öz opacity-sidir (sonda sıçrayış olmur) */
 @keyframes hpFadeFrom { from { opacity: 0; } }
 
@@ -999,7 +997,7 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
   .hp-hero-visual { animation-delay: 120ms !important; }
   .hp-hero-btns   { animation-delay: 200ms !important; }
   /* Kiçik dekorativ hərəkətlər tam söndürülür */
-  .hp-hero-btns > *, .hp-ht-2, .hp-root .hp-hero-pattern,
+  .hp-hero-btns > *, .hp-ht-2,
   .hp-pc-s, .hp-pr, .hp-pc-next::after, .hp-tw-tab--on .hp-twtab-num { animation: none !important; }
   .hp-pc-next::after { display: none; }
   .hp-name, .hp-pc-bar > span, .hp-root .hp-bq-ic, .hp-step-link svg,

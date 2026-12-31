@@ -2,13 +2,14 @@
 // WeatherDua (v5.7) — şəhərinizdə indiki hava + uyğun dua (ana səhifə, hero-nun altı)
 //
 // • Hava: utils/weather (Open-Meteo). html[data-weather] qoyulur → hero-da yağış /
-//   qar / ildırım / külək effekti (vau3.css → .hp-wx; yalnız transform/opacity).
+//   qar / ildırım / külək effekti: WeatherCanvas (.hp-wx içində, yalnız belə hava olanda yüklənir).
 // • Dua: YALNIZ saytdakı Hisnul-Müslim mətni (public/data/hisn/<dil>.json):
 //   yağış — fəsil 65 («Yağış yağdıqda dua», Buxari), külək — 62, göy gurultusu — 63.
 //   Qar üçün xüsusi dua yoxdur — kart göstərilmir, yalnız səma dəyişir.
 // • Hava adi olanda heç nə göstərilmir. Bağlamaq olar (bu gün üçün yadda qalır).
 // ═══════════════════════════════════════════════════════
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useLang } from '../../contexts/LangContext'
 import { pathFor } from '../../seo/routes'
@@ -19,6 +20,8 @@ import { isPlainClick } from '../PageLink'
 import Icon from '../Icon'
 // Stillər öz faylındadır (2026-11-25: giriş CSS-indən köçürüldü — yalnız bu komponentlə yüklənir)
 import '../../styles/WeatherDua.css'
+
+const WeatherCanvas = lazy(() => import('./WeatherCanvas').catch(() => ({ default: () => null })))
 
 const CHAPTER = { rain: 65, wind: 62, thunder: 63 }
 const ICON = { rain: 'drop', wind: 'leaf', thunder: 'bolt', snow: 'sparkle' }
@@ -61,13 +64,19 @@ export default function WeatherDua() {
     return () => { alive = false; delete document.documentElement.dataset.weather }
   }, [lang]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!wx?.kind || !item || hidden) return null
+  if (!wx?.kind) return null
+  const fx = { kind: wx.kind, code: wx.code, wind: wx.wind }
+  const heroEl = document.querySelector('.hp-hero .hp-wx')
+  const sky = heroEl && createPortal(<Suspense fallback={null}><WeatherCanvas {...fx} hero /></Suspense>, heroEl)
+  if (!item || hidden) return sky
   const href = `${pathFor('hisn', lang)}#hs-${item.id}`
   const close = () => { setHidden(true); try { sessionStorage.setItem(dismissKey(wx.kind), '1') } catch { /* */ } }
   return (
+    <>
+    {sky}
     <section className="ui-container wxd" aria-labelledby="wxd-h" data-testid="weather-dua">
       <div className={`ui-card wxd__card wxd__card--${wx.kind}`}>
-        <div className="wxd__fx" aria-hidden="true" />
+        <Suspense fallback={null}><WeatherCanvas {...fx} dark /></Suspense>
         <div className="wxd__head">
           <span className="wxd__ic" aria-hidden="true"><Icon name={ICON[wx.kind]} size={18} /></span>
           <div>
@@ -86,5 +95,6 @@ export default function WeatherDua() {
         </div>
       </div>
     </section>
+    </>
   )
 }

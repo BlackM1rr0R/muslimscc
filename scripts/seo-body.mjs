@@ -1861,7 +1861,7 @@ export function homeBody(lang) {
     `<div class="hp-dr__head"><span class="ui-skeleton hp-dr__sk-ttl"></span></div>` +
     `<div class="hp-dr__track">${'<div class="hp-dr__item"><div class="ui-skeleton hp-dr__card hp-dr__card--sk"></div></div>'.repeat(4)}</div>` +
     `</div></section>` +
-    `<section class="hp-hero"><div class="hp-hero-bg" aria-hidden="true"><div class="ui-pattern ui-pattern--fade hp-hero-pattern"></div><div class="hp-wx"></div></div>` +
+    `<section class="hp-hero"><div class="hp-hero-bg" aria-hidden="true"><div class="hp-wx"></div></div>` +
     `<div class="hp-hero-inner"><div class="hp-hero-content">` +
     `<span class="ui-eyebrow hp-badge">${esc(t.badge)}</span>` +
     `<h1 class="hp-hero-title hp-shine" aria-label="${esc(brand)}"><span class="hp-ht-row" aria-hidden="true"><span class="hp-ht-1">${chars}</span>${last ? `<span class="hp-ht-2">${esc(last)}</span>` : ''}</span></h1>` +
