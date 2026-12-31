@@ -472,7 +472,7 @@ function HadithAbout({ u, lang, list }) {
     }
     return [
       { key: 'bm', label: gu.bm, value: c.bm, tone: 'ok' },
-      { key: 'ok', label: gu.sunan, value: c.ok, tone: 'brand' },
+      { key: 'ok', label: gu.sunan, value: c.ok, tone: 'ok2' },
       { key: 'weak', label: gu.weak, value: c.weak, tone: 'bad' },
       { key: 'quran', label: gu.q, value: c.quran, tone: 'accent' },
       { key: 'none', label: gu.none, value: c.none, tone: 'muted', muted: true },

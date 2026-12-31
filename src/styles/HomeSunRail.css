@@ -21,7 +21,7 @@
   box-shadow: 0 0 10px 1px rgba(240, 230, 200, 0.35);
 }
 
-/* ── ≥1024px: yan rels (yan paneldən sonra, məzmunun başlanğıc boşluğunda) ── */
+/* ── ≥1600px: yan rels (yan paneldən sonra, məzmunun başlanğıc boşluğunda) ── */
 .hs-rail {
   --rail-h: 300px;
   position: fixed;
@@ -218,7 +218,8 @@
 }
 .hs-strip .hs-sun { top: -5px; left: -6px; width: 12px; height: 12px; }
 
-@media (max-width: 1023.98px) { .hs-rail { display: none; } }
+/* <1600px-də rels məzmunun kənarına dəyirdi (28px boşluq) — yalnız yer olanda (2026-12-31) */
+@media (max-width: 1599.98px) { .hs-rail { display: none; } }
 @media (min-width: 1024px) { .hs-strip { display: none; } }
 @media print { .hs-rail, .hs-strip { display: none; } }
 

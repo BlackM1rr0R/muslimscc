@@ -56,8 +56,9 @@ test('səhifə hero-su: alt xətt üfüqdür (canlı səma)', async ({ page }) =
     const cs = getComputedStyle(el, '::after')
     return { h: cs.height, bg: cs.backgroundImage }
   })
-  expect(h.h).toBe('10px')
-  expect(h.bg).toContain('radial-gradient')
+  expect(h.h).toBe('1px')
+  expect(h.bg).toContain('linear-gradient')
+  expect(h.bg).not.toContain('radial-gradient')
 })
 
 test('Quran pleyeri: boş halda axında, sürüşəndə yapışqan', async ({ page }) => {

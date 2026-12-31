@@ -47,8 +47,12 @@ test('aşağı sürüşdükcə yeni hədislər özü yüklənir', async ({ page,
   await expect.poll(() => page.locator(CARDS).count()).toBeGreaterThan(n)
 
   // Uzun siyahıda "Yuxarı qayıt" görünür və yuxarı aparır
+  // (telefonda yalnız yuxarı sürüşəndə çıxır)
   const top = page.getByRole('button', { name: 'Yuxarı qayıt' })
-  await expect(top).toBeVisible()
+  await expect(async () => {
+    await page.evaluate(() => window.scrollBy(0, -120))
+    await expect(top).toBeVisible({ timeout: 700 })
+  }).toPass({ timeout: 10_000 })
   await top.click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50)
   expectCleanConsole(consoleProblems)

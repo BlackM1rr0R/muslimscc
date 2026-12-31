@@ -1165,15 +1165,14 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
   border-inline-end: 1px solid var(--line);
   pointer-events: none;
 }
-.qm-sn-item-icon,
-.qm-sn-item:hover .qm-sn-item-icon,
+/* Qızılı yalnız cari səhifədədir — hamısı qızılı olanda heç nə seçilmirdi (2026-12-31) */
+.qm-sn-item-icon { color: var(--text-tertiary); }
+.qm-sn-item:hover .qm-sn-item-icon { color: var(--brand); }
 .qm-sn-item.is-current .qm-sn-item-icon { color: var(--accent); }
 .qm-sn--drawer .qm-sn-item-icon,
-[data-theme="dark"] .qm-sn--drawer .qm-sn-item-icon,
-.qm-sn--drawer .qm-sn-item.is-current .qm-sn-item-icon {
-  background: transparent;
-  color: var(--accent);
-}
+[data-theme="dark"] .qm-sn--drawer .qm-sn-item-icon { background: transparent; color: var(--text-tertiary); }
+.qm-sn--drawer .qm-sn-item.is-current .qm-sn-item-icon,
+[data-theme="dark"] .qm-sn--drawer .qm-sn-item.is-current .qm-sn-item-icon { background: transparent; color: var(--accent); }
 .qm-sn--drawer.is-open .qm-sn-group {
   animation-name: qm-sn-rise;
   animation-duration: 500ms;
@@ -1251,7 +1250,7 @@ html:not(.qm-input-pointer) .qm-sn-close:focus-visible {
 .qm-sn-tour {
   display: flex; align-items: center; gap: 10px; width: calc(100% - 16px); margin: 8px 8px 12px; min-height: 44px;
   padding: 8px 12px; border: 1px dashed var(--line-strong, var(--line)); border-radius: var(--radius-sm, 10px);
-  background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--step--1); font-weight: 600;
+  background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--step--2); font-weight: 600;
   text-align: start; cursor: pointer;
 }
 .qm-sn-tour svg { flex-shrink: 0; color: var(--brand); }

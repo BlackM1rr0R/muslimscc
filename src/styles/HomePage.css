@@ -1021,8 +1021,8 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
    (DailyReadSkeleton) və blok eyni hündürlükdədir — məzmun gələndə heç nə sıçramır (CLS 0).
    Telefon / planşet: kartlar üfüqi sürüşür (scroll-snap), növbəti kart kənardan görünür;
    ≥1100px: 4 sütun. Kartın hündürlüyü sabitdir — mətn içində kəsilir. */
-.hp-dr { --hp-dr-card-h: 268px; padding-block: 12px 14px; }
-.hp-dr__head { display: flex; align-items: center; gap: 12px; height: 32px; margin-bottom: 8px; }
+.hp-dr { --hp-dr-card-h: 268px; padding-block: 8px 14px; }
+.hp-dr__head { display: flex; align-items: center; gap: 12px; height: 44px; margin-bottom: 8px; }
 .hp-dr__sk-ttl { width: 168px; height: 22px; }
 .hp-dr__track {
   display: grid;
@@ -1053,7 +1053,7 @@ html[lang="ar"] .hp-twtab-ar { font-size: 17px; }
   .hp-dr__track { grid-auto-columns: calc((100% - 12px) / 2); }
 }
 @media (min-width: 1100px) {
-  .hp-dr { --hp-dr-card-h: 288px; padding-block: 16px 18px; }
+  .hp-dr { --hp-dr-card-h: 304px; padding-block: 12px 18px; }
   .hp-dr__track { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; overflow: visible; }
   /* Hədis kartı yoxdursa (bu dildə tərcüməsi olan hədis yoxdur) — üç kart bütün eni tutur, boş sütun qalmır */
   .hp-dr__track--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1205,7 +1205,7 @@ html.a11y-reduce-motion .hp-kalima::after { animation: none !important; }
 .hn-slot { min-height: 390px; }
 @media (max-width: 767.98px) { .hn-slot { min-height: 394px; } }
 @media (max-width: 480px) { .hn-slot { min-height: 419px; } }
-@media (min-width: 1200px) { .hn-slot { min-height: 356px; } }
+@media (min-width: 1200px) { .hn-slot { min-height: 360px; } }
 
 /* ── "İndi sizin üçün" (components/home/NowForYou) ──
    Hündürlük sabitdir (başlıq 34px + sıra 88px) — yer tutucu, 1, 2 və ya 3 təklif eyni yeri

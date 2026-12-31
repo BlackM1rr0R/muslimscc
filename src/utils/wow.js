@@ -427,12 +427,11 @@ function initHero() {
       const a = document.createElement('div')
       a.className = 'wow-aurora'
       a.setAttribute('aria-hidden', 'true')
-      // 1–3: aurora ləkələri; ulduz; 4-cü və 5-ci: mövsüm bəzəkləri (data-season)
-      a.innerHTML = '<i></i><i></i><i></i><b class="wow-star"></b><b class="wow-star wow-star--sm"></b><b class="wow-crescent"></b><b class="wow-sparkles"></b>'
+      // 1–3: işıq ləkələri; sonra mövsüm bəzəkləri (data-season)
+      a.innerHTML = '<i></i><i></i><i></i><b class="wow-crescent"></b><b class="wow-sparkles"></b>'
       if (fineWide.matches) {
         a.children[0].setAttribute('data-parallax', '0.12')
         a.children[1].setAttribute('data-parallax', '0.22')
-        a.children[3].setAttribute('data-parallax', '0.3')
       }
       h.appendChild(a)
       io?.observe(h)
@@ -687,61 +686,61 @@ function initCardMorph() {
   }, true)
 }
 
-/* ── 9c. Telefon: kart → səhifə (Keçid B, 2026-11-24) — View Transition YOX ──
-   Telefonda View Transition köhnə kadrı 0.6–1.1 s dondururdu (ölçülüb, CPU ×4) — orada yalnız
-   güclü cihazda (navigator.deviceMemory ≥ 4, Save-Data yox) kartın başlığı yeni səhifənin
-   başlığına FLIP ilə "uçur": klikdə başlığın yeri yadda saxlanır (oxu — yazı yoxdur), yeni h1
-   görünəndə ona tərs transform verilib Web Animations ilə yerinə gətirilir (yalnız transform,
-   kompozitorda). Zəif cihazda — adi solma keçidi (Keçid A: .page-leave → .page-enter). */
-let phoneMorph = null
-const phoneCapable = () => {
-  try { return (navigator.deviceMemory || 8) >= 4 && !navigator.connection?.saveData } catch { return false }
-}
-function initPhoneMorph() {
-  document.addEventListener('click', (e) => {
-    phoneMorph = null
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    if (!mq('(max-width: 767.98px)').matches || reduced() || !phoneCapable()) return
-    const a = e.target.closest?.('a[href^="/"]')
-    if (!a || a.target === '_blank' || a.closest('header, nav, footer, [data-sp-id], [data-no-morph]')) return
-    const card = cardOf(a)
-    const title = card && titleOf(card)
-    if (!title || !title.textContent.trim()) return
-    const r = title.getBoundingClientRect()
-    if (!r.width || !r.height || r.bottom < 0 || r.top > window.innerHeight) return
-    phoneMorph = { r, at: performance.now(), path: location.pathname, old: document.querySelector('main h1') }
-  }, true)
-}
-function phoneMorphLand() {
-  const pm = phoneMorph
-  if (!pm || typeof document === 'undefined') return
-  const t0 = performance.now()
-  const step = () => {
-    if (phoneMorph !== pm) return
-    if (performance.now() - t0 > 700 || performance.now() - pm.at > 2500) { phoneMorph = null; return }
-    const h = document.querySelector('main:not([data-motion-pop-id]) h1')
-    if (location.pathname === pm.path || !h || h === pm.old) { requestAnimationFrame(step); return }
-    phoneMorph = null
-    const n = h.getBoundingClientRect()
-    if (!n.width || !n.height || typeof h.animate !== 'function') return
-    const rtl = getComputedStyle(h).direction === 'rtl'
-    const dx = rtl ? pm.r.right - n.right : pm.r.left - n.left
-    const dy = pm.r.top - n.top
-    const s = Math.max(0.3, Math.min(1.5, pm.r.height / n.height))
-    try {
-      // data-vt-flip — keçid gedərkən (e2e: tests/e2e/ui-polish-a.spec.js)
-      h.setAttribute('data-vt-flip', '')
-      const anim = h.animate([
-        { transformOrigin: rtl ? 'top right' : 'top left', transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(3)})` },
-        { transformOrigin: rtl ? 'top right' : 'top left', transform: 'none' },
-      ], { duration: 460, easing: 'cubic-bezier(.22, 1, .36, 1)' })
-      const off = () => h.removeAttribute('data-vt-flip')
-      anim.finished.then(off, off)
-    } catch { h.removeAttribute('data-vt-flip') }
-  }
-  requestAnimationFrame(step)
-}
-
+/* ── 9c. Telefon: kart → səhifə (Keçid B, 2026-11-24) — View Transition YOX ──
+   Telefonda View Transition köhnə kadrı 0.6–1.1 s dondururdu (ölçülüb, CPU ×4) — orada yalnız
+   güclü cihazda (navigator.deviceMemory ≥ 4, Save-Data yox) kartın başlığı yeni səhifənin
+   başlığına FLIP ilə "uçur": klikdə başlığın yeri yadda saxlanır (oxu — yazı yoxdur), yeni h1
+   görünəndə ona tərs transform verilib Web Animations ilə yerinə gətirilir (yalnız transform,
+   kompozitorda). Zəif cihazda — adi solma keçidi (Keçid A: .page-leave → .page-enter). */
+let phoneMorph = null
+const phoneCapable = () => {
+  try { return (navigator.deviceMemory || 8) >= 4 && !navigator.connection?.saveData } catch { return false }
+}
+function initPhoneMorph() {
+  document.addEventListener('click', (e) => {
+    phoneMorph = null
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    if (!mq('(max-width: 767.98px)').matches || reduced() || !phoneCapable()) return
+    const a = e.target.closest?.('a[href^="/"]')
+    if (!a || a.target === '_blank' || a.closest('header, nav, footer, [data-sp-id], [data-no-morph]')) return
+    const card = cardOf(a)
+    const title = card && titleOf(card)
+    if (!title || !title.textContent.trim()) return
+    const r = title.getBoundingClientRect()
+    if (!r.width || !r.height || r.bottom < 0 || r.top > window.innerHeight) return
+    phoneMorph = { r, at: performance.now(), path: location.pathname, old: document.querySelector('main h1') }
+  }, true)
+}
+function phoneMorphLand() {
+  const pm = phoneMorph
+  if (!pm || typeof document === 'undefined') return
+  const t0 = performance.now()
+  const step = () => {
+    if (phoneMorph !== pm) return
+    if (performance.now() - t0 > 700 || performance.now() - pm.at > 2500) { phoneMorph = null; return }
+    const h = document.querySelector('main:not([data-motion-pop-id]) h1')
+    if (location.pathname === pm.path || !h || h === pm.old) { requestAnimationFrame(step); return }
+    phoneMorph = null
+    const n = h.getBoundingClientRect()
+    if (!n.width || !n.height || typeof h.animate !== 'function') return
+    const rtl = getComputedStyle(h).direction === 'rtl'
+    const dx = rtl ? pm.r.right - n.right : pm.r.left - n.left
+    const dy = pm.r.top - n.top
+    const s = Math.max(0.3, Math.min(1.5, pm.r.height / n.height))
+    try {
+      // data-vt-flip — keçid gedərkən (e2e: tests/e2e/ui-polish-a.spec.js)
+      h.setAttribute('data-vt-flip', '')
+      const anim = h.animate([
+        { transformOrigin: rtl ? 'top right' : 'top left', transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(3)})` },
+        { transformOrigin: rtl ? 'top right' : 'top left', transform: 'none' },
+      ], { duration: 460, easing: 'cubic-bezier(.22, 1, .36, 1)' })
+      const off = () => h.removeAttribute('data-vt-flip')
+      anim.finished.then(off, off)
+    } catch { h.removeAttribute('data-vt-flip') }
+  }
+  requestAnimationFrame(step)
+}
+
 export function initWow() {
   if (started || typeof window === 'undefined' || typeof document === 'undefined') return
   started = true

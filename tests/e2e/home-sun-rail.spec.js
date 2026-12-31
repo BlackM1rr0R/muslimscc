@@ -48,6 +48,7 @@ test('başlıq: şüşəsiz bərk fon, üfüq xətti və günəş (bəzək)', as
 
 test.describe('kompüter', () => {
   test.skip(({ isMobile }) => isMobile, 'yalnız kompüter')
+  test.use({ viewport: { width: 1700, height: 900 } })   // rels ≥1600px-dədir
 
   test('rels: hero-da gizli, sürüşəndə görünür, aktiv dayanacaq, link bölməyə aparır', async ({ page }) => {
     test.slow()

@@ -639,8 +639,8 @@ html.no-cv .surah-card { content-visibility: visible; }
 .basmalah-tr { color: var(--accent-text); font-family: var(--font-sans); font-size: var(--step--1); font-style: italic; }
 
 /* Ayə kartları */
-/* --qp-scale — A− / A+ (JS); --qp-ar — baza ölçü (~23px; telefonda ~21px) */
-.ayahs-list { --qp-ar: 1.45rem; display: flex; flex-direction: column; gap: 10px; }
+/* --qp-scale — A− / A+ (JS); --qp-ar — baza ölçü (26px; telefonda ~23px — ayə hədis/duadan kiçik olmasın, 2026-12-31) */
+.ayahs-list { --qp-ar: 1.625rem; display: flex; flex-direction: column; gap: 10px; }
 .ayah-card {
   position: relative;
   isolation: isolate;
@@ -1023,7 +1023,7 @@ html.no-cv .surah-card { content-visibility: visible; }
   .qp-jump { inset-inline: var(--page-gutter); width: auto; top: calc(100% + 6px); padding: 14px; }
   .ayah-body { grid-area: body; }
   .ayah-play { grid-area: play; }
-  .ayahs-list { --qp-ar: 1.35rem; }
+  .ayahs-list { --qp-ar: 1.5rem; }
   .ayah-arabic { line-height: 2; margin-bottom: 6px; }
   .ayah-tafsir { font-size: var(--step--1); }
 
@@ -1033,9 +1033,9 @@ html.no-cv .surah-card { content-visibility: visible; }
 }
 
 @media (max-width: 479.98px) {
-  .ayahs-list { --qp-ar: 1.3rem; }
+  .ayahs-list { --qp-ar: 1.5rem; }
   .ayah-arabic { line-height: 1.95; }
-  .reader-arabic { font-size: 1.45rem; }
+  .reader-arabic { font-size: 1.55rem; }
   .surah-name-ar { font-size: 1.1rem; }
   /* 360px-də də bütün panel düymələri bir sətirə sığsın (en/ru daxil) */
   .reader-back { padding-inline: 8px; }

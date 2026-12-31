@@ -33,7 +33,7 @@
 }
 .sl__page--1 .sl__text, .sl__page--2 .sl__text { color: var(--sl-ink); }
 .sl__ref { font-family: Inter, system-ui, sans-serif; font-size: .38em; color: var(--text-muted); margin-inline-start: .5em; white-space: nowrap; }
-.sl__page--1 .sl__ref, .sl__page--2 .sl__ref { color: color-mix(in srgb, var(--sl-ink) 60%, transparent); }
+.sl__page--1 .sl__ref, .sl__page--2 .sl__ref { color: color-mix(in srgb, var(--sl-ink) 72%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.a11y-motion-user) .sl__text.is-anim { animation: sl-in .55s ease-out both; }
 }
