@@ -540,4 +540,4 @@ html.wow-lite .ui-pattern,
 html.wow-lite .psky__stars { display: none !important; }
 html.wow-lite * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* Telefonda aypara başlığın mətni üstünə düşürdü (2026-12-31) */
-@media (max-width: 760px) { .ui-page-hero .wow-crescent { display: none; } }
+@media (max-width: 760px) { html[data-season] .ui-page-hero .wow-crescent { display: none; } }
