@@ -25,6 +25,7 @@
 //   setAdminDefaultCity(id)          — admin standartını yadda saxla (istifadəçi seçməyibsə tətbiq olunur)
 //   subscribePrayerLocation(cb)      → unsubscribe; cb(getPrayerLocation()) — dəyişəndə
 //   usePrayerLocation()              → React hook: cari yer (dəyişəndə yenidən render)
+//   resolvePlace(idOrPlace)          → yer obyekti, seçimi dəyişmədən (null — yararsız)
 //   locationSig(loc)                 → keş açarı üçün 'lat,lng,method'
 //   getRecentPlaces()                → son seçilən yerlər (ən çox 5; şəhər və ya xüsusi yer)
 //   searchCities(query)              → PRAYER_CITIES-də diakritikasız, 5 dildə axtarış
@@ -180,6 +181,18 @@ export function locationForShared(x) {
   const p = !c && x?.place && validTz(x.place.tz) ? sanitizePlace(x.place) : null
   const loc = c ? fromCity(c, false) : p ? fromCustom(p) : null
   return loc && { ...loc, asr: x.asr === 2 ? 2 : 1 }
+}
+
+/**
+ * Şəhər id-si və ya xüsusi yer obyekti → ortaq yer formatı, istifadəçinin seçiminə TOXUNMADAN
+ * (CityPicker onPick, utils/lovedPlaces). Siyahıdakı şəhərlə eyni nöqtə — həmin şəhər. Yararsızdırsa null.
+ */
+export function resolvePlace(idOrPlace) {
+  if (typeof idOrPlace === 'string') return CITY_BY_ID.has(idOrPlace) ? fromCity(CITY_BY_ID.get(idOrPlace), false) : null
+  const p = sanitizePlace(idOrPlace)
+  if (!p) return null
+  const near = nearestCity(p.lat, p.lng)
+  return near && near.km < 1 ? fromCity(near.city, false) : fromCustom(p)
 }
 
 function fromCustom(p) {

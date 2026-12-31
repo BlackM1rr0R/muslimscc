@@ -18,6 +18,7 @@ import MonthlyGiving from '../components/zakat/MonthlyGiving'
 import { ChartFigure, BarChart, SegmentBreakdown, ProgressBar } from '../components/viz'
 import ZakatFlow from '../components/ZakatFlow'
 import { pickUi } from '../utils/uiText'
+import { fitrTotals } from '../utils/zakatFitr'
 import { fmtNum, fmtDate } from '../utils/localeFormat'
 import ShineButton from '../motion/ShineButton'
 // Zəkat ili (hövl) xatırlatması + keçmiş illərin arxivi (server/personal.js; arxiv — localStorage)
@@ -92,6 +93,9 @@ const L = {
   fitrPeople:   { az:'Ailə üzvləri sayı',     ru:'Кол-во членов семьи', ar:'عدد أفراد الأسرة',   tr:'Aile üyesi sayısı',     en:'Number of family members' },
   fitrAmount:   { az:'Hər nəfərə', ru:'На одного человека', ar:'عن كل فرد', tr:'Kişi başına', en:'Per person' },
   fitrTotal:    { az:'Cəmi əsas qida', ru:'Всего основной еды', ar:'إجمالي القوت', tr:'Toplam temel gıda', en:'Total staple food' },
+  fitrPrice:    { az:'1 kq-ın yerli qiyməti', ru:'Местная цена за 1 кг', ar:'سعر الكيلوغرام محليًا', tr:'1 kg’ın yerel fiyatı', en:'Local price of 1 kg' },
+  fitrPriceHint:{ az:'İstəyə görə: verəcəyiniz ərzağın qiymətini özünüz yazın — onu almağın dəyəri hesablanır.', ru:'Необязательно: укажите цену продукта, который отдаёте, — посчитаем, сколько стоит его купить.', ar:'اختياري: اكتب سعر الطعام الذي ستخرجه لتعرف كلفة شرائه.', tr:'İsteğe bağlı: vereceğiniz gıdanın fiyatını kendiniz yazın — satın alma tutarı hesaplanır.', en:'Optional: enter the price of the food you will give to see what buying it costs.' },
+  fitrCost:     { az:'Ərzağı almağın dəyəri', ru:'Стоимость покупки продуктов', ar:'كلفة شراء الطعام', tr:'Gıdayı satın alma tutarı', en:'Cost of buying the food' },
   kg:           { az:'kq', ru:'кг', ar:'كغ', tr:'kg', en:'kg' },
   fitrNote:     { az:'Sünnəyə görə fitrə pulla deyil, ərzaqla (düyü, un, xurma, buğda və s. — yerli əsas qida) verilir.', ru:'По Сунне закят аль-фитр выдаётся не деньгами, а едой (рис, мука, финики, пшеница и т. п. — местная основная пища).', ar:'السنة إخراج زكاة الفطر طعامًا لا نقودًا: من قوت البلد كالأرز والدقيق والتمر والقمح.', tr:'Sünnete göre fıtır sadakası parayla değil, gıdayla (pirinç, un, hurma, buğday vb. — yerel temel gıda) verilir.', en:'According to the Sunnah, zakat al-fitr is given as food, not money (rice, flour, dates, wheat etc. — the local staple).' },
   sourceLabel:  { az:'Mənbə', ru:'Источник', ar:'المصدر', tr:'Kaynak', en:'Source' },
@@ -361,6 +365,7 @@ export default function ZakatPage({ setPage }) {
   const [stocks,      setStocks]      = useState('')
   const [debt,        setDebt]        = useState('')
   const [fitrPeople,  setFitrPeople]  = useState('1')
+  const [fitrPrice,   setFitrPrice]   = useState('')   // 1 kq — istifadəçinin yazdığı yerli qiymət
   // Nisab əsası: 'silver' (kasıblar üçün daha faydalı — standart) və ya 'gold'
   const [nisabBasis,  setNisabBasis]  = useState('silver')
   // İstifadəçinin yazdığı qiymət (seçilmiş valyutada, 1 qram); boşdursa təxmini qiymət
@@ -369,6 +374,12 @@ export default function ZakatPage({ setPage }) {
   const ayah = useAyah('2:43', lang)
   const ayahRec = useAyah('9:60', lang)
   const dueRef = useRef(null)
+  // /zakat#zakat-fitr (İmsakiyyədən SPA keçidi) — fitrə bölməsinə sürüşdür
+  useEffect(() => {
+    if (window.location.hash !== '#zakat-fitr') return undefined
+    const id = setTimeout(() => document.getElementById('zakat-fitr')?.scrollIntoView({ block: 'start' }), 60)
+    return () => clearTimeout(id)
+  }, [])
 
   // Yapışqan cəm zolağına toxunanda "Ödənilməli Zəkat" kartına keç
   const scrollToDue = () => {
@@ -435,8 +446,7 @@ export default function ZakatPage({ setPage }) {
   const zakatYear   = aboveNisab ? total * 0.025 : 0
 
   // Fitrə — ərzaqla: hər nəfərə bir sa' (≈3 kq) əsas qida
-  const fitrCount   = Math.floor(n(fitrPeople))   // 2.5 nəfər olmur
-  const fitrTotalKg = SAA_KG * fitrCount
+  const fitr = fitrTotals({ people: n(fitrPeople), price: n(fitrPrice), saaKg: SAA_KG })
   const fmtKg = v => `${fmtNum(v, lang, { maximumFractionDigits: 1 }, NUM_LOCALES[lang] || 'en-US')}\u00a0${s('kg', l)}`
 
   // Rəqəm formatı saytın dilinə görədir (əvvəl brauzerin dili idi: ru səhifədə "1,234.56",
@@ -451,7 +461,7 @@ export default function ZakatPage({ setPage }) {
   // əvvəl hər dildə "0.00" idi, nəticə kartlarında isə "0,00")
   const moneyPh = fmt(0)
 
-  const reset = () => { setSavings(''); setSalarySaved(''); setOther(''); setGold(''); setSilver(''); setStocks(''); setDebt(''); setFitrPeople('1'); setGoldPriceIn(''); setSilverPriceIn('') }
+  const reset = () => { setSavings(''); setSalarySaved(''); setOther(''); setGold(''); setSilver(''); setStocks(''); setDebt(''); setFitrPeople('1'); setFitrPrice(''); setGoldPriceIn(''); setSilverPriceIn('') }
 
   // Cəm cədvəlinin sətirləri (sıfır olan isteğe bağlı sətirlər gizlənir)
   const rows = [
@@ -799,6 +809,12 @@ export default function ZakatPage({ setPage }) {
               <input id="zakat-fitr-people" type="number" inputMode="numeric" className="ui-input fitr-input" min="1" value={fitrPeople}
                 onChange={e => setFitrPeople(e.target.value)} />
             </div>
+            <div className="fitr-row">
+              <label className="fitr-label" htmlFor="zakat-fitr-price">{s('fitrPrice',l)} ({cur.symbol})</label>
+              <input id="zakat-fitr-price" type="text" inputMode="decimal" autoComplete="off" className="ui-input fitr-input" value={fitrPrice} placeholder={moneyPh}
+                onChange={e => setFitrPrice(cleanAmountInput(e.target.value))} aria-describedby="zakat-fitr-price-hint" />
+            </div>
+            <p id="zakat-fitr-price-hint" className="fitr-note">{s('fitrPriceHint',l)}</p>
             <div className="fitr-stats">
               <div className="fitr-stat">
                 <span className="fitr-label">{s('fitrAmount',l)}</span>
@@ -806,8 +822,11 @@ export default function ZakatPage({ setPage }) {
               </div>
               <div className="fitr-stat fitr-stat--total">
                 <span className="fitr-label">{s('fitrTotal',l)}</span>
-                <span className="fitr-total-val zakat-money ui-num">≈ {fmtKg(fitrTotalKg)}</span>
+                <span className="fitr-total-val zakat-money ui-num">≈ {fmtKg(fitr.kg)}</span>
               </div>
+              <p className="fitr-cost" role="status">
+                {fitr.cost > 0 && <><span className="fitr-label">{s('fitrCost',l)}</span> <b className="fitr-val ui-num" data-testid="fitr-cost">≈ {money(fitr.cost)}</b></>}
+              </p>
             </div>
             <p className="fitr-note">{s('fitrNote',l)}</p>
             <p className="fitr-note zakat-src">{s('sourceLabel',l)}: {localizeSource('Buxari 1503, 1506', lang)} · <a href="https://islamqa.info/en/answers/1396" target="_blank" rel="noopener noreferrer">islamqa.info 1396</a></p>

@@ -23,6 +23,7 @@ import { CalDayMoon, CalCrescent, CalMoonNote } from '../components/calendar/Cal
 import { MOON_NAMES } from '../components/moonNames'
 import HijriYearWheel from '../components/calendar/HijriYearWheel'
 import PresenceSwap from '../motion/PresenceSwap'
+import EidCardButton from '../components/eid/EidCardButton'
 import DeferRender from '../components/DeferRender'
 
 // ── Gregorian → Hicri çevirmə (Kuwaiti alqoritmi) ──
@@ -574,6 +575,8 @@ export function CalendarPage({ setPage }) {
           <div className="cal-convert">
             <GuideLink link={CAL_HIJRI_LINK} lang={lang} />
           </div>
+          {/* Bayrama az qalanda və bayramda: təbrik kartı (EidMode ilə eyni pəncərə) */}
+          <EidCardButton className="cal-eid" />
 
           {/* v3.2: qarşıdakı hadisələr — geri sayımlı kartlar */}
           {upList.length > 0 && (

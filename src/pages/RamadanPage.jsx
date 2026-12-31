@@ -8,12 +8,14 @@
 //   yalnız <html class="rp-print-on"> — bu səhifə açıq olanda; başqa səhifələrin çapına təsir etmir).
 // • Məscid öz adını və qısa sətir yaza bilər (components/ramadan/ImsakiyyaSheet): mətn yalnız cihazda və ya
 //   paylaşılan keçidin #hissəsindədir. Keçidlə açanda istifadəçinin öz şəhəri DƏYİŞMİR.
+// • Alətlər sırası: iftar ekranı (components/ramadan/IftarScreen), fitrə hesabı (/zakat#zakat-fitr) və bayrama az
+//   qalanda təbrik kartı (components/eid/EidCardButton). Son 10 gecə ayrıca səhifədir (/last-ten-nights).
 // • Yuxarıda RamadanCard (Ramazanda geri sayım; ?ramadan=preview — sınaq).
 // • Cədvəlin altında "Ramazan bələdçisi" (data/ramadanGuide.js — LessonBlocks ilə)
 //   və 30 günlük xətm planı (gündə bir cüz; localStorage 'muslim_cc_ramadan_khatm_v1').
 // ═══════════════════════════════════════════════════════
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import HeroOrnament from '../components/HeroOrnament'
 import DeferRender from '../components/DeferRender'
 // v6.3: dünyada oruc müddəti xəritəsi (bölməyə yaxınlaşanda)
@@ -22,6 +24,8 @@ const IftarInvite = lazy(() => import('../components/IftarInvite'))
 // vE: Ramazan albomu — hər Ramazan bir fəsil (utils/ramadanAlbum)
 const RamadanAlbum = lazy(() => import('../components/ramadan/RamadanAlbum'))
 const TaraweehLog = lazy(() => import('../components/ramadan/TaraweehLog'))
+const IftarScreen = lazy(() => import('../components/ramadan/IftarScreen'))
+import EidCardButton from '../components/eid/EidCardButton'
 import CrescentPath from '../components/CrescentPath'
 import { ummahAdd } from '../utils/ummah'
 import { useNavigate } from 'react-router-dom'
@@ -67,6 +71,8 @@ const TXT = {
   retry:   { az: 'Yenidən cəhd et', en: 'Try again', ru: 'Повторить', ar: 'أعد المحاولة', tr: 'Tekrar dene' },
   note:    { az: 'Vaxtlar şəhərin koordinatı ilə hesablanıb (aladhan.com). İmsak — səhurun son anı, iftar — məğrib azanıdır. Yerli məscidin elan etdiyi vaxtla bir neçə dəqiqə fərq ola bilər.', en: 'Times are calculated from the city coordinates (aladhan.com). Imsak marks the end of suhoor, iftar is the Maghrib adhan. Your local mosque may differ by a few minutes.', ru: 'Время рассчитано по координатам города (aladhan.com). Имсак — окончание сухура, ифтар — азан магриба. Время местной мечети может отличаться на несколько минут.', ar: 'الأوقات محسوبة وفق إحداثيات المدينة (aladhan.com). الإمساك نهاية السحور، والإفطار عند أذان المغرب. قد يختلف توقيت المسجد المحلي ببضع دقائق.', tr: 'Vakitler şehrin koordinatlarına göre hesaplanmıştır (aladhan.com). İmsak sahurun son anı, iftar akşam ezanıdır. Yerel caminin vakitleriyle birkaç dakika fark olabilir.' },
   how:     { az: 'Necə işlədilir: şəhərinizi seçin — cədvəl o şəhər üçün qurulur. İmsak sütunu səhurun son anı, iftar sütunu məğrib azanıdır; bugünkü sətir vurğulanır.', en: 'How to use: choose your city and the table is built for it. The Imsak column is the last moment of suhoor, the Iftar column is the Maghrib adhan; today’s row is highlighted.', ru: 'Как пользоваться: выберите город — таблица строится для него. Столбец «Имсак» — последний момент сухура, «Ифтар» — азан магриба; сегодняшняя строка выделена.', ar: 'طريقة الاستخدام: اختر مدينتك فيُبنى الجدول لها. عمود الإمساك آخر وقت السحور، وعمود الإفطار أذان المغرب، وصفّ اليوم مميَّز.', tr: 'Nasıl kullanılır: şehrinizi seçin, tablo ona göre hazırlanır. İmsak sütunu sahurun son anı, iftar sütunu akşam ezanıdır; bugünün satırı vurgulanır.' },
+  ifScreen:{ az: 'İftar ekranı', en: 'Iftar screen', ru: 'Экран ифтара', ar: 'شاشة الإفطار', tr: 'İftar ekranı' }, // lang-ok: iki dildə eyni yazılır
+  ifHint:  { az: 'Məğribə iri geri sayım', en: 'A large countdown to Maghrib', ru: 'Крупный обратный отсчёт до магриба', ar: 'عدّ تنازلي كبير حتى المغرب', tr: 'Akşam ezanına büyük geri sayım' },
   stDays:  { az: 'gün oruc', en: 'days of fasting', ru: 'дней поста', ar: 'يومًا من الصيام', tr: 'gün oruç' },
   stJuz:   { az: 'cüz — gündə biri', en: 'juz — one a day', ru: 'джузов — по одному в день', ar: 'جزءًا — جزء كل يوم', tr: 'cüz — günde bir' },
   stNights:{ az: 'son gecə — Qədr gecəsi', en: 'last nights — Laylat al-Qadr', ru: 'последних ночей — Ночь предопределения', ar: 'ليالٍ أخيرة — ليلة القدر', tr: 'son gece — Kadir gecesi' },
@@ -195,7 +201,7 @@ function KhatmPlan({ lang, todayJuz, monthDays, year, inRamadan }) {
 // Bölmədən başqa dərsə / səhifəyə keçid (məzmun təkrarlanmır)
 function GuideLink({ link, lang }) {
   const navigate = useNavigate()
-  const href = link.kind === 'lesson' ? `${pathFor('learn', lang)}/${link.slug}` : pathFor(link.key, lang)
+  const href = link.kind === 'lesson' ? `${pathFor('learn', lang)}/${link.slug}` : `${pathFor(link.key, lang)}${link.hash ? `#${link.hash}` : ''}`
   const onClick = (e) => {
     if (!isPlainClick(e)) return
     e.preventDefault()
@@ -210,6 +216,10 @@ function GuideLink({ link, lang }) {
     </a>
   )
 }
+
+// Fitrə hesabı — bölmənin adı bələdçidəndir
+const FITR_LINK = { kind: 'page', key: 'zakat', hash: 'zakat-fitr', label: RAMADAN_GUIDE.find(s => s.id === 'zakat-al-fitr')?.title }
+const IFTAR_DUA = RAMADAN_GUIDE.find(s => s.id === 'suhoor-iftar')?.blocks.find(b => b.t === 'dua')
 
 function RamadanGuide({ lang, todayJuz, ...khatm }) {
   // v3.2: hazırda oxunan bölmə — çip vurğulanır və zolaqda görünən yerə sürüşdürülür
@@ -443,6 +453,11 @@ export default function RamadanPage({ setPage }) {
   const logYear = st.hijri?.month === 10 && !preview ? st.hijri.year : year
   const logDays = logYear !== year ? (ramadanRange(logYear)?.days || 30) : calendar?.length === 29 ? 29 : 30
   const tonight = taraweehTonight({ day: inRamadan ? st.phase.day : null, daysLeft: preview ? null : st.daysLeft, hour: Math.floor(clock.secs / 3600), nights: logDays })
+  const [ifScreen, setIfScreen] = useState(false)
+  const ifBtnRef = useRef(null)
+  const closeIfScreen = useCallback(() => { setIfScreen(false); setTimeout(() => ifBtnRef.current?.focus(), 0) }, [])
+  // Ramazanda — imsakiyyənin (önizləmədə simulyasiya gününün), qalan vaxt — bugünkü məğrib
+  const maghrib = day?.today?.maghrib || st.pt.prayers.find(p => p.key === 'maghrib')?.adhan || ''
   const headSheet = shared ? shared.sheet : sheet || { n: '', l: '' }
   const goSheet = (e) => {
     if (!isPlainClick(e)) return
@@ -520,6 +535,23 @@ export default function RamadanPage({ setPage }) {
               </a>
             )}
           </nav>
+
+          {/* Alətlər: iftar ekranı, fitrə hesabı, bayrama az qalanda təbrik kartı */}
+          <div className="rp-prep-links" data-testid="rp-tools">
+            <button type="button" ref={ifBtnRef} className="ui-card ui-card--interactive rp-guide-link rp-tool" onClick={() => setIfScreen(true)}
+              aria-haspopup="dialog" data-testid="iftar-screen-open">
+              <Icon name="sunset" size={20} className="rp-guide-link__icon" />
+              <span>{pick(TXT.ifScreen, lang)}<small>{pick(TXT.ifHint, lang)}</small></span>
+              <Icon name="expand" size={16} className="rp-guide-link__icon" />
+            </button>
+            <GuideLink link={FITR_LINK} lang={lang} />
+            <EidCardButton />
+          </div>
+          {ifScreen && (
+            <Suspense fallback={null}>
+              <IftarScreen maghrib={maghrib} tz={loc.tz} city={city} dua={IFTAR_DUA} lang={lang} onClose={closeIfScreen} />
+            </Suspense>
+          )}
 
           {shared && <SharedNotice sheet={shared.sheet} city={city} lang={lang} onOwn={showOwnCity} />}
 

@@ -25,7 +25,7 @@ if (!OPENROUTER_KEY) { console.error('FATAL: env dəyişəni yoxdur → OPENROUT
 for (const m of ['./auth', './users', './security', './syncKeys', './mailer', './analytics', './csp', './clientErrors', './ummah', './sightings', './content', './feedback', './groups', './sync', './ics', './push',
   './prompts', './ai-utils', './ai-models', './prayer-utils', './daily-ayah', './checkin', './fasting', './reminders', './prayCalc', './eclipse', './eclipse-lib', './daily-hadith', './daily-hadith-data', './personal', './hijri',
   './readTogether', './family', './hifzTest', './globalKhatm', './challenges', './classes', './familyRamadan', './calFeed',
-  './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './returnPush', './quranMeaning',
+  './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './pushSnooze', './returnPush', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './ramadanRoad', './adminSso',
   './prayerRooms', './janaza', './volunteers', './classWeekly',
   './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './youtube-seo', './youtube-videos', './social-seo', './pinterest',
@@ -442,14 +442,15 @@ try {
 }
 if (!webPush.enabled) console.warn('XƏBƏRDARLIQ: VAPID_* env yoxdur — Web Push göndərişi sönülüdür')
 const PUSH_EXTRA_HOSTS = (process.env.PUSH_EXTRA_HOSTS || '').split(',').map(s => s.trim()).filter(Boolean)
-// Azan bildirişinin "10 dəq sonra" düyməsi — yaddaşda növbə (bazaya yazılmır); göndəriş aşağıda (snoozeTick)
-const pushSnooze = push.createSnoozeQueue()
+// Azan bildirişinin "10 dəq sonra" düyməsi — növbə bazada (server/pushSnooze.js); göndəriş aşağıda (snoozeTick)
+const pushSnoozeLib = require('./pushSnooze')
+const pushSnooze = pushSnoozeLib.createPushSnooze(db)
 app.use('/api/push/snooze', limit(60000, 10))
 app.use('/api', push.createPushRouter({
   store: pushStore,
   publicKey: webPush.enabled ? process.env.VAPID_PUBLIC_KEY : '',
   extraHosts: PUSH_EXTRA_HOSTS,
-  snooze: pushSnooze, allowedOrigins: ALLOWED,
+  snooze: pushSnooze, snoozeWindow: (x) => snoozeWindow(x), allowedOrigins: ALLOWED,
   onChange: () => { tokensLoadedAt = 0 },   // planlayıcı siyahını növbəti dövrdə təzələsin
 }))
 
@@ -838,7 +839,9 @@ async function fetchTimings(loc, ddmmyyyy) {
       prayCalc.tzOffsetHours(loc.tz, y, m, d), prayCalc.withAsr(prayCalc.CALC_METHODS.abubakr, loc.asr))
     const out = {}
     for (const [key] of PRAYERS) out[key] = t[key]
-    return Object.values(out).every(Boolean) ? out : null
+    if (!Object.values(out).every(Boolean)) return null
+    out.sunrise = t.sunrise   // sübhün sonu ("10 dəq sonra" xatırlatması üçün — server/pushSnooze.js)
+    return out
   }
   const url = `https://api.aladhan.com/v1/timings/${ddmmyyyy}` +
     `?latitude=${loc.lat}&longitude=${loc.lng}&${prayCalc.aladhanMethodQuery(loc.method, loc.asr)}&timezonestring=${encodeURIComponent(loc.tz)}`
@@ -849,6 +852,7 @@ async function fetchTimings(loc, ddmmyyyy) {
     if (!t) return null
     const out = {}
     for (const [key, api] of PRAYERS) out[key] = String(t[api] || '').slice(0, 5)
+    out.sunrise = String(t.Sunrise || '').slice(0, 5)
     return out
   } catch (e) {
     console.error('aladhan fetch failed:', e.message)
@@ -1100,16 +1104,38 @@ async function prayerTick() {
   }
 }
 
-// "10 dəq sonra" xatırlatmaları (server/push.js → createSnoozeQueue) — 15 saniyədə bir
-async function snoozeTick() {
-  if (!webPush.enabled) { pushSnooze.takeDue(); return }
-  for (const x of pushSnooze.takeDue()) {
-    const s = pushStore.get(x.endpoint)
-    if (!s) continue
-    const msg = checkin.buildSnoozeMessage(s.lang, x.prayer, x.date, WEBPUSH_ICONS)
-    if (msg) await deliver([{ sub: { endpoint: s.endpoint, keys: { p256dh: s.keys_p256dh, auth: s.keys_auth } } }], msg, `snooze ${x.prayer}`)
+// "10 dəq sonra" xatırlatmaları (server/pushSnooze.js) — 15 saniyədə bir
+/** Namazın vaxt aralığı (abunəliyin öz şəhərində) → { startsAt, endsAt } | null */
+async function snoozeWindow({ loc: rawLoc, prayer, date }) {
+  const loc = normLoc(rawLoc)
+  const now = nowIn(loc.tz)
+  let day
+  if (date === now.dateKey) day = await timesFor(locKey(loc), loc, now)
+  else {
+    // Gecə yarısından sonra dünənki işa — planlayıcının günlük keşinə toxunmadan
+    const dmy = date.split('-').reverse().join('-')
+    const times = await fetchTimings(loc, dmy)
+    const tomorrow = times && await fetchTimings(loc, addDay(dmy))
+    day = times && { times, tomorrowFajr: tomorrow ? tomorrow.fajr : '' }
   }
+  return pushSnoozeLib.prayerWindow({ day, prayer, date, tz: loc.tz })
 }
+let snoozeBusy = false
+async function snoozeTick() {
+  if (snoozeBusy || !webPush.enabled) return
+  snoozeBusy = true
+  try {
+    await pushSnoozeLib.runSnoozes(pushSnooze, {
+      getSub: (endpoint) => pushStore.get(endpoint),
+      windowFor: (s, x) => snoozeWindow({ loc: s.loc, prayer: x.prayer, date: x.date }),
+      send: async (s, x, ttl) => {
+        const msg = checkin.buildSnoozeMessage(s.lang, x.prayer, x.date, WEBPUSH_ICONS, ttl)
+        if (msg) await deliver([{ sub: { endpoint: s.endpoint, keys: { p256dh: s.keys_p256dh, auth: s.keys_auth } } }], msg, `snooze ${x.prayer}`)
+      },
+    })
+  } finally { snoozeBusy = false }
+}
+setInterval(() => { try { pushSnooze.purge() } catch (e) { console.error('push snooze purge:', e && e.message) } }, 3600e3).unref()
 setInterval(() => { snoozeTick().catch((e) => console.error('snooze tick:', e && e.message)) }, 15000).unref()
 
 // Hər 20 saniyədən bir yoxla (dəqiqə dəyişən kimi tutsun); başlanğıcda da bir dəfə

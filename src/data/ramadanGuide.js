@@ -468,7 +468,7 @@ export const RAMADAN_GUIDE = [
   {
     id: 'zakat-al-fitr', icon: 'zakat',
     title: { az: 'Fitrə zəkatı', en: 'Zakat al-Fitr', ru: 'Закят аль-фитр', ar: 'زكاة الفطر', tr: 'Fıtır sadakası' },
-    links: [{ kind: 'page', key: 'zakat', label: { az: 'Fitrə zəkatının miqdarı və hesablanması — Zəkat səhifəsi', en: 'Amount and calculation of Zakat al-Fitr — Zakat page', ru: 'Размер и расчёт закят аль-фитра — страница «Закят»', ar: 'مقدار زكاة الفطر وحسابها — صفحة الزكاة', tr: 'Fıtır sadakasının miktarı ve hesaplanması — Zekât sayfası' } }],
+    links: [{ kind: 'page', key: 'zakat', hash: 'zakat-fitr', label: { az: 'Fitrə zəkatının miqdarı və hesablanması — Zəkat səhifəsi', en: 'Amount and calculation of Zakat al-Fitr — Zakat page', ru: 'Размер и расчёт закят аль-фитра — страница «Закят»', ar: 'مقدار زكاة الفطر وحسابها — صفحة الزكاة', tr: 'Fıtır sadakasının miktarı ve hesaplanması — Zekât sayfası' } }],
     blocks: [
       { t: 'hadith', ar: 'فَرَضَ رَسُولُ اللَّهِ ﷺ زَكَاةَ الْفِطْرِ طُهْرَةً لِلصَّائِمِ مِنَ اللَّغْوِ وَالرَّفَثِ، وَطُعْمَةً لِلْمَسَاكِينِ؛ مَنْ أَدَّاهَا قَبْلَ الصَّلَاةِ فَهِيَ زَكَاةٌ مَقْبُولَةٌ، وَمَنْ أَدَّاهَا بَعْدَ الصَّلَاةِ فَهِيَ صَدَقَةٌ مِنَ الصَّدَقَاتِ', src: S('Əbu Davud 1609'), grade: HASAN, text: {
         az: 'İbn Abbas: «Allahın Elçisi ﷺ fitrə zəkatını oruc tutanı boş və çirkin sözdən təmizləmək və yoxsullara yemək olsun deyə fərz etdi. Kim onu (bayram) namazından əvvəl verərsə, qəbul olunmuş zəkatdır, kim namazdan sonra verərsə, adi sədəqələrdən bir sədəqədir».',

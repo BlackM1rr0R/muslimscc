@@ -8,6 +8,7 @@ import { require, express, listen } from './server-helpers.js'
 const push = require('../../server/push.js')
 const checkin = require('../../server/checkin.js')
 const { openDb } = require('../../server/db.js')
+const { createPushSnooze } = require('../../server/pushSnooze.js')
 
 // Həqiqi formatlı açarlar: P-256 açıq nöqtəsi (65 bayt) + 16 bayt auth
 const ecdh = crypto.createECDH('prime256v1'); ecdh.generateKeys()
@@ -245,25 +246,7 @@ describe('HTTP: /api/push/*', () => {
   })
 })
 
-describe('"10 dəq sonra" növbəsi (createSnoozeQueue) və /api/push/snooze', () => {
-  it('növbə: vaxtı çatanda çıxır; eyni namaz təkrarlanmır; gündə ≤ 5; yaddaş həddi; abunəlik silinəndə atılır', () => {
-    let t = Date.UTC(2026, 11, 20, 10, 0)
-    const q = push.createSnoozeQueue({ delayMs: 600e3, max: 3, now: () => t })
-    expect(q.add({ endpoint: 'e1', prayer: 'asr', date: '2026-12-20' })).toMatchObject({ ok: true, due: t + 600e3 })
-    expect(q.add({ endpoint: 'e1', prayer: 'asr', date: '2026-12-20' })).toMatchObject({ ok: true, already: true })
-    expect(q.takeDue(t + 599e3)).toEqual([])
-    expect(q.takeDue(t + 600e3)).toEqual([{ endpoint: 'e1', prayer: 'asr', date: '2026-12-20', due: t + 600e3 }])
-    expect(q.size).toBe(0)
-    for (const p of ['fajr', 'dhuhr', 'maghrib']) expect(q.add({ endpoint: 'e2', prayer: p, date: '2026-12-20' }).ok).toBe(true)
-    expect(q.size).toBe(3)
-    expect(q.add({ endpoint: 'e3', prayer: 'asr', date: '2026-12-20' })).toEqual({ ok: false, code: 'busy' })
-    q.dropEndpoint('e2')
-    expect(q.size).toBe(0)
-    const q2 = push.createSnoozeQueue({ delayMs: 1, now: () => t })
-    for (let i = 0; i < push.SNOOZE_PER_DAY; i++) { expect(q2.add({ endpoint: 'e4', prayer: push.SNOOZE_PRAYERS[i], date: '2026-12-20' }).ok).toBe(true); t += 2; q2.takeDue() }
-    expect(q2.add({ endpoint: 'e4', prayer: 'asr', date: '2026-12-21' }).ok).toBe(true)          // başqa gün
-    expect(q2.add({ endpoint: 'e4', prayer: 'fajr', date: '2026-12-20' })).toEqual({ ok: false, code: 'daily_limit' })
-  })
+describe('"10 dəq sonra" — /api/push/snooze (növbənin özü: server-push-snooze.test.js)', () => {
   it('snoozeDateOk: yalnız dünən / bu gün / sabah (UTC)', () => {
     const t = Date.UTC(2026, 11, 20, 12)
     for (const d of ['2026-12-19', '2026-12-20', '2026-12-21']) expect(push.snoozeDateOk(d, t), d).toBe(true)
@@ -271,17 +254,18 @@ describe('"10 dəq sonra" növbəsi (createSnoozeQueue) və /api/push/snooze', (
   })
 
   describe('HTTP', () => {
-    let srv, store, q
+    let srv, store, q, window
     const ORIGIN = 'https://muslims.cc'
     const H = { 'content-type': 'application/json', 'x-requested-with': 'fetch', origin: ORIGIN }
     const today = new Date().toISOString().slice(0, 10)
     const snooze = (body, headers = H) => fetch(srv.url + '/api/push/snooze', { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) })
     beforeAll(async () => {
-      store = push.createPushStore(openDb(':memory:'))
+      const db = openDb(':memory:')
+      store = push.createPushStore(db)
       store.upsert({ endpoint: EP.chrome, keys: KEYS, lang: 'ru', loc: null, prefs: { azan: true } })
-      q = push.createSnoozeQueue({ delayMs: 600e3 })
+      q = createPushSnooze(db)
       const app = express()
-      app.use('/api', push.createPushRouter({ store, publicKey: 'BPUBLICKEY', snooze: q, allowedOrigins: [ORIGIN] }))
+      app.use('/api', push.createPushRouter({ store, publicKey: 'BPUBLICKEY', snooze: q, snoozeWindow: async () => window, allowedOrigins: [ORIGIN] }))
       srv = await listen(app)
     })
     afterAll(() => srv.close())
@@ -297,11 +281,24 @@ describe('"10 dəq sonra" növbəsi (createSnoozeQueue) və /api/push/snooze', (
       expect((await (await snooze({ endpoint: 'https://evil.example/x', prayer: 'asr', date: today })).json()).code).toBe('bad_endpoint')
       expect((await (await snooze({ endpoint: EP.chrome, prayer: 'sunrise', date: today })).json()).code).toBe('bad_prayer')
       expect((await (await snooze({ endpoint: EP.chrome, prayer: 'asr', date: '2020-01-01' })).json()).code).toBe('bad_date')
-      expect((await snooze({ endpoint: EP.firefox, prayer: 'asr', date: today })).status).toBe(404)
+      expect((await snooze({ endpoint: EP.firefox, auth: KEYS.auth, prayer: 'asr', date: today })).status).toBe(404)
       expect(q.size).toBe(0)
     })
+    it('sahiblik: "auth" sirri yoxdur və ya yaddır → 404, növbəyə düşmür', async () => {
+      const other = Buffer.alloc(16, 9).toString('base64url')
+      for (const auth of [undefined, '', 5, 'x', other]) expect((await snooze({ endpoint: EP.chrome, auth, prayer: 'asr', date: today })).status, String(auth)).toBe(404)
+      expect(q.size).toBe(0)
+    })
+    it('10 dəqiqə sonra namazın vaxtı bitirsə → 409', async () => {
+      window = { startsAt: Date.now() - 3600e3, endsAt: Date.now() + 5 * 60e3 }
+      const r = await snooze({ endpoint: EP.chrome, auth: KEYS.auth, prayer: 'asr', date: today })
+      expect(r.status).toBe(409)
+      expect((await r.json()).code).toBe('not_now')
+      expect(q.size).toBe(0)
+      window = null
+    })
     it('düzgün sorğu → 202, növbədə; abunəlikdən çıxanda növbədən atılır', async () => {
-      const r = await snooze({ endpoint: EP.chrome, prayer: 'asr', date: today })
+      const r = await snooze({ endpoint: EP.chrome, auth: KEYS.auth, prayer: 'asr', date: today })
       expect(r.status).toBe(202)
       expect((await r.json()).at).toMatch(/^\d{4}-\d{2}-\d{2}T/)
       expect(q.size).toBe(1)
@@ -316,6 +313,7 @@ describe('"10 dəq sonra" növbəsi (createSnoozeQueue) və /api/push/snooze', (
     expect(src).toMatch(/'actions' in Notification\.prototype/)
     expect(src).toMatch(/action: 'snooze'/)
     expect(src).toMatch(/fetch\('\/api\/push\/snooze'/)
+    expect(src).toMatch(/auth: \(sub\.toJSON\(\)\.keys \|\| \{\}\)\.auth/)   // sahiblik sübutu
     expect(src).toMatch(/'X-Requested-With': 'fetch'/)
     // payload: azan data-sı parsePush-dan keçir
     const msg = { notification: { title: 'Asr', body: 'x' }, data: { ...checkin.azanActionData('az', 'asr', '2026-12-20'), url: '/prayer' }, webpush: { notification: { tag: 'azan-asr' }, link: '/prayer' } }

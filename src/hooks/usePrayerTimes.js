@@ -95,7 +95,7 @@ function cityClock(tz, epoch = Date.now()) {
 }
 
 /** 'DD-MM-YYYY' → N gün sonrakı 'DD-MM-YYYY' açarı. */
-function addDaysKey(dateKey, days) {
+export function addDaysKey(dateKey, days) {
   const [d, m, y] = dateKey.split('-').map(Number)
   const t = new Date(Date.UTC(y, m - 1, d + days))
   return `${pad2(t.getUTCDate())}-${pad2(t.getUTCMonth() + 1)}-${t.getUTCFullYear()}`
@@ -202,7 +202,7 @@ async function fetchDay(dateKey, loc, signal) {
  * Günün məlumatını gətir: əvvəl keş, sonra şəbəkə (vaxt limiti ilə).
  * Sorğu komponent silinəndə dayandırılmır — nəticə keşə düşür.
  */
-function loadDay(dateKey, loc) {
+export function loadDay(dateKey, loc) {
   const cached = readCache(dateKey, loc)
   if (cached) return Promise.resolve(cached)
   const key = cacheKey(dateKey, loc)
