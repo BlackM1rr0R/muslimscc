@@ -28,15 +28,16 @@ export const SEERAH_MAPS = {
         // lang-ok: ingiliscədə bu yerdə təfsir sətri (lines) göstərilir
         az: 'Hicrətin ikinci ilində (tarixçilərə görə Ramazan ayında) Bədr quyuları yanında üç yüzdən bir qədər çox müsəlman təxminən min nəfərlik Qüreyş qoşunu ilə qarşılaşdı və Allah onlara qələbə verdi (3:123).',
         ru: 'На второй год после хиджры (по словам историков, в рамадан) у колодцев Бадра немногим более трёхсот мусульман встретились с курайшитским войском около тысячи человек, и Аллах даровал им победу (3:123).',
-        ar: 'في السنة الثانية من الهجرة (في رمضان على ما يذكره المؤرخون) التقى عند ماء بدر ثلاثمئة وبضعة عشر من المسلمين بجيش قريش وهم نحو ألف، فنصرهم الله (آل عمران 123)،',
+        ar: 'في السنة الثانية من الهجرة (في رمضان على ما يذكره المؤرخون) التقى عند ماء بدر ثلاثمئة وبضعة عشر من المسلمين بجيش قريش وهم نحو ألف، فنصرهم الله (آل عمران 123)',
         tr: 'Hicretin ikinci yılında (tarihçilere göre Ramazan ayında) Bedir kuyuları yanında üç yüzü biraz aşkın Müslüman, yaklaşık bin kişilik Kureyş ordusuyla karşılaştı ve Allah onlara zafer verdi (3:123).',
       } },
     { id: 'muslims', film: 'l3-123', from: 'intro-1.5', to: 'muslims%0.5', sec: 6, view: [1760, 900, 1250], yaw: 12, ref: IK('3:121-123'), ayah: '3:123',
-      lines: ['The Muslims numbered three hundred and thirteen men, with two horses and seventy camels. The rest were foot soldiers without enough supplies for the battle.'] },
+      // Müsəlmanların sayı göstərilmir: mənbələrdə fərqlidir (təfsir 313, Müslim 1763 — 319). "This Ayah" = 3:123
+      lines: ['This Ayah reminds them that victory is only from Allah, not because of a large army and adequate supplies.'] },
     { id: 'quraysh', film: 'l3-123', from: 'enemy-0.4', to: 'enemy%1', sec: 6, view: [1880, 1430, 1750], yaw: -18, ref: IK('3:121-123'), ayah: '8:42',
       lines: ['The enemy army consisted of nine hundred to a thousand men, having enough shields and supplies, battle-ready horses and even various adornments.'] },
     { id: 'battle', film: 'l3-123', from: 'victory', to: 'lesson%0.6', still: 'victory%0.5', sec: 8, view: [1830, 1260, 1500], yaw: 16, ref: IK('3:121-123'), ayah: '3:126',
-      lines: ['This Ayah reminds them that victory is only from Allah, not because of a large army and adequate supplies.'] },
+      lines: ['However, Allah gave victory to His Messenger, supported His revelation, and illuminated success on the faces of the Prophet and his following.Allah also brought disgrace to Shaytan and his army.'] },
     { id: 'furqan', film: 'l3-123', from: 'hadith-0.2', to: 'hadith%0.7', sec: 4, view: [1800, 1060, 1500], yaw: -8, ref: IK('3:121-123'),
       lines: ['The day of Badr is known as Yawm Al-Furqan (the Day of the Clarification), by which Allah gave victory and dominance to Islam and its people and disgraced and destroyed Shirk, even though the Muslims were few.'],
       part: {
@@ -70,25 +71,28 @@ export const SEERAH_MAPS = {
       ],
       part: {
         // lang-ok: ingiliscədə bu yerdə təfsir sətri (lines) göstərilir
-        az: 'Peyğəmbər ﷺ oxatanlara yerlərini tərk etməməyi əmr etmişdi;',
-        ru: 'Пророк ﷺ велел лучникам не покидать позицию;',
-        ar: 'وكان النبي ﷺ قد أمر الرماة ألّا يبرحوا مكانهم،',
-        tr: 'Peygamber ﷺ okçulara yerlerini terk etmemelerini emretmişti;',
+        az: 'Peyğəmbər ﷺ oxatanlara yerlərini tərk etməməyi əmr etmişdi',
+        ru: 'Пророк ﷺ велел лучникам не покидать позицию',
+        ar: 'وكان النبي ﷺ قد أمر الرماة ألّا يبرحوا مكانهم',
+        tr: 'Peygamber ﷺ okçulara yerlerini terk etmemelerini emretmişti',
       } },
     { id: 'left', film: 'l3-152', from: 'archers', to: 'behind%1', sec: 9, view: [1620, 880, 1650], yaw: 22, ref: IK('3:152'), ayah: '3:152',
+      // Zubeyrin rəvayəti: "our" kimin dediyi bilinsin; gap — 1-ci sətirdən sonra buraxılmış cümlələr var ([…] göstərilir)
+      gap: true,
       lines: [
+        'Muhammad bin Ishaq said that, `Abdullah bin Az-Zubayr narrated that Az-Zubayr bin Al-`Awwam said, "By Allah!',
         'However, the archers went down the mount when the enemy gave flight from the battlefield, seeking to collect the booty.',
         'They uncovered our back lines to the horsemen of the disbelievers, who took the chance and attacked us from behind.',
-      ] },
-    { id: 'mount', film: 'l3-152', from: 'scatter', to: 'call%0.6', still: 'scatter%0.9', sec: 8, view: [1780, 900, 2000], yaw: -10, labelAt: { 'Mount Uhud': [2280, 420] }, ref: IK('3:152'),
-      lines: ['As-Suddi said, "When the disbelievers attacked Muslim lines during the battle of Uhud and defeated them, some Muslims ran away to Al-Madinah, while some of them went up Mount Uhud, to a rock and stood on it.'],
+      ],
       part: {
         // lang-ok: ingiliscədə bu yerdə təfsir sətri (lines) göstərilir
-        az: 'onların bir qismi yerini tərk edəndə müsəlmanlar ağır itki verdilər.',
-        ru: 'когда часть из них ушла, мусульмане понесли тяжёлые потери.',
-        ar: 'فلمّا ترك بعضهم موضعه أصاب المسلمين قرحٌ شديد.',
-        tr: 'bir kısmı yerini bırakınca Müslümanlar ağır kayıplar verdi.',
+        az: 'Peyğəmbər ﷺ oxatanlara yerlərini tərk etməməyi əmr etmişdi; onların bir qismi yerini tərk edəndə müsəlmanlar ağır itki verdilər.',
+        ru: 'Пророк ﷺ велел лучникам не покидать позицию; когда часть из них ушла, мусульмане понесли тяжёлые потери.',
+        ar: 'وكان النبي ﷺ قد أمر الرماة ألّا يبرحوا مكانهم، فلمّا ترك بعضهم موضعه أصاب المسلمين قرحٌ شديد.',
+        tr: 'Peygamber ﷺ okçulara yerlerini terk etmemelerini emretmişti; bir kısmı yerini bırakınca Müslümanlar ağır kayıplar verdi.',
       } },
+    { id: 'mount', film: 'l3-152', from: 'scatter', to: 'call%0.6', still: 'scatter%0.9', sec: 8, view: [1780, 900, 2000], yaw: -10, labelAt: { 'Mount Uhud': [2280, 420] }, ref: IK('3:152'), ayah: '3:153',
+      lines: ['As-Suddi said, "When the disbelievers attacked Muslim lines during the battle of Uhud and defeated them, some Muslims ran away to Al-Madinah, while some of them went up Mount Uhud, to a rock and stood on it.'] },
   ] },
 
   khandaq: { event: 'khandaq', below: ['muslims'], steps: [
@@ -100,7 +104,7 @@ export const SEERAH_MAPS = {
         // lang-ok: ingiliscədə bu yerdə təfsir sətri (lines) göstərilir
         az: 'Müttəfiq qəbilələr (Əhzab) Mədinəni mühasirəyə alanda müsəlmanlar şəhərin açıq tərəfində xəndək qazdılar; Peyğəmbər ﷺ soyuqda onlarla birlikdə qazırdı.',
         ru: 'Когда союз племён (аль-Ахзаб) осадил Медину, мусульмане вырыли ров с её открытой стороны; Пророк ﷺ копал вместе с ними в холод.',
-        ar: 'لمّا حاصرت الأحزاب المدينة حفر المسلمون خندقًا في جهتها المكشوفة، وكان النبي ﷺ يحفر معهم في البرد،',
+        ar: 'لمّا حاصرت الأحزاب المدينة حفر المسلمون خندقًا في جهتها المكشوفة، وكان النبي ﷺ يحفر معهم في البرد',
         tr: 'Müttefik kabileler (Ahzâb) Medine’yi kuşatınca Müslümanlar şehrin açık tarafına hendek kazdılar; Peygamber ﷺ soğukta onlarla birlikte kazdı.',
       } },
     { id: 'siege', film: 'l33-9', from: 'ditch%0.6', to: 'wind-0.01', sec: 5, view: [1880, 800, 1950], yaw: -10, ayah: '33:11', lines: [] },

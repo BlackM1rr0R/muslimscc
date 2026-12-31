@@ -65,7 +65,7 @@ function StepText({ map, step, lang, t }) {
   }, [step])
   return (
     <>
-      {en && step.lines.map(l => <p key={l} className="srm-line" data-testid="srm-line">{l}</p>)}
+      {en && step.lines.map((l, i) => <p key={l} className="srm-line" lang="en" dir="ltr" data-testid="srm-line">{step.gap && i === 1 && <span aria-hidden="true">[…] </span>}{l}</p>)}
       {part && <p className="srm-line" data-testid="srm-part">{part}</p>}
       {step.ayah && (
         <blockquote className="srm-ayah" data-testid="srm-ayah" data-ref={step.ayah}>

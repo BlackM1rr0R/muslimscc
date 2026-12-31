@@ -165,7 +165,7 @@ test('Bədr xəritəsi: düymə ilə açılır, addımlar mətni dəyişir, mən
 
   await map.getByTestId('srm-next').click()
   await expect(map).toHaveAttribute('data-step', 'muslims')
-  await expect(map.getByTestId('srm-text')).toContainText('three hundred and thirteen men')
+  await expect(map.getByTestId('srm-text')).toContainText('victory is only from Allah')
   await expect(map.getByTestId('srm-text')).toContainText('Tafsir Ibn Kathir (Abridged), 3:121-123')
   await expect(map.getByTestId('srm-ayah')).toHaveAttribute('data-ref', '3:123')
   await expect(map.getByTestId('srm-ayah')).toContainText('succour you at Badr')

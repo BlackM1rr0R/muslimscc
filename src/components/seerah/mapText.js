@@ -60,14 +60,14 @@ export const MAP_T = {
 
 // Film etiketi (olduğu kimi) → göstərilən yazı
 export const MAP_WORDS = {
-  'Muslims · three hundred and thirteen': { az: 'Müsəlmanlar · 313', en: 'Muslims · 313', ru: 'Мусульмане · 313', ar: 'المسلمون · ٣١٣', tr: 'Müslümanlar · 313' },
+  'Muslims · three hundred and thirteen': { az: 'Müsəlmanlar', en: 'Muslims', ru: 'Мусульмане', ar: 'المسلمون', tr: 'Müslümanlar' }, // say yox: mənbələrdə fərqlidir (313 / 319)
   'Quraysh · nine hundred to a thousand': { az: 'Qüreyş · 900–1000', en: 'Quraysh · 900–1,000', ru: 'Курайшиты · 900–1000', ar: 'قريش · ٩٠٠–١٠٠٠', tr: 'Kureyş · 900–1000' },
   'Muslims · a thousand': { az: 'Müsəlmanlar · 1000', en: 'Muslims · 1,000', ru: 'Мусульмане · 1000', ar: 'المسلمون · ١٠٠٠', tr: 'Müslümanlar · 1000' },
   'Muslims · seven hundred': { az: 'Müsəlmanlar · 700', en: 'Muslims · 700', ru: 'Мусульмане · 700', ar: 'المسلمون · ٧٠٠', tr: 'Müslümanlar · 700' },
   'a third of the army': { az: 'Qoşunun üçdə biri', en: 'A third of the army', ru: 'Треть войска', ar: 'ثلث الجيش', tr: 'Ordunun üçte biri' },
   'archers · fifty men': { az: 'Oxatanlar · 50', en: 'Archers · 50', ru: 'Лучники · 50', ar: 'الرماة · ٥٠', tr: 'Okçular · 50' },
   'Quraysh · three thousand': { az: 'Qüreyş · 3000', en: 'Quraysh · 3,000', ru: 'Курайшиты · 3000', ar: 'قريش · ٣٠٠٠', tr: 'Kureyş · 3000' },
-  'two hundred horsemen': { az: '200 atlı', en: '200 horsemen', ru: '200 всадников', ar: '٢٠٠ فارس', tr: '200 atlı' }, // lang-ok: "atlı" az və tr dillərində eyni sözdür
+  'two hundred horsemen': { az: 'Atlılar', en: 'Horsemen', ru: 'Всадники', ar: 'الفرسان', tr: 'Atlılar' }, // lang-ok: "atlılar" eyni sözdür; say yox — mənbədə "hər cinahda" 200
   Muslims: { az: 'Müsəlmanlar', en: 'Muslims', ru: 'Мусульмане', ar: 'المسلمون', tr: 'Müslümanlar' },
   Quraysh: { az: 'Qüreyş', en: 'Quraysh', ru: 'Курайшиты', ar: 'قريش', tr: 'Kureyş' },
   archers: { az: 'Oxatanlar', en: 'Archers', ru: 'Лучники', ar: 'الرماة', tr: 'Okçular' },
@@ -96,7 +96,7 @@ export const STEP_TITLES = {
     gather: W['Quraysh · three thousand'],
     march: { az: 'Uhuda yürüş', en: 'The march to Uhud', ru: 'Поход к Ухуду', ar: 'المسير إلى أحد', tr: 'Uhud’a yürüyüş' },
     archers: W['archers · fifty men'],
-    left: { az: 'Oxatanlar yerini tərk edir', en: 'The archers leave their post', ru: 'Лучники покидают позицию', ar: 'الرماة يتركون موضعهم', tr: 'Okçular yerini bırakıyor' },
+    left: W.archers,
     mount: W['Mount Uhud'],
   },
   khandaq: {
