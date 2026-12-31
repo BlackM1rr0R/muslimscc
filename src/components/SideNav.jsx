@@ -1563,6 +1563,8 @@ export default function SideNav({ mode = 'drawer', id, open = false, onClose, cu
           {!filtering && modeBtn}
             {!filtering && tourBtn}
         </div>
+        {/* İlk gəliş turu təklifi bura düşür (tour/TourOffer — portal) */}
+        <div data-tour-slot="rail" />
         {/* Hesab — 1024–1439px (başlıqda yer azdır, orada düymə ≥1440px-dədir; SideNav.css) */}
         <div className="qm-sn-rail-foot">
           <a

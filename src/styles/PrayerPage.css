@@ -613,7 +613,9 @@
   .pp-day-card { padding-inline: 4px; }
   .pp-root .pp-day-stats { --ui-stats-min: 140px; }
   .pp-month-wrap { max-height: 380px; }
-  .pp-root .pp-month-table th, .pp-root .pp-month-table td { padding-inline: 8px; }
+  /* İşa sütunu ekrandan kənarda qalmasın: gün adı rəqəmin altında, sıx aralıq */
+  .pp-root .pp-month-table th, .pp-root .pp-month-table td { padding-inline: 3px; font-size: 13px; letter-spacing: 0; }
+  .pp-root .pp-month-table .pp-wd { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {

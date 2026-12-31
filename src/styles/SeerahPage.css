@@ -28,7 +28,7 @@
   .srh-places__list::-webkit-scrollbar { display: none; }
   .srh-places .srh-places__list li { scroll-snap-align: start; flex: 0 0 auto; }
   .srh-places .srh-place__n { display: none; }
-  .srh-places .srh-place { min-height: 34px; padding: 4px 11px; }
+  .srh-places .srh-place { min-height: 44px; padding: 4px 14px; }
 }
 
 /* ── Xəritə ── */

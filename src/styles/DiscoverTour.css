@@ -61,13 +61,11 @@
 .tour-flip { transform: scaleX(-1); }
 [dir="rtl"] .tour-flip { transform: none; }
 
-/* ── İlk gəliş təklifi (dialoq deyil, məzmunu bağlamır) ── */
+/* ── İlk gəliş təklifi — səhifə axınında (üzən deyil): yan panelin aşağısı / telefonda footer-dən əvvəl ── */
 .tour-offer {
-  position: fixed; z-index: 980; inset-inline-start: 16px; bottom: calc(16px + var(--bottom-inset, 0px) + env(safe-area-inset-bottom, 0px));
-  width: min(380px, calc(100vw - 32px));
+  position: relative; margin: 8px var(--page-gutter, 16px) 24px;
   display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: var(--radius-lg, 16px);
-  background: var(--surface-1); color: var(--text-body);
-  box-shadow: 0 0 0 1px var(--line), var(--shadow-3, 0 18px 48px rgba(0, 0, 0, 0.24));
+  border: 1px solid var(--line); background: var(--surface-1); color: var(--text-body);
   animation: tour-in 260ms var(--ease-out, ease) both;
 }
 .tour-offer__ic { flex-shrink: 0; }
@@ -78,9 +76,10 @@
 .tour-offer__actions .ui-btn { min-height: 40px; }
 .tour-offer__later { margin: 0; color: var(--text-tertiary); font-size: var(--step--2); line-height: 1.5; }
 .tour-offer__x { position: absolute; inset-inline-end: 6px; top: 6px; }
-@media (max-width: 480px) {
-  .tour-offer { inset-inline: 12px; width: auto; bottom: calc(12px + var(--bottom-inset, 0px) + env(safe-area-inset-bottom, 0px)); }
-}
+/* Yan paneldə yer dardır: yalnız başlıq, qısa izah və düymələr */
+[data-tour-slot="rail"] { flex-shrink: 0; }
+[data-tour-slot="rail"] .tour-offer { margin: 8px 12px; padding: 12px; }
+[data-tour-slot="rail"] :is(.tour-offer__ic, .tour-offer__later) { display: none; }
 /* Dar telefon (≤400px): bir sətirlik yığcam variant — başlıq + «Turu başlat» + bağla.
    Təklif göstərilən kimi «offered» yazılır, ona görə «Bağla» da onu bir daha çıxarmır; izah mətni gizlənir. */
 @media (max-width: 400px) {

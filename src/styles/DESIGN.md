@@ -614,3 +614,12 @@ Sahibin rəyi (2026-11-07): ana səhifədə dil zolağı, günəşli "bir gün" 
 4. **Bir naviqasiya, bir axtarış.** ≥1024px-də başlıqda link və axtarış yoxdur — yan paneldədir; süzgəc sahəsi yalnız tam menyuda.
 5. **Bəzək yazının arxasında durmur.** Telefonda səma qövsü və ay başlığın yanındakı boş yerdədir.
 6. **Yazı ölçüsü yalnız token** (`--step-*`); telefonda ən kiçik yazı 13px.
+
+### Rəng və bəzək qaydaları (2026-12-31, dizayn yoxlaması)
+
+- **Bir hero — bir bəzək.** Mehrab tağı və ya xətli ornament; kafel naxışı, ulduz, ikinci ləkə yoxdur. Telefonda mətnin arxasında xətt olmur.
+- **Qızılı yalnız seçilmiş şeydir:** cari səhifə, üst başlıq (eyebrow), növbəti namaz. Menyu ikonları — `--text-tertiary`.
+- **Yazı sahəsinin haşiyəsi** `--line-control` (≥3:1), fokus — `--focus-ring`. İki «məqbul» ton lazımdırsa `--ok` + `--ok-2`.
+- **Ən kiçik yazı** hər yerdə 13px (`--step--2`), köməkçi 14px (`--step--1`). Ayə hədis və duadan kiçik ola bilməz (26px / telefonda 22.5px).
+- **Heç nə məzmunun üstündə üzmür:** tur təklifi `[data-tour-slot]` yuvasındadır, «Yuxarı qayıt» telefonda yalnız yuxarı sürüşəndə çıxır, günəş relsi ≥1600px-dədir.
+- **Başlıq** hər endə bir bütöv zolaqdır (üzən hap yoxdur), altında bir xətt.

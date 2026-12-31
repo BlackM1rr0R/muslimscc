@@ -552,7 +552,7 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-control);
   border-radius: var(--radius-md);
   background: var(--surface-1);
   color: var(--text-body);
@@ -853,16 +853,7 @@ select.ui-select:not([multiple]):not([size]) {
 @media (max-width: 480px) {
   .ui-page-hero { padding-block: 18px 16px; }
   .ui-page-hero .ui-container { gap: 8px; }
-  /* .ui-lead--full — giriş mətni vacib qeyd daşıyırsa (məs. məxfilik), kəsilmir.
-     3 sətir (2 sətir ~40 səhifədə mənanı kəsirdi). Scroll-timeline dəstəklənirsə "…" əvəzinə
-     son sətrin sonu solğunlaşır (aşağıda, §A3) — kəsik nöqtədən sonra düşəndə "...." görünmür. */
-  .ui-page-hero .ui-lead:not(.ui-lead--full) {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
-  }
+  /* Giriş mətni TAM görünür (2026-12-31): 3 sətirlik hədd cümləni yarımçıq kəsirdi. */
   .ui-page-hero__stats { gap: 6px; margin-top: 2px; }
   .ui-page-hero__stats > * {
     flex-direction: row;
@@ -1190,13 +1181,9 @@ button.ui-card:active,
 .ui-icon-btn { transition: background-color var(--dur-1, 150ms) ease, color var(--dur-1, 150ms) ease, transform var(--dur-1, 150ms) var(--ease-out, ease); }
 .ui-icon-btn:active { transform: scale(0.92); }
 
-/* Daxili səhifə hero-su: naxış çox yavaş nəfəs alır (40 s, irəli-geri),
-   alt kənarda qızılı xətt səhifə açılanda mərkəzdən açılır */
-.ui-page-hero > .ui-pattern {
-  transform-origin: 70% 30%;
-  animation: qm-pattern-breathe 40s var(--ease-in-out, ease-in-out) infinite alternate;
-}
-[dir="rtl"] .ui-page-hero > .ui-pattern { transform-origin: 30% 30%; }
+/* Daxili səhifə hero-su: kafel naxışı götürüldü (2026-12-31) — mətnin arxasında kvadratlar kimi görünürdü.
+   Tək bəzək: mehrab tağı (vau3.css) + alt xətt. */
+.ui-page-hero > .ui-pattern { display: none; }
 @keyframes qm-pattern-breathe {
   from { transform: none; opacity: 1; }
   to   { transform: scale(1.05); opacity: 0.7; }
@@ -2117,35 +2104,6 @@ p.ui-src.ui-src { display: block; }
    :where — aşağı spesifiklik: səhifənin öz "margin: 0" qaydası (yan panellər) üstün qalır. */
 :where(.ui-section > .ui-container) > .ui-title--sm { margin-block-end: var(--space-3, 12px); }
 
-/* §A3 Hero girişi (≤480px, 3 sətir): "…" yerinə son sətrin sonu solğunlaşır. Animasiya yalnız
-   mətn həqiqətən daşanda aktivdir (scroll(self) zaman xətti daşma olmayanda qeyri-aktivdir) —
-   tam sığan mətn solğunlaşmır. Hərəkət yoxdur (zaman xətti sürüşmə ilə idarə olunur, sürüşmə yoxdur). */
-@supports (animation-timeline: scroll()) and (max-height: 1lh) {
-  @media (max-width: 480px) {
-    .ui-page-hero .ui-lead:not(.ui-lead--full) {
-      display: block;
-      -webkit-line-clamp: unset;
-      line-clamp: none;
-      max-height: 3lh;
-      overflow: hidden;
-      animation: ui-lead-fade linear both;
-      animation-timeline: scroll(self block);
-    }
-    [dir="rtl"] .ui-page-hero .ui-lead:not(.ui-lead--full) { --ui-lead-fade: to right; }
-  }
-}
-@keyframes ui-lead-fade {
-  from, to {
-    -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(var(--ui-lead-fade, to left), transparent, #000 5em);
-    mask-image: linear-gradient(#000, #000), linear-gradient(var(--ui-lead-fade, to left), transparent, #000 5em);
-    -webkit-mask-size: 100% calc(100% - 1lh), 100% 1lh;
-    mask-size: 100% calc(100% - 1lh), 100% 1lh;
-    -webkit-mask-position: top, bottom;
-    mask-position: top, bottom;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-  }
-}
 
 /* §A7 Rəqəm ətrafdakı mətndən təcrid olunur (ərəbcədə qonşu durğu işarəsi rəqəmin yerini dəyişməsin) */
 .ui-num { unicode-bidi: isolate; }

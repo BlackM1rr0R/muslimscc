@@ -3,7 +3,7 @@
 .hg { display: grid; gap: 6px; margin-bottom: 18px; }
 @media (max-width: 767.98px) { .hg { order: 1; margin-bottom: 10px; } }
 .hg-hi { margin: 0; font-family: var(--font-display, inherit); font-size: clamp(1.05rem, .95rem + .5vw, 1.3rem); font-weight: 700; color: var(--text-strong); line-height: 1.35; }
-.hg-part { color: var(--accent-text); }
+.hg-part { color: var(--text-strong); }   /* canlı səma fonunda qızılı 3.6:1 idi */
 .hg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--step--1); }
 .hg-streak { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
 .hg-edit { display: inline-flex; align-items: center; gap: 5px; border: 0; padding: 2px 0; background: none; font: inherit; color: var(--text-secondary); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }

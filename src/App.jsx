@@ -836,6 +836,8 @@ function AppInner() {
           {page !== 'home' && page !== 'notfound' && (
             <Suspense fallback={null}><NextSteps page={page} setPage={navigate} /></Suspense>
           )}
+          {/* Telefonda ilk gəliş turu təklifi (tour/TourOffer — portal) */}
+          {!wide && <div data-tour-slot="page" />}
           <Suspense fallback={null}><Footer setPage={navigate} /></Suspense>
         </div>
       </div>

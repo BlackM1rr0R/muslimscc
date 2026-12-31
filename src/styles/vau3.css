@@ -329,24 +329,20 @@ html[data-sky][dir="rtl"]:not([data-season="ramadan"]) .ui-page-hero {
     var(--surface-0);
 }
 /* §14b «Üfüq» davamı (2026-11-29) — başlığın V3 üfüqü kimi: səhifə hero-sunun alt qızılı xətti canlı
-   səmanın rəngini alır, üstündə yarım günəş (gecə/İşa — ay) günəşin real yerində (--sky-x; RTL — --sky-xr)
-   üfüqdən boylanır. Statik fon — animasiya yoxdur (açılışda mövcud qm-line-grow xətti açır). */
+   səmanın rəngini alır (günəş nöqtəsi 2026-12-31-də götürüldü — başlıqda onsuz da var). Statik fon — animasiya yoxdur (açılışda mövcud qm-line-grow xətti açır). */
 html[data-sky]:not([data-season]) .ui-page-hero::after {
   bottom: 0;
-  height: 10px;
+  height: 1px;
   opacity: 1;
   background:
-    radial-gradient(circle at var(--sky-x, 85%) 100%, color-mix(in srgb, var(--sky-c) 95%, #fff) 0 4px, color-mix(in srgb, var(--sky-c) 35%, transparent) 5px, transparent 10px),
     linear-gradient(90deg, transparent, color-mix(in srgb, var(--sky-c) 60%, transparent) 20%, color-mix(in srgb, var(--sky-c2) 60%, transparent) 80%, transparent) left bottom / 100% 1px no-repeat;
 }
 html[data-sky][dir="rtl"]:not([data-season]) .ui-page-hero::after {
   background:
-    radial-gradient(circle at var(--sky-xr, 15%) 100%, color-mix(in srgb, var(--sky-c) 95%, #fff) 0 4px, color-mix(in srgb, var(--sky-c) 35%, transparent) 5px, transparent 10px),
     linear-gradient(270deg, transparent, color-mix(in srgb, var(--sky-c) 60%, transparent) 20%, color-mix(in srgb, var(--sky-c2) 60%, transparent) 80%, transparent) left bottom / 100% 1px no-repeat;
 }
 html[data-sky]:is([data-sky="night"], [data-sky="isha"]):not([data-season]) .ui-page-hero::after {
   background:
-    radial-gradient(circle at var(--sky-x, 70%) 100%, #f3ecd2 0 4px, rgba(243, 236, 210, 0.3) 5px, transparent 10px),
     linear-gradient(90deg, transparent, color-mix(in srgb, var(--sky-c) 60%, transparent) 20%, color-mix(in srgb, var(--sky-c2) 60%, transparent) 80%, transparent) left bottom / 100% 1px no-repeat;
 }
 /* Ana səhifə hero-su (telefonda ~840px hündür — işıq yuxarı yarıda qalır): eyni işıq bütöv hero-ya (zəif cihazda dekor qatları

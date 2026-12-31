@@ -2,6 +2,7 @@
 // "Yuxarı qayıt" — uzun siyahıda (sonsuz sürüşmə) ekranın iki hündürlüyündən
 // sonra görünür. Hamar qalxır; "hərəkəti azalt" seçilibsə dərhal.
 // Klaviatura ilə basılanda fokus <main>-ə keçir (düymə gizlənəndə fokus itmir).
+// Telefon/planşetdə yalnız YUXARI sürüşəndə çıxır — oxuyarkən kartların düymələrini örtməsin (2026-12-31).
 // Kompüterdə sağ aşağıdakı dokun ÜSTÜNDƏ, telefonda (dok yoxdur) küncdə.
 // <body>-yə portal: <main>-in keçid animasiyası (transform) position: fixed-i
 // özünə bağlayır — düymə ekranın yox, səhifənin küncündə qalırdı.
@@ -31,10 +32,15 @@ export default function BackToTop({ threshold }) {
 
   useEffect(() => {
     let raf = 0
+    let lastY = window.scrollY
+    let up = false
     const check = () => {
       raf = 0
       const limit = threshold ?? Math.max(900, window.innerHeight * 2)
-      setOn(window.scrollY > limit)
+      const y = window.scrollY
+      // Aşağıya kiçik titrəmə (siyahı yüklənəndə yer düzəlişi) düyməni gizlətmir — 24px lazımdır
+      if (y < lastY - 4) { up = true; lastY = y } else if (y > lastY + 24) { up = false; lastY = y }
+      setOn(y > limit && (up || window.innerWidth >= 1024))
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(check) }
     check()

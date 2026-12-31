@@ -1,13 +1,14 @@
 // ═══════════════════════════════════════════════════════
 // TourOffer — ilk gəlişdə BİR DƏFƏ "Saytla 1 dəqiqədə tanış olun?" kartı (TourHost açır)
 //
-// • Məzmunu bağlamır: kiçik üzən kart (dialoq deyil, fokus oğurlamır), promptCoordinator
-//   slotu ilə — quraşdırma banneri / bildiriş / elan ilə eyni anda çıxmır ("xahiş" tipli).
+// • Heç nəyin üstünə düşmür (2026-12-31): kompüterdə yan panelin aşağısında, telefonda səhifənin sonunda
+//   ([data-tour-slot] yuvası — SideNav, App). Dialoq deyil, fokus oğurlamır; promptCoordinator slotu ilə — quraşdırma banneri / bildiriş / elan ilə eyni anda çıxmır ("xahiş" tipli).
 // • Göstərilən kimi "qm_tour_v1".offered = true — bir daha təklif olunmur.
 //   "Xeyr, sağ olun" → dismissed (həmişəlik). Tur hər zaman "Burada nə edə bilərəm?" düyməsindən açılır.
 // • Ekran oxuyucu: görünəndə status sətri bir dəfə oxunur (boş role="alert" yoxdur).
 // ═══════════════════════════════════════════════════════
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useLang } from '../../contexts/LangContext'
 import { pickUi } from '../../utils/uiText'
 import { usePromptSlot, engagedMs } from '../../utils/promptCoordinator'
@@ -31,7 +32,8 @@ const MIN_ENGAGED_MS = 5000
 const openModal = () => [...document.querySelectorAll('[role="dialog"][aria-modal="true"], dialog[open]')]
   .some((el) => el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden')
 
-const eligible = () => engagedMs() >= MIN_ENGAGED_MS && !openModal()
+const slotEl = () => document.querySelector('[data-tour-slot="rail"]') || document.querySelector('[data-tour-slot="page"]')
+const eligible = () => engagedMs() >= MIN_ENGAGED_MS && !openModal() && Boolean(slotEl())
 
 export default function TourOffer({ onStart, onDismiss }) {
   const { lang, dir } = useLang()
@@ -43,12 +45,13 @@ export default function TourOffer({ onStart, onDismiss }) {
     if (shown && !marked.current) { marked.current = true; writeTourState({ offered: true }) }
   }, [shown])
 
-  if (!shown) return null
+  const host = shown ? slotEl() : null
+  if (!host) return null
   const start = () => { hide(); onStart() }
   const no = () => { writeTourState({ offered: true, dismissed: true }); hide(); onDismiss() }
   const close = () => { hide(); onDismiss() }
 
-  return (
+  return createPortal(
     <section className="tour-offer" aria-labelledby="tour-offer-ttl" dir={dir || (lang === 'ar' ? 'rtl' : 'ltr')} data-testid="tour-offer">
       <p className="ui-sr-only" role="status">{t.title}</p>
       <span className="ui-icon-tile ui-icon-tile--accent tour-offer__ic" aria-hidden="true"><Icon name="tour" /></span>
@@ -62,6 +65,7 @@ export default function TourOffer({ onStart, onDismiss }) {
         <p className="tour-offer__later">{t.later}</p>
       </div>
       <button type="button" className="ui-icon-btn tour-offer__x" onClick={close} aria-label={t.close} title={t.close}><Icon name="close" size={18} /></button>
-    </section>
+    </section>,
+    host
   )
 }
