@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════
-// İcma lövhələri — klient: namaz otaqları (server/prayerRooms.js), cənazə elanı (server/janaza.js),
+// İcma lövhələri — klient: namaz otaqları (server/prayerRooms.js), məscid təklifi (server/mosqueSuggest.js), cənazə elanı (server/janaza.js),
 // məscid könüllüləri (server/volunteers.js). Girişli və CSRF tələb edən sorğular — authFetch
 // (cookie + X-Requested-With: fetch); admin paneli — apiFetch({ admin: true }).
 // ═══════════════════════════════════════════════════════════
@@ -21,6 +21,12 @@ export const getMyPrayerRooms = () => authFetch('/api/prayer-rooms/mine')
 export const submitPrayerRoom = (body) => authFetch('/api/prayer-rooms', { method: 'POST', body })
 export const deletePrayerRoom = (id) => authFetch(`/api/prayer-rooms/${enc(id)}`, { method: 'DELETE' })
 export const reportPrayerRoom = (id, kind, note = '') => authFetch(`/api/prayer-rooms/${enc(id)}/report`, { method: 'POST', body: { kind, note } })
+
+// ── Məscid təklifi (server/mosqueSuggest.js) ──
+export const getSuggestedMosques = () => authFetch('/api/mosque-suggestions')
+export const getMyMosqueSuggestions = () => authFetch('/api/mosque-suggestions/mine')
+export const submitMosqueSuggestion = (body) => authFetch('/api/mosque-suggestions', { method: 'POST', body })
+export const deleteMosqueSuggestion = (id) => authFetch(`/api/mosque-suggestions/${enc(id)}`, { method: 'DELETE' })
 
 // ── Cənazə elanı ── (gizli keçid: /janaza#n=<token> — token yalnız POST gövdəsində serverə gedir)
 export const JANAZA_TOKEN_RE = /^[A-Za-z0-9_-]{43}$/
@@ -69,6 +75,8 @@ export const deleteVolunteerReminder = (id) => authFetch(`/api/volunteers/${enc(
 const adm = (path, opts = {}) => apiFetch(path, { admin: true, ...opts })
 export const adminPrayerRooms = (status = 'pending') => adm(`/api/admin/prayer-rooms?status=${enc(status)}`)
 export const adminDecidePrayerRoom = (id, action, reason) => adm(`/api/admin/prayer-rooms/${enc(id)}`, { method: 'POST', body: { action, ...(reason ? { reason } : {}) } })
+export const adminMosqueSuggestions = (status = 'pending') => adm(`/api/admin/mosque-suggestions?status=${enc(status)}`)
+export const adminDecideMosqueSuggestion = (id, action, reason) => adm(`/api/admin/mosque-suggestions/${enc(id)}`, { method: 'POST', body: { action, ...(reason ? { reason } : {}) } })
 export const adminJanaza = (status = 'pending') => adm(`/api/admin/janaza?status=${enc(status)}`)
 export const adminDecideJanaza = (id, action, reason) => adm(`/api/admin/janaza/${enc(id)}`, { method: 'POST', body: { action, ...(reason ? { reason } : {}) } })
 export const adminVolunteers = () => adm('/api/admin/volunteers')

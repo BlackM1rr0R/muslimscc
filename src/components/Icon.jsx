@@ -184,6 +184,8 @@ const P = {
   simple: <><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M8 16.5 12 7l4 9.5M9.4 13.2h5.2" /></>,
   // P3: gizli dua dostu (iki açıq əl + ulduz), Həcc izləyicisi (Kəbə + mərhələ nöqtələri), qəbir xəritəsi (nişan + daş)
   duafriend: <><path d="M4 20.5v-6.2a2 2 0 0 1 4 0V18" /><path d="M20 20.5v-6.2a2 2 0 0 0-4 0V18" /><path d="M8 18h8" /><path d="m12 3.5 1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8-2.1-1.9 2.8-.3z" /></>,
+  // Sübh yoldaşı: üfüqdə doğan günəş, iki nəfər
+  fajrbuddy: <><path d="M3 13h18" /><path d="M8 13a4 4 0 0 1 8 0" /><path d="M12 3.5v2.5M5.2 6.2l1.6 1.6M18.8 6.2l-1.6 1.6" /><circle cx="8" cy="17" r="1.6" /><circle cx="16" cy="17" r="1.6" /><path d="M5 21.2a3 3 0 0 1 6 0M13 21.2a3 3 0 0 1 6 0" /></>,
   hajjtracker: <><path d="M6 6.5 12 4l6 2.5v7L12 16l-6-2.5z" /><path d="M6 9l6 2.5L18 9" /><circle cx="4.5" cy="20" r="1.3" /><circle cx="12" cy="20" r="1.3" /><circle cx="19.5" cy="20" r="1.3" /><path d="M5.8 20h4.9M13.3 20h4.9" /></>,
   // R3: səyyahın dəsti (çamadan + qiblə oxu), 'Mənim ilim' kitabı (kitab + 8 guşəli ulduz)
   travelkit: <><rect x="3.5" y="7.5" width="17" height="12.5" rx="2" /><path d="M9 7.5V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2.5" /><path d="M12 17.5v-6M9.8 13.7 12 11.5l2.2 2.2" /></>,

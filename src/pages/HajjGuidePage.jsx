@@ -27,6 +27,9 @@ import { pickUi } from '../utils/uiText'
 const HajjJourney3D = lazy(() => import('../components/media/HajjJourney3D'))
 // v7: təvaf simulyatoru — yalnız bölməyə yaxınlaşanda yüklənir
 const TawafSim = lazy(() => import('../components/hajj/TawafSim'))
+// Ümrə planı: günlər, çamadan, büdcə — yalnız bu cihazda (utils/umrahPlan)
+const UmrahPlanner = lazy(() => import('../components/hajj/UmrahPlanner'))
+import { UP } from '../components/hajj/umrahText'
 
 /** 5 dilli obyektdən cari dil (yoxdursa en → az) */
 const P = (o, lang) => (o && (pickUi(o, lang, 'en') || o.az)) || ''
@@ -519,6 +522,7 @@ export default function HajjGuidePage({ setPage }) {
   // Seçim ekranına geri qayıdanda yumşaq giriş; ilk yükləmədə yox (səhifə keçidi onsuz da var)
   const [visited, setVisited] = useState(false)
   const h32 = pickUi(H32, lang, 'en')
+  const up = pickUi(UP, lang, 'en')
   // Son açılmış addım — yalnız brauzerdə oxunur (prerender HTML-i ilə uyğunsuzluq olmasın)
   const [last, setLast] = useState(null)
   useEffect(() => {
@@ -556,9 +560,10 @@ export default function HajjGuidePage({ setPage }) {
     setCurrentStep(i)
   }
   const startMode = (m) => { setMode(m); setCurrentStep(0); setDir('none'); setVisited(true) }
-  // Hero düymələri: bələdçini aç və ona sürüş
-  const startFromHero = (m) => {
+  // Hero düymələri və ümrə planı: bələdçini (verilən addımda) aç və ona sürüş
+  const startFromHero = (m, i = 0) => {
     startMode(m)
+    if (i) setCurrentStep(i)
     requestAnimationFrame(() => {
       let smooth = true
       try { smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { /* köhnə brauzer */ }
@@ -742,6 +747,7 @@ export default function HajjGuidePage({ setPage }) {
                   </SpotlightCard>
                 ))}
               </div>
+              <p className="hg-plan-link"><a className="ui-link" href="#umrah-plan">{up.title}: {up.tabs.days}, {up.tabs.pack}, {up.tabs.budget} <Icon name="arrow" size={14} className="ui-flip-rtl" /></a></p>
             </>
           )}
 
@@ -937,6 +943,18 @@ export default function HajjGuidePage({ setPage }) {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ═══ Ümrə planı ═══ */}
+      <section className="ui-section" id="umrah-plan" aria-labelledby="hg-plan-h">
+        <div className="ui-container">
+          <Head id="hg-plan-h" eyebrow={up.eyebrow} title={up.title} lead={up.lead} />
+          <DeferRender height="480px" idle={false} rootMargin="500px 0px">
+            <Suspense fallback={<div className="ui-card" style={{ minHeight: 480 }} />}>
+              <UmrahPlanner steps={UMRAH_STEPS} onStep={(i) => startFromHero('umrah', i)} />
+            </Suspense>
+          </DeferRender>
         </div>
       </section>
 

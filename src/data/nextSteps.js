@@ -79,6 +79,7 @@ export const NEXT_STEPS = {
   waking: ['bedtime', 'hisn', 'prayer'],
   focus: ['quran', 'hifz', 'muhasabah'],
   duafriend: ['duas', 'duajournal', 'dhikr'],
+  fajrbuddy: ['prayer', 'waking', 'duafriend'],
   hajjtracker: ['hajjguide', 'holyplaces', 'duas'],
   gravevisit: ['bereavement', 'hisn', 'duas'],
   halaqa: ['quran', 'hadith', 'learn'],

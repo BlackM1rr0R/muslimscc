@@ -217,6 +217,8 @@ export const NAV_GROUPS = [
       // P3
       { key: 'duafriend', icon: '🤲',
         label: { az: 'Gizli dua dostu', en: 'Secret dua friend', ru: 'Тайный друг по дуа', ar: 'صديق الدعاء الخفي', tr: 'Gizli dua arkadaşı' } },
+      { key: 'fajrbuddy', icon: '🌅',
+        label: { az: 'Sübh yoldaşı', en: 'Fajr buddy', ru: 'Напарник по фаджру', ar: 'رفيق الفجر', tr: 'Sabah namazı arkadaşı' } },
       { key: 'gravevisit', icon: '📍',
         label: { az: 'Qəbir ziyarəti xəritəsi', en: 'Grave visit map', ru: 'Карта посещения могил', ar: 'خريطة زيارة القبور', tr: 'Kabir ziyareti haritası' } },
       { key: 'group', icon: '👥',

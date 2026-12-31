@@ -1918,6 +1918,19 @@ export const META = {
     ar: { t: 'المقادير الشرعية — الصاع والمد والدرهم والدينار بالمقاييس الحديثة',
           d: 'حوّل الصاع والمد والدينار والدرهم والمثقال والأوقية ونصاب الذهب والفضة والذراع والفرسخ والبريد والميل إلى الغرام واللتر والكيلومتر مع المصادر.' },
   },
+  // Sübh yoldaşı (noindex)
+  fajrbuddy: {
+    az: { t: 'Sübh yoldaşı',
+          d: 'Bir yaxınınızla sübh namazına bir-birinizi oyadın: gizli keçidlə cüt olun, sübhdə bildiriş alın. Xal, seriya və tarixçə yoxdur.' },
+    en: { t: 'Fajr buddy',
+          d: 'Wake each other for Fajr with someone close: pair by a secret link and get a notification at Fajr. No scores, streaks or history.' },
+    ru: { t: 'Напарник по фаджру',
+          d: 'Будите друг друга на фаджр: пара по тайной ссылке и уведомление с наступлением фаджра. Без баллов, серий и истории.' },
+    tr: { t: 'Sabah namazı arkadaşı',
+          d: 'Bir yakınınızla birbirinizi sabah namazına uyandırın: gizli bağlantıyla eşleşin, vakit girince bildirim alın. Puan, seri ve geçmiş yok.' },
+    ar: { t: 'رفيق الفجر',
+          d: 'أيقِظ أنت وشخص قريب منك أحدكما الآخر لصلاة الفجر: ارتباط برابط سري وإشعار عند دخول الفجر، بلا نقاط ولا سلاسل ولا سجل.' },
+  },
   // P3 (noindex)
   duafriend: {
     az: { t: 'Gizli dua dostu',
