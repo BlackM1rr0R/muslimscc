@@ -36,6 +36,10 @@ import { parsePath, uiLang } from './seo/routes'
 import { currentAsrFactor } from './utils/madhab'
 import { applyHijriMonth } from './utils/hijriMonth'
 
+// Telegram mini tətbiqi (server/telegramBot.js → web_app) ünvana "#tgWebAppData=…" əlavə edir: orada istifadəçinin Telegram adı / id-si
+// var. Sayt onu işlətmir — paylaşılan keçidlərə düşməsin deyə dərhal silinir
+if (window.location.hash.startsWith('#tgWebApp')) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+
 // Fokus halqası yalnız klaviatura ilə (toxunuşdan sonra narıncı halqa yox)
 // və [data-reveal] elementləri üçün tək qlobal IntersectionObserver
 initInputModality()

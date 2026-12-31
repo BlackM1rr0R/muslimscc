@@ -298,9 +298,10 @@ async function renderCard(content, { format = 'feed', theme = 'day', lang = 'az'
  * content: { eyebrow, headline, lines: [], footer } — dini mətn YOXDUR (başlıq, istinadlar / adların oxunuşu, hesab adı).
  * Kartla eyni fon, xatəm, şriftlər; başlıq böyük, sətirlər altında, ayırıcı ilə. Sığmırsa null.
  */
-async function renderTextCard(content, { theme = 'day', lang = 'az' } = {}) {
-  const { w: W, h: H } = SIZES.feed
-  const fr = FRAME.feed
+async function renderTextCard(content, { theme = 'day', lang = 'az', format = 'feed' } = {}) {
+  const fmt = SIZES[format] ? format : 'feed'      // 'story' — həftənin sualı (instagramQuiz.js)
+  const { w: W, h: H } = SIZES[fmt]
+  const fr = FRAME[fmt]
   const t = THEMES[theme] || THEMES.day
   const width = W - 2 * fr.padX
   const isAr = lang === 'ar'
@@ -324,7 +325,8 @@ async function renderTextCard(content, { theme = 'day', lang = 'az' } = {}) {
   const SEP = 96
   let pick = null
   for (const s of SCALES) {
-    const hs = Math.round(76 * s), bs = Math.max(Math.round(40 * s), 28)
+    // Yalnız ədəddən ibarət başlıq (həftənin sualının cavabı) — iri rəqəm
+    const hs = Math.round((/^\d{1,4}$/.test(headline) ? 220 : 76) * s), bs = Math.max(Math.round(40 * s), 28)
     const head = await textLayer({ text: headline, font: uiSemi, size: hs, color: t.ar, width, spacing: hs * 0.15 })
     const body = lines.length ? await textLayer({ text: lines.join('\n'), font: ui, size: bs, color: t.text, width, spacing: bs * 0.45 }) : null
     const total = head.h + (body ? SEP + body.h : 0)
@@ -342,7 +344,7 @@ async function renderTextCard(content, { theme = 'day', lang = 'az' } = {}) {
   if (foot) comps.push(center(foot, refY))
   comps.push(center(mark, markY))
   const sharp = loadSharp()
-  const bg = await sharp(background('feed', theme, { sepY, footY })).png().toBuffer()
+  const bg = await sharp(background(fmt, theme, { sepY, footY })).png().toBuffer()
   return sharp(bg).composite(comps).flatten({ background: t.bg2 }).toColourspace('srgb')
     .jpeg({ quality: 90, chromaSubsampling: '4:4:4' }).toBuffer()
 }

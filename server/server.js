@@ -28,7 +28,7 @@ for (const m of ['./auth', './users', './security', './syncKeys', './mailer', '.
   './communityKit', './publicProfile', './familyDua', './duaWall', './mosqueRep', './weekly', './ipKey', './pushClaims', './pushSnooze', './returnPush', './quranMeaning',
   './duaFriend', './hajjJourney', './welcome', './mailCampaigns', './ramadanReminder', './ramadanRoad', './adminSso',
   './prayerRooms', './mosqueSuggest', './janaza', './volunteers', './classWeekly', './fajrBuddy',
-  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './youtube-seo', './youtube-videos', './social-seo', './pinterest',
+  './trustBox', './telegramBot', './prayerCities', './instagram', './instagramCard', './instagram-data', './instagramReel', './instagramRamadan', './instagramRamadanSeries', './instagram-ramadan-data', './tiktok', './socialOauth', './youtube', './youtube-seo', './youtube-videos', './social-seo', './pinterest', './socialMirror', './instagramQuiz',
   './i18nSuggest', './i18nCheck', './i18nKeys', './adminSummary', './siteHealth', './adminSecurity', './webVitals', './searchMisses']) require(m)
 // Paket asılılıqları da (server/package.json → npm ci) — image-də yoxdursa bazadan ƏVVƏL çöksün
 for (const m of ['@simplewebauthn/server']) require(m)
@@ -481,6 +481,7 @@ app.use('/api', push.createPushRouter({
 // tam sönülüdür (/api/telegram/* → 404, şəbəkə sorğusu yoxdur). Öz JSON parser-i sirr yoxlanandan SONRA işləyir.
 const telegramBot = require('./telegramBot').createTelegramBot({
   db, token: process.env.TELEGRAM_BOT_TOKEN || '', secret: process.env.TELEGRAM_WEBHOOK_SECRET || '', publicOrigin: PUBLIC_ORIGIN,
+  miniApp: process.env.TELEGRAM_MINI_APP === '1',   // düymə saytın namaz səhifəsini Telegram daxilində açır (docs/TELEGRAM-BOT.md)
 })
 app.use('/api', telegramBot.router)
 if (telegramBot.enabled) {
@@ -492,7 +493,20 @@ if (telegramBot.enabled) {
 // yoxdursa tam sönülüdür (/api/ig/* → 404, şəbəkə sorğusu yoxdur). Admin bölməsi (status — admin+, önizləmə / dərc — superadmin).
 // SOCIAL_FILMS_ONLY default '1' (yalnız filmlər). HİBRİD (api.env: SOCIAL_FILMS_ONLY=0 + SOCIAL_DAILY_FILMS=1) → köhnə Stories
 // ilə YANAŞI gündə 3 ayə-filmi (bax server/films.js, instagram.js filmTick). process.env məcburi '1'-i üstələyir.
-const instagram = require('./instagram').createInstagram({ db, env: { SOCIAL_FILMS_ONLY: '1', ...process.env, DB_PATH }, publicOrigin: PUBLIC_ORIGIN })
+const instagram = require('./instagram').createInstagram({
+  db, env: { SOCIAL_FILMS_ONLY: '1', ...process.env, DB_PATH }, publicOrigin: PUBLIC_ORIGIN, onPublished: (p) => socialMirror.enqueue(p),
+})
+// Güzgü (server/socialMirror.js, docs/SOCIAL-MIRROR.md): Instagram-a gedən post Telegram kanalına (TELEGRAM_CHANNEL), Facebook
+// səhifəsinə (FB_PAGE_ID + FB_PAGE_TOKEN) və Threads-ə (THREADS_USER_ID + THREADS_TOKEN). Açarı olmayan kanal tam sönülüdür.
+const socialMirror = require('./socialMirror').createSocialMirror({ db, cardDir: instagram.cardDir, env: process.env, publicOrigin: PUBLIC_ORIGIN, sourceEnabled: instagram.enabled })
+app.use('/api', socialMirror.adminRouter({ requireAdmin, adminRoleOf: usersStore.adminRole }))
+if (socialMirror.enabled) {
+  setInterval(() => { socialMirror.tick().catch((e) => console.error('social mirror tick:', e && e.name)) }, 30000).unref()
+  setInterval(() => {
+    socialMirror.refreshTick().catch((e) => console.error('social mirror refresh:', e && e.name))
+    try { socialMirror.purge() } catch (e) { console.error('social mirror purge:', e && e.message) }
+  }, 3600e3).unref()
+}
 app.use('/api', instagram.router)
 app.use('/api', instagram.adminRouter({ requireAdmin, adminRoleOf: usersStore.adminRole }))
 if (instagram.enabled) {

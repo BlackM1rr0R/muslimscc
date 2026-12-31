@@ -506,3 +506,16 @@ Token icazəsi yoxdursa (Graph kod 10 / 200–299) vəziyyət **"no_permission"*
 ## Yalnız animasiyalı filmlər (2026-12-26-dan)
 
 Sahibin qərarı ilə köhnə gündəlik postlar dayandırılıb: paylaşılan yalnız `server/films.js`-dəki filmlərdir (`.github/workflows/film.yml`, `scripts/film`). Instagram 18:00 və YouTube avtomatik, TikTok paneldən əl ilə. Yeni film: MP4 (≤ 15 MB) `films` buraxılışına, qeyd `FILMS`-ə öz günü ilə. Geri qaytarmaq: `api.env`-də və repo dəyişənlərində `SOCIAL_FILMS_ONLY=0`.
+
+## Həftənin sualı (story, susmaya görə sönülü)
+
+`IG_WEEKLY_QUESTION=1` → həftədə bir story: surənin ayə sayı, surənin sıra nömrəsi və ya hicri ayın sırası. Ertəsi gün eyni saatda cavab
+story-si (yalnız sual dərc olunubsa). Cavab saytın öz cədvəlindən hesablanır, yeni dini mətn yoxdur (`server/instagramQuiz.js`).
+`IG_WEEKLY_QUESTION_DAY` (0 — bazar … 6 — şənbə, susmaya görə 3 — çərşənbə), `IG_WEEKLY_QUESTION_TIME` (susmaya görə `12:00`, Bakı).
+`SOCIAL_FILMS_ONLY=1` rejimində də işləyir. İnteraktiv sual stikeri yoxdur: API story-də stiker dərcini dəstəkləmir
+(https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media).
+
+## WhatsApp üçün mətn
+
+Admin → Instagram → "WhatsApp üçün mətn": günün ayəsi, hədisi, dua / Allahın adı seçilmiş dildə (5 dil), köçürmə düyməsi ilə. Heç nə avtomatik
+göndərilmir. `GET /api/admin/instagram/whatsapp?lang=az` (admin+). Digər kanallar: [SOCIAL-MIRROR.md](SOCIAL-MIRROR.md).

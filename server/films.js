@@ -44,6 +44,13 @@ function socialCaption(meta, origin = 'https://muslims.cc', net = 'instagram') {
   return s || caption(meta, origin)
 }
 
+/** Qısa caption (ayə / təfsir mətnsiz) — uzun mətni qəbul etməyən şəbəkələr üçün (server/socialMirror.js). */
+function shortCaption(meta, origin = 'https://muslims.cc') {
+  let s = null
+  try { s = require('./social-seo').shortCaption(meta, origin) } catch { s = null }
+  return s || [`${meta.title} — Quran ${meta.ref}`, 'Recitation: Mishary Rashid Alafasy\nNarration: synthetic voice', `Read more: ${origin}${meta.link}`, (meta.tags || DAILY_TAGS).join(' ')].join('\n\n')
+}
+
 // ═══════════════════════════════════════════════════════════════════════
 // Günlük 3-film NÖVBƏSİ (server/film-queue.js) — HİBRİD rejim (SOCIAL_DAILY_FILMS=1): köhnə Stories ilə YANAŞI
 // hər gün 3 ayə-filmi paylaşılır. film-render.yml filmi + yan-faylı (<gün>-<id>.json, scripts/film render anında
@@ -188,4 +195,4 @@ function longDescriptions(m, origin = 'https://muslims.cc') {
   return [[1, 1, 1], [1, 1, 0], [1, 0, 0], [0, 0, 0]].map(([v, t, h]) => [m.title, verse(v), taf(t), had(h), ...tail].filter(Boolean).join('\n\n'))
 }
 
-module.exports = { FILMS, isOn, byRef, forDay, until, caption, socialCaption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS, LONG, LONG_TAGS, longFileBase, longForDay, parseLongMeta, longDescriptions, parseChapters, chapterLines, parseCues, CUES_MAX, CUE_TEXT_MAX }
+module.exports = { FILMS, isOn, byRef, forDay, until, caption, socialCaption, shortCaption, QUEUE, dailyForDay, dailyFileBase, parseFilmMeta, DAILY_TAGS, LONG, LONG_TAGS, longFileBase, longForDay, parseLongMeta, longDescriptions, parseChapters, chapterLines, parseCues, CUES_MAX, CUE_TEXT_MAX }
