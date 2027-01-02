@@ -227,6 +227,7 @@ describe('ci-gate.sh — longfilm (statik)', () => {
     expect(block).toContain("grep -Eq '^[a-z][a-z0-9-]{1,23}$'")
     expect(block).toContain('BASE="$DATE-long-$ID"')
     expect(block).toContain('[ "$SIZE" -le 157286400 ]')
+    expect(block).toContain('head -c 157286401 ')   // oxunan hədd = icazə verilən + 1 (yoxsa fayl səssiz kəsilir)
     expect(block).toContain('= ftyp ]')
     // kadr şəkli: ≤ 2 MB, JPEG sehri FF D8 FF, eyni BASE (.jpg)
     expect(block).toContain('elif [ "$CMD" = longfilm-thumb ]')

@@ -176,7 +176,7 @@ case "$CMD" in
       [ "$(od -An -tx1 -N3 "$TMP" | tr -d ' \n')" = ffd8ff ] || { echo "JPEG deyil" >&2; exit 1; }
       EXT=jpg
     else
-      head -c 104857601 > "$TMP"; SIZE=$(wc -c < "$TMP")
+      head -c 157286401 > "$TMP"; SIZE=$(wc -c < "$TMP")
       [ "$SIZE" -ge 10240 ] && [ "$SIZE" -le 157286400 ] || { echo "ölçü yararsızdır: $SIZE" >&2; exit 1; }
       [ "$(dd if="$TMP" bs=1 skip=4 count=4 2>/dev/null)" = ftyp ] || { echo "MP4 deyil" >&2; exit 1; }
       EXT=mp4
