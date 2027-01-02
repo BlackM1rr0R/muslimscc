@@ -37,6 +37,8 @@ for (const url of LONG_PAGES) {
       // dərhal xəta sayılmır: növbəli animasiyanın ortasında ola bilər — 1.5 san
       // gözləyib yenə şəffafdırsa, deməli İLİŞİB qalıb.
       for (let y = 0; y <= H; y += Math.round(innerHeight * 0.7)) {
+        // Bağlı <details> içi görünmür (amma ölçüsü var) — oxucu kimi açırıq və içinin də göründüyünü yoxlayırıq
+        for (const d of document.querySelectorAll('details:not([open])')) if (d.querySelector('[data-reveal]')) d.open = true
         window.scrollTo(0, y)
         await sleep(300)
         const suspects = targets().filter(el => onScreen(el) && faded(el))

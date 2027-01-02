@@ -7,6 +7,12 @@
 // Şəbəkə: yeni /api YOXDUR.
 // ═══════════════════════════════════════════════════════
 import { test, expect, settle, expectCleanConsole } from './fixtures.js'
+import { readFileSync } from 'node:fs'
+
+// Tarix mənbədən oxunur: siyasət yenilənəndə test köhnə tarixlə düşməsin
+const DATE = readFileSync('src/config/brand.js', 'utf8').match(/effectiveDate: '(\d{4}-\d{2}-\d{2})'/)[1]
+const AZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr']
+const DATE_AZ = `${Number(DATE.slice(8))} ${AZ_MONTHS[Number(DATE.slice(5, 7)) - 1]} ${DATE.slice(0, 4)}`
 
 async function serious(page, include) {
   const { default: AxeBuilder } = await import('@axe-core/playwright')
@@ -22,7 +28,7 @@ test('məxfilik (en): yeni bölmələr, tarix, kukilər, lövbər keçidi, köhn
   await page.goto('/en/privacy')
   await settle(page)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy Policy')
-  await expect(page.locator('.lg-updated time')).toHaveAttribute('datetime', '2026-12-21')
+  await expect(page.locator('.lg-updated time')).toHaveAttribute('datetime', DATE)
   const article = page.locator('.lg-article')
   for (const h of ['Your account', 'Sync and backups', 'Emails', 'Account features that store readable data', 'Error reports and feedback', 'Widgets, sharing and Instagram']) {
     await expect(article.getByRole('heading', { level: 2, name: h, exact: true })).toHaveCount(1)
@@ -31,7 +37,7 @@ test('məxfilik (en): yeni bölmələr, tarix, kukilər, lövbər keçidi, köhn
   await expect(page.locator('#summary')).not.toContainText('No accounts')
   await expect(page.locator('#cookies')).toContainText('__Host-mcc_user')
   await expect(page.locator('#cookies')).toContainText('__Host-mcc_dev')
-  await expect(page.locator('#accountdata tbody tr')).toHaveCount(14)
+  await expect(page.locator('#accountdata tbody tr')).toHaveCount(16)
 
   // Google Play "account deletion URL": /en/privacy#deletion — addımlar və hesab səhifəsinə keçid
   await expect(page.locator('#deletion li')).toHaveCount(3)
@@ -58,7 +64,7 @@ test('məxfilik: ərəbcə RTL, azərbaycanca tarix; 360px-də daşma yoxdur', a
 
   await page.goto('/privacy')
   await settle(page)
-  await expect(page.locator('.lg-updated time')).toHaveText('21 dekabr 2026')
+  await expect(page.locator('.lg-updated time')).toHaveText(DATE_AZ)
   await expect(page.locator('#summary')).toContainText('Hesab istəyə bağlıdır.')
   over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(over, 'az 360px').toBeLessThanOrEqual(1)

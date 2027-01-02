@@ -149,7 +149,7 @@
 .hp-badge { margin-bottom: 18px; }
 /* CLS: prerender nişanı (16px) hidrasiyada salamla (HeroGreeting, .hg) əvəzlənir — yeri əvvəlcədən
    saxlanılır ki, başlıq/şüar/düymələr aşağı sürüşməsin (ölçülüb: .hg ≥768px ~58–60px, telefonda 72px) */
-.hp-hero-content > .hp-badge { min-height: 60px; }
+.hp-hero-content > .hp-badge { min-height: 62px; }
 @media (max-width: 767.98px) { .hp-hero-content > .hp-badge { min-height: 72px; } }
 
 /* Brend adı — iri display şrifti; ".cc" qızılı (AA: --accent-text) */

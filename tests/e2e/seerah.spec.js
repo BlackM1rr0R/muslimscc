@@ -209,6 +209,8 @@ test('Uhud və Xəndək xəritələri: ərəbcə RTL, 360px-də daşma yoxdur, a
 })
 
 test('Bədr xəritəsi hərəkətə icazə ilə: 3D və ya statik görünüş, addım və düymələr xətasız', async ({ page }) => {
+  // CI-də ekran kartı yoxdur: 3D proqramla çəkilir, hər klik bir neçə saniyə çəkə bilir
+  test.setTimeout(120_000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   await page.emulateMedia({ reducedMotion: 'no-preference' })
