@@ -529,6 +529,23 @@ export function quranScenes(starts, total, themes, per = 4) {
   const c = cuts.slice(0, -1); if (c.length > 1 && total - c.at(-1) < 5) c.pop()
   return c.map((from, i) => ({ from: +from.toFixed(2), theme: themes[(i / per | 0) % themes.length] }))
 }
+// Uzun ayə ekranda hissə-hissə gəlir (sahib, 2027-01-02): kəsik yerləri quran-cuts.json — [ərəbcə söz sonu, ingiliscə söz sonu]; n = söz sayı.
+// Mətn dəyişmir, yalnız bölünür; söz sayı uyğun gəlməsə ayə bütöv göstərilir. Kəsikləri content-reviewer yoxlayıb.
+const CUTS = JSON.parse(fs.readFileSync(new URL('./quran-cuts.json', import.meta.url), 'utf8'))
+const AR_LETTER = /[\u0621-\u064a\u0671]/
+/** Ərəbcə sözlər; ayə nömrəsi və səcdə nişanı əvvəlki, ۞ sonrakı sözə bitişik qalır */
+export const arTokens = (ar) => { const out = []; let pre = ''; for (const w of ar.split(/\s+/)) { if (AR_LETTER.test(w)) { out.push(pre + w); pre = '' } else if (w.startsWith('\u06de') || !out.length) pre += w + '\u00a0'; else out[out.length - 1] += '\u00a0' + w } return out }
+/** r: { s, a, ar, en, seg, len } → [{ ar: [söz], en, at }] (at — ayənin səsində saniyə) */
+export function ayahParts(r, cutsOf = CUTS) {
+  const ar = arTokens(r.ar), en = r.en.split(' '), c = r.basmala ? null : cutsOf[`${r.s}:${r.a}`]
+  if (!c || !c.cuts.length || c.n[0] !== ar.length || c.n[1] !== en.length || !r.seg) return [{ ar, en: r.en, at: 0 }]
+  let pa = 0, pe = 0, at = 0
+  return [...c.cuts, c.n].map(([b, d]) => {
+    const p = { ar: ar.slice(pa, b), en: en.slice(pe, d).join(' '), at }
+    const k = r.seg.findLastIndex((x) => x[0] < b); at = k < 0 ? at : r.seg[k][3] / 1000   // qari geri qayıdıb təkrar edirsə — son təkrarın sonu
+    pa = b; pe = d; return p
+  })
+}
 export async function quranFilm(id, lang = 'en') {
   if (lang !== 'en') throw new Error('hələlik yalnız en')
   const Q = (await import('../../server/quran-queue.js')).default, short = isQuranShort(id), e = short ? Q.shortById(id) : Q.longById(id)
@@ -548,7 +565,7 @@ export async function quranFilm(id, lang = 'en') {
     if (arDigits(ar.split(/\s+/).at(-1)) !== String(a)) throw new Error(`${s}:${a}: ayə nömrəsi uyğun deyil`)
     let loc = quran('quran-uthmani', s, a); if (a === 1 && s !== 1 && s !== 9) { const w = arWords(loc); if (noShadda(w.slice(0, 4).join(' ')) === noShadda(BASMALA())) loc = w.slice(4).join(' ') }
     if (skeleton(ar) !== skeleton(loc)) throw new Error(`${s}:${a}: ərəbcə mətn yerli nüsxə ilə uyğun deyil\n  ${skeleton(ar)}\n  ${skeleton(loc)}`)
-    rows.push({ s, a, ar, en, len: seg.at(-1)[3] / 1000 })
+    rows.push({ s, a, ar, en, seg, len: seg.at(-1)[3] / 1000 })
   }
   const ref = `${s}:${ayahs[0]}${ayahs.length > 1 ? '-' + ayahs.at(-1) : ''}`
   // Uzun filmdə mövzular növbələşir (sıra surə nömrəsindən); bağ səhnəsi yalnız 55-ci surədə
@@ -562,8 +579,11 @@ export async function quranFilm(id, lang = 'en') {
       for (const r of rows) { rec.push({ url: `https://verses.quran.com/Alafasy/mp3/${pad3(r.s)}${pad3(r.a)}.mp3`, at: +t.toFixed(3) }); items.push({ audio: +t.toFixed(2), verseEnd: +(t + r.len).toFixed(2) }); t += r.len + gap }
       const last = items.at(-1).verseEnd, outro = +(last + 0.75).toFixed(2), total = +(outro + (short ? 2.4 : 4)).toFixed(2)
       // Yazı tilavətdən bir az əvvəl gəlir, növbəti ayəyə qədər qalır
-      this.cards = rows.map((r, i) => ({ basmala: r.basmala, a: r.a, ar: r.ar.split(/\s+/).reduce((l, w) => { if (/^[\u0660-\u0669]+$/.test(w) && l.length) l[l.length - 1] += '\u00a0' + w; else l.push(w); return l }, []), en: r.en, from: i ? +(items[i].audio - 0.34).toFixed(2) : 0.05, to: +(i < n - 1 ? items[i + 1].audio - 0.3 : outro).toFixed(2) }))
-      this.scenes = quranScenes(items.map((x) => x.audio), total, themes)
+      this.cards = rows.flatMap((r, i) => {
+        const from = i ? +(items[i].audio - 0.34).toFixed(2) : 0.05, to = +(i < n - 1 ? items[i + 1].audio - 0.3 : outro).toFixed(2)
+        return ayahParts(r).map((p, k, all) => ({ basmala: r.basmala, a: r.a, part: k, ar: p.ar, en: p.en, from: k ? +(items[i].audio + p.at - 0.12).toFixed(2) : from, to: all[k + 1] ? +(items[i].audio + all[k + 1].at - 0.02).toFixed(2) : to }))
+      })
+      this.scenes = quranScenes(this.cards.map((x) => x.from), total, themes)   // mənzərə yazı ilə birlikdə dəyişir
       const themeAt = (x) => (this.scenes.findLast((c) => x >= c.from) || this.scenes[0]).theme
       this.time = { audio: items[0].audio, verseEnd: last, outro, total, items: items.map((x, i) => ({ ...x, from: i ? x.audio : 0, theme: themeAt(x.audio) })) }
       this.sections = []; this.chunks = []; this.audioEvents = { rec, voice: [] }
@@ -584,7 +604,7 @@ export function quranSidecar(film, id, day = null, maxBytes = film.portrait ? FI
 }
 /** Fəsillər: ~10 bərabər hissə, "Ayah 1–9" (sabit söz + nömrə) */
 export function quranChapters(film) {
-  const c = film.cards.filter((x) => !x.basmala), step = Math.max(1, Math.ceil(c.length / 10)), out = []
+  const c = film.cards.filter((x) => !x.basmala && !x.part), step = Math.max(1, Math.ceil(c.length / 10)), out = []
   for (let i = 0; i < c.length; i += step) { const t = out.length ? Math.floor(c[i].from) : 0; if (out.length && (t - out.at(-1).t < 10 || film.time.total - t < 12)) continue; out.push({ t, i }) }
   return out.length >= 3 ? out.map((x, k) => { const b = (out[k + 1]?.i ?? c.length); return { t: x.t, label: b - x.i > 1 ? `Ayahs ${c[x.i].a}-${c[b - 1].a}` : `Ayah ${c[x.i].a}` } }) : null
 }

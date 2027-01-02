@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import { require } from './server-helpers.js'
+import { ayahParts, arTokens } from '../../scripts/film/films.mjs'
 import { thumbText } from '../../scripts/film/thumb.mjs'
 
 const Q = require('../../server/quran-queue.js'), FQ = require('../../server/film-queue.js'), LQ = require('../../server/longfilm-queue.js')
@@ -46,5 +47,23 @@ describe('Quran videosu: yan-fayl → caption / başlıq', () => {
   })
   it('üz şəkli: surənin adı ərəbcə və ingiliscə', () => {
     expect(thumbText(long)).toMatchObject({ title: 'Surah Ar-Rahman', surah: true }); expect(thumbText(long).arabic).toContain(String.fromCharCode(0x0633, 0x064f, 0x0648, 0x0631, 0x064e, 0x0629))
+  })
+})
+
+describe('uzun ayə hissə-hissə (quran-cuts.json)', () => {
+  const CUTS = JSON.parse(fs.readFileSync(new URL('../../scripts/film/quran-cuts.json', import.meta.url), 'utf8'))
+  it('kəsiklər artan sıradadır, sözlərin içindədir və növbədəki ayələrə aiddir', () => {
+    const used = new Set([...Q.ALL, ...Q.LONGS].flatMap((x) => x.ayahs.map((a) => `${x.s}:${a}`)))
+    for (const [k, { n, cuts }] of Object.entries(CUTS)) {
+      expect(used.has(k), k).toBe(true); let p = [0, 0]
+      for (const c of [...cuts, n]) { expect(c[0], k).toBeGreaterThan(p[0]); expect(c[1], k).toBeGreaterThan(p[1]); p = c }
+    }
+  })
+  it('mətn itmir; vaxt söz seqmentlərindəndir (təkrarda son təkrarın sonu); söz sayı uyğun deyilsə ayə bütövdür', () => {
+    const r = { s: 1, a: 9, ar: '۞ با تا ثا جا ٩', en: 'one two three four', seg: [[0, 1, 0, 1000], [1, 2, 1000, 2000], [2, 3, 2000, 3000], [1, 2, 3000, 4000], [2, 3, 4000, 5000], [3, 4, 5000, 6000]] }
+    const p = ayahParts(r, { '1:9': { n: [4, 4], cuts: [[2, 1]] } })
+    expect(p.map((x) => x.at)).toEqual([0, 4]); expect(p.map((x) => x.en)).toEqual(['one', 'two three four'])
+    expect(p.flatMap((x) => x.ar)).toEqual(arTokens(r.ar)); expect(p[1].ar.at(-1)).toMatch(/٩$/); expect(p[0].ar[0]).toMatch(/^۞/)
+    expect(ayahParts(r, { '1:9': { n: [5, 4], cuts: [[2, 1]] } })).toHaveLength(1)
   })
 })
