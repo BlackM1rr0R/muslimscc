@@ -34,8 +34,8 @@ for (const url of LONG_PAGES) {
       const targets = () => [...document.querySelectorAll('[data-reveal]')].flatMap(el =>
         String(el.getAttribute('data-reveal')).startsWith('stagger') ? [el, ...el.children] : [el])
       // Səhifəni addım-addım sürüşdür. Şübhəli (ekranda, amma şəffaf) element
-      // dərhal xəta sayılmır: növbəli animasiyanın ortasında ola bilər — 1.5 san
-      // gözləyib yenə şəffafdırsa, deməli İLİŞİB qalıb.
+      // dərhal xəta sayılmır: növbəli animasiyanın ortasında ola bilər — 8 san-yə
+      // qədər gözləyib yenə şəffafdırsa, deməli İLİŞİB qalıb.
       for (let y = 0; y <= H; y += Math.round(innerHeight * 0.7)) {
         // Bağlı <details> içi görünmür (amma ölçüsü var) — oxucu kimi açırıq və içinin də göründüyünü yoxlayırıq
         for (const d of document.querySelectorAll('details:not([open])')) if (d.querySelector('[data-reveal]')) d.open = true
@@ -43,7 +43,8 @@ for (const url of LONG_PAGES) {
         await sleep(300)
         const suspects = targets().filter(el => onScreen(el) && faded(el))
         if (!suspects.length) continue
-        await sleep(1500)
+        // Yavaş CI maşınında növbəli açılış 2 saniyəni keçə bilir — ilişib qalan element isə heç vaxt açılmır
+        for (let t = 0; t < 8000 && suspects.some(el => onScreen(el) && faded(el)); t += 250) await sleep(250)
         for (const el of suspects) {
           if (onScreen(el) && faded(el)) {
             const r = el.getBoundingClientRect()
