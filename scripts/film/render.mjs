@@ -13,7 +13,7 @@ import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
-import { SEERAH_FILMS, fromQueue, rfetch, trText, sidecar, longEntry, longFilm, longSidecar, normText, isMapShort, mapShortFilm, SHORT_MAX_SEC, withCues, FILM_META_MAX, LONG_META_MAX } from './films.mjs'
+import { SEERAH_FILMS, fromQueue, rfetch, trText, sidecar, longEntry, longFilm, longSidecar, normText, isMapShort, mapShortFilm, SHORT_MAX_SEC, withCues, FILM_META_MAX, LONG_META_MAX, isQuranFilm, isQuranShort, quranFilm, quranSidecar } from './films.mjs'
 import { writeAmbience } from './ambience.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
@@ -28,12 +28,12 @@ const get = async (u, f) => { if (fs.existsSync(f)) return; const r = await rfet
 //   · --audio-only (tam səs, m4a) · heç biri — tam film (video + səs).
 // --id s-<hekayə>[-b|-c|…]: ŞAQULİ XƏRİTƏ Short (server/shortmap-queue.js; 1080×1920, ≤ 90 s) — uzun filmin mühərriki (səs / seqment / yoxlama), portret kadr.
 //   Uzun film rejimləri (--print-plan, --from-frame/--to-frame, --audio-only) burada da işləyir; yan-fayl günlük film formatındadır.
-const _id = arg('id', 'badr'), SHORTMAP = isMapShort(_id), LONG = SHORTMAP || arg('long', false) === true || arg('long', false) === 'true'
+const _id = arg('id', 'badr'), QURAN = isQuranFilm(_id), SHORTMAP = isMapShort(_id) || isQuranShort(_id), LONG = SHORTMAP || QURAN || arg('long', false) === true || arg('long', false) === 'true'
 const mapOf = async (id) => { const f = path.join(HERE, 'maps', `${id}.js`); return fs.existsSync(f) ? (await import(pathToFileURL(f).href)).default : null }
-const film = SHORTMAP ? await mapShortFilm(_id, lang, { map: await mapOf(_id.replace(/^s-/, '').replace(/-[b-z]$/, '')) })
+const film = QURAN ? await quranFilm(_id, lang) : SHORTMAP ? await mapShortFilm(_id, lang, { map: await mapOf(_id.replace(/^s-/, '').replace(/-[b-z]$/, '')) })
   : LONG ? await longFilm(await longEntry(_id), lang, { map: await mapOf(_id) }) : await (SEERAH_FILMS[_id] || ((l) => fromQueue(_id, l)))(lang)
 // Ramazan seriyası: --day Ramazan günüdürsə və film həmin günün seriya filmidirsə "Ramadan · Day N" nişanı (server/ramadanSeries.js)
-{ const day = arg('day'), RS = (await import('../../server/ramadanSeries.js')).default; if (typeof day === 'string' && RS.idFor(day) === _id) film.series = RS.dayOf(day) }
+if (QURAN) { const day = arg('day'), FQ = (await import('../../server/film-queue.js')).default; if (typeof day === 'string') film.series = FQ.seriesDay(day, _id) || undefined } else { const day = arg('day'), RS = (await import('../../server/ramadanSeries.js')).default; if (typeof day === 'string' && RS.idFor(day) === _id) film.series = RS.dayOf(day) }
 if (arg('bare') || arg('cover')) film.bare = true // önizləmə: yazısız səhnə
 if (arg('theme') && film.theme) film.theme = arg('theme') // önizləmə üçün mövzunu dəyişdir (yalnız universal ayə filmi)
 // Relyef yalnız xəritəli filmdə (Badr); universal ayə filmində film.dem yoxdur
@@ -71,7 +71,7 @@ film.plan()
 if (SHORTMAP && film.time.total > SHORT_MAX_SEC && !arg('allow-long')) { console.error(`::warning::${_id}: ${film.time.total.toFixed(1)} s > ${SHORT_MAX_SEC} s — kəsik rotasiyadan çıxarılmalıdır (server/shortmap-queue.js TOO_LONG)`); process.exit(3) }
 if (LONG && arg('print-plan')) {
   // Seqment planı (CI matrix job-u < 50 dəq): xəritə (2D) ≤ 8 seqment ~28 s; kolleksiya (3D, CI CPU-da ~2 s/kadr) ≤ 20 seqment ~20 s
-  const COL = film.type === 'collection', frames = Math.round(film.time.total * FPS), segSec = +arg('seg-sec', COL ? 20 : 28)
+  const COL = film.type === 'collection' || QURAN, frames = Math.round(film.time.total * FPS), segSec = +arg('seg-sec', COL ? 20 : 28)
   const per = Math.max(Math.ceil(segSec * FPS), Math.ceil(frames / +arg('max-seg', COL ? 20 : 8))), segments = []
   for (let a = 0, i = 0; a < frames; a += per, i++) segments.push({ i, from: a, to: Math.min(frames, a + per) })
   console.log(JSON.stringify({ id: _id, type: SHORTMAP ? 'shortmap' : film.type, total: film.time.total, frames, segments }))
@@ -82,9 +82,11 @@ if (LONG && arg('print-plan')) {
 if (arg('sidecar')) {
   const day = arg('day'); const d = typeof day === 'string' ? day : null
   // cues — YouTube altyazısı (ekrandakı sətirlər + vaxt); kompakt JSON, ci-gate ölçü həddinə sığmırsa cues-suz
+  if (QURAN) { fs.writeFileSync(path.resolve(String(arg('sidecar'))), JSON.stringify(quranSidecar(film, _id, d)) + '\n') } else {
   const isLongSide = LONG && !SHORTMAP
   const side = withCues((isLongSide ? longSidecar : sidecar)(film, String(arg('id', 'badr')), d), film, isLongSide ? LONG_META_MAX : FILM_META_MAX)
   fs.writeFileSync(path.resolve(String(arg('sidecar'))), JSON.stringify(side) + '\n')
+  }
 }
 Object.assign(film, SHORTMAP ? { W: 1080, H: 1920 } : wide || LONG ? { W: 1920, H: 1080 } : { W: 1080, H: 1920 })
 
@@ -92,12 +94,12 @@ Object.assign(film, SHORTMAP ? { W: 1080, H: 1920 } : wide || LONG ? { W: 1920, 
 async function longAudio(file) {
   const { rec, voice: vs } = film.audioEvents, inputs = [], fc = []
   for (const [i, r] of rec.entries()) { const f = path.join(work, path.basename(new URL(r.url).pathname)); await get(r.url, f); inputs.push('-i', f); fc.push(`[${i}:a]aresample=48000,aformat=channel_layouts=mono,volume=1.25,adelay=${Math.round(r.at * 1000)}:all=1[r${i}]`) }
-  const vi = rec.length; inputs.push('-i', voice)
-  fc.push(`[${vi}:a]aresample=48000,aformat=channel_layouts=mono,asplit=${vs.length}${vs.map((_, k) => `[vs${k}]`).join('')}`)
+  const vi = rec.length; if (vs.length) inputs.push('-i', voice)   // Quran filmində diktor yoxdur
+  if (vs.length) fc.push(`[${vi}:a]aresample=48000,aformat=channel_layouts=mono,asplit=${vs.length}${vs.map((_, k) => `[vs${k}]`).join('')}`)
   vs.forEach((v, k) => fc.push(`[vs${k}]atrim=start=${v.from}:end=${v.to},asetpts=PTS-STARTPTS,adelay=${Math.round(v.at * 1000)}:all=1[n${k}]`))
   fc.push(`${rec.map((_, i) => `[r${i}]`).join('')}${vs.map((_, k) => `[n${k}]`).join('')}amix=inputs=${rec.length + vs.length}:duration=longest:normalize=0,apad=whole_dur=${film.time.total},pan=stereo|c0=c0|c1=c0[sp]`)
   const amb = writeAmbience(film, path.join(work, `amb-${_id}.wav`), ambSeed); inputs.push('-i', amb)
-  fc.push(`[sp][${vi + 1}:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0[a]`)
+  fc.push(`[sp][${vi + (vs.length ? 1 : 0)}:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0[a]`)
   if (vs.length === 1) fc[vi] = fc[vi].replace(/,asplit=1\[vs0\]$/, '[vs0]')
   await new Promise((res, rej) => { const p = spawn(ff, ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', fc.join(';'), '-map', '[a]', '-c:a', 'aac', '-b:a', '160k', '-t', String(film.time.total), file], { stdio: ['ignore', 'inherit', 'inherit'] }); p.once('close', (c) => (c ? rej(new Error('ffmpeg uzun film səsi ' + c)) : res())) })
 }
@@ -110,7 +112,7 @@ const nmRoot = (() => { let d = ROOT; for (let i = 0; i < 6; i++) { if (fs.exist
 const srv = http.createServer((q, r) => {
   const u = q.url.split('?')[0]
   if (u === '/film.json') return r.end(JSON.stringify(film))
-  const f = files[u] ? path.join(HERE, files[u]) : u.startsWith('/three/') ? path.join(nmRoot, 'node_modules', u) : u.startsWith('/fonts/') ? path.join(ROOT, 'server', u) : path.join(work, u)
+  const f = files[u] ? path.join(HERE, files[u]) : u.startsWith('/three/') ? path.join(nmRoot, 'node_modules', u) : u.startsWith('/film-fonts/') ? path.join(HERE, 'fonts', path.basename(u)) : u.startsWith('/fonts/') ? path.join(ROOT, 'server', u) : path.join(work, u)
   fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[path.extname(f)] || 'application/octet-stream' }); r.end(b) })
 }).listen(0, '127.0.0.1')
 await new Promise((r) => srv.once('listening', r))
@@ -121,7 +123,7 @@ const shot = async (p, t) => Buffer.from((await p.evaluate((x) => window.draw(x)
 
 // --cover <şəkil.jpg>: kolleksiya filminin yazısız, işıqlı kadrı (YouTube üz qabığının fonu, thumb.mjs --frame … --clean)
 if (arg('cover')) {
-  if (film.type !== 'collection') { console.error('--cover yalnız kolleksiya filmi üçündür'); process.exit(1) }
+  if (film.type !== 'collection' && !QURAN) { console.error('--cover yalnız kolleksiya filmi üçündür'); process.exit(1) }
   const p = await open(); fs.writeFileSync(path.resolve(String(arg('cover'))), await shot(p, await p.evaluate(() => window.cover)))
   await browser.close(); srv.close(); process.exit()
 }
@@ -134,8 +136,8 @@ if (LONG) {
   // Uzun film: kadr aralığı (seqment) və ya bütöv; YALNIZ video kodlanır (eyni parametrlər → concat -c copy), səs ayrıca
   const frames = Math.round(film.time.total * FPS), A = Math.max(0, +arg('from-frame', 0)), B = Math.min(frames, +arg('to-frame', frames)), N = +arg('pages', 3)
   const pages = await Promise.all(Array.from({ length: N }, open)), seg = arg('from-frame') != null && arg('from-frame') !== false
-  // Bitrate tavanı filmin uzunluğuna görə: bütöv fayl ≤ ~88 MB qalsın (server/ci-gate həddi 100 MB; səs ~160 kb/s)
-  const cap = SHORTMAP ? 14.2e6 : 88e6, vk = Math.max(SHORTMAP ? 600 : 1200, Math.min(SHORTMAP ? 4000 : 3600, Math.floor(cap * 8 / film.time.total / 1000) - 180)), maxrate = String(arg('maxrate', vk + 'k'))
+  // Bitrate tavanı filmin uzunluğuna görə: bütöv fayl ≤ ~88 MB qalsın (server/ci-gate həddi 150 MB; səs ~160 kb/s)
+  const cap = SHORTMAP ? 14.2e6 : QURAN ? 140e6 : 88e6, vk = Math.max(SHORTMAP ? 600 : 1200, Math.min(SHORTMAP ? 4000 : 3600, Math.floor(cap * 8 / film.time.total / 1000) - 180)), maxrate = String(arg('maxrate', vk + 'k'))
   const vtmp = seg ? `${out}.part.mp4` : path.join(work, `long-${_id}-video.mp4`)
   const venc = spawn(ff, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0',
     '-c:v', 'libx264', '-preset', 'medium', '-crf', String(arg('crf', '21')), '-maxrate', maxrate, '-bufsize', (parseInt(maxrate) * 2) + 'k',

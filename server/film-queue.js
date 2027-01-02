@@ -50,7 +50,9 @@ const MAPS = require('./shortmap-queue')
 // Ramazan seriyası (server/ramadanSeries.js): Ramazan günlərində 1-ci slot seriya filmidir, 2-ci / 3-cü slot xəritə olaraq qalır.
 // Seriya ilə eyni id-li köhnə elementlərin (q94-5, q2-153, …) mətni eynidir (tests/unit/ramadan-series.test.js yoxlayır).
 const SERIES = require('./ramadanSeries')
-const byId = (id) => QUEUE.find((f) => f.id === id) || SERIES.byId(id) || (MAPS.byId(id) ? MAPS.queueItem(MAPS.byId(id)) : null)
+// Yalnız Quran filmləri (server/quran-queue.js) — QURAN_FROM günündən bütün slotlar; köhnə növbə keçmiş günlər üçün qalır
+const QURAN = require('./quran-queue')
+const byId = (id) => QURAN.shortById(id) || QUEUE.find((f) => f.id === id) || SERIES.byId(id) || (MAPS.byId(id) ? MAPS.queueItem(MAPS.byId(id)) : null)
 
 /**
  * Deterministik gün rotasiyası (UTC günü): [xəritə, ayə, xəritə].
@@ -60,8 +62,21 @@ const byId = (id) => QUEUE.find((f) => f.id === id) || SERIES.byId(id) || (MAPS.
  */
 // 3D ayə Short-ları (QUEUE) — sahib daha real görünüş istədi (2026-12-30); hazır olana qədər rotasiyada deyil (byId işləyir).
 const AYAH_SHORTS = false
+/** Ramazan gününün seriya filmi (Quran rejimi): seriyanın öz ayəsi, yalnız tilavət. 17-ci gün xəritə idi → 2:45 (yoxlanmış ayə) */
+function seriesShort(day, years) {
+  const n = SERIES.dayOf(day, years), d = n && SERIES.DAYS.find((x) => x.day === n)
+  if (!d) return null
+  const ref = d.id ? `${d.s}:${d.ayahs[0]}${d.ayahs.length > 1 ? '-' + d.ayahs[d.ayahs.length - 1] : ''}` : '2:45'
+  return QURAN.shortByRef(ref)
+}
+/** Film həmin günün Ramazan seriyası filmidirsə — günün nömrəsi | null */
+const seriesDay = (day, id, years) => { const f = QURAN.isOn(day) ? seriesShort(day, years) : null; return f && f.id === id ? SERIES.dayOf(day, years) : null }
 function forDay(day, years) {
   if (!DAY_RE.test(String(day || ''))) return []
+  if (QURAN.isOn(day)) {
+    const f = seriesShort(day, years)
+    return f ? [f, ...QURAN.shortsForDay(day, [f.s]).slice(0, 2)] : QURAN.shortsForDay(day)
+  }
   const base = rotation(day), first = byId(SERIES.idFor(day, years))
   if (!first) return base
   // 2-ci / 3-cü slot həmin günün adi rotasiyasındakı ilə eynidir; seriya filmi ilə toqquşan (eyni id / hekayə) əvəzlənir
@@ -86,4 +101,4 @@ function rotation(day) {
   return out
 }
 
-module.exports = { QUEUE, SERIES, forDay, byId, tafsirApi }
+module.exports = { QUEUE, SERIES, QURAN, forDay, byId, seriesDay, tafsirApi }

@@ -24,6 +24,7 @@ const forDay = (day) => FILMS.find((f) => f.day === day) || null
 const until = (day) => (DAY_RE.test(String(day || '')) ? FILMS.filter((f) => f.day <= day).sort((a, b) => (a.day < b.day ? 1 : -1)) : [])
 
 function caption(film, origin = 'https://muslims.cc') {
+  if (film.quran) return [`${film.title} — Quran ${film.ref}`, `“${film.verse}”`, 'Translation: Saheeh International\nRecitation: Mishary Rashid Alafasy', `Read more: ${origin}${film.link}`, (film.tags || DAILY_TAGS).join(' ')].join('\n\n')
   return [
     `${film.title} — Quran ${film.ref}`,
     `“${film.verse}”`,
@@ -48,7 +49,7 @@ function socialCaption(meta, origin = 'https://muslims.cc', net = 'instagram') {
 function shortCaption(meta, origin = 'https://muslims.cc') {
   let s = null
   try { s = require('./social-seo').shortCaption(meta, origin) } catch { s = null }
-  return s || [`${meta.title} — Quran ${meta.ref}`, 'Recitation: Mishary Rashid Alafasy\nNarration: synthetic voice', `Read more: ${origin}${meta.link}`, (meta.tags || DAILY_TAGS).join(' ')].join('\n\n')
+  return s || [`${meta.title} — Quran ${meta.ref}`, `Recitation: Mishary Rashid Alafasy${meta.quran ? '' : '\nNarration: synthetic voice'}`, `Read more: ${origin}${meta.link}`, (meta.tags || DAILY_TAGS).join(' ')].join('\n\n')
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -108,11 +109,13 @@ function parseFilmMeta(raw) {
   const coverMs = Number.isSafeInteger(o.coverMs) && o.coverMs >= 0 && o.coverMs < 120000 ? o.coverMs : 0
   const tags = Array.isArray(o.tags) && o.tags.length && o.tags.length <= 8
     && o.tags.every((t) => typeof t === 'string' && /^#[0-9A-Za-z_\u0400-\u04ff\u0600-\u06ff]{1,40}$/.test(t)) ? o.tags.slice() : DAILY_TAGS.slice()
-  if (!id || !ref || !title || !verse || !tafsir || !link || !audio) return null
+  const quran = o.quran === true   // yalnız Quran filmi (server/quran-queue.js): təfsir / diktor YOXDUR
+  if (!id || !ref || !title || !verse || (!tafsir && !quran) || !link || !audio) return null
   if (title.length > 200 || verse.length > 1500 || tafsir.length > 1500 || tafsirRef.length > 200) return null
   const cues = o.cues == null ? null : parseCues(o.cues, SHORT_MAX_S)
   // Ramazan seriyası (server/ramadanSeries.js): günün nömrəsi — başlıq / caption-da "Ramadan Day N"
   const series = Number.isInteger(o.series) && o.series >= 1 && o.series <= 30 ? o.series : null
+  if (quran) return { id, ref, title, verse, link, tags: DAILY_TAGS.slice(), coverMs, audio, cues, quran: true, full: o.full === true, ...(series ? { series } : {}) }
   return { id, ref, title, verse, tafsir, tafsirRef: tafsirRef || `Tafsir Ibn Kathir (Abridged), ${ref}`, link, tags, coverMs, audio, cues, ...(series ? { series } : {}) }
 }
 
@@ -163,7 +166,8 @@ function parseLongMeta(raw) {
   let o
   try { o = typeof raw === 'string' || Buffer.isBuffer(raw) ? JSON.parse(String(raw)) : raw } catch { return null }
   if (!o || typeof o !== 'object' || Array.isArray(o) || o.kind !== 'long') return null
-  const type = o.type === 'collection' ? 'collection' : o.type === 'story' ? 'story' : null
+  const quran = o.quran === true && o.type === 'surah'   // tam surə: tilavət + tərcümə, təfsir yoxdur
+  const type = quran ? 'surah' : o.type === 'collection' ? 'collection' : o.type === 'story' ? 'story' : null
   const id = typeof o.id === 'string' && FILM_ID_RE.test(o.id) ? o.id : null
   const title = str(o.title, 100), hadith = str(o.hadith, 3000), hadithRef = str(o.hadithRef, 80)
   const link = typeof o.link === 'string' && /^\/[\x21-\x7e]{0,80}$/.test(o.link) ? o.link : null
@@ -171,18 +175,24 @@ function parseLongMeta(raw) {
   if (!type || !id || !title || title.length > 100 || /[<>]/.test(title) || !link || o.audio !== 'alafasy') return null
   if (hadith.length > 3000 || hadithRef.length > 80 || Boolean(hadith) !== Boolean(hadithRef)) return null
   if (!Number.isFinite(durationS) || durationS < 60 || durationS > 1200) return null
-  if (!Array.isArray(o.items) || o.items.length < 1 || o.items.length > 8 || (type === 'story' && o.items.length !== 1) || (type === 'collection' && o.items.length < 2)) return null
+  if (!Array.isArray(o.items) || o.items.length < 1 || o.items.length > 8 || ((type === 'story' || quran) && o.items.length !== 1) || (type === 'collection' && o.items.length < 2)) return null
   const items = []
   for (const it of o.items) {
     if (!it || typeof it !== 'object') return null
     const ref = typeof it.ref === 'string' && REF_RE.test(it.ref) ? it.ref : null
+    if (quran) {
+      const verse = str(it.verse, 12000)
+      if (!ref || !verse || verse.length > 12000) return null
+      items.push({ ref, verse }); continue
+    }
     const verse = str(it.verse, 3000), tafsir = str(it.tafsir, 4000), tafsirRef = str(it.tafsirRef, 120)
     if (!ref || !verse || !tafsir || !tafsirRef || verse.length > 3000 || tafsir.length > 4000 || tafsirRef.length > 120) return null
     items.push({ ref, verse, tafsir, tafsirRef })
   }
-  if (items.reduce((n, x) => n + x.verse.length + x.tafsir.length, 0) > 12000) return null
+  if (items.reduce((n, x) => n + x.verse.length + (x.tafsir || '').length, 0) > 12000) return null
   const chapters = o.chapters == null ? null : parseChapters(o.chapters, durationS)
   const cues = o.cues == null ? null : parseCues(o.cues, durationS + 1)
+  if (quran) return { kind: 'long', type, id, title, items, hadith: null, hadithRef: null, link, durationS: Math.round(durationS), audio: 'alafasy', tags: ['#Quran', '#QuranRecitation', '#Islam'], chapters, cues, quran: true, full: o.full === true }
   return { kind: 'long', type, id, title, items, hadith: hadith || null, hadithRef: hadithRef || null, link, durationS: Math.round(durationS), audio: 'alafasy', tags: LONG_TAGS.slice(), chapters, cues }
 }
 /**
@@ -190,6 +200,7 @@ function parseLongMeta(raw) {
  * sığmırsa əvvəl hədisin, sonra təfsirlərin mətni BÜTÖV çıxarılır (istinad qalır; mətn videodadır), sonra tərcümələr.
  */
 function longDescriptions(m, origin = 'https://muslims.cc') {
+  if (m.quran) return [1, 0].map((v) => [m.title, v ? `“${m.items[0].verse}”\n— Quran ${m.items[0].ref} (Saheeh International)` : `Quran ${m.items[0].ref}`, 'Recitation: Mishary Rashid Alafasy\nTranslation: Saheeh International', `Read more: ${origin}${m.link}`, m.tags.join(' ')].join('\n\n'))
   const verse = (full) => m.items.map((it) => (full ? `“${it.verse}”\n— Quran ${it.ref} (Saheeh International)` : `Quran ${it.ref}`)).join('\n\n')
   const taf = (full) => (full ? m.items.map((it) => `“${it.tafsir}”\n— ${it.tafsirRef}`).join('\n\n') : `Tafsir: ${[...new Set(m.items.map((it) => it.tafsirRef))].join('; ')}`)
   const had = (full) => (m.hadith ? (full ? `“${m.hadith}”\n— ${m.hadithRef}` : `Hadith: ${m.hadithRef}`) : null)

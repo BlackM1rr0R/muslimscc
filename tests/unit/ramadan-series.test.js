@@ -3,11 +3,10 @@ import { describe, it, expect } from 'vitest'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { require } from './server-helpers.js'
-import { ayahLines, sidecar, isMapShort } from '../../scripts/film/films.mjs'
+import { ayahLines, sidecar } from '../../scripts/film/films.mjs'
 
 const RS = require('../../server/ramadanSeries.js')
 const FQ = require('../../server/film-queue.js')
-const SQ = require('../../server/shortmap-queue.js')
 const FILMS = require('../../server/films.js')
 const SEO = require('../../server/youtube-seo.js')
 const SOCIAL = require('../../server/social-seo.js')
@@ -49,33 +48,22 @@ describe('Ramazan seriyası: cədvəl', () => {
     days.forEach((d, i) => expect(RS.dayOf(d)).toBe(i + 1))
     expect(RS.dayOf(add(Y.s, -1))).toBeNull(); expect(RS.dayOf(add(Y.e, 1))).toBeNull()
   })
-  it('hər gün: 1-ci slot seriya filmi, 2-ci və 3-cü xəritə Short-u; gündə təkrar id / hekayə yoxdur', () => {
+  it('hər gün: 1-ci slot seriyanın ayəsi (yalnız tilavət), 2-ci və 3-cü adi Quran Short-u; gündə təkrar yoxdur', () => {
     days.forEach((d, i) => {
       const f = FQ.forDay(d), first = RS.DAYS[i]
       expect(f).toHaveLength(3)
-      expect(f[0].id).toBe(first.id || first.map)
-      for (const x of f.slice(1)) { expect(x.kind).toBe('map'); expect(isMapShort(x.id)).toBe(true) }
+      for (const x of f) expect(FQ.QURAN.isQuran(x.id), x.id).toBe(true)
+      if (first.id) { expect(f[0].s).toBe(first.s); expect(f[0].ayahs).toEqual(first.ayahs) }
+      expect(FQ.seriesDay(d, f[0].id)).toBe(i + 1); expect(FQ.seriesDay(d, f[1].id)).toBeNull()
       expect(new Set(f.map((x) => x.id)).size).toBe(3)
-      const st = f.map((x) => x.story).filter(Boolean); expect(new Set(st).size).toBe(st.length)
       expect(FILMS.dailyForDay(d).map((x) => x.id)).toEqual(f.map((x) => x.id))
     })
   })
-  it('17-ci gün Bədr xəritəsidir (rotasiyada olan kəsik), günün digər filmləri Bədr hekayəsindən deyil', () => {
-    const f = FQ.forDay(days[16])
-    expect(f[0].id).toBe('s-l3-123-d'); expect(SQ.live(days[16]).some((c) => c.id === f[0].id)).toBe(true)
-    expect(f.slice(1).some((x) => x.story === 'l3-123')).toBe(false)
-  })
-  it('30-cu gün yalnız ay 30 gün olanda çıxır', () => {
-    const d30 = add(Y.s, 29)
-    expect(FQ.forDay(d30).every((x) => x.kind === 'map')).toBe(true)
-    expect(FQ.forDay(d30, [{ y: 1448, s: Y.s, e: d30 }])[0].id).toBe('q16-18')
-  })
-  it('Ramazandan kənar rotasiya dəyişməyib (3 xəritə), başqa hicri illərdə seriya yoxdur', () => {
-    for (const d of [add(Y.s, -1), add(Y.e, 1), '2027-01-15', '2027-06-01']) expect(FQ.forDay(d).map((x) => x.kind)).toEqual(['map', 'map', 'map'])
-    // seriya günündə də 2-ci / 3-cü slot adi rotasiyanın davamıdır (toqquşma yoxdursa)
-    const base = FQ.forDay(days[2], []), ser = FQ.forDay(days[2])
-    expect(ser.slice(1).map((x) => x.id)).toEqual(base.slice(1).map((x) => x.id))
-    const other = DATA.years.find((y) => y.y === 1449); if (other) expect(RS.dayOf(other.s)).toBeNull()
+  it('17-ci gün: Bədr xəritəsi əvəzinə 2:45 (döyüş filmi yoxdur)', () => { expect(FQ.forDay(days[16])[0].id).toBe('a2-45') })
+  it('30-cu gün yalnız ay 30 gün olanda çıxır; Ramazandan kənar seriya yoxdur', () => {
+    const d30 = add(Y.s, 29), f30 = FQ.forDay(d30, [{ y: 1448, s: Y.s, e: d30 }])[0]
+    expect(f30.id).toBe('a16-18'); expect(FQ.seriesDay(d30, FQ.forDay(d30)[0].id)).toBeNull()
+    for (const d of [add(Y.s, -1), add(Y.e, 1), '2027-06-01']) expect(FQ.forDay(d).map((x) => x.id)).toEqual(FQ.QURAN.shortsForDay(d).map((x) => x.id))
   })
 })
 

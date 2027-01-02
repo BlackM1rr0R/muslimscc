@@ -10,7 +10,7 @@
 #   2) seg    — matrix: hər job yalnız öz kadr aralığını çəkir (video-only, eyni kodlayıcı parametrləri) → artifact
 #               (səhnə hər kadrda yalnız t-dən asılıdır — deterministik, seqmentlər tikişsiz birləşir)
 #   3) concat — ffmpeg concat -c copy (yenidən kodlama YOX) + bütöv səs + faststart → yoxlama (ffprobe ≥ 120 s,
-#               ≤ 100 MB, video+səs axını) → "films" buraxılışına <gün>-long-<id>.mp4 + .json
+#               ≤ 150 MB, video+səs axını) → "films" buraxılışına <gün>-long-<id>.mp4 + .json
 #               + kadr şəkli <gün>-long-<id>.jpg (scripts/film/thumb.mjs, 1280×720 ≤ 2 MB; alınmasa video yenə gedir)
 # Default SÖNÜLÜ: yalnız repo dəyişəni SOCIAL_DAILY_LONGFILM=1 olanda işləyir (server tərəfdə ayrıca api.env açarı).
 # Yeni sirr yoxdur.
@@ -84,6 +84,7 @@ jobs:
       - name: Tam ffmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Hugging Face model keşi
+        if: ${{ !startsWith(steps.pick.outputs.id, 'surah-') }}
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
@@ -93,6 +94,7 @@ jobs:
           restore-keys: |
             hf-models-
       - name: Diktor asılılıqları → ${{ env.WORK }}
+        if: ${{ !startsWith(steps.pick.outputs.id, 'surah-') }}
         run: |
           mkdir -p "$WORK"
           npm install --prefix "$WORK" --registry=https://registry.npmjs.org \
@@ -103,11 +105,13 @@ jobs:
           ID: ${{ steps.pick.outputs.id }}
         run: |
           set -euo pipefail
-          node scripts/film/voice.mjs --long --id "$ID" --work "$WORK" --ffmpeg ffmpeg
+          # Quran filmində (surah-…) diktor yoxdur
+          case "$ID" in surah-*) ;; *) node scripts/film/voice.mjs --long --id "$ID" --work "$WORK" --ffmpeg ffmpeg ;; esac
           # mətn burada da nəşrlə yoxlanır; yan-fayl yalnız yoxlanmış mətnlə yazılır
           node scripts/film/render.mjs --long --id "$ID" --work "$WORK" --ffmpeg ffmpeg --audio-only --out long-audio.m4a \
             --sidecar "$D-long-$ID.json" --day "$D"
-          mkdir -p long-plan && cp scripts/film/voice/"$ID"-en.mp3 scripts/film/voice/"$ID"-en.json long-audio.m4a "$D-long-$ID.json" long-plan/
+          mkdir -p long-plan; case "$ID" in surah-*) ;; *) cp scripts/film/voice/"$ID"-en.mp3 scripts/film/voice/"$ID"-en.json long-plan/ ;; esac
+          cp long-audio.m4a "$D-long-$ID.json" long-plan/
       - id: seg
         env:
           ID: ${{ steps.pick.outputs.id }}
@@ -127,7 +131,7 @@ jobs:
     name: Seqment ${{ matrix.s.i }}
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 100
     strategy:
       fail-fast: true
       max-parallel: 20
@@ -157,7 +161,7 @@ jobs:
         run: |
           set -euo pipefail
           # plan job-unun səsi (Kokoro hər işdə bit-bit eyni olmaya bilər — vaxtlar hamıda eyni olsun deyə)
-          mkdir -p scripts/film/voice && cp long-plan/"$ID"-en.mp3 long-plan/"$ID"-en.json scripts/film/voice/
+          case "$ID" in surah-*) ;; *) mkdir -p scripts/film/voice && cp long-plan/"$ID"-en.mp3 long-plan/"$ID"-en.json scripts/film/voice/ ;; esac
           t0=$(date +%s)
           node scripts/film/render.mjs --long --id "$ID" --work "$WORK" --ffmpeg ffmpeg --from-frame "$A" --to-frame "$B" \
             --out "seg-$(printf %02d "$I").mp4"
@@ -204,7 +208,7 @@ jobs:
           cp "art/$META" "$META"
           node -e 'const F=require("./server/films");const m=F.parseLongMeta(require("fs").readFileSync(process.argv[1],"utf8"));if(!m||m.id!==process.argv[2])throw new Error("yan-fayl yararsız")' "$META" "$ID"
           S=$(stat -c %s "$OUT")
-          [ "$S" -le 104857600 ] || { echo "$OUT 100 MB-dan böyükdür: $S bayt"; exit 1; }
+          [ "$S" -le 157286400 ] || { echo "$OUT 150 MB-dan böyükdür: $S bayt"; exit 1; }
           DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT")
           node -e 'process.exit(Number(process.argv[1]) >= 120 ? 0 : 1)' "$DUR" || { echo "$OUT çox qısadır ($DUR s)"; exit 1; }
           V=$(ffprobe -v error -select_streams v -show_entries stream=codec_name,width,height -of csv=p=0 "$OUT"); V="${V%,}"
@@ -216,8 +220,8 @@ jobs:
           THUMB="$D-long-$ID.jpg"; EXTRA=""
           # Kolleksiya: arxada yazısız, işıqlı mənzərə kadrı (ayə başlığın altında qalmasın); alınmasa filmin öz kadrı
           BG=()
-          if node -e 'process.exit(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).type==="collection"?0:1)' "$META"; then
-            mkdir -p scripts/film/voice && cp art/"$ID"-en.mp3 art/"$ID"-en.json scripts/film/voice/
+          if node -e 'process.exit(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).type==="story"?1:0)' "$META"; then
+            case "$ID" in surah-*) ;; *) mkdir -p scripts/film/voice && cp art/"$ID"-en.mp3 art/"$ID"-en.json scripts/film/voice/ ;; esac
             if node scripts/film/render.mjs --long --id "$ID" --work "$WORK" --ffmpeg ffmpeg --cover cover.jpg && [ -s cover.jpg ]; then BG=(--frame cover.jpg --clean)
             else echo "::warning::yazısız kadr alınmadı — filmin öz kadrı işlənir"; fi
           fi

@@ -86,7 +86,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 // HİBRİD günlük film faylı: <gün>-film-<növbə id>.mp4 / .json (<gün>-reel.mp4 köhnə yolundan ayrı ad sahəsi)
 const FILM_MP4_RE = /^(\d{4}-\d{2}-\d{2})-film-[a-z][a-z0-9-]{1,23}\.mp4$/
 const FILM_META_RE = /^(\d{4}-\d{2}-\d{2})-film-[a-z][a-z0-9-]{1,23}\.json$/
-// Günlük uzun film (YouTube, server/youtube.js) — ≤ 100 MB; eyni qısa saxlama
+// Günlük uzun film (YouTube, server/youtube.js) — ≤ 150 MB; eyni qısa saxlama
 const LONG_MP4_RE = /^(\d{4}-\d{2}-\d{2})-long-[a-z][a-z0-9-]{1,23}\.(?:mp4|json|jpg)$/   // + kadr şəkli (longfilm-thumb), eyni TTL
 const FILM_TTL_MS = 2 * 864e5          // 3 film/gün × 15 MB — yalnız bu gün + dünən saxlanır
 
@@ -1062,7 +1062,7 @@ function createInstagram(opts = {}) {
       const thumb = Math.min(info.meta.coverMs || info.durationMs - 1000, info.durationMs - 1000)
       const mid = await publishReel(`${origin}/api/ig/card/${info.file}`, { caption: FILMS.socialCaption(info.meta, origin, 'instagram'), thumbOffsetMs: Math.max(0, thumb) })
       q.done.run(mid, `film:${id}`, now(), row.id)
-      announce({ day: dateKey, item: `film:${id}`, type: 'video', files: [info.file], caption: FILMS.socialCaption(info.meta, origin, 'instagram'), short: FILMS.shortCaption(info.meta, origin), ai: true })
+      announce({ day: dateKey, item: `film:${id}`, type: 'video', files: [info.file], caption: FILMS.socialCaption(info.meta, origin, 'instagram'), short: FILMS.shortCaption(info.meta, origin), ai: !info.meta.quran })
       log.log(`Instagram: film dərc olundu — ${dateKey} ${slotIndex} ${id}`)
       return true
     } catch (e) {

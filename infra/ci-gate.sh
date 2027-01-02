@@ -31,7 +31,7 @@
 #                            id: server/film-queue.js növbə id-si (^[a-z][a-z0-9-]{1,23}$). Əvvəlcə film-meta, sonra film.
 #   longfilm-meta <TARİX> <id>  stdin (JSON, ≤ 32 KB) → /data/ig-cards/<TARİX>-long-<id>.json (günlük uzun film yan-faylı;
 #                            server FILMS.parseLongMeta ilə yoxlayır)
-#   longfilm <TARİX> <id>    stdin (MP4, ≤ 100 MB) → /data/ig-cards/<TARİX>-long-<id>.mp4 (server/longfilm-queue.js id-si)
+#   longfilm <TARİX> <id>    stdin (MP4, ≤ 150 MB) → /data/ig-cards/<TARİX>-long-<id>.mp4 (server/longfilm-queue.js id-si)
 #   longfilm-thumb <TARİX> <id>  stdin (JPEG, 1 KB – 2 MB, FF D8 FF) → /data/ig-cards/<TARİX>-long-<id>.jpg (YouTube kadr şəkli)
 # TAG: 7-40 simvollu git hash (yalnız [0-9a-f]) — yol hücumu mümkün deyil. SRC: 40 simvollu git hash.
 # ═══════════════════════════════════════════════════════
@@ -177,7 +177,7 @@ case "$CMD" in
       EXT=jpg
     else
       head -c 104857601 > "$TMP"; SIZE=$(wc -c < "$TMP")
-      [ "$SIZE" -ge 10240 ] && [ "$SIZE" -le 104857600 ] || { echo "ölçü yararsızdır: $SIZE" >&2; exit 1; }
+      [ "$SIZE" -ge 10240 ] && [ "$SIZE" -le 157286400 ] || { echo "ölçü yararsızdır: $SIZE" >&2; exit 1; }
       [ "$(dd if="$TMP" bs=1 skip=4 count=4 2>/dev/null)" = ftyp ] || { echo "MP4 deyil" >&2; exit 1; }
       EXT=mp4
     fi

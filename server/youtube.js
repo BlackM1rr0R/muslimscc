@@ -46,10 +46,12 @@ const THUMB_MAX_BYTES = 2 * 1024 * 1024
 // Kanal pleylistləri (ingiliscə, neytral təsvir). Açar → hansı yükləmələr düşür: story = uzun hekayə filmi, collection = uzun
 // mövzu filmi, shorts = qısa ayə filmləri / reel-lər.
 const PLAYLISTS = {
+  surah: { title: 'Full Surahs with English Translation', description: 'Complete surahs of the Quran recited by Mishary Rashid Alafasy, with the Arabic text and the Saheeh International translation on screen. More: https://muslims.cc' },
   story: { title: 'Seerah & Battle Maps', description: 'Animated maps of events from the life of the Prophet and early Islamic history, with the Quran verses revealed about them, Tafsir Ibn Kathir and authentic hadith. More: https://muslims.cc' },
   collection: { title: 'Quran Themes', description: 'Several Quran verses on one theme, recited by Mishary Rashid Alafasy, with the Saheeh International translation and Tafsir Ibn Kathir. More: https://muslims.cc' },
-  shorts: { title: 'Daily Ayah Shorts', description: 'A short Quran verse every day: recitation, translation and a line of Tafsir Ibn Kathir. More: https://muslims.cc' },
+  shorts: { title: 'Daily Ayah Shorts', description: 'Short Quran recitations every day: Arabic text with the Saheeh International translation. More: https://muslims.cc' },
 }
+const longKey = (type) => (type === 'surah' || type === 'collection' ? type : 'story')
 const PRIVACY = ['public', 'unlisted', 'private']
 const DEFAULT_TIMES = '10:00,15:00,20:00'      // hədis, dua / ad, Quran passajı (Asia/Baku)
 const TIMES_RE = /^\s*(off|([01]?\d|2[0-3]):[0-5]\d)\s*(,\s*(off|([01]?\d|2[0-3]):[0-5]\d)\s*){2}$/i
@@ -69,7 +71,7 @@ function parseFilmTimes(raw, def = DEFAULT_FILM_TIMES) {
 // GÜNLÜK UZUN FİLM (SOCIAL_DAILY_LONGFILM=1): gündə 1 adi (Shorts DEYİL, 16:9, 2–3+ dəq) video — server/longfilm-queue.js
 const DEFAULT_LONG_TIME = '20:00'
 const parseLongTime = (raw) => { const m = /^\s*(\d{1,2}):(\d{2})\s*$/.exec(String(raw || '')); return m && Number(m[1]) <= 23 && Number(m[2]) <= 59 ? `${m[1].padStart(2, '0')}:${m[2]}` : DEFAULT_LONG_TIME }
-const LONG_MAX_BYTES = 100 * 1024 * 1024
+const LONG_MAX_BYTES = 150 * 1024 * 1024
 const SMALL_MAX_BYTES = 16 * 1024 * 1024     // bundan böyük fayl hissə-hissə (diskdən) göndərilir — api konteyneri 320 MB-dır
 const CHUNK_BYTES = 8 * 1024 * 1024          // 256 KiB-ın misli (YouTube resumable upload tələbi)
 const TITLE_MAX = 100
@@ -293,7 +295,7 @@ function createYouTube(opts = {}) {
   }
   const ORIGIN = String(publicOrigin).replace(/\/+$/, '')
   const playlistUrl = (key) => { const id = plState().ids[key]; return /^[A-Za-z0-9_-]{10,64}$/.test(String(id || '')) ? `https://www.youtube.com/playlist?list=${id}` : null }
-  const plKeyOf = (meta) => (meta && meta.kind === 'long' ? (meta.type === 'collection' ? 'collection' : 'story') : 'shorts')
+  const plKeyOf = (meta) => (meta && meta.kind === 'long' ? longKey(meta.type) : 'shorts')
   /**
    * SEO şablonları (server/youtube-seo.js): başlıq, təsvir (qarmaq → mətn → mənbələr → keçidlər → heşteqlər), etiketlər,
    * lokallaşdırılmış başlıqlar, altyazı cues. Yararsızdırsa → null (çağıran köhnə formula qayıdır).
@@ -413,7 +415,7 @@ function createYouTube(opts = {}) {
     store.delOld('pl_lock', now() - 120e3)
     if (!store.claim('pl_lock', '1', now())) return false            // digər proses yaradır / əlavə edir
     try {
-      for (const key2 of Object.keys(PLAYLISTS)) await ensurePlaylist(key2, channelId)   // 3 pleylist bir dəfə
+      for (const key2 of Object.keys(PLAYLISTS)) await ensurePlaylist(key2, channelId)   // hamısı bir dəfə
       for (let n = 0; n < 2; n++) {
         const playlistId = await ensurePlaylist(key, channelId)
         try {
@@ -439,7 +441,7 @@ function createYouTube(opts = {}) {
     const channelId = v.snippet && typeof v.snippet.channelId === 'string' && /^[A-Za-z0-9_-]{10,40}$/.test(v.snippet.channelId) ? v.snippet.channelId : null
     try {
       if (row.slot === 'long') await setThumb(row.day, v.id, info)
-      const key = row.slot === 'long' ? (info && info.meta && info.meta.type === 'collection' ? 'collection' : 'story') : 'shorts'
+      const key = row.slot === 'long' ? longKey(info && info.meta && info.meta.type) : 'shorts'
       await addToPlaylist(key, v.id, channelId)
       await uploadCaptions(row.day, v.id, info && info.meta ? info.meta.cues : null)
       if (info && info.meta) store.set(`seo:${row.id}`, 'new', now())          // yeni şablonla yükləndi → geri doldurma atlayır
@@ -640,7 +642,7 @@ function createYouTube(opts = {}) {
           let text
           try { text = filmText(t.dateKey, films[i].id, info) } catch { continue }
           const row = claim(t.dateKey, slot, 'film', a.privacy, true)
-          if (row && await run(row, info, { ...text, privacy: a.privacy, synthetic: true }, true)) n++
+          if (row && await run(row, info, { ...text, privacy: a.privacy, synthetic: !(info.meta && info.meta.quran) }, true)) n++
         }
       }
       // GÜNLÜK UZUN FİLM: 1 adi video (16:9, Shorts deyil) — YOUTUBE_LONG_TIME (20:00)
@@ -655,7 +657,7 @@ function createYouTube(opts = {}) {
               if (store.claim(`missing:${t.dateKey}:long`, '1', now())) log.warn(`YouTube: ${t.dateKey} uzun film (${L.id}) faylı yoxdur və ya yararsızdır — atlandı (.github/workflows/longfilm.yml)`)
             } else {
               const row = claim(t.dateKey, 'long', 'long', a.privacy, true)
-              if (row && await run(row, info, { ...text, privacy: a.privacy, synthetic: true }, true)) n++
+              if (row && await run(row, info, { ...text, privacy: a.privacy, synthetic: !(info.meta && info.meta.quran) }, true)) n++
             }
           }
         }

@@ -21,7 +21,7 @@ const HOOK_TARGET = 150
 const LOCALES = ['az', 'ru', 'ar', 'tr']
 
 // Surə adları (latın) — src/data/mushafIndex.js SURAH_TABLE[i][5] (Quran.com API) ilə eyni (test yoxlayır)
-const SURAHS = ["Al-Fatihah", "Al-Baqarah", "Ali 'Imran", 'An-Nisa', "Al-Ma'idah", "Al-An'am", "Al-A'raf", 'Al-Anfal', 'At-Tawbah', 'Yunus', 'Hud', 'Yusuf', "Ar-Ra'd", 'Ibrahim', 'Al-Hijr', 'An-Nahl', 'Al-Isra', 'Al-Kahf', 'Maryam', 'Taha', 'Al-Anbya', 'Al-Hajj', "Al-Mu'minun", 'An-Nur', 'Al-Furqan', "Ash-Shu'ara", 'An-Naml', 'Al-Qasas', "Al-'Ankabut", 'Ar-Rum', 'Luqman', 'As-Sajdah', 'Al-Ahzab', 'Saba', 'Fatir', 'Ya-Sin', 'As-Saffat', 'Sad', 'Az-Zumar', 'Ghafir', 'Fussilat', 'Ash-Shuraa', 'Az-Zukhruf', 'Ad-Dukhan', 'Al-Jathiyah', 'Al-Ahqaf', 'Muhammad', 'Al-Fath', 'Al-Hujurat', 'Qaf', 'Adh-Dhariyat', 'At-Tur', 'An-Najm', 'Al-Qamar', 'Ar-Rahman', "Al-Waqi'ah", 'Al-Hadid', 'Al-Mujadila', 'Al-Hashr', 'Al-Mumtahanah', 'As-Saf', "Al-Jumu'ah", 'Al-Munafiqun', 'At-Taghabun', 'At-Talaq', 'At-Tahrim', 'Al-Mulk', 'Al-Qalam', 'Al-Haqqah', "Al-Ma'arij", 'Nuh', 'Al-Jinn', 'Al-Muzzammil', 'Al-Muddaththir', 'Al-Qiyamah', 'Al-Insan', 'Al-Mursalat', 'An-Naba', "An-Nazi'at", "'Abasa", 'At-Takwir', 'Al-Infitar', 'Al-Mutaffifin', 'Al-Inshiqaq', 'Al-Buruj', 'At-Tariq', "Al-A'la", 'Al-Ghashiyah', 'Al-Fajr', 'Al-Balad', 'Ash-Shams', 'Al-Layl', 'Ad-Duhaa', 'Ash-Sharh', 'At-Tin', "Al-'Alaq", 'Al-Qadr', 'Al-Bayyinah', 'Az-Zalzalah', "Al-'Adiyat", "Al-Qari'ah", 'At-Takathur', "Al-'Asr", 'Al-Humazah', 'Al-Fil', 'Quraysh', "Al-Ma'un", 'Al-Kawthar', 'Al-Kafirun', 'An-Nasr', 'Al-Masad', 'Al-Ikhlas', 'Al-Falaq', 'An-Nas']
+const { SURAHS } = require('./quran-names')
 const surahName = (s) => (Number.isInteger(s) && s >= 1 && s <= 114 ? SURAHS[s - 1] : null)
 /** "Ali 'Imran" → "AliImran" (heşteq / etiket üçün) */
 const compact = (s) => String(s || '').replace(/[^A-Za-z0-9]/g, '')
@@ -74,6 +74,7 @@ function classify(meta) {
     const refs = meta.items.map((it) => it.ref)
     const p = refParts(refs[0]); if (!p) return null
     const q = LONGQ.byId(meta.id)
+    if (meta.quran) return { type: 'surah', name: null, ref: refs[0], refs, s: p.s, a: p.a, surah: surahName(p.s), story: null, eventId: null, event: null, quran: true, full: meta.full === true }
     const story = meta.type === 'story' ? meta.id : null
     const eventId = story ? STORY_EVENT[story] || null : null
     return { type: meta.type, name: headOf(q ? q.title : meta.title), ref: refs[0], refs, s: p.s, a: p.a, surah: surahName(p.s), story, eventId, event: eventId ? EVENTS[eventId] : null }
@@ -85,7 +86,7 @@ function classify(meta) {
     const eventId = STORY_EVENT[cut.story] || null
     return { type: 'map', name: headOf(cut.title), ref: meta.ref, refs: [meta.ref], s: p.s, a: p.a, surah: surahName(p.s), story: cut.story, eventId, event: eventId ? EVENTS[eventId] : null, ...series }
   }
-  return { type: 'ayah', name: null, ref: meta.ref, refs: [meta.ref], s: p.s, a: p.a, surah: surahName(p.s), story: null, eventId: null, event: null, ...series }
+  return { type: 'ayah', name: null, ref: meta.ref, refs: [meta.ref], s: p.s, a: p.a, surah: surahName(p.s), story: null, eventId: null, event: null, ...(meta.quran ? { quran: true, full: meta.full === true } : {}), ...series }
 }
 
 // ── BAŞLIQ ŞABLONLARI (≤ 100 simvol, açar söz əvvəldə). Sığmırsa sondakı hissələr atılır. ──
@@ -94,7 +95,9 @@ const TITLE_PARTS = {
   map: (c) => [c.name, `Quran ${c.ref}`, ...dayPart(c), c.event ? 'Animated Seerah Map' : 'Animated Map'],
   story: (c) => [`${c.name} Explained`, `Quran ${c.ref}`, 'Animated Map & Tafsir Ibn Kathir'],
   collection: (c) => { const n = ayahCount(c.refs); return [c.name, `${n} ${n === 1 ? 'Ayah' : 'Ayahs'} with Tafsir Ibn Kathir`] },
-  ayah: (c) => [c.surah ? `Surah ${c.surah} ${c.ref}` : `Quran ${c.ref}`, ...dayPart(c), 'Quran Recitation & Translation'],
+  // Yalnız Quran (server/quran-queue.js): tam surə / ayə — tilavət + tərcümə
+  surah: (c) => [`Surah ${c.surah}${c.full ? ' (Full)' : ` ${c.ref}`}`, 'Quran Recitation with English Translation', 'Mishary Alafasy'],
+  ayah: (c) => [c.quran && c.full ? `Surah ${c.surah} (Full)` : c.surah ? `Surah ${c.surah} ${c.ref}` : `Quran ${c.ref}`, ...dayPart(c), 'Quran Recitation & Translation'],
 }
 function fitTitle(parts) {
   const p = parts.map(clean).filter(Boolean)
@@ -120,6 +123,7 @@ const joinList = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join
 /** Mənbə siyahısı (sabit sözlər + istinad): tərcümə, təfsir, hədis */
 function sourcesOf(c, meta) {
   const out = ['the Saheeh International translation']
+  if (meta.quran) return out
   const tafRefs = meta.kind === 'long' ? meta.items.map((it) => it.tafsirRef) : [meta.tafsirRef]
   if (tafRefs.some((r) => /Tafsir Ibn Kathir/.test(String(r || '')))) out.push('Tafsir Ibn Kathir')
   const had = meta.kind === 'long' ? meta.hadithRef : (/(Sahih (?:al-Bukhari|Muslim) \d{1,5})/.exec(String(meta.tafsirRef || '')) || [])[1]
@@ -138,13 +142,14 @@ function hookFor(c, meta) {
     const n = ayahCount(c.refs)
     return `${c.name}: ${n} ${n === 1 ? 'ayah' : 'ayahs'} (Quran ${c.refs.join(', ')}) ${rec}, with ${src}.`
   }
+  if (c.quran && c.full) return `Surah ${c.surah} (Quran ${c.ref}), the full surah ${rec}, with ${src}.`
   return `Quran ${c.ref}${c.surah ? ` (Surah ${c.surah})` : ''} ${rec}, with ${src}.`
 }
 function linksFor(c, origin, playlistUrl) {
   const o = String(origin || 'https://muslims.cc').replace(/\/+$/, '')
   const out = []
   if (c.event) out.push(`Seerah timeline and map: ${o}/en/seerah`)
-  out.push(`Read Quran ${c.s}:${c.a} with translation and tafsir: ${o}/en/quran/${c.s}?a=${c.a}`)
+  out.push(`Read Quran ${c.s}:${c.a} with translation${c.quran ? '' : ' and tafsir'}: ${o}/en/quran/${c.s}?a=${c.a}`)
   if (playlistUrl && /^https:\/\/www\.youtube\.com\/playlist\?list=[A-Za-z0-9_-]{10,64}$/.test(playlistUrl)) out.push(`More videos: ${playlistUrl}`)
   return out.join('\n')
 }
@@ -155,12 +160,14 @@ function hashtagsFor(c) {
     map: ['#Quran', '#Seerah', '#IslamicHistory', sur, '#Shorts'],
     story: ['#Quran', '#Seerah', '#IslamicHistory', sur, '#Tafsir'],
     collection: ['#Quran', '#Tafsir', '#QuranRecitation', '#IbnKathir'],
-    ayah: ['#Quran', '#QuranRecitation', sur, '#Tafsir', '#Shorts'],
+    ayah: ['#Quran', '#QuranRecitation', sur, c.quran ? '#Islam' : '#Tafsir', '#Shorts'],
+    surah: ['#Quran', '#QuranRecitation', sur, '#Islam'],
   }[c.type]
   if (!c.event && (c.type === 'map' || c.type === 'story')) list.splice(1, 1)       // siyər hadisəsi deyil (Musa, Rum…) → #Seerah yox
   if (c.series) list.splice(1, 0, '#Ramadan')
   return [...new Set(list.filter((t) => t && /^#[A-Za-z0-9]{2,40}$/.test(t)))].slice(0, 5)
 }
+const QURAN_CREDITS = 'Recitation: Mishary Rashid Alafasy\nTranslation: Saheeh International'
 const CREDITS = 'Recitation: Mishary Rashid Alafasy\nTranslation: Saheeh International\nNarration: synthetic voice'
 const fits = (d) => Buffer.byteLength(d, 'utf8') <= DESC_MAX_BYTES && !/[<>]/.test(d)
 
@@ -171,11 +178,11 @@ const fits = (d) => Buffer.byteLength(d, 'utf8') <= DESC_MAX_BYTES && !/[<>]/.te
 function description(c, meta, { origin, playlistUrl, chapters } = {}) {
   const items = meta.kind === 'long' ? meta.items : [{ ref: meta.ref, verse: meta.verse, tafsir: meta.tafsir, tafsirRef: meta.tafsirRef }]
   const verse = (full) => items.map((it) => (full ? `“${it.verse}”\n— Quran ${it.ref} (Saheeh International)` : `Quran ${it.ref} (Saheeh International)`)).join('\n\n')
-  const taf = (full) => (full ? items.map((it) => `“${it.tafsir}”\n— ${it.tafsirRef}`).join('\n\n') : `Tafsir: ${[...new Set(items.map((it) => it.tafsirRef))].join('; ')}`)
+  const taf = (full) => (meta.quran ? null : full ? items.map((it) => `“${it.tafsir}”\n— ${it.tafsirRef}`).join('\n\n') : `Tafsir: ${[...new Set(items.map((it) => it.tafsirRef))].join('; ')}`)
   const had = (full) => (meta.kind === 'long' && meta.hadith ? (full ? `“${meta.hadith}”\n— ${meta.hadithRef}` : `Hadith: ${meta.hadithRef}`) : null)
   const hook = hookFor(c, meta), tags = hashtagsFor(c).join(' '), links = linksFor(c, origin, playlistUrl)
   const shapes = [[1, 1, 1], [1, 1, 0], [1, 0, 0], [0, 0, 0]]
-  const build = (ch, [v, t, h]) => [hook, ch, verse(v), taf(t), had(h), CREDITS, links, tags].filter(Boolean).join('\n\n').trim()
+  const build = (ch, [v, t, h]) => [hook, ch, verse(v), taf(t), had(h), meta.quran ? QURAN_CREDITS : CREDITS, links, tags].filter(Boolean).join('\n\n').trim()
   const variants = [...(chapters ? shapes.map((s) => build(chapters, s)) : []), ...shapes.map((s) => build(null, s))]
   return variants.find(fits) || null
 }
@@ -191,7 +198,8 @@ function tagsFor(c, meta) {
   if (c.surah) raw.push(`Surah ${c.surah}`, c.surah)
   raw.push(...c.refs.slice(0, 4).map((r) => `Quran ${r}`))
   if (c.type === 'map' || c.type === 'story') raw.push(...(c.event ? ['Seerah', 'Islamic history', ...c.event.places] : ['Islamic history']), 'animated map')
-  raw.push('Tafsir Ibn Kathir', 'Mishary Alafasy', 'Saheeh International', 'Quran recitation', 'Quran')
+  if (c.type === 'surah' || c.quran) raw.push(`Surah ${c.surah} with English translation`, 'Quran with English translation')
+  raw.push(...(meta.quran ? [] : ['Tafsir Ibn Kathir']), 'Mishary Alafasy', 'Saheeh International', 'Quran recitation', 'Quran')
   if (meta.kind === 'long' && meta.hadithRef) raw.push(meta.hadithRef.replace(/\s+\d+$/, ''))
   if (c.type === 'collection') raw.push('Quran themes')
   const out = [], seen = new Set()
@@ -216,8 +224,8 @@ function seoFor(meta, ctx = {}) {
   if (!title || !desc) return null
   const lt = localizedTitles(c)
   const localizations = lt ? Object.fromEntries(Object.entries(lt).map(([l, t]) => [l, { title: t, description: desc }])) : null
-  // Diktor ingiliscə sintetik səsdir, tilavət qısadır → əsas dil 'en'
-  return { kind: c.type, title, description: desc, tags: tagsFor(c, meta), localizations, audioLang: 'en', cues: Array.isArray(meta.cues) && meta.cues.length ? meta.cues : null }
+  // Diktor ingiliscə sintetik səsdir, tilavət qısadır → əsas dil 'en'; yalnız Quran filmində səs ərəbcə tilavətdir
+  return { kind: c.type, title, description: desc, tags: tagsFor(c, meta), localizations, audioLang: meta.quran ? 'ar' : 'en', cues: Array.isArray(meta.cues) && meta.cues.length ? meta.cues : null }
 }
 
 /** Köhnə (bu moduldan əvvəlki) başlıq formulları — geri doldurma (backfill) yalnız bunlardan birinə uyğun videonu yeniləyir. */

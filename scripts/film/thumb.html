@@ -3,6 +3,8 @@
 <style>
 @font-face{font-family:AB;src:url(/fonts/Amiri-Bold.ttf)}
 @font-face{font-family:MS;src:url(/fonts/MccInter-SemiBold.ttf)}
+@font-face{font-family:QH;src:url(/fonts/QH.ttf)}
+@font-face{font-family:ME;src:url(/fonts/ME.ttf)}
 *{box-sizing:border-box}
 html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#0c0804}
 /* kadrdakı altyazı / ayə mətni başlıqla yarışmasın: yüngül bulanıqlıq (kənarlar görünməsin deyə bir az böyüdülür) */
@@ -26,29 +28,40 @@ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#0c0804}
 .clean #bg{inset:0;filter:saturate(1.1)}
 .clean #shade{background:linear-gradient(90deg,rgba(6,10,22,.86) 0%,rgba(6,10,22,.66) 36%,rgba(6,10,22,.2) 60%,rgba(6,10,22,0) 76%)}
 #sub{white-space:nowrap}
+/* tam surə: videonun öz üslubu — ortada ağ ərəbcə ad, altında BÖYÜK HƏRFLƏ ingiliscə; çərçivə və nişan yoxdur */
+#ar{display:none}
+.surah #frame,.surah .gem,.surah #kick,.surah #rule{display:none}
+.surah #shade{background:radial-gradient(ellipse 62% 58% at 50% 48%,rgba(4,8,20,.62) 0%,rgba(4,8,20,.34) 58%,rgba(4,8,20,.08) 100%)}
+.surah #col{left:80px;width:1120px;align-items:center;text-align:center}
+.surah #ar{display:block;font:150px/1.35 QH;color:#fff;direction:rtl;white-space:nowrap;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.surah #title{font-family:ME;color:#fff;text-transform:uppercase;white-space:nowrap;margin-top:10px}
+.surah #sub{font-family:ME;color:#fff;font-size:28px;margin-top:22px;letter-spacing:1.5px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.surah #mark{left:0;right:0;justify-content:center}.surah #mark i{display:none}
 </style>
 <div id="bg"></div><div id="shade"></div><div id="frame"></div>
 <div class="gem" style="left:6px;top:6px"></div><div class="gem" style="right:6px;top:6px"></div>
 <div class="gem" style="left:6px;bottom:6px"></div><div class="gem" style="right:6px;bottom:6px"></div>
-<div id="col"><div id="kick"></div><h1 id="title"></h1><div id="rule"></div><div id="sub"></div></div>
+<div id="col"><div id="kick"></div><div id="ar" lang="ar"></div><h1 id="title"></h1><div id="rule"></div><div id="sub"></div></div>
 <div id="mark"><i></i><span>muslims.cc</span></div>
 <script>
 (async () => {
   const d = await (await fetch('/data.json')).json()
   if (d.clean) document.documentElement.classList.add('clean')
+  if (d.surah) { document.documentElement.classList.add('surah'); document.getElementById('ar').textContent = d.arabic }
+  const COL = d.surah ? 1120 : 640
   document.getElementById('bg').style.backgroundImage = 'url(/frame.jpg)'
   document.getElementById('kick').textContent = d.kicker
   const t = document.getElementById('title'); t.textContent = d.title
   const s = document.getElementById('sub'); s.textContent = d.sub; if (!d.sub) s.style.display = 'none'
-  await Promise.all(['40px AB', '40px MS'].map((f) => document.fonts.load(f)))
+  await Promise.all(['40px AB', '40px MS', '40px ME', '40px QH'].map((f) => document.fonts.load(f, 'Aس')))
   await new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = '/frame.jpg' })
   // başlıq ölçüsü: ≤ 3 sətir, en sütuna sığsın
   for (let px = 104; px >= 50; px -= 2) {
     t.style.fontSize = px + 'px'
     const lines = Math.round(t.getBoundingClientRect().height / (px * 1.08))
-    if (lines <= 3 && t.scrollWidth <= 640) break
+    if (lines <= 3 && t.scrollWidth <= COL) break
   }
-  for (let px = 30; px > 18 && s.scrollWidth > 640; px -= 1) s.style.fontSize = px + 'px'
+  for (let px = 30; px > 18 && s.scrollWidth > COL; px -= 1) s.style.fontSize = px + 'px'
   window.ready = true
 })()
 </script>

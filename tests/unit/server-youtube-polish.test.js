@@ -113,7 +113,8 @@ const DAY = '2027-01-02'
 const JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(4096, 7)])
 function putLong(day, { thumb = true } = {}) {
   const e = L.forDay(day), base = e.kind === 'story' ? META : COLMETA
-  const meta = { ...base, id: e.id, title: e.title.slice(0, 100) }
+  const meta = e.kind === 'surah' ? { id: e.id, kind: 'long', type: 'surah', quran: true, full: true, title: e.title.slice(0, 100), link: e.link, audio: 'alafasy', items: [{ ref: e.ref || `${e.items[0].s}:1-9`, verse: 'x' }], durationS: 300 }
+    : { ...base, id: e.id, title: e.title.slice(0, 100) }
   const mp4 = Buffer.alloc(20000, 1); mp4.writeUInt32BE(16, 0); mp4.write('ftypisom', 4, 'latin1')
   fs.writeFileSync(path.join(dir, `${day}-long-${e.id}.mp4`), mp4)
   fs.writeFileSync(path.join(dir, `${day}-long-${e.id}.json`), JSON.stringify(meta))
@@ -190,7 +191,7 @@ describe('youtube — kadr şəkli', () => {
 })
 
 describe('youtube — pleylistlər', () => {
-  it('youtube scope-u ilə: 3 pleylist bir dəfə yaradılır (public, ingiliscə), uzun hekayə / kolleksiya düzgün pleylistə düşür', async () => {
+  it('youtube scope-u ilə: pleylistlər bir dəfə yaradılır (public, ingiliscə), uzun hekayə / kolleksiya düzgün pleylistə düşür', async () => {
     const f = google()
     const m = mk({ fetchImpl: f })
     expect(await connect(m)).toBe('connected')
@@ -198,23 +199,23 @@ describe('youtube — pleylistlər', () => {
     const e = putLong(DAY)
     expect(await m.tick()).toBe(1)
     const pins = f.of('pins')
-    expect(pins.map((p) => p.json.snippet.title).sort()).toEqual(['Daily Ayah Shorts', 'Quran Themes', 'Seerah & Battle Maps'])
+    expect(pins.map((p) => p.json.snippet.title).sort()).toEqual(['Daily Ayah Shorts', 'Full Surahs with English Translation', 'Quran Themes', 'Seerah & Battle Maps'])
     for (const p of pins) { expect(p.json.status.privacyStatus).toBe('public'); expect(p.json.snippet.description).toContain('https://muslims.cc') }
     const items = f.of('item')
     expect(items).toHaveLength(1)
     const ids = JSON.parse(m._store.get('playlists').v).ids
-    expect(items[0].json.snippet).toEqual({ playlistId: ids[e.kind === 'collection' ? 'collection' : 'story'], resourceId: { kind: 'youtube#video', videoId: 'LongVid0001' } })
+    expect(items[0].json.snippet).toEqual({ playlistId: ids[e.kind], resourceId: { kind: 'youtube#video', videoId: 'LongVid0001' } })
     expect((await m.status()).playlists).toEqual({ ok: true, needsReconnect: false, lastError: null })
     // ertəsi gün — yenidən yaradılmır
     const m2 = yt.createYouTube({ db: dbs[0], media: { cardDir: dir, filmsOnly: true, mediaInfo: () => null }, env: YENV, fetchImpl: f, now: () => at('2027-01-03', '20:00'), sleep: async () => {}, log: silent() })
     m2.setAuto({ on: true, privacy: 'public' }); putLong('2027-01-03')
     expect(await m2.tick()).toBe(1)
-    expect(f.of('pins')).toHaveLength(3)
-    expect(f.of('plist')).toHaveLength(3)
+    expect(f.of('pins')).toHaveLength(4)
+    expect(f.of('plist')).toHaveLength(4)
     expect(f.of('item')).toHaveLength(2)
   })
   it('kanalda eyni adlı pleylist varsa təkrar yaradılmır; saxlanmış pleylist silinibsə (404) yenidən yaradılır', async () => {
-    const lists = [{ id: 'PLexisting00000001', snippet: { title: 'Seerah & Battle Maps' } }, { id: 'PLexisting00000002', snippet: { title: 'Quran Themes' } }, { id: 'PLexisting00000003', snippet: { title: 'Daily Ayah Shorts' } }]
+    const lists = [{ id: 'PLexisting00000004', snippet: { title: 'Full Surahs with English Translation' } }, { id: 'PLexisting00000001', snippet: { title: 'Seerah & Battle Maps' } }, { id: 'PLexisting00000002', snippet: { title: 'Quran Themes' } }, { id: 'PLexisting00000003', snippet: { title: 'Daily Ayah Shorts' } }]
     let first = true
     const f = google({ lists, item: () => { if (first) { first = false; return err(404, 'playlistNotFound') } return res(200, { id: 'PLI' }) } })
     const m = mk({ fetchImpl: f })

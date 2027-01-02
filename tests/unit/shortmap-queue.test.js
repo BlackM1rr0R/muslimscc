@@ -70,13 +70,9 @@ describe('film-queue: günün 3 Short-u = 3 xəritə (3D ayə Short-ları müvə
     for (const x of daily) { expect(FQ.byId(x.id)).toBeTruthy(); expect(x.ref).toMatch(/^\d{1,3}:\d{1,3}(-\d{1,3})?$/); expect(x.link).toMatch(/^\/en\/quran\/\d+$/) }
     expect(FQ.forDay('bad')).toEqual([])
   })
-  it('xəritə kəsikləri hamısı bir dəfə çıxmadan təkrarlanmır; bir gündə eyni hekayə yoxdur', () => {
-    const live = SQ.live().map((c) => c.id), n = live.length, seq = []
-    // dayOf(2) = 2027-01-03 (POOL2_FROM): bu gündən hovuz tamdır
-    for (let i = 0; i < n; i++) { const f = FQ.forDay(dayOf(i + 2)); seq.push(...f.map((x) => x.id)); expect(new Set(f.map((x) => x.story)).size).toBe(3) }
-    const firstN = seq.slice(0, n)
-    expect(new Set(firstN).size).toBe(n)
-    for (const q of FQ.QUEUE) expect(FQ.byId(q.id)).toBeTruthy()   // 3D ayə filmləri byId ilə əlçatandır
+  it('2027-01-02-dən xəritə Short-u yoxdur (yalnız Quran), köhnə filmlər byId ilə əlçatandır', () => {
+    for (let i = 1; i < 60; i++) for (const x of FQ.forDay(dayOf(i))) expect(isMapShort(x.id)).toBe(false)
+    for (const q of FQ.QUEUE) expect(FQ.byId(q.id)).toBeTruthy()
   })
   it('deterministikdir', () => {
     expect(FQ.forDay('2027-03-05').map((x) => x.id)).toEqual(FQ.forDay('2027-03-05').map((x) => x.id))

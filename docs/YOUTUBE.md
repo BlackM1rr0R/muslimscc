@@ -1,5 +1,7 @@
 # YouTube Shorts yükləyicisi
 
+> **2027-01-02-dən bütün videolar YALNIZ QURANDIR** (`server/quran-queue.js`, `scripts/film/quran-film.js`): gündə 3 Short (ayə / tam qısa surə, ≤ 60 s) + 20:00 1 tam surə. Təfsir, diktor, xəritə yoxdur. Aşağıdakı xəritə / kolleksiya təsvirləri köhnə növbəyə aiddir.
+
 Kod: `server/youtube.js` (yükləmə, planlayıcı, admin API), `server/socialOauth.js` (Pinterest ilə ortaq OAuth, token, kilid),
 `src/components/admin/SocialPublishManager.jsx` (admin bölməsi "YouTube / Pinterest"). Test: `tests/unit/server-social-publish.test.js`.
 

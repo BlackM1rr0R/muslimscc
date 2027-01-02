@@ -1,6 +1,7 @@
 # ═══════════════════════════════════════════════════════
 # Muslims.cc — günün 3 Short-unu CI-də ÇƏK (yalnız render) və "films" buraxılışına yüklə.
-# Gündə 3 ŞAQULİ XƏRİTƏ Short (s-<hekayə>, server/shortmap-queue.js; 2D animasiyalı xəritə, ≤ 90 s, CI ~15–25 dəq).
+# 2027-01-02-dən: YALNIZ QURAN (a<surə>-<ayə>; server/quran-queue.js, scripts/film/quran-film.js) — tilavət + ərəbcə + tərcümə.
+# Əvvəl: gündə 3 ŞAQULİ XƏRİTƏ Short (s-<hekayə>, server/shortmap-queue.js; 2D animasiyalı xəritə, ≤ 90 s, CI ~15–25 dəq).
 # Ramazan 1448-də (2027-02-08 …) birinci slot «Ramadan · Day N» ayə filmidir (server/ramadanSeries.js,
 #       scripts/film/ayah-film.js + cinema.js; 3D səhnələr, ≤ 60 s). Siyahı: server/film-queue.js forDay().
 #
@@ -109,6 +110,7 @@ jobs:
       # transformers.js (kokoro-js daxil) modelləri işçi qovluğuna görə `.cache`-ə yazır, ~/.cache/huggingface-ə yox.
       # Hər ikisini keşlə ki, Kokoro (~300 MB) + Whisper təkrar yüklənməsin.
       - name: Hugging Face model keşi
+        if: ${{ !startsWith(matrix.id, 'a') }}   # Quran filmində (a…) diktor yoxdur
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
@@ -121,6 +123,7 @@ jobs:
       # voice.mjs ML asılılıqlarını işqovluğunun node_modules-inə yüklə (import(work/node_modules/..)).
       # transformers MÜTLƏQ ^3.5.1 — daha yeni versiya kokoro-js-in onnxruntime-u ilə toqquşur.
       - name: Diktor (voice) asılılıqları → ${{ env.WORK }}
+        if: ${{ !startsWith(matrix.id, 'a') }}
         run: |
           mkdir -p "$WORK"
           npm install --prefix "$WORK" --registry=https://registry.npmjs.org \
@@ -136,7 +139,7 @@ jobs:
           f0=$(date +%s)
 
           # 1) Diktor səsi + söz vaxtları (100% yerli, şəbəkəsiz) → scripts/film/voice/<id>-en.{mp3,json}
-          node scripts/film/voice.mjs --id "$ID" --work "$WORK" --ffmpeg ffmpeg
+          mkdir -p "$WORK"; case "$ID" in a[0-9]*) ;; *) node scripts/film/voice.mjs --id "$ID" --work "$WORK" --ffmpeg ffmpeg ;; esac
           v1=$(date +%s)
 
           # 2) Film render (mətn/təfsir render anında nəşrlə sözbəsöz yoxlanır → uyğunsuzluqda throw).
@@ -148,7 +151,7 @@ jobs:
           [ "$rc" = 0 ] || exit "$rc"
           f1=$(date +%s)
           # yan-faylın açarları var və ref düzgündür (server ayrıca FILMS.parseFilmMeta ilə yoxlayır)
-          node -e 'const o=require("./"+process.argv[1]);if(!o.id||!o.verse||!o.tafsir||!/^\d{1,3}:\d{1,3}(-\d{1,3})?$/.test(o.ref))throw new Error("yan-fayl yararsız");' "$META"
+          node -e 'const o=require("./"+process.argv[1]);if(!o.id||!o.verse||(!o.tafsir&&!o.quran)||!/^\d{1,3}:\d{1,3}(-\d{1,3})?$/.test(o.ref))throw new Error("yan-fayl yararsız");' "$META"
 
           # 3) Ölçü ≤ 15 MB və müddət > 0
           S=$(stat -c %s "$OUT")

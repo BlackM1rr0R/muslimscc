@@ -19,6 +19,7 @@ import { createRequire } from 'node:module'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..')
 const require = createRequire(import.meta.url)
+const { SURAHS } = require(path.join(ROOT, 'server/quran-names.js')), NAMES = require(path.join(ROOT, 'seo-data/quran/meta.json'))
 const MAX_BYTES = 2 * 1024 * 1024, W = 1280, H = 720
 
 /** Yan-fayl meta → şablon mətni { kicker, title, sub }. Sırf funksiya (test olunur). */
@@ -29,6 +30,10 @@ export function thumbText(meta) {
   const title = i > 0 && /^Quran \d{1,3}:\d{1,3}(?:-\d{1,3})?$/.test(tail) ? raw.slice(0, i) : raw
   const refs = (meta.items || []).map((it) => it.ref).filter(Boolean)
   const sub = title !== raw ? tail : refs.length ? `Quran ${refs.slice(0, 4).join(' · ')}${refs.length > 4 ? ' · …' : ''}` : ''
+  if (meta.type === 'surah') {
+    const s = Number(String((meta.items || [])[0]?.ref || '').split(':')[0])
+    return { kicker: '', title: `Surah ${SURAHS[s - 1]}`, sub: 'Full recitation · English translation', arabic: NAMES[s - 1].name, surah: true }
+  }
   return { kicker: meta.type === 'collection' ? 'Quran Themes' : 'Seerah & Islamic History', title, sub }
 }
 export const isJpeg = (b) => Buffer.isBuffer(b) && b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
@@ -49,7 +54,8 @@ async function main() {
       if (r.status || !fs.existsSync(frame)) throw new Error('kadr çıxarılmadı')
     }
     const data = JSON.stringify({ ...thumbText(meta), clean: process.argv.includes('--clean') })
-    const files = { '/': [path.join(HERE, 'thumb.html'), 'text/html'], '/frame.jpg': [frame, 'image/jpeg'] }
+    const files = { '/': [path.join(HERE, 'thumb.html'), 'text/html'], '/frame.jpg': [frame, 'image/jpeg'],
+      '/fonts/QH.ttf': [path.join(HERE, 'fonts/UthmanicHafs.ttf'), 'font/ttf'], '/fonts/ME.ttf': [path.join(HERE, 'fonts/Montserrat-ExtraBold.ttf'), 'font/ttf'] }
     const srv = http.createServer((q, res) => {
       const u = q.url.split('?')[0]
       if (u === '/data.json') { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(data) }

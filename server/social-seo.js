@@ -26,18 +26,20 @@ const CURATED = {
     map: ['#Quran', '#Seerah', '#IslamicHistory', '{event}', '#Tafsir'],
     mapNoEvent: ['#Quran', '#IslamicHistory', '#QuranStories', '{surah}', '#Tafsir'],
     ayah: ['#Quran', '#QuranRecitation', '{surah}', '#Tafsir', '#muslimscc'],
+    quran: ['#Quran', '#QuranRecitation', '{surah}', '#Islam', '#muslimscc'],
   },
   tiktok: {
     map: ['#Quran', '#Seerah', '#IslamicHistory', '{event}', '#Tafsir'],
     mapNoEvent: ['#Quran', '#IslamicHistory', '#QuranStories', '{surah}', '#Tafsir'],
     ayah: ['#Quran', '#QuranRecitation', '{surah}', '#Tafsir'],
+    quran: ['#Quran', '#QuranRecitation', '{surah}', '#Islam'],
   },
 }
 const LIMITS = { instagram: [IG_TAGS_MIN, IG_TAGS_MAX], tiktok: [TT_TAGS_MIN, TT_TAGS_MAX] }
 
 /** Bu film üçün heşteqlər (şəbəkəyə görə, təkrarsız, sayı hədd daxilində). */
 function hashtags(c, net) {
-  const set = CURATED[net][c.type === 'map' ? (c.event ? 'map' : 'mapNoEvent') : 'ayah'].slice()
+  const set = CURATED[net][c.type === 'map' ? (c.event ? 'map' : 'mapNoEvent') : c.quran ? 'quran' : 'ayah'].slice()
   if (c.series) set.splice(1, 0, '#Ramadan')
   const fill = { '{event}': c.eventId ? EVENT_TAG[c.eventId] : null, '{surah}': c.surah ? `#Surah${c.surah.replace(/[^A-Za-z0-9]/g, '')}` : null }
   const out = []
@@ -51,12 +53,13 @@ function hashtags(c, net) {
 function hookLine(c) {
   if (c.series) return `Ramadan · Day ${c.series} · ${hookLine({ ...c, series: null })}`   // Ramazan seriyası
   if (c.type === 'map') return `${c.name} · Quran ${c.ref} · ${c.event ? 'Animated Seerah map' : 'Animated map'}`
+  if (c.quran && c.full) return `Surah ${c.surah} (full) · Quran recitation & English translation`
   return `${c.surah ? `Surah ${c.surah} ${c.ref}` : `Quran ${c.ref}`} · Quran recitation & translation`
 }
 /** Saytdakı uyğun səhifə (https:// yox — IG caption-da keçid klikləmir, oxunaqlı qalsın) */
 function ctaLines(c, origin) {
   const host = String(origin || 'https://muslims.cc').replace(/^https?:\/\//, '').replace(/\/+$/, '')
-  return [`Full tafsir: ${host}/en/quran/${c.s}?a=${c.a}`, ...(c.event ? [`Seerah map: ${host}/en/seerah`] : [])].join('\n')
+  return [`${c.quran ? 'Read on' : 'Full tafsir:'} ${host}/en/quran/${c.s}?a=${c.a}`, ...(c.event ? [`Seerah map: ${host}/en/seerah`] : [])].join('\n')
 }
 
 /**
@@ -70,10 +73,10 @@ function caption(meta, origin, net) {
   const max = net === 'tiktok' ? TT_MAX : IG_MAX
   const verse = (full) => (full ? `“${meta.verse}”\n— Quran ${meta.ref} (Saheeh International)` : `Quran ${meta.ref} (Saheeh International)`)
   const taf = (full) => (full ? `“${meta.tafsir}”\n— ${meta.tafsirRef}` : meta.tafsirRef)
-  const credits = 'Translation: Saheeh International\nRecitation: Mishary Rashid Alafasy\nNarration: synthetic voice'
+  const credits = `Translation: Saheeh International\nRecitation: Mishary Rashid Alafasy${meta.quran ? '' : '\nNarration: synthetic voice'}`
   const tags = hashtags(c, net).join(' ')
   for (const [v, t] of [[1, 1], [1, 0], [0, 0]]) {
-    const s = [hookLine(c), verse(v), taf(t), credits, ctaLines(c, origin), tags].join('\n\n')
+    const s = [hookLine(c), verse(v), ...(meta.quran ? [] : [taf(t)]), credits, ctaLines(c, origin), tags].join('\n\n')
     if (s.length <= max) return s
   }
   return null
@@ -87,7 +90,7 @@ function shortCaption(meta, origin, net = 'instagram') {
   if (!CURATED[net] || !meta || meta.kind === 'long') return null
   const c = SEO.classify(meta)
   if (!c || (c.type !== 'map' && c.type !== 'ayah')) return null
-  return [hookLine(c), 'Recitation: Mishary Rashid Alafasy\nNarration: synthetic voice', ctaLines(c, origin), hashtags(c, net).join(' ')].join('\n\n')
+  return [hookLine(c), `Recitation: Mishary Rashid Alafasy${meta.quran ? '' : '\nNarration: synthetic voice'}`, ctaLines(c, origin), hashtags(c, net).join(' ')].join('\n\n')
 }
 
 module.exports = { caption, shortCaption, hashtags, hookLine, ctaLines, CURATED, EVENT_TAG, BANNED, LIMITS, IG_MAX, TT_MAX }

@@ -3437,7 +3437,10 @@ const OWNER_REVIEW = new Set(['l59-2', 'l2-144'])
 for (const e of ALL) if (e.kind === 'story' && (!MAP_READY.has(e.id) || OWNER_REVIEW.has(e.id))) e.hold = true
 // shortsOnly: true — 2 dəqiqəyə çatmır: yalnız Shorts kəsikləri üçün (xəritə hazır olsa da uzun film rotasiyasına girmir)
 const QUEUE = ALL.filter((e) => !e.hold && !e.shortsOnly)
-const byId = (id, list = ALL) => list.find((f) => f.id === id) || null
+// Yalnız Quran (server/quran-queue.js): QURAN_FROM günündən uzun video = tam surə; köhnə növbə keçmiş günlər / yüklənmiş videolar üçündür
+const QURAN = require('./quran-queue'), { surahTitle } = require('./quran-names')
+const surahEntry = (e) => (e ? { ...e, title: surahTitle(e.s), items: [{ s: e.s, ayahs: e.ayahs }], hadith: null } : null)
+const byId = (id, list = ALL) => list.find((f) => f.id === id) || surahEntry(QURAN.longById(id))
 // Yeni hekayələr yalnız bu gündən rotasiyadadır: növbənin uzunluğu dəyişəndə artıq çəkilmiş sabahkı filmin seçimi sürüşməsin.
 const POOL2_FROM = '2027-01-03'
 const POOL2 = new Set(['l106-1', 'l95-1', 'l14-37', 'l2-127', 'l2-158', 'l22-27', 'l2-199', 'l28-22', 'l28-29', 'l37-139', 'l29-56', 'l72-1', 'l34-18'])
@@ -3474,6 +3477,7 @@ function pickCollection(cols, k) {
  */
 function forDay(day, list = QUEUE) {
   if (!DAY_RE.test(String(day || ''))) return null
+  if (list === QUEUE && QURAN.isOn(day)) return surahEntry(QURAN.longForDay(day))
   const live = list.filter((e) => !e.hold && !(day < POOL2_FROM ? POOL2.has(e.id) : RETIRED.has(e.id)))
   const stories = live.filter((e) => e.kind !== 'collection'), cols = live.filter((e) => e.kind === 'collection')
   if (!stories.length && !cols.length) return null
